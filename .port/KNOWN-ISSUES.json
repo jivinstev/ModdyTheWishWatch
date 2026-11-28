@@ -567,6 +567,343 @@
         "1.21.11": "open"
       },
       "title": "1.21.11 precompiled store is stale: the 120 eaten Builder powers miss it and compile live"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/agent/tools/MakeItemTool.java",
+        "src/main/resources/precompiled/ready-mades.json.gz"
+      ],
+      "id": "KI-27",
+      "lowest": "26.1.2",
+      "notes": "found by the round at 26.1.2 (review)",
+      "override": null,
+      "rubric": {
+        "failure": "functional",
+        "reach": "feature",
+        "visibility": "rare",
+        "workaround": true
+      },
+      "severity": "S3",
+      "source": "review",
+      "status": {
+        "26.1.2": "open"
+      },
+      "title": "Precompiled Builder machines' wished foods lose can_always_eat on 26.1+"
+    },
+    {
+      "files": [
+        "src/main/resources/items/hotbar-badge.json",
+        "tools/gen-hotbar-badge.py"
+      ],
+      "id": "KI-28",
+      "lowest": "26.1.2",
+      "notes": "found by the round at 26.1.2 (review)",
+      "override": null,
+      "rubric": {
+        "failure": "cosmetic",
+        "reach": "latent",
+        "visibility": "invisible",
+        "workaround": true
+      },
+      "severity": "S4",
+      "source": "review",
+      "status": {
+        "26.1.2": "open"
+      },
+      "title": "hotbar-badge.json records its Minecraft version as \"minecraft\""
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/item/MineArea.java",
+        "src/main/java/com/moddingfromamod/item/WishShapeEvents.java"
+      ],
+      "id": "KI-29",
+      "lowest": "26.1.2",
+      "notes": "found by the round at 26.1.2 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "cosmetic",
+        "reach": "latent",
+        "visibility": "invisible",
+        "workaround": true
+      },
+      "severity": "S4",
+      "source": "review",
+      "status": {
+        "26.1.2": "open"
+      },
+      "title": "MineArea and WishShapeEvents keep the BlockEvent import 26.1's BreakBlockEvent made unused"
+    },
+    {
+      "files": [
+        "src/main/resources/items/hotbar-badge.json",
+        "tools/gen-hotbar-badge.py"
+      ],
+      "id": "KI-30",
+      "lowest": "26.1.2",
+      "notes": "found by the round at 26.1.2 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "cosmetic",
+        "reach": "latent",
+        "visibility": "invisible",
+        "workaround": true
+      },
+      "severity": "S4",
+      "source": "review",
+      "status": {
+        "26.1.2": "open"
+      },
+      "title": "hotbar-badge.json records \"minecraft\" as its Minecraft version: gen-hotbar-badge.py took the jar's folder name"
+    },
+    {
+      "files": [
+        "src/main/resources/precompiled/ready-mades.json.gz"
+      ],
+      "id": "KI-31",
+      "lowest": "26.1.2",
+      "notes": "found by the round at 26.1.2 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "functional",
+        "reach": "feature",
+        "visibility": "rare",
+        "workaround": true
+      },
+      "severity": "S3",
+      "source": "review",
+      "status": {
+        "26.1.2": "open"
+      },
+      "title": "precompiled ready-mades recorded before #173: a machine-poured wished food's give line lacks minecraft:food can_always_eat"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/compat/Mobs.java"
+      ],
+      "id": "KI-32",
+      "lowest": "26.2",
+      "notes": "found by the round at 26.2 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "cosmetic",
+        "reach": "latent",
+        "visibility": "invisible",
+        "workaround": true
+      },
+      "severity": "S4",
+      "source": "review",
+      "status": {
+        "26.2": "open"
+      },
+      "title": "Mobs.isFlyingAnimal javadoc says only the bee and the parrot override omnidirectionalAirMover(); 26.2's sulfur cube does too"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/gatec/ClientHarness.java"
+      ],
+      "id": "KI-33",
+      "lowest": "26.2",
+      "notes": "found by the round at 26.2 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "cosmetic",
+        "reach": "latent",
+        "visibility": "invisible",
+        "workaround": true
+      },
+      "severity": "S4",
+      "source": "review",
+      "status": {
+        "26.2": "open"
+      },
+      "title": "ClientHarness.setHudHidden inserted between TEST_DIFFICULTY and its javadoc; calls self-qualified the class"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/vanilla/RigCadence.java"
+      ],
+      "id": "KI-34",
+      "lowest": "26.2",
+      "notes": "found by the round at 26.2 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "cosmetic",
+        "reach": "latent",
+        "visibility": "invisible",
+        "workaround": true
+      },
+      "severity": "S4",
+      "source": "review",
+      "status": {
+        "26.2": "open"
+      },
+      "title": "RigCadence has an unused EntityTypes import, added for a javadoc mention and glued to the class javadoc"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/datapack/QuarantineGameTest.java",
+        "src/main/java/com/moddingfromamod/item/OnBlockShapeGameTest.java",
+        "src/main/java/com/moddingfromamod/item/TriggerCorpusMatrixGameTest.java",
+        "src/main/java/com/moddingfromamod/player/ModifyPlayerGameTest.java",
+        "src/main/java/com/moddingfromamod/player/NeverDie.java",
+        "src/main/java/com/moddingfromamod/player/SurviveDeathGameTest.java"
+      ],
+      "id": "KI-35",
+      "lowest": "26.3",
+      "notes": "found by the round at 26.3 (review)",
+      "override": null,
+      "rubric": {
+        "failure": "functional",
+        "reach": "feature",
+        "visibility": "rare",
+        "workaround": true
+      },
+      "severity": "S3",
+      "source": "review",
+      "status": {
+        "26.3": "open"
+      },
+      "title": "26.3 port maps the hurt cooldown (26.2 invulnerableTime) to Entity.setInvulnerableTime, which in 26.3 is temporary TOTAL invulnerability; the cooldown is now LivingEntity.damageCooldownTime"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/mob/MobStates.java",
+        "src/main/java/com/moddingfromamod/vanilla/CarrierState.java",
+        "src/main/java/com/moddingfromamod/vanilla/RigTransformation.java",
+        "src/main/java/com/moddingfromamod/wish/WishCapture.java"
+      ],
+      "id": "KI-36",
+      "lowest": "26.3",
+      "notes": "found by the round at 26.3 (review)",
+      "override": null,
+      "rubric": {
+        "failure": "functional",
+        "reach": "unusual",
+        "visibility": "rare",
+        "workaround": true
+      },
+      "severity": "S4",
+      "source": "review",
+      "status": {
+        "26.3": "open"
+      },
+      "title": "isInvulnerable() is read and restored through setPermanentlyInvulnerable, but 26.3's isInvulnerable() includes temporary invulnerability, so a temporarily invulnerable player or mob is restored as permanently invulnerable (e.g. a child photographed within NeverDie's 40 ticks keeps god mode, saved)"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/compat/Swings.java",
+        "src/main/java/com/moddingfromamod/entity/WishMobEntity.java",
+        "src/main/java/com/moddingfromamod/vanilla/RigAbilities.java",
+        "src/main/java/com/moddingfromamod/vanilla/RigInstincts.java"
+      ],
+      "id": "KI-37",
+      "lowest": "26.3",
+      "notes": "found by the round at 26.3 (review)",
+      "override": null,
+      "rubric": {
+        "failure": "cosmetic",
+        "reach": "unusual",
+        "visibility": "rare",
+        "workaround": false
+      },
+      "severity": "S4",
+      "source": "review",
+      "status": {
+        "26.3": "open"
+      },
+      "title": "compat/Swings always swings with SwingAnimation.DEFAULT, dropping the held item's attack animation and duration that 26.2's swing(hand) honoured; 26.3's native call is Mob.swingForAttack"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/player/NeverDie.java"
+      ],
+      "id": "KI-38",
+      "lowest": "26.3",
+      "notes": "found by the round at 26.3 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "functional",
+        "reach": "feature",
+        "visibility": "common",
+        "workaround": false
+      },
+      "severity": "S3",
+      "source": "review",
+      "status": {
+        "26.3": "open"
+      },
+      "title": "26.3: NeverDie gives 40 ticks of total invulnerability instead of the hurt cooldown after a saved death"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/datapack/QuarantineGameTest.java",
+        "src/main/java/com/moddingfromamod/item/OnBlockShapeGameTest.java",
+        "src/main/java/com/moddingfromamod/item/TriggerCorpusMatrixGameTest.java",
+        "src/main/java/com/moddingfromamod/player/ModifyPlayerGameTest.java",
+        "src/main/java/com/moddingfromamod/player/SurviveDeathGameTest.java"
+      ],
+      "id": "KI-39",
+      "lowest": "26.3",
+      "notes": "found by the round at 26.3 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "build",
+        "reach": "latent",
+        "visibility": "invisible",
+        "workaround": true
+      },
+      "severity": "S2",
+      "source": "review",
+      "status": {
+        "26.3": "open"
+      },
+      "title": "26.3: GameTests' hurt-cooldown resets (setInvulnerableTime(0)) are no-ops"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/mob/MobStates.java",
+        "src/main/java/com/moddingfromamod/vanilla/CarrierState.java",
+        "src/main/java/com/moddingfromamod/vanilla/RigTransformation.java",
+        "src/main/java/com/moddingfromamod/wish/WishCapture.java"
+      ],
+      "id": "KI-40",
+      "lowest": "26.3",
+      "notes": "found by the round at 26.3 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "data",
+        "reach": "feature",
+        "visibility": "rare",
+        "workaround": false
+      },
+      "severity": "S1",
+      "source": "review",
+      "status": {
+        "26.3": "open"
+      },
+      "title": "26.3: a temporarily invulnerable entity or player is restored as permanently invulnerable (isInvulnerable read, setPermanentlyInvulnerable written)"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/compat/Swings.java"
+      ],
+      "id": "KI-41",
+      "lowest": "26.3",
+      "notes": "found by the round at 26.3 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "cosmetic",
+        "reach": "normal",
+        "visibility": "common",
+        "workaround": false
+      },
+      "severity": "S3",
+      "source": "review",
+      "status": {
+        "26.3": "open"
+      },
+      "title": "26.3: a creature's attack swing drops the held item's attack animation (SwingAnimation.DEFAULT)"
     }
   ],
   "schema": 1
