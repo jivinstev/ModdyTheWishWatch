@@ -66,7 +66,7 @@ public record CarrierState(List<MobEffectInstance> effects, Component name, bool
                 PetBehaviours.stored(carrier),
                 PetBehaviours.ownerStored(carrier),
                 carrier.isNoAi(),
-                carrier.isInvulnerable(),
+                carrier.isPermanentlyInvulnerable(),
                 java.util.Collections.unmodifiableSet(tags),
                 // WHERE IT IS KEPT: a creature seated on a building's spot (a boss on his throne,
                 // SpotSeat.remember) is restricted to it, and that leash is the carrier's -- a rebuild

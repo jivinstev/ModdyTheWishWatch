@@ -42,7 +42,7 @@ public final class MobStates {
                 value(e, Attributes.MOVEMENT_SPEED),
                 glowOf(scoreboard, e),
                 e.getCustomName() == null ? null : e.getCustomName().getString(),
-                e.isInvulnerable(),
+                e.isPermanentlyInvulnerable(),
                 PetBehaviours.stored(e),
                 value(e, Attributes.ARMOR),
                 value(e, Attributes.KNOCKBACK_RESISTANCE));
