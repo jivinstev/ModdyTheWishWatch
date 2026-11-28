@@ -10,7 +10,7 @@ package com.moddingfromamod.vanilla;
  *   float f = ((float) deathTime + partialTick - 1.0F) / 20.0F * 1.6F;
  *   f = Mth.sqrt(f);
  *   if (f &gt; 1.0F) f = 1.0F;
- *   poseStack.mulPose(Axis.ZP.rotationDegrees(f * getFlipDegrees()));   // 90 for almost everything
+ *   poseStack.rotate(Axis.ZP.rotationDegrees(f * getFlipDegrees()));   // 90 for almost everything
  * </pre>
  *
  * <p>Two details that a hand-rolled ease would get wrong, and both are visible:
