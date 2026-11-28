@@ -61,6 +61,8 @@ public final class ClientHarness {
      * zombie at all. A test world that differs from the one a child plays in measures a game nobody
      * plays. A test that needs Peaceful asks for it, by name.
      */
+    public static final Difficulty TEST_DIFFICULTY = Difficulty.EASY;
+
     /**
      * {@code mc.options.hideGui = hidden}: 26.2 moved the F1 state to the HUD, where only {@code toggle()} writes it.
      */
@@ -69,8 +71,6 @@ public final class ClientHarness {
             mc.gui.hud.toggle();
         }
     }
-
-    public static final Difficulty TEST_DIFFICULTY = Difficulty.EASY;
 
     private ClientHarness() {
     }
@@ -220,7 +220,7 @@ public final class ClientHarness {
         if (ticks < 10) {
             return false;
         }
-        com.moddingfromamod.gatec.ClientHarness.setHudHidden(mc, false);   // the HUD comes back between photographs
+        setHudHidden(mc, false);   // the HUD comes back between photographs
         return true;
     }
 
@@ -396,7 +396,7 @@ public final class ClientHarness {
         try {
             if (!keepView) {
                 mc.gui.setScreen(null);
-                com.moddingfromamod.gatec.ClientHarness.setHudHidden(mc, true);   // backstop only; must already be set, see class javadoc
+                setHudHidden(mc, true);   // backstop only; must already be set, see class javadoc
             }
             var img = Screenshots.take(mc.gameRenderer.mainRenderTarget());
             try {
