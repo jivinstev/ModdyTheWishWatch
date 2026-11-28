@@ -100,7 +100,7 @@ public final class ClientHarness {
      * judged against an unsettled reference. It then returns null for good.
      */
     public static int[][] settledStage(Minecraft mc, Path sigDir, int ticks, java.util.function.Supplier<int[][]> grab) {
-        var sections = mc.levelRenderer.getSectionRenderDispatcher();
+        var sections = mc.levelRenderer.sectionRenderDispatcher();
         boolean idle = sections == null || sections.isQueueEmpty();   // 26.1 dropped getToUpload(): the compile queue is the one count left
         switch (STAGE.step(ticks, idle)) {
             case GIVE_UP -> {
@@ -115,7 +115,7 @@ public final class ClientHarness {
             }
             case SAMPLE -> {
                 int chunks = mc.level == null ? -1 : mc.level.getChunkSource().getLoadedChunksCount();
-                int drawn = mc.levelRenderer.countRenderedSections();
+                int drawn = (int) mc.levelRenderer.visibleSections().stream().filter(s -> s.getSectionMesh().hasRenderableLayers()).count();
                 return STAGE.offer(grab.get(), ticks, chunks, drawn);
             }
             default -> {
