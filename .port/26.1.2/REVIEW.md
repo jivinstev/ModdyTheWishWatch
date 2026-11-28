@@ -15,7 +15,7 @@ tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never c
 
 - reviewer: fresh agent session_01Cvm3m5fFikeBACAxaYVzRx, not the fixer
 - date: 2026-11-28
-- commit: 4bd08f4
+- commit: c45fccd (code as at 4bd08f4: only REVIEW.md changed since; merge-base with neoforge-1.21.11 still 6bf8229)
 
 | kind | file | verdict | note |
 |---|---|---|---|
@@ -36,7 +36,7 @@ tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never c
 | changed | src/main/java/com/moddingfromamod/builder/BuildSpotsGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(); ChunkPos is a record (containing, x()/z(), pack). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/builder/RemoveGuardrailsGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/compat/ModelData.java | ok | getComponentsPatch().get->getPatch; same read. |
-| changed | src/main/java/com/moddingfromamod/compat/SavedDataTypes.java | not-ok | fresh worlds right (Identifier moddingfromamod:x at data/<ns>/<path>.dat, SavedDataPathGameTest), but a world upgraded from 1.21.x loses its world rules, events, event designs and build-ground journal: the old moddingfromamod_x.dat files are never read or migrated. Known issue KI-9 (S2, open at 26.1.2): blocks until fixed or regraded. |
+| changed | src/main/java/com/moddingfromamod/compat/SavedDataTypes.java | not-ok | fresh worlds right (Identifier moddingfromamod:x at data/<ns>/<path>.dat, SavedDataPathGameTest), but a world upgraded from 1.21.x loses its world rules, events, event designs and build-ground journal: the old moddingfromamod_x.dat files are never read or migrated. Known issue KI-9 (S2, open at 26.1.2). Owner's decision on #222 (2026-11-28): fix it now at 26.1.2 in this version's fix job (read or move each old <world>/data/moddingfromamod_x.dat to its new path on first load), then re-check; 26.2/26.3 carry it by the cascade. |
 | changed | src/main/java/com/moddingfromamod/compat/Target.java | ok | MINECRAFT constant and its doc now 26.1.2. |
 | changed | src/main/java/com/moddingfromamod/config/MagicianSetup.java | ok | action-bar progress: displayClientMessage(...,true)->sendOverlayMessage, same packet. |
 | changed | src/main/java/com/moddingfromamod/datapack/AddDropModifier.java | ok | 26.1 LootModifier takes a priority; codecStart already yields (conditions, priority), so the constructor passes it through. No behaviour change. |
