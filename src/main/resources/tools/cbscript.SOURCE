@@ -1,5 +1,6 @@
 repo: https://github.com/jivinstev/moddy-cbscript
-branch: mc/26.1.2
-commit: 32d80e330688a0899e17f9a6ec5af96b623f4aed
+branch: java-port-26.1.2
+commit: eace6ad57804b24a71222bab0efc3f61cba3f4b4
 license: MPL-2.0
-zip-sha256: a853238edfc1c37b74569796d0eed16188613fbe9acebf8c199e147bff3c8c32
+tree: third_party/moddy-cbscript
+tree-sha256: 3e8ed3abe28220e6cc82fa02faae32d60948d5f5d3037aa8778b500fcd307036
