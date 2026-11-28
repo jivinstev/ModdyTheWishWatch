@@ -1,0 +1,237 @@
+# Review: Minecraft 26.1.2 (version branch neoforge-26.1.2)
+
+An independent review by a FRESH agent that was given only this version's changes: every file that differs
+from the parent branch (neoforge-1.21.11) at their merge-base (`git diff <merge-base>..neoforge-26.1.2`), read against the parent's
+file, its STUBS.json and .port/26.1.2/renames.tsv. One row per STUBS.json entry, per `changed` file, per
+resource group (`resources`: a directory with the digest of its changed files -- an edit makes it a new
+row) and for renames.tsv (`renames`, with its digest); the files the rename rows alone made, the build
+settings tools/fork-branches.py derives and added helper classes need no row; a file deleted here is a `deleted`
+row unless drops.txt or a mixin_remove key accounts for it. Verdict `ok` (the change keeps
+the behaviour, or the difference is right and the note says why) or `not-ok`. A hook item of the behaviour
+inventory is accounted for only by a row whose note names its id, or by an `item` row for the id; a
+reviewer may add `missing` (a file that should exist) and `shared` (a shared helper) rows. `reviewer` names
+the reviewing agent, distinct from the fixer; `commit` is the commit reviewed (`git rev-parse --short HEAD`).
+tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never changes a verdict.
+
+- reviewer: fresh agent session_01Cvm3m5fFikeBACAxaYVzRx, not the fixer
+- date: 2026-11-28
+- commit: 4bd08f4
+
+| kind | file | verdict | note |
+|---|---|---|---|
+| changed | build.gradle | ok | mcDefault and the versions-file comment moved to 26.1.2 only. |
+| changed | corpus/apprentice/content-index.json | ok | adds 26.1's golden_dandelion and potted_golden_dandelion ids; nothing removed. |
+| changed | src/main/java/com/moddingfromamod/agent/HeadlessWishProbe.java | ok | only 26.1 API renames: ChunkPos is a record (containing, x()/z(), pack). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/agent/StoppedWishPlacesNothingGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/agent/tools/AggroBehaviourGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/agent/tools/ChangeDropsTool.java | ok | LiveLootModifiers reads LootModifierManager via managers().getListener(NeoForgeReloadListeners.LOOT_MODIFIERS_KEY) and getSortedModifiers/getId (checked in the 26.1.2.130 universal jar) instead of reflection; still loud when absent. Native, comment says why. |
+| changed | src/main/java/com/moddingfromamod/agent/tools/LookAroundTool.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/agent/tools/MakeItemTool.java | ok | getComponentsPatch().get->getPatch only; same lookup. (The precompiled food loss is recorded on the ready-mades row.) |
+| changed | src/main/java/com/moddingfromamod/agent/tools/ModifyMobTool.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/agent/tools/PhotographTool.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/agent/tools/RemoveCreatureTool.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/agent/tools/RemoveItemTool.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/agent/tools/WorldTags.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/builder/AutoSpotsGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/builder/BuildSpotsGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(); ChunkPos is a record (containing, x()/z(), pack). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/builder/RemoveGuardrailsGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/compat/ModelData.java | ok | getComponentsPatch().get->getPatch; same read. |
+| changed | src/main/java/com/moddingfromamod/compat/SavedDataTypes.java | not-ok | fresh worlds right (Identifier moddingfromamod:x at data/<ns>/<path>.dat, SavedDataPathGameTest), but a world upgraded from 1.21.x loses its world rules, events, event designs and build-ground journal: the old moddingfromamod_x.dat files are never read or migrated. Known issue KI-9 (S2, open at 26.1.2): blocks until fixed or regraded. |
+| changed | src/main/java/com/moddingfromamod/compat/Target.java | ok | MINECRAFT constant and its doc now 26.1.2. |
+| changed | src/main/java/com/moddingfromamod/config/MagicianSetup.java | ok | action-bar progress: displayClientMessage(...,true)->sendOverlayMessage, same packet. |
+| changed | src/main/java/com/moddingfromamod/datapack/AddDropModifier.java | ok | 26.1 LootModifier takes a priority; codecStart already yields (conditions, priority), so the constructor passes it through. No behaviour change. |
+| changed | src/main/java/com/moddingfromamod/datapack/ItemPropertiesGameTest.java | ok | ItemParser returns ItemInput; createItemStack(1) builds the same stack the two-step did. |
+| changed | src/main/java/com/moddingfromamod/datapack/ItemYieldGameTest.java | ok | ItemParser returns ItemInput; createItemStack(1), same stack. |
+| changed | src/main/java/com/moddingfromamod/datapack/NewClassBehaviourGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/datapack/QuarantineGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/datapack/TurnIntoGameTest.java | ok | Recipe.assemble lost its registry argument; same result read. |
+| changed | src/main/java/com/moddingfromamod/datapack/VictimTagInstallGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/entity/WishMobEntity.java | ok | ServerBossEvent takes a UUID: a fresh random one, as vanilla bosses do. |
+| changed | src/main/java/com/moddingfromamod/entity/WishMobIdentityGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/event/EventDirector.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/event/EventMotionGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/event/VortexGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/event/catching/BlockHits.java | ok | only 26.1 API renames: level.random->getRandom(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/event/catching/Effects.java | ok | only 26.1 API renames: level.random->getRandom(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/event/design/EventDesigns.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/event/design/EventToolGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/event/design/EventWhenGameTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/event/motion/VortexMotion.java | ok | only 26.1 API renames: #dirt->#substrate_overworld (same ten blocks); Transformation record accessors. Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/gatec/ClientHarness.java | ok | getToUpload() gone in 26.1 (commented; compile queue is the remaining idle signal); LevelSettings takes DifficultySettings and no GameRules - the old ClientWorlds.rules() was the defaults anyway, so nothing lost (rules() is now unused, a harmless test-harness leftover). |
+| changed | src/main/java/com/moddingfromamod/gatec/ItemModelProbe.java | ok | pickParticleIcon->pickParticleMaterial().sprite(); same sprite name. |
+| changed | src/main/java/com/moddingfromamod/gatec/RigDriftMeter.java | ok | only 26.1 API renames: getTags()->entityTags(); Transformation record accessors. Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/gatec/VanillaClipsClientTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/gatec/VanillaDeathClientTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/gatec/VanillaHairClientTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/gatec/VanillaLegsClientTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/gatec/VanillaLightClientTest.java | ok | ChunkPos.asLong->pack; same key. |
+| changed | src/main/java/com/moddingfromamod/gatec/VanillaLocomotionClientTest.java | ok | only 26.1 API renames: getTags()->entityTags(); day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/gatec/VanillaPitchClientTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/gatec/VanillaStageClientTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/gatec/VanillaStateClientTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/gatec/VanillaTwoClientTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/gatec/VanillaWishClientTest.java | ok | only 26.1 API renames: getTags()->entityTags(); day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/gatec/WishDriver.java | ok | CharacterEvent lost its modifiers argument (was 0); same typed char. |
+| changed | src/main/java/com/moddingfromamod/item/CallPets.java | ok | only 26.1 API renames: getTags()->entityTags(); displayClientMessage(...,true)->sendOverlayMessage. Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/CustomCatch.java | ok | only 26.1 API renames: level.random->getRandom(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/GoHome.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/Grapple.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/Locate.java | ok | generateStructures read from getWorldGenSettings().options() (moved off WorldData); same flag. |
+| changed | src/main/java/com/moddingfromamod/item/LocateGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/MagicBlockGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/MineArea.java | not-ok | onBreak takes 26.1's BreakBlockEvent (BlockEvent subclass, cancellable, getPlayer/getPos/getState - same hook, inventory item ok), but the now-unused import net.neoforged.neoforge.event.level.BlockEvent is left at line 24 (P2: a leftover the port made obsolete). |
+| changed | src/main/java/com/moddingfromamod/item/ModItems.java | ok | registerItem takes a Properties supplier in NeoForge 26.1; same properties. |
+| changed | src/main/java/com/moddingfromamod/item/OffhandClickMatrixGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/OffhandMatrix.java | ok | BundleContents holds ItemStackTemplate; counts read via count(); same fixtures. |
+| changed | src/main/java/com/moddingfromamod/item/OnBlockShapeGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/OnShotShapeGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/PutAtGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/ReflectProjectiles.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/Reveal.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/RevealGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/StrongerWhen.java | ok | day time via mv.DayTime; rain/thunder from getWeatherData() (moved off LevelData). Reads p.level() where the local l is the same level - style only. |
+| changed | src/main/java/com/moddingfromamod/item/StrongerWhenGameTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/Tidy.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/Trail.java | ok | only 26.1 API renames: level.random->getRandom(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/VanillaCarrierAbilityGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(); interactOn through mv.Interact (26.1 hit-location argument, box centre). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/VanillaCarrierBehaviourGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/WishBoltGuard.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/WishItemGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/WishShapeEvents.java | not-ok | onBreak takes 26.1's BreakBlockEvent (same hook, inventory item ok), but the now-unused import net.neoforged.neoforge.event.level.BlockEvent is left at line 13 (P2 leftover). |
+| changed | src/main/java/com/moddingfromamod/lite/LiteProbe.java | ok | sendOverlayMessage replaces displayClientMessage(..,true); the census label follows it. |
+| changed | src/main/java/com/moddingfromamod/lite/StockAtomStage.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/lite/StockHairStage.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/lite/StockHotbarProbe.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/lite/StockWalkStage.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/lite/WatchPinStage.java | ok | BundleContents of ItemStackTemplate; same counts. |
+| changed | src/main/java/com/moddingfromamod/mixin/BatRideMixin.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mixin/CarrierGlowFlagMixin.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mixin/EntityLookupIndexMixin.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mixin/ProxyProjectileMixin.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mixin/RigBundleBroadcastMixin.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mixin/RigMoveRotationMixin.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mixin/RigTrackerCadenceMixin.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mixin/RigWalkAnimationMixin.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mob/Creatures.java | ok | Entity::getTags->Entity::entityTags; same set. |
+| changed | src/main/java/com/moddingfromamod/mob/MobIdentityGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mob/RealMobBehaviours.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mob/RealMobBehavioursGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mob/RideSeat.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mob/SpawnPerfProbe.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mob/SummonSetupGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/mob/WishMobLimit.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/paint/ModPaint.java | ok | block properties passed as a supplier (ModPaint::panelProperties) as 26.1 registration wants. |
+| changed | src/main/java/com/moddingfromamod/place/PlaceCheck.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/rules/WorldRules.java | ok | EntityType.is(TagKey) gone; builtInRegistryHolder().is(tag), same test; plus getTags->entityTags. |
+| changed | src/main/java/com/moddingfromamod/rules/WorldRulesGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/selector/SelectorIndexGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/test/contract/ContractWorldGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/test/contract/WishedVanillaMobLimitsGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/testing/BehaviourExercise.java | ok | only 26.1 API renames: getTags()->entityTags(); day time/weather through mv.DayTime (26.1 world clock, server weather); interactOn through mv.Interact (26.1 hit-location argument, box centre). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/testing/FilmOnlooker.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/testing/MockPlayerNetwork.java | ok | only 26.1 API renames: ChunkPos is a record (containing, x()/z(), pack). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/testing/PlotChild.java | ok | only 26.1 API renames: ChunkPos is a record (containing, x()/z(), pack). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/testing/RigProbe.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/testing/StarterShow.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/testing/TestPlots.java | ok | only 26.1 API renames: ChunkPos is a record (containing, x()/z(), pack). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/testing/gt/GameTestAdapter.java | ok | TestEnvironmentDefinition is generic and TestData/structure info gain a trailing int (0, the default); harness-only. |
+| changed | src/main/java/com/moddingfromamod/vanilla/AdoptPerfProbe.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/ArchetypeLifeGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/CarrierState.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/CreatureLife.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/CreatureResolverGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/DisplayRig.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/FlierCarrierLightGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/HisCreatureGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/HitProxies.java | ok | only 26.1 API renames: getTags()->entityTags(); interactOn through mv.Interact (26.1 hit-location argument, box centre). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/HitProxyCensusGameTest.java | ok | only 26.1 API renames: Transformation record accessors. Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/HitProxyGameTest.java | ok | only 26.1 API renames: interactOn through mv.Interact (26.1 hit-location argument, box centre). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/InstinctGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/ModifyMobReachesTheRigGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/MountLeashAndHornGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(); interactOn through mv.Interact (26.1 hit-location argument, box centre). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/ReshapeInPlaceGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RideAndTriggersGameTest.java | ok | only 26.1 API renames: interactOn through mv.Interact (26.1 hit-location argument, box centre). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RideFitProbeGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(); interactOn through mv.Interact (26.1 hit-location argument, box centre). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigAbilities.java | ok | only 26.1 API renames: getTags()->entityTags(); level.random->getRandom(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigFitGameTest.java | ok | only 26.1 API renames: ChunkPos is a record (containing, x()/z(), pack); Transformation record accessors. Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigForkGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigInstincts.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigPerfProbe.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigPowers.java | ok | only 26.1 API renames: getTags()->entityTags(); ServerBossEvent takes a UUID (fresh random, as vanilla). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigReadout.java | ok | only 26.1 API renames: getTags()->entityTags(); Transformation record accessors. Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigReloadGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(); ChunkPos is a record (containing, x()/z(), pack). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigRemovalGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(); ChunkPos is a record (containing, x()/z(), pack). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigTalk.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigThrowGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigUndoGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/RigVeilService.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/SculptAbilitiesOnRigGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(); interactOn through mv.Interact (26.1 hit-location argument, box centre). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/SpawnInPlainSightGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/SpawnTellsTheTruthGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/SpeciesOnRigGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/VanillaRigAnimator.java | ok | only 26.1 API renames: getTags()->entityTags(); day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/VanillaRigBridge.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/VanillaRigBridgeGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/VanillaRigSurvivalGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/WishPreviewGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/vanilla/WishShimmer.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/BuilderAgainGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(); ClickType->ContainerInput (renames.tsv). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/ClaimSubjectGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/ClaimWorld.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/CommandGuard.java | ok | new 26.1 root /swing gets its row, DENY with a reason (CommandPolicyGameTest requires a row; deny is the no-row default). |
+| changed | src/main/java/com/moddingfromamod/wish/CommandTrialGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/KeptIsNotAPropGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/LiveFit.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/LiveFitWatch.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/LivingMobIsNotAPropGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/PoolProbe.java | ok | only 26.1 API renames: ChunkPos is a record (containing, x()/z(), pack). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/WatchPinGameTest.java | ok | only 26.1 API renames: interactOn through mv.Interact (26.1 hit-location argument, box centre); ClickType->ContainerInput (renames.tsv). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/WishFeedback.java | ok | show(): overlay -> sendOverlayMessage, else sendSystemMessage - the two halves of displayClientMessage(line, overlay), same packets. |
+| changed | src/main/java/com/moddingfromamod/wish/WishProgress.java | ok | ServerBossEvent UUID; action bar via sendOverlayMessage; same text. |
+| changed | src/main/java/com/moddingfromamod/wish/WishTryGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/WisherSelectorGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/reveal/Fx.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/reveal/GrandRevealGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wish/reveal/WishOrbs.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderAbilityGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(); day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderCreatureAbilityGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderEditGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderEventGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderMaxProbe.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderRuleGameTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderSpikesGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderWorkingBuildsGameTest.java | ok | only 26.1 API renames: #dirt->#substrate_overworld (same ten blocks); level.random->getRandom(); FarmBlock->FarmlandBlock. Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/world/ClampRuleGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/world/GoalGuide.java | ok | advancement icon is an ItemStackTemplate: item().value(), same id. |
+| changed | src/main/java/com/moddingfromamod/world/ReplayWorldRulesGameTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/world/ScopedPacksGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(); ChunkPos is a record (containing, x()/z(), pack). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/world/SmallBaseCreatureGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/world/Wished.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/world/WorldWishesGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/test/java/com/moddingfromamod/datapack/CbScriptCorpusTest.java | ok | adds 26.1.2 data pack format 101, matching the starters' pack.mcmeta. |
+| changed | src/test/java/com/moddingfromamod/vanilla/AtomNormalPathTest.java | ok | MatrixUtil.isOrthonormal removed; checkProperty(m, PROPERTY_ORTHONORMAL) is the same predicate, comment says why. |
+| changed | src/test/java/com/moddingfromamod/wish/NoQueueLanguageTest.java | ok | also recognises sendOverlayMessage( as a player-facing send - keeps the check covering the new call. |
+| changed | src/test/java/com/moddingfromamod/wish/WishFeedbackSaidTest.java | ok | counts sendOverlayMessage too; show() now has two sends, so 3, commented. |
+| changed | versions/26.1.2.properties | ok | renamed from 1.21.11.properties; only minecraft/neo/java versions changed (Java 25 is 26.1's); header comment is the authors' inherited text. |
+| deleted | versions/1.21.11.properties | ok | the 1.21.11 versions file, renamed to versions/26.1.2.properties (see that row); the build reads the target's file only. |
+| renames | .port/26.1.2/renames.tsv @7f67b0429561 | ok | three rows: ClickType->ContainerInput, handleInventoryMouseClick->handleContainerInput, BlockTags.DIRT->SUBSTRATE_OVERWORLD (checked: 26.1.2 #substrate_overworld = #dirt+#mud+#moss_blocks+#grass_blocks = 1.21.11's ten #dirt blocks). getTags->entityTags by hand, noted. |
+| resources | src/main/resources/assets/wishpack/items @f8e71cb4c167 | ok | hotbar.json regenerated: one case added (minecraft:golden_dandelion), none removed or changed. |
+| resources | src/main/resources/data/moddingfromamod/tags @1b858cd0888b | ok | changeable.json #minecraft:dirt->#minecraft:substrate_overworld, the same ten blocks on 26.1. |
+| resources | src/main/resources/items/hotbar-badge.json @51bae6ab528a | not-ok | golden_dandelion added to the flat list (right), but the provenance field "minecraft" now reads "minecraft" instead of "26.1.2": tools/gen-hotbar-badge.py takes jar.parent.name, and build/minecraft/client-26.1.2.jar's parent is build/minecraft. Nothing reads the field; a wrong record (26.2, 26.3 too). |
+| resources | src/main/resources/precompiled/manifest.json @ee50c00ae586 | ok | fingerprint only, for the re-precompiled ready-mades. |
+| resources | src/main/resources/precompiled/ready-mades.json.gz @0915dd1ced64 | not-ok | 152 entries as before, pack_format 94->101, but every machine output that is a wished food (24 entries, 120 give lines) lost its minecraft:food={...,can_always_eat:true} (#173): 1.21.8 and 1.21.11 carry 120, 26.1.2/26.2/26.3 carry 0. The skeletons were recorded in-game, so MakeItemTool.alwaysEdibleFood returns empty on 26.1.2 (its catch(Throwable) hides why). AlwaysEdible's click and 1 s inventory sweep still fix the stack, so mostly invisible, but the give-line half of #173 is gone. |
+| resources | src/main/resources/starter-library/datapacks/breath_cone_pet_dragon @b9e48b350192 | ok | zip unpacked and compared: only pack.mcmeta pack_format/supported formats 94->101 (26.1.2); every function file identical. |
+| resources | src/main/resources/starter-library/datapacks/colour_cycle_rainbow_axolotl @fc0ef68e4dff | ok | zip unpacked and compared: only pack.mcmeta pack_format/supported formats 94->101 (26.1.2); every function file identical. |
+| resources | src/main/resources/starter-library/datapacks/double_jump_boots_jump @4b822cb68f3b | ok | zip unpacked and compared: only pack.mcmeta pack_format/supported formats 94->101 (26.1.2); every function file identical. |
+| resources | src/main/resources/starter-library/datapacks/lightning_sword_lightning @48a3df51add2 | ok | zip unpacked and compared: only pack.mcmeta pack_format/supported formats 94->101 (26.1.2); every function file identical. |
+| resources | src/main/resources/starter-library/datapacks/lucky_block_outcome_table @8c7e8c89b60c | ok | zip unpacked and compared: only pack.mcmeta pack_format/supported formats 94->101 (26.1.2); every function file identical. |
+| resources | src/main/resources/starter-library/datapacks/on_land_trex @6173720dfbb9 | ok | zip unpacked and compared: only pack.mcmeta pack_format/supported formats 94->101 (26.1.2); every function file identical. |
+| resources | src/main/resources/starter-library/datapacks/periodic_trex @e29ec902422e | ok | zip unpacked and compared: only pack.mcmeta pack_format/supported formats 94->101 (26.1.2); every function file identical. |
+| resources | src/main/resources/starter-library/datapacks/slushie_machine_load_and_pour @404121b61b22 | ok | zip unpacked and compared: only pack.mcmeta pack_format/supported formats 94->101 (26.1.2); every function file identical. |
+| resources | src/main/resources/starter-library/datapacks/slushie_plain @375e6fd74268 | ok | zip unpacked and compared: only pack.mcmeta pack_format/supported formats 94->101 (26.1.2); every function file identical. |
+| resources | src/main/resources/starter-library/datapacks/teleport_wand_teleport @0a47286ade55 | ok | zip unpacked and compared: only pack.mcmeta pack_format/supported formats 94->101 (26.1.2); every function file identical. |
+| resources | src/main/resources/starter-library/datapacks/tiny_cookie_grow @52b7cd6ad208 | ok | zip unpacked and compared: only pack.mcmeta pack_format/supported formats 94->101 (26.1.2); every function file identical. |
+| resources | src/main/resources/tools/cbscript.SOURCE @c289d702889d | ok | compiler vendored from java-port-26.1.2 eace6ad (was java-port-1.21.11), as the version wants. |
+| item | main:com/moddingfromamod/item/MineArea.java#event:@SubscribeEvent BlockEvent.BreakEvent | ok | accounted: NeoForge 26.1 renamed BlockEvent.BreakEvent to event.level.block.BreakBlockEvent (a BlockEvent, ICancellableEvent, getPlayer/getPos/getState - checked in the universal jar); the @SubscribeEvent onBreak hook is kept on it. |
+| item | main:com/moddingfromamod/item/WishShapeEvents.java#event:@SubscribeEvent BlockEvent.BreakEvent | ok | accounted: same rename, BreakEvent -> BreakBlockEvent; @SubscribeEvent onBreak kept on it. |
+| item | main:com/moddingfromamod/mixin/RigBundleBroadcastMixin.java#injection:@Inject method=broadcast(Lnet/minecraft/network/protocol/Packet;)V @At(value="HEAD") | ok | accounted: 1.21.10 renamed TrackedEntity.broadcast to sendToTrackingPlayers(Packet) (inherited, unchanged here); 26.1.2 ChunkMap$TrackedEntity still has it and the shadowed entity/seenBy fields (javap), so the HEAD inject still applies. |
