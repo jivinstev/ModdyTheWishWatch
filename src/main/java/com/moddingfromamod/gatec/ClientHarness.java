@@ -92,12 +92,11 @@ public final class ClientHarness {
      */
     public static int[][] settledStage(Minecraft mc, Path sigDir, int ticks, java.util.function.Supplier<int[][]> grab) {
         var sections = mc.levelRenderer.getSectionRenderDispatcher();
-        boolean idle = sections == null || (sections.isQueueEmpty() && sections.getToUpload() == 0);
+        boolean idle = sections == null || sections.isQueueEmpty();   // 26.1 dropped getToUpload(): the compile queue is the one count left
         switch (STAGE.step(ticks, idle)) {
             case GIVE_UP -> {
                 String busy = idle ? "the chunk sections were idle"
-                        : "chunk sections still building: " + sections.getCompileQueueSize() + " queued, "
-                        + sections.getToUpload() + " to upload";
+                        : "chunk sections still building: " + sections.getCompileQueueSize() + " queued";
                 String diff = STAGE.lastDiff();
                 couldNotRun(sigDir, "the empty stage never settled within " + STAGE_SETTLE_MAX + " client ticks ("
                         + busy + "; last frame diff: " + (diff == null ? "no two frames taken" : diff)

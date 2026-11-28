@@ -72,7 +72,7 @@ public final class WorldWishesGameTest {
                     Component.literal("not fast: " + m.getAttributeBaseValue(Attributes.MOVEMENT_SPEED)));
             // the boss: the same spec, uncapped
             helper.assertTrue(b.getMaxHealth() == 45f && b.getAttributeValue(Attributes.ATTACK_DAMAGE) == 5.5
-                            && b.getTags().contains(WorldWishes.UNCAPPED_TAG),
+                            && b.entityTags().contains(WorldWishes.UNCAPPED_TAG),
                     Component.literal("the uncapped boss was held: " + b.getMaxHealth() + " / "
                             + b.getAttributeValue(Attributes.ATTACK_DAMAGE)));
             // a ceiling below a plain husk never makes it weaker than one
@@ -81,7 +81,7 @@ public final class WorldWishesGameTest {
                             + p.getAttributeValue(Attributes.ATTACK_DAMAGE)));
             for (LivingEntity e : List.of(m, b, p)) {
                 helper.assertTrue(Wished.isWorldWished(e) && module.equals(Wished.worldOwnerOf(e).orElse("")),
-                        Component.literal("not marked as the world's: " + e.getTags()));
+                        Component.literal("not marked as the world's: " + e.entityTags()));
                 helper.assertTrue(!Wished.isWished(e), Component.literal("a world's monster reads as a PLAYER's wish"));
             }
             helper.assertTrue(WorldWishes.pending(module) == 0, Component.literal("still pending after arriving"));
@@ -250,7 +250,7 @@ public final class WorldWishesGameTest {
             LivingEntity c = copy.get();
             helper.assertTrue(c != null && c.isAlive(), Component.literal("the copy has not arrived"));
             helper.assertTrue(Wished.isWorldWished(c) && !Wished.isWished(c),
-                    Component.literal("the world's golem reads as a player's wish: " + c.getTags()));
+                    Component.literal("the world's golem reads as a player's wish: " + c.entityTags()));
             // its design is How strong 3 (150 health); the world held the copy at 40, and nothing undoes that
             helper.assertTrue(c.getMaxHealth() <= 40f, Component.literal("the design's copy has " + c.getMaxHealth()
                     + " health, over the ceiling of 40"));

@@ -1489,9 +1489,9 @@ public final class ContractWorldGameTest {
                 "summon minecraft:creeper " + at + " {NoAI:1b,Tags:[\"gt80_wish\"]}"));
         var box = new net.minecraft.world.phys.AABB(p).inflate(4);
         var world = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Creeper.class, box,
-                c -> c.getTags().contains("gt80_world"));
+                c -> c.entityTags().contains("gt80_world"));
         var wish = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Creeper.class, box,
-                c -> c.getTags().contains("gt80_wish"));
+                c -> c.entityTags().contains("gt80_wish"));
         int counted = com.moddingfromamod.mob.WishMobLimit.live(level.dimension(), kind) - liveBefore;
         world.forEach(net.minecraft.world.entity.Entity::discard);
         wish.forEach(net.minecraft.world.entity.Entity::discard);

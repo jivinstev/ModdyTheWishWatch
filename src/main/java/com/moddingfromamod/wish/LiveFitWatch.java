@@ -149,7 +149,7 @@ public final class LiveFitWatch {
                 || mob instanceof Player) {
             return;
         }
-        if (LiveFit.markedByTags(mob.getTags()) || com.moddingfromamod.world.Wished.isWished(mob)) {
+        if (LiveFit.markedByTags(mob.entityTags()) || com.moddingfromamod.world.Wished.isWished(mob)) {
             WHERE.put(mob.getUUID(), mob.level().dimension());
             SEEN.fitted(mob.getUUID(), regionAt(mob));
             if (event.loadedFromDisk() && LiveFit.speciesOf(mob) == null && MakeGate.anyWorld()) {

@@ -98,7 +98,7 @@ public final class WishedVanillaMobLimitsGameTest {
 
     private static LivingEntity tagged(ServerLevel level, String tag) {
         for (Entity e : level.getAllEntities()) {
-            if (e instanceof LivingEntity l && e.getTags().contains(tag) && e.isAlive()) {
+            if (e instanceof LivingEntity l && e.entityTags().contains(tag) && e.isAlive()) {
                 return l;
             }
         }
@@ -172,7 +172,7 @@ public final class WishedVanillaMobLimitsGameTest {
             check(helper, wolf != null, "waiting for the Super Wolf");
             heldAtTheLimits(helper, wolf, "the hotbar's Super Wolf");
             check(helper, owner.equals(LiveFit.fitOwnerOf(wolf)),
-                    "the wolf does not remember whose limits hold it: " + wolf.getTags());
+                    "the wolf does not remember whose limits hold it: " + wolf.entityTags());
 
             // a round that lets health out further: the refit must SEE both wolves and raise them
             ContractWorld.round(owner, 2);
@@ -252,7 +252,7 @@ public final class WishedVanillaMobLimitsGameTest {
                 nbt.discard();
             }
         });
-        check(helper, !LiveFit.markedByTags(wolf.getTags()), "the world's own wolf starts unmarked: " + wolf.getTags());
+        check(helper, !LiveFit.markedByTags(wolf.entityTags()), "the world's own wolf starts unmarked: " + wolf.entityTags());
 
         String nbtTag = tag + "n";
         asWish(p, "cmd", () -> out.set(new RunCommandTool().call(commands(
@@ -278,13 +278,13 @@ public final class WishedVanillaMobLimitsGameTest {
                     "an attribute command left the wild wolf at " + wolf.getMaxHealth() + " health");
             check(helper, wolf.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) == 100.0,
                     "its base was rewritten instead of held: " + wolf.getAttributeBaseValue(Attributes.ATTACK_DAMAGE));
-            check(helper, wolf.getTags().contains(LiveFit.TOUCHED_TAG) && p.getUUID().equals(LiveFit.fitOwnerOf(wolf)),
-                    "the changed wolf is not marked as held for its wisher: " + wolf.getTags());
+            check(helper, wolf.entityTags().contains(LiveFit.TOUCHED_TAG) && p.getUUID().equals(LiveFit.fitOwnerOf(wolf)),
+                    "the changed wolf is not marked as held for its wisher: " + wolf.entityTags());
             LivingEntity nbt = tagged(helper.getLevel(), nbtTag);
             check(helper, nbt != null, "the summon with NBT attributes made nothing");
             heldAtTheLimits(helper, nbt, "a summon whose NBT set attack 100");
-            check(helper, !nbt.getTags().contains(LiveFit.TOUCHED_TAG) && p.getUUID().equals(LiveFit.fitOwnerOf(nbt)),
-                    "the summoned wolf is a wish's own, held for its wisher: " + nbt.getTags());
+            check(helper, !nbt.entityTags().contains(LiveFit.TOUCHED_TAG) && p.getUUID().equals(LiveFit.fitOwnerOf(nbt)),
+                    "the summoned wolf is a wish's own, held for its wisher: " + nbt.entityTags());
             double strongAttack = other.getAttributeValue(Attributes.ATTACK_DAMAGE);
             check(helper, strongAttack <= ContractWorld.HARDEST + EPS,
                     "Strength X left the other wolf at attack " + strongAttack);
@@ -335,8 +335,8 @@ public final class WishedVanillaMobLimitsGameTest {
                         EntitySpawnReason.SPAWN_ITEM_USE, true, false);
                 check(helper, wolf != null, "the egg hatched nothing");
                 hatched.set(wolf);
-                check(helper, wolf.getTags().contains(LiveFit.HELD_TAG) && p.getUUID().equals(LiveFit.fitOwnerOf(wolf)),
-                        "the hatched wolf does not carry the egg's mark: " + wolf.getTags());
+                check(helper, wolf.entityTags().contains(LiveFit.HELD_TAG) && p.getUUID().equals(LiveFit.fitOwnerOf(wolf)),
+                        "the hatched wolf does not carry the egg's mark: " + wolf.entityTags());
                 // a change no wish scope sees (a grown-up's own command, a held weapon): the watch catches it
                 wolf.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(100.0);
                 wolf.getAttribute(Attributes.MAX_HEALTH).setBaseValue(300.0);

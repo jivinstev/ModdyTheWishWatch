@@ -238,7 +238,7 @@ public final class LiveFit {
         }
         LiveFitWatch.track(mob);
         if (owner != null && !owner.equals(fitOwnerOf(mob))) {
-            mob.getTags().removeIf(t -> t.startsWith(FIT_OWNER_PREFIX));
+            mob.entityTags().removeIf(t -> t.startsWith(FIT_OWNER_PREFIX));
             mob.addTag(FIT_OWNER_PREFIX + owner);
         } else {
             owner = fitOwnerOf(mob);
@@ -303,7 +303,7 @@ public final class LiveFit {
 
     /** Did a wish bring this body into the world (not merely change one the world made)? */
     static boolean madeByAWish(LivingEntity mob) {
-        return com.moddingfromamod.world.Wished.isWished(mob) || mob.getTags().contains(HELD_TAG);
+        return com.moddingfromamod.world.Wished.isWished(mob) || mob.entityTags().contains(HELD_TAG);
     }
 
     /**
@@ -311,7 +311,7 @@ public final class LiveFit {
      * own kind's default for a stat (a wild warden a wish slowed keeps its own bite). Pure but for the type's table.
      */
     static Map<String, Double> heldTo(LivingEntity mob, Map<String, Double> limits) {
-        if (limits.isEmpty() || madeByAWish(mob) || !mob.getTags().contains(TOUCHED_TAG)) {
+        if (limits.isEmpty() || madeByAWish(mob) || !mob.entityTags().contains(TOUCHED_TAG)) {
             return limits;
         }
         @SuppressWarnings("unchecked")
@@ -354,7 +354,7 @@ public final class LiveFit {
 
     /** The wisher a species-less wished body was fitted for ({@link #FIT_OWNER_PREFIX}), or null. */
     public static UUID fitOwnerOf(LivingEntity mob) {
-        for (String t : mob.getTags()) {
+        for (String t : mob.entityTags()) {
             if (t.startsWith(FIT_OWNER_PREFIX)) {
                 try {
                     return UUID.fromString(t.substring(FIT_OWNER_PREFIX.length()));
@@ -369,7 +369,7 @@ public final class LiveFit {
     /** Is this a wished body {@link #applyWished} fits: no species, and a wish's mark or a wisher on it? */
     static boolean fitsAsWished(LivingEntity mob) {
         return speciesOf(mob) == null && !(mob instanceof net.minecraft.world.entity.player.Player)
-                && (markedByTags(mob.getTags()) || com.moddingfromamod.world.Wished.isWished(mob));
+                && (markedByTags(mob.entityTags()) || com.moddingfromamod.world.Wished.isWished(mob));
     }
 
     /** Do these tags mark a body the world's limits hold (a wish's mark, a wisher, held or touched)? Pure. */
