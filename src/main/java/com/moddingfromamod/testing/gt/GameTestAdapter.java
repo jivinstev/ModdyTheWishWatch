@@ -194,7 +194,7 @@ public final class GameTestAdapter {
                             new TestEnvironmentDefinition.AllOf(List.of()));
                     Identifier sid = CoverageMap.settleId(cls);
                     e.registerTest(sid, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, sid),
-                            new TestData<>(settle, Identifier.fromNamespaceAndPath(sid.getNamespace(), "empty_test"),
+                            new TestData<>(settle, net.minecraft.world.level.Level.OVERWORLD, Identifier.fromNamespaceAndPath(sid.getNamespace(), "empty_test"),
                                     CoverageMap.SETTLE_TIMEOUT_TICKS, 0, true,
                                     net.minecraft.world.level.block.Rotation.NONE, false, 1, 1, false, 0)));
                 }
