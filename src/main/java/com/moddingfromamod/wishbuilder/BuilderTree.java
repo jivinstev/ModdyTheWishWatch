@@ -378,6 +378,27 @@ public final class BuilderTree {
                 tune = tuneSlots(g);
             }
         }
+        // every other Minecraft item this world offers (#234), behind "🧰 Any Minecraft item…": an entry like a stock
+        // item's, its words its own name, and each power that fits it lists it.
+        for (BuilderItemPowers.Stock listed : ItemBases.all()) {
+            BuilderItemPowers.Stock st = BuilderItemPowers.tiered(listed, allow.itemTier());
+            if (st == null || !allow.ids().contains("shape:" + st.shape())) {
+                continue;
+            }
+            List<BuilderItemPowers.Power> fitting = BuilderItemPowers.fitting(st).stream().filter(allow::offers)
+                    .filter(w -> !w.id().equals(BuilderTurnInto.POWER))   //: its From/To pages are the stock items' (below)
+                    .toList();
+            if (fitting.isEmpty()) {
+                continue;
+            }
+            String sid = BuilderFlow.STOCK_PREFIX + st.id();
+            shapes.add(new Entry(sid, st.label(), st.words(), Map.of(), Map.of("trigger", st.shape())));
+            for (BuilderItemPowers.Power w : fitting) {
+                String pid = "itempower:" + w.id();
+                fits.computeIfAbsent(pid, k -> new ArrayList<>()).add(sid);
+                powers.putIfAbsent(pid, new Entry(pid, w.label(), w.words(), Map.of(), Map.of()));
+            }
+        }
         List<Entry> ps = new ArrayList<>();
         String turn = "itempower:" + BuilderTurnInto.POWER;
         String show = "itempower:" + BuilderLooks.SHOW;

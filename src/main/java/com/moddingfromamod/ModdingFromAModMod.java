@@ -74,6 +74,7 @@ public class ModdingFromAModMod {
         }
         // The agent endpoint (Claude connects here). Process-lifetime, started at common setup.
         modEventBus.addListener(com.moddingfromamod.agent.WishAgent::onCommonSetup);
+        modEventBus.addListener(com.moddingfromamod.wishbuilder.ItemBaseRegistry::onCommonSetup);   // #234: any item
 
 
         // ⚠ THE CAMERA IS DECLARED A NON-CHILD HERE, at construction, and the timing is the point.
