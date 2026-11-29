@@ -87,7 +87,7 @@ class BuiltInRules(unittest.TestCase):
     def test_a_neoforge_version_of_a_built_minecraft_is_not_an_ip(self):
         mc = sorted(LS["_MC_VERSIONS"])
         if not mc:
-            self.skipTest("this tree has no versions/*.properties")
+            self.skipTest("this tree has no versions/*.properties and no .port/<mc>/")
         for v in mc:
             self.assertEqual(self.cats("the NeoForge " + v + ".130 universal jar"), [], v)
 

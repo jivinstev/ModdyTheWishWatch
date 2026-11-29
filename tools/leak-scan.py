@@ -105,10 +105,13 @@ class Rule:
 
 
 def _minecraft_versions():
-    """The Minecraft versions this tree builds (versions/<mc>.properties), each also with a trailing ".0"."""
+    """The Minecraft versions of the ladder: the ones this tree builds (versions/<mc>.properties) and the ones whose
+    records it carries (.port/<mc>/, the rungs below a version branch, merged up with their NeoForge versions), each
+    also with a trailing ".0"."""
     out = set()
-    for f in (ROOT / "versions").glob("*.properties"):
-        v = f.name[:-len(".properties")]
+    names = [f.name[:-len(".properties")] for f in (ROOT / "versions").glob("*.properties")]
+    names += [d.name for d in (ROOT / ".port").glob("*") if d.is_dir()]
+    for v in names:
         if re.fullmatch(r"\d+(\.\d+)+", v):
             out.add(v)
             if v.count(".") == 1:
