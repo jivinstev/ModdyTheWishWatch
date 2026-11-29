@@ -7,6 +7,8 @@ re:\.isInstantenous\(\)	.isInstantaneous()
 re:\bmc\.screen\b	mc.gui.screen()
 re:\bmc\.getOverlay\(\)	mc.gui.overlay()
 re:\bmc\.levelRenderer\.getEntityStatistics\(\)	mc.levelExtractor.entityStatistics()
+re:\bmc\.levelRenderer\.getSectionRenderDispatcher\(\)	mc.levelRenderer.sectionRenderDispatcher()
+re:\bmc\.levelRenderer\.countRenderedSections\(\)	(int) mc.levelRenderer.visibleSections().stream().filter(s -> s.getSectionMesh().hasRenderableLayers()).count()
 re:\bmc\.options\.hideGui = ([^;]*);	com.moddingfromamod.gatec.ClientHarness.setHudHidden(mc, \1);
 re:new (?:net\.neoforged\.neoforge\.event\.entity\.player\.)?PlayerInteractEvent\.EntityInteract\(	com.moddingfromamod.mv.Interact.event(
 # The per-colour Blocks/Items constants are ColorCollection accessors (CATALOG V11).
