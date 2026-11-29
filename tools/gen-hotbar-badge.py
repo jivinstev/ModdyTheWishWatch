@@ -225,7 +225,10 @@ def main():
     out = RES / 'assets/wishpack/items/hotbar.json'
     if jar.exists():
         ids, flat, skip = measure(jar)
-        version = jar.parent.name
+        # build/minecraft/client-<version>.jar names its version; an older cache layout kept it as the folder
+        import re
+        m = re.fullmatch(r'client-(.+)\.jar', jar.name)
+        version = m.group(1) if m else jar.parent.name
     elif rules.exists() and out.exists():
         print('no client jar at %s: kept the committed ids' % jar, file=sys.stderr)
         d = json.loads(rules.read_text())

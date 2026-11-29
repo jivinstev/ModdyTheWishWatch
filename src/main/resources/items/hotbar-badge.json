@@ -1,7 +1,7 @@
 {
  "_comment": "The hotbar wish's Moddy badge (pack/HotbarBadge.java, tools/gen-hotbar-badge.py). IDS ONLY: which look ships, the block items the rule draws flat (minecraft:item/<path>), and the items the rule cannot draw (their proxy keeps its own picture and the glint). Measured against the client jar of the pinned Minecraft; HotbarBadgeTest fails when it is stale.",
  "look": "corner",
- "minecraft": "minecraft",
+ "minecraft": "26.2",
  "flatBlocks": [
   "minecraft:acacia_door",
   "minecraft:acacia_hanging_sign",
