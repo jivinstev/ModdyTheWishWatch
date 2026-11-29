@@ -84,6 +84,13 @@ class BuiltInRules(unittest.TestCase):
                        "neoforge 21.8.57", "version 1.21.8.0.1"):
             self.assertEqual(self.cats(benign), [], benign)
 
+    def test_a_neoforge_version_of_a_built_minecraft_is_not_an_ip(self):
+        mc = sorted(LS["_MC_VERSIONS"])
+        if not mc:
+            self.skipTest("this tree has no versions/*.properties")
+        for v in mc:
+            self.assertEqual(self.cats("the NeoForge " + v + ".130 universal jar"), [], v)
+
     def test_a_bucket_url_is_found_and_a_placeholder_is_not(self):
         self.assertEqual(self.cats("gsutil cp x " + BUCKET + "/x"), ["bucket"])
         self.assertEqual(self.cats("gs://bucket/x gs://example-thing"), [])
