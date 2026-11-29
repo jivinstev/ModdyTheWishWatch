@@ -17,8 +17,9 @@ public final class Mobs {
 
     /**
      * What {@code mob instanceof FlyingAnimal} said on 26.1.2. 26.2 removed the interface; what it marked is now the
-     * protected {@code LivingEntity.omnidirectionalAirMover()}, which only the bee and the parrot override, the two
-     * classes that implemented it.
+     * protected {@code LivingEntity.omnidirectionalAirMover()}. The bee and the parrot, the two classes that
+     * implemented it, override that method; so does 26.2's new sulfur cube, which never implemented the interface, so
+     * the test stays on the two classes rather than on the method.
      */
     public static boolean isFlyingAnimal(Object mob) {
         return mob instanceof net.minecraft.world.entity.animal.bee.Bee
