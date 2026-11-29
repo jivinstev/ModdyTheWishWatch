@@ -194,7 +194,8 @@
       "severity": "S4",
       "source": "review",
       "status": {
-        "1.21.8": "open"
+        "1.21.8": "open",
+        "26.1.2": "fixed@6e7d86b"
       },
       "title": "GATES-AB.md says Gate C runs every rig film, but gate-c.json runs them --targeted"
     },
