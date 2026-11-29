@@ -317,7 +317,7 @@ public final class WishCapture {
         }
         Session held = ACTIVE.get(player.getUUID());
         Origin origin = new Origin(player.getX(), player.getY(), player.getZ(),
-                player.getYRot(), player.getXRot(), player.isInvulnerable(), player.isNoGravity());
+                player.getYRot(), player.getXRot(), player.isPermanentlyInvulnerable(), player.isNoGravity());
         ACTIVE.put(player.getUUID(),
                 new Session(origin, held.startedMs(), held.lastActivityMs()));
         BORROWED.merge(player.getUUID(), 1, Integer::sum);

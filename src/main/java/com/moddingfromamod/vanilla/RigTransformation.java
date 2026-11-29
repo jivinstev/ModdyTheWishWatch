@@ -98,7 +98,7 @@ public final class RigTransformation {
 
     private record Frozen(Mob mob, boolean noAi, boolean invulnerable) {
         static Frozen of(Mob m) {
-            Frozen f = new Frozen(m, m.isNoAi(), m.isInvulnerable());
+            Frozen f = new Frozen(m, m.isNoAi(), m.isPermanentlyInvulnerable());
             m.setNoAi(true);
             m.setPermanentlyInvulnerable(true);
             m.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
