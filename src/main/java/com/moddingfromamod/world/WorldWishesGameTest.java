@@ -41,6 +41,14 @@ public final class WorldWishesGameTest {
     private static final Map<String, Double> CEILING = Map.of(MakeFacts.HEALTH_HALF_HEARTS, 40.0,
             MakeFacts.ATTACK_DAMAGE_HALF_HEARTS, 5.0, MakeFacts.SCALE_TIMES, 2.0);
 
+    /** Take off whatever vanilla's spawn handed it, before its first tick applies the item's modifiers (#244). */
+    private static LivingEntity emptyHanded(LivingEntity e) {
+        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            e.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        return e;
+    }
+
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
     public static void aBuilderHuskArrivesAtTheBuildersNumbersHeldAtTheCeiling(GameTestHelper helper) {
         String module = "gt_world_" + helper.getLevel().getGameTime();
@@ -48,13 +56,18 @@ public final class WorldWishesGameTest {
         AtomicReference<LivingEntity> got = new AtomicReference<>();
         AtomicReference<LivingEntity> boss = new AtomicReference<>();
         AtomicReference<LivingEntity> plain = new AtomicReference<>();
+        // The subject is the cap on the creature's OWN numbers. A husk rolls vanilla's random equipment at spawn (an
+        // iron shovel adds +3.5 attack damage on its first tick), which the cap does not hold today: 5 + 3.5 = 8.5
+        // about one run in thirty (#244). Whether a world wish's gear counts against its limits is an open design
+        // question (#258), so this test empties their hands on arrival, before that first tick, and checks the
+        // cap's arithmetic exactly. It proves nothing about gear.
         WorldWishes.creature(helper.getLevel(), module, husk("5", "3", "3"), at.x, at.y, at.z,
-                WorldWishes.Limits.of(CEILING), false, got::set);
+                WorldWishes.Limits.of(CEILING), false, e -> got.set(emptyHanded(e)));
         WorldWishes.creature(helper.getLevel(), module, husk("5", "3", "3"), at.x + 1, at.y, at.z,
-                WorldWishes.Limits.UNCAPPED, false, boss::set);
+                WorldWishes.Limits.UNCAPPED, false, e -> boss.set(emptyHanded(e)));
         WorldWishes.creature(helper.getLevel(), module, husk("4", "2", ""), at.x + 2, at.y, at.z,
                 WorldWishes.Limits.of(Map.of(MakeFacts.HEALTH_HALF_HEARTS, 10.0, MakeFacts.ATTACK_DAMAGE_HALF_HEARTS,
-                        1.0)), true, plain::set);
+                        1.0)), true, e -> plain.set(emptyHanded(e)));
         helper.runAfterDelay(WorldWishes.RISE_TICKS / 2, () -> helper.assertTrue(got.get() == null,
                 Component.literal("the husk arrived before its pillar had risen")));
         helper.succeedWhen(() -> {
