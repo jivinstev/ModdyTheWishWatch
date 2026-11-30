@@ -118,6 +118,46 @@ public final class ClientHarness {
         }
     }
 
+    // ── the stage's light ────────────────────────────────────────────────────────────────────
+
+    private static final StageLight LIGHT = new StageLight();
+    private static boolean lightGaveUp;
+
+    /**
+     * Is the film's floor lit on the CLIENT yet ({@link StageLight})? Call every tick before the first frame that
+     * counts; true once it is. Samples a 5 x 5 grid over the floor's blocks {@code x0..x1, z0..z1} at {@code floorY}:
+     * the client's raw brightness just above each, and whether it already has the floor block. A floor never lit ends
+     * the film as "could not run" (and this returns false for good), with the reading that kept it waiting.
+     */
+    public static boolean stageLit(Minecraft mc, Path sigDir, int ticks, int x0, int x1, int floorY, int z0, int z1) {
+        if (lightGaveUp || mc.level == null) {
+            return false;
+        }
+        int n = 5;
+        int[] light = new int[n * n];
+        boolean[] floor = new boolean[n * n];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                var at = new net.minecraft.core.BlockPos(x0 + (x1 - x0) * i / (n - 1), floorY + 1,
+                        z0 + (z1 - z0) * j / (n - 1));
+                floor[i * n + j] = !mc.level.getBlockState(at.below()).isAir();
+                light[i * n + j] = mc.level.getMaxLocalRawBrightness(at);
+            }
+        }
+        StageLight.Step step = LIGHT.offer(ticks, light, floor);
+        if (step == StageLight.Step.LIT) {
+            FilmDiagnosis.shared().measure("stage light", "lit after " + LIGHT.waited(ticks) + " ticks: " + LIGHT.last());
+            return true;
+        }
+        if (step == StageLight.Step.GIVE_UP) {
+            lightGaveUp = true;
+            couldNotRun(sigDir, "the stage's floor was never lit on the client within " + StageLight.MAX_TICKS
+                    + " ticks (" + LIGHT.last() + "): its light never arrived, so nothing was filmed on it");
+            mc.stop();
+        }
+        return false;
+    }
+
     // ── world ────────────────────────────────────────────────────────────────────────────────
 
     /**
