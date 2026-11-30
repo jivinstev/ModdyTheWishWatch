@@ -21,15 +21,15 @@
 # (RIG_FILMS_NOT_ON, each with its reason, printed below). The same script runs on every version branch: Port CI
 # takes .port/1.21.8/gate-c.json on every rung that has no file of its own (docs/RELEASING.md, "Gate C on every version").
 #
-# FLAKE POLICY: a film that fails is run ONCE more. Failed twice = FAIL; failed then passed = FLAKY, and
-# FLAKY is not a pass — the exit is non-zero and it says to run the film on the base branch to tell a
-# flake it inherited from one it made. Its exit code is its own (3), so Port CI's release run can tell it
-# from a failure: `.port/<mc>/gate-c.json` names it as `release_flaky_exit`, which makes a FLAKY set a
-# pass with a WARNING FLAKY row in the release notes on a release run only. This PR job stays strict.
-#
-# Exit: 0 all passed · 1 a film FAILED · 2 a film could not run (setup, no result, timeout) — the gate is
-# broken, which is not a finding about the rig · 3 every film passed, at least one only on its retry (FLAKY).
-# The worst wins: 2, then 1, then 3. With --repeat N there is no retry: 0 only when every run of every film passed.
+# FLAKE POLICY: a film that fails is run ONCE more. Failed twice = FAIL; failed then passed = FLAKY, and FLAKY
+# PASSES (the owner's rule, 2026-11-30: CI is not held hostage by flaky tests, now or later — the same rule Gate A and
+# Gate B already follow). It is never silent: the summary says FLAKY with the first attempt's verdict, the failed
+# attempt's whole explanation is in the log above, and under GitHub Actions it raises a warning annotation on the run.
+# A film that cannot run (NORUN, no result, timeout) is never retried into a pass. --repeat N (a proof run) stays
+# strict: every run must pass.
+# Exit: 0 every film passed, some perhaps only on their retry (FLAKY, said and annotated) · 1 a film FAILED twice ·
+# 2 a film could not run (setup, no result, timeout) — the gate is broken, which is not a finding about the rig.
+# The worst wins: 2, then 1. With --repeat N there is no retry: 0 only when every run of every film passed.
 #
 # A FAILED ATTEMPT EXPLAINS ITSELF IN THIS LOG (#171): its whole verdict (the film's notes and its DIAGNOSIS: every
 # frame's fingerprint, mean brightness and camera, and the quantities the oracle read), the part-drift summary, and
@@ -207,7 +207,9 @@ for mode in "${FILMS[@]}"; do
     a="${FIRST[$mode]}"; b="${SECOND[$mode]:-}"
     case "$a:$b" in
         0:) v="PASS" ;;
-        1:0) v="FLAKY — failed, then passed. Run it on the base branch to tell whose it is"; [ "$EXIT" = 0 ] && EXIT=3 ;;
+        1:0) v="PASS, FLAKY — failed, then passed its retry (first attempt: $(head -1 "$OUT/$mode.1.result" 2>/dev/null | cut -c1-200))"
+             # passes (the flake policy above), but never silently: a warning on the run, the explanation in the log
+             [ -n "${GITHUB_ACTIONS:-}" ] && echo "::warning title=Gate C flaky film ${mode}::${mode} failed, then passed its retry: $(head -1 "$OUT/$mode.1.result" 2>/dev/null | cut -c1-200 | tr -d '\r')" ;;
         1:1|1:) v="FAIL"; [ "$EXIT" = 2 ] || EXIT=1 ;;
         *) v="COULD NOT RUN (rc $a${b:+/$b}) — see $OUT/$mode.*.log"; EXIT=2 ;;
     esac
