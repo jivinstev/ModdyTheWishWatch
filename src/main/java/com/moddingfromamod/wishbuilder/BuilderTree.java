@@ -241,7 +241,94 @@ public final class BuilderTree {
             }
             kinds.add(new Kind(kt.id(), kt.label(), words(BuilderVocab.KINDS, kt.id()), forms));
         }
-        return new BuilderTree(kinds);
+        return new BuilderTree(itemsKeepToTheirOwnWords(kinds));
+    }
+
+    /**
+     * #234: a Minecraft item beyond the stock ones never takes a word that names one of the Builder's own whole makes. The
+     * chicken creature keeps "chicken" (raw chicken is no answer to "a chicken"), the heart picture keeps "heart" (the
+     * creaking heart keeps "creaking heart"). An item left with no word of its own is not read by name at all; it is
+     * still on the Builder's "Any Minecraft item" pages.
+     */
+    static List<Kind> itemsKeepToTheirOwnWords(List<Kind> kinds) {
+        if (ItemBases.all().isEmpty()) {
+            return kinds;   //: no Minecraft items handed over (a unit test, a tool): the tree as the menus build it
+        }
+        java.util.Set<String> taken = new java.util.HashSet<>();
+        for (Kind k : kinds) {
+            k.words().forEach(w -> taken.add(plainWord(w)));
+            for (Form f : k.forms()) {
+                // only what names a WHOLE make: the first slot of a form (a body, a building, a picture, an item, an
+                // event). A part's word ("horns" on a creature) or a power's is no rival: it is never a wish alone.
+                if (f.slots().isEmpty()) {
+                    continue;
+                }
+                for (Entry e : f.slots().get(0).entries()) {
+                    if (!isDerived(e.id())) {
+                        e.words().forEach(w -> taken.add(plainWord(w)));
+                    }
+                }
+            }
+        }
+        java.util.Set<String> dropped = new java.util.HashSet<>();
+        List<Kind> out = new ArrayList<>();
+        for (Kind k : kinds) {
+            List<Form> forms = new ArrayList<>();
+            for (Form f : k.forms()) {
+                List<Slot> slots = new ArrayList<>();
+                for (Slot s : f.slots()) {
+                    List<Entry> es = new ArrayList<>();
+                    for (Entry e : s.entries()) {
+                        if (!isDerived(e.id())) {
+                            es.add(e);
+                            continue;
+                        }
+                        List<String> own = e.words().stream().filter(w -> !taken.contains(plainWord(w))).toList();
+                        if (own.isEmpty()) {
+                            dropped.add(e.id());
+                        } else {
+                            es.add(new Entry(e.id(), e.label(), own, e.only(), e.facts()));
+                        }
+                    }
+                    slots.add(new Slot(s.id(), s.label(), s.most(), s.required(), s.dflt(), s.steps(), es, s.clashes()));
+                }
+                forms.add(new Form(f.id(), slots));
+            }
+            out.add(new Kind(k.id(), k.label(), k.words(), forms));
+        }
+        if (dropped.isEmpty()) {
+            return out;
+        }
+        // ...and a power no longer lists an item that is not read by name
+        List<Kind> clean = new ArrayList<>();
+        for (Kind k : out) {
+            List<Form> forms = new ArrayList<>();
+            for (Form f : k.forms()) {
+                List<Slot> slots = new ArrayList<>();
+                for (Slot s : f.slots()) {
+                    List<Entry> es = new ArrayList<>();
+                    for (Entry e : s.entries()) {
+                        Map<String, List<String>> only = new LinkedHashMap<>();
+                        e.only().forEach((slot, ids) -> only.put(slot, ids.stream().filter(id -> !dropped.contains(id)).toList()));
+                        es.add(only.equals(e.only()) ? e : new Entry(e.id(), e.label(), e.words(), only, e.facts()));
+                    }
+                    slots.add(new Slot(s.id(), s.label(), s.most(), s.required(), s.dflt(), s.steps(), es, s.clashes()));
+                }
+                forms.add(new Form(f.id(), slots));
+            }
+            clean.add(new Kind(k.id(), k.label(), k.words(), forms));
+        }
+        return clean;
+    }
+
+    private static boolean isDerived(String entryId) {
+        return entryId.startsWith(BuilderFlow.STOCK_PREFIX) && ItemBases.isItemId(entryId.substring(BuilderFlow.STOCK_PREFIX.length()));
+    }
+
+    /** A word as the matcher compares it: lower case, no marker ("horns~"), one plural "s" off. */
+    private static String plainWord(String w) {
+        String p = w.toLowerCase(java.util.Locale.ROOT).replace("~", "").trim();
+        return p.length() > 3 && p.endsWith("s") && !p.endsWith("ss") ? p.substring(0, p.length() - 1) : p;
     }
 
     private static BuilderFlow at(BuilderAllowlist allow, LibraryPresets presets, BuilderSpec.Kind kind) {

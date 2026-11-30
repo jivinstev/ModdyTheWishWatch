@@ -202,12 +202,14 @@ public final class ItemBases {
         }
         // a name's last word is a word for the item too ("horn" for the goat horn) when no other item ends in it
         Map<String, Integer> heads = new HashMap<>();
-        for (String id : shapes.keySet()) {
-            heads.merge(head(id), 1, Integer::sum);
+        // counted over EVERY item the game has, singular and plural alike: "block" ends dozens of names, so it is no
+        // word for the one block-named item that happens to be offered; "horn" ends only the goat horn's
+        for (String id : reg.keySet()) {
+            heads.merge(singular(head(id)), 1, Integer::sum);
         }
         for (BuilderItemPowers.Stock s : BuilderItemPowers.STOCK) {
             for (String w : s.words()) {
-                heads.merge(w.toLowerCase(Locale.ROOT), 2, Integer::sum);   // a stock item's word stays its own
+                heads.merge(singular(w.toLowerCase(Locale.ROOT)), 2, Integer::sum);   // a stock item's word stays its own
             }
         }
         Map<String, BuilderItemPowers.Stock> out = new LinkedHashMap<>();
@@ -216,13 +218,18 @@ public final class ItemBases {
             List<String> words = new ArrayList<>();
             words.add(label.toLowerCase(Locale.ROOT));
             String head = head(id);
-            if (!head.equals(words.get(0)) && heads.getOrDefault(head, 0) == 1) {
+            if (!head.equals(words.get(0)) && heads.getOrDefault(singular(head), 0) == 1) {
                 words.add(head);
             }
             out.put(id, new BuilderItemPowers.Stock(id, label, id, shape, id, iconFor.getOrDefault(shape, "wand"),
                     label, "", List.copyOf(words)));
         });
         return Collections.unmodifiableMap(out);
+    }
+
+    /** "blocks" → "block": a name's plural and singular are one word here. */
+    private static String singular(String w) {
+        return w.length() > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.substring(0, w.length() - 1) : w;
     }
 
     private static String head(String id) {

@@ -30,12 +30,13 @@ class ItemBasesTest {
         for (String id : List.of("goat_horn", "brush", "spyglass", "stick", "bone", "egg", "ender_pearl", "apple",
                 "golden_apple", "netherite_sword", "netherite_pickaxe", "turtle_helmet", "elytra", "shield",
                 "bucket", "water_bucket", "fishing_rod", "zombie_spawn_egg", "oak_boat", "flint_and_steel",
-                "command_block", "structure_block", "bow", "blaze_rod", "diamond_sword", "stone_sword")) {
+                "command_block", "structure_block", "bow", "blaze_rod", "diamond_sword", "stone_sword", "sand", "cake",
+                "chicken", "creaking_heart", "music_disc_blocks", "grass_block", "note_block", "fern")) {
             REGISTRY.put("minecraft:" + id, "common");
         }
         REGISTRY.put("minecraft:totem_of_undying", "uncommon");
         REGISTRY.put("minecraft:enchanted_golden_apple", "rare");
-        REGISTRY.put("othermod:magic_horn", "common");
+        REGISTRY.put("othermod:magic_trinket", "common");
     }
 
     @BeforeEach
@@ -75,7 +76,7 @@ class ItemBasesTest {
         assertNull(ItemBases.of("minecraft:bow"), "a bow IS the stock bow: offered once");
         assertNull(ItemBases.of("minecraft:blaze_rod"), "the wand's own tile is the wand");
         assertNull(ItemBases.of("minecraft:diamond_sword"), "the stock sword's own item");
-        assertNull(ItemBases.of("othermod:magic_horn"), "another mod's actions are not in the trigger table");
+        assertNull(ItemBases.of("othermod:magic_trinket"), "another mod's actions are not in the trigger table");
         BuilderItemPowers.Stock horn = BuilderItemPowers.stock("minecraft:goat_horn");
         assertNotNull(horn, "stock() finds a derived item by its registry id");
         assertEquals("minecraft:goat_horn", horn.base(), "built on the real item: every client draws it, and it is still blown");
@@ -177,5 +178,41 @@ class ItemBasesTest {
         assertEquals("itempower:pets", top.first("power"));
         BuilderSpec spec = ApprenticeMake.spec(BuilderAllowlist.REVIEWED, LibraryPresets.SHIPPED, tree, top);
         assertEquals("minecraft:goat_horn", spec.opt("stock"));
+    }
+
+    @Test
+    void anItemLeadsOnlyAsTheHeadOfTheOpeningPhrase() {
+        List<String> horn = List.of("a", "horn", "that", "calls", "my", "pets");
+        assertTrue(Apprentice.openingHead(horn, 1, 2), "a horn THAT…");
+        assertTrue(Apprentice.openingHead(List.of("a", "torch", "i", "can", "hold"), 1, 2), "a torch I can hold");
+        assertTrue(Apprentice.openingHead(List.of("give", "me", "a", "horn"), 3, 4), "the last word");
+        assertFalse(Apprentice.openingHead(List.of("a", "shovel", "that", "digs", "in", "sand"), 5, 6), "after a clause");
+        assertFalse(Apprentice.openingHead(List.of("a", "castle", "made", "of", "cake"), 4, 5), "a material");
+        assertFalse(Apprentice.openingHead(List.of("a", "chicken", "dragon"), 1, 2), "a word that describes the next");
+        assertTrue(Apprentice.derivedItem("stock:minecraft:goat_horn"));
+        assertFalse(Apprentice.derivedItem("stock:wand"), "a stock item is the Builder's own");
+    }
+
+    @Test
+    void theApprenticeNeverTurnsAMaterialATypoOrAMakesNameIntoAnItem() {
+        BuilderTree tree = BuilderTree.of(BuilderAllowlist.REVIEWED, LibraryPresets.SHIPPED);
+        Apprentice a = new Apprentice(tree, Apprentice.english());
+        for (String w : List.of("a shovel that digs super fast in sand", "a castle made of candy and cake",
+                "a ferm that calls my pets", "a goat hron that calls my pets", "chicken but mini", "an orange heart")) {
+            for (Apprentice.Pick p : a.match(w).offers()) {
+                String shape = p.first("shape");
+                assertFalse(shape.startsWith(BuilderFlow.STOCK_PREFIX) && Apprentice.derivedItem(shape),
+                        "'" + w + "' offered a Minecraft item it did not name as the thing itself: " + p);
+            }
+        }
+        // the chicken creature and the heart picture keep their names; the creaking heart keeps its own
+        BuilderTree.Slot shape = tree.kinds().stream().filter(k -> k.id().equals("item")).flatMap(k -> k.forms().stream())
+                .flatMap(f -> f.slots().stream()).filter(s -> s.id().equals("shape")).findFirst().orElseThrow();
+        assertTrue(shape.entries().stream().noneMatch(e -> e.id().equals(BuilderFlow.STOCK_PREFIX + "minecraft:chicken")),
+                "raw chicken is no answer to 'a chicken': the creature has that word");
+        assertEquals(List.of("creaking heart"), shape.entries().stream()
+                .filter(e -> e.id().equals(BuilderFlow.STOCK_PREFIX + "minecraft:creaking_heart")).findFirst().orElseThrow().words());
+        assertFalse(ItemBases.of("minecraft:music_disc_blocks").words().contains("blocks"),
+                "'blocks' ends many item names: no word for one of them");
     }
 }
