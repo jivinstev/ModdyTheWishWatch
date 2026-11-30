@@ -101,8 +101,12 @@ class MuseExecChainTest {
         assertFalse(Files.exists(tmp.resolve("muse-argv")), "the key step never ran");
 
         List<String> argv = Files.readAllLines(tmp.resolve("shim-argv"));
-        assertEquals(List.of("grade", "--timeout", "10", "--", "--json", "--model", "muse-ember-1.0"),
-                argv.subList(0, 7), "grade --timeout S -- <the muse exec args>");
+        // S is the whole seconds LEFT of the 10 s budget when the shim starts, so a busy machine can make it 9.
+        assertEquals(List.of("grade", "--timeout"), argv.subList(0, 2), "grade --timeout S -- <the muse exec args>");
+        long seconds = Long.parseLong(argv.get(2));
+        assertTrue(seconds >= 1 && seconds <= 10, "the shim's timeout is what is left of the 10 s budget: " + argv);
+        assertEquals(List.of("--", "--json", "--model", "muse-ember-1.0"), argv.subList(3, 7),
+                "grade --timeout S -- <the muse exec args>");
         assertFalse(argv.contains("--api-key-stdin"), "the subscription arm is never sent a key");
         assertTrue(argv.containsAll(MuseGrade.FLAGS.subList(0, 2)) && argv.contains("--contributor-mode")
                 && argv.get(argv.indexOf("--contributor-mode") + 1).equals("off"),
