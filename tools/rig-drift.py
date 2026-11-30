@@ -288,11 +288,13 @@ def schedule(path, rig, start, end, before=4, after=2):
     rows = [r for r in csv.DictReader(open(f)) if r.get("rig") == rig
             and start - before <= int(r["clienttick"]) <= end + after]
     out = [f"the stall ran client ticks {start}..{end}; the meter's schedule around it "
-           "(tick: gametime, position eases started, pose eases started, pose ease lengths):"]
+           "(tick: gametime, atoms, position eases started, pose eases started, pose ease lengths, the rig's yaw on the "
+           "server and as drawn):"]
     for r in rows:
         mark = " <- stall" if start <= int(r["clienttick"]) <= end else ""
-        out.append(f"  tick {r['clienttick']}: gametime {r['gametime']}, pos {r['pos_starts']}, pose {r['pose_starts']}, "
-                   f"eases {r.get('ease_hist') or '-'}{mark}")
+        out.append(f"  tick {r['clienttick']}: gametime {r['gametime']}, atoms {r.get('atoms', '?')}, pos {r['pos_starts']}, "
+                   f"pose {r['pose_starts']}, eases {r.get('ease_hist') or '-'}, yaw server {r.get('server_yaw', '?')} "
+                   f"drawn {r.get('drawn_yaw', '?')}{mark}")
     return out
 
 

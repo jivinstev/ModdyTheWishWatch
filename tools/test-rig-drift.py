@@ -151,7 +151,7 @@ with tempfile.TemporaryDirectory() as tmp:
             w.writerow([1000 + tick, tick, "abc", 40, 0, 40 if tick % 3 == 0 else 0, 0, 0, 0, "", "4x40", "", ""])
     out = subprocess.run([sys.executable, os.path.join(HERE, "rig-drift.py"), d], capture_output=True, text=True).stdout
     for want in ("(the server ran 3 ticks across it)", "the stall ran client ticks 133..136", "<- stall",
-                 "pose 40, eases 4x40"):
+                 "pose 40, eases 4x40", "atoms 40", "yaw server 0 drawn 0"):
         ok = want in out
         print(f"  {'ok ' if ok else 'BAD'}  #171 a failed stall's report says {want!r}")
         FAILS += 0 if ok else 1
