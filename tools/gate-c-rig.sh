@@ -5,6 +5,8 @@
 #     ./tools/gate-c-rig.sh                     # every film
 #     ./tools/gate-c-rig.sh --only vanillawalklook,vanillahair
 #     ./tools/gate-c-rig.sh --no-retry          # one attempt per film
+#     ./tools/gate-c-rig.sh --only vanillapitch --repeat 10   # each film N times in a row, no retry: the proof
+#                                               # that a fixed flake stays fixed (#171: "ten runs in a row on CI")
 #     ./tools/gate-c-rig.sh --list              # what it would run, and nothing else
 #     ./tools/gate-c-rig.sh --targeted [BASE]   # the core films, plus what changed since BASE (default: this
 #                                               # version's newest release below HEAD): Port CI's Gate C on every
@@ -27,7 +29,12 @@
 #
 # Exit: 0 all passed · 1 a film FAILED · 2 a film could not run (setup, no result, timeout) — the gate is
 # broken, which is not a finding about the rig · 3 every film passed, at least one only on its retry (FLAKY).
-# The worst wins: 2, then 1, then 3.
+# The worst wins: 2, then 1, then 3. With --repeat N there is no retry: 0 only when every run of every film passed.
+#
+# A FAILED ATTEMPT EXPLAINS ITSELF IN THIS LOG (#171): its whole verdict (the film's notes and its DIAGNOSIS: every
+# frame's fingerprint, mean brightness and camera, and the quantities the oracle read), the part-drift summary, and
+# for a hang the client's thread dump (client-test.sh takes one before it kills a timed-out run). A CI failure is
+# then read from the job log, without the artifact.
 #
 # Cost: ~3–5 min a film on a 4-vCPU machine (client boot included), ~35–50 min the set. Results and logs
 # go to $GATE_C_OUT (default: Port CI's $PORT_GATE_OUT, else /tmp/moddingfromamod-gate-c-rig).
@@ -40,6 +47,7 @@ cd "$REPO" || exit 2
 
 ONLY=""
 RETRY=1
+REPEAT=1
 LIST=0
 SELECT=(--list)
 while [ $# -gt 0 ]; do
@@ -51,12 +59,16 @@ while [ $# -gt 0 ]; do
         --only) ONLY="${2:-}"; shift 2 ;;
         --only=*) ONLY="${1#--only=}"; shift ;;
         --no-retry) RETRY=0; shift ;;
+        --repeat) REPEAT="${2:-}"; shift 2 ;;
+        --repeat=*) REPEAT="${1#--repeat=}"; shift ;;
         --list) LIST=1; shift ;;
         -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
         *) echo "gate-c-rig: unknown argument '$1'" >&2; exit 2 ;;
     esac
 done
 
+case "$REPEAT" in ''|*[!0-9]*|0) echo "gate-c-rig: --repeat takes a count of 1 or more" >&2; exit 2 ;; esac
+[ "$REPEAT" -gt 1 ] && RETRY=0
 MC_T="$(sed -n 's/^minecraft_version=//p' gradle.properties | head -1)"
 MOD_ID="$(sed -n 's/^mod_id=//p' gradle.properties | head -1)"
 
@@ -102,8 +114,12 @@ attempt() {
         "${GATE_C_CLIENT:-./tools/client-test.sh}" "$mode" > "$OUT/$mode.$round.log" 2>&1
     rc=$?
     cp "$sig/result" "$OUT/$mode.$round.result" 2>/dev/null || true
+    # the film's own verdict, kept whole: a part-drift failure below replaces .result with its one line
+    cp "$sig/result" "$OUT/$mode.$round.film" 2>/dev/null || true
     # the client's own log, kept per attempt: the next attempt reuses $sig, and a hang or crash is read from this
     cp "$sig/run.log" "$OUT/$mode.$round.client.log" 2>/dev/null || true
+    # a timed-out run's thread dump (client-test.sh): where it hung
+    cp "$sig/threads.txt" "$OUT/$mode.$round.threads" 2>/dev/null || true
     if [ "$rc" = 0 ] && [ -n "$drift" ] && { [ -d "$drift" ] || [ -z "${GATE_C_CLIENT:-}" ]; }; then
         if ! python3 tools/rig-drift.py "$drift" > "$OUT/$mode.$round.drift" 2>&1; then
             rc=1
@@ -119,14 +135,43 @@ attempt() {
         "$(head -1 "$OUT/$mode.$round.result" 2>/dev/null | cut -c1-400)"
 }
 
-declare -A FIRST SECOND
+# A failed attempt, explained in this log: everything the film wrote, then whatever says why it wrote nothing.
+explain() {
+    local mode="$1" round="$2" f="$OUT/$1.$2"
+    echo "gate-c-rig: ┌── $mode, attempt $round: what the film saw"
+    if [ -s "$f.film" ]; then
+        head -n 200 "$f.film" | sed 's/^/gate-c-rig: │ /'
+    else
+        echo "gate-c-rig: │ (no verdict written) — the client log's last lines and errors:"
+        { grep -E 'Exception|Caused by:|FATAL|ERROR|CLIENT_TEST' "$f.client.log" 2>/dev/null | tail -n 20
+          tail -n 25 "$f.client.log" 2>/dev/null; } | cut -c1-300 | sed 's/^/gate-c-rig: │ /'
+        sed -n '/RESULT/,$p' "$f.log" 2>/dev/null | head -n 15 | sed 's/^/gate-c-rig: │ /'
+    fi
+    if [ -s "$f.drift" ] && ! grep -q '^PASS' "$f.result" 2>/dev/null; then
+        echo "gate-c-rig: │ part drift:"
+        head -n 40 "$f.drift" | sed 's/^/gate-c-rig: │   /'
+    fi
+    if [ -s "$f.threads" ]; then
+        echo "gate-c-rig: │ the hung client's busiest threads (full dump: $f.threads):"
+        awk '/^"(Render thread|Server thread|main)"/{p=1;n=0} p&&n<30{print;n++} /^$/{p=0}' "$f.threads" \
+            | cut -c1-200 | sed 's/^/gate-c-rig: │   /'
+    fi
+    echo "gate-c-rig: └──"
+}
+
+declare -A FIRST SECOND RUNS
 : > "$OUT/round1.tsv"
 for mode in "${FILMS[@]}"; do
-    echo "gate-c-rig: $mode …"
-    IFS=$'\t' read -r rc secs verdict < <(attempt "$mode" 1)
-    FIRST[$mode]="$rc"
-    printf '%s\t%s\t%s\t%s\n' "$mode" "$rc" "$secs" "$verdict" >> "$OUT/round1.tsv"
-    echo "gate-c-rig: $mode rc=$rc in ${secs}s — ${verdict:-no result}"
+    for ((n = 1; n <= REPEAT; n++)); do
+        round=1; [ "$REPEAT" -gt 1 ] && round="r$n"
+        echo "gate-c-rig: $mode …$([ "$REPEAT" -gt 1 ] && echo " (run $n of $REPEAT)")"
+        IFS=$'\t' read -r rc secs verdict < <(attempt "$mode" "$round")
+        [ "$n" = 1 ] && FIRST[$mode]="$rc"
+        RUNS[$mode]="${RUNS[$mode]:-}$rc"
+        printf '%s\t%s\t%s\t%s\n' "$mode" "$rc" "$secs" "$verdict" >> "$OUT/round1.tsv"
+        echo "gate-c-rig: $mode rc=$rc in ${secs}s — ${verdict:-no result}"
+        [ "$rc" = 0 ] || explain "$mode" "$round"
+    done
 done
 
 if [ "$RETRY" = 1 ]; then
@@ -138,6 +183,7 @@ if [ "$RETRY" = 1 ]; then
         SECOND[$mode]="$rc"
         printf '%s\t%s\t%s\t%s\n' "$mode" "$rc" "$secs" "$verdict" >> "$OUT/round2.tsv"
         echo "gate-c-rig: $mode (again) rc=$rc in ${secs}s — ${verdict:-no result}"
+        [ "$rc" = 0 ] || explain "$mode" 2
     done
 fi
 
@@ -145,6 +191,14 @@ echo
 echo "=== RIG FILMS on Minecraft $MC_T (commit ${COMMIT:0:8}$([ "$DIRTY" = true ] && echo ', DIRTY tree')) ==="
 EXIT=0
 for mode in "${FILMS[@]}"; do
+    if [ "$REPEAT" -gt 1 ]; then
+        runs="${RUNS[$mode]}"; ok="${runs//[!0]/}"
+        if [ "${#ok}" = "$REPEAT" ]; then v="PASS $REPEAT of $REPEAT in a row"
+        elif [ -n "${runs//[01]/}" ]; then v="COULD NOT RUN in some runs (rc per run: $runs) — see $OUT/$mode.*.log"; EXIT=2
+        else v="FAIL — passed ${#ok} of $REPEAT (rc per run: $runs)"; [ "$EXIT" = 2 ] || EXIT=1; fi
+        printf '  %-18s %s\n' "$mode" "$v"
+        continue
+    fi
     a="${FIRST[$mode]}"; b="${SECOND[$mode]:-}"
     case "$a:$b" in
         0:) v="PASS" ;;

@@ -42,7 +42,26 @@ public final class Screenshots {
             throw new IllegalStateException("Screenshots.take: the GPU readback did not complete within "
                     + READBACK_WAIT_NS / 1_000_000 + " ms");
         }
+        record(image);
         return image;
+    }
+
+    /**
+     * Every frame into the film's {@link FilmDiagnosis}: its fingerprint, mean brightness and where the camera (the
+     * player's eye, which every film poses) stood. Never fails a film: a diagnosis that throws is dropped.
+     */
+    private static void record(NativeImage image) {
+        try {
+            var p = net.minecraft.client.Minecraft.getInstance().player;
+            String camera = p == null ? "no player" : String.format(java.util.Locale.ROOT,
+                    "eye (%.2f, %.2f, %.2f) yaw %.1f pitch %.1f", p.getX(), p.getEyeY(), p.getZ(), p.getYRot(), p.getXRot());
+            FilmDiagnosis.shared().frame(image.getWidth(), image.getHeight(), (x, y) -> {
+                int abgr = com.moddingfromamod.compat.Pixels.abgr(image, x, y);
+                return ((abgr & 0xFF) << 16) | (abgr & 0xFF00) | ((abgr >> 16) & 0xFF);
+            }, camera, System.currentTimeMillis());
+        } catch (RuntimeException e) {
+            System.out.println("Screenshots: frame not recorded for the diagnosis: " + e);
+        }
     }
 
     /**
