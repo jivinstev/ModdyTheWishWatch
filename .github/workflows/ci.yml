@@ -24,7 +24,7 @@
 #   gate-b-tier      the whole default tier (`ci,default`) on one runner, when started by hand. The nightly
 #                    (nightly.yml, docs/GATE_B.md) runs the same tier on main every night, split across runners.
 #   rig-films        Gate C's rig films (tools/gate-c-rig.sh: a real client under Xvfb filming each creature take, a
-#                    failed film re-run once, FLAKY red). Only on a pull request that touches what they measure
+#                    failed film re-run once; failed then passed is FLAKY, which passes with a warning on the run). Only on a pull request that touches what they measure
 #                    (`tools/rig-films.py --needed`: the atom rig, the films, the sculpt tool, the creature lesson, the
 #                    starter species), or by hand (Run workflow, rig_films). ~35-50 minutes, so never on every PR.
 #                    A film's proof run: Run workflow with rig_only=<films> and rig_repeat=10 runs those films alone,
