@@ -132,42 +132,64 @@ public final class ClientHarness {
     private static boolean lightGaveUp;
 
     /**
-     * Is the film's floor lit on the CLIENT yet ({@link StageLight})? Call every tick before the first frame that
-     * counts; true once it is. Samples a 5 x 5 grid over the floor's blocks {@code x0..x1, z0..z1} at {@code floorY}:
-     * the client's raw brightness just above each, and whether it already has the floor block. A floor never lit ends
-     * the film as "could not run" (and this returns false for good), with the reading that kept it waiting.
+     * Does the client have the light the server gave the film's floor ({@link StageLight})? Call every tick before the
+     * first frame that counts; true once it does. Samples a 5 x 5 grid over the floor's blocks {@code x0..x1, z0..z1}
+     * at {@code floorY}: the raw brightness just above each, on the client and on the integrated server (read across
+     * threads: two readings must agree), and whether the client already has the floor block. While they disagree, the
+     * floor's chunks' light is sent to the player again, whole, as vanilla sends it with a chunk. Never agreed: the
+     * film could not run (and this returns false for good), with the reading that kept it waiting.
      */
     public static boolean stageLit(Minecraft mc, Path sigDir, int ticks, int x0, int x1, int floorY, int z0, int z1) {
-        if (lightGaveUp || mc.level == null) {
+        var server = mc.getSingleplayerServer();
+        if (lightGaveUp || mc.level == null || server == null) {
             return false;
         }
+        var serverLevel = server.overworld();
         int n = 5;
-        int[] light = new int[n * n];
+        int[] client = new int[n * n];
+        int[] onServer = new int[n * n];
         boolean[] floor = new boolean[n * n];
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
                 var at = new net.minecraft.core.BlockPos(x0 + (x1 - x0) * i / (n - 1), floorY + 1,
                         z0 + (z1 - z0) * j / (n - 1));
                 floor[i * n + j] = !mc.level.getBlockState(at.below()).isAir();
-                light[i * n + j] = mc.level.getMaxLocalRawBrightness(at);
+                client[i * n + j] = mc.level.getMaxLocalRawBrightness(at);
+                onServer[i * n + j] = serverLevel.getMaxLocalRawBrightness(at);
             }
         }
-        StageLight.Step step = LIGHT.offer(ticks, light, floor);
-        if (step == StageLight.Step.LIT) {
-            FilmDiagnosis.shared().measure("stage light", "lit after " + LIGHT.waited(ticks) + " ticks: " + LIGHT.last());
-            return true;
-        }
-        if (ticks % 40 == 0 || step == StageLight.Step.GIVE_UP) {
-            FilmDiagnosis.shared().measure("stage light (waiting)", LIGHT.last() + "; at the centre "
-                    + lightBothSides(mc, new net.minecraft.core.BlockPos((x0 + x1) / 2, floorY + 1, (z0 + z1) / 2)));
-        }
-        if (step == StageLight.Step.GIVE_UP) {
-            lightGaveUp = true;
-            couldNotRun(sigDir, "the stage's floor was never lit on the client within " + StageLight.MAX_TICKS
-                    + " ticks (" + LIGHT.last() + "; at the centre " + lightBothSides(mc,
-                    new net.minecraft.core.BlockPos((x0 + x1) / 2, floorY + 1, (z0 + z1) / 2))
-                    + "): nothing was filmed on it");
-            mc.stop();
+        StageLight.Step step = LIGHT.offer(ticks, client, onServer, floor);
+        var centre = new net.minecraft.core.BlockPos((x0 + x1) / 2, floorY + 1, (z0 + z1) / 2);
+        switch (step) {
+            case LIT -> {
+                FilmDiagnosis.shared().measure("stage light", "the client agrees with the server after "
+                        + LIGHT.waited(ticks) + " ticks: " + LIGHT.last());
+                return true;
+            }
+            case RESEND -> {
+                FilmDiagnosis.shared().measure("stage light (sent again)", LIGHT.last() + "; at the centre "
+                        + lightBothSides(mc, centre));
+                server.execute(() -> {
+                    var engine = serverLevel.getLightEngine();
+                    for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
+                        for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+                            var packet = new net.minecraft.network.protocol.game.ClientboundLightUpdatePacket(
+                                    new net.minecraft.world.level.ChunkPos(cx, cz), engine, null, null);
+                            for (var player : server.getPlayerList().getPlayers()) {
+                                player.connection.send(packet);
+                            }
+                        }
+                    }
+                });
+            }
+            case GIVE_UP -> {
+                lightGaveUp = true;
+                couldNotRun(sigDir, "the client never had the light the server gave the stage's floor within "
+                        + StageLight.MAX_TICKS + " ticks (" + LIGHT.last() + "; at the centre "
+                        + lightBothSides(mc, centre) + "): nothing was filmed on it");
+                mc.stop();
+            }
+            default -> { }
         }
         return false;
     }

@@ -144,7 +144,10 @@ public final class VanillaHairClientTest {
                 }
                 case SETTLE -> {
                     holdBehind(mc);
-                    if (ticks > 40) {
+                    // the floor is the background of the face box: drawn black before the client had its light, it
+                    // was counted as face and the box grew over the hair (#171, #188)
+                    if (ticks > 40 && ClientHarness.stageLit(mc, SIG, ticks, (int) X - 10, (int) X + 10, GROUND_Y,
+                            (int) STAGE_Z - 10, (int) STAGE_Z + 10)) {
                         go(Phase.FRONT);
                     }
                 }
