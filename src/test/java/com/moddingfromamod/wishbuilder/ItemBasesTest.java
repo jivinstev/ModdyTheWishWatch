@@ -215,4 +215,53 @@ class ItemBasesTest {
         assertFalse(ItemBases.of("minecraft:music_disc_blocks").words().contains("blocks"),
                 "'blocks' ends many item names: no word for one of them");
     }
+
+    private static BuilderFlow found(String words, BuilderAllowlist allow, boolean fromGroups) {
+        BuilderFlow f = new BuilderFlow(allow, LibraryPresets.SHIPPED);
+        f.press("item");
+        if (fromGroups) {
+            f.press(ItemBases.ANY_ID);
+        }
+        assertTrue(f.page().tiles().stream().anyMatch(t -> t.id().equals(BuilderFind.TILE_ID)), "🔍 Find on " + f.step());
+        f.press(BuilderFind.TILE_ID);
+        assertTrue(f.asking());
+        f.find(words);
+        return f;
+    }
+
+    @Test
+    void findOnTheItemPagesFindsAnyItemThisWorldOffers() {
+        // #239: from What is it?, and from the Any Minecraft item page
+        for (boolean fromGroups : List.of(false, true)) {
+            BuilderFlow f = found("goat horn", BuilderAllowlist.REVIEWED, fromGroups);
+            assertTrue(f.found().stream().anyMatch(r -> r.id().equals("minecraft:goat_horn")), f.found().toString());
+            f.press(BuilderFind.RESULT_PREFIX + "minecraft:goat_horn");
+            assertEquals(BuilderFlow.Step.ITEM_POWER, f.step(), "a found item goes on to What does it do?");
+            assertTrue(f.press("itempower:pets").say().isEmpty());
+            assertEquals("minecraft:goat_horn", f.spec(Map.of()).opt("stock"));
+        }
+        // a misspelling still finds it; Back walks through the item's own group
+        BuilderFlow f = found("spyglas", BuilderAllowlist.REVIEWED, false);
+        assertTrue(f.found().stream().anyMatch(r -> r.id().equals("minecraft:spyglass")), f.found().toString());
+        f.press(BuilderFind.RESULT_PREFIX + "minecraft:spyglass");
+        f.press(PickPage.BACK_ID);
+        assertEquals(BuilderFlow.Step.ITEM_ANY, f.step(), "back to the items of its group");
+        // a stock item is found as the stock item it is
+        f = found("bow", BuilderAllowlist.REVIEWED, false);
+        assertTrue(f.found().stream().anyMatch(r -> r.id().equals("minecraft:bow")), f.found().toString());
+        f.press(BuilderFind.RESULT_PREFIX + "minecraft:bow");
+        assertEquals(BuilderFlow.Step.ITEM_POWER, f.step());
+        assertTrue(f.press("itempower:lightning").say().isEmpty());
+        assertEquals("bow", f.spec(Map.of()).opt("stock"));
+        // never what this world does not offer: a forbidden item, an item nothing can ride, a rare thing at the basic tier
+        f = found("command block", BuilderAllowlist.REVIEWED, false);
+        assertTrue(f.found().stream().noneMatch(r -> r.id().equals("minecraft:command_block")), f.found().toString());
+        f = found("bucket", BuilderAllowlist.REVIEWED, false);
+        assertTrue(f.found().stream().noneMatch(r -> r.id().equals("minecraft:bucket")), f.found().toString());
+        BuilderAllowlist basic = BuilderAllowlist.REVIEWED.withItemTier(BuilderItemPowers.TIER_BASIC);
+        f = found("totem", basic, false);
+        assertTrue(f.found().stream().noneMatch(r -> r.id().equals("minecraft:totem_of_undying")), f.found().toString());
+        f = found("totem", BuilderAllowlist.REVIEWED, false);
+        assertTrue(f.found().stream().anyMatch(r -> r.id().equals("minecraft:totem_of_undying")), f.found().toString());
+    }
 }

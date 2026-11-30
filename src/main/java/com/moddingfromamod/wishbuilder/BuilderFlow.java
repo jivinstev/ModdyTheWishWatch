@@ -532,8 +532,8 @@ public final class BuilderFlow {
         return switch (step) {
             case KIND -> PickPage.of("Wish Builder: what shall we make?", kindTiles(), false);
             case FROM -> fromPage();
-            case SHAPE -> PickPage.of("What is it?", withAnyItem(withLooks(shapeTiles())), true);
-            case ITEM_ANY_GROUP -> PickPage.of("Any Minecraft item: which kind?", anyGroupTiles(), true);
+            case SHAPE -> PickPage.of("What is it?", withFind(withAnyItem(withLooks(shapeTiles()))), true);
+            case ITEM_ANY_GROUP -> PickPage.of("Any Minecraft item: which kind?", withFind(anyGroupTiles()), true);
             case ITEM_ANY -> anyItemPage();
             case ITEM_LOOK_GROUP -> PickPage.of("What does it look like?", lookGroupTiles(), true);   //
             case ITEM_LOOK -> PickPage.of("Which one?", lookTiles(), true);
@@ -2150,9 +2150,11 @@ public final class BuilderFlow {
 
     // ------------------------------------------------------------------: the 🔍 Find
 
-    /** Does this page have a 🔍 Find? The Turn-into pages and the Supplies page. */
+    /** Does this page have a 🔍 Find? The Turn-into pages, the Supplies page, and the item pages (#239). */
     public boolean findable() {
         return switch (step) {
+            case SHAPE -> !shapeTiles().isEmpty();
+            case ITEM_ANY_GROUP -> !anyGroupTiles().isEmpty();
             case TURN_FROM, TURN_TO -> BuilderItemPowers.stock(itemShape) != null;
             case SUPPLY_CATEGORY -> true;
             case EVENT_WHAT -> dropsCreatures();   //: "it rains slimes"
@@ -2222,8 +2224,24 @@ public final class BuilderFlow {
             }
             case SUPPLY_CATEGORY -> r.item() && allow.offers(BuilderSupplies.supply(BuilderSupplies.FOUND_PREFIX + r.id()));
             case EVENT_WHAT -> dropsCreatures() && BuilderEvents.found(r.id()) != null;   //
+            // #239: an item this world offers, a stock one (by the real item it is) or any other Minecraft item
+            case SHAPE, ITEM_ANY_GROUP -> r.item() && (stockFor(r.id()) != null
+                    || (step == Step.ITEM_ANY_GROUP || !anyGroupTiles().isEmpty())
+                    && ItemBases.of(r.id()) != null && anyOffered(ItemBases.of(r.id())));
             default -> false;
         };
+    }
+
+    /** The stock item this world shows for a real item ({@code minecraft:bow} is the bow), or null. */
+    private String stockFor(String itemId) {
+        for (PickPage.Tile t : stockTiles()) {
+            BuilderItemPowers.Stock s = BuilderItemPowers.tiered(
+                    BuilderItemPowers.stock(t.id().substring(STOCK_PREFIX.length())), allow.itemTier());
+            if (s != null && (itemId.equals(s.base()) || itemId.equals(s.tile()))) {
+                return s.id();
+            }
+        }
+        return null;
     }
 
     /** The results: at most nine, then "None of these — try again"; with none, a page that says so. */
@@ -2265,6 +2283,18 @@ public final class BuilderFlow {
             case TURN_TO -> press(BuilderTurnInto.TO_PREFIX + BuilderTurnInto.FOUND + r.id());
             case SUPPLY_CATEGORY -> press(BuilderSupplies.FOUND_PREFIX + r.id());
             case EVENT_WHAT -> press("what:" + r.id());   //
+            case SHAPE, ITEM_ANY_GROUP -> {
+                // the same press a tile of the item's own page is, so Back and an edit walk the way a pick does
+                String stock = stockFor(r.id());
+                if (stock != null) {
+                    step = Step.SHAPE;
+                    yield press(STOCK_PREFIX + stock);
+                }
+                anyGroup = ItemBases.groupOf(ItemBases.of(r.id()).shape());
+                anyPage = 0;
+                step = Step.ITEM_ANY;
+                yield press(STOCK_PREFIX + r.id());
+            }
             default -> refused("That isn't on this world's Builder.");
         };
     }
