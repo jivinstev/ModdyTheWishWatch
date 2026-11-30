@@ -175,6 +175,11 @@ def spin(fr):
     # only the speed is known, and a limb reversing at the end of its swing reads as a stall that resumed.
     fwd = [float(r["angvel_fwd"]) for r in fr] if fr[0].get("angvel_fwd") not in (None, "") else w
     g = [int(r["gametime"]) for r in fr]
+    # the integrated server's tick count per frame (the meter's servertick; absent from an older CSV): how many server
+    # ticks ran across the longest stall, reported beside it, so a stall can be read as the rig's ease running out or
+    # the server not ticking (#171)
+    st = [int(r["servertick"]) for r in fr] if fr[0].get("servertick") not in (None, "") else None
+    longest_server = None
     turning = freezes = jumps = 0
     run = longest = before = 0.0
     frames = 0
@@ -218,14 +223,17 @@ def spin(fr):
             if (run > 0.0 and frames >= 2 and before >= ABRUPT * med
                     and max(fwd[k:k + 3]) >= RESUME * before
                     and not another_motion(fr, t, before_k, k)):
-                longest = max(longest, run)
+                if run > longest:
+                    longest = run
+                    longest_server = None if st is None or st[k] < 0 else st[k] - st[before_k]
             run = 0.0
             if w[k] > JUMP * med:
                 jumps += 1
     if turning == 0:
         return None
     return {"turning_frames": turning, "spin_freeze_frac": round(freezes / turning, 4),
-            "spin_jump_frac": round(jumps / turning, 4), "longest_spin_freeze_ticks": round(longest, 2)}
+            "spin_jump_frac": round(jumps / turning, 4), "longest_spin_freeze_ticks": round(longest, 2),
+            "longest_spin_freeze_server_ticks": longest_server}
 
 
 def judge(frames):
@@ -309,7 +317,9 @@ def main(argv):
                 sv = v.get("spin")
                 if sv:
                     print(f"      spin: {sv['turning_frames']} turning frames, freezes {100 * sv['spin_freeze_frac']:.1f}%, "
-                          f"lurches {100 * sv['spin_jump_frac']:.1f}%, longest freeze {sv['longest_spin_freeze_ticks']} ticks")
+                          f"lurches {100 * sv['spin_jump_frac']:.1f}%, longest freeze {sv['longest_spin_freeze_ticks']} ticks"
+                          + (f" (the server ran {sv['longest_spin_freeze_server_ticks']} ticks across it)"
+                             if sv.get("longest_spin_freeze_server_ticks") is not None else ""))
                 st = v.get("stutter")
                 if st:
                     print(f"      motion: {st['moving_frames']} moving frames, freezes {100 * st['freeze_frac']:.1f}%, "
