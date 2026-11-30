@@ -214,6 +214,91 @@ public final class LiveFit {
         return fitted;
     }
 
+    /** On a world's creature held to the world's own limits where it stands (#258): the watch re-checks it. */
+    public static final String WORLD_HOLD_TAG = "moddy_world_held";
+    /** Its own ceiling, its floor and the stamp of the world's limits it was last held at, kept on the entity. */
+    private static final String WORLD_HOLD_DATA = "moddingfromamod_world_hold";
+
+    /**
+     * <b>A world's creature that asked to be held to the world's own limits</b> ({@code WorldWishes.Limits
+     * #holdToWorldLimits}, #258): remember its own {@code ceiling} and its {@code floor} (a real mob is never held
+     * below the plain mob) on the entity, so it survives a save, and index it, so {@code LiveFitWatch} holds it again
+     * as it moves, as the world's limits change and as its gear changes. Call after it was first held. Server thread.
+     */
+    public static void rememberWorldHold(LivingEntity mob, Map<String, Double> ceiling, Map<String, Double> floor) {
+        if (mob == null) {
+            return;
+        }
+        net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
+        data.put("ceiling", facts(ceiling));
+        data.put("floor", facts(floor));
+        data.putString("stamp", MakeGate.worldLimitsAt(posOf(mob)).stamp());
+        mob.getPersistentData().put(WORLD_HOLD_DATA, data);
+        mob.addTag(WORLD_HOLD_TAG);
+        LiveFitWatch.track(mob);
+    }
+
+    /**
+     * <b>Hold a world's creature to the world's own limits where it stands now</b> (#258): its own ceiling and the
+     * world's limits at its spot, the tighter of the two, never below its floor. Re-fitted when the world's answer
+     * changed (its stamp) or when it stands above them (a weapon it was given or picked up). @return whether it was
+     * fitted again. Server thread.
+     */
+    public static boolean reholdWorld(LivingEntity mob) {
+        if (mob == null || !mob.getTags().contains(WORLD_HOLD_TAG)) {
+            return false;
+        }
+        net.minecraft.nbt.CompoundTag data = mob.getPersistentData().getCompoundOrEmpty(WORLD_HOLD_DATA);
+        com.moddingfromamod.world.WorldLimits world = MakeGate.worldLimitsAt(posOf(mob));
+        Map<String, Double> limits = worldHeld(facts(data.getCompoundOrEmpty("ceiling")), world.limits(),
+                facts(data.getCompoundOrEmpty("floor")));
+        boolean changed = !world.stamp().equals(data.getStringOr("stamp", ""));
+        if (!changed && (limits.isEmpty() || !above(mob, limits))) {
+            return false;
+        }
+        LiveFitWatch.fitting(true);
+        try {
+            for (Stat st : STATS) {
+                fit(mob, st.attribute(), st.id(), limits.get(st.fact()));   // a fact no longer limited comes off
+            }
+        } finally {
+            LiveFitWatch.fitting(false);
+        }
+        mob.setHealth(Math.min(mob.getHealth(), mob.getMaxHealth()));
+        data.putString("stamp", world.stamp());
+        mob.getPersistentData().put(WORLD_HOLD_DATA, data);
+        return true;
+    }
+
+    /** A held world creature's limits: its {@code ceiling} and the {@code world}'s, the tighter of each, at least {@code floor}. */
+    static Map<String, Double> worldHeld(Map<String, Double> ceiling, Map<String, Double> world,
+                                         Map<String, Double> floor) {
+        Map<String, Double> out = new java.util.HashMap<>(com.moddingfromamod.world.WorldLimits.tightest(ceiling, world));
+        out.replaceAll((k, v) -> floor.containsKey(k) ? Math.max(v, floor.get(k)) : v);
+        return Map.copyOf(out);
+    }
+
+    private static com.moddingfromamod.world.Bases.Pos posOf(LivingEntity mob) {
+        return new com.moddingfromamod.world.Bases.Pos(mob.level().dimension().location().toString(), mob.getX(),
+                mob.getY(), mob.getZ());
+    }
+
+    private static net.minecraft.nbt.CompoundTag facts(Map<String, Double> facts) {
+        net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+        if (facts != null) {
+            facts.forEach(t::putDouble);
+        }
+        return t;
+    }
+
+    private static Map<String, Double> facts(net.minecraft.nbt.CompoundTag t) {
+        Map<String, Double> out = new java.util.TreeMap<>();
+        for (String k : t.keySet()) {
+            t.getDouble(k).ifPresent(v -> out.put(k, v));
+        }
+        return out;
+    }
+
     /**
      * <b>A wished body with no species, fitted to the world's limits</b> (#174 C1): a vanilla mob a wish made strong
      * with {@code wishsummon} (a hotbar fire of a learned recipe, {@code modify_mob}'s numbers on a real wolf). Those
