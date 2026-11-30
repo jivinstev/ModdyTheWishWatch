@@ -116,6 +116,73 @@ public final class ClientHarness {
         }
     }
 
+    // ── the stage's light ────────────────────────────────────────────────────────────────────
+
+    private static final StageLight LIGHT = new StageLight();
+    private static boolean lightGaveUp;
+
+    /**
+     * Is the film's floor lit on the CLIENT yet ({@link StageLight})? Call every tick before the first frame that
+     * counts; true once it is. Samples a 5 x 5 grid over the floor's blocks {@code x0..x1, z0..z1} at {@code floorY}:
+     * the client's raw brightness just above each, and whether it already has the floor block. A floor never lit ends
+     * the film as "could not run" (and this returns false for good), with the reading that kept it waiting.
+     */
+    public static boolean stageLit(Minecraft mc, Path sigDir, int ticks, int x0, int x1, int floorY, int z0, int z1) {
+        if (lightGaveUp || mc.level == null) {
+            return false;
+        }
+        int n = 5;
+        int[] light = new int[n * n];
+        boolean[] floor = new boolean[n * n];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                var at = new net.minecraft.core.BlockPos(x0 + (x1 - x0) * i / (n - 1), floorY + 1,
+                        z0 + (z1 - z0) * j / (n - 1));
+                floor[i * n + j] = !mc.level.getBlockState(at.below()).isAir();
+                light[i * n + j] = mc.level.getMaxLocalRawBrightness(at);
+            }
+        }
+        StageLight.Step step = LIGHT.offer(ticks, light, floor);
+        if (step == StageLight.Step.LIT) {
+            FilmDiagnosis.shared().measure("stage light", "lit after " + LIGHT.waited(ticks) + " ticks: " + LIGHT.last());
+            return true;
+        }
+        if (ticks % 40 == 0 || step == StageLight.Step.GIVE_UP) {
+            FilmDiagnosis.shared().measure("stage light (waiting)", LIGHT.last() + "; at the centre "
+                    + lightBothSides(mc, new net.minecraft.core.BlockPos((x0 + x1) / 2, floorY + 1, (z0 + z1) / 2)));
+        }
+        if (step == StageLight.Step.GIVE_UP) {
+            lightGaveUp = true;
+            couldNotRun(sigDir, "the stage's floor was never lit on the client within " + StageLight.MAX_TICKS
+                    + " ticks (" + LIGHT.last() + "; at the centre " + lightBothSides(mc,
+                    new net.minecraft.core.BlockPos((x0 + x1) / 2, floorY + 1, (z0 + z1) / 2))
+                    + "): nothing was filmed on it");
+            mc.stop();
+        }
+        return false;
+    }
+
+    /**
+     * The light at a point as the CLIENT and the integrated SERVER each hold it (raw brightness, and sky and block light
+     * apart): a floor dark on both was never lit by the server's light engine; dark on the client alone, its light
+     * update never arrived (#171). The server's is read across threads, for a diagnosis only.
+     */
+    public static String lightBothSides(Minecraft mc, net.minecraft.core.BlockPos at) {
+        try {
+            var sky = net.minecraft.world.level.LightLayer.SKY;
+            var block = net.minecraft.world.level.LightLayer.BLOCK;
+            String c = mc.level == null ? "none" : mc.level.getMaxLocalRawBrightness(at) + " (sky "
+                    + mc.level.getBrightness(sky, at) + ", block " + mc.level.getBrightness(block, at) + ")";
+            var server = mc.getSingleplayerServer();
+            var sl = server == null ? null : server.overworld();
+            String sv = sl == null ? "none" : sl.getMaxLocalRawBrightness(at) + " (sky " + sl.getBrightness(sky, at)
+                    + ", block " + sl.getBrightness(block, at) + ")";
+            return "client " + c + ", server " + sv + " at " + at.toShortString();
+        } catch (RuntimeException e) {
+            return "light unreadable: " + e;
+        }
+    }
+
     // ── world ────────────────────────────────────────────────────────────────────────────────
 
     /**
