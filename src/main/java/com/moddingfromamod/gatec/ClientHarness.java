@@ -118,6 +118,114 @@ public final class ClientHarness {
         }
     }
 
+    // ── the stage's light ────────────────────────────────────────────────────────────────────
+
+    private static final StageLight LIGHT = new StageLight();
+    private static boolean lightGaveUp;
+    private static int meshQueued = -1;
+    private static int meshSince;
+    private static boolean lightRecorded;
+
+    /**
+     * Does the client have the light the server gave the film's floor ({@link StageLight})? Call every tick before the
+     * first frame that counts; true once it does. Samples a 5 x 5 grid over the floor's blocks {@code x0..x1, z0..z1}
+     * at {@code floorY}: the raw brightness just above each, on the client and on the integrated server (read across
+     * threads: two readings must agree), and whether the client already has the floor block. While they disagree, the
+     * floor's chunks' light is sent to the player again, whole, as vanilla sends it with a chunk. Never agreed: the
+     * film could not run (and this returns false for good), with the reading that kept it waiting.
+     */
+    public static boolean stageLit(Minecraft mc, Path sigDir, int ticks, int x0, int x1, int floorY, int z0, int z1) {
+        var server = mc.getSingleplayerServer();
+        if (lightGaveUp || mc.level == null || server == null) {
+            return false;
+        }
+        var serverLevel = server.overworld();
+        int n = 5;
+        int[] client = new int[n * n];
+        int[] onServer = new int[n * n];
+        boolean[] floor = new boolean[n * n];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                var at = new net.minecraft.core.BlockPos(x0 + (x1 - x0) * i / (n - 1), floorY + 1,
+                        z0 + (z1 - z0) * j / (n - 1));
+                floor[i * n + j] = !mc.level.getBlockState(at.below()).isAir();
+                client[i * n + j] = mc.level.getMaxLocalRawBrightness(at);
+                onServer[i * n + j] = serverLevel.getMaxLocalRawBrightness(at);
+            }
+        }
+        StageLight.Step step = LIGHT.offer(ticks, client, onServer, floor);
+        var centre = new net.minecraft.core.BlockPos((x0 + x1) / 2, floorY + 1, (z0 + z1) / 2);
+        switch (step) {
+            case LIT -> {
+                // light that arrived late leaves the floor's chunk meshes built with the old, dark light until they are
+                // rebuilt: a 1.21.8 frame taken right after the light agreed still had 1080 "face" px of dark floor.
+                // So the stage is ready once the compile queue is empty, or stuck at one length (no progress).
+                var sections = mc.levelRenderer.getSectionRenderDispatcher();
+                int queued = sections == null ? 0 : sections.getCompileQueueSize() + sections.getToUpload();
+                if (queued != meshQueued) {
+                    meshQueued = queued;
+                    meshSince = ticks;
+                }
+                if (queued > 0 && ticks - meshSince < StageSettle.STILL_TICKS) {
+                    return false;
+                }
+                if (!lightRecorded) {
+                    lightRecorded = true;
+                    FilmDiagnosis.shared().measure("stage light", "the client agrees with the server after "
+                            + LIGHT.waited(ticks) + " ticks (" + queued + " sections queued at the shutter): "
+                            + LIGHT.last());
+                }
+                return true;
+            }
+            case RESEND -> {
+                FilmDiagnosis.shared().measure("stage light (sent again)", LIGHT.last() + "; at the centre "
+                        + lightBothSides(mc, centre));
+                server.execute(() -> {
+                    var engine = serverLevel.getLightEngine();
+                    for (int cx = x0 >> 4; cx <= x1 >> 4; cx++) {
+                        for (int cz = z0 >> 4; cz <= z1 >> 4; cz++) {
+                            var packet = new net.minecraft.network.protocol.game.ClientboundLightUpdatePacket(
+                                    new net.minecraft.world.level.ChunkPos(cx, cz), engine, null, null);
+                            for (var player : server.getPlayerList().getPlayers()) {
+                                player.connection.send(packet);
+                            }
+                        }
+                    }
+                });
+            }
+            case GIVE_UP -> {
+                lightGaveUp = true;
+                couldNotRun(sigDir, "the client never had the light the server gave the stage's floor within "
+                        + StageLight.MAX_TICKS + " ticks (" + LIGHT.last() + "; at the centre "
+                        + lightBothSides(mc, centre) + "): nothing was filmed on it");
+                mc.stop();
+            }
+            default -> { }
+        }
+        return false;
+    }
+
+    /**
+     * The light at a point as the CLIENT and the integrated SERVER each hold it (raw brightness, and sky and block light
+     * apart): a floor dark on both was never lit by the server's light engine; dark on the client alone, its light
+     * update never arrived (#171). The server's is read across threads, for a diagnosis only.
+     */
+    public static String lightBothSides(Minecraft mc, net.minecraft.core.BlockPos at) {
+        try {
+            var sky = net.minecraft.world.level.LightLayer.SKY;
+            var block = net.minecraft.world.level.LightLayer.BLOCK;
+            String c = mc.level == null ? "none" : mc.level.getMaxLocalRawBrightness(at) + " (sky "
+                    + mc.level.getBrightness(sky, at) + ", block " + mc.level.getBrightness(block, at) + ")";
+            var server = mc.getSingleplayerServer();
+            var sl = server == null ? null : server.overworld();
+            String sv = sl == null ? "none" : sl.getMaxLocalRawBrightness(at) + " (sky " + sl.getBrightness(sky, at)
+                    + ", block " + sl.getBrightness(block, at) + ")";
+            return "client " + c + ", server " + sv + " at " + at.toShortString();
+        } catch (RuntimeException e) {
+            return "light unreadable: " + e;
+        }
+    }
+
     // ── world ────────────────────────────────────────────────────────────────────────────────
 
     /**

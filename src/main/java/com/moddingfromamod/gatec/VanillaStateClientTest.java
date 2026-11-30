@@ -228,6 +228,13 @@ public final class VanillaStateClientTest {
                     // rule anywhere in this test and nothing to tune.
                     if (ticks > 10) {
                         if (shotEmpty == null) {
+                            // the client must have the stage's light BEFORE the reference: no shadow is drawn where the
+                            // light at the feet is 3 or less (a CI try read zero for all three subjects, #171), and a
+                            // reference of the dark floor against shots of the lit one makes every box the whole strip
+                            if (!ClientHarness.stageLit(mc, SIG, ticks, (int) CAM_X - 16, (int) CAM_X + 16, GROUND_Y,
+                                    (int) STAGE_Z - 8, (int) STAGE_Z + 8)) {
+                                return;
+                            }
                             // the world has to have finished drawing the stage first (ClientHarness.settledStage)
                             shotEmpty = ClientHarness.settledStage(mc, SIG, ticks, () -> grab(mc, "0-empty"));
                             if (shotEmpty == null) {

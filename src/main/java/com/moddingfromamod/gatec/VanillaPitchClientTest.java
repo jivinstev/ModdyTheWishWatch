@@ -143,7 +143,10 @@ public final class VanillaPitchClientTest {
                 case SETTLE -> {
                     hold(mc);
                     look(mc);
-                    if (ticks > 40) {
+                    // the floor behind the head is the background of every frame: filmed before its light reached the
+                    // client, it was drawn black and read as face (26.3, #171)
+                    if (ticks > 40 && ClientHarness.stageLit(mc, SIG, ticks, (int) X - 10, (int) X + 10, GROUND_Y,
+                            (int) STAGE_Z - 10, (int) STAGE_Z + 10)) {
                         filmStart = System.currentTimeMillis();
                         go(Phase.MOVE);
                     }
