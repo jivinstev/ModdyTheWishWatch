@@ -46,13 +46,26 @@ final class StageSettle {
      */
     static final int STRAY_QUEUED = 2;
 
+    private int queuedSeen = -1;
+    private int queuedSince;
+
     /**
+     * Nothing waits to upload, and the compile queue is either a stray section or two ({@link #STRAY_QUEUED}) or
+     * STUCK: the same length for {@link #STILL_TICKS}, so it is making no progress (a CI try sat at "4 queued" for all
+     * 400 ticks, #171). A queue that is draining changes length, and the stage waits for it. Either way the frames
+     * decide, as in {@link #offer}.
+     *
      * @param ticks    the film's tick counter (a smaller one than the last sample's starts a new film)
      * @param queued   chunk sections queued to compile
      * @param toUpload chunk sections compiled and waiting to upload
      */
     Step step(int ticks, int queued, int toUpload) {
-        return step(ticks, toUpload == 0 && queued <= STRAY_QUEUED);
+        if (queued != queuedSeen || ticks < queuedSince) {
+            queuedSeen = queued;
+            queuedSince = ticks;
+        }
+        boolean stuck = ticks - queuedSince >= STILL_TICKS;
+        return step(ticks, toUpload == 0 && (queued <= STRAY_QUEUED || stuck));
     }
 
     /**
