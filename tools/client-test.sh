@@ -111,7 +111,19 @@ _ct_kill_tree() {
     kill -9 $pids 2>/dev/null
     return 0
 }
-( sleep "$TIMEOUT"; touch "$SIG/timeout"; _ct_kill_tree "$GRADLE_PID" ) &
+# A HANG IS READ FROM A THREAD DUMP: before the kill, every Java process of the run (Gradle, the client) dumps its
+# threads to $SIG/threads.txt, so a run that never reported says where it stood (#188: a hang left nothing to read).
+_ct_dump_threads() {
+    local p
+    for p in $(_ct_tree "$1"); do
+        if tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q java; then
+            { echo "=== pid $p: $(tr '\0' ' ' < "/proc/$p/cmdline" | cut -c1-200)"
+              timeout 30 jcmd "$p" Thread.print 2>&1 || timeout 30 jstack "$p" 2>&1; echo; } >> "$SIG/threads.txt"
+        fi
+    done
+    return 0
+}
+( sleep "$TIMEOUT"; touch "$SIG/timeout"; _ct_dump_threads "$GRADLE_PID"; _ct_kill_tree "$GRADLE_PID" ) &
 WATCHDOG=$!
 disown "$WATCHDOG" 2>/dev/null || true
 wait "$GRADLE_PID" 2>/dev/null
@@ -131,7 +143,8 @@ else
     grep -q "Couldn't find matching GLX visual" "$SIG/run.log" 2>/dev/null \
         && echo "(an SDL client under Xvfb without EGL: SDL_VIDEO_FORCE_EGL=1 and apt-get install -y libegl1 libegl-mesa0)"
 fi
-[ -f "$SIG/timeout" ] && { echo "TIMEOUT after ${TIMEOUT}s (client never finished)"; RC=3; }
+[ -f "$SIG/timeout" ] && { echo "TIMEOUT after ${TIMEOUT}s (client never finished)"; RC=3
+    [ -s "$SIG/threads.txt" ] && echo "thread dump: $SIG/threads.txt"; }
 echo "log: $SIG/run.log"
 echo "────────────────────────────────────────────────────"
 exit $RC

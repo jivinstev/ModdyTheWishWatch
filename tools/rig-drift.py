@@ -175,6 +175,12 @@ def spin(fr):
     # only the speed is known, and a limb reversing at the end of its swing reads as a stall that resumed.
     fwd = [float(r["angvel_fwd"]) for r in fr] if fr[0].get("angvel_fwd") not in (None, "") else w
     g = [int(r["gametime"]) for r in fr]
+    # the integrated server's tick count per frame (the meter's servertick; absent from an older CSV): how many server
+    # ticks ran across the longest stall, reported beside it, so a stall can be read as the rig's ease running out or
+    # the server not ticking (#171)
+    st = [int(r["servertick"]) for r in fr] if fr[0].get("servertick") not in (None, "") else None
+    longest_server = None
+    longest_window = None
     turning = freezes = jumps = 0
     run = longest = before = 0.0
     frames = 0
@@ -218,14 +224,18 @@ def spin(fr):
             if (run > 0.0 and frames >= 2 and before >= ABRUPT * med
                     and max(fwd[k:k + 3]) >= RESUME * before
                     and not another_motion(fr, t, before_k, k)):
-                longest = max(longest, run)
+                if run > longest:
+                    longest = run
+                    longest_server = None if st is None or st[k] < 0 else st[k] - st[before_k]
+                    longest_window = (int(fr[before_k]["clienttick"]), int(fr[k]["clienttick"]))
             run = 0.0
             if w[k] > JUMP * med:
                 jumps += 1
     if turning == 0:
         return None
     return {"turning_frames": turning, "spin_freeze_frac": round(freezes / turning, 4),
-            "spin_jump_frac": round(jumps / turning, 4), "longest_spin_freeze_ticks": round(longest, 2)}
+            "spin_jump_frac": round(jumps / turning, 4), "longest_spin_freeze_ticks": round(longest, 2),
+            "longest_spin_freeze_server_ticks": longest_server, "longest_spin_freeze_window": longest_window}
 
 
 def judge(frames):
@@ -266,6 +276,24 @@ def judge(frames):
                              + ([f"a turning body drawn still for {sp_['longest_spin_freeze_ticks']} game ticks"]
                                 if not spin_ok else []),
     }
+
+
+def schedule(path, rig, start, end, before=4, after=2):
+    """The client ticks around a stall, from the meter's rigdrift-ticks.csv: per tick, how many atoms started a
+    position ease and a pose ease (a write arrived), and the pose eases' lengths. A stall with no pose start in it is
+    a write that never arrived; one whose last ease was shorter than the gap is an ease that ran out (#171)."""
+    f = os.path.join(path, "rigdrift-ticks.csv") if os.path.isdir(path) else None
+    if not f or not os.path.exists(f):
+        return []
+    rows = [r for r in csv.DictReader(open(f)) if r.get("rig") == rig
+            and start - before <= int(r["clienttick"]) <= end + after]
+    out = [f"the stall ran client ticks {start}..{end}; the meter's schedule around it "
+           "(tick: gametime, position eases started, pose eases started, pose ease lengths):"]
+    for r in rows:
+        mark = " <- stall" if start <= int(r["clienttick"]) <= end else ""
+        out.append(f"  tick {r['clienttick']}: gametime {r['gametime']}, pos {r['pos_starts']}, pose {r['pose_starts']}, "
+                   f"eases {r.get('ease_hist') or '-'}{mark}")
+    return out
 
 
 def main(argv):
@@ -309,7 +337,12 @@ def main(argv):
                 sv = v.get("spin")
                 if sv:
                     print(f"      spin: {sv['turning_frames']} turning frames, freezes {100 * sv['spin_freeze_frac']:.1f}%, "
-                          f"lurches {100 * sv['spin_jump_frac']:.1f}%, longest freeze {sv['longest_spin_freeze_ticks']} ticks")
+                          f"lurches {100 * sv['spin_jump_frac']:.1f}%, longest freeze {sv['longest_spin_freeze_ticks']} ticks"
+                          + (f" (the server ran {sv['longest_spin_freeze_server_ticks']} ticks across it)"
+                             if sv.get("longest_spin_freeze_server_ticks") is not None else ""))
+                if sv and sv.get("longest_spin_freeze_window") and v["verdict"] != "PASS":
+                    for line in schedule(p, rig, *sv["longest_spin_freeze_window"]):
+                        print("        " + line)
                 st = v.get("stutter")
                 if st:
                     print(f"      motion: {st['moving_frames']} moving frames, freezes {100 * st['freeze_frac']:.1f}%, "
