@@ -239,7 +239,10 @@ public final class VanillaStateClientTest {
                 }
                 case SETTLE -> {
                     hold(mc);
-                    if (ticks > SETTLE_TICKS) {
+                    // no shadow is drawn where the light at the feet is 3 or less: a floor whose light has not reached
+                    // the client casts none for anyone, the cow included (a CI try read zero for all three, #171)
+                    if (ticks > SETTLE_TICKS && ClientHarness.stageLit(mc, SIG, ticks, (int) CAM_X - 16,
+                            (int) CAM_X + 16, GROUND_Y, (int) STAGE_Z - 8, (int) STAGE_Z + 8)) {
                         go(Phase.STATES);
                     }
                 }
