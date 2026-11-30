@@ -6,7 +6,8 @@ package com.moddingfromamod.gatec;
  *
  * <p>A resource reload rebuilds every chunk section, and on a slow software renderer they come back a few at a time
  * after the loading overlay has gone, while terrain at the edge of the view still arrives from the server a batch at a
- * time. So a frame is the reference only once nothing is left to build or upload, and two frames {@link #STILL_TICKS}
+ * time. So a frame is the reference only once nothing is left to upload and at most a stray section or two to
+ * build ({@link #STRAY_QUEUED}), and two frames {@link #STILL_TICKS}
  * apart agree with no chunk arriving and no section drawn between them. A stage that has not settled within
  * {@link #SETTLE_MAX} ticks is never judged: the film gives up ("could not run"), it never falls back to an unsettled
  * frame.
@@ -38,8 +39,25 @@ final class StageSettle {
     private boolean gaveUp;
 
     /**
+     * Sections still queued that do not, by themselves, keep a stage from being sampled. The frames decide: a stray
+     * section that never compiles (a CI runner's 1.21.8 release run sat at "1 queued, 0 to upload" for all 400 ticks,
+     * and the film could not run without a single frame compared, #171) changes nothing on screen, while one that does
+     * changes the frame or the sections drawn between the two samples, and the stage is not taken.
+     */
+    static final int STRAY_QUEUED = 2;
+
+    /**
+     * @param ticks    the film's tick counter (a smaller one than the last sample's starts a new film)
+     * @param queued   chunk sections queued to compile
+     * @param toUpload chunk sections compiled and waiting to upload
+     */
+    Step step(int ticks, int queued, int toUpload) {
+        return step(ticks, toUpload == 0 && queued <= STRAY_QUEUED);
+    }
+
+    /**
      * @param ticks the film's tick counter (a smaller one than the last sample's starts a new film)
-     * @param idle  no chunk section is queued or waiting to upload
+     * @param idle  nothing is left to build or upload that could change the frame
      */
     Step step(int ticks, boolean idle) {
         if (gaveUp) {
