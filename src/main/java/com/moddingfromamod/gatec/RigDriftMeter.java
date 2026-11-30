@@ -62,6 +62,8 @@ public final class RigDriftMeter {
     private static final Map<Integer, Integer> lastSteps = new HashMap<>();
     private static final Map<Integer, Long> lastPoseStart = new HashMap<>();
     private static final Map<Integer, double[]> lastPos = new HashMap<>();
+    /** Each atom's last pose target (its transformation at the end of its ease), to tell a new pose from a re-sent one. */
+    private static final Map<Integer, Matrix4f> lastTarget = new HashMap<>();
 
     /**
      * The integrated server's tick count as this frame is drawn (-1 without one): whether the server was ticking at all
@@ -139,7 +141,7 @@ public final class RigDriftMeter {
         frames = Files.newBufferedWriter(d.resolve("rigdrift-frames.csv"), StandardCharsets.UTF_8);
         frames.write("nanos,gametime,clienttick,partial,rig,atoms,spread_max,spread_mean,yaw_spread,pos_spread,worst_id,worst_yaw,mean_yaw,body_x,body_y,body_z,acc_part_max,acc_body,angvel_max,angacc_max,q0x,q0y,q0z,q0w,angvel_fwd,servertick\n");
         ticks = Files.newBufferedWriter(d.resolve("rigdrift-ticks.csv"), StandardCharsets.UTF_8);
-        ticks.write("gametime,clienttick,rig,atoms,pos_starts,pose_starts,server_yaw,drawn_yaw,pos_changed,steps_hist,ease_hist,pos_ids,pose_ids\n");
+        ticks.write("gametime,clienttick,rig,atoms,pos_starts,pose_starts,server_yaw,drawn_yaw,pos_changed,steps_hist,ease_hist,pos_ids,pose_ids,pose_moved\n");
         try {
             poseStart = field(Display.class, "interpolationStartClientTick");
         } catch (ReflectiveOperationException e) {
@@ -173,6 +175,7 @@ public final class RigDriftMeter {
                 int[] stepsHist = new int[11];
                 java.util.TreeMap<Integer, Integer> easeHist = new java.util.TreeMap<>();
                 int poseStarts = 0;
+                int poseMoved = 0;
                 int n = 0;
                 StringBuilder posIds = new StringBuilder();
                 StringBuilder poseIds = new StringBuilder();
@@ -204,6 +207,17 @@ public final class RigDriftMeter {
                     if (pPrev != null && pPrev != ps) {
                         poseStarts++;
                         poseIds.append(id).append(' ');
+                        // did the new ease aim anywhere new? A write of the pose the atom already holds starts an ease
+                        // and moves nothing; the spin rule must not read it as the server moving the rig (#171)
+                        if (d.renderState() != null) {
+                            Matrix4f target = new Matrix4f(d.renderState().transformation().get(1.0f).getMatrix());
+                            Matrix4f before = lastTarget.put(id, target);
+                            if (before == null || !before.equals(target, 1e-4f)) {
+                                poseMoved++;
+                            }
+                        }
+                    } else if (pPrev == null && d.renderState() != null) {
+                        lastTarget.put(id, new Matrix4f(d.renderState().transformation().get(1.0f).getMatrix()));
                     }
                 }
                 // The server's yaw for this rig (every atom has the same one) and the yaw the client has reached at the
@@ -225,9 +239,9 @@ public final class RigDriftMeter {
                 }
                 StringBuilder ease = new StringBuilder();
                 easeHist.forEach((k, v) -> ease.append(ease.length() == 0 ? "" : " ").append(k).append('x').append(v));
-                ticks.write(String.format(Locale.ROOT, "%d,%d,%s,%d,%d,%d,%.2f,%.2f,%d,%s,%s,%s,%s%n", mc.level.getGameTime(),
+                ticks.write(String.format(Locale.ROOT, "%d,%d,%s,%d,%d,%d,%.2f,%.2f,%d,%s,%s,%s,%s,%d%n", mc.level.getGameTime(),
                         tickNo, shortTag(g.getKey()), n, posStarts, poseStarts, serverYaw, drawnYaw, posChanged,
-                        hist, ease, posIds.toString().trim(), poseIds.toString().trim()));
+                        hist, ease, posIds.toString().trim(), poseIds.toString().trim(), poseMoved));
             }
             ticks.flush();
         } catch (IOException | IllegalAccessException e) {

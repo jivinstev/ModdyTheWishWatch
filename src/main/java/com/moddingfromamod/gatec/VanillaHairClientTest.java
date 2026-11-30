@@ -271,12 +271,16 @@ public final class VanillaHairClientTest {
         Census reading = Census.of(grab(mc, "4-looked"));
         FilmDiagnosis.shared().measure("after the turn (each reading)", String.format(
                 "yHeadRot=%.1f yBodyRot=%.1f %s", base.getYHeadRot(), base.yBodyRot, reading));
+        // every atom's pose on the server, as the client received it, and as the client draws it: a hair atom left on a
+        // stale pose is one of these three disagreeing (#188)
+        FilmDiagnosis.shared().measure("rig sync after the turn (each reading)", RigSync.describe(mc, rig));
         hairSettle.offer(reading.hairInFace());
         skinSettle.offer(reading.skinInFace());
         if (!(hairSettle.settled() && skinSettle.settled()) && hairSettle.count() < READINGS) {
             return;
         }
         Census end = reading;
+        NOTES.add("rig sync at the shutter: " + RigSync.describe(mc, rig));
         NOTES.add("after the turn, from behind: " + end + " | readings, hair in the face box: "
                 + hairSettle.describe() + "; skin: " + skinSettle.describe());
         writeFilm("look");
