@@ -181,6 +181,7 @@ public final class VanillaPitchClientTest {
                 camDy = LEVEL;
                 if (settled(mc, t)) {
                     level = Frame.of(grab(mc, "1-level"));
+                    FilmDiagnosis.shared().measure("level frame", level.toString());
                     NOTES.add("level: " + level + waitedNote());
                     nextLeg(t);
                 }
@@ -195,6 +196,7 @@ public final class VanillaPitchClientTest {
                 camDy = ABOVE;
                 if (settled(mc, t)) {
                     above = Frame.of(grab(mc, "2-above"));
+                    FilmDiagnosis.shared().measure("above frame", above.toString());
                     NOTES.add("above (camera +" + ABOVE + " blocks): " + above + waitedNote());
                     nextLeg(t);
                 }
@@ -209,6 +211,7 @@ public final class VanillaPitchClientTest {
                 camDy = BELOW;
                 if (settled(mc, t)) {
                     below = Frame.of(grab(mc, "3-below"));
+                    FilmDiagnosis.shared().measure("below frame", below.toString());
                     NOTES.add("below (camera " + BELOW + " blocks): " + below + waitedNote());
                     writeFilm("pitch");
                     verdict();
@@ -251,6 +254,7 @@ public final class VanillaPitchClientTest {
             }
             lastServerTick = st;
             float pitch = aimedPitch;
+            FilmDiagnosis.shared().measure("carrier pitch, leg " + leg + " (per server tick)", pitch);
             if (Float.isNaN(lastPitch) || Math.abs(pitch - lastPitch) >= 0.5f) {
                 stableSince = heldServerTicks;
                 lastPitch = pitch;
@@ -305,7 +309,7 @@ public final class VanillaPitchClientTest {
      * The head's silhouette (hair + skin rows above the top of the blue body) and where the face
      * centre sits inside it, as a fraction from the top. -1 when there is no head or no face.
      */
-    record Frame(int headTop, int headBottom, int face, double faceY) {
+    record Frame(int headTop, int headBottom, int face, double faceY, int bodyTop, int height) {
         int headRows() {
             return headBottom - headTop + 1;
         }
@@ -357,7 +361,7 @@ public final class VanillaPitchClientTest {
                     bottom = y;
                 }
             }
-            return new Frame(top, bottom, face, face == 0 ? -1 : fy / face);
+            return new Frame(top, bottom, face, face == 0 ? -1 : fy / face, bodyTop, h);
         }
 
         private static boolean isBody(int c) {
@@ -369,8 +373,8 @@ public final class VanillaPitchClientTest {
 
         @Override
         public String toString() {
-            return String.format("head rows %d..%d, face %d px at y %.0f, f=%.3f",
-                    headTop, headBottom, face, faceY, f());
+            return String.format("head rows %d..%d, face %d px at y %.0f, f=%.3f, body top %s",
+                    headTop, headBottom, face, faceY, f(), bodyTop >= height ? "NOT FOUND" : "y " + bodyTop);
         }
     }
 

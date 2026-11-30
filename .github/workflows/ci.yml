@@ -27,6 +27,9 @@
 #                    failed film re-run once, FLAKY red). Only on a pull request that touches what they measure
 #                    (`tools/rig-films.py --needed`: the atom rig, the films, the sculpt tool, the creature lesson, the
 #                    starter species), or by hand (Run workflow, rig_films). ~35-50 minutes, so never on every PR.
+#                    A film's proof run: Run workflow with rig_only=<films> and rig_repeat=10 runs those films alone,
+#                    each ten times in a row with no retry, and nothing else (#171). A failed run explains itself in
+#                    the job log (its verdict, the film's DIAGNOSIS, a hang's thread dump), so the artifact is optional.
 #
 # Pull requests run it (every pull request to main gets the leak scan, Gate A and the ci shard: what a PR merges on).
 # Pushes to main do not, for now: the repo has little Actions quota, so the default tier runs only when started by hand
@@ -48,6 +51,14 @@ on:
         description: "Also run the rig films (Gate C, ~35-50 minutes)"
         type: boolean
         default: false
+      rig_only:
+        description: "Only these rig films, comma-separated (e.g. vanillapitch). Set, it runs the films alone: no Gate A or B"
+        type: string
+        default: ""
+      rig_repeat:
+        description: "Run each film this many times in a row, no retry (the ten-in-a-row proof of #171)"
+        type: string
+        default: "1"
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -73,8 +84,14 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            echo "rig=${{ inputs.rig_films == true }}" >> "$GITHUB_OUTPUT"
+            if [ -n "${{ inputs.rig_only }}" ]; then
+              # a film's proof run: the films alone, Gate A and B not spent on it
+              echo "code=false" >> "$GITHUB_OUTPUT"
+              echo "rig=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "code=true" >> "$GITHUB_OUTPUT"
+              echo "rig=${{ inputs.rig_films == true }}" >> "$GITHUB_OUTPUT"
+            fi
             exit 0
           fi
           files="$(git diff --name-only "$BASE...HEAD")"
@@ -222,7 +239,7 @@ jobs:
 
   gate-b-tier:
     name: Gate B (the default tier)
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.rig_only == '')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -254,10 +271,13 @@ jobs:
       - *centralMirror
       - name: A virtual display and software OpenGL
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils libegl1 libegl-mesa0
-      - name: Every rig film the scoreboard names
+      - name: Every rig film the scoreboard names (or the dispatch's rig_only, rig_repeat times)
+        env:
+          RIG_ONLY: ${{ inputs.rig_only }}
+          RIG_REPEAT: ${{ inputs.rig_repeat }}
         run: |
           python3 tools/rig-films.py --check
-          ./tools/gate-c-rig.sh
+          ./tools/gate-c-rig.sh ${RIG_ONLY:+--only "$RIG_ONLY"} --repeat "${RIG_REPEAT:-1}"
       - name: Film logs and frames
         if: always()
         uses: actions/upload-artifact@v5

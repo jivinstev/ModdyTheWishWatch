@@ -441,9 +441,11 @@ public final class ClientHarness {
 
     /**
      * The film could not run: a fault of the rig (its stage, its setup), not a verdict on what it films. The result reads
-     * {@code NORUN}, which tools/client-test.sh exits 2 on and tools/gate-c-rig.sh reports as COULD NOT RUN.
+     * {@code NORUN}, which tools/client-test.sh exits 2 on and tools/gate-c-rig.sh reports as COULD NOT RUN. It carries
+     * the film's {@link FilmDiagnosis}.
      */
     public static void couldNotRun(Path sigDir, String message) {
+        message = message + "\n" + FilmDiagnosis.shared().report();
         System.out.println("CLIENT_TEST: RESULT=NORUN " + message.replace('\n', ' '));
         try {
             Files.createDirectories(sigDir);
@@ -453,8 +455,18 @@ public final class ClientHarness {
         }
     }
 
-    /** Write PASS/FAIL where the launcher script looks for it. */
+    /** Write PASS/FAIL where the launcher script looks for it; a FAIL carries the film's {@link FilmDiagnosis}. */
     public static void verdict(Path sigDir, boolean pass, String message) {
+        // most films hand over "FAIL — why"; the word is written once, below
+        for (String word : new String[] {"PASS — ", "FAIL — "}) {
+            if (message.startsWith(word)) {
+                message = message.substring(word.length());
+            }
+        }
+        if (!pass) {
+            // what the film saw, for a failure read from the job log alone (tools/gate-c-rig.sh prints it; #171)
+            message = message + "\n" + FilmDiagnosis.shared().report();
+        }
         // The same verdict on stdout, in the line a log-reading gate (MMVU's Gate C carrier) looks for, so a run
         // can be judged from its log alone when the signal directory is not to hand.
         System.out.println("CLIENT_TEST: RESULT=" + (pass ? "PASS" : "FAIL") + " " + message.replace('\n', ' '));
