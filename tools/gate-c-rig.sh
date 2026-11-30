@@ -152,9 +152,14 @@ explain() {
         head -n 40 "$f.drift" | sed 's/^/gate-c-rig: │   /'
     fi
     if [ -s "$f.threads" ]; then
-        echo "gate-c-rig: │ the hung client's busiest threads (full dump: $f.threads):"
-        awk '/^"(Render thread|Server thread|main)"/{p=1;n=0} p&&n<30{print;n++} /^$/{p=0}' "$f.threads" \
-            | cut -c1-200 | sed 's/^/gate-c-rig: │   /'
+        echo "gate-c-rig: │ the hung run's processes and their main threads (full dump: $f.threads):"
+        # per process: its header (which JVM), then its Render thread, else its main thread (#188: Gradle's two JVMs
+        # were printed and the client's was not, so a hang is read from the client's own render thread first)
+        awk '/^=== pid/{print; seen=0; next}
+             /^"Render thread"/ && !seen {p=1; n=0; seen=1}
+             /^"main"/ && !seen {p=1; n=0; seen=1}
+             p && n<25 {print; n++}
+             /^$/ {p=0}' "$f.threads" | cut -c1-200 | sed 's/^/gate-c-rig: │   /'
     fi
     echo "gate-c-rig: └──"
 }
