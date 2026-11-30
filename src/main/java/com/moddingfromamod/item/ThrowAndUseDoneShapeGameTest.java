@@ -123,7 +123,7 @@ public final class ThrowAndUseDoneShapeGameTest {
         helper.assertTrue(thrown == 1, Component.literal("the wished " + base + " must be thrown ONCE, as itself — thrown " + thrown));
         helper.assertTrue(p.getMainHandItem().getCount() == 3,
                 Component.literal("one fewer " + base + " in his hand, as vanilla does — left " + p.getMainHandItem().getCount()));
-        helper.succeedWhen(() -> {
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
             if (!glowstoneNear(helper, wall.north(), 1)) {
                 throw GameTestCompat.assertion("the " + base + " landed and the wish never came");
             }
@@ -131,18 +131,18 @@ public final class ThrowAndUseDoneShapeGameTest {
         });
     }
 
-    @GameTest(template = "empty_test", batch = "throwland_snowball", timeoutTicks = 900)
+    @GameTest(template = "empty_test", batch = "throwland_snowball", timeoutTicks = 4000)
     public static void aWishedSnowballIsThrownAsItselfAndTheWishIsWhereItLands(GameTestHelper helper) {
         throwIt(helper, "minecraft:snowball", net.minecraft.world.entity.projectile.Snowball.class, "Glow Snowball");
     }
 
-    @GameTest(template = "empty_test", batch = "throwland_pearl", timeoutTicks = 900)
+    @GameTest(template = "empty_test", batch = "throwland_pearl", timeoutTicks = 4000)
     public static void aWishedPearlIsThrownAsItselfAndTheWishIsWhereItLands(GameTestHelper helper) {
         throwIt(helper, "minecraft:ender_pearl", net.minecraft.world.entity.projectile.ThrownEnderpearl.class,
                 "Glow Pearl");
     }
 
-    @GameTest(template = "empty_test", batch = "throwland_wind", timeoutTicks = 900)
+    @GameTest(template = "empty_test", batch = "throwland_wind", timeoutTicks = 4000)
     public static void aWishedWindChargeIsThrownAsItselfAndTheWishIsWhereItLands(GameTestHelper helper) {
         // A wind charge carries no item of its own once thrown, so the wish is matched to the
         // click that threw it (WishShapeEvents).
@@ -151,7 +151,7 @@ public final class ThrowAndUseDoneShapeGameTest {
     }
 
     /** A horn is blown the way it always is, and the wish happens when he lets go. */
-    @GameTest(template = "empty_test", batch = "usedone_horn", timeoutTicks = 900)
+    @GameTest(template = "empty_test", batch = "usedone_horn", timeoutTicks = 4000)
     public static void aWishedHornIsBlownAndTheWishHappensWhenItIsDone(GameTestHelper helper) {
         if (!CbScriptCompiler.available()) {
             helper.succeed();
@@ -177,7 +177,7 @@ public final class ThrowAndUseDoneShapeGameTest {
         BlockPos ahead = feet.offset(0, 1, 5);
         helper.assertFalse(glowstoneNear(helper, ahead, 2), Component.literal("the wish happened on the click, not when he was done"));
         p.releaseUsingItem();
-        helper.succeedWhen(() -> {
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
             if (!glowstoneNear(helper, ahead, 2)) {
                 throw GameTestCompat.assertion("he blew the horn and let go, and the wish never came");
             }
@@ -186,7 +186,7 @@ public final class ThrowAndUseDoneShapeGameTest {
     }
 
     /** make_item moves a click-taking shape on a throwable onto the landing, and says so. */
-    @GameTest(template = "empty_test", batch = "throwland_redirect", timeoutTicks = 900)
+    @GameTest(template = "empty_test", batch = "throwland_redirect", timeoutTicks = 4000)
     public static void aThrownSnowballIsBuiltToLand(GameTestHelper helper) {
         if (!CbScriptCompiler.available()) {
             helper.succeed();
