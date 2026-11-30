@@ -39,11 +39,18 @@ final class RigSync {
             int n = 0;
             List<String> lost = new ArrayList<>();
             List<String> undrawn = new ArrayList<>();
+            List<String> turned = new ArrayList<>();
             for (Entity se : rig.displays()) {
                 if (!(se instanceof Display sd) || !(mc.level.getEntity(se.getId()) instanceof Display cd)) {
                     continue;
                 }
                 n++;
+                // the atom's own yaw (sent with its moves) turns it as a whole: a stale one faces the part the wrong way
+                float yawOff = net.minecraft.util.Mth.wrapDegrees(sd.getYRot() - cd.getYRot());
+                if (Math.abs(yawOff) > YAW_TOLERANCE) {
+                    turned.add(String.format(java.util.Locale.ROOT, "%d (server %.1f, client %.1f)", se.getId(),
+                            sd.getYRot(), cd.getYRot()));
+                }
                 Transformation onServer = DisplayPoseInvoker.moddingfromamod$createTransformation(sd.getEntityData());
                 Transformation received = DisplayPoseInvoker.moddingfromamod$createTransformation(cd.getEntityData());
                 if (!same(onServer, received)) {
@@ -55,7 +62,8 @@ final class RigSync {
             }
             return n + " atoms: " + lost.size() + " hold a pose the server no longer has (a write never arrived)"
                     + (lost.isEmpty() ? "" : " " + head(lost)) + "; " + undrawn.size()
-                    + " received a pose the client is not drawing" + (undrawn.isEmpty() ? "" : " " + head(undrawn));
+                    + " received a pose the client is not drawing" + (undrawn.isEmpty() ? "" : " " + head(undrawn))
+                    + "; " + turned.size() + " face a yaw the server no longer has" + (turned.isEmpty() ? "" : " " + head(turned));
         } catch (RuntimeException e) {
             return "rig sync unreadable: " + e;
         }
@@ -66,6 +74,8 @@ final class RigSync {
      * measured 0.001-0.003 on a passing run (an idle sway); a pose that never arrived after a half turn is off by ~2.
      */
     static final float TOLERANCE = 0.05f;
+    /** Degrees an atom's client yaw may lag the server's: a move eases over 3 ticks, a turn is tens of degrees. */
+    static final float YAW_TOLERANCE = 3f;
 
     private static boolean same(Transformation a, Transformation b) {
         return new Matrix4f(a.getMatrix()).equals(new Matrix4f(b.getMatrix()), TOLERANCE);
