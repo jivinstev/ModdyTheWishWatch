@@ -157,13 +157,40 @@ public final class ClientHarness {
             FilmDiagnosis.shared().measure("stage light", "lit after " + LIGHT.waited(ticks) + " ticks: " + LIGHT.last());
             return true;
         }
+        if (ticks % 40 == 0 || step == StageLight.Step.GIVE_UP) {
+            FilmDiagnosis.shared().measure("stage light (waiting)", LIGHT.last() + "; at the centre "
+                    + lightBothSides(mc, new net.minecraft.core.BlockPos((x0 + x1) / 2, floorY + 1, (z0 + z1) / 2)));
+        }
         if (step == StageLight.Step.GIVE_UP) {
             lightGaveUp = true;
             couldNotRun(sigDir, "the stage's floor was never lit on the client within " + StageLight.MAX_TICKS
-                    + " ticks (" + LIGHT.last() + "): its light never arrived, so nothing was filmed on it");
+                    + " ticks (" + LIGHT.last() + "; at the centre " + lightBothSides(mc,
+                    new net.minecraft.core.BlockPos((x0 + x1) / 2, floorY + 1, (z0 + z1) / 2))
+                    + "): nothing was filmed on it");
             mc.stop();
         }
         return false;
+    }
+
+    /**
+     * The light at a point as the CLIENT and the integrated SERVER each hold it (raw brightness, and sky and block light
+     * apart): a floor dark on both was never lit by the server's light engine; dark on the client alone, its light
+     * update never arrived (#171). The server's is read across threads, for a diagnosis only.
+     */
+    public static String lightBothSides(Minecraft mc, net.minecraft.core.BlockPos at) {
+        try {
+            var sky = net.minecraft.world.level.LightLayer.SKY;
+            var block = net.minecraft.world.level.LightLayer.BLOCK;
+            String c = mc.level == null ? "none" : mc.level.getMaxLocalRawBrightness(at) + " (sky "
+                    + mc.level.getBrightness(sky, at) + ", block " + mc.level.getBrightness(block, at) + ")";
+            var server = mc.getSingleplayerServer();
+            var sl = server == null ? null : server.overworld();
+            String sv = sl == null ? "none" : sl.getMaxLocalRawBrightness(at) + " (sky " + sl.getBrightness(sky, at)
+                    + ", block " + sl.getBrightness(block, at) + ")";
+            return "client " + c + ", server " + sv + " at " + at.toShortString();
+        } catch (RuntimeException e) {
+            return "light unreadable: " + e;
+        }
     }
 
     // ── world ────────────────────────────────────────────────────────────────────────────────
