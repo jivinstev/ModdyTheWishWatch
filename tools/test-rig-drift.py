@@ -132,5 +132,28 @@ froze = [(Y, 6.0) if 180 <= i < 400 or 409 <= i < 720 else (Y, 0.0) for i in ran
 froze_speed = [r for _, r in froze]
 check("spin #138: a turn drawn still 3 ticks, then turning on the same way", [0.0] * N, "FAIL",
       spins=froze_speed, fwds=froze_speed, qs=turning(froze))
+# #171: a failed stall prints the server's ticks across it and the meter's pose-ease schedule around it
+with tempfile.TemporaryDirectory() as tmp:
+    d = os.path.join(tmp, "drift")
+    write(d, [0.0] * N, froze_speed, None, froze_speed, turning(froze))
+    fpath = os.path.join(d, "rigdrift-frames.csv")
+    rows = list(csv.reader(open(fpath)))
+    with open(fpath, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(rows[0] + ["servertick"])
+        for i, r in enumerate(rows[1:]):
+            w.writerow(r + [5000 + i // 3])
+    with open(os.path.join(d, "rigdrift-ticks.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["gametime", "clienttick", "rig", "atoms", "pos_starts", "pose_starts", "server_yaw", "drawn_yaw",
+                    "pos_changed", "steps_hist", "ease_hist", "pos_ids", "pose_ids"])
+        for tick in range(N // 3):
+            w.writerow([1000 + tick, tick, "abc", 40, 0, 40 if tick % 3 == 0 else 0, 0, 0, 0, "", "4x40", "", ""])
+    out = subprocess.run([sys.executable, os.path.join(HERE, "rig-drift.py"), d], capture_output=True, text=True).stdout
+    for want in ("(the server ran 3 ticks across it)", "the stall ran client ticks 133..136", "<- stall",
+                 "pose 40, eases 4x40"):
+        ok = want in out
+        print(f"  {'ok ' if ok else 'BAD'}  #171 a failed stall's report says {want!r}")
+        FAILS += 0 if ok else 1
 print("✅ test-rig-drift: all checks passed" if FAILS == 0 else f"❌ test-rig-drift: {FAILS} check(s) failed")
 sys.exit(1 if FAILS else 0)
