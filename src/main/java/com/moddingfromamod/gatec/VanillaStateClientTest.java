@@ -1429,10 +1429,10 @@ public final class VanillaStateClientTest {
                     new net.minecraft.world.phys.AABB(feet).inflate(2.5),
                     e -> !(e instanceof net.minecraft.world.entity.Display)).size();
             return String.format(java.util.Locale.ROOT,
-                    "option %s, dispatcher shouldRenderShadow %s, camera %.1f blocks, light at feet %d, below %s, "
+                    "option %s, dispatcher shouldRenderShadow %s, camera %.1f blocks, light at feet %s, below %s, "
                             + "non-display entities at the feet %d",
                     mc.options.entityShadows().get(), flag, d,
-                    mc.level == null ? -1 : mc.level.getMaxLocalRawBrightness(feet),
+                    ClientHarness.lightBothSides(mc, feet),
                     mc.level == null ? "?" : mc.level.getBlockState(feet.below()).getBlock().getName().getString(),
                     near);
         } catch (RuntimeException e) {
