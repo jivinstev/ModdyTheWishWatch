@@ -90,7 +90,7 @@ public final class ClientHarness {
 
     /**
      * The empty stage as a film's reference frame, once the world has finished drawing it: null until then; call it every
-     * tick. The rule is {@link StageSettle}'s (nothing left to build or upload, then two frames
+     * tick. The rule is {@link StageSettle}'s (nothing left to upload and no more than a stray section to build, then two frames
      * {@link #STAGE_STILL_TICKS} apart that agree with no chunk arriving and no section drawn between them); this reads
      * the client for it. On 1.21.10 under llvmpipe the far row of the floor appeared 7 px higher after a reference taken
      * too early, so every body box was its whole strip. {@code grab} takes one frame.
@@ -102,7 +102,9 @@ public final class ClientHarness {
     public static int[][] settledStage(Minecraft mc, Path sigDir, int ticks, java.util.function.Supplier<int[][]> grab) {
         var sections = mc.levelRenderer.sectionRenderDispatcher();
         boolean idle = sections == null || sections.isQueueEmpty();   // 26.1 dropped getToUpload(): the compile queue is the one count left
-        switch (STAGE.step(ticks, idle)) {
+        StageSettle.Step step = sections == null ? STAGE.step(ticks, true)
+                : STAGE.step(ticks, sections.getCompileQueueSize(), 0);
+        switch (step) {
             case GIVE_UP -> {
                 String busy = idle ? "the chunk sections were idle"
                         : "chunk sections still building: " + sections.getCompileQueueSize() + " queued";
