@@ -146,4 +146,20 @@ class StageSettleTest {
         drawing.step(40, 1, 0);
         assertNull(drawing.offer(frame(0x808080), 40, 9, 101));
     }
+
+    @Test
+    @DisplayName("a queue stuck at one length is no progress: the stage is sampled once it has not moved for the still ticks")
+    void stuckQueueIsJudgedByTheFrames() {
+        StageSettle s = new StageSettle();
+        // the CI case: 4 queued, nothing to upload, for the whole wait
+        for (int t = 20; t < 20 + StageSettle.STILL_TICKS; t++) {
+            assertEquals(StageSettle.Step.WAIT, s.step(t, 4, 0), "tick " + t);
+        }
+        assertEquals(StageSettle.Step.SAMPLE, s.step(20 + StageSettle.STILL_TICKS, 4, 0));
+        // a queue that is draining is progress, and the stage waits for it
+        StageSettle draining = new StageSettle();
+        for (int t = 20; t < 20 + 3 * StageSettle.STILL_TICKS; t++) {
+            assertEquals(StageSettle.Step.WAIT, draining.step(t, 200 - t, 0), "tick " + t);
+        }
+    }
 }
