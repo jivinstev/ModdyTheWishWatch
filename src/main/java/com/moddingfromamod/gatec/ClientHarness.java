@@ -168,8 +168,8 @@ public final class ClientHarness {
                 // light that arrived late leaves the floor's chunk meshes built with the old, dark light until they are
                 // rebuilt: a 1.21.8 frame taken right after the light agreed still had 1080 "face" px of dark floor.
                 // So the stage is ready once the compile queue is empty, or stuck at one length (no progress).
-                var sections = mc.levelRenderer.getSectionRenderDispatcher();
-                int queued = sections == null ? 0 : sections.getCompileQueueSize() + sections.getToUpload();
+                var sections = mc.levelRenderer.sectionRenderDispatcher();
+                int queued = sections == null ? 0 : sections.getCompileQueueSize();   // 26.1 dropped getToUpload()
                 if (queued != meshQueued) {
                     meshQueued = queued;
                     meshSince = ticks;
