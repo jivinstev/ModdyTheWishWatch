@@ -239,7 +239,10 @@ public final class VanillaStateClientTest {
                 }
                 case SETTLE -> {
                     hold(mc);
-                    if (ticks > SETTLE_TICKS) {
+                    // no shadow is drawn where the light at the feet is 3 or less: a floor whose light has not reached
+                    // the client casts none for anyone, the cow included (a CI try read zero for all three, #171)
+                    if (ticks > SETTLE_TICKS && ClientHarness.stageLit(mc, SIG, ticks, (int) CAM_X - 16,
+                            (int) CAM_X + 16, GROUND_Y, (int) STAGE_Z - 8, (int) STAGE_Z + 8)) {
                         go(Phase.STATES);
                     }
                 }
@@ -1426,10 +1429,10 @@ public final class VanillaStateClientTest {
                     new net.minecraft.world.phys.AABB(feet).inflate(2.5),
                     e -> !(e instanceof net.minecraft.world.entity.Display)).size();
             return String.format(java.util.Locale.ROOT,
-                    "option %s, dispatcher shouldRenderShadow %s, camera %.1f blocks, light at feet %d, below %s, "
+                    "option %s, dispatcher shouldRenderShadow %s, camera %.1f blocks, light at feet %s, below %s, "
                             + "non-display entities at the feet %d",
                     mc.options.entityShadows().get(), flag, d,
-                    mc.level == null ? -1 : mc.level.getMaxLocalRawBrightness(feet),
+                    ClientHarness.lightBothSides(mc, feet),
                     mc.level == null ? "?" : mc.level.getBlockState(feet.below()).getBlock().getName().getString(),
                     near);
         } catch (RuntimeException e) {
