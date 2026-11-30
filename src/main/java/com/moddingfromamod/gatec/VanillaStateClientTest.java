@@ -508,6 +508,40 @@ public final class VanillaStateClientTest {
             advance();
             return;
         }
+        if (isShadow(state)) {
+            // 🔴 READ UNTIL TWO READINGS AGREE, never once after a fixed wait (#171). A CI try measured ZERO shadow
+            // pixels for all three subjects, the vanilla cow included: the frame had been taken before the shadows
+            // were drawn, and the film judged the rig on it. Each reading is a fresh frame against the same paired
+            // baseline; the cow is the control, so its zero is never settled and is read again.
+            if ((ticks - SETTLE_TICKS - 1) % SHADOW_READ_TICKS != 0) {
+                return;
+            }
+            if (shadowSettle == null) {
+                shadowSettle = state == State.SHADOW_Z
+                        ? ReadingSettle.control(SHADOW_READINGS, 20, 0.10)
+                        : ReadingSettle.measure(SHADOW_READINGS, 20, 0.10);
+            }
+            int[][] shot = grab(mc, stateIndex + "-" + state.name().toLowerCase(java.util.Locale.ROOT)
+                    + (shadowSettle.count() == 0 ? "" : "-r" + shadowSettle.count()));
+            int px = changed(shotBefore, shot, floorBand(shot));
+            String probe = shadowProbe(mc, state);
+            FilmDiagnosis.shared().measure("shadow px " + state.name().toLowerCase(java.util.Locale.ROOT)
+                    + " (each reading)", px + " [" + probe + "]");
+            if (!shadowSettle.offer(px)) {
+                return;
+            }
+            record(state, shot);
+            RESULTS.put("shadow readings " + state.name().toLowerCase(java.util.Locale.ROOT), shadowSettle.describe());
+            if (shadowSettle.unmeasurable()) {
+                shadowUnmeasurable = "the vanilla cow (the control) cast no shadow in " + shadowSettle.count()
+                        + " readings " + SHADOW_READ_TICKS + " ticks apart (" + shadowSettle.describe()
+                        + "; at the last: " + probe + ")";
+            }
+            shadowSettle = null;
+            writeFilmWindow(state.name().toLowerCase(java.util.Locale.ROOT));
+            advance();
+            return;
+        }
         int[][] shot = grab(mc, stateIndex + "-" + state.name().toLowerCase(java.util.Locale.ROOT));
         if (state == State.PLAIN) {
             shotPlain = shot;
@@ -802,9 +836,7 @@ public final class VanillaStateClientTest {
                 // this: arm A scored 1327 px, of which 574 in a single 40-px window at x=806 --
                 // the cow, ten blocks away, at the right-hand edge. The diff image is what
                 // showed it; the number looked entirely reasonable.
-                int wpx = shot[0].length;
-                int[] floorBand = {(int) (wpx * 0.30), (int) (shot.length * 0.60),
-                        (int) (wpx * 0.70), shot.length - 1};
+                int[] floorBand = floorBand(shot);
                 int px = changed(shotBefore, shot, floorBand);
                 // 🔴 THE FLOOR ONLY. The first cut scanned the whole frame and reported a
                 // 498 x 213 "disc" for arm A -- because the mod path's own render is not static
@@ -914,7 +946,10 @@ public final class VanillaStateClientTest {
         }
         // ---- tier 2. Each is a PAIR again: arm A (or the cow) showing nothing means the state
         // never applied, which is a harness bug wearing the same number as a rig bug.
-        if (shadowZ <= 0) {
+        if (shadowUnmeasurable != null) {
+            // judged on nothing: said below, as "could not run" unless another row failed on its own
+            NOTES.add("shadow: NOT MEASURED -- " + shadowUnmeasurable + "; A=" + shadowA + " B=" + shadowB);
+        } else if (shadowZ <= 0) {
             bad.add("THE VANILLA COW casts no shadow (A=" + shadowA + " cow=" + shadowZ + " B="
                     + shadowB + "), so this row says nothing about the rig. Three causes with the "
                     + "same number: the camera is further than 16 blocks from the subject "
@@ -972,6 +1007,18 @@ public final class VanillaStateClientTest {
         } else if (swirlB <= 0) {
             bad.add("arm A emitted " + swirlA + " particle px and arm B NONE -- swirls do not "
                     + "reach an invisible carrier after all");
+        }
+        if (bad.isEmpty() && shadowUnmeasurable != null) {
+            // A control at zero says the frame cannot show a shadow at all (the camera too far, the floor missing,
+            // shadows never drawn), so the rig's shadow was never measured: INDETERMINATE, never a verdict (#171).
+            ClientHarness.couldNotRun(SIG, "INDETERMINATE: " + shadowUnmeasurable
+                    + ", so the rig's shadow was not judged. Every other row passed.\n" + String.join("\n", NOTES));
+            phase = Phase.DONE;
+            Minecraft.getInstance().stop();
+            return;
+        }
+        if (shadowUnmeasurable != null) {
+            bad.add("(and the shadow row was not measured: " + shadowUnmeasurable + ")");
         }
         finish(bad.isEmpty(), String.join("; ", bad));
     }
@@ -1347,6 +1394,55 @@ public final class VanillaStateClientTest {
     private static int shadowA;
     private static int shadowZ;
     private static int shadowB;
+
+    /** Client ticks between two shadow readings, and how many a shadow row may take before it is judged. */
+    private static final int SHADOW_READ_TICKS = 10;
+    private static final int SHADOW_READINGS = 8;
+    private static ReadingSettle shadowSettle;
+    /** Set when the shadow control never read above zero: the shadow row could not be measured. */
+    private static String shadowUnmeasurable;
+
+    /** The floor a shadow row reads: the lower 40% of the frame, the middle 40% across (see the shadow record). */
+    private static int[] floorBand(int[][] shot) {
+        int wpx = shot[0].length;
+        return new int[] {(int) (wpx * 0.30), (int) (shot.length * 0.60), (int) (wpx * 0.70), shot.length - 1};
+    }
+
+    /**
+     * Every condition under which the client draws NO shadow for the subject of this pass, read off the client as the
+     * frame is taken ({@code EntityRenderDispatcher.render} and {@code renderBlockShadow}): the option, the dispatcher's
+     * own {@code shouldRenderShadow} flag, the camera's distance (no shadow at 16 blocks or more), the light at the
+     * subject's feet (no shadow at a raw brightness of 3 or less) and the block under its feet. A CI try read zero for
+     * all three subjects with the before and after frames byte-identical, so one of these was off (#171).
+     */
+    private static String shadowProbe(Minecraft mc, State state) {
+        try {
+            double x = state == State.SHADOW_A ? LANE_A : state == State.SHADOW_B ? LANE_B : CAM_X;
+            net.minecraft.core.BlockPos feet = net.minecraft.core.BlockPos.containing(x, FOOT_Y, STAGE_Z);
+            Object flag = "?";
+            try {
+                var f = net.minecraft.client.renderer.entity.EntityRenderDispatcher.class
+                        .getDeclaredField("shouldRenderShadow");
+                f.setAccessible(true);
+                flag = f.get(mc.getEntityRenderDispatcher());
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                flag = "unreadable (" + e.getClass().getSimpleName() + ")";
+            }
+            double d = mc.player == null ? -1 : Math.sqrt(mc.player.getEyePosition().distanceToSqr(x, FOOT_Y, STAGE_Z));
+            int near = mc.level == null ? -1 : mc.level.getEntities((net.minecraft.world.entity.Entity) null,
+                    new net.minecraft.world.phys.AABB(feet).inflate(2.5),
+                    e -> !(e instanceof net.minecraft.world.entity.Display)).size();
+            return String.format(java.util.Locale.ROOT,
+                    "option %s, dispatcher shouldRenderShadow %s, camera %.1f blocks, light at feet %s, below %s, "
+                            + "non-display entities at the feet %d",
+                    mc.options.entityShadows().get(), flag, d,
+                    ClientHarness.lightBothSides(mc, feet),
+                    mc.level == null ? "?" : mc.level.getBlockState(feet.below()).getBlock().getName().getString(),
+                    near);
+        } catch (RuntimeException e) {
+            return "probe failed: " + e;
+        }
+    }
 
     private static boolean isShadow(State s) {
         return s == State.SHADOW_A || s == State.SHADOW_Z || s == State.SHADOW_B;
