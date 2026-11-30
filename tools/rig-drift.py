@@ -194,7 +194,10 @@ def server_held_still(ticks, start, end):
             moved = abs(float(r["server_yaw"]) - float(prev["server_yaw"])) > YAW_SAME
         except ValueError:
             return None   # no server yaw (NaN or empty): cannot tell
-        easing = any(int(by_tick[u]["pose_starts"]) > 0 for u in range(t - ease_len(r), t + 1) if u in by_tick)
+        # a pose ease that aims somewhere new (the meter's pose_moved; pose_starts in an older run without it): a write of
+        # the pose an atom already holds starts an ease and moves nothing
+        col = "pose_moved" if by_tick[t].get("pose_moved") not in (None, "") else "pose_starts"
+        easing = any(int(by_tick[u][col]) > 0 for u in range(t - ease_len(r), t + 1) if u in by_tick)
         run = 0 if (moved or easing) else run + 1
         if run >= SERVER_STILL:
             return True
@@ -344,7 +347,8 @@ def schedule(path, rig, start, end, before=4, after=2):
     for r in rows:
         mark = " <- stall" if start <= int(r["clienttick"]) <= end else ""
         out.append(f"  tick {r['clienttick']}: gametime {r['gametime']}, atoms {r.get('atoms', '?')}, pos {r['pos_starts']}, "
-                   f"pose {r['pose_starts']}, eases {r.get('ease_hist') or '-'}, yaw server {r.get('server_yaw', '?')} "
+                   f"pose {r['pose_starts']}" + (f" ({r['pose_moved']} new)" if r.get("pose_moved") not in (None, "") else "")
+                   + f", eases {r.get('ease_hist') or '-'}, yaw server {r.get('server_yaw', '?')} "
                    f"drawn {r.get('drawn_yaw', '?')}{mark}")
     return out
 
