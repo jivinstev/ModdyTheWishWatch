@@ -130,6 +130,9 @@ public final class ClientHarness {
 
     private static final StageLight LIGHT = new StageLight();
     private static boolean lightGaveUp;
+    private static int meshQueued = -1;
+    private static int meshSince;
+    private static boolean lightRecorded;
 
     /**
      * Does the client have the light the server gave the film's floor ({@link StageLight})? Call every tick before the
@@ -162,8 +165,24 @@ public final class ClientHarness {
         var centre = new net.minecraft.core.BlockPos((x0 + x1) / 2, floorY + 1, (z0 + z1) / 2);
         switch (step) {
             case LIT -> {
-                FilmDiagnosis.shared().measure("stage light", "the client agrees with the server after "
-                        + LIGHT.waited(ticks) + " ticks: " + LIGHT.last());
+                // light that arrived late leaves the floor's chunk meshes built with the old, dark light until they are
+                // rebuilt: a 1.21.8 frame taken right after the light agreed still had 1080 "face" px of dark floor.
+                // So the stage is ready once the compile queue is empty, or stuck at one length (no progress).
+                var sections = mc.levelRenderer.getSectionRenderDispatcher();
+                int queued = sections == null ? 0 : sections.getCompileQueueSize() + sections.getToUpload();
+                if (queued != meshQueued) {
+                    meshQueued = queued;
+                    meshSince = ticks;
+                }
+                if (queued > 0 && ticks - meshSince < StageSettle.STILL_TICKS) {
+                    return false;
+                }
+                if (!lightRecorded) {
+                    lightRecorded = true;
+                    FilmDiagnosis.shared().measure("stage light", "the client agrees with the server after "
+                            + LIGHT.waited(ticks) + " ticks (" + queued + " sections queued at the shutter): "
+                            + LIGHT.last());
+                }
                 return true;
             }
             case RESEND -> {
