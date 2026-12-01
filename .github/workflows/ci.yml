@@ -233,8 +233,11 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: gate-run-record
+          # the server's own logs (run.log, and retry-N.log for a test re-run alone) too, as the nightly keeps them:
+          # a flake that passed on its retry is diagnosable only from the run it failed in (#244)
           path: |
             gate-job/job.json
+            gate-job/*.log
             selection.json
           retention-days: 14
           if-no-files-found: ignore
