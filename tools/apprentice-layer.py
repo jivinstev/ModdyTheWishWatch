@@ -69,10 +69,10 @@ def sens():
     return mod
 
 
-# Slots the layer never reads: an item's LOOK is a noun the keywords read word for word ("a crown", "shaped
-# like a cupcake"). Trained on, its 204 picks pushed the layer's threshold from 0.6 to 0.7 and the varied top tile down
-# 2.6 points on the picks it already knew. The layer is for the clauses the keywords cannot read.
-LAYER_SKIP_SLOTS = {"itemlook"}
+# The slots the layer never reads: corpus/apprentice/layer/keyword-only.json, the ONE list, each with its reason
+# (ApprenticeSlotCoverageTest fails a slot that is neither trained nor listed). The two looks there are due to be
+# re-measured (#249).
+LAYER_SKIP_SLOTS = set(A.keyword_only())
 
 
 def modifier_picks(tree):

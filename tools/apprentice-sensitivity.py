@@ -82,6 +82,8 @@ OWN = {
     "power": ["{b} that {w}", "{b} and it {w}", "{b} with {w}"],
     "trigger": ["{b} {w}", "{b} that works {w}"],
     "does": ["{b} {w}", "{b} and {w}"],
+    # when a rule fires: first in its form, said in a clause all the same
+    "when": ["{b} {w}", "{w} {b}", "{b} every time {w}"],
 }
 
 
@@ -134,6 +136,9 @@ def exact(tree, text, pick):
     return bool(got["offers"]) and A.pick_key(A.filled(tree, got["offers"][0])) == A.pick_key(A.filled(tree, pick))
 
 
+KEYWORD_ONLY = A.keyword_only()
+
+
 def anchors(kind, form):
     return ANCHOR.get((kind, form), ("from",))
 
@@ -182,7 +187,7 @@ def base_picks(tree, kind, form):
     # anchor, where the Builder makes it so (that slot takes its default) and the matcher reads it exactly.
     first = form["slots"][0]["id"] if form["slots"] else None
     kw = M.parse_word(kind["words"][0])[0] if kind.get("words") else ""
-    for drop in [a for a in names if a != first and not slots[a]["most"] > 1]:
+    for drop in [a for a in names if (a != first or a not in KEYWORD_ONLY) and not slots[a]["most"] > 1]:
         made = 0
         for text0, pick0 in list(out):
             if drop not in pick0["picks"]:
@@ -263,10 +268,12 @@ def modifiers(form, kind_id):
     horn THAT CALLS MY PETS", "a block that HEALS YOU when you step on it", "zombies DROP DIAMONDS"), so they are
     modifiers too: until 2026-11-30 they were skipped, and the trained layer had no class for what an item, a magic
     block or a rule does."""
-    names = anchors(kind_id, form["id"])
     first = form["slots"][0]["id"] if form["slots"] else None
     for s in form["slots"]:
-        if s["id"] == first and s["id"] in names and not (s["most"] > 1):
+        # what the wish starts from is its base, read by its own words: only where that slot is keyword-only by
+        # decision (corpus/apprentice/layer/keyword-only.json). A rule's "when" or an event's motion comes first in its
+        # form and is still said in a clause, so it is a modifier like any other.
+        if s["id"] == first and s["id"] in KEYWORD_ONLY and not (s["most"] > 1):
             continue
         for e in s["entries"]:
             if s["steps"] and e["id"] == s.get("default"):

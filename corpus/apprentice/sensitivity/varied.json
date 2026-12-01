@@ -2757,6 +2757,57 @@
    "like a big thunder cloud all grey",
    "out of stormy clouds that go boom"
   ],
+  "when=when:every": [
+   "and it does it again like every ten seconds",
+   "over and over every 10 secs",
+   "like super often every couple seconds"
+  ],
+  "when=when:fish_caught": [
+   "but only when i reel in a fish",
+   "when i get a fish on my fishing rod",
+   "every time i fish up a fishy"
+  ],
+  "when=when:jumps": [
+   "every time i press jump",
+   "when i hop up in the air",
+   "whenever i do a jump"
+  ],
+  "when=when:lands": [
+   "after i fall and touch down",
+   "when i come back down from jumping"
+  ],
+  "when=when:mob_dies": [
+   "when you kill one of them",
+   "after one of them dies",
+   "whenever one gets beat"
+  ],
+  "when=when:mob_spawns": [
+   "when one of them spawns in",
+   "when a new one pops out"
+  ],
+  "when=when:rain_starts": [
+   "only when its rainy outside",
+   "whenever its raining"
+  ],
+  "when=when:rain_stops": [
+   "when it stops raining and gets sunny"
+  ],
+  "when=when:sneaks": [
+   "when i hold shift and go sneaky",
+   "whenever i tiptoe sneak around"
+  ],
+  "when=when:sprints": [
+   "when i do the fast running",
+   "whenever i zoom sprint"
+  ],
+  "when=when:sunrise": [
+   "right when its morning time",
+   "when it stops being night"
+  ],
+  "when=when:sunset": [
+   "when it starts turning night time",
+   "right when the sky goes orange at night"
+  ],
   "who=mob:minecraft:chicken": [
    "for the chickens bok bok",
    "and its about chickens",
