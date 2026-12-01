@@ -60,7 +60,14 @@
       "role": "library",
       "upstream": "https://github.com/jivinstev/ModdyTheWishWatch.git",
       "upstream_branch": "main",
-      "upstream_source": "own repository (owned)"
+      "upstream_source": "own repository (owned)",
+      "standing_answers": {
+        "flaky_on_retry": true,
+        "records_only_authorship": true,
+        "s2_at_version": true,
+        "tooling_gap": true
+      },
+      "gates": "ci"
     },
     {
       "after_repin": [
@@ -89,7 +96,16 @@
       "repo": "jivinstev/Moddy-Worlds",
       "role": "dependent",
       "upstream": "https://github.com/jivinstev/Moddy-Worlds",
-      "upstream_branch": "main"
+      "upstream_branch": "main",
+      "standing_answers": {
+        "flaky_on_retry": true,
+        "records_only_authorship": true,
+        "s2_at_version": true,
+        "tooling_gap": true
+      },
+      "gate_hosts": [
+        "cdn.modrinth.com"
+      ]
     }
   ],
   "migrator_repo": "jivinstev/mc-mod-version-upgrade",
