@@ -194,7 +194,16 @@ def server_held_still(ticks, start, end):
             moved = abs(float(r["server_yaw"]) - float(prev["server_yaw"])) > YAW_SAME
         except ValueError:
             return None   # no server yaw (NaN or empty): cannot tell
-        easing = any(int(by_tick[u]["pose_starts"]) > 0 for u in range(t - ease_len(r), t + 1) if u in by_tick)
+        # a pose ease that TURNS the rig, as fast as the drawn speed the rule calls still (SPIN_STILL deg per tick over
+        # the ease): the meter's pose_turn. A re-sent pose (0) or an idle sway of a fraction of a degree is the server
+        # holding the body still, as the drawn frames are read. Older runs: pose_moved, else pose_starts.
+        def easing_at(u):
+            row = by_tick[u]
+            if row.get("pose_turn") not in (None, ""):
+                return float(row["pose_turn"]) / max(1, ease_len(row)) >= SPIN_STILL
+            col = "pose_moved" if row.get("pose_moved") not in (None, "") else "pose_starts"
+            return int(row[col]) > 0
+        easing = any(easing_at(u) for u in range(t - ease_len(r), t + 1) if u in by_tick)
         run = 0 if (moved or easing) else run + 1
         if run >= SERVER_STILL:
             return True
@@ -344,7 +353,9 @@ def schedule(path, rig, start, end, before=4, after=2):
     for r in rows:
         mark = " <- stall" if start <= int(r["clienttick"]) <= end else ""
         out.append(f"  tick {r['clienttick']}: gametime {r['gametime']}, atoms {r.get('atoms', '?')}, pos {r['pos_starts']}, "
-                   f"pose {r['pose_starts']}, eases {r.get('ease_hist') or '-'}, yaw server {r.get('server_yaw', '?')} "
+                   f"pose {r['pose_starts']}" + (f" ({r['pose_moved']} new)" if r.get("pose_moved") not in (None, "") else "")
+                   + (f" turning {r['pose_turn']} deg" if r.get("pose_turn") not in (None, "") else "")
+                   + f", eases {r.get('ease_hist') or '-'}, yaw server {r.get('server_yaw', '?')} "
                    f"drawn {r.get('drawn_yaw', '?')}{mark}")
     return out
 

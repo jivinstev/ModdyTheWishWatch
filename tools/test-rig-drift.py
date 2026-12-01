@@ -164,16 +164,22 @@ def stall_with(yaw_at, pose_at):
         with open(os.path.join(d, "rigdrift-ticks.csv"), "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["gametime", "clienttick", "rig", "atoms", "pos_starts", "pose_starts", "server_yaw",
-                        "drawn_yaw", "pos_changed", "steps_hist", "ease_hist", "pos_ids", "pose_ids"])
+                        "drawn_yaw", "pos_changed", "steps_hist", "ease_hist", "pos_ids", "pose_ids", "pose_moved", "pose_turn"])
             for tick in range(N // 3):
-                w.writerow([1000 + tick, tick, "abc", 6, 0, 6 if pose_at(tick) else 0, f"{yaw_at(tick):.2f}", 0, 0,
-                            "", "4x6", "", ""])
+                p = pose_at(tick)
+                w.writerow([1000 + tick, tick, "abc", 6, 0, 6 if p else 0, f"{yaw_at(tick):.2f}", 0, 0,
+                            "", "4x6", "", "", 0 if p == "same" else (6 if p else 0),
+                            0.0 if p in ("same", False) else (0.2 if p == "sway" else (12.0 if p else 0.0))])
         r = subprocess.run([sys.executable, os.path.join(HERE, "rig-drift.py"), d], capture_output=True, text=True)
         return r.returncode, r.stdout
 for name, yaw_at, pose_at, want in (
         ("the server held the rig still through the stall (yaw 90, no pose)", lambda t: 90.0, lambda t: False, "PASS"),
         ("the server kept turning the rig through the stall", lambda t: 90.0 + 2 * t, lambda t: False, "FAIL"),
-        ("the server kept posing the rig every beat through the stall", lambda t: 90.0, lambda t: t % 3 == 0, "FAIL")):
+        ("the server kept posing the rig every beat through the stall", lambda t: 90.0, lambda t: t % 3 == 0, "FAIL"),
+        ("the server re-sent the pose the rig already held, every beat", lambda t: 90.0, lambda t: "same" if t % 3 == 0
+         else False, "PASS"),
+        ("the server only swayed the rig a fraction of a degree a beat", lambda t: 90.0, lambda t: "sway" if t % 3 == 0
+         else False, "PASS")):
     rc, out = stall_with(yaw_at, pose_at)
     ok = (rc == 0) == (want == "PASS") and (want == "FAIL" or "held still, not judged" in out)
     print(f"  {'ok ' if ok else 'BAD'}  #171 {name}: wanted {want}, rc {rc}")
