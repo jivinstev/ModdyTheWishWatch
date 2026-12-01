@@ -77,6 +77,29 @@ final class RigSync {
     /** Degrees an atom's client yaw may lag the server's: a move eases over 3 ticks, a turn is tens of degrees. */
     static final float YAW_TOLERANCE = 3f;
 
+    /**
+     * Every atom's pose as the server holds it, compactly: its id, its own yaw, and its transformation's rotation as
+     * yaw/pitch/roll in degrees. A failing frame's line set beside a passing one says which part was posed differently
+     * (#188: the hair over the turned face with every atom's pose and yaw agreeing on both sides).
+     */
+    static String poses(DisplayRig rig) {
+        try {
+            StringBuilder b = new StringBuilder();
+            for (Entity se : rig.displays()) {
+                if (!(se instanceof Display sd)) {
+                    continue;
+                }
+                org.joml.Vector3f e = new Matrix4f(DisplayPoseInvoker.moddingfromamod$createTransformation(sd.getEntityData())
+                        .getMatrix()).getNormalizedRotation(new org.joml.Quaternionf()).getEulerAnglesYXZ(new org.joml.Vector3f());
+                b.append(b.length() == 0 ? "" : " ").append(String.format(java.util.Locale.ROOT, "%d:%.0f/%.0f,%.0f,%.0f",
+                        se.getId(), sd.getYRot(), Math.toDegrees(e.y), Math.toDegrees(e.x), Math.toDegrees(e.z)));
+            }
+            return b.toString();
+        } catch (RuntimeException e) {
+            return "poses unreadable: " + e;
+        }
+    }
+
     private static boolean same(Transformation a, Transformation b) {
         return new Matrix4f(a.getMatrix()).equals(new Matrix4f(b.getMatrix()), TOLERANCE);
     }
