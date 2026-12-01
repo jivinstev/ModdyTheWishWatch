@@ -1,5 +1,5 @@
 {
- "_comment": "tools/apprentice-layer.py train. One row of weights per Builder pick a clause can add, plus 'none'. layer.bin is float32 little-endian: classes x dim weights, then classes biases. docs/APPRENTICE.md.",
+ "_comment": "tools/apprentice-layer.py train. One row of weights per Builder pick a clause can add, plus 'none'. layer.bin is float32 little-endian: classes x dim weights, then classes biases. docs/APPRENTICE_REFRESH.md.",
  "version": 1,
  "model": "all-MiniLM-L6-v2",
  "modelSha256": "4f148ba8ae9c2c7fbee4af2b132db8d06c6a6545b47fc83bbb98c3d22b8393e6",
@@ -402,6 +402,18 @@
   "what=what:minecraft:water",
   "what=what:minecraft:white_stained_glass",
   "what=what:minecraft:white_wool",
+  "when=when:every",
+  "when=when:fish_caught",
+  "when=when:jumps",
+  "when=when:lands",
+  "when=when:mob_dies",
+  "when=when:mob_spawns",
+  "when=when:rain_starts",
+  "when=when:rain_stops",
+  "when=when:sneaks",
+  "when=when:sprints",
+  "when=when:sunrise",
+  "when=when:sunset",
   "who=mob:minecraft:chicken",
   "who=mob:minecraft:cow",
   "who=mob:minecraft:creeper",
@@ -420,9 +432,9 @@
   "none"
  ],
  "threshold": 0.7,
- "trained": "2026-11-30",
+ "trained": "2026-12-01",
  "tree": "d3b8826044db",
- "examples": 128596,
+ "examples": 131644,
  "perPick": 300,
  "perPickMore": {
   "count=5": 450,
@@ -448,20 +460,20 @@
   "temper=temper:shy": 450,
   "what=what:minecraft:cat": 450
  },
- "negatives": 10386,
- "minedNegatives": 957,
+ "negatives": 10383,
+ "minedNegatives": 952,
  "ignoredExamples": 70336,
  "falsePositives": {
   "unseenTrainingSide": {
-   "0.2": 0.0995,
-   "0.3": 0.0802,
-   "0.4": 0.0629,
-   "0.5": 0.0436,
-   "0.6": 0.0302,
-   "0.7": 0.0128
+   "0.2": 0.095,
+   "0.3": 0.0828,
+   "0.4": 0.0642,
+   "0.5": 0.0539,
+   "0.6": 0.0372,
+   "0.7": 0.0257
   },
   "heldOutNegatives": 0.0326
  },
- "binSha256": "a3e70fda4b39548834a1f0e536e88a09b4eff11b700097fcd2dcd40592c8e2c4",
- "inputs": "04fe6a6251a6f24cb911b639a63a6599d0b6a850bf29fa6671627020f0447605"
+ "binSha256": "08c39736cf976eff83b0bc2da67cb36edc40bc2013907bd574bf30ca4353586c",
+ "inputs": "b38a961a97a75ff8792300700113dff7ed44fadef872f78b09a2b9758e5ed980"
 }

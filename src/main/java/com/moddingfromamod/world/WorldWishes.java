@@ -86,18 +86,39 @@ public final class WorldWishes {
      * What one wish is held to: a {@code ceiling} of make facts ({@code MakeFacts.NUMBERS}), or none at all
      * ({@link #UNCAPPED}, a world's boss).
      */
-    public record Limits(Map<String, Double> ceiling, boolean uncapped) {
+    public record Limits(Map<String, Double> ceiling, boolean uncapped, boolean holdToWorldLimits) {
         public Limits {
             ceiling = ceiling == null ? Map.of() : Map.copyOf(ceiling);
+            holdToWorldLimits = holdToWorldLimits && !uncapped;   // an uncapped wish is held to nothing
+        }
+
+        /** Today's two-part form: held to {@code ceiling} only (or to nothing), never to the world's own limits. */
+        public Limits(Map<String, Double> ceiling, boolean uncapped) {
+            this(ceiling, uncapped, false);
         }
 
         /** Held to these limits (the arena passes the ones a player may wish at this point of its ladder). */
         public static Limits of(Map<String, Double> ceiling) {
-            return new Limits(ceiling, false);
+            return new Limits(ceiling, false, false);
         }
 
         /** Held to nothing: a world's boss. Only a world module asks; nothing a player wishes comes here. */
-        public static final Limits UNCAPPED = new Limits(Map.of(), true);
+        public static final Limits UNCAPPED = new Limits(Map.of(), true, false);
+
+        /**
+         * Held to the world's own limits where it stands (#258): the region at its spot answers, else the world's
+         * {@code WorldMakes}, asked with no player, exactly as a player's creature standing there is held.
+         */
+        public static final Limits WORLD = new Limits(Map.of(), false, true);
+
+        /**
+         * These limits, and the world's own limits where it stands as well: the tighter of the two, fact by fact,
+         * re-checked as it moves, as the world's limits change and as its gear changes (#258). An uncapped wish stays
+         * uncapped.
+         */
+        public Limits heldToWorldLimits() {
+            return new Limits(ceiling, uncapped, true);
+        }
     }
 
     private static final class Pending {
@@ -338,8 +359,11 @@ public final class WorldWishes {
             return null;
         }
         if (!p.limits.uncapped()) {
-            com.moddingfromamod.wish.LiveFit.holdWorld(living, floored(p.limits.ceiling(), BuilderRealMobs.base(
-                    Catalogue.bare(made.from()))));
+            BuilderRealMobs.Numbers vanilla = BuilderRealMobs.base(Catalogue.bare(made.from()));
+            com.moddingfromamod.wish.LiveFit.holdWorld(living, floored(heldAt(p.limits, living), vanilla));
+            if (p.limits.holdToWorldLimits()) {
+                com.moddingfromamod.wish.LiveFit.rememberWorldHold(living, p.limits.ceiling(), floorOf(vanilla));
+            }
         }
         return living;
     }
@@ -389,8 +413,14 @@ public final class WorldWishes {
                 p.limits.uncapped() ? "nothing" : p.limits.ceiling());
         // held at the ceiling the world named, by the live fit's own modifiers, as a real mob is: a design's copy is
         // owned by the world, and nobody answers for a world's limits but the world's own call here
-        if (!p.limits.uncapped() && !p.limits.ceiling().isEmpty()) {
-            com.moddingfromamod.wish.LiveFit.holdWorld(carrier, p.limits.ceiling());
+        if (!p.limits.uncapped()) {
+            Map<String, Double> at = heldAt(p.limits, carrier);
+            if (!at.isEmpty()) {
+                com.moddingfromamod.wish.LiveFit.holdWorld(carrier, at);
+            }
+            if (p.limits.holdToWorldLimits()) {
+                com.moddingfromamod.wish.LiveFit.rememberWorldHold(carrier, p.limits.ceiling(), Map.of());
+            }
         }
         LOGGER.info("world wish for {}: {} at health {}/{}", p.module, p.speciesId, carrier.getHealth(),
                 carrier.getMaxHealth());
@@ -429,6 +459,31 @@ public final class WorldWishes {
     }
 
     /** The ceiling with its health and damage never below the mob's own: a wish never makes it weaker than it was. */
+    /**
+     * What a capped wish is held to where it stands now: its own ceiling, and, when it asked for them, the world's own
+     * limits at its spot (the tighter of the two, fact by fact; #258).
+     */
+    static Map<String, Double> heldAt(Limits limits, LivingEntity at) {
+        if (limits.uncapped()) {
+            return Map.of();
+        }
+        if (!limits.holdToWorldLimits()) {
+            return limits.ceiling();
+        }
+        return com.moddingfromamod.world.WorldLimits.tightest(limits.ceiling(),
+                com.moddingfromamod.wish.MakeGate.worldLimitsAt(new Bases.Pos(
+                        at.level().dimension().location().toString(), at.getX(), at.getY(), at.getZ())).limits());
+    }
+
+    /** The plain mob's own numbers as make facts: what a capped real mob is never held below. */
+    static Map<String, Double> floorOf(BuilderRealMobs.Numbers vanilla) {
+        if (vanilla == null) {
+            return Map.of();
+        }
+        return Map.of(MakeFacts.HEALTH_HALF_HEARTS, vanilla.health(), MakeFacts.ATTACK_DAMAGE_HALF_HEARTS,
+                vanilla.damage(), MakeFacts.MOVEMENT_SPEED_ATTRIBUTE, vanilla.speed());
+    }
+
     static Map<String, Double> floored(Map<String, Double> ceiling, BuilderRealMobs.Numbers vanilla) {
         if (vanilla == null) {
             return ceiling;

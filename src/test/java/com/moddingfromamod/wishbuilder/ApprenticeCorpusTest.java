@@ -357,15 +357,23 @@ class ApprenticeCorpusTest {
         // two forks, plus whatever else the machine is doing) can be preempted or meet a GC pause on 1% of its
         // matches and read p99 over budget with nothing grown. A real slowdown raises EVERY pass, so the minimum
         // still catches it; scheduler noise rarely lands on all three. Each pass is still cold, never warmed.
+        // Each match is timed in the THREAD'S OWN CPU time where the JVM offers it (2026-11-30, #245): the round's
+        // machine ran several versions' gates at once, and wall time then counts every moment this thread waited
+        // for a core or sat in a GC pause. It failed Gate A at 26.1.2 with nothing grown. CPU time is the work the
+        // match itself did, so a matcher that grew still reads over budget, on a quiet machine or a busy one.
+        java.lang.management.ThreadMXBean cpu = java.lang.management.ManagementFactory.getThreadMXBean();
+        boolean onCpu = cpu.isCurrentThreadCpuTimeSupported() && cpu.isThreadCpuTimeEnabled();
+        java.util.function.LongSupplier clock = onCpu ? cpu::getCurrentThreadCpuTime : System::nanoTime;
+        System.out.println("apprentice perf: timed in " + (onCpu ? "thread CPU time" : "wall time (no thread CPU clock)"));
         long[] nanos = null;
         double p99 = Double.MAX_VALUE;
         for (int pass = 0; pass < PASSES; pass++) {
             Apprentice apprentice = new Apprentice(TREE, Apprentice.english());
             long[] these = new long[texts.size()];
             for (int i = 0; i < texts.size(); i++) {
-                long t0 = System.nanoTime();
+                long t0 = clock.getAsLong();
                 apprentice.match(texts.get(i));
-                these[i] = System.nanoTime() - t0;
+                these[i] = clock.getAsLong() - t0;
             }
             Arrays.sort(these);
             double passP99 = these[(int) (these.length * 0.99)] / 1e6;

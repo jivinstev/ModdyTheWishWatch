@@ -289,6 +289,10 @@ change.
   `PrecompiledFingerprintTest` (Gate A) and `ReadyMadePrecompileGameTest` (Gate B, every Builder power made with
   the compiler off) fail until you do. A value the compiler would rewrite (a selector argument, an old component spelling)
   stays literal in the skeleton, so it is a different precompiled pack, never a wrong one (`PrecompiledEquivalenceTest`).
+- **Changed the Builder's tree (a pick added, removed or reworded, a slot's rules)?** `ApprenticeTreeFingerprintTest`
+  (Gate A) fails by name; run `./tools/apprentice-refresh.sh` in the same pull request and commit what it changes
+  ([`docs/APPRENTICE_REFRESH.md`](docs/APPRENTICE_REFRESH.md)). CI checks the committed Apprentice numbers against
+  their floors with no model.
 - **A rule tested only where it is defined is not tested where it runs.** Drive the real entry point (the tool the
   agent calls, the real command), and check that a guard's enabling condition is actually written by shipped code.
 - **When Minecraft or another mod silently does nothing, read the bytecode** (`javap`, a decompiler) before a third

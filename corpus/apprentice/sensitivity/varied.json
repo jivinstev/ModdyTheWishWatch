@@ -1,0 +1,2885 @@
+{
+ "about": "A third, INDEPENDENT set of modifier clauses for the same picks, written by a different model in a messy child's voice (#2006). NEVER mined for words: it is the tier to trust. The 'varied' tier of apprentice-sensitivity.py.",
+ "phrases": {
+  "abilities=ability:fire_breath": [
+   "that goes rawr and fire comes out",
+   "and it spits hot flames like a lava",
+   "that burns stuff with its mouth"
+  ],
+  "abilities=ability:flower_trail": [
+   "and when it walks flowers pop up",
+   "that makes a flower trail evrywhere it goes",
+   "leaving pretty flowers behind it on the grass"
+  ],
+  "abilities=ability:frost_breath": [
+   "that blows cold air like a freezer",
+   "and it breths ice that freezes stuff",
+   "with icy cold breath that makes things frozen"
+  ],
+  "abilities=ability:honey": [
+   "that makes sticky sweet stuff like bees do",
+   "and it gives you yummy honey",
+   "that makes honey for me to eat"
+  ],
+  "abilities=ability:knock_away": [
+   "that bonks the zombies really far away",
+   "and it pushes mobs away super hard",
+   "that whacks creepers so they fly off"
+  ],
+  "abilities=ability:snow_trail": [
+   "and snow comes out where it steps",
+   "that makes the ground all snowy behind it",
+   "leaving a snow trail like a snow golem"
+  ],
+  "abilities=ability:spikes": [
+   "that shoots shiny pointy crystals out",
+   "with sharp crystal spikes poking out the ground",
+   "and it makes purple spiky crystals like amethyst"
+  ],
+  "abilities=ability:treats": [
+   "that drops yummy snacks for me",
+   "and it poops out candy lol",
+   "that gives you treats when it walks"
+  ],
+  "acts=friendly": [
+   "that is nice and never bites me",
+   "and it wont hurt me ever",
+   "a nice one thats my buddy"
+  ],
+  "acts=pet": [
+   "that walks behind me evrywhere",
+   "and it comes wherever i go",
+   "that goes evrywhere with me like a puppy"
+  ],
+  "acts=stays": [
+   "that just stays in one spot",
+   "and it dont move at all",
+   "that sits there like a statue"
+  ],
+  "amount=1": [
+   "just one of the stuff thats all",
+   "only 1 thing of supplys pls",
+   "like a single one not a bunch"
+  ],
+  "amount=10": [
+   "give me 10 of the supplys",
+   "ten stuffs like all my fingers",
+   "a whole 10 of em ok"
+  ],
+  "amount=11": [
+   "like eleven supplys pls",
+   "11 of them one more than ten",
+   "i want elevn of the stuff"
+  ],
+  "amount=12": [
+   "a dozen of the supplys like eggs",
+   "twelve stuffs pls",
+   "give 12 of em"
+  ],
+  "amount=13": [
+   "thirteen supplys even tho its unlucky",
+   "13 of the stuff pls",
+   "like thirteen of them ok"
+  ],
+  "amount=14": [
+   "fourteen supplys pls",
+   "14 of em thats my number",
+   "give me fourtean stuffs"
+  ],
+  "amount=15": [
+   "fifteen supplys ok",
+   "like 15 of the stuff",
+   "give me fiftean of them"
+  ],
+  "amount=16": [
+   "like sixteen of them pls",
+   "a quarter stack of stuff",
+   "16 things in a pile"
+  ],
+  "amount=17": [
+   "seventeen of the supplys",
+   "17 stuffs pls",
+   "like seventeen of em ok"
+  ],
+  "amount=18": [
+   "eighteen supplys pls",
+   "give me 18 of em",
+   "like eightteen of the stuff"
+  ],
+  "amount=19": [
+   "nineteen of the supplys",
+   "19 stuffs one less than twenty",
+   "give me ninteen of em"
+  ],
+  "amount=2": [
+   "two of the supplys like a pair",
+   "only 2 stuffs pls",
+   "a couple of em just two"
+  ],
+  "amount=20": [
+   "twenty supplys pls",
+   "give 20 of the stuff",
+   "like twenty of em ok"
+  ],
+  "amount=21": [
+   "twenty one supplys",
+   "21 of the stuff pls",
+   "like twentyone of em"
+  ],
+  "amount=22": [
+   "twenty two supplys pls",
+   "give me 22 of em",
+   "like twentytwo of the stuff"
+  ],
+  "amount=23": [
+   "twenty three of the supplys",
+   "23 stuffs pls",
+   "give twenty three of em"
+  ],
+  "amount=24": [
+   "twenty four of em ok",
+   "like 24 supplys please",
+   "two dozen of them stuff"
+  ],
+  "amount=25": [
+   "twenty five supplys",
+   "25 of the stuff pls",
+   "like a quarter of hundred of em"
+  ],
+  "amount=26": [
+   "twenty six supplys ok",
+   "give me 26 of em",
+   "like twentysix of the stuff"
+  ],
+  "amount=27": [
+   "twenty seven of the supplys",
+   "27 stuffs pls",
+   "give twentyseven of em"
+  ],
+  "amount=28": [
+   "twenty eight supplys pls",
+   "give me 28 of the stuff",
+   "like twenty eight of em"
+  ],
+  "amount=29": [
+   "twenty nine of the supplys",
+   "29 stuffs almost thirty",
+   "give twentynine of em"
+  ],
+  "amount=3": [
+   "three supplys pls",
+   "like 3 of the stuff",
+   "give me three of em ok"
+  ],
+  "amount=30": [
+   "thirty supplys pls",
+   "give me 30 of em",
+   "like thirty of the stuff"
+  ],
+  "amount=31": [
+   "thirty one supplys",
+   "31 of the stuff pls",
+   "give thirtyone of em"
+  ],
+  "amount=32": [
+   "half a stack of supplys",
+   "thirty two things to use"
+  ],
+  "amount=33": [
+   "thirty three of the supplys",
+   "33 stuffs pls",
+   "like thirty three of em"
+  ],
+  "amount=34": [
+   "thirty four supplys ok",
+   "give me 34 of em",
+   "like thirtyfour of the stuff"
+  ],
+  "amount=35": [
+   "thirty five supplys pls",
+   "35 of the stuff",
+   "give thirty five of em"
+  ],
+  "amount=36": [
+   "thirty six of the supplys",
+   "36 stuffs pls",
+   "like thirtysix of em ok"
+  ],
+  "amount=37": [
+   "thirty seven supplys",
+   "give me 37 of em",
+   "like thirty seven of the stuff"
+  ],
+  "amount=38": [
+   "thirty eight supplys pls",
+   "38 of the stuff",
+   "give thirtyeight of em"
+  ],
+  "amount=39": [
+   "thirty nine of the supplys",
+   "39 stuffs almost forty",
+   "give thirty nine of em"
+  ],
+  "amount=4": [
+   "four supplys pls",
+   "like 4 of the stuff",
+   "give me four of em ok"
+  ],
+  "amount=40": [
+   "like fourty of them pls",
+   "give me 40 supplys",
+   "fourty things in my chest"
+  ],
+  "amount=41": [
+   "forty one supplys",
+   "41 of the stuff pls",
+   "like fourty one of em"
+  ],
+  "amount=42": [
+   "forty two supplys pls",
+   "give me 42 of em",
+   "like fortytwo of the stuff"
+  ],
+  "amount=43": [
+   "forty three of the supplys",
+   "43 stuffs pls",
+   "give fourty three of em"
+  ],
+  "amount=44": [
+   "forty four supplys ok",
+   "give me 44 of em",
+   "like fortyfour of the stuff"
+  ],
+  "amount=45": [
+   "forty five supplys pls",
+   "45 of the stuff",
+   "give fourty five of em"
+  ],
+  "amount=46": [
+   "forty six of the supplys",
+   "46 stuffs pls",
+   "like fortysix of em ok"
+  ],
+  "amount=47": [
+   "forty seven supplys",
+   "give me 47 of em",
+   "like fourty seven of the stuff"
+  ],
+  "amount=48": [
+   "48 of em please",
+   "fourty eight supplys for me",
+   "like 48 stuff in a pile"
+  ],
+  "amount=49": [
+   "forty nine supplys pls",
+   "49 of the stuff almost fifty",
+   "give fortynine of em"
+  ],
+  "amount=5": [
+   "five supplys like a high five",
+   "only 5 of the stuff",
+   "give me five of em"
+  ],
+  "amount=50": [
+   "fifty supplys pls",
+   "give me 50 of em",
+   "like fifty of the stuff ok"
+  ],
+  "amount=51": [
+   "fifty one supplys",
+   "51 of the stuff pls",
+   "like fiftyone of em"
+  ],
+  "amount=52": [
+   "fifty two supplys pls",
+   "give me 52 of em",
+   "like fifty two of the stuff"
+  ],
+  "amount=53": [
+   "fifty three of the supplys",
+   "53 stuffs pls",
+   "give fiftythree of em"
+  ],
+  "amount=54": [
+   "fifty four supplys ok",
+   "give me 54 of em",
+   "like fifty four of the stuff"
+  ],
+  "amount=55": [
+   "fifty five supplys pls",
+   "55 of the stuff",
+   "give fiftyfive of em"
+  ],
+  "amount=56": [
+   "fifty six of them pls",
+   "56 supplys ok thx",
+   "almost a hole stack like 56"
+  ],
+  "amount=57": [
+   "fifty seven of the supplys",
+   "57 stuffs pls",
+   "like fifty seven of em ok"
+  ],
+  "amount=58": [
+   "fifty eight supplys",
+   "give me 58 of em",
+   "like fiftyeight of the stuff"
+  ],
+  "amount=59": [
+   "fifty nine supplys almost sixty",
+   "59 of the stuff pls",
+   "give fifty nine of em"
+  ],
+  "amount=6": [
+   "six supplys pls",
+   "like 6 of the stuff",
+   "give me six of em ok"
+  ],
+  "amount=60": [
+   "like sixty of them",
+   "a whole sixty stack of stuff",
+   "give me sixty ok"
+  ],
+  "amount=61": [
+   "sixty one of them pls",
+   "like 61 things",
+   "sixty and one more"
+  ],
+  "amount=62": [
+   "gimme 62 supplys",
+   "62 of them pleeease"
+  ],
+  "amount=63": [
+   "like sixty three things",
+   "63 of them one less than a stack",
+   "give sixty three ok"
+  ],
+  "amount=64": [
+   "a full stack of supplys",
+   "64 of them like a hole stack",
+   "one big stack all the way full"
+  ],
+  "amount=7": [
+   "seven things like days in a week",
+   "just seven pls"
+  ],
+  "amount=8": [
+   "just eight of them",
+   "like 8 supplys only",
+   "a tiny pile of 8 things"
+  ],
+  "amount=9": [
+   "nine of em",
+   "like 9 supplys",
+   "give me nine ok"
+  ],
+  "background=background:drawn": [
+   "with nothing behind it just the pic",
+   "no backround stuff only the picture",
+   "just the picture by itself ok"
+  ],
+  "background=background:hill": [
+   "with a grassy hill in the back",
+   "and like a big green hill behind",
+   "with a hill thats all green and grassy"
+  ],
+  "background=background:night": [
+   "with night time and lots of stars",
+   "behind it the sky all sparkly at night",
+   "and a dark sky with twinkly stars"
+  ],
+  "background=background:sky": [
+   "with a nice blue sky behind it",
+   "and the sky all blue in the back",
+   "behind it just blue sky like daytime"
+  ],
+  "background=background:sunset": [
+   "and orange and pink sky like evening",
+   "when the sun sets in the back"
+  ],
+  "background=background:white": [
+   "with a all white backround",
+   "and behind it just white nothing else",
+   "white in the back like paper"
+  ],
+  "count=10": [
+   "like ten of them",
+   "i want ten of em",
+   "make ten ok"
+  ],
+  "count=100": [
+   "like a hundred of them",
+   "make one hundred of em pls",
+   "i want a hundred so many"
+  ],
+  "count=12": [
+   "like twelve of them",
+   "a dozen of em",
+   "make twelve ok"
+  ],
+  "count=15": [
+   "fifteen of them pls",
+   "like fifteen of em"
+  ],
+  "count=2": [
+   "but i want two of them",
+   "and make like a pair so 2",
+   "and give me 2 not just one"
+  ],
+  "count=20": [
+   "like twenty of em pls",
+   "make twenty ok"
+  ],
+  "count=25": [
+   "like twentyfive of em",
+   "i want twenty five pls"
+  ],
+  "count=3": [
+   "and i want three of them ok",
+   "make 3 like one two three",
+   "and there should be 3 of them"
+  ],
+  "count=30": [
+   "like thirty of em pls",
+   "make thirty ok"
+  ],
+  "count=4": [
+   "and i want four of them please",
+   "make 4 so me and my friends get one",
+   "and give me like 4 of those"
+  ],
+  "count=40": [
+   "like fourty of em",
+   "i want forty pls"
+  ],
+  "count=5": [
+   "and i want five of them",
+   "make 5 like all my fingers on one hand",
+   "and there should be five"
+  ],
+  "count=50": [
+   "like fifty of em pls",
+   "make fifty ok"
+  ],
+  "count=6": [
+   "i want six pls"
+  ],
+  "count=64": [
+   "a whole stack of them"
+  ],
+  "count=75": [
+   "like seventyfive of em",
+   "i want seventy five pls"
+  ],
+  "count=8": [
+   "like eight of em pls",
+   "make eight ok"
+  ],
+  "does=rule:apple": [
+   "and a shiny gold apple pops out",
+   "it spits out a yellow glowy apple",
+   "and you get the golden apple thing"
+  ],
+  "does=rule:bounce": [
+   "and you go boing boing way up",
+   "it makes you jump like a trampoline",
+   "you fly up to the clouds bouncing"
+  ],
+  "does=rule:cake": [
+   "and a yummy cake comes out",
+   "it gives you a birthday cake",
+   "a cake falls out with the red dots"
+  ],
+  "does=rule:cookies": [
+   "and cookies come out of it",
+   "it rains choco chip cookies",
+   "you get lots of cookies yum"
+  ],
+  "does=rule:dash": [
+   "and you zoom forward really fast",
+   "it shoots you ahead like a rocket",
+   "you go whoosh straight forward"
+  ],
+  "does=rule:diamond": [
+   "and a shiny blue gem pops out",
+   "it gives you a dimond",
+   "a sparkly blue diamond falls out"
+  ],
+  "does=rule:emerald": [
+   "and a green gem comes out",
+   "it drops the green villager money",
+   "you get a shiny green emrald"
+  ],
+  "does=rule:fireworks": [
+   "and colors go boom in the sky",
+   "it shoots fireworks everywhere",
+   "with big bangs and sparkly booms"
+  ],
+  "does=rule:flowers": [
+   "and flowers pop up all around",
+   "it makes a flower garden everywhere",
+   "pretty flowers grow where you walk"
+  ],
+  "does=rule:glow": [
+   "it lights up all glowy",
+   "it glows like glowstone"
+  ],
+  "does=rule:gold": [
+   "and gold comes out of it",
+   "it gives you shiny gold bars",
+   "you get lots of gold stuff"
+  ],
+  "does=rule:hat": [
+   "with a shiny gold helmet on its head",
+   "wearing a little golden crown hat"
+  ],
+  "does=rule:hearts": [
+   "and red hearts float up and heal you",
+   "it makes you all better",
+   "you get your hearts back"
+  ],
+  "does=rule:huge": [
+   "and its sooo big like a mountain",
+   "make it giant and ginormous"
+  ],
+  "does=rule:music": [
+   "a nice song plays like a music box",
+   "with a happy la la la tune"
+  ],
+  "does=rule:snow": [
+   "and little snowflakes fall down",
+   "it snows a tiny bit",
+   "a bit of snow like winter"
+  ],
+  "does=rule:sparkles": [
+   "and its all sparkly",
+   "with glittery shiny bits around it",
+   "sparkles everywhere like magic"
+  ],
+  "does=rule:tiny": [
+   "and its super small like a bug",
+   "so little it fits in my hand"
+  ],
+  "does=rule:zoom": [
+   "and you run super duper fast",
+   "you go zoom like the flash",
+   "makes you really fast"
+  ],
+  "floors=2": [
+   "with a upstairs and a downstairs",
+   "two levels stacked like a sandwich",
+   "one floor on top of another floor"
+  ],
+  "floors=3": [
+   "three floors stacked up tall",
+   "with a downstairs middle and top bit",
+   "tall like three boxes on each other"
+  ],
+  "frame=1": [
+   "make it super tiny like one block",
+   "really small the smallest one",
+   "itty bitty size please"
+  ],
+  "frame=2": [
+   "kinda medium not too big",
+   "make it middle size",
+   "not tiny not huge just medium"
+  ],
+  "frame=3": [
+   "make it really really big",
+   "the biggest one ever huge",
+   "giant size like super big"
+  ],
+  "ingredient=ingredient:minecraft:amethyst_shard": [
+   "and you put purple crystal bits in it",
+   "that eats the shiny purple shards",
+   "and u feed it amethist pieces"
+  ],
+  "ingredient=ingredient:minecraft:apple": [
+   "and you put red apples in it",
+   "that eats the fruit that comes from trees",
+   "and you feed it aples"
+  ],
+  "ingredient=ingredient:minecraft:bamboo": [
+   "and you put the green panda sticks in it",
+   "that eats bamboo like a panda does",
+   "and u stuff bamboo in it"
+  ],
+  "ingredient=ingredient:minecraft:beef": [
+   "and you put cow meat in it",
+   "that eats the raw steak from cows",
+   "and you feed it beef"
+  ],
+  "ingredient=ingredient:minecraft:beetroot": [
+   "and you put the red beet things in it",
+   "that eats beetroots the purply red veggie",
+   "and you feed it beetroot"
+  ],
+  "ingredient=ingredient:minecraft:bone": [
+   "and you put skeleton bones in it",
+   "that eats the white bones skeletons drop",
+   "and u feed it bones like a doggy"
+  ],
+  "ingredient=ingredient:minecraft:bread": [
+   "and you put bread in it",
+   "that eats the bread loaf from wheat",
+   "and u stick bred in it"
+  ],
+  "ingredient=ingredient:minecraft:brown_mushroom": [
+   "and you put the brown mushrooms in it",
+   "that eats the little brown mushroom things",
+   "and you feed it brown shrooms"
+  ],
+  "ingredient=ingredient:minecraft:cactus": [
+   "and you put the spiky green desert plant in it",
+   "that eats cactus even tho its pokey",
+   "and u put cactis in it"
+  ],
+  "ingredient=ingredient:minecraft:carrot": [
+   "and you put orange carrots in it",
+   "that eats the carrots bunnys like",
+   "and you feed it carots"
+  ],
+  "ingredient=ingredient:minecraft:chicken": [
+   "and you put chicken meat in it",
+   "that eats raw chicken from the chickens",
+   "and u feed it chiken"
+  ],
+  "ingredient=ingredient:minecraft:coal": [
+   "and you put black coal lumps in it",
+   "that eats the black rocks you mine",
+   "and u put coal in it like a furnace"
+  ],
+  "ingredient=ingredient:minecraft:cocoa_beans": [
+   "and you put the brown chocolate beans in it",
+   "that eats the cocoa pods from jungle trees",
+   "and you feed it coco beans"
+  ],
+  "ingredient=ingredient:minecraft:cod": [
+   "and you put fish in it the cod one",
+   "that eats the little ocean fish",
+   "and u feed it cod fish"
+  ],
+  "ingredient=ingredient:minecraft:dandelion": [
+   "and you put the yellow flowers in it",
+   "that eats the little yellow flower",
+   "and u put dandylions in it"
+  ],
+  "ingredient=ingredient:minecraft:diamond": [
+   "and you put shiny blue diamonds in it",
+   "that eats diamonds the best gem",
+   "and u feed it dimonds"
+  ],
+  "ingredient=ingredient:minecraft:egg": [
+   "and you put eggs in it",
+   "that eats the eggs chickens lay",
+   "and u throw eggs in it"
+  ],
+  "ingredient=ingredient:minecraft:emerald": [
+   "and you put green gems in it",
+   "that eats the green shiny villager money",
+   "and you feed it emralds"
+  ],
+  "ingredient=ingredient:minecraft:feather": [
+   "and you put chicken feathers in it",
+   "that eats the white fluffy feather things",
+   "and u put fethers in it"
+  ],
+  "ingredient=ingredient:minecraft:glow_berries": [
+   "and you put the glowy cave berries in it",
+   "that eats the berries that light up",
+   "and you feed it glow berrys"
+  ],
+  "ingredient=ingredient:minecraft:glowstone_dust": [
+   "and you put the glowy yellow dust in it",
+   "that eats sparkly glowstone powder",
+   "and u put glowstone dust in it"
+  ],
+  "ingredient=ingredient:minecraft:gold_ingot": [
+   "and you put gold bars in it",
+   "that eats the shiny yellow gold ingots",
+   "and u feed it gold"
+  ],
+  "ingredient=ingredient:minecraft:honey_bottle": [
+   "and you put honey in a bottle in it",
+   "that eats the sticky honey bottles",
+   "and u pour hunny bottles in it"
+  ],
+  "ingredient=ingredient:minecraft:ice": [
+   "and you put ice blocks in it",
+   "that eats the cold slippery ice",
+   "and u feed it ice cubes"
+  ],
+  "ingredient=ingredient:minecraft:iron_ingot": [
+   "and you put iron bars in it",
+   "that eats the gray iron ingots",
+   "and u put iron in it"
+  ],
+  "ingredient=ingredient:minecraft:kelp": [
+   "and you put the wavy sea plant in it",
+   "that eats the green seaweed stuff",
+   "and u feed it kelp"
+  ],
+  "ingredient=ingredient:minecraft:lapis_lazuli": [
+   "and you put the blue rocks in it",
+   "that eats lapis the blue enchanting stuff",
+   "and u put lapis lazooli in it"
+  ],
+  "ingredient=ingredient:minecraft:melon_slice": [
+   "and you put melon slices in it",
+   "that eats the red juicy melon bits",
+   "and you feed it watermelon"
+  ],
+  "ingredient=ingredient:minecraft:milk_bucket": [
+   "and you put a bucket of milk in it",
+   "that drinks the cow milk bucket",
+   "and u pour milk in it"
+  ],
+  "ingredient=ingredient:minecraft:poppy": [
+   "and you put red flowers in it",
+   "that eats the little red poppy",
+   "and u put popys in it"
+  ],
+  "ingredient=ingredient:minecraft:porkchop": [
+   "and you put pig meat in it",
+   "that eats porkchops from piggys",
+   "and u feed it pork chop"
+  ],
+  "ingredient=ingredient:minecraft:potato": [
+   "and you put potatos in it",
+   "that eats the brown lumpy potato",
+   "and u feed it taters"
+  ],
+  "ingredient=ingredient:minecraft:pumpkin": [
+   "and you put big orange pumpkins in it",
+   "that eats the halloween pumkins",
+   "and u stuff pumpkins in it"
+  ],
+  "ingredient=ingredient:minecraft:red_mushroom": [
+   "and you put the red spotty mushrooms in it",
+   "that eats red mushrooms with white dots",
+   "and u feed it red shrooms"
+  ],
+  "ingredient=ingredient:minecraft:redstone": [
+   "and you put the red sparkly dust in it",
+   "that eats redstone the red powder",
+   "and u put red stone in it"
+  ],
+  "ingredient=ingredient:minecraft:salmon": [
+   "and you put the pink fish in it",
+   "that eats salmon fish from rivers",
+   "and u feed it samon"
+  ],
+  "ingredient=ingredient:minecraft:sea_pickle": [
+   "and you put the glowy sea pickles in it",
+   "that eats the little green ocean pickles",
+   "and u put sea pickels in it"
+  ],
+  "ingredient=ingredient:minecraft:slime_ball": [
+   "and you put green slimy balls in it",
+   "that eats the gooey slime stuff",
+   "and u feed it slimeballs"
+  ],
+  "ingredient=ingredient:minecraft:snowball": [
+   "and u put snowballs in the top",
+   "that eats the cold white balls you throw",
+   "feed it snowbals like a snowman"
+  ],
+  "ingredient=ingredient:minecraft:sugar": [
+   "and it takes the sweet white powder",
+   "u drop sugar in it like cake stuff",
+   "that eats the sugery dust from cane"
+  ],
+  "ingredient=ingredient:minecraft:sugar_cane": [
+   "and u stuff the tall green sticks in",
+   "feed it the bamboo looking sweet plant",
+   "that takes sugar cane from the river"
+  ],
+  "ingredient=ingredient:minecraft:sweet_berries": [
+   "and u put the red berrys in it",
+   "feed it those pokey bush berries",
+   "that eats the little red ones foxes like"
+  ],
+  "ingredient=ingredient:minecraft:wheat": [
+   "and u put the yellow farm stuff in",
+   "feed it wheat like for bread",
+   "that eats the tall gold grass from farms"
+  ],
+  "ingredient=ingredient:minecraft:wheat_seeds": [
+   "and u drop the tiny green seeds in",
+   "feed it the seeds u get from grass",
+   "that eats the little seeds chickens like"
+  ],
+  "itemlook=look:airplane": [
+   "shaped like a plane with wings",
+   "looks like a lil jet that goes zoom",
+   "like a airplane with tiny propellers"
+  ],
+  "itemlook=look:alarm_clock": [
+   "looks like a ringy clock thing",
+   "like the clock that goes brrring in the morning",
+   "shaped like a clock with two bells on top"
+  ],
+  "itemlook=look:alien": [
+   "looks like a green alien with big eyes",
+   "like a lil space guy from ufo",
+   "shaped like a alien with antennas"
+  ],
+  "itemlook=look:apple": [
+   "looks like a red apple",
+   "like a apple u can bite",
+   "shaped like a shiny apple with a leaf"
+  ],
+  "itemlook=look:astronaut_helmet": [
+   "looks like a astronot helmet",
+   "like the space guy head bubble",
+   "shaped like a helmet from the moon"
+  ],
+  "itemlook=look:axolotl_plush": [
+   "looks like a squishy axolotl toy",
+   "like a pink axolotl stuffy",
+   "shaped like a axolotl plushie soooo cute"
+  ],
+  "itemlook=look:baby_dragon": [
+   "like a lil dragon that just hatched",
+   "shaped like a smol dragon with tiny wings"
+  ],
+  "itemlook=look:backpack": [
+   "looks like a school backpack",
+   "like a bag u wear on ur back",
+   "shaped like a backpack with zippers"
+  ],
+  "itemlook=look:balloon": [
+   "looks like a balloon on a string",
+   "like a party balloon that floats",
+   "shaped like a big round balloon"
+  ],
+  "itemlook=look:banana": [
+   "like a banana monkeys eat",
+   "shaped like a curvy banana"
+  ],
+  "itemlook=look:basketball": [
+   "looks like a orange basketball",
+   "like the ball u bounce and dunk",
+   "shaped like a basketball with lines"
+  ],
+  "itemlook=look:bat": [
+   "looks like a lil bat with wings",
+   "like the bat that hangs upside down",
+   "shaped like a spooky bat"
+  ],
+  "itemlook=look:battery": [
+   "like the thing u put in the remote",
+   "shaped like a battery with a plus side"
+  ],
+  "itemlook=look:bear": [
+   "looks like a big fluffy bear",
+   "like a brown bear that goes rawr"
+  ],
+  "itemlook=look:bee": [
+   "like a yellow and black bee",
+   "shaped like a bee with stripes"
+  ],
+  "itemlook=look:binoculars": [
+   "looks like binoclars",
+   "like the two tube things to see far",
+   "shaped like spy lookers for ur eyes"
+  ],
+  "itemlook=look:blaster": [
+   "looks like a pew pew blaster",
+   "like a space laser gun toy",
+   "shaped like a blaster that goes pew"
+  ],
+  "itemlook=look:boba_tea": [
+   "looks like boba tea with the balls",
+   "like the bubble drink with a fat straw"
+  ],
+  "itemlook=look:boomerang": [
+   "like the thing u throw and it comes back",
+   "shaped like a bent boomrang"
+  ],
+  "itemlook=look:bread_loaf": [
+   "like a big bread from minecraft"
+  ],
+  "itemlook=look:bubble_wand": [
+   "like the stick u blow bubbles with",
+   "shaped like a bubble blower circle thing"
+  ],
+  "itemlook=look:bunny": [
+   "looks like a fluffy bunny",
+   "like a bunny with long ears",
+   "shaped like a lil hopping bunny"
+  ],
+  "itemlook=look:burger": [
+   "like a cheesburger with lettuce",
+   "shaped like a big yummy hamburger"
+  ],
+  "itemlook=look:butterfly": [
+   "like a pretty butterfly with colorful wings",
+   "shaped like a flappy butterfly"
+  ],
+  "itemlook=look:butterfly_net": [
+   "shaped like a bug catcher net on a stick"
+  ],
+  "itemlook=look:cactus": [
+   "like the spiky plant in the desert",
+   "shaped like a green pokey cactus"
+  ],
+  "itemlook=look:camera": [
+   "like a thing that takes pictures click",
+   "shaped like a camera with a flash"
+  ],
+  "itemlook=look:campfire": [
+   "like a fire u roast marshmellows on",
+   "shaped like a campfire with logs"
+  ],
+  "itemlook=look:candy_cane": [
+   "like the red and white christmas candy",
+   "shaped like a stripy candy cane hook"
+  ],
+  "itemlook=look:cape": [
+   "like a superhero cape that flaps",
+   "shaped like a cape u wear on ur back"
+  ],
+  "itemlook=look:capybara": [
+   "like the chill capybara that sits in water",
+   "shaped like a big chunky capybara"
+  ],
+  "itemlook=look:car": [
+   "like a lil race car vroom"
+  ],
+  "itemlook=look:carrot": [
+   "like the orange carrot bunnys eat",
+   "shaped like a pointy carrot"
+  ],
+  "itemlook=look:cat": [
+   "looks like a kitty cat",
+   "like a cat that goes meow",
+   "shaped like a cute cat"
+  ],
+  "itemlook=look:cheese": [
+   "like the yellow cheese mice eat",
+   "shaped like a cheese with holes"
+  ],
+  "itemlook=look:cherry": [
+   "like two red cherrys on a stem",
+   "shaped like a lil cherry"
+  ],
+  "itemlook=look:chick": [
+   "like a tiny yellow chicken baby",
+   "shaped like a chick that goes peep"
+  ],
+  "itemlook=look:chocolate_bar": [
+   "like a choco bar with squares",
+   "shaped like a candy bar yum"
+  ],
+  "itemlook=look:cloud_puff": [
+   "looks like a fluffy cloud",
+   "like a puffy cloud in the sky",
+   "shaped like a soft cloud puff"
+  ],
+  "itemlook=look:compass": [
+   "like the thing that points north",
+   "shaped like a compass with a spinny arrow"
+  ],
+  "itemlook=look:cookie_jar": [
+   "like the jar grandma keeps cookies in",
+   "shaped like a jar full of cookies"
+  ],
+  "itemlook=look:cotton_candy": [
+   "like the pink fluffy candy at the fair",
+   "shaped like cotton candy on a stick"
+  ],
+  "itemlook=look:cow": [
+   "like a cow that goes moo",
+   "shaped like a spotty cow"
+  ],
+  "itemlook=look:crab": [
+   "like a red crab with pinchers",
+   "shaped like a crab that walks sideways"
+  ],
+  "itemlook=look:crown": [
+   "like a kings crown with jewels",
+   "shaped like a gold crown"
+  ],
+  "itemlook=look:crystal_ball": [
+   "like the glowy ball wizards look in",
+   "shaped like a magic crystal ball"
+  ],
+  "itemlook=look:cupcake": [
+   "like a cupcake with sprinkles on top",
+   "shaped like a frosting cupcake"
+  ],
+  "itemlook=look:deer": [
+   "like a deer with antlers",
+   "shaped like a bambi deer"
+  ],
+  "itemlook=look:dice": [
+   "like the cube with dots u roll",
+   "shaped like a dice from board games"
+  ],
+  "itemlook=look:dog": [
+   "like a puppy that goes woof",
+   "shaped like a cute dog"
+  ],
+  "itemlook=look:dollar_bill": [
+   "shaped like a dollar bill money",
+   "that looks like paper money",
+   "like a green money paper thingy"
+  ],
+  "itemlook=look:dolphin": [
+   "that looks like a dolfin",
+   "shaped like a jumpy sea fish with a fin",
+   "like the smart ocean guy that squeeks"
+  ],
+  "itemlook=look:donut": [
+   "shaped like a sprinkle donut with a hole",
+   "like a yummy ring donut thing"
+  ],
+  "itemlook=look:dragon": [
+   "shaped like a firebreathing dragon",
+   "like a big scaly wing lizard dragon"
+  ],
+  "itemlook=look:drum": [
+   "shaped like a bang bang drum",
+   "like the thing u hit with sticks boom"
+  ],
+  "itemlook=look:drumstick": [
+   "shaped like a chicken leg drumstick",
+   "that looks like a turkey leg u eat",
+   "like a meaty chicken leg with a bone"
+  ],
+  "itemlook=look:duck": [
+   "shaped like a quack quack duck",
+   "like a little yellow ducky"
+  ],
+  "itemlook=look:dynamite": [
+   "shaped like a red tnt stick",
+   "like the boom stick with a fuse"
+  ],
+  "itemlook=look:elephant": [
+   "that looks like a elefant",
+   "shaped like a big gray elephant with a trunk",
+   "like the giant animal with big ears"
+  ],
+  "itemlook=look:envelope": [
+   "that looks like a envelope",
+   "shaped like a letter u mail",
+   "like the paper thing u put letters in"
+  ],
+  "itemlook=look:fire_truck": [
+   "shaped like a big red firetruck",
+   "like the truck with the ladder and siren"
+  ],
+  "itemlook=look:firework": [
+   "shaped like a firework rocket",
+   "like the sparkly boom thing in the sky"
+  ],
+  "itemlook=look:fishing_rod": [
+   "shaped like a fishin pole",
+   "like the stick u catch fish with"
+  ],
+  "itemlook=look:flamingo": [
+   "shaped like a pink bird on one leg",
+   "like the pink bird with long legs"
+  ],
+  "itemlook=look:flashlight": [
+   "shaped like a flash light",
+   "like the thing that makes light in the dark"
+  ],
+  "itemlook=look:flower": [
+   "shaped like a pretty flower",
+   "like a flower with petals"
+  ],
+  "itemlook=look:fox": [
+   "shaped like a orange foxy",
+   "like the orange doggy with a fluffy tail"
+  ],
+  "itemlook=look:fries": [
+   "shaped like a big french fry",
+   "made out of crispy golden potato sticks"
+  ],
+  "itemlook=look:frog": [
+   "shaped like a green froggy",
+   "like the jumpy green guy that ribbits"
+  ],
+  "itemlook=look:frying_pan": [
+   "like the pan u cook eggs in"
+  ],
+  "itemlook=look:game_console": [
+   "shaped like a xbox or playstation",
+   "like the box u play video games on"
+  ],
+  "itemlook=look:game_controller": [
+   "shaped like a controller with buttons",
+   "like the thing u hold to play games"
+  ],
+  "itemlook=look:genie_lamp": [
+   "shaped like aladdins lamp",
+   "like the gold lamp u rub for wishes"
+  ],
+  "itemlook=look:ghost_plush": [
+   "that looks like a ghost plushie",
+   "shaped like a soft ghost toy",
+   "like a squishy ghost stuffy"
+  ],
+  "itemlook=look:gift_box": [
+   "shaped like a gift box with a bow"
+  ],
+  "itemlook=look:giraffe": [
+   "shaped like a giraff with a long neck",
+   "like the tall spotty animal"
+  ],
+  "itemlook=look:gorilla": [
+   "shaped like a big gorila",
+   "like a huge monkey that beats its chest"
+  ],
+  "itemlook=look:grappling_hook": [
+   "shaped like a grapling hook",
+   "like the hook u throw to climb up"
+  ],
+  "itemlook=look:guitar": [
+   "like the music thing with strings"
+  ],
+  "itemlook=look:gummy_bear": [
+   "like the squishy bear candy"
+  ],
+  "itemlook=look:hamster": [
+   "shaped like a little hamster",
+   "like the tiny fluffy pet with chubby cheeks"
+  ],
+  "itemlook=look:handheld_console": [
+   "shaped like a handheld game thing",
+   "like the little game u hold in ur hands"
+  ],
+  "itemlook=look:headphones": [
+   "shaped like head phones",
+   "like the thing u wear on ur ears for music"
+  ],
+  "itemlook=look:heart": [
+   "like a love heart shape"
+  ],
+  "itemlook=look:hedgehog": [
+   "like the little spiky ball animal"
+  ],
+  "itemlook=look:helicopter": [
+   "shaped like a helecopter",
+   "like the thing with spinny blades on top"
+  ],
+  "itemlook=look:horse": [
+   "shaped like a horsey",
+   "like the animal u ride that goes neigh"
+  ],
+  "itemlook=look:hot_dog": [
+   "shaped like a hotdog with ketchup",
+   "like the sausage in a bun"
+  ],
+  "itemlook=look:ice_pop": [
+   "that looks like a popsicle",
+   "shaped like a ice pop",
+   "like the frozen treat on a stick"
+  ],
+  "itemlook=look:jellyfish": [
+   "shaped like a jelly fish",
+   "like the squishy sea thing that stings"
+  ],
+  "itemlook=look:jetpack": [
+   "shaped like a jet pack",
+   "like the backpack that makes u fly"
+  ],
+  "itemlook=look:juice_box": [
+   "shaped like a juicebox with a straw",
+   "like the little drink box for lunch"
+  ],
+  "itemlook=look:kite": [
+   "like the thing u fly on a string"
+  ],
+  "itemlook=look:koala": [
+   "shaped like a koala bear",
+   "like the gray fuzzy guy that hugs trees"
+  ],
+  "itemlook=look:ladybug": [
+   "shaped like a lady bug",
+   "like the red bug with black dots"
+  ],
+  "itemlook=look:laptop": [
+   "shaped like a lap top",
+   "like a computer that folds up"
+  ],
+  "itemlook=look:lemon": [
+   "like the sour yellow fruit"
+  ],
+  "itemlook=look:lightning_bolt": [
+   "like the zigzag zappy thing"
+  ],
+  "itemlook=look:lion": [
+   "like the king of the jungle that roars"
+  ],
+  "itemlook=look:lollipop": [
+   "shaped like a lolipop",
+   "like a swirly candy on a stick"
+  ],
+  "itemlook=look:magic_ring": [
+   "shaped like a shiny ring u wear",
+   "like a ring with a big gem on top",
+   "a sparkly finger ring thing"
+  ],
+  "itemlook=look:magnet": [
+   "shaped like a red horseshoe magnet",
+   "the u thing that sticks to metal",
+   "looks like a magnet that grabs stuff"
+  ],
+  "itemlook=look:marshmallow": [
+   "looks like a squishy white marshmallow",
+   "like the puffy thing u roast on fire",
+   "soft and fluffy like smores candy"
+  ],
+  "itemlook=look:medal": [
+   "like a gold medal u win",
+   "shaped like a winner prize with ribbon",
+   "a shiny first place medal look"
+  ],
+  "itemlook=look:mermaid": [
+   "looks like a mermaid with a fishy tail",
+   "half girl half fish lady",
+   "like ariel with a sparkly tail"
+  ],
+  "itemlook=look:microphone": [
+   "looks like a singing mic",
+   "like the thing u sing karaoke into",
+   "shaped like a rockstar microfone"
+  ],
+  "itemlook=look:milkshake": [
+   "looks like a milkshake cup with a straw",
+   "like a big shake with whip cream",
+   "a yummy shake drink shape"
+  ],
+  "itemlook=look:monkey": [
+   "looks like a lil monkey",
+   "like a cheeky banana eating monkey",
+   "shaped like a swinging monke"
+  ],
+  "itemlook=look:moon": [
+   "looks like the moon",
+   "shaped like the night sky moon",
+   "like a glowy moon in space"
+  ],
+  "itemlook=look:mouse": [
+   "looks like a tiny squeaky mouse",
+   "like a little mouse with a long tail",
+   "shaped like a cheese eating mousey"
+  ],
+  "itemlook=look:mushroom": [
+   "looks like a red mushroom with dots",
+   "shaped like a spotty toadstool"
+  ],
+  "itemlook=look:music_note": [
+   "like the squiggle note from songs",
+   "looks like a little do re mi note"
+  ],
+  "itemlook=look:narwhal": [
+   "looks like a narwhal with a horn",
+   "shaped like a whale with a pokey tusk"
+  ],
+  "itemlook=look:octopus": [
+   "looks like an octopus with wiggly arms",
+   "like a squishy thing with 8 legs",
+   "shaped like a octopuss"
+  ],
+  "itemlook=look:owl": [
+   "like the hoot hoot bird with big eyes",
+   "shaped like a sleepy night owl"
+  ],
+  "itemlook=look:paint_can": [
+   "like a bucket of paint with a lid",
+   "shaped like a drippy paint tin"
+  ],
+  "itemlook=look:paintbrush": [
+   "like the brush u paint pictures with",
+   "shaped like a art brush with paint on"
+  ],
+  "itemlook=look:pancake": [
+   "like a stack of fluffy pancakes w syrup",
+   "shaped like a breakfast flapjack"
+  ],
+  "itemlook=look:panda": [
+   "like a black and white bamboo bear",
+   "shaped like a chubby panda bear"
+  ],
+  "itemlook=look:parrot": [
+   "looks like a colorful parrot",
+   "like a pirate bird that talks",
+   "shaped like a squawky rainbow bird"
+  ],
+  "itemlook=look:party_hat": [
+   "like the pointy birthday hat",
+   "shaped like a cone hat with stripes"
+  ],
+  "itemlook=look:peacock": [
+   "like the bird with the fancy fan tail",
+   "shaped like a pretty bird with eye feathers"
+  ],
+  "itemlook=look:penguin": [
+   "like a waddly black and white bird",
+   "shaped like a lil tuxedo penguin"
+  ],
+  "itemlook=look:phoenix": [
+   "like a fire bird with flamey wings",
+   "shaped like a burning magic bird"
+  ],
+  "itemlook=look:phone": [
+   "like my moms cell phone",
+   "shaped like a smartphone with a screen"
+  ],
+  "itemlook=look:pickaxe": [
+   "like the minecraft mining tool",
+   "shaped like a diamond pick for digging"
+  ],
+  "itemlook=look:pickle": [
+   "like a green bumpy pickle",
+   "shaped like a sour cucumber thing"
+  ],
+  "itemlook=look:pig": [
+   "like a pink oinky pig",
+   "shaped like a piggy with a curly tail"
+  ],
+  "itemlook=look:pineapple": [
+   "like the spiky fruit with leafs on top",
+   "shaped like a yellow pineaple"
+  ],
+  "itemlook=look:pirate_ship": [
+   "like a boat with a skull flag",
+   "shaped like captain hooks ship"
+  ],
+  "itemlook=look:pizza": [
+   "like a big round pepperoni pizza",
+   "shaped like a cheesy pizza pie"
+  ],
+  "itemlook=look:pizza_slice": [
+   "like one triangle piece of pizza",
+   "shaped like a cheesy pizza piece"
+  ],
+  "itemlook=look:planet": [
+   "looks like a planet",
+   "like a round world from space",
+   "shaped like earth or mars"
+  ],
+  "itemlook=look:platypus": [
+   "like a duck beaver mix animal",
+   "shaped like perry the platypus"
+  ],
+  "itemlook=look:police_car": [
+   "like a cop car with flashy lights",
+   "shaped like a wee woo police car"
+  ],
+  "itemlook=look:popcorn": [
+   "like a movie popcorn bucket",
+   "shaped like poppy buttery corn"
+  ],
+  "itemlook=look:potion": [
+   "looks like a potion bottle",
+   "like a bubbly witch drink",
+   "shaped like a minecraft potion"
+  ],
+  "itemlook=look:raccoon": [
+   "like a trash panda with a mask",
+   "shaped like a stripy tail raccoon"
+  ],
+  "itemlook=look:race_car": [
+   "like a super fast vroom car",
+   "shaped like a racing car with numbers"
+  ],
+  "itemlook=look:rainbow": [
+   "like the colorful arch in the sky",
+   "shaped like a rainbow after rain"
+  ],
+  "itemlook=look:ramen": [
+   "like noodle soup with chopsticks",
+   "shaped like slurpy ramen noodles"
+  ],
+  "itemlook=look:ringed_planet": [
+   "looks like saturn with the ring",
+   "like a planet with a hula hoop",
+   "shaped like a ringy space planet"
+  ],
+  "itemlook=look:robot_dog": [
+   "like a metal puppy with beepy eyes",
+   "shaped like a robo doggy"
+  ],
+  "itemlook=look:rooster": [
+   "like the cock a doodle doo bird",
+   "shaped like a farm chicken with red comb"
+  ],
+  "itemlook=look:rubber_duck": [
+   "like a yellow bath ducky",
+   "shaped like a squeaky bathtub duck"
+  ],
+  "itemlook=look:ruby": [
+   "like a shiny red gem",
+   "shaped like a red diamond jewel"
+  ],
+  "itemlook=look:sandwich": [
+   "like a ham and cheese sammich",
+   "shaped like bread with stuff inside"
+  ],
+  "itemlook=look:sapphire": [
+   "shaped like a blue jewel stone"
+  ],
+  "itemlook=look:seal": [
+   "like a flappy ocean seal",
+   "shaped like a seal that claps"
+  ],
+  "itemlook=look:shark": [
+   "like a big chompy ocean fish",
+   "shaped like a shark with sharp teeth"
+  ],
+  "itemlook=look:sheep": [
+   "thats shaped like a fluffy baa baa",
+   "all woolly like a lil sheepy",
+   "looks like a sheep that says baa"
+  ],
+  "itemlook=look:shovel": [
+   "shaped like a digging thingy for dirt",
+   "that looks like a shovl you dig with",
+   "like the thing u dig holes with"
+  ],
+  "itemlook=look:skateboard": [
+   "looks like a board with lil wheels",
+   "shaped like a skatebord u ride on",
+   "like a sk8 board with wheels"
+  ],
+  "itemlook=look:slime": [
+   "all gooey and green like slime",
+   "looks like a bouncy slime blob",
+   "shaped like a jiggly slimey cube"
+  ],
+  "itemlook=look:smoothie": [
+   "looks like a smoothy in a cup",
+   "shaped like a fruit drink with straw",
+   "like a blendy fruity drink thing"
+  ],
+  "itemlook=look:snail": [
+   "shaped like a slow lil snail",
+   "looks like a snail with swirly shell",
+   "like a slimy guy with a shell"
+  ],
+  "itemlook=look:snake": [
+   "shaped like a long sssss snake",
+   "looks like a wiggly snakey thing",
+   "like a slithery snake no legs"
+  ],
+  "itemlook=look:snow_globe": [
+   "looks like a snow globe u shake",
+   "shaped like a shaky snowy ball"
+  ],
+  "itemlook=look:snowflake": [
+   "shaped like a snowflake from the sky",
+   "looks like a pointy ice flake",
+   "like a lil snow sparkle shape"
+  ],
+  "itemlook=look:soccer_ball": [
+   "shaped like a socer ball u kick",
+   "looks like a football with black spots",
+   "like the ball for scoring goals"
+  ],
+  "itemlook=look:soup_bowl": [
+   "looks like a bowl u eat soup from",
+   "like a round bowl for hot soup"
+  ],
+  "itemlook=look:spaceship": [
+   "shaped like a rocket ship for space",
+   "looks like a spaceship that goes zoom",
+   "like a space rocket to the moon"
+  ],
+  "itemlook=look:spellbook": [
+   "looks like a wizard spell book",
+   "shaped like a magic book with spells",
+   "like an old book full of spells"
+  ],
+  "itemlook=look:spider": [
+   "shaped like a creepy spider",
+   "looks like a spidr with 8 legs",
+   "like a eight legged creepy crawly"
+  ],
+  "itemlook=look:squirrel": [
+   "shaped like a squirel with fluffy tail",
+   "looks like a lil nut eating squirrel",
+   "like the tree guy that eats acorns"
+  ],
+  "itemlook=look:star": [
+   "shaped like a pointy star",
+   "looks like a twinkle star from sky",
+   "like a shiny star shape"
+  ],
+  "itemlook=look:strawberry": [
+   "shaped like a strawbery",
+   "looks like a red berry with seeds",
+   "like a juicy red strawberry"
+  ],
+  "itemlook=look:submarine": [
+   "shaped like a submarine underwater",
+   "looks like a boat that goes underwater",
+   "like a sub with a periscope"
+  ],
+  "itemlook=look:sun": [
+   "shaped like the big sun",
+   "looks like the sun all bright",
+   "like a shiny yellow sun ball"
+  ],
+  "itemlook=look:sundae": [
+   "shaped like a ice cream sundae",
+   "like ice cream in a cup with sprinkles"
+  ],
+  "itemlook=look:sunglasses": [
+   "shaped like cool sunglasses",
+   "looks like dark glasses for sunny days",
+   "like shades u wear at the beach"
+  ],
+  "itemlook=look:surfboard": [
+   "shaped like a surfbord",
+   "looks like a board for riding waves",
+   "like the beach board for surfing"
+  ],
+  "itemlook=look:sushi": [
+   "looks like sushi with rice and fish",
+   "like a lil rice roll with seaweed"
+  ],
+  "itemlook=look:t_rex": [
+   "shaped like a t rex dino",
+   "looks like a trex with tiny arms",
+   "like the big roary dinosaur"
+  ],
+  "itemlook=look:taco": [
+   "looks like a crunchy taco",
+   "like a taco with stuff inside"
+  ],
+  "itemlook=look:teapot": [
+   "looks like a tea pot with a spout",
+   "like the pot u pour tea from"
+  ],
+  "itemlook=look:teddy_bear": [
+   "looks like a cuddly teddy",
+   "like a soft stuffed bear toy"
+  ],
+  "itemlook=look:ticket": [
+   "looks like a paper ticket for rides",
+   "like a movie ticket thingy"
+  ],
+  "itemlook=look:tiger": [
+   "shaped like a tiger with stripes",
+   "looks like a stripy orange tiger",
+   "like a big roaring tigr"
+  ],
+  "itemlook=look:toaster": [
+   "looks like a toastr that pops bread",
+   "like the thing that makes toast"
+  ],
+  "itemlook=look:top_hat": [
+   "looks like a fancy black hat",
+   "like a magician tall hat"
+  ],
+  "itemlook=look:toy_car": [
+   "shaped like a lil toy car",
+   "looks like a tiny vroom vroom car",
+   "like a toy car with wheels"
+  ],
+  "itemlook=look:toy_robot": [
+   "looks like a beep boop robot toy",
+   "like a little robot toy"
+  ],
+  "itemlook=look:treasure_chest": [
+   "looks like a pirate chest with gold",
+   "like a big box full of treasure"
+  ],
+  "itemlook=look:treasure_map": [
+   "looks like a pirate map with an x",
+   "like an old map to find gold"
+  ],
+  "itemlook=look:tree": [
+   "looks like a big leafy tree",
+   "like a tree with branches and leaves"
+  ],
+  "itemlook=look:triceratops": [
+   "looks like a dino with three horns",
+   "like the three horn dinosaur"
+  ],
+  "itemlook=look:trophy": [
+   "looks like a gold winner cup",
+   "like the shiny cup when u win"
+  ],
+  "itemlook=look:turtle": [
+   "looks like a turtle with a shell",
+   "like a slow turtle guy"
+  ],
+  "itemlook=look:tv": [
+   "looks like a tele with a screen",
+   "like the screen u watch shows on"
+  ],
+  "itemlook=look:ufo": [
+   "looks like an alien flying saucer",
+   "like the alien spaceship disc"
+  ],
+  "itemlook=look:umbrella": [
+   "looks like a umbrela for rain",
+   "like the thing that keeps rain off"
+  ],
+  "itemlook=look:unicorn": [
+   "looks like a unicorn with a horn",
+   "like a sparkly horse with one horn"
+  ],
+  "itemlook=look:volcano": [
+   "looks like a volcano with lava",
+   "like a mountain that blows up"
+  ],
+  "itemlook=look:waffle": [
+   "looks like a waffle with squares",
+   "like a breakfast waffle"
+  ],
+  "itemlook=look:water_gun": [
+   "like the thing that sprays water"
+  ],
+  "itemlook=look:watermelon": [
+   "looks like a big green melon",
+   "like a juicy watermelon slice"
+  ],
+  "itemlook=look:whale": [
+   "looks like a giant whale",
+   "like a big ocean whale"
+  ],
+  "itemlook=look:wizard_hat": [
+   "looks like a pointy wizard hat",
+   "like a magic wizards hat with stars"
+  ],
+  "itemlook=look:wolf": [
+   "looks like a howly wolf",
+   "like a wolf that goes awoo"
+  ],
+  "itemlook=look:wrapped_candy": [
+   "shaped like a candy with twisty ends",
+   "looks like a sweet in shiny wrapper",
+   "like a lolipop but in crinkly paper"
+  ],
+  "itemlook=look:wrench": [
+   "shaped like the tool my dad fixes stuff with",
+   "looks like a metal fixer thingy",
+   "like a spanner for tightening bolts"
+  ],
+  "itemlook=look:yeti": [
+   "looks like a big furry snow monster",
+   "shaped like a hairy white bigfoot guy",
+   "like the abominable snowman from the mountains"
+  ],
+  "itemlook=look:yo_yo": [
+   "looks like a toy that goes up and down on a string",
+   "shaped like a spinny string toy",
+   "like the round thing you flick down and it comes back"
+  ],
+  "material=blocklook:crystal": [
+   "thats all sparkly and see thru like a gem",
+   "made of shiny pointy rock crystels",
+   "like the purple shiny cave stuff"
+  ],
+  "material=blocklook:diamond": [
+   "made outta diamonds like the best pickaxe",
+   "all light blue and super rare shiny",
+   "that u find down deep in the caves"
+  ],
+  "material=blocklook:emerald": [
+   "made of the green shiny villager money",
+   "all green and sparkly like a gem",
+   "the stuff villagers trade u for"
+  ],
+  "material=blocklook:glass": [
+   "that u can see right thru it",
+   "clear like a window so u see inside",
+   "see thru and kinda breaks easy"
+  ],
+  "material=blocklook:glowing": [
+   "that lights up in the dark",
+   "that shines like a torch at night",
+   "all glowy so mobs cant hide"
+  ],
+  "material=blocklook:gold": [
+   "made of shiny yellow gold like a king",
+   "all gold and blingy and shiny",
+   "the yellow stuff piglins really love"
+  ],
+  "material=blocklook:honey": [
+   "all sticky and sweet like bees make",
+   "made of the gooey orange bee stuff",
+   "that u get stuck on like syrup"
+  ],
+  "material=blocklook:ice": [
+   "thats super cold and slippy",
+   "made of frozen water u slide on",
+   "all icy and blue like winter"
+  ],
+  "material=blocklook:lantern": [
+   "that glows like the ocean temple lights",
+   "the shiny blue light from under the sea",
+   "like the glowy blocks in water temples"
+  ],
+  "material=blocklook:lapis": [
+   "made of the dark blue sparkly rock",
+   "the blue stuff u use for enchanting",
+   "all deep blue with gold specks"
+  ],
+  "material=blocklook:metal": [
+   "all hard and metal like iron",
+   "made of shiny grey robot stuff",
+   "that clanks like a iron golem"
+  ],
+  "material=blocklook:mossy": [
+   "with green fuzzy moss all over it",
+   "all old and green like a jungle temple",
+   "covered in plant stuff like its ancient"
+  ],
+  "material=blocklook:quartz": [
+   "all white and smooth like the nether one",
+   "made of the white shiny nether rock",
+   "super clean white like a palace"
+  ],
+  "material=blocklook:redstone": [
+   "made of the red dust that powers stuff",
+   "all red and sparky like a circuit",
+   "that makes doors and lamps turn on"
+  ],
+  "material=blocklook:slime": [
+   "all green and wobbly like jelly",
+   "made of the bouncy green goo",
+   "that u bounce really high off"
+  ],
+  "material=blocklook:stone": [
+   "just plain grey rock like a cave",
+   "made of hard rocky stuff",
+   "like the normal stuff u mine"
+  ],
+  "material=blocklook:wood": [
+   "made out of tree logs",
+   "like planks from a tree",
+   "all brown and wooden like a cabin"
+  ],
+  "material=blocklook:wool": [
+   "all soft and fluffy like a sheep",
+   "made of the fuzzy sheep stuff",
+   "comfy like a pillow block"
+  ],
+  "mobsize=1": [
+   "so small it fits on my finger",
+   "like a lil ant size",
+   "smaller than a bug teeny weeny"
+  ],
+  "mobsize=2": [
+   "so lil i can hold it in my hand",
+   "itty bitty one"
+  ],
+  "mobsize=3": [
+   "kinda small like a cat",
+   "smaller then me",
+   "a lil one not big"
+  ],
+  "mobsize=4": [
+   "just regular size like a cow",
+   "not big not small just normal",
+   "same size as a pig or sheep"
+  ],
+  "mobsize=5": [
+   "bigger then a horse",
+   "kinda big like taller than me",
+   "big enuf to ride on"
+  ],
+  "mobsize=6": [
+   "super duper big like a house",
+   "really really huge one",
+   "so big it blocks the sun"
+  ],
+  "mobsize=7": [
+   "giant like taller then trees",
+   "a giant one that stomps everything"
+  ],
+  "mobsize=8": [
+   "so mega big its bigger then the whole world",
+   "biggest thing ever like the size of a city",
+   "humungus its head touches the clouds"
+  ],
+  "outside=outside:flag": [
+   "with a flag waving on a pole",
+   "and a flappy flag stuck out front",
+   "a pole with a cloth flapping on top"
+  ],
+  "outside=outside:garden": [
+   "with lots of flowers out the front",
+   "and a pretty garden with roses n tulips",
+   "flowers all over the grass outside"
+  ],
+  "outside=outside:lamps": [
+   "and those tall street lights out front",
+   "glowy lamps on sticks by the door"
+  ],
+  "outside=outside:nothing": [
+   "just the house nothing else around it",
+   "with empty grass no stuff outside",
+   "dont put anything outside it ok"
+  ],
+  "outside=outside:path": [
+   "with a walky path going all around",
+   "and a stone path round the whole thing",
+   "a path you can walk circles on"
+  ],
+  "outside=outside:pool": [
+   "and a big water hole to swim in",
+   "a splashy pool next to it"
+  ],
+  "parts=kit:antlers": [
+   "with big branchy things on its head like a deer",
+   "and reindeer horns sticking up",
+   "that has tree stick horns like moose"
+  ],
+  "parts=kit:bat_wings": [
+   "with spooky bat wings all leathery",
+   "and wings like a bat from the caves",
+   "with the pointy black vampire wings"
+  ],
+  "parts=kit:beak": [
+   "and a pointy bird mouth",
+   "with a beak like a parrot",
+   "that has a hard bird nose thing"
+  ],
+  "parts=kit:bunny_ears": [
+   "with long bunny ears that stick up",
+   "and rabbit ears like easter",
+   "with tall floppy-ish bunny ears on top"
+  ],
+  "parts=kit:butterfly_wings": [
+   "with pretty butterfly wings all colors",
+   "and wings like a buterfly",
+   "with the sparkly flappy bug wings"
+  ],
+  "parts=kit:claw": [
+   "with sharp claws on its feet",
+   "and pointy nails like a cat scratch",
+   "that has big scratchy claws"
+  ],
+  "parts=kit:crest": [
+   "with a little king crown on its head",
+   "and a shiny crown like a princess",
+   "wearing a gold crown cuz its the boss"
+  ],
+  "parts=kit:dragon_wings": [
+   "with huge dragon wings",
+   "and wings like the ender dragon",
+   "with the big spiky dragon flappers"
+  ],
+  "parts=kit:ears": [
+   "with pointy ears like an elf",
+   "and ears that go up in a point",
+   "with sharp cat ears on top"
+  ],
+  "parts=kit:feather_wings": [
+   "with fluffy bird wings with feathers",
+   "and angel wings all feathery",
+   "with wings like a chicken but big"
+  ],
+  "parts=kit:fin": [
+   "with fins like a fish",
+   "and a fin on its back like a shark",
+   "with flappy swimmy fins on the side"
+  ],
+  "parts=kit:fish_tail": [
+   "with a fish tail like a mermaid",
+   "and a swishy fishy tail",
+   "that has a mermaid tail at the bottom"
+  ],
+  "parts=kit:floppy_ears": [
+   "with floppy ears that hang down",
+   "and droopy ears like a puppy dog",
+   "with long ears that flop around"
+  ],
+  "parts=kit:fluffy_tail": [
+   "with a big fluffy tail like a fox",
+   "and a soft puffy tail",
+   "with a fuzzy squirrel tail"
+  ],
+  "parts=kit:horn": [
+   "with horns on its head",
+   "and pointy horns like a bull",
+   "with two sharp horn things on top"
+  ],
+  "parts=kit:insect_legs": [
+   "with six legs like a bug",
+   "and creepy crawly ant legs",
+   "that walks on six bug legs like a beetle"
+  ],
+  "parts=kit:lion_tail": [
+   "with a lion tail with a fluff at the end",
+   "and a long tail like a lion has",
+   "with a tail with a fuzzy ball on the tip"
+  ],
+  "parts=kit:mane": [
+   "with a big fluffy mane like a lion",
+   "and hair around its neck like a horse",
+   "with a giant puffy hair thing on its head"
+  ],
+  "parts=kit:peacock_tail": [
+   "with a peacock tail all fancy",
+   "and a big pretty tail that opens up",
+   "with a colorful fan tail with eyes on it"
+  ],
+  "parts=kit:ram_horns": [
+   "with curly horns like a goat",
+   "and swirly ram horns",
+   "with horns that go round and round"
+  ],
+  "parts=kit:round_ears": [
+   "with round ears like a mouse",
+   "and little circle ears like a bear",
+   "with round teddy ears on top"
+  ],
+  "parts=kit:shell": [
+   "with a shell on its back like a turtle",
+   "and a hard shell like a snail",
+   "that has a turtle house on its back"
+  ],
+  "parts=kit:snout": [
+   "with a snout like a pig",
+   "and a big piggy nose",
+   "with a long sniffy nose thing"
+  ],
+  "parts=kit:spider_legs": [
+   "with eight spider legs",
+   "and creepy spider legs everywhere",
+   "that walks on 8 legs like a spider"
+  ],
+  "parts=kit:spike_row": [
+   "with spikes all over it",
+   "and pointy spikes on its back",
+   "with sharp spiky bits like a cactus"
+  ],
+  "parts=kit:tail": [
+   "with a tail",
+   "and a long swishy tail",
+   "that has a tail in the back that wags"
+  ],
+  "parts=kit:trunk": [
+   "with a trunk like an elephant",
+   "and a long noodle nose",
+   "with a big elephant nose that sprays water"
+  ],
+  "parts=kit:tusks": [
+   "with tusks like an elephant",
+   "and big tooth things sticking out",
+   "with tusks like a elephant"
+  ],
+  "parts=kit:unicorn_horn": [
+   "with a unicorn horn",
+   "and one sparkly horn on its head",
+   "with a swirly horn like a unicorn"
+  ],
+  "parts=kit:wing": [
+   "with wings",
+   "and big flappy wings",
+   "with wings so it can flap"
+  ],
+  "path=circle": [
+   "that spins and spins like a merry go round",
+   "going in circles round and round",
+   "spinning round like a fidget spinner"
+  ],
+  "path=follow": [
+   "that comes after me evrywhere i go",
+   "and it folows me like my pet",
+   "that chases behind me all the time"
+  ],
+  "path=line": [
+   "that zooms strait across in a line",
+   "going zoom from one side to the other",
+   "shooting across like a laser line"
+  ],
+  "path=stay": [
+   "that just stays put and dont move",
+   "sitting in one place the hole time",
+   "that stays still like a statue"
+  ],
+  "path=wander": [
+   "that walks around evrywhere randomly",
+   "just wandering around like a lost sheep",
+   "going here and there all over"
+  ],
+  "power=blockdoes:chickens": [
+   "and chickens come popping out",
+   "it spits out lots of chickens",
+   "bok bok chickens jump out of it"
+  ],
+  "power=blockdoes:freeze": [
+   "zombies get stuck frozen",
+   "it makes the bad guys freeze"
+  ],
+  "power=blockdoes:glow": [
+   "that lights up when its dark",
+   "it shines bright so no dark",
+   "makes the night not scary"
+  ],
+  "power=blockdoes:heal": [
+   "it gives me my hearts back",
+   "when im hurt it fixes me"
+  ],
+  "power=blockdoes:jump": [
+   "that makes me jump sooo high",
+   "i jump like a frog super high",
+   "boing way way up"
+  ],
+  "power=blockdoes:lucky": [
+   "and you get a surprise from it",
+   "something random and lucky comes out",
+   "like a mystery present box"
+  ],
+  "power=blockdoes:shield": [
+   "and nothing can hurt me ever",
+   "so i dont get hurt at all",
+   "makes me un hurtable"
+  ],
+  "power=blockdoes:speed": [
+   "i go zoom zoom really fast"
+  ],
+  "power=blockdoes:zap": [
+   "that zaps the monsters",
+   "it shocks bad guys with zaps",
+   "zap zap the zombies go away"
+  ],
+  "power=itempower:fire": [
+   "it makes the bad guys burn",
+   "whoosh they go all on fire"
+  ],
+  "power=itempower:fling": [
+   "that throws them up in the air",
+   "it launches mobs way up",
+   "they go flying up into the sky"
+  ],
+  "power=itempower:fly": [
+   "that lets me fly really high",
+   "i go up up into the sky",
+   "so i can fly like a bird"
+  ],
+  "power=itempower:freeze": [
+   "that freezes them like ice",
+   "it turns them into ice cubes",
+   "they cant move cuz frozen"
+  ],
+  "power=itempower:giant": [
+   "that makes me giant",
+   "i get huge like a giant",
+   "i grow super big"
+  ],
+  "power=itempower:glow": [
+   "it glows so i can see in caves"
+  ],
+  "power=itempower:haste": [
+   "that digs super duper fast",
+   "it mines blocks really quick",
+   "dig dig dig so fast"
+  ],
+  "power=itempower:heal": [
+   "that makes me better when hurt",
+   "it gives me my hearts back"
+  ],
+  "power=itempower:home": [
+   "that takes me back home",
+   "it brings me to my house",
+   "zoom back to my bed"
+  ],
+  "power=itempower:jump": [
+   "i jump to the clouds",
+   "jump like a bunny super high"
+  ],
+  "power=itempower:lightning": [
+   "that makes lightning come down",
+   "zap like thunder from the sky"
+  ],
+  "power=itempower:pets": [
+   "my dogs and cats come running"
+  ],
+  "power=itempower:place_dirt": [
+   "it makes dirt where i click",
+   "plops dirt on the ground"
+  ],
+  "power=itempower:place_grass": [
+   "it makes green grass blocks",
+   "turns the ground into grass"
+  ],
+  "power=itempower:place_lava": [
+   "it makes hot orange lava",
+   "spills lava out everywhere"
+  ],
+  "power=itempower:place_sand": [
+   "it makes sand like the beach",
+   "drops sand blocks"
+  ],
+  "power=itempower:place_water": [
+   "splash water everywhere"
+  ],
+  "power=itempower:shield": [
+   "i dont take any damage",
+   "monsters cant hurt me at all"
+  ],
+  "power=itempower:show": [
+   "it dont do anything just fun",
+   "no powers its just cool",
+   "just for playing with"
+  ],
+  "power=itempower:slushie": [
+   "thats a yummy icy slushie",
+   "i drink a cold slushie fast",
+   "a brain freeze drink you eat quick"
+  ],
+  "power=itempower:speed": [
+   "i run zoom zoom so fast",
+   "faster than a horse"
+  ],
+  "power=itempower:teleport": [
+   "that teleports me places",
+   "poof i go somewhere else",
+   "like a ender pearl but magic"
+  ],
+  "power=itempower:tiny": [
+   "that makes stuff super teeny like ants",
+   "zap it and it gets itty bitty",
+   "so i can make mobs mini size"
+  ],
+  "power=itempower:turn_into": [
+   "that changes stuff into other stuff",
+   "like poof and the pig is a cake",
+   "it zaps things and they become something else"
+  ],
+  "powers=power:fireproof": [
+   "that doesnt burn in lava",
+   "and fire cant hurt it",
+   "that can swim in lava and not die"
+  ],
+  "powers=power:flies": [
+   "that can fly in the sky",
+   "and it zooms up in the air",
+   "that flies like a bird"
+  ],
+  "powers=power:glowing": [
+   "that glows in the dark",
+   "and it lights up like a torch",
+   "that shines like glowstone"
+  ],
+  "powers=power:hops": [
+   "that hops around like a bunny",
+   "and it jumps and jumps",
+   "that bounces like a frog"
+  ],
+  "powers=power:leaps": [
+   "that pounces like a cat",
+   "and jumps on stuff to get it",
+   "that leaps on things like a tiger"
+  ],
+  "powers=power:naps": [
+   "that takes naps",
+   "and sleeps alot like my cat",
+   "that goes to sleep and snores"
+  ],
+  "powers=power:persistent": [
+   "that stays forever and never goes away",
+   "and it never despawns",
+   "that stays with me for ever and ever"
+  ],
+  "powers=power:rideable": [
+   "and i can ride on it",
+   "that i can sit on its back",
+   "and i can ride it like a horse"
+  ],
+  "roof=roof:dome": [
+   "with a round roof like a ball",
+   "roof like half a bubble on top",
+   "a big round top like a igloo"
+  ],
+  "roof=roof:flat": [
+   "with a flat top you can stand on",
+   "roof all flat like a table",
+   "the top is flat not pointy"
+  ],
+  "roof=roof:pointed": [
+   "with a super pointy roof like a witch hat",
+   "roof goes up to a sharp point",
+   "pointy top like a castle tower"
+  ],
+  "roof=roof:sloped": [
+   "with a slopey roof like a slide",
+   "roof that goes down slanty",
+   "a tilty roof the rain slides off"
+  ],
+  "scheme=black": [
+   "all black like the night sky",
+   "dark like a cave with no torches",
+   "black as coal no other colours"
+  ],
+  "scheme=blue": [
+   "make it blue like the sea",
+   "coloured blue like a blueberry pls"
+  ],
+  "scheme=brown": [
+   "brown like chocolate yum",
+   "make it browny like dirt blocks"
+  ],
+  "scheme=candy": [
+   "thats candy colors",
+   "and all pink and blue like sweets",
+   "colored like candy and lollipops"
+  ],
+  "scheme=cloud": [
+   "thats cloud colors",
+   "and all white and soft like clouds",
+   "colored like the sky with clouds"
+  ],
+  "scheme=crystal": [
+   "thats crystal colors",
+   "and see through and sparkly like gems",
+   "colored like amethyst shiny"
+  ],
+  "scheme=dark_red": [
+   "kinda dark red like blood",
+   "dark reddy like nether bricks"
+  ],
+  "scheme=forest": [
+   "thats forest colors",
+   "and green and brown like trees",
+   "colored like the jungle"
+  ],
+  "scheme=gold": [
+   "thats gold",
+   "and all shiny gold like treasure",
+   "colored like a gold block"
+  ],
+  "scheme=green": [
+   "all green like grass pls",
+   "make it green like a frog"
+  ],
+  "scheme=grey": [
+   "grey like stone blocks",
+   "kinda grey like a rainy cloud",
+   "all greyish like a elephant"
+  ],
+  "scheme=ice": [
+   "thats ice colors",
+   "and light blue like ice",
+   "colored like frozen water all icy"
+  ],
+  "scheme=lava": [
+   "all orangey red like hot lava",
+   "glowy red n orange like the nether",
+   "colored like melty lava that burns"
+  ],
+  "scheme=light_blue": [
+   "light blue like the sky",
+   "pale blue like diamonds",
+   "make it sky blue pls"
+  ],
+  "scheme=lime": [
+   "lime green like a slime",
+   "that super bright green colour",
+   "make it limey neon green"
+  ],
+  "scheme=navy": [
+   "navy blue like a police man",
+   "really dark blue like night time",
+   "dark dark blue nearly black"
+  ],
+  "scheme=ocean": [
+   "all deep blue like the sea",
+   "blue n teal like ocean water",
+   "colourd like the ocean with waves blue"
+  ],
+  "scheme=orange": [
+   "make it orangey like lava",
+   "the colour of a orange fruit"
+  ],
+  "scheme=pink": [
+   "make it all pinky pls",
+   "pink like bubble gum"
+  ],
+  "scheme=purple": [
+   "purple like amethyst",
+   "all purply like a grape",
+   "make it purple like endermen eyes"
+  ],
+  "scheme=red": [
+   "red like redstone",
+   "bright red like a apple",
+   "make it red red red"
+  ],
+  "scheme=royal": [
+   "purple and gold like a king",
+   "fancy purple colours like a royal castle",
+   "kingy colours purple n shiny gold"
+  ],
+  "scheme=silver": [
+   "shiny silver like iron",
+   "silvery like a knight armour",
+   "make it look like metal silver"
+  ],
+  "scheme=slime": [
+   "all green and goopy like slime",
+   "slimy green colour like a slime ball",
+   "bright lime green like slimes"
+  ],
+  "scheme=sunset": [
+   "orange n pink like when the sun goes down",
+   "colours like the sky at bedtime",
+   "pinky orange purple like sunset sky"
+  ],
+  "scheme=teal": [
+   "teal like blue and green mixed",
+   "that greeny blue colour",
+   "teal like the ocean in warm places"
+  ],
+  "scheme=white": [
+   "all white like snow",
+   "make it white like milk"
+  ],
+  "scheme=yellow": [
+   "make it yellow like a banana",
+   "yellowy like gold blocks"
+  ],
+  "size=1": [
+   "super teeny tiny one",
+   "small like a baby size",
+   "really little like a cat"
+  ],
+  "size=3": [
+   "kinda big bigger than a house",
+   "pretty big but not the biggest",
+   "big size like a tree"
+  ],
+  "size=4": [
+   "the biggest size ever like a mountain",
+   "sooo massive it touches the clouds",
+   "giant huge humungus one"
+  ],
+  "snack_powers=snackpower:fly": [
+   "and when u eat it u fly way up",
+   "eat it and go up to the sky",
+   "makes you float up up high"
+  ],
+  "snack_powers=snackpower:giant": [
+   "eat it and u turn giant",
+   "makes me grow huge like a titan",
+   "eat it and get super tall"
+  ],
+  "snack_powers=snackpower:heal": [
+   "and it gives you hearts back",
+   "eat it to get all better",
+   "makes my hearts fill up again"
+  ],
+  "snack_powers=snackpower:jump": [
+   "eat it and jump sooo high",
+   "makes you jump over houses",
+   "like jump boost but crazy"
+  ],
+  "snack_powers=snackpower:shield": [
+   "eat it and nothing can hurt u",
+   "makes me not take any damage",
+   "like being invinsible no ouchies"
+  ],
+  "snack_powers=snackpower:speed": [
+   "eat it and run super duper fast",
+   "makes u zoom like the flash",
+   "go speedy fast when u eat it"
+  ],
+  "snack_powers=snackpower:tiny": [
+   "eat it and u go teeny tiny",
+   "makes you small like a bug",
+   "shrink down to ant size"
+  ],
+  "snack_powers=snackpower:treat_filling": [
+   "that makes ur tummy super full",
+   "so u never get hungry again",
+   "that fills up all ur food bar"
+  ],
+  "snack_powers=snackpower:treat_heal": [
+   "that makes u feel all warm and better",
+   "that gives ur hearts back",
+   "that fixes u when ur hurt"
+  ],
+  "snack_powers=snackpower:treat_jump": [
+   "that makes u jump super high",
+   "so u boing around like a ball",
+   "that makes u spring up like slime"
+  ],
+  "snack_powers=snackpower:treat_speed": [
+   "that makes u run super super fast",
+   "so u zoom around all hyper",
+   "like eating a whole bag of candy"
+  ],
+  "snack_powers=snackpower:treat_strong": [
+   "that makes u super strong",
+   "so u punch like a iron golem",
+   "that gives u big muscles"
+  ],
+  "snack_powers=snackpower:treat_underwater": [
+   "so u can stay under the water forever",
+   "so u can swim like a fish",
+   "that lets u go deep in the ocean no air"
+  ],
+  "speed=1": [
+   "that goes super duper slow like a snail",
+   "but it walks really slow ok",
+   "slowww like my grandmas turtle"
+  ],
+  "speed=3": [
+   "that zooms really fast like a race car",
+   "and it goes zoom zoom super quick",
+   "faster then a cheeta runing"
+  ],
+  "strength=1": [
+   "just a little bit strong",
+   "not very powerful only weak",
+   "only kinda strong like level one"
+  ],
+  "strength=3": [
+   "pretty strong medium power",
+   "strong but not the most strong",
+   "kinda powerful like middle level"
+  ],
+  "temper=temper:friendly": [
+   "that is nice and wants to be friends",
+   "and it likes me and is kind",
+   "a friendly one that gives hugs"
+  ],
+  "temper=temper:guard": [
+   "that protects me and fights the monsters",
+   "like a guard that kills zombies for me",
+   "and it keeps baddies away from me"
+  ],
+  "temper=temper:pet": [
+   "that comes evrywhere i go like a puppy",
+   "and it walks behind me all the time",
+   "it folows me around like my best freind"
+  ],
+  "temper=temper:shy": [
+   "that is shy and hides alot",
+   "kinda scared and runs away a bit",
+   "a shy one that peeks at u"
+  ],
+  "temper=temper:stays": [
+   "that just stays in one spot",
+   "and it dosnt move it just waits there",
+   "that sits there like a statue and dont leave"
+  ],
+  "temper=temper:wild": [
+   "that is wild and attacks stuff",
+   "a mean one that fights everything",
+   "and its angry and goes rawr"
+  ],
+  "trigger=blockwhen:broken": [
+   "it does stuff only after i smash it",
+   "and when u punch it out magic happens",
+   "that goes boom wen i mine it"
+  ],
+  "trigger=blockwhen:every": [
+   "that does its thing over and over",
+   "it goes off like a clock ticking",
+   "magic keeps happening every little bit"
+  ],
+  "trigger=blockwhen:near": [
+   "that wakes up when u walk close",
+   "like it can tell somebody is sneaking up",
+   "it turns on if a player gets near"
+  ],
+  "trigger=blockwhen:stepped_on": [
+   "that goes off when u stand on it",
+   "like a pressure plate when i jump on",
+   "if my feet touch it it does magic"
+  ],
+  "turn_from=turnfrom:any_block": [
+   "that can zap like any block at all",
+   "u point it at whatever block",
+   "works on every single block ever"
+  ],
+  "turn_from=turnfrom:clay": [
+   "that zaps the squishy gray clay stuff",
+   "when u tap clay from the river",
+   "for that mushy clay by the water"
+  ],
+  "turn_from=turnfrom:dirt_grass": [
+   "that changes the brown ground and grass",
+   "zap the dirt and green grassy blocks",
+   "for the floor blocks u walk on"
+  ],
+  "turn_from=turnfrom:gravel": [
+   "that zaps the crumbly falling gray stuff",
+   "for gravel the stuff that drops down",
+   "on the pebbly blocks that fall"
+  ],
+  "turn_from=turnfrom:ice_snow": [
+   "that zaps the cold slippy ice and snow",
+   "for the frozen blue blocks and snowy stuff",
+   "touch the freezing white and ice blocks"
+  ],
+  "turn_from=turnfrom:logs": [
+   "that zaps tree trunks and wood",
+   "for the logs u punch off trees",
+   "on the woody tree blocks"
+  ],
+  "turn_from=turnfrom:netherrack": [
+   "that zaps the red nether ground blocks",
+   "for that red bumpy nether stuff",
+   "tap the nether floor rocks"
+  ],
+  "turn_from=turnfrom:ores": [
+   "that zaps the shiny spotty ores",
+   "for the rocks with sparkly bits in them",
+   "on raw iron and stuff u mine"
+  ],
+  "turn_from=turnfrom:plants": [
+   "that zaps flowers and plants and leafs",
+   "for the pretty flowers and bushes",
+   "tap the green growy stuff"
+  ],
+  "turn_from=turnfrom:raw_food": [
+   "that zaps uncooked meat and stuff",
+   "for the raw pork chops and fish",
+   "on food that isnt cooked yet"
+  ],
+  "turn_from=turnfrom:sand": [
+   "that zaps the yellow beachy stuff",
+   "for sand like at the desert",
+   "tap the sandy falling blocks"
+  ],
+  "turn_from=turnfrom:stone": [
+   "that zaps the gray rocky blocks",
+   "for the cobble and normal stone",
+   "on the stuff caves are made of"
+  ],
+  "turn_from=turnfrom:wool": [
+   "that zaps the fluffy sheep blocks",
+   "for the soft fuzzy wool",
+   "tap the colorful sheep fluff blocks"
+  ],
+  "turn_to=turnto:coal": [
+   "and makes it black coal lumps",
+   "turns it into the black burny rocks",
+   "so it becomes coal for torches"
+  ],
+  "turn_to=turnto:cobblestone": [
+   "and it turns into cobble",
+   "makes it the bumpy gray cobble blocks",
+   "turns stuff into cobblestone like caves"
+  ],
+  "turn_to=turnto:copper": [
+   "and makes it orangey copper",
+   "turns it into the shiny orange metal",
+   "so it goes copper like a penny"
+  ],
+  "turn_to=turnto:diamond": [
+   "and it turns into diamonds",
+   "makes it the sparkly blue gems",
+   "so everything goes shiny diamond"
+  ],
+  "turn_to=turnto:dirt": [
+   "and it turns into plain dirt",
+   "makes it the brown mud blocks",
+   "so it goes all dirty brown"
+  ],
+  "turn_to=turnto:emerald": [
+   "and turns it into green emeralds",
+   "makes it the green gems villagers like",
+   "so it goes sparkly green gem"
+  ],
+  "turn_to=turnto:furnace": [
+   "and it cooks it like a furnace",
+   "makes it like i smelted it",
+   "so it comes out all furnace cooked"
+  ],
+  "turn_to=turnto:glass": [
+   "and makes it see through glass",
+   "turns it into clear window stuff",
+   "so u can see right thru it"
+  ],
+  "turn_to=turnto:gold": [
+   "and turns it into shiny gold",
+   "makes it the yellow bling metal",
+   "so it goes gold like treasure"
+  ],
+  "turn_to=turnto:gravel": [
+   "and makes it crumbly gravel",
+   "turns it into the pebbly falling stuff",
+   "so it goes gray and pebbly"
+  ],
+  "turn_to=turnto:ice": [
+   "and turns it into slippy ice",
+   "makes it frozen like a ice rink",
+   "so it goes cold and blue ice"
+  ],
+  "turn_to=turnto:iron": [
+   "and makes it iron",
+   "turns it into the gray metal for armor",
+   "so it goes hard iron like a sword"
+  ],
+  "turn_to=turnto:planks": [
+   "and turns it into wood planks",
+   "makes it the flat wood boards",
+   "so it goes planky like a house floor"
+  ],
+  "turn_to=turnto:sand": [
+   "and makes it sand",
+   "turns it into beachy yellow stuff",
+   "so it goes sandy like the desert"
+  ],
+  "turn_to=turnto:stone": [
+   "and turns it into smooth stone",
+   "makes it the plain gray rock",
+   "so it goes all stony"
+  ],
+  "turn_to=turnto:vanish": [
+   "and makes it disappear poof",
+   "so it just goes gone like magic",
+   "it vanishes into nothing"
+  ],
+  "turn_to=turnto:wool": [
+   "that turns stuff into fluffy sheep stuff",
+   "wen you hit things they go all soft and fuzzy",
+   "makes blocks into the white fluffy blocks"
+  ],
+  "what=what:minecraft:air": [
+   "and the ground goes all cracky",
+   "with big cracks splitting everywhere",
+   "like the floor breaking apart in lines"
+  ],
+  "what=what:minecraft:amethyst_block": [
+   "made of shiny see thru crystals",
+   "all sparkly crystal stuff",
+   "with glowy crystals like gems"
+  ],
+  "what=what:minecraft:cat": [
+   "but its all made of kitty cats",
+   "with loads of cats everywhere meow",
+   "made out of cats lol"
+  ],
+  "what=what:minecraft:chicken": [
+   "made of chickens bok bok",
+   "but its all chickens lol",
+   "with tons of clucky chickens"
+  ],
+  "what=what:minecraft:diamond_block": [
+   "made of diamonds all shiny blue",
+   "but its all diamond blocks",
+   "with sparkly diamonds everywhere"
+  ],
+  "what=what:minecraft:frog": [
+   "made out of froggies ribbit",
+   "but its all frogs hopping",
+   "with lots of green frogs"
+  ],
+  "what=what:minecraft:gold_block": [
+   "made of shiny gold like treasure",
+   "all goldy and sparkly",
+   "but its gold blocks yellow shiny"
+  ],
+  "what=what:minecraft:honey_block": [
+   "made of sticky honey yum",
+   "all gooey honey like bees make",
+   "with drippy honey everywhere"
+  ],
+  "what=what:minecraft:magma_block": [
+   "made out of lava rock thats on fire",
+   "like a hot glowy stone thing",
+   "its body is burny rocks like a volcano"
+  ],
+  "what=what:minecraft:oak_leaves": [
+   "made all out of leafs",
+   "that looks like a big bush of leaves",
+   "built from tree leaves all green"
+  ],
+  "what=what:minecraft:orange_stained_glass": [
+   "but its all made of flames",
+   "like its on fire the whole thing",
+   "made outta burning hot fire stuff"
+  ],
+  "what=what:minecraft:pig": [
+   "but its made of pigs oink oink",
+   "with loads of piggies",
+   "made outta pink pigs"
+  ],
+  "what=what:minecraft:pink_wool": [
+   "made of fluffy pink candy floss",
+   "all fluffy sugar like at the fair",
+   "made out of cotton candy stuff"
+  ],
+  "what=what:minecraft:purple_stained_glass": [
+   "made of ender stuff all purple and sparkly",
+   "like an enderman made it",
+   "with ender pearl stuff all over"
+  ],
+  "what=what:minecraft:rabbit": [
+   "made of fluffy bunnies hop hop",
+   "but its all bunny rabbits",
+   "with lots of cute bunnys"
+  ],
+  "what=what:minecraft:sand": [
+   "made out of sand like a sandcastle",
+   "all sandy like the desert",
+   "that is just a big pile of sand"
+  ],
+  "what=what:minecraft:sheep": [
+   "made of fluffy sheeps baa",
+   "but its all sheep lol",
+   "with woolly sheep everywhere"
+  ],
+  "what=what:minecraft:slime_block": [
+   "made of green slime boing",
+   "all slimy and bouncy goo",
+   "but its slime blocks squishy"
+  ],
+  "what=what:minecraft:snow_block": [
+   "made of cold white snow",
+   "all snowy like winter",
+   "with fluffy snow everywhere brrr"
+  ],
+  "what=what:minecraft:stone": [
+   "made of plain grey stone",
+   "all rocky like cobblestone",
+   "made outta hard rocks"
+  ],
+  "what=what:minecraft:water": [
+   "made of splashy water",
+   "all wet and watery like a pool",
+   "but its made of water whoosh"
+  ],
+  "what=what:minecraft:white_stained_glass": [
+   "made of wind all whooshy",
+   "that is like air blowing really hard",
+   "made out of windy air you cant see"
+  ],
+  "what=what:minecraft:white_wool": [
+   "made of dark storm clouds with lightning",
+   "like a big thunder cloud all grey",
+   "out of stormy clouds that go boom"
+  ],
+  "when=when:every": [
+   "and it does it again like every ten seconds",
+   "over and over every 10 secs",
+   "like super often every couple seconds"
+  ],
+  "when=when:fish_caught": [
+   "but only when i reel in a fish",
+   "when i get a fish on my fishing rod",
+   "every time i fish up a fishy"
+  ],
+  "when=when:jumps": [
+   "every time i press jump",
+   "when i hop up in the air",
+   "whenever i do a jump"
+  ],
+  "when=when:lands": [
+   "after i fall and touch down",
+   "when i come back down from jumping"
+  ],
+  "when=when:mob_dies": [
+   "when you kill one of them",
+   "after one of them dies",
+   "whenever one gets beat"
+  ],
+  "when=when:mob_spawns": [
+   "when one of them spawns in",
+   "when a new one pops out"
+  ],
+  "when=when:rain_starts": [
+   "only when its rainy outside",
+   "whenever its raining"
+  ],
+  "when=when:rain_stops": [
+   "when it stops raining and gets sunny"
+  ],
+  "when=when:sneaks": [
+   "when i hold shift and go sneaky",
+   "whenever i tiptoe sneak around"
+  ],
+  "when=when:sprints": [
+   "when i do the fast running",
+   "whenever i zoom sprint"
+  ],
+  "when=when:sunrise": [
+   "right when its morning time",
+   "when it stops being night"
+  ],
+  "when=when:sunset": [
+   "when it starts turning night time",
+   "right when the sky goes orange at night"
+  ],
+  "who=mob:minecraft:chicken": [
+   "for the chickens bok bok",
+   "and its about chickens",
+   "but only for the clucky chickens"
+  ],
+  "who=mob:minecraft:cow": [
+   "for the cows moo",
+   "and its about cows",
+   "for all the cows that give milk"
+  ],
+  "who=mob:minecraft:creeper": [
+   "for the creepers that go boom",
+   "and its about creepers tsss",
+   "for the green exploding guys"
+  ],
+  "who=mob:minecraft:pig": [
+   "for the pigs oink",
+   "and its about piggies",
+   "for all the pink pigs"
+  ],
+  "who=mob:minecraft:rabbit": [
+   "for the bunnys",
+   "and its about rabbits hopping",
+   "for the little hoppy rabbits"
+  ],
+  "who=mob:minecraft:sheep": [
+   "for the sheeps baa",
+   "and its about the fluffy sheep",
+   "for all the woolly sheeps"
+  ],
+  "who=mob:minecraft:skeleton": [
+   "for the skeletons with bows",
+   "and its about the bony guys",
+   "for the skelatons that shoot arrows"
+  ],
+  "who=mob:minecraft:spider": [
+   "for the spiders",
+   "and its about the creepy spiders",
+   "for the big spidery things on walls"
+  ],
+  "who=mob:minecraft:zombie": [
+   "for the zombies",
+   "and its about zombies uuurgh",
+   "for the green zombie guys"
+  ],
+  "windows=windows:lots": [
+   "with windows like everywhere",
+   "and tons and tons of glass windows",
+   "so many windows you can see inside"
+  ],
+  "windows=windows:none": [
+   "walls all solid no see through bits"
+  ],
+  "windows=windows:some": [
+   "with a few windows not too many",
+   "and some windows here and there",
+   "like a couple windows on the sides"
+  ],
+  "wreck=builds": [
+   "but dont break my houses ok",
+   "and it leaves my stuff alone pls",
+   "dont wreck the castle i made"
+  ],
+  "wreck=creatures": [
+   "but the cows and pigs stay ok",
+   "and dont hurt any animals pls",
+   "but my pets dont get hurt"
+  ],
+  "wreck=nothing": [
+   "but it dont break nothing at all",
+   "and nobody gets hurt its safe",
+   "it cant wreck anything not even dirt"
+  ]
+ }
+}
