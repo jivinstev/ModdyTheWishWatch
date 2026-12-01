@@ -201000,7 +201000,6 @@
 {"key": "when=when:sneaks", "m": "claude-haiku-5-5", "s": "compare", "t": "like a mole digging in the dirt quietly"}
 {"key": "when=when:sneaks", "m": "claude-haiku-5-5", "s": "compare", "t": "like a sneaky villager at night"}
 {"key": "when=when:sneaks", "m": "claude-haiku-5-5", "s": "compare", "t": "like an owl gliding in the dark"}
-{"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "like a cheetah zooming across the field"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "like a horse galloping very fast"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "like a rabbit racing a friend"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "like a race car on a track"}
@@ -201019,7 +201018,6 @@
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "like a runner at the finish line"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "like a bullet train flying by"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "like a mario running on the track"}
-{"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "like a zebra galloping across the plain"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "like a fast dolphin in the waves"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "like a bird flying super fast"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "like a sprinting pig in a cartoon"}
@@ -201579,7 +201577,6 @@
 {"key": "when=when:mob_dies", "m": "claude-sonnet-5-5", "s": "compare", "t": "when one is defeated like a popped balloon"}
 {"key": "when=when:mob_dies", "m": "claude-sonnet-5-5", "s": "compare", "t": "when one is defeated like a falling domino"}
 {"key": "when=when:mob_dies", "m": "claude-sonnet-5-5", "s": "compare", "t": "when one is defeated like a pinata"}
-{"key": "when=when:mob_dies", "m": "claude-sonnet-5-5", "s": "compare", "t": "when one is defeated like a sleepy sloth"}
 {"key": "when=when:mob_dies", "m": "claude-sonnet-5-5", "s": "compare", "t": "when one is defeated like a fainting pokemon"}
 {"key": "when=when:mob_dies", "m": "claude-sonnet-5-5", "s": "compare", "t": "when one is defeated like a bouncy castle"}
 {"key": "when=when:mob_dies", "m": "claude-sonnet-5-5", "s": "compare", "t": "when one is defeated like a squashed bug"}
@@ -201628,7 +201625,6 @@
 {"key": "when=when:rain_starts", "m": "claude-sonnet-5-5", "s": "compare", "t": "when it rains like a puddle jumper"}
 {"key": "when=when:rain_starts", "m": "claude-sonnet-5-5", "s": "compare", "t": "when it rains like a crying cloud"}
 {"key": "when=when:rain_starts", "m": "claude-sonnet-5-5", "s": "compare", "t": "when it rains like water balloons"}
-{"key": "when=when:rain_starts", "m": "claude-sonnet-5-5", "s": "compare", "t": "when it rains like a hippo"}
 {"key": "when=when:rain_starts", "m": "claude-sonnet-5-5", "s": "compare", "t": "when it rains like a sponge"}
 {"key": "when=when:rain_starts", "m": "claude-sonnet-5-5", "s": "compare", "t": "when it rains like a rainforest"}
 {"key": "when=when:rain_starts", "m": "claude-sonnet-5-5", "s": "compare", "t": "when it rains like a snail"}
@@ -201719,7 +201715,6 @@
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "when i blast forward quickly"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "when i run so fast the view widens"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "when my hunger bar drains from running"}
-{"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "when i bolt like a cheetah"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "when i charge forward"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "when i speed along the path"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "when i zip past everything"}
@@ -201895,7 +201890,6 @@
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a snail on tiptoes"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a ninja turtle"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i crouch like a cat stalking a bird"}
-{"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a sleepy sloth"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a sly fox"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a ghost in a hallway"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a stealthy enderman"}
@@ -201916,7 +201910,6 @@
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a stealthy owl"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a lizard on a wall"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a pirate at night"}
-{"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sprint like a cheetah"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sprint like sonic the hedgehog"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sprint like a rocket"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sprint like a scared chicken"}
@@ -202209,7 +202202,6 @@
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like an ostrich"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a race horse"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a go kart"}
-{"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a jaguar"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a super mario"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a speedy bird"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a wolf"}
@@ -202218,7 +202210,6 @@
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a bolt the dog"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a shooting star"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a tornado"}
-{"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a cheetah cub"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a skateboard"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a fast tiger"}
 {"key": "when=when:sprints", "m": "claude-haiku-5-5", "s": "compare", "t": "when i sprint like a meteor"}
@@ -202566,7 +202557,6 @@
 {"key": "when=when:rain_starts", "m": "claude-sonnet-5-5", "s": "compare", "t": "when it rains like thor"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a panther"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a burglar"}
-{"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a sloth"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a turtle"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a lizard"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a stealth game hero"}
@@ -202575,7 +202565,6 @@
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a penguin on tiptoes"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a cartoon robber"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like solid snake"}
-{"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a chameleon"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a crab"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a bunny"}
 {"key": "when=when:sneaks", "m": "claude-sonnet-5-5", "s": "compare", "t": "when i sneak like a cat burglar"}
@@ -202755,7 +202744,6 @@
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "when i dart forward quickly"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "when i run and my food bar drains"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "when i charge ahead with big steps"}
-{"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "each time i run like a cheetah"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "as i zip down a path"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "whenever i go faster than walking"}
 {"key": "when=when:sprints", "m": "claude-sonnet-5-5", "s": "describe", "t": "when i hurry off with pumping arms"}
