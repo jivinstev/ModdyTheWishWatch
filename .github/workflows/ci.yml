@@ -172,6 +172,13 @@ jobs:
         run: mkdir -p ~/.gradle/init.d && cp .github/gradle/central-mirror.init.gradle ~/.gradle/init.d/
       - name: ./gradlew build
         run: .github/gradle/retry-on-download.sh ./gradlew build --console=plain
+      - name: The Apprentice's committed numbers hold their floors, with no model (docs/APPRENTICE_REFRESH.md)
+        run: |
+          python3 tools/apprentice-layer.py check
+          python3 tools/apprentice-sensitivity.py check
+          python3 tools/apprentice-typos.py --check
+          python3 tools/apprentice-standins.py check
+          bash tools/test-apprentice-refresh.sh
       - name: The gate tools' own rules (tools/gate/test_gate.py, docs/GATE_B.md)
         run: python3 tools/gate/test_gate.py
       - name: The rig films' rules (which films, when; the part-drift check can still go red)

@@ -1,0 +1,27 @@
+{
+ "_comment": "tools/apprentice-sensitivity.py. The OWN-words tier: a base wish plus one modifier said with a word the Builder lists for that pick. top5 is the gated number (a family word such as 'wings' rightly offers each kind of wing, so the wanted one may be a lower tile); top1 is gated too, a point looser. The paraphrase tiers are not gated. `record` (tools/apprentice-refresh.sh) moves a floor to the measured number after a tree change; a top-tile floor may not fall more than 2 points in one PR, and a ceiling is never raised, without the owner's go (check --set-floor --owner-go WHY).",
+ "cases": 3811,
+ "own.top1": 0.9252,
+ "own.top5": 0.9895,
+ "para": {
+  "para fresh": 0.8361,
+  "para held": 0.8583,
+  "para tune": 0.9433,
+  "para varied": 0.5917
+ },
+ "hybrid": {
+  "own.changed": 0.0,
+  "own.top1": 0.9252,
+  "own.top5": 0.9895,
+  "varied.base_lost": 0.0048,
+  "varied.made_worse": 0.0036,
+  "varied.top1": 0.6607,
+  "varied.top5": 0.723,
+  "varied.wrong_added": 0.0208
+ },
+ "ownerGo": {
+  "hybrid own.changed": 0.0003,
+  "hybrid varied.base_lost": 0.0048,
+  "why": "maintainers, 2026-11-25: accepted; 1 of 3634 own-words cases changed (s07272), toward the wanted pick (material blocklook:ice added to the top tile); a new corpus case from the rebuilt tree, not the new strength picks"
+ }
+}
