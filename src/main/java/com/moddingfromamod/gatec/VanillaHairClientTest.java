@@ -281,6 +281,7 @@ public final class VanillaHairClientTest {
         }
         Census end = reading;
         NOTES.add("rig sync at the shutter: " + RigSync.describe(mc, rig));
+        NOTES.add("poses at the shutter (id:own yaw/rotation yaw,pitch,roll): " + RigSync.poses(rig));
         NOTES.add("after the turn, from behind: " + end + " | readings, hair in the face box: "
                 + hairSettle.describe() + "; skin: " + skinSettle.describe());
         writeFilm("look");
