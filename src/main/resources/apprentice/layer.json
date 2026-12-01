@@ -402,6 +402,18 @@
   "what=what:minecraft:water",
   "what=what:minecraft:white_stained_glass",
   "what=what:minecraft:white_wool",
+  "when=when:every",
+  "when=when:fish_caught",
+  "when=when:jumps",
+  "when=when:lands",
+  "when=when:mob_dies",
+  "when=when:mob_spawns",
+  "when=when:rain_starts",
+  "when=when:rain_stops",
+  "when=when:sneaks",
+  "when=when:sprints",
+  "when=when:sunrise",
+  "when=when:sunset",
   "who=mob:minecraft:chicken",
   "who=mob:minecraft:cow",
   "who=mob:minecraft:creeper",
@@ -422,7 +434,7 @@
  "threshold": 0.7,
  "trained": "2026-12-01",
  "tree": "d3b8826044db",
- "examples": 128588,
+ "examples": 131644,
  "perPick": 300,
  "perPickMore": {
   "count=5": 450,
@@ -453,15 +465,15 @@
  "ignoredExamples": 70336,
  "falsePositives": {
   "unseenTrainingSide": {
-   "0.2": 0.0892,
-   "0.3": 0.077,
+   "0.2": 0.095,
+   "0.3": 0.0828,
    "0.4": 0.0642,
-   "0.5": 0.0546,
-   "0.6": 0.0366,
-   "0.7": 0.025
+   "0.5": 0.0539,
+   "0.6": 0.0372,
+   "0.7": 0.0257
   },
   "heldOutNegatives": 0.0326
  },
- "binSha256": "1bbc003c79fc81cf5400ad304435e265c1cf5c096a692f4180e531af9dc2d786",
- "inputs": "1338d586f9f5008e545a687068fea3b862b1e275fe18b429baa9e85ed84d858b"
+ "binSha256": "08c39736cf976eff83b0bc2da67cb36edc40bc2013907bd574bf30ca4353586c",
+ "inputs": "b38a961a97a75ff8792300700113dff7ed44fadef872f78b09a2b9758e5ed980"
 }

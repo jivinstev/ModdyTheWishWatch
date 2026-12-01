@@ -47,6 +47,14 @@ Each step is skipped on a re-run when it finished for this tree, so an interrupt
 
 A refresh that stops before `fingerprint` leaves Gate A red, so a half-done refresh cannot merge.
 
+## Which slots the layer reads
+
+Every slot of the tree is read by the layer (each pick has a class) **or** is on one list,
+`corpus/apprentice/layer/keyword-only.json`, with the reason the keywords alone read it. `ApprenticeSlotCoverageTest`
+(Gate A) fails a slot that is neither, by name, so a new kind, form or slot is trained by the refresh or listed on
+purpose, never left out by accident. The training tools read the same list. An entry with `revisit` is kept
+keyword-only on a measurement due to be taken again; the test prints it on every run.
+
 ## The floor rule
 
 - A floor (how often the wanted make is first, or in the first five) moves to the measured number.

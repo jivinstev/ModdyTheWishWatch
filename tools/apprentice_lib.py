@@ -234,6 +234,14 @@ def load_tree(path=TREE_PATH):
         return Tree(json.load(f))
 
 
+def keyword_only():
+    """{slot id: {"why", "revisit"?}}: the slots the trained layer does not read (corpus/apprentice/layer/keyword-only.json).
+    The ONE list: the layer trainer and the sensitivity suite read it, and ApprenticeSlotCoverageTest fails a slot that
+    is neither trained nor in it."""
+    with open(os.path.join(HOME, "layer", "keyword-only.json")) as f:
+        return json.load(f)["slots"]
+
+
 # ---------------------------------------------------------------------------------------------- the corpus
 
 def half(wish_id):
