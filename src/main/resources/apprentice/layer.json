@@ -434,7 +434,7 @@
  "threshold": 0.7,
  "trained": "2026-12-01",
  "tree": "d3b8826044db",
- "examples": 131644,
+ "examples": 131643,
  "perPick": 300,
  "perPickMore": {
   "count=5": 450,
@@ -465,15 +465,15 @@
  "ignoredExamples": 70336,
  "falsePositives": {
   "unseenTrainingSide": {
-   "0.2": 0.095,
-   "0.3": 0.0828,
-   "0.4": 0.0642,
+   "0.2": 0.0931,
+   "0.3": 0.0815,
+   "0.4": 0.068,
    "0.5": 0.0539,
-   "0.6": 0.0372,
-   "0.7": 0.0257
+   "0.6": 0.0379,
+   "0.7": 0.025
   },
   "heldOutNegatives": 0.0326
  },
- "binSha256": "08c39736cf976eff83b0bc2da67cb36edc40bc2013907bd574bf30ca4353586c",
- "inputs": "b38a961a97a75ff8792300700113dff7ed44fadef872f78b09a2b9758e5ed980"
+ "binSha256": "3c18ed766a996e6cea00fe9126d7d33d787656227361737da7e057413b05508b",
+ "inputs": "4e01b1986ea66297eb7259b370115e97547f7b8ba377ca8c065f909c73aea97e"
 }
