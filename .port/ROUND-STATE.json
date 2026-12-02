@@ -1845,12 +1845,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:ci",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 29228,
+    "pstart": "855510",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-02T21:06:17Z",
+    "status": "running",
     "step": "ci",
     "version": "1.21.10"
    },
@@ -2362,18 +2366,17 @@
     },
     "finished": "2026-12-02T21:06:03Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 2: aiting for the machine's full-gate lock (/root/.mmvu/locks/full-gates.lock, held by ModdyTheWishWatch@1.21.10:gates pid 29228 since 2026-12-02T20:57:59Z) | $ /usr/local/bin/python3 /home/user/mmvu/tools/fork-branches.py cascade --repo /home/user/ModdyTheWishWatch --apply-decisions /home/user/round/decisions/jivinstev__ModdyTheWishWatch.decisions.json --to 26.1.2 --gates ab --untaken-ok /home/user/round/frozen.json | fork-branches: fast-forwarded the local neoforge-1.21.8 3 commit(s) to origin/neoforge-1.21.8 (2b098a17bffc) | fork-branches: --apply-decisions REFUSED: the local neoforge-26.1.2 (907c2ba4cdd6) has diverged from origin/neoforge-26.1.2 (5959168881d7): 1 commit(s) only here, 1 only on origin. Its merges would start from a wrong merge base: merge origin/neoforge-26.1.2 into it (or reset it to origin/neoforge-26.1.2 if the local commits are not wanted), then run the cascade again",
+    "note": "fixed by ModdyTheWishWatch@26.1.2_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_mergeup.log"
     },
     "started": "2026-12-02T21:06:04Z",
-    "status": "running",
+    "status": "pending",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -5698,5 +5701,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T21:06:14Z"
+ "updated_at": "2026-12-02T21:06:37Z"
 }
