@@ -1323,10 +1323,11 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch"
     ],
-    "dispatched": "2026-12-02T21:42:56Z",
+    "dispatched": "2026-12-02T21:58:56Z",
     "extra": {},
     "finished": "2026-12-02T21:58:53Z",
-    "fixes": 1,
+    "fixes": 2,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:release",
     "kind": "tool",
@@ -1339,8 +1340,8 @@
      "dispatching_at": "2026-12-02T19:37:50Z",
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_release.log"
     },
-    "started": "2026-12-02T21:43:41Z",
-    "status": "failed",
+    "started": "2026-12-02T21:58:56Z",
+    "status": "running",
     "step": "release",
     "version": "1.21.8"
    },
@@ -5705,5 +5706,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T21:58:53Z"
+ "updated_at": "2026-12-02T21:59:16Z"
 }
