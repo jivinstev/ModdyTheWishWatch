@@ -76,13 +76,13 @@ public final class VanillaHairClientTest {
     private enum Phase { WAIT_TITLE, WAIT_INGAME, EMPTY, PREPARE, RELOAD, SPAWN, SETTLE,
                          FRONT, BACK, LOOK, DONE }
 
-    private static Phase phase = Phase.WAIT_TITLE;
+    private static volatile Phase phase = Phase.WAIT_TITLE;
     private static int ticks;
     private static boolean fired;
     private static boolean reloadDone;
     private static boolean groundLaid;
     private static String key;
-    private static DisplayRig rig;
+    private static volatile DisplayRig rig;
     private static List<CreatureSculpt.Part> parts;
     private static long filmStart;
 
@@ -144,7 +144,10 @@ public final class VanillaHairClientTest {
                 }
                 case SETTLE -> {
                     holdBehind(mc);
-                    if (ticks > 40) {
+                    // the floor is the background of the face box: drawn black before the client had its light, it
+                    // was counted as face and the box grew over the hair (#171, #188)
+                    if (ticks > 40 && ClientHarness.stageLit(mc, SIG, ticks, (int) X - 10, (int) X + 10, GROUND_Y,
+                            (int) STAGE_Z - 10, (int) STAGE_Z + 10)) {
                         go(Phase.FRONT);
                     }
                 }
@@ -235,19 +238,26 @@ public final class VanillaHairClientTest {
         go(Phase.SETTLE);
     }
 
-    /** The carrier's own LookControl, aimed at the camera, every tick — LookAtPlayerGoal's job. */
+    /**
+     * The carrier's own LookControl, aimed at the camera at the start of EVERY SERVER tick, as a real mob's
+     * LookAtPlayerGoal runs inside its own tick — never queued once per client tick with {@code server.execute}, which
+     * on a busy runner leaves server ticks with no look between two client ticks (the pitch film's harness fault,
+     * {@link VanillaPitchClientTest#look}). Then the frame is judged once the face box has SETTLED: two censuses
+     * {@link #READ_TICKS} apart agree on its hair and its skin (#171, #188), never at a fixed client tick.
+     */
     private static void look(Minecraft mc) {
         holdBehind(mc);
         var server = mc.getSingleplayerServer();
         if (server == null || rig == null) {
             return;
         }
+        if (!aimRegistered) {
+            aimRegistered = true;
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                    (net.neoforged.neoforge.event.tick.ServerTickEvent.Pre e) -> aim());
+        }
         Mob base = rig.base();
         if (ticks <= 120) {
-            server.execute(() -> {
-                base.getLookControl().setLookAt(X, EYE_Y + 0.6, STAGE_Z - STANDOFF);
-                base.getLookControl().tick();
-            });
             if (ticks % 20 == 0) {
                 Census c = Census.of(grab(mc, String.format("3-look-t%03d", ticks)));
                 NOTES.add(String.format("t=%d yHeadRot=%.1f yBodyRot=%.1f yRot=%.1f %s", ticks,
@@ -255,8 +265,25 @@ public final class VanillaHairClientTest {
             }
             return;
         }
-        Census end = Census.of(grab(mc, "4-looked"));
-        NOTES.add("after the turn, from behind: " + end);
+        if ((ticks - 121) % READ_TICKS != 0) {
+            return;
+        }
+        Census reading = Census.of(grab(mc, "4-looked"));
+        FilmDiagnosis.shared().measure("after the turn (each reading)", String.format(
+                "yHeadRot=%.1f yBodyRot=%.1f %s", base.getYHeadRot(), base.yBodyRot, reading));
+        // every atom's pose on the server, as the client received it, and as the client draws it: a hair atom left on a
+        // stale pose is one of these three disagreeing (#188)
+        FilmDiagnosis.shared().measure("rig sync after the turn (each reading)", RigSync.describe(mc, rig));
+        hairSettle.offer(reading.hairInFace());
+        skinSettle.offer(reading.skinInFace());
+        if (!(hairSettle.settled() && skinSettle.settled()) && hairSettle.count() < READINGS) {
+            return;
+        }
+        Census end = reading;
+        NOTES.add("rig sync at the shutter: " + RigSync.describe(mc, rig));
+        NOTES.add("poses at the shutter (id:own yaw/rotation yaw,pitch,roll): " + RigSync.poses(rig));
+        NOTES.add("after the turn, from behind: " + end + " | readings, hair in the face box: "
+                + hairSettle.describe() + "; skin: " + skinSettle.describe());
         writeFilm("look");
         if (front.face() < 40) {
             BAD.add("the face-on REFERENCE shows only " + front.face() + " face px -- a camera "
@@ -288,6 +315,22 @@ public final class VanillaHairClientTest {
                     + front.yellow() + " face-on -- the body is pinned while the head turns");
         }
         finish(BAD.isEmpty(), String.join("; ", BAD));
+    }
+
+    /** Client ticks between two readings of the turned face, and how many it may take. */
+    static final int READ_TICKS = 10, READINGS = 8;
+    private static final ReadingSettle hairSettle = ReadingSettle.measure(READINGS, 15, 0.10);
+    private static final ReadingSettle skinSettle = ReadingSettle.measure(READINGS, 15, 0.10);
+    private static boolean aimRegistered;
+
+    /** Server thread, every tick from the LOOK phase on: point the carrier's look at the camera's eye. */
+    private static void aim() {
+        DisplayRig r = rig;
+        if (!ENABLED || r == null || phase != Phase.LOOK || r.base() == null) {
+            return;
+        }
+        r.base().getLookControl().setLookAt(X, EYE_Y + 0.6, STAGE_Z - STANDOFF);
+        r.base().getLookControl().tick();
     }
 
     // ------------------------------------------------------------------------------ instrument

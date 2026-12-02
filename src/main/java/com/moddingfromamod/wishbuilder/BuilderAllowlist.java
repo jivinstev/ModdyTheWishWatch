@@ -163,6 +163,8 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
         for (BuilderItemPowers.Stock st : BuilderItemPowers.STOCK) {
             ids.add("shape:" + st.shape());   //: a world allows a TRIGGER, and every stock item that has it
         }
+        // any Minecraft item (#234) rides a trigger the stock items have, or one more: a thing he uses and finishes
+        ids.add("shape:on_use_done");
         for (BuilderItemPowers.Power w : BuilderItemPowers.POWERS) {
             if (!w.effect().isEmpty()) {   //: "Just for fun" is no catalogue effect
                 ids.add("effect:" + w.effect());

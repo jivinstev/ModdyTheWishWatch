@@ -31,6 +31,8 @@ public final class WishRun {
     private final UUID playerId;
     private final String text;
     private final long createdMs;
+    /** The name of the thread that submitted it (Marshal.submit runs on the caller's thread). */
+    private final String submittedOn;
 
     private RunState state = RunState.GETTING_READY;
     private String workerId;
@@ -72,6 +74,7 @@ public final class WishRun {
         this.playerId = playerId;
         this.text = text == null ? "" : text;
         this.createdMs = createdMs;
+        this.submittedOn = Thread.currentThread().getName();
     }
 
     public UUID wishId() {
@@ -88,6 +91,15 @@ public final class WishRun {
 
     public long createdMs() {
         return createdMs;
+    }
+
+    /**
+     * The name of the thread that submitted this run. The GameTest hygiene check uses it to tell a wish
+     * a test body submitted on the server thread from one another test's driver thread submitted while
+     * that body ran.
+     */
+    public String submittedOn() {
+        return submittedOn;
     }
 
     /**
