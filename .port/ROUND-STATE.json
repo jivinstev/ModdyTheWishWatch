@@ -3408,14 +3408,20 @@
      "upstream_branch": "main",
      "upstream_commit": "746b3fc4f32e02283782843a9250675482127202"
     },
+    "finished": "2026-12-02T16:26:29Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:bump",
     "kind": "tool",
     "lock": false,
+    "note": "no bump: arena/gradle.properties already names 0.1.9 (the head has 0.1.8); isle/gradle.properties already names 0.1.8 (the head has 0.1.7)",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_bump.log",
+     "skipped": true
+    },
+    "started": "2026-12-02T16:26:29Z",
+    "status": "ok",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -5495,5 +5501,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T16:26:26Z"
+ "updated_at": "2026-12-02T16:26:29Z"
 }
