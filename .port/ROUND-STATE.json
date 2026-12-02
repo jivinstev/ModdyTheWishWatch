@@ -2348,14 +2348,22 @@
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-02T22:46:51Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:pr",
     "kind": "tool",
     "lock": false,
+    "note": "#286 (keep-current/2026-12-02-1.21.11 -> neoforge-1.21.11)",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_pr.log",
+     "pr": 286,
+     "sha": "c4dd19feb45e652e1513267e46935162259990b2",
+     "work": "keep-current/2026-12-02-1.21.11"
+    },
+    "started": "2026-12-02T22:46:46Z",
+    "status": "ok",
     "step": "pr",
     "version": "1.21.11"
    },
@@ -5848,5 +5856,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T22:46:43Z"
+ "updated_at": "2026-12-02T22:46:51Z"
 }
