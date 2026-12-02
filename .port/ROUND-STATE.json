@@ -596,7 +596,7 @@
   "week": "2026-12-02"
  },
  "host": "vm",
- "pid": 177,
+ "pid": 207,
  "schema": 1,
  "state": {
   "allow": [
@@ -1052,17 +1052,22 @@
      "upstream_branch": "main",
      "upstream_commit": "a7ddb8b6061a6468dc21ed372c9868b2b0fb38b7"
     },
-    "finished": "2026-12-02T17:10:15Z",
+    "finished": "2026-12-02T17:15:54Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:bump",
     "kind": "tool",
     "lock": false,
-    "note": "retried at 2026-12-02T17:15:37Z: see the owner's decision in the job",
+    "note": "#282 merged (1d499bfd5c4e): main moves gradle.properties 1.0.16 -> 1.0.17",
     "phase": "overhead",
-    "result": {},
-    "started": "2026-12-02T17:08:53Z",
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_bump.log",
+     "merge_sha": "1d499bfd5c4e727d40d9f911082e7cb36b579d64",
+     "pr": 282,
+     "version": "1.0.17"
+    },
+    "started": "2026-12-02T17:15:48Z",
+    "status": "ok",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -5528,5 +5533,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T17:15:37Z"
+ "updated_at": "2026-12-02T17:15:54Z"
 }
