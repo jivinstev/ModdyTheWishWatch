@@ -38,7 +38,7 @@ public final class BuilderFlow {
 
     public enum Step { KIND, FROM, SHAPE, ITEM_POWER, EVENT_MOTION, EVENT_WHAT, SNACK_LOOK, SNACK_POWER, SNACK_INGREDIENT,
         BLOCK_LOOK, BLOCK_WHEN, BLOCK_DOES, BUILD_TYPE, BUILD_ROOF, BUILD_WINDOWS, BUILD_OUTSIDE, PICT_SUBJECT, PICT_BACKGROUND, PARTS, POWERS, ABILITIES, WHEN, WHO, DOES, SUPPLY_CATEGORY, SUPPLY_WHAT,
-        TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, TUNE }
+        TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, ITEM_ANY_GROUP, ITEM_ANY, TUNE }
 
     /** What a press did. {@code say} is a line for the child when the press was refused. */
     public record Outcome(Step step, boolean close, String say) {
@@ -74,6 +74,9 @@ public final class BuilderFlow {
     /** the library icon he picked behind "🎨 More looks…" (it chose {@link #itemShape} too), and its page. */
     private String itemLook = "";
     private String lookGroup = "";
+    /** behind "🧰 Any Minecraft item…" (#234): the group he opened and the page of it he is on. */
+    private String anyGroup = "";
+    private int anyPage = 0;
     /** "Turn things into…": what it turns (From group ids, in the order picked) and into what (a To id). */
     private final List<String> turnFrom = new ArrayList<>();
     private String turnTo = "";
@@ -244,6 +247,7 @@ public final class BuilderFlow {
         f.who = spec.opt("who");
         BuilderItemPowers.Stock stock = spec.kind() == BuilderSpec.Kind.ITEM ? BuilderItemPowers.of(spec) : null;
         f.itemShape = stock == null ? "" : stock.id();
+        f.anyGroup = stock != null && ItemBases.isItemId(stock.id()) ? ItemBases.groupOf(stock.shape()) : "";
         f.itemPower = spec.opt("power");
         f.itemLook = spec.opt(BuilderLooks.SLOT);   //
         BuilderLooks.Look had = BuilderLooks.look(f.itemLook);
@@ -393,7 +397,10 @@ public final class BuilderFlow {
     String keepPress() {
         return switch (step) {
             case FROM -> from.startsWith("preset:") ? from.substring("preset:".length()) : from.isEmpty() ? null : from;
-            case SHAPE -> !itemLook.isEmpty() ? BuilderLooks.MORE_ID : itemShape.isEmpty() ? null : STOCK_PREFIX + itemShape;
+            case SHAPE -> !itemLook.isEmpty() ? BuilderLooks.MORE_ID : itemShape.isEmpty() ? null
+                    : ItemBases.isItemId(itemShape) ? ItemBases.ANY_ID : STOCK_PREFIX + itemShape;
+            case ITEM_ANY_GROUP -> anyGroup.isEmpty() ? null : ItemBases.GROUP_PREFIX + anyGroup;
+            case ITEM_ANY -> ItemBases.isItemId(itemShape) ? STOCK_PREFIX + itemShape : null;
             case ITEM_LOOK_GROUP -> lookGroup.isEmpty() ? null : BuilderLooks.GROUP_PREFIX + lookGroup;   //
             case ITEM_LOOK -> itemLook.isEmpty() ? null : BuilderLooks.PREFIX + itemLook;
             case ITEM_POWER -> itemPower.isEmpty() ? null : "itempower:" + itemPower;
@@ -525,7 +532,9 @@ public final class BuilderFlow {
         return switch (step) {
             case KIND -> PickPage.of("Wish Builder: what shall we make?", kindTiles(), false);
             case FROM -> fromPage();
-            case SHAPE -> PickPage.of("What is it?", withLooks(shapeTiles()), true);
+            case SHAPE -> PickPage.of("What is it?", withFind(withAnyItem(withLooks(shapeTiles()))), true);
+            case ITEM_ANY_GROUP -> PickPage.of("Any Minecraft item: which kind?", withFind(anyGroupTiles()), true);
+            case ITEM_ANY -> anyItemPage();
             case ITEM_LOOK_GROUP -> PickPage.of("What does it look like?", lookGroupTiles(), true);   //
             case ITEM_LOOK -> PickPage.of("Which one?", lookTiles(), true);
             case ITEM_POWER -> PickPage.of("What does it do?", itemPowerTiles(), true);
@@ -1050,6 +1059,57 @@ public final class BuilderFlow {
         return out;
     }
 
+    /** …and "🧰 Any Minecraft item…" after it, when this world offers any item beyond the stock ones (#234). */
+    private List<PickPage.Tile> withAnyItem(List<PickPage.Tile> tiles) {
+        if (anyGroupTiles().isEmpty()) {
+            return tiles;
+        }
+        List<PickPage.Tile> out = new ArrayList<>(tiles);
+        out.add(new PickPage.Tile(ItemBases.ANY_ID, ItemBases.ANY_ICON, ItemBases.ANY_LABEL,
+                List.of("A goat horn, an ender pearl, a totem…"), ItemBases.isItemId(itemShape)));
+        return out;
+    }
+
+    /** Is a Minecraft item offered here: as this world's tier makes it, its trigger allowed, and a power that fits? */
+    private boolean anyOffered(BuilderItemPowers.Stock s) {
+        BuilderItemPowers.Stock st = BuilderItemPowers.tiered(s, allow.itemTier());
+        return st != null && allow.ids().contains("shape:" + st.shape())
+                && BuilderItemPowers.fitting(st).stream().anyMatch(allow::offers);
+    }
+
+    /** the groups of Minecraft items with an item offered here. */
+    List<PickPage.Tile> anyGroupTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        for (ItemBases.Group g : ItemBases.GROUPS) {
+            if (ItemBases.inGroup(g.id()).stream().anyMatch(this::anyOffered)) {
+                out.add(new PickPage.Tile(ItemBases.GROUP_PREFIX + g.id(), g.tile(), g.label(), List.of(),
+                        g.id().equals(anyGroup)));
+            }
+        }
+        return out;
+    }
+
+    /** every offered item of the group he opened, each its own vanilla picture and name. */
+    List<PickPage.Tile> anyItemTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        for (BuilderItemPowers.Stock s : ItemBases.inGroup(anyGroup)) {
+            if (anyOffered(s)) {
+                out.add(new PickPage.Tile(STOCK_PREFIX + s.id(), s.tile(), s.label(), List.of(), s.id().equals(itemShape)));
+            }
+        }
+        return out;
+    }
+
+    /** a chest of them at a time: "More" turns the page (PickPage's Next control, the same on every edition). */
+    PickPage anyItemPage() {
+        List<List<PickPage.Tile>> pages = PickPage.pages(anyItemTiles());
+        int p = Math.floorMod(anyPage, pages.size());
+        ItemBases.Group g = ItemBases.group(anyGroup);
+        String words = g == null ? "Which one?" : g.label();
+        String title = pages.size() > 1 ? words + " (" + (p + 1) + "/" + pages.size() + ")" : words;
+        return new PickPage(title, pages.get(p), true, pages.size() > 1, "More");
+    }
+
     /** "What is it?" with "🎨 More looks…" last, when this world offers an item a look goes on. */
     private List<PickPage.Tile> withLooks(List<PickPage.Tile> tiles) {
         if (lookGroupTiles().isEmpty()) {
@@ -1542,13 +1602,20 @@ public final class BuilderFlow {
                 fromPage--;
                 return new Outcome(step, false, "");
             }
+            if (step == Step.ITEM_ANY && anyPage > 0) {
+                anyPage--;
+                return new Outcome(step, false, "");
+            }
             step = switch (step) {
                 case FROM, WHEN -> Step.KIND;
                 case SHAPE -> Step.KIND;   //: the item kind starts here
                 case PARTS -> Step.FROM;
                 case POWERS -> partTiles().isEmpty() ? Step.FROM : Step.PARTS;
                 case ABILITIES -> Step.POWERS;
-                case ITEM_POWER -> itemLook.isEmpty() ? Step.SHAPE : Step.ITEM_LOOK;   //: back to the looks
+                case ITEM_POWER -> !itemLook.isEmpty() ? Step.ITEM_LOOK   //: back to the looks
+                        : ItemBases.isItemId(itemShape) ? Step.ITEM_ANY : Step.SHAPE;   //: back to the items he chose from
+                case ITEM_ANY -> Step.ITEM_ANY_GROUP;
+                case ITEM_ANY_GROUP -> Step.SHAPE;
                 case ITEM_LOOK -> Step.ITEM_LOOK_GROUP;
                 case ITEM_LOOK_GROUP -> Step.SHAPE;
                 case TURN_FROM -> Step.ITEM_POWER;   //
@@ -1649,6 +1716,10 @@ public final class BuilderFlow {
                     step = Step.ITEM_LOOK_GROUP;   //: the looks; nothing he picked changes until he picks one
                     return new Outcome(step, false, "");
                 }
+                if (ItemBases.ANY_ID.equals(id) && !anyGroupTiles().isEmpty()) {
+                    step = Step.ITEM_ANY_GROUP;   //: every other item; nothing he picked changes until he picks one
+                    return new Outcome(step, false, "");
+                }
                 if (shapeTiles().stream().noneMatch(t -> t.id().equals(id))) {
                     return refused("That isn't on this world's Builder.");
                 }
@@ -1657,6 +1728,32 @@ public final class BuilderFlow {
                 if (!shape.equals(itemShape)) {   //: the same shape again keeps what was picked after it
                     itemPower = "";
                     turnFrom.clear();   //: a sword's From may not be a wand's (no raw food on a sword)
+                    turnTo = "";
+                }
+                itemShape = shape;
+                step = Step.ITEM_POWER;
+            }
+            case ITEM_ANY_GROUP -> {
+                if (anyGroupTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("That isn't on this world's Builder.");
+                }
+                anyGroup = id.substring(ItemBases.GROUP_PREFIX.length());
+                anyPage = 0;
+                step = Step.ITEM_ANY;
+            }
+            case ITEM_ANY -> {
+                if (PickPage.NEXT_ID.equals(id)) {
+                    anyPage = (anyPage + 1) % PickPage.pages(anyItemTiles()).size();
+                    return new Outcome(step, false, "");
+                }
+                if (anyItemTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("That isn't on this world's Builder.");
+                }
+                itemLook = "";
+                String shape = id.substring(STOCK_PREFIX.length());
+                if (!shape.equals(itemShape)) {   //: another item: what fitted the old one may not fit this
+                    itemPower = "";
+                    turnFrom.clear();
                     turnTo = "";
                 }
                 itemShape = shape;
@@ -2053,9 +2150,11 @@ public final class BuilderFlow {
 
     // ------------------------------------------------------------------: the 🔍 Find
 
-    /** Does this page have a 🔍 Find? The Turn-into pages and the Supplies page. */
+    /** Does this page have a 🔍 Find? The Turn-into pages, the Supplies page, and the item pages (#239). */
     public boolean findable() {
         return switch (step) {
+            case SHAPE -> !shapeTiles().isEmpty();
+            case ITEM_ANY_GROUP -> !anyGroupTiles().isEmpty();
             case TURN_FROM, TURN_TO -> BuilderItemPowers.stock(itemShape) != null;
             case SUPPLY_CATEGORY -> true;
             case EVENT_WHAT -> dropsCreatures();   //: "it rains slimes"
@@ -2125,8 +2224,24 @@ public final class BuilderFlow {
             }
             case SUPPLY_CATEGORY -> r.item() && allow.offers(BuilderSupplies.supply(BuilderSupplies.FOUND_PREFIX + r.id()));
             case EVENT_WHAT -> dropsCreatures() && BuilderEvents.found(r.id()) != null;   //
+            // #239: an item this world offers, a stock one (by the real item it is) or any other Minecraft item
+            case SHAPE, ITEM_ANY_GROUP -> r.item() && (stockFor(r.id()) != null
+                    || (step == Step.ITEM_ANY_GROUP || !anyGroupTiles().isEmpty())
+                    && ItemBases.of(r.id()) != null && anyOffered(ItemBases.of(r.id())));
             default -> false;
         };
+    }
+
+    /** The stock item this world shows for a real item ({@code minecraft:bow} is the bow), or null. */
+    private String stockFor(String itemId) {
+        for (PickPage.Tile t : stockTiles()) {
+            BuilderItemPowers.Stock s = BuilderItemPowers.tiered(
+                    BuilderItemPowers.stock(t.id().substring(STOCK_PREFIX.length())), allow.itemTier());
+            if (s != null && (itemId.equals(s.base()) || itemId.equals(s.tile()))) {
+                return s.id();
+            }
+        }
+        return null;
     }
 
     /** The results: at most nine, then "None of these — try again"; with none, a page that says so. */
@@ -2168,6 +2283,18 @@ public final class BuilderFlow {
             case TURN_TO -> press(BuilderTurnInto.TO_PREFIX + BuilderTurnInto.FOUND + r.id());
             case SUPPLY_CATEGORY -> press(BuilderSupplies.FOUND_PREFIX + r.id());
             case EVENT_WHAT -> press("what:" + r.id());   //
+            case SHAPE, ITEM_ANY_GROUP -> {
+                // the same press a tile of the item's own page is, so Back and an edit walk the way a pick does
+                String stock = stockFor(r.id());
+                if (stock != null) {
+                    step = Step.SHAPE;
+                    yield press(STOCK_PREFIX + stock);
+                }
+                anyGroup = ItemBases.groupOf(ItemBases.of(r.id()).shape());
+                anyPage = 0;
+                step = Step.ITEM_ANY;
+                yield press(STOCK_PREFIX + r.id());
+            }
             default -> refused("That isn't on this world's Builder.");
         };
     }

@@ -19,7 +19,7 @@
   "on_consume": ["eat", "drink"],
   "on_block": ["block"],
   "on_throw_land": ["throw", "spear"],
-  "on_use_done": ["toot", "brush", "look"]
+  "on_use_done": ["toot", "brush", "look", "charge"]
  },
  "actions": {
   "draw": {"what": "draws and shoots an arrow", "redirect": "arrow", "alsoRides": ["on_shot"],
@@ -46,12 +46,16 @@
   "block": {"what": "is raised to block", "redirect": "on_block",
             "items": ["minecraft:shield"]},
   "throw": {"what": "is thrown", "redirect": "on_throw_land",
-            "items": ["minecraft:snowball", "minecraft:egg", "minecraft:ender_pearl",
+            "items": ["minecraft:snowball", "minecraft:egg", "minecraft:blue_egg", "minecraft:brown_egg", "minecraft:ender_pearl",
                       "minecraft:splash_potion", "minecraft:lingering_potion",
                       "minecraft:experience_bottle", "minecraft:wind_charge"]},
   "toot": {"what": "is blown", "redirect": "on_use_done", "items": ["minecraft:goat_horn"]},
   "brush": {"what": "brushes", "redirect": "on_use_done", "items": ["minecraft:brush"]},
   "look": {"what": "is looked through", "redirect": "on_use_done", "items": ["minecraft:spyglass"]},
+  "charge": {"what": "is held out to charge", "redirect": "on_use_done",
+             "items": ["minecraft:wooden_spear", "minecraft:stone_spear", "minecraft:copper_spear",
+                       "minecraft:iron_spear", "minecraft:golden_spear", "minecraft:diamond_spear",
+                       "minecraft:netherite_spear"]},
   "bucket": {"what": "fills or empties", "redirect": null,
              "items": ["minecraft:bucket", "minecraft:water_bucket", "minecraft:lava_bucket",
                        "minecraft:powder_snow_bucket"]},
@@ -70,10 +74,10 @@
                     "minecraft:firework_rocket", "minecraft:writable_book", "minecraft:written_book",
                     "minecraft:map", "minecraft:bundle", "minecraft:glass_bottle", "minecraft:ender_eye",
                     "minecraft:armor_stand", "minecraft:item_frame", "minecraft:glow_item_frame",
-                    "minecraft:painting", "minecraft:end_crystal"]}
+                    "minecraft:painting", "minecraft:end_crystal", "minecraft:lily_pad", "minecraft:frogspawn", "minecraft:knowledge_book"]}
  },
  "suffixes": [
-  ["_bucket", "bucket"],
+  ["_bucket", "bucket"], ["_bundle", "use"],
   ["_helmet", "equip_head"],
   ["_chestplate", "equip_chest"],
   ["_leggings", "equip_legs"],

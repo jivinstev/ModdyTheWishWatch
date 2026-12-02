@@ -722,26 +722,64 @@ public final class VanillaWalkLookClientTest {
     private static int sameRestartTicks;
     private static final StringBuilder RESTARTS = new StringBuilder();
     private static final Map<Integer, Object> LAST_LERP = new java.util.HashMap<>();
-    private static java.lang.reflect.Field lerpField;
-    private static boolean lerpFieldTried;
+    private static java.lang.reflect.Field easeData;
+    private static java.lang.reflect.Field easeSteps;
+    private static boolean easeTried;
+    private static final Map<Integer, Integer> LAST_STEPS = new java.util.HashMap<>();
+    private static final Map<Integer, Object> EASE_TOKEN = new java.util.HashMap<>();
 
-    /** Display's private pos/rot interpolation target, or null if this version has none by that name. */
+    /**
+     * A token that changes each time this display's pos/rot ease (re)started, or null if this version's handler has no
+     * field this knows. It was the identity of {@code Display}'s own {@code posRotInterpolationTarget}, which went into
+     * {@code InterpolationHandler} in 1.21.5 as ONE reused data object, so the instrument read "unavailable" on every
+     * run (#171). A new ease resets the handler's remaining steps upward, which is what this watches: the same signal
+     * {@link RigDriftMeter} reads. Field names per version: {@code interpolationData.steps} through 1.21.x,
+     * {@code remainingSteps} from 26.x.
+     */
     private static Object interpolationTarget(Display d) {
-        if (!lerpFieldTried) {
-            lerpFieldTried = true;
+        Object handler = d.getInterpolation();
+        if (!easeTried) {
+            easeTried = true;
             try {
-                lerpField = Display.class.getDeclaredField("posRotInterpolationTarget");
-                lerpField.setAccessible(true);
+                easeData = field(handler.getClass(), "interpolationData");
+                Class<?> data = easeData.getType();
+                try {
+                    easeSteps = field(data, "steps");
+                } catch (NoSuchFieldException e) {
+                    easeSteps = field(data, "remainingSteps");
+                }
             } catch (ReflectiveOperationException | RuntimeException e) {
-                NOTES.add("instrument unavailable: " + e);
+                NOTES.add("instrument unavailable: the ease's steps on " + handler.getClass().getName() + ": " + e);
             }
         }
+        if (easeSteps == null) {
+            return null;
+        }
         try {
-            return lerpField == null ? null : lerpField.get(d);
+            int steps = easeSteps.getInt(easeData.get(handler));
+            Integer before = LAST_STEPS.put(d.getId(), steps);
+            if (before == null || steps > before) {
+                EASE_TOKEN.put(d.getId(), new Object());
+            }
+            return EASE_TOKEN.get(d.getId());
         } catch (IllegalAccessException e) {
             return null;
         }
     }
+
+    private static java.lang.reflect.Field field(Class<?> c, String name) throws NoSuchFieldException {
+        for (Class<?> k = c; k != null; k = k.getSuperclass()) {
+            try {
+                java.lang.reflect.Field f = k.getDeclaredField(name);
+                f.setAccessible(true);
+                return f;
+            } catch (NoSuchFieldException ignored) {
+                // up the hierarchy
+            }
+        }
+        throw new NoSuchFieldException(name + " on " + c.getName());
+    }
+
     /** Two moves "take the same step" to within float noise; a real double step is ~SPEED. */
     private static final double STEP_EPS = 1e-6;
     /** Folds a yaw step into the step comparison; any positive weight works, it only has to differ. */
