@@ -1,20 +1,3 @@
 {
- "conflicts": [
-  {
-   "overlay": "src/main/resources/precompiled/manifest.json",
-   "digest": "dc6c7ffa048d5ac662a3d30a1eb559e2c521700502932119724a58683103c181",
-   "reason": "the authors' change is not in 1.21.11's file (no merge brought it, or a merge kept 1.21.11's)",
-   "since": "b7cefc2e8fc2..2eb68ab24041",
-   "from": "b7cefc2e8fc25310d8693fd356e06aec98ba11f1",
-   "to": "2eb68ab240419d1f83169acfb99c53c5c8206f77",
-   "diff": "diff --git a/src/main/resources/precompiled/manifest.json b/src/main/resources/precompiled/manifest.json\nindex 6614123f..625d9126 100644\n--- a/src/main/resources/precompiled/manifest.json\n+++ b/src/main/resources/precompiled/manifest.json\n@@ -1,5 +1,5 @@\n {\n   \"_comment\": \"#2655: the ready-made packs compiled at build time, so no Builder or Apprentice power waits for a compile. Generated: do not edit. Regenerate with ./tools/precompile-ready-mades.sh (PrecompiledFingerprintTest fails Gate A when it is stale).\",\n   \"fingerprint\": \"695682791697bf7e2d15c681e268152a543749f33fbe58b3aa3f2834e9bb0cd2\",\n-  \"entries\": 152\n+  \"entries\": 164\n }\n",
-   "id": "9dd89040b50b",
-   "class": "authors-fix",
-   "escalate": false,
-   "default": "take the authors' change through the rows, our change re-applied around it",
-   "choice": "patch",
-   "reasoning": "their fix, adapted through the rows (the authors' design intent)",
-   "source": "authors"
-  }
- ]
+ "conflicts": []
 }
