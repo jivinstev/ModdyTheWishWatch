@@ -40,6 +40,18 @@ public final class RegionalMakes implements WorldMakes {
      * question carrying a place ({@link WishAsk#where}) is limited by that place's region. An internal step of the
      * core, not a hook.
      */
+    /**
+     * The limits at a place for a world's own creature, which has no player (#258): the region at {@code where}
+     * answers, else the world, each with {@code limits(null)}. The same rule as {@link #limitsFor}, with no
+     * {@code WishAsk} (one always carries a player). An internal step of the core, not a hook.
+     */
+    public static WorldLimits limitsAt(WorldMakes answering, Bases.Pos where) {
+        if (answering instanceof RegionalMakes r) {
+            return r.of(Regions.at(where.dimension(), where.x(), where.y(), where.z())).limits(null);
+        }
+        return answering.limits(null);
+    }
+
     public static WorldLimits limitsFor(WorldMakes answering, WishAsk ask) {
         return answering instanceof RegionalMakes r ? r.limits(ask) : answering.limits(ask.player());
     }

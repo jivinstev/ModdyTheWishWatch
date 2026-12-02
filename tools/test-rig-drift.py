@@ -132,5 +132,57 @@ froze = [(Y, 6.0) if 180 <= i < 400 or 409 <= i < 720 else (Y, 0.0) for i in ran
 froze_speed = [r for _, r in froze]
 check("spin #138: a turn drawn still 3 ticks, then turning on the same way", [0.0] * N, "FAIL",
       spins=froze_speed, fwds=froze_speed, qs=turning(froze))
+# #171: a failed stall prints the server's ticks across it and the meter's pose-ease schedule around it
+with tempfile.TemporaryDirectory() as tmp:
+    d = os.path.join(tmp, "drift")
+    write(d, [0.0] * N, froze_speed, None, froze_speed, turning(froze))
+    fpath = os.path.join(d, "rigdrift-frames.csv")
+    rows = list(csv.reader(open(fpath)))
+    with open(fpath, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(rows[0] + ["servertick"])
+        for i, r in enumerate(rows[1:]):
+            w.writerow(r + [5000 + i // 3])
+    with open(os.path.join(d, "rigdrift-ticks.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["gametime", "clienttick", "rig", "atoms", "pos_starts", "pose_starts", "server_yaw", "drawn_yaw",
+                    "pos_changed", "steps_hist", "ease_hist", "pos_ids", "pose_ids"])
+        for tick in range(N // 3):
+            w.writerow([1000 + tick, tick, "abc", 40, 0, 40 if tick % 3 == 0 else 0, 0, 0, 0, "", "4x40", "", ""])
+    out = subprocess.run([sys.executable, os.path.join(HERE, "rig-drift.py"), d], capture_output=True, text=True).stdout
+    for want in ("(the server ran 3 ticks across it)", "the stall ran client ticks 133..136", "<- stall",
+                 "pose 40, eases 4x40", "atoms 40", "yaw server 0 drawn 0"):
+        ok = want in out
+        print(f"  {'ok ' if ok else 'BAD'}  #171 a failed stall's report says {want!r}")
+        FAILS += 0 if ok else 1
+# #171: a stall the SERVER held still (yaw unchanged, no pose easing) is one motion ending and another beginning, not
+# the rig's; the same drawn stall while the server kept turning the rig is still a FAIL
+def stall_with(yaw_at, pose_at):
+    with tempfile.TemporaryDirectory() as tmp:
+        d = os.path.join(tmp, "drift")
+        write(d, [0.0] * N, froze_speed, None, froze_speed, turning(froze))
+        with open(os.path.join(d, "rigdrift-ticks.csv"), "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["gametime", "clienttick", "rig", "atoms", "pos_starts", "pose_starts", "server_yaw",
+                        "drawn_yaw", "pos_changed", "steps_hist", "ease_hist", "pos_ids", "pose_ids", "pose_moved", "pose_turn"])
+            for tick in range(N // 3):
+                p = pose_at(tick)
+                w.writerow([1000 + tick, tick, "abc", 6, 0, 6 if p else 0, f"{yaw_at(tick):.2f}", 0, 0,
+                            "", "4x6", "", "", 0 if p == "same" else (6 if p else 0),
+                            0.0 if p in ("same", False) else (0.2 if p == "sway" else (12.0 if p else 0.0))])
+        r = subprocess.run([sys.executable, os.path.join(HERE, "rig-drift.py"), d], capture_output=True, text=True)
+        return r.returncode, r.stdout
+for name, yaw_at, pose_at, want in (
+        ("the server held the rig still through the stall (yaw 90, no pose)", lambda t: 90.0, lambda t: False, "PASS"),
+        ("the server kept turning the rig through the stall", lambda t: 90.0 + 2 * t, lambda t: False, "FAIL"),
+        ("the server kept posing the rig every beat through the stall", lambda t: 90.0, lambda t: t % 3 == 0, "FAIL"),
+        ("the server re-sent the pose the rig already held, every beat", lambda t: 90.0, lambda t: "same" if t % 3 == 0
+         else False, "PASS"),
+        ("the server only swayed the rig a fraction of a degree a beat", lambda t: 90.0, lambda t: "sway" if t % 3 == 0
+         else False, "PASS")):
+    rc, out = stall_with(yaw_at, pose_at)
+    ok = (rc == 0) == (want == "PASS") and (want == "FAIL" or "held still, not judged" in out)
+    print(f"  {'ok ' if ok else 'BAD'}  #171 {name}: wanted {want}, rc {rc}")
+    FAILS += 0 if ok else 1
 print("✅ test-rig-drift: all checks passed" if FAILS == 0 else f"❌ test-rig-drift: {FAILS} check(s) failed")
 sys.exit(1 if FAILS else 0)

@@ -340,7 +340,57 @@ def run_job(args) -> int:
         result["verdict"] = "red" if result["problems"] else "green"
     g.write_json(os.path.join(out_dir, "job.json"), result)
     print(summary(result))
+    print_failure_logs(result, out_dir)
     return 0 if result["verdict"] == "green" else 1
+
+
+# How much of a server log a failed or flaky test's excerpt shows: the lines before its failure (tests in one batch run at
+# once, so this is everything the server did meanwhile) and a few after; and at most this many excerpts per job.
+EXCERPT_BEFORE = 200
+EXCERPT_AFTER = 15
+EXCERPT_MOST_TESTS = 8
+# a GameTest progress bar ("[+++_      ]"): hundreds of lines a run, none of them evidence
+_PROGRESS = re.compile(r"GameTestServer\]: \[[+x_ ]*\]\s*$")
+
+
+def failure_excerpt(log_text: str, test_id: str, before: int = EXCERPT_BEFORE, after: int = EXCERPT_AFTER) -> Optional[str]:
+    """The server log around `test_id`'s failure: the `before` lines up to its `<id> failed!` line and `after` lines
+    beyond, progress bars left out. None when the log has no failure line for it (#244: a flake that passed on its
+    retry is diagnosable only from the run it failed in, so the job's own console carries this, readable through the
+    Actions API with no artifact download)."""
+    lines = [ln for ln in log_text.splitlines() if not _PROGRESS.search(ln)]
+    needle = test_id.lower() + " failed!"
+    at = next((i for i, ln in enumerate(lines) if needle in ln.lower()), None)
+    if at is None:
+        return None
+    return "\n".join(lines[max(0, at - before):at + after + 1])
+
+
+def print_failure_logs(result: dict, out_dir: str) -> None:
+    """For each failed or flaky test, print its server-log excerpt from the attempt it failed in (and from its retry
+    when that failed too), each in a collapsed GitHub log group."""
+    shown = 0
+    logs = {"run": os.path.join(out_dir, "run.log")}
+    for i, r in enumerate(result.get("retries") or []):
+        for name in r.get("tests", []):
+            logs.setdefault("retry:" + name.lower(), os.path.join(out_dir, r.get("log") or "retry-%d.log" % i))
+    for r in result.get("tests", []):
+        if r.get("outcome") not in ("failed", "flaky") or not r.get("id"):
+            continue
+        if shown >= EXCERPT_MOST_TESTS:
+            print("gate: more failed tests than excerpts (%d); the rest are in the job's logs" % EXCERPT_MOST_TESTS)
+            return
+        wanted = [("run", logs["run"])]
+        retry = r.get("retry") or {}
+        if retry.get("ran") and not retry.get("passed"):
+            wanted.append(("retry", logs.get("retry:" + r["name"].lower(), "")))
+        for which, path in wanted:
+            text = g.read_text(path) if path and os.path.exists(path) else ""
+            excerpt = failure_excerpt(text, r["id"])
+            print("::group::gate: the server log where %s failed (%s, %s)" % (r["name"], which, os.path.basename(path)))
+            print(excerpt if excerpt else "(no failure line for %s in %s)" % (r["id"], os.path.basename(path) or "-"))
+            print("::endgroup::")
+        shown += 1
 
 
 def job_verdict(result: dict) -> str:

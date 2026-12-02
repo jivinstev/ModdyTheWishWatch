@@ -1,3 +1,36 @@
 {
- "conflicts": []
+ "conflicts": [
+  {
+   "overlay": "src/main/resources/precompiled/manifest.json",
+   "digest": "51b2fc2ee86c7704434fdfc58a43b4399c769f9557b14e2d1ff18364722574a9",
+   "reason": "a conflict with 1.21.10's own change: kept as 1.21.10 had it, a default decision",
+   "since": "b7cefc2e8fc2..2eb68ab24041",
+   "from": "b7cefc2e8fc25310d8693fd356e06aec98ba11f1",
+   "to": "2eb68ab240419d1f83169acfb99c53c5c8206f77",
+   "diff": "diff --git a/src/main/resources/precompiled/manifest.json b/src/main/resources/precompiled/manifest.json\nindex 6614123f..625d9126 100644\n--- a/src/main/resources/precompiled/manifest.json\n+++ b/src/main/resources/precompiled/manifest.json\n@@ -1,5 +1,5 @@\n {\n   \"_comment\": \"#2655: the ready-made packs compiled at build time, so no Builder or Apprentice power waits for a compile. Generated: do not edit. Regenerate with ./tools/precompile-ready-mades.sh (PrecompiledFingerprintTest fails Gate A when it is stale).\",\n   \"fingerprint\": \"695682791697bf7e2d15c681e268152a543749f33fbe58b3aa3f2834e9bb0cd2\",\n-  \"entries\": 152\n+  \"entries\": 164\n }\n",
+   "id": "9dd89040b50b",
+   "class": "authors-fix",
+   "escalate": false,
+   "default": "take the authors' change through the rows, our change re-applied around it",
+   "choice": "patch",
+   "reasoning": "their fix, adapted through the rows (the authors' design intent)",
+   "source": "authors"
+  },
+  {
+   "overlay": "src/main/resources/precompiled/ready-mades.json.gz",
+   "digest": "cf212eefd8777c59b745d540dd994b06e516d5f961aab2a97a8e823b77abc175",
+   "reason": "a conflict with 1.21.10's own change: kept as 1.21.10 had it, a default decision",
+   "since": "b7cefc2e8fc2..2eb68ab24041",
+   "from": "b7cefc2e8fc25310d8693fd356e06aec98ba11f1",
+   "to": "2eb68ab240419d1f83169acfb99c53c5c8206f77",
+   "diff": "diff --git a/src/main/resources/precompiled/ready-mades.json.gz b/src/main/resources/precompiled/ready-mades.json.gz\nindex 0d1af88f..0e4bd1a9 100644\nBinary files a/src/main/resources/precompiled/ready-mades.json.gz and b/src/main/resources/precompiled/ready-mades.json.gz differ\n",
+   "id": "1c2786265b5b",
+   "class": "authors-fix",
+   "escalate": false,
+   "default": "take the authors' change through the rows, our change re-applied around it",
+   "choice": "patch",
+   "reasoning": "their fix, adapted through the rows (the authors' design intent)",
+   "source": "authors"
+  }
+ ]
 }

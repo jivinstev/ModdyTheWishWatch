@@ -197,7 +197,9 @@ public final class ContractRegionGameTest {
                     helper.assertTrue(max > MOST_HEALTH + 1e-6 && LiveFit.modifierOn(body,
                                     net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH, LiveFit.MAX_HEALTH_ID) == null,
                             Component.literal("with the arena gone, the wolf is still held: " + max));
-                    helper.assertTrue(LiveFitWatch.watched() == 0, Component.literal("the watch still holds creatures"));
+                    // this wolf, not the whole index: another test's wished body may stand in the watch (#244)
+                    helper.assertTrue(!LiveFitWatch.indexes(body.getUUID()),
+                            Component.literal("the watch still holds the wolf (" + LiveFitWatch.watched() + " indexed)"));
                 }
             }
         });
