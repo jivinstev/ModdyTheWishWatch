@@ -596,7 +596,7 @@
   "week": "2026-12-02"
  },
  "host": "vm",
- "pid": 1539,
+ "pid": 6441,
  "schema": 1,
  "state": {
   "allow": [
@@ -1043,19 +1043,19 @@
      "upstream_branch": "main",
      "upstream_commit": "a7ddb8b6061a6468dc21ed372c9868b2b0fb38b7"
     },
-    "finished": "2026-12-02T16:40:53Z",
+    "finished": "2026-12-02T17:08:49Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:bump",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@1.21.8_bump+fix; runs again",
+    "note": "the version PR #282's CI: no Actions run appeared for 4b178ec357b464371559879a in 15 min (pull_request)",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_bump.log"
     },
-    "started": "2026-12-02T16:40:55Z",
-    "status": "pending",
+    "started": "2026-12-02T16:53:39Z",
+    "status": "failed",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -5515,5 +5515,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T16:42:18Z"
+ "updated_at": "2026-12-02T17:08:49Z"
 }
