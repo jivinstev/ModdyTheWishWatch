@@ -1123,7 +1123,7 @@
     "id": "ModdyTheWishWatch@1.21.8:gates",
     "kind": "tool",
     "lock": true,
-    "note": "ci-gates build and Gate A green (full and minimal); Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`)",
+    "note": "runs again: ModdyTheWishWatch@1.21.8_ci+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "ci_record": true,
@@ -1133,7 +1133,7 @@
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_gates.log"
     },
     "started": "2026-12-02T17:32:45Z",
-    "status": "ok",
+    "status": "pending",
     "step": "gates",
     "version": "1.21.8"
    },
@@ -1226,7 +1226,7 @@
     "id": "ModdyTheWishWatch@1.21.8:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#284 (keep-current/2026-12-02 -> neoforge-1.21.8); the ledger change outside the driver (a8b3a72c Known issues: the authors' merge at 1d499bfd5c4e reconciled at 1.21.8 (keep-current round); 52a196e2 Merge origin/neoforge-1.21.8 into keep-current/2026-12-02: the port branch's tip (ledger fold, round state)) was taken out by the driver; dropped (changes to rows already there): KI-9, KI-10, KI-11",
+    "note": "runs again: ModdyTheWishWatch@1.21.8_ci+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "findings": [],
@@ -1244,7 +1244,7 @@
      "work": "keep-current/2026-12-02"
     },
     "started": "2026-12-02T17:48:40Z",
-    "status": "ok",
+    "status": "pending",
     "step": "pr",
     "version": "1.21.8"
    },
@@ -1260,18 +1260,17 @@
     "extra": {},
     "finished": "2026-12-02T18:03:55Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #284 CI: no Actions run appeared for 8f2a046b40226d5cb0101e86 in 15 min (pull_request)",
+    "note": "runs again: ModdyTheWishWatch@1.21.8_ci+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ci.log"
     },
     "started": "2026-12-02T18:03:57Z",
-    "status": "running",
+    "status": "pending",
     "step": "ci",
     "version": "1.21.8"
    },
@@ -5593,5 +5592,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T18:04:17Z"
+ "updated_at": "2026-12-02T18:05:20Z"
 }
