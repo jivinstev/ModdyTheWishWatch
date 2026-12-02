@@ -245,7 +245,7 @@ public final class LiveFit {
      * fitted again. Server thread.
      */
     public static boolean reholdWorld(LivingEntity mob) {
-        if (mob == null || !mob.getTags().contains(WORLD_HOLD_TAG)) {
+        if (mob == null || !mob.entityTags().contains(WORLD_HOLD_TAG)) {
             return false;
         }
         net.minecraft.nbt.CompoundTag data = mob.getPersistentData().getCompoundOrEmpty(WORLD_HOLD_DATA);

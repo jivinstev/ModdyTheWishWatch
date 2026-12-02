@@ -18,7 +18,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.equipment.Equippable;
@@ -74,7 +73,7 @@ public class ItemActionAuditGameTest {
         Equippable eq = c.get(DataComponents.EQUIPPABLE);
         // vanilla's own test (Equippable.swapWithEquipmentSlot): a click puts it on only where the PLAYER can wear it,
         // so a horse's armour, a llama's carpet or a happy ghast's harness does nothing on his click
-        if (eq != null && eq.swappable() && player.canUseSlot(eq.slot()) && eq.canBeEquippedBy(EntityType.PLAYER)) {
+        if (eq != null && eq.swappable() && player.canUseSlot(eq.slot()) && eq.canBeEquippedBy(player.typeHolder())) {
             s.add(Signal.SWAPPABLE_EQUIP);
         }
         if (c.has(DataComponents.BLOCKS_ATTACKS)) {

@@ -153,9 +153,9 @@ public final class WorldWishesGameTest {
                     helper.assertTrue(f.getMaxHealth() == 45f && f.getAttributeValue(Attributes.ATTACK_DAMAGE) == 5.5,
                             Component.literal("a wish that did not ask is held as before (not at all): " + f.getMaxHealth()
                                     + " / " + f.getAttributeValue(Attributes.ATTACK_DAMAGE)));
-                    helper.assertTrue(h.getTags().contains(com.moddingfromamod.wish.LiveFit.WORLD_HOLD_TAG)
-                                    && !f.getTags().contains(com.moddingfromamod.wish.LiveFit.WORLD_HOLD_TAG),
-                            Component.literal("only a held wish is marked to be held again: " + h.getTags()));
+                    helper.assertTrue(h.entityTags().contains(com.moddingfromamod.wish.LiveFit.WORLD_HOLD_TAG)
+                                    && !f.entityTags().contains(com.moddingfromamod.wish.LiveFit.WORLD_HOLD_TAG),
+                            Component.literal("only a held wish is marked to be held again: " + h.entityTags()));
                     h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
                             new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
                     stage.set(1);
