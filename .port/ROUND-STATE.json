@@ -596,7 +596,7 @@
   "week": "2026-12-02"
  },
  "host": "vm",
- "pid": 18650,
+ "pid": 18029,
  "schema": 1,
  "state": {
   "allow": [
@@ -2404,14 +2404,25 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
+    "finished": "2026-12-02T23:28:38Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
+    "note": "jivinstev/Moddy-Worlds 1.21.11: every mod's CI green against jivinstev/ModdyTheWishWatch's candidate jar (PR run 46988385435)",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "candidate_run": 46988385435,
+     "dispatched_at:arena": "2026-12-02T23:13:21Z",
+     "dispatched_at:isle": "2026-12-02T23:21:30Z",
+     "dispatched_for:arena": 46988385435,
+     "dispatched_for:isle": 46988385435,
+     "evidence": "arena: Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/46992576094; isle: Port CI isle (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/46993865444",
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_depgate_jivinstev_Moddy-Worlds.log"
+    },
+    "started": "2026-12-02T23:13:20Z",
+    "status": "ok",
     "step": "depgate",
     "version": "1.21.11"
    },
@@ -5861,5 +5872,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T23:13:11Z"
+ "updated_at": "2026-12-02T23:28:38Z"
 }
