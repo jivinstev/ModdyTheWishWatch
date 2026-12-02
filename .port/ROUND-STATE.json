@@ -1220,13 +1220,13 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
-    "finished": "2026-12-02T18:20:02Z",
+    "finished": "2026-12-02T18:50:01Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:pr",
     "kind": "tool",
     "lock": false,
-    "note": "runs again: ModdyTheWishWatch@1.21.8_ci+fix may have changed the code it gated",
+    "note": "#284 (keep-current/2026-12-02 -> neoforge-1.21.8); the ledger change outside the driver (8f2a046b Known issues: a job's ledger change taken out -- only the driver writes the ledger (keep-current round); a8b3a72c Known issues: the authors' merge at 1d499bfd5c4e reconciled at 1.21.8 (keep-current round); 52a196e2 Merge origin/neoforge-1.21.8 into keep-current/2026-12-02: the port branch's tip (ledger fold, round state)) was taken out by the driver",
     "phase": "overhead",
     "result": {
      "findings": [],
@@ -1237,8 +1237,8 @@
      "sha": "568eb5ef5432ffa48247a31fea16a4c32c162e74",
      "work": "keep-current/2026-12-02"
     },
-    "started": "2026-12-02T18:19:59Z",
-    "status": "pending",
+    "started": "2026-12-02T18:50:00Z",
+    "status": "ok",
     "step": "pr",
     "version": "1.21.8"
    },
@@ -5586,5 +5586,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T18:49:57Z"
+ "updated_at": "2026-12-02T18:50:01Z"
 }
