@@ -1932,22 +1932,20 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
+    "finished": "2026-12-02T22:36:51Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:release",
     "kind": "tool",
     "lock": false,
+    "note": "the release run on neoforge-1.21.10: Port CI (NeoForge 21.10.64 (Minecraft 1.21.10)) workflow_dispatch failure https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/46982917739",
     "phase": "overhead",
-    "pid": 18650,
-    "pstart": "1515126",
     "result": {
-     "dispatched_at": "2026-12-02T22:14:34Z",
-     "dispatching_at": "2026-12-02T22:14:34Z",
-     "from_run": 46970670233
+     "from_run": 46970670233,
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_release.log"
     },
     "started": "2026-12-02T22:14:33Z",
-    "status": "running",
+    "status": "failed",
     "step": "release",
     "version": "1.21.10"
    },
@@ -2293,12 +2291,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:gates",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
+    "pid": 18650,
+    "pstart": "1515126",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-02T22:33:28Z",
+    "status": "running",
     "step": "gates",
     "version": "1.21.11"
    },
@@ -5833,5 +5835,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T22:33:26Z"
+ "updated_at": "2026-12-02T22:36:51Z"
 }
