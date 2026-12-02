@@ -1551,6 +1551,7 @@
      "jivinstev/ModdyTheWishWatch#1.21.10",
      "jivinstev/ModdyTheWishWatch!git"
     ],
+    "dispatched": "2026-12-02T20:17:06Z",
     "extra": {
      "decisions_file": true,
      "from": "neoforge-1.21.8",
@@ -1599,7 +1600,8 @@
      ]
     },
     "finished": "2026-12-02T20:17:04Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:mergeup",
     "kind": "tool",
@@ -1609,8 +1611,8 @@
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_mergeup.log"
     },
-    "started": "2026-12-02T20:17:03Z",
-    "status": "failed",
+    "started": "2026-12-02T20:17:06Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -5639,5 +5641,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T20:17:04Z"
+ "updated_at": "2026-12-02T20:17:26Z"
 }
