@@ -847,7 +847,7 @@
      "recorded": {}
     },
     "name": "ModdyTheWishWatch",
-    "pins_installed": "b2c97267fee27ba143f74806468a12e918ed9c7cf4f98cde6bec4599ec49e15e",
+    "pins_installed": "d7a4c824dedf2bb11efb4caca8303a0f4b99798725116bd94cf4eed2b17f8253",
     "shared": {
      "1.21.10": {
       "adopt": [],
@@ -1032,6 +1032,7 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch"
     ],
+    "dispatched": "2026-12-02T16:40:55Z",
     "extra": {
      "branch": "keep-current/2026-12-02-version",
      "release_bump": {
@@ -1043,7 +1044,8 @@
      "upstream_commit": "a7ddb8b6061a6468dc21ed372c9868b2b0fb38b7"
     },
     "finished": "2026-12-02T16:40:53Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:bump",
     "kind": "tool",
@@ -1053,8 +1055,8 @@
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_bump.log"
     },
-    "started": "2026-12-02T16:25:38Z",
-    "status": "failed",
+    "started": "2026-12-02T16:40:55Z",
+    "status": "running",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -5514,5 +5516,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T16:40:53Z"
+ "updated_at": "2026-12-02T16:41:15Z"
 }
