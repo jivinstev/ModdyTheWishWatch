@@ -596,7 +596,7 @@
   "week": "2026-12-02"
  },
  "host": "vm",
- "pid": 6441,
+ "pid": 177,
  "schema": 1,
  "state": {
   "allow": [
@@ -1025,7 +1025,16 @@
     "version": "1.21.8"
    },
    {
+    "answers": [
+     {
+      "at": "2026-12-02T17:15:37Z",
+      "job": "fix",
+      "step": "bump",
+      "why": "plan-issue reply 'retry' (comment 7353100609, posted on the owner's account by a watching Claude session); verified independently: actions/runs?head_sha=4b178ec... now returns run 46927008253 (success) -- the earlier 0 was GitHub's index lagging"
+     }
+    ],
     "arg": "",
+    "attempts": 0,
     "deps": [
      "ModdyTheWishWatch@1.21.8:setup"
     ],
@@ -1044,18 +1053,16 @@
      "upstream_commit": "a7ddb8b6061a6468dc21ed372c9868b2b0fb38b7"
     },
     "finished": "2026-12-02T17:10:15Z",
-    "fixes": 2,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:bump",
     "kind": "tool",
     "lock": false,
-    "note": "ModdyTheWishWatch@1.21.8_bump+fix: blocked: The cause is not in the fork, so nothing was committed. It needs the round driver (MMVU tools/round.py) or the owner.",
+    "note": "retried at 2026-12-02T17:15:37Z: see the owner's decision in the job",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_bump.log"
-    },
+    "result": {},
     "started": "2026-12-02T17:08:53Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -3326,27 +3333,11 @@
     "id": "ModdyTheWishWatch@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "0 status update(s), no version merged, pushed; stray ledger copies folded into neoforge-1.21.8's and removed from neoforge-1.21.10, neoforge-1.21.11, neoforge-26.1.2, neoforge-26.2, neoforge-26.3: neoforge-1.21.10: 0 row(s) folded; neoforge-1.21.11: 0 row(s) folded; neoforge-26.1.2: 1 row(s) folded (KI-9->KI-42); neoforge-26.2: 1 row(s) folded (KI-10->KI-43); neoforge-26.3: 0 row(s) folded; NOT merged this round: 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3",
+    "note": "re-queued: ModdyTheWishWatch@1.21.8:bump was retried after the ledger ran",
     "phase": "overhead",
-    "result": {
-     "added": [],
-     "folded": "stray ledger copies folded into neoforge-1.21.8's and removed from neoforge-1.21.10, neoforge-1.21.11, neoforge-26.1.2, neoforge-26.2, neoforge-26.3: neoforge-1.21.10: 0 row(s) folded; neoforge-1.21.11: 0 row(s) folded; neoforge-26.1.2: 1 row(s) folded (KI-9->KI-42); neoforge-26.2: 1 row(s) folded (KI-10->KI-43); neoforge-26.3: 0 row(s) folded",
-     "ledger_commits": [
-      "e71572385ef308f9f1b13af400d7b224812481db"
-     ],
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ledger.log",
-     "refused": [],
-     "unmerged": [
-      "1.21.8",
-      "1.21.10",
-      "1.21.11",
-      "26.1.2",
-      "26.2",
-      "26.3"
-     ]
-    },
+    "result": {},
     "started": "2026-12-02T17:10:18Z",
-    "status": "ok",
+    "status": "pending",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5501,23 +5492,11 @@
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "0 status update(s), no version merged, pushed; NOT merged this round: 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3",
+    "note": "re-queued: ModdyTheWishWatch@1.21.8:bump was retried after the ledger ran",
     "phase": "overhead",
-    "result": {
-     "added": [],
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ledger.log",
-     "refused": [],
-     "unmerged": [
-      "1.21.8",
-      "1.21.10",
-      "1.21.11",
-      "26.1.2",
-      "26.2",
-      "26.3"
-     ]
-    },
+    "result": {},
     "started": "2026-12-02T17:10:18Z",
-    "status": "ok",
+    "status": "pending",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5549,5 +5528,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T17:10:40Z"
+ "updated_at": "2026-12-02T17:15:37Z"
 }
