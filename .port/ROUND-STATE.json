@@ -1674,15 +1674,19 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
+    "dispatched": "2026-12-02T20:33:53Z",
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:review",
     "kind": "agent",
     "lock": false,
     "phase": "review",
+    "pstart": "855510",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-02T20:33:53Z",
+    "status": "running",
     "step": "review",
     "version": "1.21.10"
    },
@@ -1930,18 +1934,17 @@
     },
     "finished": "2026-12-02T20:33:22Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 2: $ /usr/local/bin/python3 /home/user/mmvu/tools/fork-branches.py cascade --repo /home/user/ModdyTheWishWatch --apply-decisions /home/user/round/decisions/jivinstev__ModdyTheWishWatch.decisions.json --to 1.21.11 --gates ab --untaken-ok /home/user/round/frozen.json | fork-branches: fast-forwarded the local neoforge-1.21.8 1 commit(s) to origin/neoforge-1.21.8 (0cb56efbe26b) | fork-branches: --apply-decisions REFUSED: the local neoforge-1.21.11 (93a171d35854) has diverged from origin/neoforge-1.21.11 (8428134cfea0): 1 commit(s) only here, 1 only on origin. Its merges would start from a wrong merge base: merge origin/neoforge-1.21.11 into it (or reset it to origin/neoforge-1.21.11 if the local commits are not wanted), then run the cascade again",
+    "note": "fixed by ModdyTheWishWatch@1.21.11_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_mergeup.log"
     },
     "started": "2026-12-02T20:33:25Z",
-    "status": "running",
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -5658,5 +5661,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T20:33:50Z"
+ "updated_at": "2026-12-02T20:33:53Z"
 }
