@@ -23,6 +23,7 @@ class ItemActionAuditTest {
         m.put("minecraft:cookie", Set.of(Signal.CONSUMABLE));
         m.put("minecraft:shield", Set.of(Signal.BLOCKS_ATTACKS));
         m.put("minecraft:diamond_helmet", Set.of(Signal.SWAPPABLE_EQUIP));
+        m.put("minecraft:iron_spear", Set.of(Signal.KINETIC_WEAPON));
         m.put("minecraft:stick", Set.of());
         m.put("minecraft:wooden_hoe", Set.of());   // tilling is a click on a block: not a signal
         return m;

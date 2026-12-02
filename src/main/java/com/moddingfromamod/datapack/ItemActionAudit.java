@@ -17,9 +17,9 @@ import java.util.function.Function;
  * new Minecraft version on the ladder can add such an item, so the live registry is walked
  * ({@code ItemActionAuditGameTest}) and each item's {@link Signal}s are checked here against the table.
  *
- * <p><b>The signals are exactly what Minecraft 1.21.8 does on a right-click in the air</b> ({@code Item.use}): the
+ * <p><b>The signals are exactly what Minecraft 1.21.11 does on a right-click in the air</b> ({@code Item.use}): the
  * item's class overrides {@code use}, or its components make the base {@code use} act (a consumable is consumed, a
- * swappable equippable is put on, a blocks-attacks item raises). A click on a BLOCK ({@code useOn}: a hoe tilling, a
+ * swappable equippable is put on, a blocks-attacks item raises, a kinetic weapon -- a spear -- is held out to charge). A click on a BLOCK ({@code useOn}: a hoe tilling, a
  * shovel pathing, every block item placing) is deliberately not a signal: the table keeps those {@code none} on
  * purpose (its own comment says why), so there is no exception list to keep.
  *
@@ -41,7 +41,9 @@ public final class ItemActionAudit {
          *  armour, carpet or harness is swappable too, but does nothing on the player's own click */
         SWAPPABLE_EQUIP("it is put on with a click"),
         /** it carries {@code minecraft:blocks_attacks} (raised like a shield) */
-        BLOCKS_ATTACKS("it is raised to block");
+        BLOCKS_ATTACKS("it is raised to block"),
+        /** it carries {@code minecraft:kinetic_weapon} (a 1.21.11 spear, held out to charge) */
+        KINETIC_WEAPON("it is held out to charge");
 
         public final String words;
 
