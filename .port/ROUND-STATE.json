@@ -1252,19 +1252,20 @@
     ],
     "dispatched": "2026-12-02T18:35:18Z",
     "extra": {},
-    "finished": "2026-12-02T18:35:15Z",
+    "finished": "2026-12-02T18:53:06Z",
     "fixes": 2,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:ci",
     "kind": "tool",
     "lock": false,
-    "note": "runs again: ModdyTheWishWatch@1.21.8_ci+fix may have changed the code it gated",
+    "note": "PR #284 CI green (Port CI run 46938992633)",
     "phase": "overhead",
     "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ci.log"
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ci.log",
+     "run_id": 46938992633
     },
-    "started": "2026-12-02T18:35:18Z",
-    "status": "pending",
+    "started": "2026-12-02T18:50:04Z",
+    "status": "ok",
     "step": "ci",
     "version": "1.21.8"
    },
@@ -5586,5 +5587,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T18:50:01Z"
+ "updated_at": "2026-12-02T18:53:06Z"
 }
