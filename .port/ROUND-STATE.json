@@ -1279,20 +1279,19 @@
     ],
     "dispatched": "2026-12-02T19:08:27Z",
     "extra": {},
-    "finished": "2026-12-02T19:08:24Z",
+    "finished": "2026-12-02T19:09:36Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:merge",
     "kind": "tool",
     "lock": false,
-    "note": "the merge's push run on neoforge-1.21.8: no Actions run appeared for a7491e569e5a2d11b004f2f6 in 15 min (push)",
+    "note": "ModdyTheWishWatch@1.21.8_merge+fix: blocked: The cause is on GitHub's side, not in the fork, so nothing was committed. The question is for the round driver (MMVU tools/round.py) or the owner.",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_merge.log"
     },
     "started": "2026-12-02T19:08:27Z",
-    "status": "running",
+    "status": "blocked",
     "step": "merge",
     "version": "1.21.8"
    },
@@ -5594,5 +5593,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T19:08:53Z"
+ "updated_at": "2026-12-02T19:09:36Z"
 }
