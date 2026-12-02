@@ -1032,7 +1032,7 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch"
     ],
-    "dispatched": "2026-12-02T16:40:55Z",
+    "dispatched": "2026-12-02T17:08:53Z",
     "extra": {
      "branch": "keep-current/2026-12-02-version",
      "release_bump": {
@@ -1044,7 +1044,8 @@
      "upstream_commit": "a7ddb8b6061a6468dc21ed372c9868b2b0fb38b7"
     },
     "finished": "2026-12-02T17:08:49Z",
-    "fixes": 1,
+    "fixes": 2,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:bump",
     "kind": "tool",
@@ -1054,8 +1055,8 @@
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_bump.log"
     },
-    "started": "2026-12-02T16:53:39Z",
-    "status": "failed",
+    "started": "2026-12-02T17:08:53Z",
+    "status": "running",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -5515,5 +5516,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T17:08:49Z"
+ "updated_at": "2026-12-02T17:09:13Z"
 }
