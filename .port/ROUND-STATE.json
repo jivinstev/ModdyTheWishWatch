@@ -1907,12 +1907,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:merge",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 18650,
+    "pstart": "1515126",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-02T22:14:25Z",
+    "status": "running",
     "step": "merge",
     "version": "1.21.10"
    },
@@ -5674,17 +5678,29 @@
     ],
     "extra": {},
     "final": true,
-    "finished": "2026-12-02T19:54:14Z",
+    "finished": "2026-12-02T22:14:27Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "re-queued: ModdyTheWishWatch@1.21.8:release was retried after the ledger ran",
+    "note": "0 status update(s), no version merged; NOT merged this round: 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3",
     "phase": "overhead",
-    "result": {},
-    "started": "2026-12-02T19:54:12Z",
-    "status": "pending",
+    "result": {
+     "added": [],
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ledger.log",
+     "refused": [],
+     "unmerged": [
+      "1.21.8",
+      "1.21.10",
+      "1.21.11",
+      "26.1.2",
+      "26.2",
+      "26.3"
+     ]
+    },
+    "started": "2026-12-02T22:14:25Z",
+    "status": "ok",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5716,5 +5732,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T22:14:22Z"
+ "updated_at": "2026-12-02T22:14:27Z"
 }
