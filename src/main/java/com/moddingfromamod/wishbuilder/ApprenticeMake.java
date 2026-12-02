@@ -82,6 +82,14 @@ public final class ApprenticeMake {
                         press(f, BuilderLooks.MORE_ID);
                         press(f, BuilderLooks.GROUP_PREFIX + look.group());
                         press(f, BuilderLooks.PREFIX + look.id());
+                    } else if (pick.first("shape").startsWith(BuilderFlow.STOCK_PREFIX)
+                            && ItemBases.isItemId(pick.first("shape").substring(BuilderFlow.STOCK_PREFIX.length()))) {
+                        // any Minecraft item (#234): "🧰 Any Minecraft item…", its group, itself (on any page of it)
+                        BuilderItemPowers.Stock st = BuilderItemPowers.stock(
+                                pick.first("shape").substring(BuilderFlow.STOCK_PREFIX.length()));
+                        press(f, ItemBases.ANY_ID);
+                        press(f, ItemBases.GROUP_PREFIX + ItemBases.groupOf(st == null ? "" : st.shape()));
+                        press(f, pick.first("shape"));
                     } else {
                         press(f, pick.first("shape"));
                     }

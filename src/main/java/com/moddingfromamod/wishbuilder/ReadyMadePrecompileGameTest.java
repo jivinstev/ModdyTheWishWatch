@@ -71,6 +71,23 @@ public final class ReadyMadePrecompileGameTest {
                 }
             }
         }
+        // any Minecraft item (#234): its pack is its trigger's and its power's (the item it is built on is a value put
+        // back, like a name), so one item per trigger the stock items do not have covers every item with that trigger.
+        java.util.Set<String> covered = new java.util.HashSet<>();
+        BuilderItemPowers.STOCK.forEach(s -> covered.add(s.shape()));
+        for (BuilderItemPowers.Stock s : ItemBases.all()) {
+            if (!covered.add(s.shape())) {
+                continue;
+            }
+            for (BuilderItemPowers.Power w : BuilderItemPowers.fitting(s)) {
+                if (w.id().equals(BuilderTurnInto.POWER) || w.effect().isEmpty()) {
+                    continue;
+                }
+                for (int strength = 1; strength <= 3; strength++) {
+                    out.add(item("item " + s.id() + " + " + w.id() + " @" + strength, s.id(), w.id(), strength, "", "", ""));
+                }
+            }
+        }
         int i = 0;
         for (Schemes.Scheme sc : Schemes.ALL) {
             String[] pw = pairs.get(i++ % pairs.size());

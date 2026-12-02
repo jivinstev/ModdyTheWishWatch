@@ -125,4 +125,41 @@ class StageSettleTest {
                 StageSettle.frameDiff(a, b));
         assertEquals("the frame size changed", StageSettle.frameDiff(a, new int[3][6]));
     }
+
+    @Test
+    @DisplayName("a stray section that stays queued does not keep the stage from being sampled; the frames decide")
+    void straySectionIsJudgedByTheFrames() {
+        StageSettle s = new StageSettle();
+        // the CI case: 1 queued and nothing to upload for the whole wait
+        assertEquals(StageSettle.Step.SAMPLE, s.step(20, 1, 0));
+        assertNull(s.offer(frame(0x808080), 20, 9, 100));
+        assertEquals(StageSettle.Step.SAMPLE, s.step(20 + StageSettle.STILL_TICKS, 1, 0));
+        assertNotNull(s.offer(frame(0x808080), 20 + StageSettle.STILL_TICKS, 9, 100), "frames agree: settled");
+        // a queue that is really busy, or anything waiting to upload, still waits
+        StageSettle busy = new StageSettle();
+        assertEquals(StageSettle.Step.WAIT, busy.step(20, StageSettle.STRAY_QUEUED + 1, 0));
+        assertEquals(StageSettle.Step.WAIT, busy.step(21, 0, 1));
+        // and a stray section that does change the stage keeps it unsettled: a section drawn between the samples
+        StageSettle drawing = new StageSettle();
+        drawing.step(20, 1, 0);
+        drawing.offer(frame(0x808080), 20, 9, 100);
+        drawing.step(40, 1, 0);
+        assertNull(drawing.offer(frame(0x808080), 40, 9, 101));
+    }
+
+    @Test
+    @DisplayName("a queue stuck at one length is no progress: the stage is sampled once it has not moved for the still ticks")
+    void stuckQueueIsJudgedByTheFrames() {
+        StageSettle s = new StageSettle();
+        // the CI case: 4 queued, nothing to upload, for the whole wait
+        for (int t = 20; t < 20 + StageSettle.STILL_TICKS; t++) {
+            assertEquals(StageSettle.Step.WAIT, s.step(t, 4, 0), "tick " + t);
+        }
+        assertEquals(StageSettle.Step.SAMPLE, s.step(20 + StageSettle.STILL_TICKS, 4, 0));
+        // a queue that is draining is progress, and the stage waits for it
+        StageSettle draining = new StageSettle();
+        for (int t = 20; t < 20 + 3 * StageSettle.STILL_TICKS; t++) {
+            assertEquals(StageSettle.Step.WAIT, draining.step(t, 200 - t, 0), "tick " + t);
+        }
+    }
 }

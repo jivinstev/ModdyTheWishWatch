@@ -900,5 +900,55 @@ class ReleasePlatform(unittest.TestCase):
         self.assertEqual(self.drive([full("T")], [], None, {"status": "in_progress", "html_url": "u"}), (1, 0, 1))
 
 
+class FailureExcerpts(unittest.TestCase):
+    """A failed or flaky test's server log is printed in the job's console (#244), so it is readable through the Actions
+    API with no artifact download."""
+
+    LOG = "\n".join(["[00:00:%02d] [Server thread/INFO] [moddingfromamod/]: line %d" % (i % 60, i) for i in range(300)]
+                     + ["[00:05:00] [Server thread/INFO] [minecraft/GameTestServer]: [+++_      ]",
+                        "[00:05:01] [Server thread/INFO] [moddingfromamod/]: the clue",
+                        "[00:05:02] [Server thread/ERROR] [moddingfromamod/]: moddingfromamod:pkgtest.itworks failed! "
+                        "it did not on tick 9"]
+                     + ["[00:05:03] after %d" % i for i in range(30)])
+
+    def test_the_excerpt_ends_at_the_failure_and_leaves_progress_bars_out(self):
+        ex = run.failure_excerpt(self.LOG, "moddingfromamod:PkgTest.itWorks", before=5, after=2)
+        lines = ex.splitlines()
+        self.assertIn("the clue", lines[-4])
+        self.assertIn("failed! it did not", lines[-3])
+        self.assertEqual(["[00:05:03] after 0", "[00:05:03] after 1"], lines[-2:])
+        self.assertEqual(8, len(lines), "5 before, the failure, 2 after")
+        self.assertFalse(any("[+++_" in ln for ln in lines), "a progress bar is not evidence")
+
+    def test_no_failure_line_is_none(self):
+        self.assertIsNone(run.failure_excerpt(self.LOG, "moddingfromamod:pkgtest.another"))
+
+    def test_a_flaky_test_prints_its_first_run_and_a_twice_failed_one_its_retry_too(self):
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out, True)
+        write(out, "run.log", self.LOG.replace("pkgtest.itworks", "pkgtest.itworks") + "\n"
+              + "[00:06:00] [Server thread/ERROR] [moddingfromamod/]: moddingfromamod:pkgtest.broken failed! no")
+        write(out, "retry-0.log", "[00:07:00] x\n[00:07:01] [Server thread/ERROR] [moddingfromamod/]: "
+              "moddingfromamod:pkgtest.broken failed! still no")
+        result = {"tests": [
+            {"name": "PkgTest.itWorks", "id": "moddingfromamod:pkgtest.itworks", "outcome": "flaky",
+             "retry": {"ran": True, "passed": True}},
+            {"name": "PkgTest.broken", "id": "moddingfromamod:pkgtest.broken", "outcome": "failed",
+             "retry": {"ran": True, "passed": False}},
+            {"name": "PkgTest.fine", "id": "moddingfromamod:pkgtest.fine", "outcome": "passed"}],
+            "retries": [{"tests": ["PkgTest.broken"], "log": "retry-0.log"}]}
+        import contextlib
+        import io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            run.print_failure_logs(result, out)
+        printed = buf.getvalue()
+        self.assertEqual(3, printed.count("::group::"), "itWorks (run), broken (run and retry); nothing for fine")
+        self.assertEqual(printed.count("::group::"), printed.count("::endgroup::"))
+        self.assertIn("the clue", printed)
+        self.assertIn("still no", printed, "a test that failed twice shows its retry's log too")
+        self.assertNotIn("pkgtest.fine", printed.lower())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
