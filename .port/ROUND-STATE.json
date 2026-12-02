@@ -1278,14 +1278,19 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
+    "finished": "2026-12-02T19:08:24Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:merge",
     "kind": "tool",
     "lock": false,
+    "note": "the merge's push run on neoforge-1.21.8: no Actions run appeared for a7491e569e5a2d11b004f2f6 in 15 min (push)",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_merge.log"
+    },
+    "started": "2026-12-02T18:53:09Z",
+    "status": "failed",
     "step": "merge",
     "version": "1.21.8"
    },
@@ -5587,5 +5592,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T18:53:06Z"
+ "updated_at": "2026-12-02T19:08:24Z"
 }
