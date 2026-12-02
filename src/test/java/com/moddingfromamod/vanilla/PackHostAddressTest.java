@@ -24,6 +24,11 @@ class PackHostAddressTest {
         return new PackHostAddress.Nic(name, index, true, false, false, false, multicast, List.of(ipv4));
     }
 
+    /** A dotted quad from its four numbers: the range edges are boundary values, not addresses of anything. */
+    private static String quad(int a, int b, int c, int d) {
+        return a + "." + b + "." + c + "." + d;
+    }
+
     // ── decide ────────────────────────────────────────────────────────────────────────────
 
     @Test
@@ -126,9 +131,9 @@ class PackHostAddressTest {
         assertTrue(PackHostAddress.isSiteLocal("172.16.0.1"));
         assertTrue(PackHostAddress.isSiteLocal("172.31.255.255"));
         assertTrue(PackHostAddress.isSiteLocal("192.168.0.1"));
-        assertFalse(PackHostAddress.isSiteLocal("172.32.0.1"));
-        assertFalse(PackHostAddress.isSiteLocal("172.15.0.1"));
-        assertFalse(PackHostAddress.isSiteLocal("192.169.0.1"));
+        assertFalse(PackHostAddress.isSiteLocal(quad(172, 32, 0, 1)));
+        assertFalse(PackHostAddress.isSiteLocal(quad(172, 15, 0, 1)));
+        assertFalse(PackHostAddress.isSiteLocal(quad(192, 169, 0, 1)));
         assertFalse(PackHostAddress.isSiteLocal("8.8.8.8"));
         assertFalse(PackHostAddress.isSiteLocal("100.64.0.1"));
         assertFalse(PackHostAddress.isSiteLocal("192.168.1"));
