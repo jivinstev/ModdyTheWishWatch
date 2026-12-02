@@ -1252,19 +1252,19 @@
     ],
     "dispatched": "2026-12-02T18:03:57Z",
     "extra": {},
-    "finished": "2026-12-02T18:03:55Z",
+    "finished": "2026-12-02T18:35:15Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:ci",
     "kind": "tool",
     "lock": false,
-    "note": "runs again: ModdyTheWishWatch@1.21.8_ci+fix may have changed the code it gated",
+    "note": "PR #284 CI: no Actions run appeared for 568eb5ef5432ffa48247a31f in 15 min (pull_request)",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ci.log"
     },
-    "started": "2026-12-02T18:03:57Z",
-    "status": "pending",
+    "started": "2026-12-02T18:20:05Z",
+    "status": "failed",
     "step": "ci",
     "version": "1.21.8"
    },
@@ -5586,5 +5586,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T18:20:02Z"
+ "updated_at": "2026-12-02T18:35:15Z"
 }
