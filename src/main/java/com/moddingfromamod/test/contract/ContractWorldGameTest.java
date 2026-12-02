@@ -928,11 +928,16 @@ public final class ContractWorldGameTest {
         AtomicReference<BuilderMake.Result> building = new AtomicReference<>();
         AtomicReference<BuilderMake.Result> event = new AtomicReference<>();
         AtomicReference<BuilderMake.Result> picture = new AtomicReference<>();
+        // Each make starts exactly once. Its result arrives asynchronously (thenAcceptAsync), a moment after
+        // making() turns false, so "no result yet and not making" was true for a tick after a make finished
+        // and started a second one: the world was then told of the event or the picture twice (#163, #244).
+        java.util.concurrent.atomic.AtomicBoolean eventStarted = new java.util.concurrent.atomic.AtomicBoolean();
+        java.util.concurrent.atomic.AtomicBoolean pictureStarted = new java.util.concurrent.atomic.AtomicBoolean();
         BuilderMake.make(p, example(BuilderSpec.Kind.BUILDING), BuilderAllowlist.REVIEWED).thenAcceptAsync(building::set);
         com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
             BuilderMake.Result b = building.get();
             helper.assertTrue(b != null && b.outcome() == BuilderMake.Outcome.MADE, Component.literal("the building: " + b));
-            if (event.get() == null && !BuilderMake.making(p.getUUID())) {
+            if (!BuilderMake.making(p.getUUID()) && eventStarted.compareAndSet(false, true)) {
                 // one make at a time: the event after the building
                 BuilderMake.make(p, example(BuilderSpec.Kind.EVENT), BuilderAllowlist.REVIEWED, null, true)
                         .thenAcceptAsync(r -> event.compareAndSet(null, r));
@@ -954,7 +959,7 @@ public final class ContractWorldGameTest {
             helper.assertTrue(told.size() == 2 && told.get(0).kind().equals("building") && told.get(1).kind().equals("event"),
                     Component.literal("the world is told of both: " + told));
             // a picture has no replay the world may keep it by: it lands, and the world is told so
-            if (picture.get() == null && !BuilderMake.making(p.getUUID())) {
+            if (!BuilderMake.making(p.getUUID()) && pictureStarted.compareAndSet(false, true)) {
                 BuilderMake.make(p, example(BuilderSpec.Kind.PICTURE), BuilderAllowlist.REVIEWED)
                         .thenAcceptAsync(r -> picture.compareAndSet(null, r));
             }

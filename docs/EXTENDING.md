@@ -228,6 +228,13 @@ monsters and champions, a quest world's guardian. `WorldWishes` is an API a worl
   `attackDamageHalfHearts`, `scaleTimes`, …). `Limits.UNCAPPED` (tag `moddy_world_wished_uncapped`) is for a world's
   boss, because boss fights are meant to be hard. Only a world module calls this, so nothing a player wishes is ever
   uncapped.
+- **Held to the world's own limits, if a wish asks** (`holdToWorldLimits`, default `false`). With the default, a world
+  wish is held only by the ceiling it passes, as before; the world's `WorldMakes` limits never apply to it.
+  `Limits.WORLD`, or `Limits.of(ceiling).heldToWorldLimits()`, holds it to the world's own limits **where it stands**,
+  by the rule that holds a player's creature: the region at its spot answers, else your `WorldMakes`, asked with no
+  player (`limits(null)`, below). With a ceiling as well, the tighter of the two wins, fact by fact. A held wish is held
+  again as it moves, when your limits change (their `stamp`) and when its gear changes: a weapon it is given or picks
+  up counts against the cap. It is tagged `moddy_world_held`. An uncapped wish ignores the flag.
 - **Pillars:**
   - a crimson pillar (`PillarPalette.WORLD`, never a player's colour) rises for `RISE_TICKS` (40), then the creature
     arrives and `onArrive` runs on the server thread;
@@ -310,6 +317,11 @@ the limits the world gave.
   up front for every make (`new WorldLimits(map, stamp)`); they join each answer's own, the tighter of each winning.
   The `stamp` is any short string that changes whenever your limits change, so a reader can tell two sets apart
   cheaply.
+- **`limits(null)`: a world's own creature.** The core asks `limits` with a **null player** for a world wish that
+  asked to be held to your limits (`WorldWishes.Limits.holdToWorldLimits`): answer the limits that apply at that place
+  (a region's `makes` is asked the same way for its own ground). Returning `WorldLimits.NONE` for a null player holds
+  such a wish to nothing, which is what an answer that ignores the case does. A `limits` that throws is logged and
+  read as none.
 - **What it costs:** nothing on a server where no world answers (no walk, no thread, nothing kept). Where one does, the
   facts of every Builder tile (the make pressing it heads for, that make at its lowest knobs, what lies ahead of it) are
   worked out once per Builder tree (keyed by the tree's own fingerprint) on one background daemon thread started when

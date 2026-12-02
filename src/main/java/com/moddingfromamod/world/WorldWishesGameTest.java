@@ -41,6 +41,14 @@ public final class WorldWishesGameTest {
     private static final Map<String, Double> CEILING = Map.of(MakeFacts.HEALTH_HALF_HEARTS, 40.0,
             MakeFacts.ATTACK_DAMAGE_HALF_HEARTS, 5.0, MakeFacts.SCALE_TIMES, 2.0);
 
+    /** Take off whatever vanilla's spawn handed it, before its first tick applies the item's modifiers (#244). */
+    private static LivingEntity emptyHanded(LivingEntity e) {
+        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            e.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        return e;
+    }
+
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
     public static void aBuilderHuskArrivesAtTheBuildersNumbersHeldAtTheCeiling(GameTestHelper helper) {
         String module = "gt_world_" + helper.getLevel().getGameTime();
@@ -48,13 +56,18 @@ public final class WorldWishesGameTest {
         AtomicReference<LivingEntity> got = new AtomicReference<>();
         AtomicReference<LivingEntity> boss = new AtomicReference<>();
         AtomicReference<LivingEntity> plain = new AtomicReference<>();
+        // The subject is the cap on the creature's OWN numbers. A husk rolls vanilla's random equipment at spawn (an
+        // iron shovel adds +3.5 attack damage on its first tick), which the cap does not hold today: 5 + 3.5 = 8.5
+        // about one run in thirty (#244). Whether a world wish's gear counts against its limits is an open design
+        // question (#258), so this test empties their hands on arrival, before that first tick, and checks the
+        // cap's arithmetic exactly. It proves nothing about gear.
         WorldWishes.creature(helper.getLevel(), module, husk("5", "3", "3"), at.x, at.y, at.z,
-                WorldWishes.Limits.of(CEILING), false, got::set);
+                WorldWishes.Limits.of(CEILING), false, e -> got.set(emptyHanded(e)));
         WorldWishes.creature(helper.getLevel(), module, husk("5", "3", "3"), at.x + 1, at.y, at.z,
-                WorldWishes.Limits.UNCAPPED, false, boss::set);
+                WorldWishes.Limits.UNCAPPED, false, e -> boss.set(emptyHanded(e)));
         WorldWishes.creature(helper.getLevel(), module, husk("4", "2", ""), at.x + 2, at.y, at.z,
                 WorldWishes.Limits.of(Map.of(MakeFacts.HEALTH_HALF_HEARTS, 10.0, MakeFacts.ATTACK_DAMAGE_HALF_HEARTS,
-                        1.0)), true, plain::set);
+                        1.0)), true, e -> plain.set(emptyHanded(e)));
         helper.runAfterDelay(WorldWishes.RISE_TICKS / 2, () -> helper.assertTrue(got.get() == null,
                 Component.literal("the husk arrived before its pillar had risen")));
         helper.succeedWhen(() -> {
@@ -88,6 +101,90 @@ public final class WorldWishesGameTest {
             m.discard();
             b.discard();
             p.discard();
+        });
+    }
+
+    /**
+     * <b>#258: a world wish held to the world's own limits where it stands.</b> A world answers limits with no player
+     * (health 30, damage 4). {@code Limits.WORLD} holds a husk to them; its own ceiling as well holds it to the tighter
+     * of the two; a wish that did not ask is held to nothing more than before. Given a sword, a held husk is held again
+     * (its gear counts); when the world lowers its limits, a held husk follows.
+     */
+    @GameTest(template = "empty_test", batch = "worldwishes_held", timeoutTicks = 8000)
+    public static void aWishHeldToTheWorldsLimitsIsHeldWhereItStandsAndItsGearCounts(GameTestHelper helper) {
+        String module = "gt_world_held_" + helper.getLevel().getGameTime();
+        final class World implements WorldMakes {
+            volatile Map<String, Double> limits = Map.of(MakeFacts.HEALTH_HALF_HEARTS, 30.0,
+                    MakeFacts.ATTACK_DAMAGE_HALF_HEARTS, 4.0);
+            volatile String stamp = "w1";
+
+            @Override
+            public WorldLimits limits(java.util.UUID player) {
+                return new WorldLimits(limits, stamp);   // the same for everyone, and for a world's creature (null)
+            }
+        }
+        World world = new World();
+        com.moddingfromamod.plugin.Plugins.shared().replaceForTest(WorldMakes.class, world);
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper,
+                () -> com.moddingfromamod.plugin.Plugins.shared().replaceForTest(WorldMakes.class, null));
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 1, 1.5));
+        AtomicReference<LivingEntity> held = new AtomicReference<>();
+        AtomicReference<LivingEntity> tighter = new AtomicReference<>();
+        AtomicReference<LivingEntity> free = new AtomicReference<>();
+        WorldWishes.creature(helper.getLevel(), module, husk("5", "3", "3"), at.x, at.y, at.z,
+                WorldWishes.Limits.WORLD, false, e -> held.set(emptyHanded(e)));
+        WorldWishes.creature(helper.getLevel(), module, husk("5", "3", "3"), at.x + 1, at.y, at.z,
+                WorldWishes.Limits.of(Map.of(MakeFacts.HEALTH_HALF_HEARTS, 25.0)).heldToWorldLimits(), false,
+                e -> tighter.set(emptyHanded(e)));
+        WorldWishes.creature(helper.getLevel(), module, husk("5", "3", "3"), at.x + 2, at.y, at.z,
+                WorldWishes.Limits.of(Map.of()), false, e -> free.set(emptyHanded(e)));
+        java.util.concurrent.atomic.AtomicInteger stage = new java.util.concurrent.atomic.AtomicInteger();
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+            LivingEntity h = held.get(), t = tighter.get(), f = free.get();
+            helper.assertTrue(h != null && t != null && f != null, Component.literal("not every husk arrived"));
+            switch (stage.get()) {
+                case 0 -> {
+                    helper.assertTrue(h.getMaxHealth() == 30f && h.getAttributeValue(Attributes.ATTACK_DAMAGE) == 4.0,
+                            Component.literal("held to the world's limits: " + h.getMaxHealth() + " / "
+                                    + h.getAttributeValue(Attributes.ATTACK_DAMAGE) + ", not 30 / 4"));
+                    helper.assertTrue(t.getMaxHealth() == 25f && t.getAttributeValue(Attributes.ATTACK_DAMAGE) == 4.0,
+                            Component.literal("its own ceiling and the world's, the tighter of each: " + t.getMaxHealth()
+                                    + " / " + t.getAttributeValue(Attributes.ATTACK_DAMAGE) + ", not 25 / 4"));
+                    helper.assertTrue(f.getMaxHealth() == 45f && f.getAttributeValue(Attributes.ATTACK_DAMAGE) == 5.5,
+                            Component.literal("a wish that did not ask is held as before (not at all): " + f.getMaxHealth()
+                                    + " / " + f.getAttributeValue(Attributes.ATTACK_DAMAGE)));
+                    helper.assertTrue(h.getTags().contains(com.moddingfromamod.wish.LiveFit.WORLD_HOLD_TAG)
+                                    && !f.getTags().contains(com.moddingfromamod.wish.LiveFit.WORLD_HOLD_TAG),
+                            Component.literal("only a held wish is marked to be held again: " + h.getTags()));
+                    h.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+                    stage.set(1);
+                    helper.fail(Component.literal("given a sword"));
+                }
+                case 1 -> {
+                    var dmg = h.getAttribute(Attributes.ATTACK_DAMAGE);
+                    boolean swordOn = dmg.getModifiers().stream()
+                            .anyMatch(m -> !m.id().equals(com.moddingfromamod.wish.LiveFit.ATTACK_DAMAGE_ID));
+                    helper.assertTrue(swordOn, Component.literal("the sword's damage is not on it yet"));
+                    helper.assertTrue(h.getAttributeValue(Attributes.ATTACK_DAMAGE) == 4.0,
+                            Component.literal("with a sword it hits for " + h.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                                    + ", not the world's 4: its gear must count"));
+                    world.limits = Map.of(MakeFacts.HEALTH_HALF_HEARTS, 22.0, MakeFacts.ATTACK_DAMAGE_HALF_HEARTS, 4.0);
+                    world.stamp = "w2";
+                    stage.set(2);
+                    helper.fail(Component.literal("the world lowers its limits"));
+                }
+                default -> {
+                    helper.assertTrue(h.getMaxHealth() == 22f, Component.literal("the world lowered its limits and the held "
+                            + "husk is still at " + h.getMaxHealth() + ", not 22"));
+                    helper.assertTrue(t.getMaxHealth() == 22f, Component.literal("the tighter one follows the world below "
+                            + "its own 25: " + t.getMaxHealth()));
+                    helper.assertTrue(f.getMaxHealth() == 45f, Component.literal("the free one was held: " + f.getMaxHealth()));
+                    h.discard();
+                    t.discard();
+                    f.discard();
+                }
+            }
         });
     }
 
