@@ -2204,15 +2204,49 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
+    "dispatched": "2026-12-02T22:22:03Z",
     "extra": {},
+    "finished": "2026-12-02T22:28:23Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:fix",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "blocking": [],
+     "commits": [
+      "f4c759ef"
+     ],
+     "findings": [
+      {
+       "failure": "the seven spears (minecraft:kinetic_weapon) charge on a right-click in the air on 1.21.11, but items/trigger-compat.json named none, so ItemTriggers read them NONE and a Builder power offered on a spear took the click; ItemActionAuditGameTest had no kinetic-weapon signal and passed",
+       "files": [
+        "src/main/resources/items/trigger-compat.json",
+        "src/main/java/com/moddingfromamod/datapack/ItemActionAudit.java",
+        "src/main/java/com/moddingfromamod/datapack/ItemActionAuditGameTest.java"
+       ],
+       "fixed": "f4c759ef",
+       "lowest": "1.21.11",
+       "reach": "1.21.11",
+       "title": "1.21.11 spears missing from the trigger table: a Builder power on a held spear takes its charge click",
+       "visibility": "visible",
+       "workaround": "yes"
+      }
+     ],
+     "fixed": [],
+     "lowest": [
+      [
+       "spears-trigger-table",
+       "1.21.11"
+      ]
+     ],
+     "not_ok": 0,
+     "summary": "/home/user/round/summaries/ModdyTheWishWatch@1.21.11_fix.md"
+    },
+    "started": "2026-12-02T22:22:03Z",
+    "status": "ok",
     "step": "fix",
     "version": "1.21.11"
    },
@@ -5787,5 +5821,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T22:22:00Z"
+ "updated_at": "2026-12-02T22:28:23Z"
 }
