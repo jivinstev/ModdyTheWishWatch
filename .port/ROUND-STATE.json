@@ -596,7 +596,7 @@
   "week": "2026-12-02"
  },
  "host": "vm",
- "pid": 29228,
+ "pid": 32646,
  "schema": 1,
  "state": {
   "allow": [
@@ -1307,7 +1307,16 @@
     "version": "1.21.8"
    },
    {
+    "answers": [
+     {
+      "at": "2026-12-02T20:41:22Z",
+      "job": "fix",
+      "step": "release",
+      "why": "plan-issue reply 'retry' (comment 7358147098, posted on the owner's account by the watching Claude session); verified: pre-release moddingfromamod-1.0.17-mc1.21.8 exists, Port CI run 46954122016 success at e9119ec40c9f, 7 commits past the merge a7491e5 that change only .port/ROUND-STATE.json"
+     }
+    ],
     "arg": "",
+    "attempts": 0,
     "deps": [
      "ModdyTheWishWatch@1.21.8:merge"
     ],
@@ -1317,21 +1326,19 @@
     "dispatched": "2026-12-02T19:53:06Z",
     "extra": {},
     "finished": "2026-12-02T19:54:09Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:release",
     "kind": "tool",
     "lock": false,
-    "note": "ModdyTheWishWatch@1.21.8_release+fix: blocked: A question for the round driver (MMVU tools/round.py) or the owner. The cause is in the driver, not the fork, so nothing was committed.",
+    "note": "retried at 2026-12-02T20:41:22Z: see the owner's decision in the job",
     "phase": "overhead",
     "result": {
      "dispatched_at": "2026-12-02T19:37:50Z",
-     "dispatching_at": "2026-12-02T19:37:50Z",
-     "from_run": null,
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_release.log"
+     "dispatching_at": "2026-12-02T19:37:50Z"
     },
     "started": "2026-12-02T19:53:06Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "release",
     "version": "1.21.8"
    },
@@ -1753,12 +1760,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:gates",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
+    "pid": 29228,
+    "pstart": "855510",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-02T20:36:58Z",
+    "status": "running",
     "step": "gates",
     "version": "1.21.10"
    },
@@ -5628,23 +5639,11 @@
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "0 status update(s), no version merged; NOT merged this round: 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3",
+    "note": "re-queued: ModdyTheWishWatch@1.21.8:release was retried after the ledger ran",
     "phase": "overhead",
-    "result": {
-     "added": [],
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ledger.log",
-     "refused": [],
-     "unmerged": [
-      "1.21.8",
-      "1.21.10",
-      "1.21.11",
-      "26.1.2",
-      "26.2",
-      "26.3"
-     ]
-    },
+    "result": {},
     "started": "2026-12-02T19:54:12Z",
-    "status": "ok",
+    "status": "pending",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5676,5 +5675,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T20:36:55Z"
+ "updated_at": "2026-12-02T20:41:22Z"
 }
