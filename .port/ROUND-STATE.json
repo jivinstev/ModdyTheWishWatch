@@ -3320,18 +3320,33 @@
     ],
     "extra": {},
     "final": true,
+    "finished": "2026-12-02T17:10:40Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
+    "note": "0 status update(s), no version merged, pushed; stray ledger copies folded into neoforge-1.21.8's and removed from neoforge-1.21.10, neoforge-1.21.11, neoforge-26.1.2, neoforge-26.2, neoforge-26.3: neoforge-1.21.10: 0 row(s) folded; neoforge-1.21.11: 0 row(s) folded; neoforge-26.1.2: 1 row(s) folded (KI-9->KI-42); neoforge-26.2: 1 row(s) folded (KI-10->KI-43); neoforge-26.3: 0 row(s) folded; NOT merged this round: 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3",
     "phase": "overhead",
-    "pid": 6441,
-    "pstart": "193051",
-    "result": {},
+    "result": {
+     "added": [],
+     "folded": "stray ledger copies folded into neoforge-1.21.8's and removed from neoforge-1.21.10, neoforge-1.21.11, neoforge-26.1.2, neoforge-26.2, neoforge-26.3: neoforge-1.21.10: 0 row(s) folded; neoforge-1.21.11: 0 row(s) folded; neoforge-26.1.2: 1 row(s) folded (KI-9->KI-42); neoforge-26.2: 1 row(s) folded (KI-10->KI-43); neoforge-26.3: 0 row(s) folded",
+     "ledger_commits": [
+      "e71572385ef308f9f1b13af400d7b224812481db"
+     ],
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ledger.log",
+     "refused": [],
+     "unmerged": [
+      "1.21.8",
+      "1.21.10",
+      "1.21.11",
+      "26.1.2",
+      "26.2",
+      "26.3"
+     ]
+    },
     "started": "2026-12-02T17:10:18Z",
-    "status": "running",
+    "status": "ok",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5534,5 +5549,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T17:10:22Z"
+ "updated_at": "2026-12-02T17:10:40Z"
 }
