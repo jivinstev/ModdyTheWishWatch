@@ -1043,20 +1043,19 @@
      "upstream_branch": "main",
      "upstream_commit": "a7ddb8b6061a6468dc21ed372c9868b2b0fb38b7"
     },
-    "finished": "2026-12-02T17:08:49Z",
+    "finished": "2026-12-02T17:10:15Z",
     "fixes": 2,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:bump",
     "kind": "tool",
     "lock": false,
-    "note": "the version PR #282's CI: no Actions run appeared for 4b178ec357b464371559879a in 15 min (pull_request)",
+    "note": "ModdyTheWishWatch@1.21.8_bump+fix: blocked: The cause is not in the fork, so nothing was committed. It needs the round driver (MMVU tools/round.py) or the owner.",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_bump.log"
     },
     "started": "2026-12-02T17:08:53Z",
-    "status": "running",
+    "status": "blocked",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -5516,5 +5515,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T17:09:13Z"
+ "updated_at": "2026-12-02T17:10:15Z"
 }
