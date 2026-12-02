@@ -596,7 +596,7 @@
   "week": "2026-12-02"
  },
  "host": "vm",
- "pid": 29198,
+ "pid": 29228,
  "schema": 1,
  "state": {
   "allow": [
@@ -1288,17 +1288,21 @@
     ],
     "dispatched": "2026-12-02T19:08:27Z",
     "extra": {},
-    "finished": "2026-12-02T19:09:36Z",
+    "finished": "2026-12-02T19:37:47Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:merge",
     "kind": "tool",
     "lock": false,
-    "note": "retried at 2026-12-02T19:37:42Z: see the owner's decision in the job",
+    "note": "#284 merged (a7491e569e5a), push run green",
     "phase": "overhead",
-    "result": {},
-    "started": "2026-12-02T19:08:27Z",
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_merge.log",
+     "merge_sha": "a7491e569e5a2d11b004f2f675572f0e15ae7451",
+     "merged_at": "2026-12-02T19:37:46Z"
+    },
+    "started": "2026-12-02T19:37:45Z",
+    "status": "ok",
     "step": "merge",
     "version": "1.21.8"
    },
@@ -5600,5 +5604,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-02T19:37:42Z"
+ "updated_at": "2026-12-02T19:37:47Z"
 }
