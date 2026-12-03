@@ -3963,18 +3963,20 @@
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
     "extra": {},
+    "finished": "2026-12-03T05:04:27Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:ci",
     "kind": "tool",
     "lock": false,
+    "note": "PR #298 CI green (Port CI run 47036825149)",
     "phase": "overhead",
-    "pid": 2944,
-    "pstart": "1289979",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_ci.log",
+     "run_id": 47036825149
+    },
     "started": "2026-12-03T04:39:12Z",
-    "status": "running",
+    "status": "ok",
     "step": "ci",
     "version": "26.3"
    },
@@ -6262,5 +6264,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T05:00:19Z"
+ "updated_at": "2026-12-03T05:04:27Z"
 }
