@@ -25,7 +25,7 @@ class BuilderPathCoverageTest {
     static final BuilderAllowlist ALLOW = BuilderAllowlist.REVIEWED;
 
     /** How many slots may wait for the typed-change reader (#283). It only falls: lower it as each slot is read. */
-    static final int NOT_YET_CEILING = 21;
+    static final int NOT_YET_CEILING = 18;
 
     /** Kept makes to change, one or more per kind: the examples, and an item with a look. */
     static List<BuilderSpec> priors() {

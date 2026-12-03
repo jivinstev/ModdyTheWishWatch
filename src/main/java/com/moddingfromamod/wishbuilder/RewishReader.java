@@ -84,18 +84,28 @@ public final class RewishReader {
     static final Set<String> SLOWER = set("slower", "slow");
     static final Set<String> STRONGER = set("stronger", "strong", "powerful", "powerfuller");
     static final Set<String> WEAKER = set("weaker", "weak");
-    static final Set<String> SLOTS = set("powers", "temper", "abilities", "parts", "scheme", "outside");
+    static final Set<String> SLOTS = set("powers", "temper", "abilities", "parts", "scheme", "outside", "roof", "windows");
     static final Map<String, Set<String>> FITS = Map.ofEntries(Map.entry("powers", set("creature")),
             Map.entry("temper", set("creature")), Map.entry("abilities", set("creature")), Map.entry("parts", set("creature")),
             Map.entry("speed", set("creature")), Map.entry("size", set("creature", "building")),
             Map.entry("scheme", set("creature", "item", "building")), Map.entry("outside", set("building")),
-            Map.entry("strength", set("item", "creature")), Map.entry("itemlook", set("item")), Map.entry("power", set("item")));
+            Map.entry("strength", set("item", "creature")), Map.entry("itemlook", set("item")), Map.entry("power", set("item")),
+            Map.entry("roof", set("building")), Map.entry("windows", set("building")), Map.entry("floors", set("building")));
     /**
      * an item's own slots, read ONLY when every thing the wish names is an item: its LOOK and its POWER,
      * from the Builder's item kind alone (a magic block also has a "power" slot, which this never reads).
      */
     static final Set<String> ITEM_SLOTS = set("itemlook", "power");
     static final String TURN_INTO = "itempower:" + BuilderTurnInto.POWER;
+    /** a drawn building's roof and windows: one of each, so a word for one SETS it. */
+    static final Set<String> SET_SLOTS = set("roof", "windows");
+    /**
+     * a drawn building's floors, said RELATIVE to what it has ("one more floor", "another storey"); a count ("3 floors")
+     * depends on how many it has now, which the words do not say, so it is never read (the wish goes on as typed).
+     */
+    static final Set<String> FLOOR_WORDS = set("floor", "floors", "storey", "storeys", "story", "stories", "level", "levels");
+    static final Set<String> FLOOR_UP = set("more", "another", "extra", "add");
+    static final Set<String> FLOOR_DOWN = set("fewer", "less", "lower");
     private static final Pattern TOKEN = Pattern.compile("[a-z0-9']+");
 
     private final Map<List<String>, List<Item>> vocab;
@@ -563,6 +573,22 @@ public final class RewishReader {
                 i += hn;
                 continue;
             }
+            if (FLOOR_WORDS.contains(w) && i > 0 && !read.contains(i - 1)
+                    && (FLOOR_UP.contains(toks.get(i - 1)) || FLOOR_DOWN.contains(toks.get(i - 1)))) {
+                ops.add(BuilderEdit.Op.step("floors", FLOOR_UP.contains(toks.get(i - 1)) ? 1 : -1));
+                read.add(i - 1);
+                read.add(i);
+                if (i > 1 && set("one", "1", "a").contains(toks.get(i - 2)) && !read.contains(i - 2)) {
+                    read.add(i - 2);   // "one more floor"
+                }
+                i++;
+                continue;
+            }
+            if (w.equals("roof") && ops.stream().anyMatch(o -> o.slot().equals("roof"))) {
+                read.add(i);   // "a dome roof": the roof was named, "roof" says nothing more
+                i++;
+                continue;
+            }
             if (SIZE_UP.contains(w) || SIZE_DOWN.contains(w)) {
                 ops.add(BuilderEdit.Op.step("size", SIZE_UP.contains(w) ? 1 : -1));
             } else if (FASTER.contains(w) || SLOWER.contains(w)) {
@@ -588,7 +614,8 @@ public final class RewishReader {
     }
 
     private static BuilderEdit.Op opOf(String slot, String value) {
-        return slot.equals("scheme") || slot.equals("temper") || ITEM_SLOTS.contains(slot) ? BuilderEdit.Op.set(slot, value)
+        return slot.equals("scheme") || slot.equals("temper") || ITEM_SLOTS.contains(slot) || SET_SLOTS.contains(slot)
+                ? BuilderEdit.Op.set(slot, value)
                 : BuilderEdit.Op.add(slot, value);
     }
 
@@ -628,7 +655,7 @@ public final class RewishReader {
         if (ITEM_SLOTS.contains(slot)) {
             return treeKind.equals("item");   // a magic block's "power" is never read: the item kind's alone
         }
-        return SLOTS.contains(slot) || slot.equals("size") || slot.equals("speed") || slot.equals("strength");
+        return SLOTS.contains(slot) || slot.equals("size") || slot.equals("speed") || slot.equals("strength") || slot.equals("floors");
     }
 
     static String kindOf(String what) {

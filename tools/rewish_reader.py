@@ -145,7 +145,7 @@ def load_vocab(path=TREE):
     """phrase (tuple of words) -> list of (slot, value, weak) from the Builder's own entries."""
     t = _tree(path)
     slots = {"powers": "powers", "temper": "temper", "abilities": "abilities", "parts": "parts", "scheme": "scheme",
-             "outside": "outside"}
+             "outside": "outside", "roof": "roof", "windows": "windows"}
     out = {}
     for k in t["kinds"]:
         for f in k["forms"]:
@@ -218,11 +218,19 @@ def vocab():
 # Which kinds each operator fits (the Builder offers it only there).
 FITS = {"powers": {"creature"}, "temper": {"creature"}, "abilities": {"creature"}, "parts": {"creature"},
         "speed": {"creature"}, "size": {"creature", "building"}, "scheme": {"creature", "item", "building"},
-        "outside": {"building"}, "strength": {"item", "creature"}, "itemlook": {"item"}, "power": {"item"}}
+        "outside": {"building"}, "strength": {"item", "creature"}, "itemlook": {"item"}, "power": {"item"},
+        "roof": {"building"}, "windows": {"building"}, "floors": {"building"}}
 # an item's own slots, read ONLY when every thing the wish names is an item: its LOOK and its POWER, from
 # the Builder's item kind alone (a magic block also has a "power" slot, which this never reads).
 ITEM_SLOTS = {"itemlook", "power"}
 TURN_INTO = "itempower:turn_into"
+# a drawn building's roof and windows: one of each, so a word for one SETS it
+SET_SLOTS = {"roof", "windows"}
+# a drawn building's floors, said RELATIVE to what it has ("one more floor", "another storey"); a count ("3 floors")
+# depends on how many it has now, which the words do not say, so it is never read (the wish goes on as typed)
+FLOOR_WORDS = {"floor", "floors", "storey", "storeys", "story", "stories", "level", "levels"}
+FLOOR_UP = {"more", "another", "extra", "add"}
+FLOOR_DOWN = {"fewer", "less", "lower"}
 
 
 def kind_of(what):
@@ -241,7 +249,7 @@ def op_of(slot, value):
         return {"op": "set", "slot": "scheme", "value": value}
     if slot == "temper":
         return {"op": "set", "slot": "temper", "value": value}
-    if slot in ITEM_SLOTS:
+    if slot in ITEM_SLOTS or slot in SET_SLOTS:
         return {"op": "set", "slot": slot, "value": value}
     return {"op": "add", "slot": slot, "value": value}
 
@@ -371,6 +379,17 @@ def read_ops(toks, used, named, v=None):
             ops.append(op_of(slot, value))
             read.update(range(i, i + n))
             i += n
+            continue
+        if w in FLOOR_WORDS and i > 0 and (toks[i - 1] in FLOOR_UP or toks[i - 1] in FLOOR_DOWN) and i - 1 not in read:
+            ops.append({"op": "step", "slot": "floors", "by": 1 if toks[i - 1] in FLOOR_UP else -1})
+            read.update((i - 1, i))
+            if i > 1 and toks[i - 2] in ("one", "1", "a") and i - 2 not in read:
+                read.add(i - 2)                  # "one more floor"
+            i += 1
+            continue
+        if w == "roof" and any(o["slot"] == "roof" for o in ops):
+            read.add(i)                          # "a dome roof": the roof was named, "roof" says nothing more
+            i += 1
             continue
         if w in SIZE_UP or w in SIZE_DOWN:
             ops.append({"op": "step", "slot": "size", "by": 1 if w in SIZE_UP else -1})
