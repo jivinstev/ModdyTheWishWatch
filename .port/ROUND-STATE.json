@@ -596,7 +596,7 @@
   "week": "2026-12-02"
  },
  "host": "vm",
- "pid": 204,
+ "pid": 9436,
  "schema": 1,
  "state": {
   "allow": [
@@ -604,6 +604,13 @@
    "pre-release",
    "merge-fork-prs"
   ],
+  "close_anyway": {
+   "at": "2026-12-03T08:11:14Z",
+   "over": [
+    "ModdyTheWishWatch@1.21.8:release"
+   ],
+   "why": "Owner on #280 (comment 7370709238, posted on the owner's account by the watching Claude session): keep the round open until library 26.3 is pre-released, then close; Moddy-Worlds moves to the 1.0.17 pins next round. Library 1.0.17 is pre-released on every version: 1.21.8 (e9119ec), 1.21.10 (5a33ea2), 1.21.11 (7cba8e2), 26.1.2 (7699d72), 26.2 (037d245), 26.3 (bf4b8d1); five of these were dispatched by hand without from_run after the owner's precompiled-pack regeneration PRs (#287, #289, #296, #301, #309), so the driver's release steps stay blocked in state. Isle's 26.3 rung, KI-26.3-1 and the pack-port issue are left to the owner."
+  },
   "config": {
    "allow": [
     "push-version-branches",
@@ -6342,5 +6349,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T07:38:17Z"
+ "updated_at": "2026-12-03T08:11:14Z"
 }
