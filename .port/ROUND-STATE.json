@@ -3343,12 +3343,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:ci",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 2944,
+    "pstart": "1289979",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-03T03:54:56Z",
+    "status": "running",
     "step": "ci",
     "version": "26.2"
    },
@@ -3612,17 +3616,39 @@
     ],
     "dispatched": "2026-12-03T03:46:07Z",
     "extra": {},
+    "finished": "2026-12-03T03:56:56Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:review",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "pstart": "1289979",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "72241480"
+     ],
+     "findings": [
+      {
+       "failure": "cosmetic",
+       "files": [
+        "src/main/java/com/moddingfromamod/wish/WishExecutor.java",
+        "src/main/java/com/moddingfromamod/compat/CommandStacks.java"
+       ],
+       "lowest": "26.3",
+       "reach": "feature",
+       "title": "26.3: a wish's `say` line is shown in chat under the child's name instead of [wish]",
+       "visibility": "rare",
+       "workaround": "no"
+      }
+     ],
+     "fixed": [],
+     "not_ok": 6,
+     "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.3_review.md"
+    },
     "started": "2026-12-03T03:46:07Z",
-    "status": "running",
+    "status": "ok",
     "step": "review",
     "version": "26.3"
    },
@@ -6098,5 +6124,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T03:54:54Z"
+ "updated_at": "2026-12-03T03:56:56Z"
 }
