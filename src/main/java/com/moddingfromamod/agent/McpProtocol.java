@@ -1246,11 +1246,14 @@ public final class McpProtocol {
             return;
         }
         String id = args.get("id").getAsString();
-        String icon = args.has("icon") && args.get("icon").isJsonPrimitive() ? args.get("icon").getAsString()
-                : com.moddingfromamod.marshal.WatchIcons.forKind(run.plannedKind() == null ? "other" : run.plannedKind());
+        String named = args.has("icon") && args.get("icon").isJsonPrimitive() ? args.get("icon").getAsString() : "";
         AgentBridge.onServerRun(() -> {
             var server = AgentBridge.serverOrNull();
             if (server != null) {
+                // no icon named: the picture of what the recipe makes, as the watch draws it (#311), else its kind's
+                String made = named.isBlank() ? com.moddingfromamod.wish.PresetIcons.forRecipe(id, "") : named;
+                String icon = !made.isBlank() ? made : com.moddingfromamod.marshal.WatchIcons.forKind(
+                        run.plannedKind() == null ? "other" : run.plannedKind());
                 com.moddingfromamod.wish.WishHotbar.pinToBag(server, run.playerId(), id,
                         com.moddingfromamod.wish.WishPresets.labelFor(id), icon);
             }

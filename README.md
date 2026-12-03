@@ -5,6 +5,9 @@ a rule for your world) and it makes it, right there in your game.
 
 - **Single-player.** Moddy is a NeoForge mod for **Minecraft 1.21.8**. Your game is both client and server, so
   there is nothing else to install or host.
+- **Friends can join.** Open your world to LAN and a friend who has the same version of Moddy installed sees Moddy's
+  art from his own copy, with no download. A friend without Moddy is offered it as a resource pack, served from your
+  computer at its address on your home network.
 - **The Apprentice and the Builder** work with no AI and no account: you pick from ready-made parts, or type a
   wish in your own words and the Apprentice matches it to things it can make. Both run on your computer, offline.
 - **Requirements:** NeoForge for Minecraft 1.21.8 and nothing else. Builder and Apprentice powers are compiled when

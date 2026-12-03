@@ -143,11 +143,13 @@ public final class ApprenticeGameTest {
             helper.assertTrue(p.containerMenu instanceof MenuKit.PickMenu && ApprenticeService.pendingOffers(p.getUUID()) >= 1,
                     Component.literal("/wish opened the same page"));
 
-            // "None of these": honest, and the Magician line at most once in ten minutes.
+            // "Not what you meant? Browse" (#203 step 2): it opens the Builder, and the Magician line at most once in ten minutes.
             int mark = MockPlayerNetwork.chat(p).size();
             ApprenticeService.pressForTest(p, ApprenticeWords.NONE);
             long nudges = since(p, mark).stream().filter(l -> l.contains("A Wish Magician could wish for exactly what you typed")).count();
-            helper.assertTrue(since(p, mark).stream().anyMatch(l -> l.contains(ApprenticeWords.NONE_SAID)), Component.literal("None of these is answered"));
+            helper.assertTrue(since(p, mark).stream().anyMatch(l -> l.contains(ApprenticeWords.BROWSE_SAID)), Component.literal("Browse is answered"));
+            helper.assertTrue(p.containerMenu instanceof MenuKit.PickMenu && ApprenticeService.pendingOffers(p.getUUID()) == -1,
+                    Component.literal("and the Builder's menu is what opened, not the same page again"));
             helper.assertValueEqual(nudges, 1L, Component.literal("the Magician line, once"));
 
             // Out of Moddy's Parts: no page, said so, and NO second nudge inside ten minutes.

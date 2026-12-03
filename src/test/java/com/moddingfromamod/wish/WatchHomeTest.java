@@ -24,7 +24,7 @@ class WatchHomeTest {
 
     @Test
     void everyButtonInThePinnedOrderWhenEachApplies() {
-        assertEquals(List.of("📚 My wishes", "✦ Build it myself", "✋ Stop the wish Moddy is making",
+        assertEquals(List.of("📚 My wishes", "✦ Browse Moddy's Parts", "✋ Stop the wish Moddy is making",
                         "🔍 Watch my wish being made", "↩ Undo my last wish: Sparky", "🏠 Take me back",
                         "📖 What do I do now?"),
                 labels(new WatchHome.Facts(true, "ab12cd", "Sparky", true)));

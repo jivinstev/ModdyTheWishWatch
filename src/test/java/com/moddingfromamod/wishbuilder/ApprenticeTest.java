@@ -388,6 +388,61 @@ class ApprenticeTest {
         }
     }
 
+    /** A reader that adds nothing and says how like the wish each tile is: {@code likeness[i]} for tile i. */
+    private static ClauseReader likes(double... likeness) {
+        return new ClauseReader() {
+            @Override
+            public List<ClauseReader.Guess> read(String clause) {
+                return List.of(new ClauseReader.Guess(ClauseReader.NONE, 0.9));
+            }
+
+            @Override
+            public double[] similar(String text, List<String> tiles) {
+                double[] out = new double[tiles.size()];
+                for (int i = 0; i < out.length; i++) {
+                    out[i] = i < likeness.length ? likeness[i] : 0;
+                }
+                return out;
+            }
+        };
+    }
+
+    @Test
+    @DisplayName("#275: an unsure page is reordered by the whole wish, a tile moving up only when it is clearly more like it")
+    void theWholeWishReordersAnUnsurePage() {
+        String wish = "a wolf that zorbles";
+        Apprentice.Answer plain = APPRENTICE.match(wish);
+        assertTrue(plain.offers().size() >= 3, "the test needs a page of three: " + plain.offers());
+        Apprentice.Answer moved = APPRENTICE.match(wish, likes(0, 0, 0.9), 0.5);
+        assertEquals(plain.offers().get(2), moved.offers().get(0), "far more like the wish: first");
+        assertEquals(plain.offers().get(0), moved.offers().get(1));
+        assertEquals(plain.offers().get(1), moved.offers().get(2));
+        assertEquals(plain.offers().subList(3, plain.offers().size()), moved.offers().subList(3, moved.offers().size()));
+        assertEquals(moved.offers().size(), moved.layer().size(), "every tile still says what the layer supplied");
+        assertEquals(plain, APPRENTICE.match(wish, likes(0, Apprentice.RERANK_PULL * 0.9), 0.5),
+                "a little more like the wish is not enough to move a tile up a place");
+        assertEquals(plain, APPRENTICE.match(wish, likes(0.5, 0.4, 0.3, 0.2, 0.1), 0.5), "already in order: unchanged");
+        assertEquals(plain, APPRENTICE.match(wish, says(ClauseReader.NONE, 0.9), 0.5),
+                "a reader that cannot say how alike they are leaves the order alone");
+    }
+
+    @Test
+    @DisplayName("#275: a page whose every word was read is never reordered, however the reader rates its tiles")
+    void aFullyReadPageIsNeverReordered() {
+        for (String wish : List.of("a wolf with wings", "a green dino i can ride")) {
+            assertEquals(APPRENTICE.match(wish), APPRENTICE.match(wish, likes(0, 0, 0, 0, 1), 0.5), wish);
+        }
+    }
+
+    @Test
+    @DisplayName("#275: a tile as the sentence model reads it is its kind and its picks' labels, in the form's slot order")
+    void aTileReadsAsItsKindAndLabels() {
+        Apprentice.Answer a = APPRENTICE.match("a wolf with wings");
+        String text = APPRENTICE.tileText(a.offers().get(0));
+        assertTrue(text.startsWith(TREE.kind(a.offers().get(0).kind()).label()), text);
+        assertTrue(text.split(", ").length >= 2, text);
+    }
+
     @Test
     @DisplayName("words the keywords read are never handed to the layer")
     void aReadClauseIsLeftAlone() {

@@ -169,6 +169,69 @@ public class BuilderEditGameTest {
     }
 
     /**
+     * #202, where it RUNS: right after he makes a Builder cat, the box's idea BUILDS ON that cat (a change the editor
+     * accepts, chosen by the real recommender from his real shelf), and sent from the wish box exactly as offered it
+     * changes that cat in place, nothing new made.
+     */
+    @GameTest(template = "empty_test", batch = "builderNextWishBuildOn", timeoutTicks = 12000)   // sets the acting child
+    public static void theBoxBuildsOnTheCatHeJustMade(GameTestHelper helper) {
+        var child = com.moddingfromamod.testing.MockPlayerNetwork.inLevel(helper, "gtbuildon");
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        child.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        com.moddingfromamod.testing.MockPlayerNetwork.actingChildFor(helper, child);
+        var who = BuilderMake.Who.of(child);
+        var server = helper.getLevel().getServer();
+        long rise = BuilderMake.riseMillis;
+        boolean card = BuilderMake.takeCard;
+        BuilderMake.riseMillis = 0;
+        BuilderMake.takeCard = false;
+        com.moddingfromamod.wish.NextWish.forget(child.getUUID());
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            BuilderMake.riseMillis = rise;
+            BuilderMake.takeCard = card;
+            com.moddingfromamod.wish.NextWish.forget(child.getUUID());
+            com.moddingfromamod.wish.NextWish.randomForTest(null);
+        });
+        BuilderSpec cat = BuilderSpec.read(JsonParser.parseString(
+                "{\"builder\":1,\"kind\":\"creature\",\"from\":\"preset:species/cat\",\"size\":2,\"name\":\"Mittens\"}")
+                .getAsJsonObject());
+        AtomicReference<String> id = new AtomicReference<>();
+        AtomicReference<String> before = new AtomicReference<>();
+        AtomicReference<String> wrong = new AtomicReference<>();
+        onServer(server, () -> BuilderMake.run(server, who, cat, null, protocol(), false, false))
+                .thenAcceptAsync(made -> {
+                    if (made.outcome() != BuilderMake.Outcome.MADE && made.outcome() != BuilderMake.Outcome.PARTIAL) {
+                        wrong.set("the cat was not made: " + made.detail());
+                        return;
+                    }
+                    server.execute(() -> {
+                        com.moddingfromamod.wish.NextWish.randomForTest(new java.util.Random(7));
+                        BuilderSpecStore.Made kept = BuilderSpecStore.get(child.getUUID().toString(), made.madeId());
+                        before.set(kept == null ? null : kept.spec().toString());
+                        var idea = com.moddingfromamod.wish.NextWish.offer(child);
+                        if (idea == null || idea.rung() != com.moddingfromamod.wish.NextWish.Rung.BUILD_ON
+                                || !made.madeId().equals(idea.changeOf())) {
+                            wrong.set("right after the cat, the idea does not build on it: " + idea);
+                            return;
+                        }
+                        if (!com.moddingfromamod.wish.Recommender.offerable(idea.words())) {
+                            wrong.set("the idea is not a sentence the box shows: " + idea.words());
+                            return;
+                        }
+                        com.moddingfromamod.wish.WishCompose.submit(child, idea.words());
+                        id.set(made.madeId());
+                    });
+                });
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+            helper.assertTrue(wrong.get() == null, Component.literal(String.valueOf(wrong.get())));
+            helper.assertTrue(id.get() != null, Component.literal("still making the cat"));
+            BuilderSpecStore.Made kept = BuilderSpecStore.get(child.getUUID().toString(), id.get());
+            helper.assertTrue(kept != null && !kept.spec().toString().equals(before.get()),
+                    Component.literal("the idea sent as offered did not change the cat: " + (kept == null ? null : kept.spec())));
+        });
+    }
+
+    /**
      * step 5, where it RUNS: an idea to change his Builder cat, sent from the wish box exactly as offered
      * ({@code WishCompose.submit}, the box's real Submit), changes that cat in place through the Builder's edit. Sent
      * with other words, the same idea is his own typed wish and changes nothing here.
@@ -206,7 +269,7 @@ public class BuilderEditGameTest {
                     scaleBefore.set(sp == null ? -1 : sp.scale());
                     server.execute(() -> {
                         var idea = new com.moddingfromamod.wish.NextWish.Idea("Make Ideo bigger",
-                                com.moddingfromamod.wish.NextWish.Rung.CHANGE, "", made.madeId(),
+                                com.moddingfromamod.wish.NextWish.Rung.BUILD_ON, "", made.madeId(),
                                 List.of(BuilderEdit.Op.step("size", 1)));
                         // Edited first: his own words, not ours, so nothing here handles it.
                         com.moddingfromamod.wish.NextWish.offerForTest(child.getUUID(), idea);

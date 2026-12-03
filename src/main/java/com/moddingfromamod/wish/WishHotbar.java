@@ -65,6 +65,11 @@ public final class WishHotbar {
     public static final String RECIPE = "mfam_hotbar";
     public static final String OWNER = "mfam_hotbar_owner";
     public static final String ICON = "mfam_hotbar_icon";
+    /**
+     * Custom-data key on a stack taken from the library (#203 step 3, {@link com.moddingfromamod.bag.WishBagLibrary}):
+     * it holds a count, and each wish it makes uses one up. A proxy without it ("Add to hotbar") is never used up.
+     */
+    public static final String LIBRARY = "mfam_hotbar_library";
 
     /** The page's two tiles. */
     public static final String ADD_ID = "hotbar";
@@ -211,6 +216,30 @@ public final class WishHotbar {
     }
 
     /** The recipe this stack makes, or null when it is not a proxy. */
+    /**
+     * This proxy as a full stack of the library ({@link com.moddingfromamod.bag.WishBagLibrary#STACK}), marked so a use
+     * spends one. The same wish, the same owner, the same look: only the count and the mark differ.
+     */
+    public static ItemStack libraryStack(ItemStack proxy) {
+        ItemStack s = proxy.copy();
+        CompoundTag tag = tagOf(s);
+        if (tag == null) {
+            return s;
+        }
+        CompoundTag mine = tag.copy();
+        mine.putBoolean(LIBRARY, true);
+        s.set(DataComponents.CUSTOM_DATA, CustomData.of(mine));
+        s.set(DataComponents.MAX_STACK_SIZE, com.moddingfromamod.bag.WishBagLibrary.STACK);
+        s.setCount(com.moddingfromamod.bag.WishBagLibrary.STACK);
+        return s;
+    }
+
+    /** Was this stack taken from the library, so each use spends one? */
+    public static boolean fromLibrary(ItemStack stack) {
+        CompoundTag tag = tagOf(stack);
+        return tag != null && tag.getBooleanOr(LIBRARY, false);
+    }
+
     public static String recipeOf(ItemStack stack) {
         CompoundTag t = tagOf(stack);
         String r = t == null ? "" : t.getStringOr(RECIPE, "");
@@ -274,7 +303,9 @@ public final class WishHotbar {
         WatchPanel.Cell cell = new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.WISH, name, "",
                 recipeId, "", icon, List.of());
         remove(sp, recipeId);   // never two of one wish
-        takeFromBag(sp, recipeId);   // the bag's copy too: the one handed over now is where he is told it is
+        if (!com.moddingfromamod.bag.WishBagLibrary.on()) {
+            takeFromBag(sp, recipeId);   // the bag's copy too: the one handed over now is where he is told it is
+        }   // the library keeps every wish, always (#203 step 3)
         Inventory inv = sp.getInventory();
         for (int i = 0; i < WishHotbarPlan.SLOTS; i++) {
             if (inv.getItem(i).isEmpty()) {
@@ -396,7 +427,9 @@ public final class WishHotbar {
 
     private static void place(ServerPlayer sp, WatchPanel.Cell cell, int slot) {
         remove(sp, cell.recipeId());   // never two of one wish
-        takeFromBag(sp, cell.recipeId());
+        if (!com.moddingfromamod.bag.WishBagLibrary.on()) {
+            takeFromBag(sp, cell.recipeId());   // the library keeps every wish, always (#203 step 3)
+        }
         sp.getInventory().setItem(slot, proxy(cell, sp.getUUID()));
         showRests(sp);   // a wish still resting in his world shows the time left, whether or not it was off a while
         sp.sendSystemMessage(Component.literal("🎯 On your hotbar, slot " + (slot + 1)
@@ -443,7 +476,7 @@ public final class WishHotbar {
                                    String icon) {
         ServerPlayer sp = server == null || who == null ? null : server.getPlayerList().getPlayer(who);
         if (sp == null || recipeId == null || recipeId.isBlank() || !WatchPinService.bagApplies(sp)
-                || has(sp, recipeId) || inBag(sp, recipeId)) {
+                || (!com.moddingfromamod.bag.WishBagLibrary.on() && has(sp, recipeId)) || inBag(sp, recipeId)) {
             return false;
         }
         WatchPanel.Cell cell = new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.WISH, name, "",
@@ -505,6 +538,9 @@ public final class WishHotbar {
         }
         player.getCooldowns().addCooldown(stack, REST_TICKS);   // at once: a second click inside the fire is no wish
         WishService.Outcome outcome = WishCommands.again(player, recipe);
+        if (fromLibrary(stack) && spends(outcome)) {
+            stack.shrink(1);   // a stack from the library: this wish used one (#203 step 3)
+        }
         // The world's rest, asked AFTER the fire so it answers for what just happened: the rest a fire it allowed
         // started, the time left on one it refused because the wish is still resting (never a fresh rest), none for
         // one it refused for another reason. A charge that does not say keeps the one second above.
@@ -513,6 +549,11 @@ public final class WishHotbar {
             setRest(player, recipe, ticks);
         }
         return new Use(Used.WISHED, outcome);
+    }
+
+    /** Did a fire take a wish (it is being made, or is on its way), so a library stack spends one? */
+    static boolean spends(WishService.Outcome outcome) {
+        return outcome == WishService.Outcome.FULFILLING || outcome == WishService.Outcome.PENDING_ESCALATION;
     }
 
     // ── resting ───────────────────────────────────────────────────────────────────────────────────
