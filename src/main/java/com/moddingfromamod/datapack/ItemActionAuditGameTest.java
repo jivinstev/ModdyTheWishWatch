@@ -79,6 +79,10 @@ public class ItemActionAuditGameTest {
         if (c.has(DataComponents.BLOCKS_ATTACKS)) {
             s.add(Signal.BLOCKS_ATTACKS);
         }
+        // 1.21.11: the base Item.use starts using an item that carries a kinetic weapon (the spears' charge)
+        if (c.has(DataComponents.KINETIC_WEAPON)) {
+            s.add(Signal.KINETIC_WEAPON);
+        }
         return s;
     }
 }

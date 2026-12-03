@@ -19,7 +19,7 @@
   "on_consume": ["eat", "drink"],
   "on_block": ["block"],
   "on_throw_land": ["throw", "spear"],
-  "on_use_done": ["toot", "brush", "look"]
+  "on_use_done": ["toot", "brush", "look", "charge"]
  },
  "actions": {
   "draw": {"what": "draws and shoots an arrow", "redirect": "arrow", "alsoRides": ["on_shot"],
@@ -52,6 +52,10 @@
   "toot": {"what": "is blown", "redirect": "on_use_done", "items": ["minecraft:goat_horn"]},
   "brush": {"what": "brushes", "redirect": "on_use_done", "items": ["minecraft:brush"]},
   "look": {"what": "is looked through", "redirect": "on_use_done", "items": ["minecraft:spyglass"]},
+  "charge": {"what": "is held out to charge", "redirect": "on_use_done",
+             "items": ["minecraft:wooden_spear", "minecraft:stone_spear", "minecraft:copper_spear",
+                       "minecraft:iron_spear", "minecraft:golden_spear", "minecraft:diamond_spear",
+                       "minecraft:netherite_spear"]},
   "bucket": {"what": "fills or empties", "redirect": null,
              "items": ["minecraft:bucket", "minecraft:water_bucket", "minecraft:lava_bucket",
                        "minecraft:powder_snow_bucket"]},
