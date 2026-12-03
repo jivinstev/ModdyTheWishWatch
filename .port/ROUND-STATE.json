@@ -3427,21 +3427,22 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
+    "dispatched": "2026-12-03T04:51:59Z",
     "extra": {},
-    "finished": "2026-12-03T04:51:56Z",
-    "fixes": 0,
+    "finished": "2026-12-03T05:00:19Z",
+    "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:release",
     "kind": "tool",
     "lock": false,
-    "note": "the release run on neoforge-26.2: Port CI (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch failure https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/47035787779",
+    "note": "ModdyTheWishWatch@26.2_release+fix: blocked: blocking: finding S3 the 26.2 release's full tier is red inside a gate body (no re-run applies): ReadyMadePrecompileGameTest.everybuilderpowerismadewithnocompiler, 45 of 739 Builder powers unmade (all the minecraft:spyglass item powers); fi",
     "phase": "overhead",
     "result": {
      "from_run": 47031274421,
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_release.log"
     },
-    "started": "2026-12-03T04:30:38Z",
-    "status": "failed",
+    "started": "2026-12-03T04:51:59Z",
+    "status": "blocked",
     "step": "release",
     "version": "26.2"
    },
@@ -6261,5 +6262,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T04:51:56Z"
+ "updated_at": "2026-12-03T05:00:19Z"
 }
