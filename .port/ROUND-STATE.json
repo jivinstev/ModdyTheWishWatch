@@ -2559,18 +2559,17 @@
     },
     "finished": "2026-12-03T01:25:55Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 2: .1.2/RESIDUE.md | | fork-branches: cascade plan: /home/user/ModdyTheWishWatch/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated) | $ /usr/local/bin/python3 /home/user/mmvu/tools/fork-branches.py cascade --repo /home/user/ModdyTheWishWatch --apply-decisions /home/user/round/decisions/jivinstev__ModdyTheWishWatch.decisions.json --to 26.1.2 --gates ab --untaken-ok /home/user/round/frozen.json | fork-branches: fast-forwarded the local neoforge-1.21.8 2 commit(s) to origin/neoforge-1.21.8 (ef8b0d231bbd) | fork-branches: --apply-decisions REFUSED: the local neoforge-1.21.10 (eba864e3b6d1) has diverged from origin/neoforge-1.21.10 (5a33ea24b65c): 1 commit(s) only here, 2 only on origin. Its merges would start from a wrong merge base: merge origin/neoforge-1.21.10 into it (or reset it to origin/neoforge-1.21.10 if the local commits are not wanted), then run the cascade again",
+    "note": "fixed by ModdyTheWishWatch@26.1.2_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_mergeup.log"
     },
     "started": "2026-12-03T01:25:57Z",
-    "status": "running",
+    "status": "pending",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -5907,5 +5906,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T01:26:20Z"
+ "updated_at": "2026-12-03T01:39:43Z"
 }
