@@ -339,7 +339,7 @@ public class VanillaArtGameTest {
                 helper.fail(Component.literal("a visible frame puts a wooden border round every tile and a seam "
                         + "across the picture"));
             }
-            if (!f.isInvulnerable()) {
+            if (!f.isPermanentlyInvulnerable()) {
                 helper.fail(Component.literal("the picture must not be destroyable by a stray arrow"));
             }
             if (f.getRotation() != 0) {
