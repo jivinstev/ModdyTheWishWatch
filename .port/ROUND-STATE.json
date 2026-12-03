@@ -3157,18 +3157,19 @@
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
     "extra": {},
+    "finished": "2026-12-03T03:33:43Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:reviewref",
     "kind": "tool",
     "lock": false,
+    "note": "a fresh review: REVIEW.md 105 file(s) changed since ffda923, e.g. .port/26.2/REMERGE.json: re-review and name the new commit",
     "phase": "overhead",
-    "pid": 2944,
-    "pstart": "1289979",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_reviewref.log"
+    },
     "started": "2026-12-03T03:27:13Z",
-    "status": "running",
+    "status": "ok",
     "step": "reviewref",
     "version": "26.2"
    },
@@ -6051,5 +6052,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T03:29:14Z"
+ "updated_at": "2026-12-03T03:33:43Z"
 }
