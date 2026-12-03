@@ -26,6 +26,9 @@ class ItemTriggersTest {
         assertConflict("minecraft:ender_pearl", "held", "throw", "on_throw_land");
         assertConflict("minecraft:goat_horn", "held", "toot", "on_use_done");
         assertConflict("minecraft:brush", "held", "brush", "on_use_done");
+        // 1.21.11's spears charge on a click (minecraft:kinetic_weapon): the wish rides the end of the charge
+        assertConflict("minecraft:iron_spear", "held", "charge", "on_use_done");
+        assertOk("minecraft:netherite_spear", "on_use_done");
         assertConflict("minecraft:water_bucket", "held", "bucket", null);
     }
 

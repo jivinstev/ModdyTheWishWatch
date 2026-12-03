@@ -122,6 +122,26 @@ public final class MakeGate {
     }
 
     /**
+     * <b>The world's own limits at a place, asked with no player</b> (#258): what holds a world's creature that asked
+     * for them ({@code WorldWishes.Limits#holdToWorldLimits}). The same rule as a player's creature standing there:
+     * the region at {@code where} answers, else the world's {@code WorldMakes}, each with {@code limits(null)}. A world
+     * that answers nothing for a null player holds nothing.
+     */
+    public static WorldLimits worldLimitsAt(com.moddingfromamod.world.Bases.Pos where) {
+        WorldMakes world = WorldMakes.get();
+        if (world == WorldMakes.NONE || where == null) {
+            return WorldLimits.NONE;
+        }
+        try {
+            WorldLimits l = com.moddingfromamod.world.RegionalMakes.limitsAt(world, where);
+            return l == null ? WorldLimits.NONE : l;
+        } catch (RuntimeException | LinkageError e) {
+            LOGGER.warn("the world's WorldMakes threw on limits for a world's creature: {}", e.toString());
+            return WorldLimits.NONE;
+        }
+    }
+
+    /**
      * The world's limits for this player's thing standing at {@code where} (#182): the region there answers when there
      * is one ({@code WorldRegions}), else as {@link #limits(java.util.UUID)}. What a living body is fitted by.
      */

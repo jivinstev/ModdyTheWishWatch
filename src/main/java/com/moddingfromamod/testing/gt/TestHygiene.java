@@ -30,9 +30,12 @@ import org.slf4j.LoggerFactory;
  * still live — and says so by name, because a leak this catches is still a bug in the test that made it.
  *
  * <p>Attribution is exact for what a body submits synchronously: bodies run one at a time on the
- * server thread, so the runs that appear between "before" and "after" one body are that body's. A run a
- * test submits later (from a driver thread or a {@code runAfterDelay}) is not seen here and stays that
- * test's own job.
+ * server thread, so the runs the server thread submits between "before" and "after" one body are that
+ * body's. Only those are counted. A run another test's driver thread submits while this body runs also
+ * appears between "before" and "after", and it is that other test's wish still in flight: finishing it
+ * here made the other test's next tool call refuse with "already FINISHED" (#244). So a run is this
+ * body's only when the thread running the body submitted it; a run a test submits from a driver thread
+ * or a {@code runAfterDelay} stays that test's own job.
  */
 public final class TestHygiene {
     private static final Logger LOG = LoggerFactory.getLogger("gt-hygiene");
@@ -52,8 +55,9 @@ public final class TestHygiene {
     /** After the body: whatever it put in flight is finished when the test ends, however it ends. */
     public static void after(GameTestHelper helper, String test, Set<UUID> before) {
         List<UUID> mine = new ArrayList<>();
+        String bodyThread = Thread.currentThread().getName();
         for (WishRun r : Marshal.global().live()) {
-            if (!before.contains(r.wishId())) {
+            if (!before.contains(r.wishId()) && bodyThread.equals(r.submittedOn())) {
                 mine.add(r.wishId());
             }
         }

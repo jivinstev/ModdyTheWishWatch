@@ -13,11 +13,11 @@ reviewer may add `missing` (a file that should exist) and `shared` (a shared hel
 the reviewing agent, distinct from the fixer; `commit` is the commit reviewed (`git rev-parse --short HEAD`).
 tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never changes a verdict.
 
-- reviewer: fresh reviewer agent of the keep-current weekly round (week 2026-11-27, session_01Cvm3m5fFikeBACAxaYVzRx), not the fixer
-- date: 2026-11-27
-- commit: d18619b
-- re-review: every row's file checked again at d18619b against neoforge-1.21.8 at the merge-base b7cefc2; of the version-differing files changed since 7c4f679, ModdingFromAModMod, ApprenticeService and BuilderMake have the same version diff as before, WishHotbarGameTest (and the row-made WishHotbar, BuilderPageWarm) only gained renames.tsv's getServer() -> level().getServer() on the authors' new lines, gradle.properties is the derived versions, port-ci.yml is generated CI; behaviour inventory 315 same + 1 changed (RigBundleBroadcastMixin, its item row), 0 unaccounted; 0 not-ok
-- previous: review at 7c4f679 (week 2026-11-26) and its re-check of eda482f, cc3c40b, 7c4f679, 0 not-ok
+- reviewer: fresh reviewer agent of the keep-current weekly round (week 2026-12-02, session_01Cvm3m2EkVNyQwNEMaWhtbU), not the fixer
+- date: 2026-12-02
+- commit: 52e87434
+- re-review: every row checked again at 52e87434 against neoforge-1.21.8 at the merge-base 2eb68ab (check-done added no `?` row: the 146 items equal the rows); of the 108 files changed since d18619b, 96 are now identical to the parent (the authors' change through neoforge-1.21.8, reviewed on main, no version diff); the three version-differing rows touched, ModdingFromAModMod, CallPetsGameTest and LiveFit, have the same version diff as at d18619b (only the authors' context moved); gradle.properties is the derived versions, port-ci.yml is generated CI, branch.properties moved only port_taken/upstream_commit (no build key); no resource group digest and not renames.tsv changed; the authors' new lines scanned for 1.21.9-sensitive calls (getServer, spawn, GameProfile.getName, FMLEnvironment.dist): none; behaviour inventory 315 same + 1 changed (RigBundleBroadcastMixin, its item row), 0 unaccounted (the base INVENTORY.json predates the authors' latest src/, a records refresh, not a finding); the ready-mades.json.gz @2d4232d086f8 row is superseded by @b944b01309f2; 0 not-ok
+- previous: review at d18619b (week 2026-11-27, 0 not-ok), and before it 7c4f679 (week 2026-11-26) and its re-check of eda482f, cc3c40b, 7c4f679, 0 not-ok
 
 | kind | file | verdict | note |
 |---|---|---|---|

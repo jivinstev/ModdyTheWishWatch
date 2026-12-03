@@ -41,6 +41,23 @@ import com.moddingfromamod.testing.gt.GameTestHolder;
 @GameTestHolder(ModdingFromAModMod.MODID)
 public final class MagicBlockGameTest {
 
+    /**
+     * A wait whose budget is real time. A placed block goes off only once its datapack is active, which
+     * takes real time, and a GameTest server ticks as fast as it can: a check that failed sleeps a little
+     * ({@link com.moddingfromamod.test.RealTime#pace}), so the test's tick budget becomes a wall-clock one.
+     * A check that passes costs nothing (#244).
+     */
+    private static Runnable paced(Runnable check) {
+        return () -> {
+            try {
+                check.run();
+            } catch (RuntimeException e) {
+                com.moddingfromamod.test.RealTime.pace();
+                throw e;
+            }
+        };
+    }
+
     private static boolean skipped(GameTestHelper helper) {
         if (!CbScriptCompiler.available()) {
             System.out.println("MAGIC BLOCK: SKIPPED — no CBScript compiler. This proved NOTHING.");
@@ -127,7 +144,7 @@ public final class MagicBlockGameTest {
      * WOULD take Motion, which is how a pad that left every real child standing on it passed here.
      * Found by filming a real client (EffectBlockFilmClientTest).
      */
-    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 600)
+    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 4000)
     public static void aLaunchPadLiftsAPlayerNotJustAMob(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
@@ -140,22 +157,22 @@ public final class MagicBlockGameTest {
                 obj("when", "stepped_on", "who", "everyone", "look", "minecraft:slime_block")), floor);
         BlockPos body = floor.above();
         helper.startSequence()
-                .thenWaitUntil(() -> {
+                .thenWaitUntil(paced(() -> {
                     if (!helper.getLevel().getBlockState(body).is(Blocks.SLIME_BLOCK)) {
                         throw GameTestCompat.assertion("the pad was put down and no body appeared");
                     }
-                })
+                }))
                 .thenExecute(() -> p.teleportTo(body.getX() + 0.5, body.getY() + 1, body.getZ() + 0.5))
-                .thenWaitUntil(() -> {
+                .thenWaitUntil(paced(() -> {
                     if (!p.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION)) {
                         throw GameTestCompat.assertion("a player stood on the launch pad and was given "
                                 + "no levitation — Motion alone never moves a real player");
                     }
-                })
+                }))
                 .thenSucceed();
     }
 
-    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 600)
+    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 4000)
     public static void aPullReachesInsideItsRadiusAndNeverOutsideIt(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
@@ -171,7 +188,8 @@ public final class MagicBlockGameTest {
         var outside = still(helper, EntityTypes.COW, floor.above().west(4));
         double inBefore = inside.position().distanceTo(centre);
         Vec3 outBefore = outside.position();
-        helper.runAfterDelay(80, () -> {
+        // wait (in real time) until the pull has reached the cow, then check what must hold at that moment
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
             double inAfter = inside.position().distanceTo(centre);
             helper.assertTrue(inAfter < inBefore - 0.5,
                     Component.literal("a cow " + String.format("%.2f", inBefore) + " blocks away, inside the radius, was "
@@ -183,11 +201,10 @@ public final class MagicBlockGameTest {
                             + " — a pull with no edge tugs at the whole world"));
             inside.discard();
             outside.discard();
-            helper.succeed();
         });
     }
 
-    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 600)
+    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 4000)
     public static void aStormBlockHitsTheMonsterAndNotTheCow(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
@@ -203,7 +220,8 @@ public final class MagicBlockGameTest {
         LivingEntity cow = still(helper, EntityTypes.COW, floor.above().west(3));
         float monsterHp = monster.getHealth();
         float cowHp = cow.getHealth();
-        helper.runAfterDelay(60, () -> {
+        // wait (in real time) until the husk is struck; the cow must be untouched at that moment
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
             helper.assertTrue(!monster.isAlive() || monster.getHealth() < monsterHp,
                     Component.literal("the storm block never struck the husk within its radius"));
             helper.assertTrue(cow.isAlive() && cow.getHealth() >= cowHp,
@@ -211,11 +229,10 @@ public final class MagicBlockGameTest {
                             + "harmful block must leave his animals alone unless he asked"));
             monster.discard();
             cow.discard();
-            helper.succeed();
         });
     }
 
-    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 800)
+    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 4000)
     public static void aFillSkipsTheChestAndIsTakenBackOnUndo(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
@@ -234,11 +251,11 @@ public final class MagicBlockGameTest {
         BlockPos above = floor.above().above();
         AtomicReference<ToolResult> undo = new AtomicReference<>();
         helper.startSequence()
-                .thenWaitUntil(() -> {
+                .thenWaitUntil(paced(() -> {
                     if (!helper.getLevel().getBlockState(above).is(Blocks.GLASS)) {
                         throw GameTestCompat.assertion("the space round the block never filled");
                     }
-                })
+                }))
                 .thenExecute(() -> {
                     helper.assertTrue(helper.getLevel().getBlockState(chest).is(Blocks.CHEST),
                             Component.literal("the fill replaced the CHEST"));
@@ -251,11 +268,11 @@ public final class MagicBlockGameTest {
                     t.setDaemon(true);
                     t.start();
                 })
-                .thenWaitUntil(() -> {
+                .thenWaitUntil(paced(() -> {
                     if (undo.get() == null) {
                         throw GameTestCompat.assertion("remove_item has not answered yet");
                     }
-                })
+                }))
                 .thenExecute(() -> {
                     helper.assertTrue(!undo.get().isError(), Component.literal("undo refused: " + undo.get().text()));
                     int glass = 0;
@@ -294,7 +311,7 @@ public final class MagicBlockGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 600)
+    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 4000)
     public static void aBlockThatGoesOffWhenBrokenGivesASurpriseAndNotItself(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
@@ -309,13 +326,13 @@ public final class MagicBlockGameTest {
         BlockPos body = floor.above();
         AABB round = new AABB(body).inflate(3);
         helper.startSequence()
-                .thenWaitUntil(() -> {
+                .thenWaitUntil(paced(() -> {
                     if (!helper.getLevel().getBlockState(body).is(Blocks.GOLD_BLOCK)) {
                         throw GameTestCompat.assertion("the block was put down and no body appeared");
                     }
-                })
+                }))
                 .thenExecute(() -> helper.getLevel().destroyBlock(body, true))
-                .thenWaitUntil(() -> {
+                .thenWaitUntil(paced(() -> {
                     boolean present = !helper.getLevel().getEntitiesOfClass(ItemEntity.class, round,
                             e -> e.getItem().is(Items.DIAMOND)).isEmpty();
                     boolean surprise = !helper.getLevel().getEntitiesOfClass(
@@ -323,7 +340,7 @@ public final class MagicBlockGameTest {
                     if (!present && !surprise) {
                         throw GameTestCompat.assertion("breaking it produced neither a present nor a surprise");
                     }
-                })
+                }))
                 .thenExecute(() -> {
                     helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, round,
                                     e -> e.getItem().is(Items.GOLD_BLOCK)).isEmpty(),
@@ -342,7 +359,7 @@ public final class MagicBlockGameTest {
      * back as a keepsake he could not place, because make_item demanded an effect. It is a body he
      * puts down and breaks, and breaking it hands it back.
      */
-    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 600)
+    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 4000)
     public static void aBlockWithNoPowerIsStillABlockHePlacesAndGetsBack(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
@@ -362,19 +379,19 @@ public final class MagicBlockGameTest {
         BlockPos body = floor.above();
         AABB round = new AABB(body).inflate(3);
         helper.startSequence()
-                .thenWaitUntil(() -> {
+                .thenWaitUntil(paced(() -> {
                     if (!helper.getLevel().getBlockState(body).is(Blocks.PRISMARINE_BRICKS)) {
                         throw GameTestCompat.assertion("the block was put down and no body appeared");
                     }
-                })
+                }))
                 .thenExecute(() -> helper.getLevel().destroyBlock(body, true))
-                .thenWaitUntil(() -> {
+                .thenWaitUntil(paced(() -> {
                     boolean back = p.getInventory().getNonEquipmentItems().stream()
                             .anyMatch(s -> !s.isEmpty() && s.getHoverName().getString().equals(name));
                     if (!back) {
                         throw GameTestCompat.assertion("breaking it did not hand the block back");
                     }
-                })
+                }))
                 .thenExecute(() -> {
                     helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, round,
                                     e -> e.getItem().is(Items.PRISMARINE_BRICKS)).isEmpty(),
