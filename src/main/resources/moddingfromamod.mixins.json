@@ -8,6 +8,7 @@
     "BatRideMixin",
     "BookTextMixin",
     "CarrierGlowFlagMixin",
+    "CommandSourceStackNamedInvoker",
     "DisplayLightInvoker",
     "DisplayPoseInvoker",
     "ItemDisplayItemInvoker",

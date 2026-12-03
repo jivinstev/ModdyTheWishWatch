@@ -36,6 +36,7 @@ integrated server). Needed in single-player: yes for every row, which is why eac
 | `BatRideMixin` | `moddingfromamod.mixins.json` | `Bat#customServerAiStep`, `#tick`, `#setResting` | `@Inject` HEAD (two cancellable) | a bat carrying a ridden flying creature does not flutter off or rest on its own |
 | `BookTextMixin` | `moddingfromamod.mixins.json` | `ServerGamePacketListenerImpl#updateBookContents`, `#signBook` | `@Inject` HEAD, cancellable | a book's pages and title pass the placed-text check |
 | `CarrierGlowFlagMixin` | `moddingfromamod.mixins.json` | `Entity#setSharedFlag` | `@Inject` HEAD, cancellable | a rig carrier (or hit proxy) never raises its shared glowing flag, so only the rig glows |
+| `CommandSourceStackNamedInvoker` | `moddingfromamod.mixins.json` | `CommandSourceStack#<init>` (the private one taking a `NamesProvider`) | `@Invoker` | a wish's command source runs as the child but keeps the fixed name "wish" (26.3 names a source with an entity after it) |
 | `DisplayLightInvoker` | `moddingfromamod.mixins.json` | `Display#getPackedBrightnessOverride`, `#setBrightnessOverride` | `@Invoker` | the display rig sets a display's light by its field, not a save/load round trip |
 | `DisplayPoseInvoker` | `moddingfromamod.mixins.json` | `Display` transformation and interpolation setters | `@Invoker` | the display rig poses a display by its fields |
 | `ItemDisplayItemInvoker` | `moddingfromamod.mixins.json` | `Display.ItemDisplay#getItemStack`, `#setItemStack` | `@Invoker` | the display rig sets an item display's item by its field |

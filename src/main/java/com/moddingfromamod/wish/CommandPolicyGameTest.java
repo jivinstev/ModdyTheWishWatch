@@ -48,6 +48,26 @@ public class CommandPolicyGameTest {
         helper.succeed();
     }
 
+    /**
+     * A wish's command source runs as the child but is named "wish", so its {@code say} line reads
+     * {@code [wish] ...}, never as words the child typed. 26.3 names a source with an entity after
+     * that entity; {@code compat/CommandStacks} (through its invoker mixin) keeps the fixed name.
+     */
+    @GameTest(template = "empty_test", batch = BATCH)
+    public static void aWishSpeaksAsTheWishNotAsTheChild(GameTestHelper helper) {
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer child = com.moddingfromamod.testing.MockPlayerNetwork.inLevel(helper);
+        CommandSourceStack stack = com.moddingfromamod.compat.CommandStacks.of(level.getServer(),
+                child.position(), net.minecraft.world.phys.Vec2.ZERO, level,
+                net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER, Component.literal("wish"),
+                level.getServer(), child);
+        helper.assertTrue(stack.getEntity() == child, Component.literal("the wish's source does not run as the child"));
+        helper.assertTrue("wish".equals(stack.getTextName()) && "wish".equals(stack.getDisplayName().getString()),
+                Component.literal("a wish's source is named '" + stack.getTextName() + "' / '"
+                        + stack.getDisplayName().getString() + "', not 'wish': its say line would read as the child's"));
+        helper.succeed();
+    }
+
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 1200)
     public static void runCommandAnswersLocateWithWhereToStand(GameTestHelper helper) {
         AtomicReference<ToolResult> biome = new AtomicReference<>();
