@@ -596,7 +596,7 @@
   "week": "2026-12-02"
  },
  "host": "vm",
- "pid": 9436,
+ "pid": 9463,
  "schema": 1,
  "state": {
   "allow": [
@@ -6326,15 +6326,19 @@
     "close": true,
     "deps": [],
     "dirs": [],
+    "dispatched": "2026-12-03T08:11:21Z",
     "extra": {},
     "fixes": 0,
     "fork": "",
+    "host": "vm",
     "id": "round:close",
     "kind": "agent",
     "lock": false,
     "phase": "overhead",
+    "pstart": "355502",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-03T08:11:53Z",
+    "status": "running",
     "step": "close",
     "version": ""
    }
@@ -6349,5 +6353,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T08:11:14Z"
+ "updated_at": "2026-12-03T08:12:14Z"
 }
