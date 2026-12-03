@@ -1942,22 +1942,22 @@
     ],
     "dispatched": "2026-12-02T22:36:55Z",
     "extra": {},
-    "finished": "2026-12-02T22:47:33Z",
+    "finished": "2026-12-03T00:37:34Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:release",
     "kind": "tool",
     "lock": false,
-    "note": "retried at 2026-12-03T00:22:15Z: see the owner's decision in the job",
+    "note": "the release run on neoforge-1.21.10: no Actions run appeared for 5287a64dd55c224d50b0a406 in 15 min (workflow_dispatch)",
     "phase": "overhead",
-    "pid": 3120,
-    "pstart": "187932",
     "result": {
-     "dispatching_at": "2026-12-03T00:22:20Z"
+     "dispatched_at": "2026-12-03T00:22:20Z",
+     "dispatching_at": "2026-12-03T00:22:20Z",
+     "from_run": 46970670233,
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_release.log"
     },
     "started": "2026-12-03T00:22:18Z",
-    "status": "running",
+    "status": "failed",
     "step": "release",
     "version": "1.21.10"
    },
@@ -5897,5 +5897,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T00:22:21Z"
+ "updated_at": "2026-12-03T00:37:34Z"
 }
