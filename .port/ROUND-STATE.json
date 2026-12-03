@@ -3428,22 +3428,20 @@
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
     "extra": {},
+    "finished": "2026-12-03T04:51:56Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:release",
     "kind": "tool",
     "lock": false,
+    "note": "the release run on neoforge-26.2: Port CI (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch failure https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/47035787779",
     "phase": "overhead",
-    "pid": 2944,
-    "pstart": "1289979",
     "result": {
-     "dispatched_at": "2026-12-03T04:30:39Z",
-     "dispatching_at": "2026-12-03T04:30:39Z",
-     "from_run": 47031274421
+     "from_run": 47031274421,
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_release.log"
     },
     "started": "2026-12-03T04:30:38Z",
-    "status": "running",
+    "status": "failed",
     "step": "release",
     "version": "26.2"
    },
@@ -3966,12 +3964,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:ci",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 2944,
+    "pstart": "1289979",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-03T04:39:12Z",
+    "status": "running",
     "step": "ci",
     "version": "26.3"
    },
@@ -6259,5 +6261,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T04:39:09Z"
+ "updated_at": "2026-12-03T04:51:56Z"
 }
