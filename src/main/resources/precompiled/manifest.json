@@ -1,5 +1,5 @@
 {
   "_comment": "#2655: the ready-made packs compiled at build time, so no Builder or Apprentice power waits for a compile. Generated: do not edit. Regenerate with ./tools/precompile-ready-mades.sh (PrecompiledFingerprintTest fails Gate A when it is stale).",
   "fingerprint": "cc16e20fcb579b79895849c09f93c22a23c6b143ce08561f9f6a9de88cdb547d",
-  "entries": 152
+  "entries": 164
 }
