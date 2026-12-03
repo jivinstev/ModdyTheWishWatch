@@ -319,7 +319,8 @@ public final class ApprenticeService {
             if (!MagicianDoor.offered(p)) {
                 // #78: with the Magician off there is nobody to wish it from scratch, so no "✪" tile that would only send
                 // the words back here. Instead: other words, or the Builder; and for the host, where the setup is.
-                p.sendSystemMessage(Component.literal(ApprenticeWords.NO_MAGICIAN_TRY).withStyle(ChatFormatting.AQUA));
+                p.sendSystemMessage(Component.literal(settings.showsBrowse() ? ApprenticeWords.NO_MAGICIAN_TRY
+                        : ApprenticeWords.NO_MAGICIAN_TRY_WORDS).withStyle(ChatFormatting.AQUA));
                 hostTurnOn(p);
                 return false;
             }
@@ -327,7 +328,7 @@ public final class ApprenticeService {
             // whole wish without his say. The page opens with its one honest tile, "Ask Moddy instead".
             PENDING.put(p.getUUID(), new Pending(List.of(), words, source, settings, null));
             MenuKit.pick(p, "apprentice", ApprenticeWords.page(settings.allow(), LibraryPresets.SHIPPED, tree(settings.allow()),
-                    List.of(), true, priced), ApprenticeService::press);
+                    List.of(), null, null, true, priced, false, settings.showsBrowse()), ApprenticeService::press);
             return true;
         }
         PENDING.put(p.getUUID(), new Pending(answer.offers(), crafter ? "" : words, source, settings, crafter ? null : name));
@@ -344,7 +345,7 @@ public final class ApprenticeService {
             }
         }
         PickPage page = ApprenticeWords.page(settings.allow(), LibraryPresets.SHIPPED, tree(settings.allow()),
-                answer.offers(), tagged ? answer : null, tagged ? notes : null, offered, priced, offered);
+                answer.offers(), tagged ? answer : null, tagged ? notes : null, offered, priced, offered, settings.showsBrowse());
         page = com.moddingfromamod.wishbuilder.ApprenticeFit.page(page, shown.locked());
         MenuKit.pick(p, "apprentice", page, ApprenticeService::press);
         return true;
@@ -399,11 +400,20 @@ public final class ApprenticeService {
             p.closeContainer();
             return;
         }
+        if (ApprenticeWords.BROWSE.equals(id)) {
+            browse(p);
+            return;
+        }
         if (ApprenticeWords.NONE.equals(id)) {
             p.closeContainer();
             if (pending.words().isEmpty() || !MagicianDoor.offered(p)) {
-                // a Crafter, or anyone while the Magician is off (#78): the Builder has every Part; nothing goes on
-                p.sendSystemMessage(Component.literal(ApprenticeWords.NONE_SAID).withStyle(ChatFormatting.AQUA));
+                // a Crafter, or anyone while the Magician is off (#78): the tile was ✦ Browse where the world shows it
+                // (#203 step 2), else "None of these"; nothing goes on to an agent
+                if (pending.settings().showsBrowse()) {
+                    browse(p);
+                } else {
+                    p.sendSystemMessage(Component.literal(ApprenticeWords.NONE_SAID).withStyle(ChatFormatting.AQUA));
+                }
                 nudge(p);
             } else {
                 // A Magician: the same words, to the agent, as the wish they always were.
@@ -426,6 +436,13 @@ public final class ApprenticeService {
         // quite right is changed after, free once (FreeEdit), from the thing's page on his watch.
         BuilderMenus.makeApprentice(p, pending.settings(), tree(pending.settings().allow()), pending.offers().get(n),
                 pending.name());
+    }
+
+    /** "Not what you meant? Browse" (#203 step 2): the Builder's menus, from the page that was not quite right. */
+    private static void browse(ServerPlayer p) {
+        p.closeContainer();
+        p.sendSystemMessage(Component.literal(ApprenticeWords.BROWSE_SAID).withStyle(ChatFormatting.AQUA));
+        BuilderMenus.open(p);
     }
 
     /** The one line about Wish Magicians, at most once in ten minutes (docs/OPEN_DOOR_PLAN.md §5). */

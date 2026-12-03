@@ -111,14 +111,14 @@ public final class MagicianOffOffersGameTest {
                         Component.literal(who + ": control: the Apprentice's page opened"));
                 String tiles = tilesOf(p);
                 helper.assertFalse(saysMagicianWorks(tiles), Component.literal(who + ": no ✪ tile on the page: " + tiles));
-                helper.assertTrue(tiles.contains(ApprenticeWords.NONE_LABEL), Component.literal(who + ": its last tile is "
-                        + "\"None of these\": " + tiles));
+                helper.assertTrue(tiles.contains(ApprenticeWords.BROWSE_LABEL), Component.literal(who + ": its last tile is "
+                        + "✦ Browse (#203 step 2): " + tiles));
                 mark = MockPlayerNetwork.chat(p).size();
                 int book = WishBook.get(p.getServer()).recent(40).size();
                 ApprenticeService.pressForTest(p, ApprenticeWords.NONE);
                 said = since(p, mark);
-                helper.assertTrue(said.stream().anyMatch(l -> l.contains(ApprenticeWords.NONE_SAID)),
-                        Component.literal(who + ": pressed, it points at the Builder: " + said));
+                helper.assertTrue(said.stream().anyMatch(l -> l.contains(ApprenticeWords.BROWSE_SAID)),
+                        Component.literal(who + ": pressed, it opens the Builder: " + said));
                 helper.assertValueEqual(ApprenticeService.pendingOffers(p.getUUID()), -1,
                         Component.literal(who + ": and does not open the same page again"));
                 helper.assertValueEqual(WishBook.get(p.getServer()).recent(40).size(), book,
@@ -155,8 +155,8 @@ public final class MagicianOffOffersGameTest {
             p.closeContainer();
             WishService.submit(p, "a lion", WishSource.TYPED);
             String crafterTiles = tilesOf(p);
-            helper.assertTrue(crafterTiles.contains(ApprenticeWords.NONE_LABEL) && !saysMagicianWorks(crafterTiles),
-                    Component.literal("a Crafter's page ends in \"None of these\": " + crafterTiles));
+            helper.assertTrue(crafterTiles.contains(ApprenticeWords.BROWSE_LABEL) && !saysMagicianWorks(crafterTiles),
+                    Component.literal("a Crafter's page ends in ✦ Browse: " + crafterTiles));
             p.closeContainer();
         } finally {
             SettingsCommand.hostForTest(null);
