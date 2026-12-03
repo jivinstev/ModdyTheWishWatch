@@ -2956,21 +2956,20 @@
     ],
     "dispatched": "2026-12-03T03:34:16Z",
     "extra": {},
-    "finished": "2026-12-03T03:34:13Z",
+    "finished": "2026-12-03T03:35:59Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:release",
     "kind": "tool",
     "lock": false,
-    "note": "the release run on neoforge-26.1.2: Port CI (NeoForge 26.1.2.130 (Minecraft 26.1.2)) workflow_dispatch failure https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/47027607486",
+    "note": "ModdyTheWishWatch@26.1.2_release+fix: blocked: A finding for the owner: a code fix is needed, and this release cannot take it. Under #344 the release acts on the merged sha, so I made no commit.",
     "phase": "overhead",
     "result": {
      "from_run": 47020313529,
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_release.log"
     },
     "started": "2026-12-03T03:34:16Z",
-    "status": "running",
+    "status": "blocked",
     "step": "release",
     "version": "26.1.2"
    },
@@ -6055,5 +6054,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T03:34:36Z"
+ "updated_at": "2026-12-03T03:35:59Z"
 }
