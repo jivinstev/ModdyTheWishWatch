@@ -29,10 +29,11 @@ public final class KeptHandOver {
 
     /**
      * Hand one kept make over. {@code label} is what its hotbar wish is called (already child-safe: a make's name or a
-     * taught recipe's label, as the watch shows it); {@code real}: the real item is already his.
+     * taught recipe's label, as the watch shows it); {@code icon} the picture it wears (the made thing's own, #311;
+     * blank for its kind's); {@code real}: the real item is already his.
      */
     public static void give(MinecraftServer server, UUID who, String makeId, String kind, String recipe, String label,
-                            MakeFacts facts, boolean real) {
+                            String icon, MakeFacts facts, boolean real) {
         int slot = -1;
         if (!real) {
             ServerPlayer p = server.getPlayerList().getPlayer(who);
@@ -40,7 +41,8 @@ public final class KeptHandOver {
                 LOGGER.info("kept make {}: he left before it could be handed over (it is on his shelf)", makeId);
                 return;
             }
-            slot = WishHotbar.addKept(p, recipe, label, com.moddingfromamod.marshal.WatchIcons.forKind(kind));
+            slot = WishHotbar.addKept(p, recipe, label,
+                    icon == null || icon.isBlank() ? com.moddingfromamod.marshal.WatchIcons.forKind(kind) : icon);
             if (slot < -1) {
                 return;   // no room anywhere: he was told; it is on his shelf
             }
@@ -83,6 +85,7 @@ public final class KeptHandOver {
             String recipe = taught.get(taught.size() - 1);
             boolean real = landing == Landing.KEPT_AS_ITEM && "item".equals(kind);
             give(server, run.playerId(), made.isEmpty() ? recipe : made, kind, recipe, WishPresets.labelFor(recipe),
+                    PresetIcons.forRecipe(recipe, ""),   // what the recipe makes, as the watch draws it (#311)
                     MakeFactsLookup.forRecipe(server, run.playerId(), recipe), real);
         });
     }
