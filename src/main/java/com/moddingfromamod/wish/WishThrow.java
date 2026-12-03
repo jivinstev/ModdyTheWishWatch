@@ -169,10 +169,28 @@ public final class WishThrow {
         }
     }
 
-    /** The use back in his inventory (it joins its own stack); a full inventory loses nothing: the bag refills. */
+    /**
+     * The use back on its own stack (or a free slot). It is a library use, not a wished thing, so it never goes through
+     * a hand-over: with no stack of it and no free slot it is not put anywhere, and the bag refills the library as it
+     * always does.
+     */
     private static void giveBack(ServerPlayer thrower, Projectile wish) {
-        if (wish instanceof Snowball s) {
-            thrower.getInventory().add(s.getItem().copyWithCount(1));
+        if (!(wish instanceof Snowball s)) {
+            return;
+        }
+        ItemStack use = s.getItem().copyWithCount(1);
+        var inv = thrower.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack here = inv.getItem(i);
+            if (ItemStack.isSameItemSameComponents(here, use) && here.getCount() < here.getMaxStackSize()) {
+                here.grow(1);
+                inv.setChanged();
+                return;
+            }
+        }
+        int free = inv.getFreeSlot();
+        if (free >= 0) {
+            inv.setItem(free, use);
         }
     }
 
