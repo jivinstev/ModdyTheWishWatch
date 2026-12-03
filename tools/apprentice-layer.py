@@ -291,8 +291,33 @@ STYLES = {
     "plain": "the plainest, most direct wording a child would use, with small variations and common synonyms",
     "slang": "kid slang and sloppy typing: run-ons, missing words, simple spelling mistakes, 'like', 'kinda', 'sooo', but still recognisable",
     "describe": "describing what it LOOKS like or what it DOES instead of naming it",
-    "compare": "comparing it to an animal, a thing or something from games or cartoons ('like a ...')",
+    "compare": "comparing it to a thing, a place or something from games or cartoons ('like a ...'); never to a real "
+               "animal, creature or character unless the detail itself is about one",
 }
+# What an example clause may not name unless its pick is about it: real animals and creatures. A comparison ("like a
+# cheetah") is never what a pick needs, and a creature named in training is one the layer can never be tested on.
+ANIMALS = tuple("""alligator ant ape axolotl badger bat bear beaver bee beetle bird bison boar buffalo bull bunny butterfly
+camel cat caterpillar cheetah chicken chimp chimpanzee cobra cow coyote crab crane crocodile crow deer dinosaur dog
+dolphin donkey dove dragonfly duck eagle eel elephant elk falcon ferret fish flamingo fly fox frog gazelle gecko
+giraffe goat goldfish goose gorilla grasshopper hamster hare hawk hedgehog hen heron hippo hippopotamus horse
+hummingbird hyena iguana jaguar jellyfish kangaroo koala ladybug lamb leopard lion lizard llama lobster mammoth
+meerkat mole monkey moose mosquito moth mouse mule octopus orca ostrich otter owl ox panda panther parrot peacock
+pelican penguin pig pigeon pony porcupine possum puppy rabbit raccoon ram rat raven reindeer rhino rhinoceros rooster
+salamander scorpion seal shark sheep shrimp skunk sloth slug snail snake sparrow spider squid squirrel stingray swan
+tiger toad tortoise turkey turtle walrus wasp weasel whale wolf wolverine worm yak zebra""".split())
+_ANIMAL_RE = None
+
+
+def names_other_animal(clause, about):
+    """The animals a clause names that its pick (`about`: its key, label and words, as one text) does not: such a
+    clause is dropped as it is written. Plurals count ('like wolves' names a wolf)."""
+    import re
+    global _ANIMAL_RE
+    if _ANIMAL_RE is None:
+        _ANIMAL_RE = re.compile(r"(?<![a-z])(" + "|".join(sorted(ANIMALS, key=len, reverse=True)) + r")(?:e?s)?(?![a-z])")
+    found = {m.group(1) for m in _ANIMAL_RE.finditer(clause.lower())}
+    mine = {m.group(1) for m in _ANIMAL_RE.finditer(about.lower())}
+    return sorted(found - mine)
 EXAMPLE_MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5")     # never the model that wrote a test set (Opus)
 
 
@@ -331,7 +356,8 @@ def cmd_examples(args):
         for sk, v in A.json_block(text).items():
             for t in v:
                 t = str(t).lower().strip()
-                if sk in short and t and t not in banned and not held.search(t):
+                about = " ".join([short.get(sk, ""), picks[short[sk]][1], " ".join(picks[short[sk]][2])]) if sk in short else ""
+                if sk in short and t and t not in banned and not held.search(t) and not names_other_animal(t, about):
                     rows.append({"key": short[sk], "t": t, "m": model, "s": style})
         return rows, usd
 
