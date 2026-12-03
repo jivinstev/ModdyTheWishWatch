@@ -3764,15 +3764,16 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
+    "dispatched": "2026-12-03T04:14:11Z",
     "extra": {},
     "finished": "2026-12-03T04:14:09Z",
-    "fixes": 0,
+    "fixes": 1,
     "flaky_retry": "rk-branches.py ci --repo /home/user/ModdyTheWishWatch/build/fork-branches/26.3 --target 26.3 --modid moddingfromamod --run --kit-version 102 | fork-branches: neoforge-26.3: python3 tools/port-ci.py --repo <its checkout> --modid moddingfromamod --gatec none --kit-version 102 --branch neoforge-26.3 | fork-branches: the checkout is on neoforge-26.3 with uncommitted changes: commit or stash them first",
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:gates",
     "kind": "tool",
     "lock": true,
-    "note": "fork-branches.py exit 2:  /usr/local/bin/python3 /home/user/mmvu/tools/fork-branches.py ci --repo /home/user/ModdyTheWishWatch/build/fork-branches/26.3 --target 26.3 --modid moddingfromamod --run --kit-version 102 | fork-branches: neoforge-26.3: python3 tools/port-ci.py --repo <its checkout> --modid moddingfromamod --gatec none --kit-version 102 --branch neoforge-26.3 | fork-branches: the checkout is on neoforge-26.3 with uncommitted changes: commit or stash them first | $ /usr/local/bin/python3 /home/user/mmvu/tools/fork-branches.py ci --repo /home/user/ModdyTheWishWatch/build/fork-branches/26.3 --target 26.3 --modid moddingfromamod --run --kit-version 102 | fork-branches: neoforge-26.3: python3 tools/port-ci.py --repo <its checkout> --modid moddingfromamod --gatec none --kit-version 102 --branch neoforge-26.3 | fork-branches: the checkout is on neoforge-26.3 with uncommitted changes: commit or stash them first",
+    "note": "fixed by ModdyTheWishWatch@26.3_gates+fix; runs again",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_gates.log"
@@ -3784,8 +3785,8 @@
       "what": "ModdyTheWishWatch@26.3:gates failed (repo <its checkout> --modid moddingfromamod --gatec none --kit-version 102 --branch neoforge-26.3 | fork-branches: the checkout is on neoforge-26.3 with uncommitted changes: commit or stash them first): run once more, no fixer"
      }
     ],
-    "started": "2026-12-03T04:14:09Z",
-    "status": "failed",
+    "started": "2026-12-03T04:14:11Z",
+    "status": "pending",
     "step": "gates",
     "version": "26.3"
    },
@@ -6201,5 +6202,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T04:14:09Z"
+ "updated_at": "2026-12-03T04:14:52Z"
 }
