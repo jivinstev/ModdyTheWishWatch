@@ -3372,12 +3372,19 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 2944,
+    "pstart": "1289979",
+    "result": {
+     "dispatched_at:arena": "2026-12-03T04:22:16Z",
+     "dispatched_for:arena": 47031274421
+    },
+    "started": "2026-12-03T04:22:14Z",
+    "status": "running",
     "step": "depgate",
     "version": "26.2"
    },
@@ -3768,19 +3775,21 @@
     ],
     "dispatched": "2026-12-03T04:14:11Z",
     "extra": {},
-    "finished": "2026-12-03T04:14:09Z",
+    "finished": "2026-12-03T04:26:14Z",
     "fixes": 1,
-    "flaky_retry": "rk-branches.py ci --repo /home/user/ModdyTheWishWatch/build/fork-branches/26.3 --target 26.3 --modid moddingfromamod --run --kit-version 102 | fork-branches: neoforge-26.3: python3 tools/port-ci.py --repo <its checkout> --modid moddingfromamod --gatec none --kit-version 102 --branch neoforge-26.3 | fork-branches: the checkout is on neoforge-26.3 with uncommitted changes: commit or stash them first",
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:gates",
     "kind": "tool",
     "lock": true,
-    "note": "fixed by ModdyTheWishWatch@26.3_gates+fix; runs again",
+    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records b95d2fbfd2ba",
     "phase": "overhead",
-    "pid": 2944,
-    "pstart": "1289979",
     "result": {
+     "ci_record": true,
+     "flaky": "passed on its one retry, after: rk-branches.py ci --repo /home/user/ModdyTheWishWatch/build/fork-branches/26.3 --target 26.3 --modid moddingfromamod --run --kit-version 102 | fork-branches: neoforge-26.3: python3 tools/port-ci.py --repo <its checkout> --modid moddingfromamod --gatec none --kit-version 102 --branch neoforge-26.3 | fork-branches: the checkout is on neoforge-26.3 with uncommitted changes: commit or stash them first",
+     "gate_b": "the PR's CI",
+     "gated_at": 1796271295.7289944,
+     "gated_head": "17dbd9012d7b712a3f8fcfaad3e0df0c5bc0069d",
+     "head_after": "b95d2fbfd2babb39a3cd84b2887e9a98229b46e6",
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_gates.log"
     },
     "standing_calls": [
@@ -3788,10 +3797,15 @@
       "answer": "flaky_on_retry",
       "at": "2026-12-03T04:14:06Z",
       "what": "ModdyTheWishWatch@26.3:gates failed (repo <its checkout> --modid moddingfromamod --gatec none --kit-version 102 --branch neoforge-26.3 | fork-branches: the checkout is on neoforge-26.3 with uncommitted changes: commit or stash them first): run once more, no fixer"
+     },
+     {
+      "answer": "flaky_on_retry",
+      "at": "2026-12-03T04:26:14Z",
+      "what": "ModdyTheWishWatch@26.3:gates: green on its retry, recorded flaky"
      }
     ],
     "started": "2026-12-03T04:14:54Z",
-    "status": "running",
+    "status": "ok",
     "step": "gates",
     "version": "26.3"
    },
@@ -6207,5 +6221,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T04:22:14Z"
+ "updated_at": "2026-12-03T04:26:14Z"
 }
