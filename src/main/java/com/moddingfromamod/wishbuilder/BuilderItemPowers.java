@@ -69,7 +69,16 @@ public final class BuilderItemPowers {
 
         /** Does it fit this stock item (its trigger, and its {@code only} list)? */
         public boolean fits(Stock s) {
-            return s != null && shapes.contains(s.shape()) && (only.isEmpty() || only.contains(s.id()));
+            return s != null && fitsTrigger(s.shape()) && (only.isEmpty() || only.contains(s.id()));
+        }
+
+        /**
+         * Does it fit an item with this trigger? Its own list, and one rule (#234): a thing he USES and finishes (blows a
+         * horn, brushes, looks through a spyglass) fires where he is pointing or on him, exactly as a held wand does
+         * ({@code items/shape_on_use_done.cbs}), so every held power fits it too.
+         */
+        public boolean fitsTrigger(String shape) {
+            return shapes.contains(shape) || USE_DONE.equals(shape) && shapes.contains(WAND);
         }
     }
 
@@ -83,6 +92,7 @@ public final class BuilderItemPowers {
     private static final String LEGS = "worn_legs";
     private static final String FEET = "worn_feet";
     private static final String EAT = "on_consume";
+    private static final String USE_DONE = "on_use_done";
 
     /** The triggers whose power lands near where the item FALLS, not on a mob he hit: they spare players. */
     public static final List<String> RANGED = List.of(SHOOT, THROW);
@@ -151,6 +161,9 @@ public final class BuilderItemPowers {
     public static Stock tiered(Stock s, String tier) {
         if (s == null || !TIER_BASIC.equals(tier)) {
             return s;
+        }
+        if (ItemBases.isItemId(s.id())) {
+            return ItemBases.offeredAt(s, tier) ? s : null;   //: a derived item is as the game makes it, or not offered
         }
         if (NOT_BASIC.contains(s.id())) {
             return null;
@@ -288,13 +301,14 @@ public final class BuilderItemPowers {
         };
     }
 
+    /** A stock item by its id, or any Minecraft item the Builder offers by its registry id ({@link ItemBases}). */
     public static Stock stock(String id) {
         for (Stock s : STOCK) {
             if (s.id().equals(id)) {
                 return s;
             }
         }
-        return null;
+        return ItemBases.isItemId(id) ? ItemBases.of(id) : null;
     }
 
     /** The stock item a made-up spec is: its {@code stock} opt, else (saved) its shape's. */
@@ -319,7 +333,7 @@ public final class BuilderItemPowers {
 
     /** The powers that fit a TRIGGER on any item with it (no stock-only powers): a snack machine's are on_consume's. */
     public static List<Power> forTrigger(String shape) {
-        return POWERS.stream().filter(w -> w.shapes().contains(shape) && w.only().isEmpty()).toList();
+        return POWERS.stream().filter(w -> w.fitsTrigger(shape) && w.only().isEmpty()).toList();
     }
 
     /**

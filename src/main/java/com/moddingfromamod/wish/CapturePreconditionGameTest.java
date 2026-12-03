@@ -53,7 +53,7 @@ public class CapturePreconditionGameTest {
                 // rubber-band him back to.
                 helper.assertFalse(WishCapture.isCapturing(child.getUUID()),
                         Component.literal("the ritual must not have started at all"));
-                helper.assertFalse(child.isInvulnerable(),
+                helper.assertFalse(child.isPermanentlyInvulnerable(),
                         Component.literal("he must not have been made invulnerable for a photo nobody can take"));
             });
         } finally {

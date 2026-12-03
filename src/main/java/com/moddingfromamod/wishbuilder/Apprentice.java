@@ -575,6 +575,27 @@ public final class Apprentice {
         return out;
     }
 
+    /**
+     * Does this pick keep what a slot word names? It does when the pick holds that entry, and also when the word names
+     * a power the pick's body already has ("a dragon that can fly": the dragon flies, so the Builder adds no flying
+     * pick, yet "fly" is granted). Without the second half such a word read as left out and a sure make fell to close.
+     */
+    private boolean keeps(Pick pick, Ref r) {
+        if (!r.kind().equals(pick.kind()) || !r.form().equals(pick.form())) {
+            return false;
+        }
+        if (pick.picks().getOrDefault(r.slot(), List.of()).contains(r.entry())) {
+            return true;
+        }
+        if (!r.slot().equals("powers") || pick.first("from").isEmpty()) {
+            return false;
+        }
+        BuilderTree.Kind k = tree.kind(pick.kind());
+        BuilderTree.Form form = k == null ? null : k.form(pick.form());
+        return form != null && form.slot("from") != null
+                && bodyPowers(form, pick.first("from")).contains(r.entry().substring(r.entry().indexOf(':') + 1));
+    }
+
     /** The token indexes a pick keeps: its kind word and its picks' words, or the words that named a found thing. */
     private Set<Integer> keptBy(Keywords got, Pick pick) {
         if (isFound(pick)) {
@@ -584,9 +605,7 @@ public final class Apprentice {
         Set<Integer> kept = new HashSet<>();
         for (Found m : find(got.toks())) {
             Ref r = m.ref();
-            boolean mine = r.kindWord() ? r.kind().equals(pick.kind())
-                    : r.kind().equals(pick.kind()) && r.form().equals(pick.form())
-                    && pick.picks().getOrDefault(r.slot(), List.of()).contains(r.entry());
+            boolean mine = r.kindWord() ? r.kind().equals(pick.kind()) : keeps(pick, r);
             if (mine) {
                 for (int i = m.a(); i < m.b(); i++) {
                     kept.add(i);
@@ -1722,8 +1741,7 @@ public final class Apprentice {
                         kept.add(i);
                     }
                 }
-            } else if (r.kind().equals(pick.kind()) && r.form().equals(pick.form())
-                    && pick.picks().getOrDefault(r.slot(), List.of()).contains(r.entry())) {
+            } else if (keeps(pick, r)) {
                 for (int i = m.a(); i < m.b(); i++) {
                     kept.add(i);
                 }
@@ -2399,6 +2417,18 @@ public final class Apprentice {
                 g.entries.add(new Hit(m.ref().entry(), m.ref().order(), m.ref().also(), m.q()));
             }
         }
+        // #234: a Minecraft item beyond the stock ones is what the wish IS only when its name is the head of the wish's
+        // opening phrase ("a horn that calls my pets", "a torch I can hold"): never a material or a thing named in a
+        // later clause ("a shovel that digs in sand", "a castle made of cake", "a chicken dragon"), and only when spelt
+        // exactly: 1,246 more names would otherwise catch typos ("ferm" became a fern, "hors" a goat horn).
+        groups.values().removeIf(g -> {
+            if (!"shape".equals(g.slot)) {
+                return false;
+            }
+            // ...and only spelt as Minecraft spells it: a typo is mended toward the Builder's own words, never into a fern
+            g.entries.removeIf(e -> derivedItem(e.entry()) && (e.q() != 3 || !openingHead(toks, g.a, g.b)));
+            return g.entries.isEmpty();
+        });
         foundMaterials(form, groups, toks);   // §4: "into honey blocks", "turns tuff"
         foundCreatures(form, groups, toks);   //: "make it rain slimes"
         List<Group> ranked = turnGroups(form, new ArrayList<>(groups.values()), toks);
@@ -2778,6 +2808,31 @@ public final class Apprentice {
      * block and ingot), and never a guess: a name the index has, word for word. tools/apprentice_match.py
      * {@code _found_materials}.
      */
+    /** The words that end a wish's opening phrase: a clause, a material, a place, a purpose (#234). */
+    static final Set<String> OPENING_ENDS = Set.of("that", "which", "who", "with", "and", "but", "so", "plus", "also", "in",
+            "made", "from", "of", "into", "to", "for", "where", "when", "on", "at", "like", "inside", "than", "while", "if",
+            "because");
+    /** A word after the head that starts what he says next about it ("a torch I can hold"). */
+    static final Set<String> AFTER_HEAD = Set.of("i", "you", "we", "they", "it", "he", "she", "me", "my");
+
+    /** A tile id of a Minecraft item beyond the stock ones ({@code stock:minecraft:goat_horn}, not {@code stock:wand}). */
+    static boolean derivedItem(String entry) {
+        return entry.startsWith(BuilderFlow.STOCK_PREFIX) && entry.indexOf(':', BuilderFlow.STOCK_PREFIX.length()) > 0;
+    }
+
+    /**
+     * Are words {@code [a, b)} the head of the wish's opening phrase: nothing before them ends that phrase, and what
+     * follows them (if anything) starts a new one? Pure: the Python twin is {@code apprentice_match.opening_head}.
+     */
+    static boolean openingHead(List<String> toks, int a, int b) {
+        for (int i = 0; i < a; i++) {
+            if (OPENING_ENDS.contains(toks.get(i))) {
+                return false;
+            }
+        }
+        return b >= toks.size() || OPENING_ENDS.contains(toks.get(b)) || AFTER_HEAD.contains(toks.get(b));
+    }
+
     private static void foundMaterials(BuilderTree.Form form, Map<String, Group> groups, List<String> toks) {
         if (form.slot(BuilderTurnInto.TO_SLOT) == null || form.slot(BuilderTurnInto.FROM_SLOT) == null || form.slot("power") == null) {
             return;

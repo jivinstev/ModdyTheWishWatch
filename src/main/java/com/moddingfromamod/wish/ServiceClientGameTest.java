@@ -285,7 +285,7 @@ public class ServiceClientGameTest {
             WishCapture.forgetForTest(camera.getUUID());
             helper.assertFalse(WishCapture.isCapturing(child.getUUID()),
                     Component.literal("🔴 the child must not have been frozen for a photograph he is not in"));
-            helper.assertFalse(child.isInvulnerable(),
+            helper.assertFalse(child.isPermanentlyInvulnerable(),
                     Component.literal("nor made invulnerable for one"));
             helper.assertFalse(WishCapture.isCapturing(camera.getUUID()),
                     Component.literal("and the camera itself needs no capture session either"));

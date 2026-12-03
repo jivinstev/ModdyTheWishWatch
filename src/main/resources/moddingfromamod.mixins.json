@@ -8,6 +8,7 @@
     "BatRideMixin",
     "BookTextMixin",
     "CarrierGlowFlagMixin",
+    "CommandSourceStackNamedInvoker",
     "DisplayLightInvoker",
     "DisplayPoseInvoker",
     "ItemDisplayItemInvoker",
@@ -32,7 +33,9 @@
     "EntityLookupIndexMixin",
     "SelectorParserTagsMixin",
     "SelectorIndexMixin",
-    "LevelEntityGetterAdapterAccessor"
+    "LevelEntityGetterAdapterAccessor",
+    "AttributeTouchMixin",
+    "LivingEntityAttributesMixin"
   ],
   "injectors": {
     "defaultRequire": 1

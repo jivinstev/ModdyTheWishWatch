@@ -173,7 +173,7 @@ public final class Surroundings {
                   .append("  damage ").append(damageOf(e))
                   .append("  ").append(Math.round(Math.sqrt(e.distanceToSqr(origin))))
                   .append(" blocks away");
-                if (e.isInvulnerable()) {
+                if (e.isPermanentlyInvulnerable()) {
                     sb.append("  INVULNERABLE");
                 }
                 // THE LAST OF THE SEVEN. Every other field modify_mob can write was added

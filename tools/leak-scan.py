@@ -104,12 +104,33 @@ class Rule:
         self.category, self.kind, self.pattern, self.label, self.check = category, kind, pattern, label, check
 
 
+def _minecraft_versions():
+    """The Minecraft versions of the ladder: the ones this tree builds (versions/<mc>.properties) and the ones whose
+    records it carries (.port/<mc>/, the rungs below a version branch, merged up with their NeoForge versions), each
+    also with a trailing ".0"."""
+    out = set()
+    names = [f.name[:-len(".properties")] for f in (ROOT / "versions").glob("*.properties")]
+    names += [d.name for d in (ROOT / ".port").glob("*") if d.is_dir()]
+    for v in names:
+        if re.fullmatch(r"\d+(\.\d+)+", v):
+            out.add(v)
+            if v.count(".") == 1:
+                out.add(v + ".0")
+    return out
+
+
+_MC_VERSIONS = _minecraft_versions()
+
+
 def _routable_ipv4(m):
     """A real address someone could reach: not loopback, private, link-local, documentation or a
-    version number that happens to have four parts (those are skipped by the lookarounds)."""
+    version number that happens to have four parts (longer ones are skipped by the lookarounds; a
+    NeoForge 26.x version, <minecraft version>.<build> such as 26.1.2.130, by its Minecraft prefix)."""
     try:
         ip = ipaddress.IPv4Address(m.group(0))
     except ValueError:
+        return False
+    if m.group(0).rsplit(".", 1)[0] in _MC_VERSIONS:
         return False
     doc = any(ip in ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24",
                                                       "100.64.0.0/10"))   # + carrier-grade NAT

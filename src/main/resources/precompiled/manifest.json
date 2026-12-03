@@ -1,5 +1,5 @@
 {
-  "_comment": "#2655: the ready-made packs compiled at build time, so no Builder or Apprentice power needs Python. Generated: do not edit. Regenerate with ./tools/precompile-ready-mades.sh (PrecompiledFingerprintTest fails Gate A when it is stale).",
-  "fingerprint": "f7d8f52906de49bc50e440c168e4353fd3019dbf2f02bb8746caddee4f26489b",
+  "_comment": "#2655: the ready-made packs compiled at build time, so no Builder or Apprentice power waits for a compile. Generated: do not edit. Regenerate with ./tools/precompile-ready-mades.sh (PrecompiledFingerprintTest fails Gate A when it is stale).",
+  "fingerprint": "cc16e20fcb579b79895849c09f93c22a23c6b143ce08561f9f6a9de88cdb547d",
   "entries": 152
 }
