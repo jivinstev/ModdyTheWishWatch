@@ -74,6 +74,8 @@ public class ModdingFromAModMod {
         }
         // The agent endpoint (Claude connects here). Process-lifetime, started at common setup.
         modEventBus.addListener(com.moddingfromamod.agent.WishAgent::onCommonSetup);
+        // #234: any item. Gameplay bus: on 26.1 an item's components are bound when the server loads data.
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.moddingfromamod.wishbuilder.ItemBaseRegistry::onComponentsBound);
 
 
         // ⚠ THE CAMERA IS DECLARED A NON-CHILD HERE, at construction, and the timing is the point.
@@ -127,6 +129,8 @@ public class ModdingFromAModMod {
         NeoForge.EVENT_BUS.register(com.moddingfromamod.mob.PrimedTntLimit.class);
         // the same backstop for WISHED creatures, per class (SpawnBudget).
         NeoForge.EVENT_BUS.register(com.moddingfromamod.mob.WishMobLimit.class);
+        NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.LiveFitWatch.class);   // #174: every wished body held to a world's limits
+        NeoForge.EVENT_BUS.register(com.moddingfromamod.wishbuilder.BuilderPageWarm.class);   // page facts ready before the Builder opens
         NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.WishProgress.class);
         NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.WishCapture.class);
         NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.WatchSnapshot.class);

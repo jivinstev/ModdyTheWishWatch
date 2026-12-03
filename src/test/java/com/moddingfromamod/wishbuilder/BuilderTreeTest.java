@@ -320,7 +320,9 @@ class BuilderTreeTest {
                 // the item kind opens on its stock items, which are the made-up form's "shape" slot.
                 assertEquals(BuilderFlow.Step.SHAPE, f.step());
                 Set<String> stock = new TreeSet<>();
-                f.page().tiles().stream().filter(t -> !t.id().equals(BuilderLooks.MORE_ID)).forEach(t -> stock.add(t.id()));   //: More looks… is no stock item
+                // More looks…, Any Minecraft item… and 🔍 Find are the page's own controls, no stock item (#234, #239)
+                f.page().tiles().stream().filter(t -> !t.id().equals(BuilderLooks.MORE_ID) && !t.id().equals(ItemBases.ANY_ID)
+                        && !t.id().equals(BuilderFind.TILE_ID)).forEach(t -> stock.add(t.id()));
                 Set<String> inTree = new TreeSet<>();
                 k.form("made_up").slot("shape").entries().forEach(e -> inTree.add(e.id()));
                 assertEquals(stock, inTree, "item: the stock items its page shows");

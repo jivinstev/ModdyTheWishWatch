@@ -1,3 +1,20 @@
 {
- "conflicts": []
+ "conflicts": [
+  {
+   "overlay": ".port/26.1.2/DRIFT.md",
+   "digest": "248a94c98f4c20a67b13798800f49452c47e07a9b00d1885024090d6df457d93",
+   "reason": "a conflict with 26.2's own change: kept as 26.2 had it, a default decision",
+   "since": "b7cefc2e8fc2..2eb68ab24041",
+   "from": "b7cefc2e8fc25310d8693fd356e06aec98ba11f1",
+   "to": "2eb68ab240419d1f83169acfb99c53c5c8206f77",
+   "diff": "diff --git a/.port/26.1.2/DRIFT.md b/.port/26.1.2/DRIFT.md\nindex b76e60f3..cc8dc72d 100644\n--- a/.port/26.1.2/DRIFT.md\n+++ b/.port/26.1.2/DRIFT.md\n@@ -5,3 +5,4 @@\n - 2026-12-02 26.1.2: pushed after the frozen plan /home/user/round/frozen.json (plan issue #280) saw a7ddb8b6061a (taken): waits for next week's plan: the authors' origin/main has 88 commit(s) since the freeze that this checkout does not carry (buildout frozen at cdc44cc3ef23, origin/main now at dc922bed36d3)\n - 2026-12-02 26.1.2: pushed after the frozen plan /home/user/round/frozen.json (plan issue #280) saw a7ddb8b6061a (taken): waits for next week's plan: the authors' origin/main has 88 commit(s) since the freeze that this checkout does not carry (buildout frozen at cdc44cc3ef23, origin/main now at dc922bed36d3)\n - 2026-12-03 26.1.2: pushed after the frozen plan /home/user/round/frozen.json (plan issue #280) saw a7ddb8b6061a (taken): waits for next week's plan: the authors' origin/main has 88 commit(s) since the freeze that this checkout does not carry (buildout frozen at cdc44cc3ef23, origin/main now at dc922bed36d3)\n+- 2026-12-03 26.1.2: pushed after the frozen plan /home/user/round/frozen.json (plan issue #280) saw a7ddb8b6061a (taken): waits for next week's plan: the authors' origin/main has 88 commit(s) since the freeze that this checkout does not carry (buildout frozen at cdc44cc3ef23, origin/main now at dc922bed36d3)\n",
+   "id": "2be39445d84d",
+   "class": "authors-fix",
+   "escalate": false,
+   "default": "take the authors' change through the rows, our change re-applied around it",
+   "choice": "patch",
+   "reasoning": "their fix, adapted through the rows (the authors' design intent)",
+   "source": "parent"
+  }
+ ]
 }

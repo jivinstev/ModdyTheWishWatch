@@ -2,7 +2,6 @@ package com.moddingfromamod.vanilla;
 
 import java.util.Collection;
 
-import net.minecraft.world.entity.EntityTypes;
 /**
  * <b>How often a rig atom's POSITION is sent: on the rig's own beat, every {@link #MOVE_INTERVAL} ticks, the same
  * ticks for every atom</b>.
