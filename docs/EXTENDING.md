@@ -757,6 +757,7 @@ with no arguments lists each setting, its value and who sets it.
 | `magician.cheapFallback` | the same for the helper model | `none` | `none`, or a list of `haiku-5.5`, `muse-ember-1.0` each with `:subscription` or `:api` |
 | `agent.model` | the model that grants wishes, when no `magician.model` is picked | the mod's own choice | `opus`, `default` |
 | `agent.effort` | how hard the model thinks | low | nothing (an override only) |
+| `bag.library` | the Wish Bag as the library (#203): each wish in it is an endless stack of 16 that refills when taken from; a stack taken out spends one per wish made, and a wish put back joins its own. A trial, until it is measured on every client | `off` | `on`, `off` |
 | `safety.mode` | the child-safety layer | on | nothing: it has no off switch anywhere a player or a file reaches |
 | `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character` | which provider each helper job may call and how it is paid (below) | the helper model's pick and its fallbacks | nothing: an override or the server's file only, and only to narrow or reorder the helper chain |
 
