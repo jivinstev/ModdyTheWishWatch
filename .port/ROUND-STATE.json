@@ -3341,18 +3341,20 @@
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
     "extra": {},
+    "finished": "2026-12-03T04:22:14Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:ci",
     "kind": "tool",
     "lock": false,
+    "note": "PR #295 CI green (Port CI run 47031274421)",
     "phase": "overhead",
-    "pid": 2944,
-    "pstart": "1289979",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_ci.log",
+     "run_id": 47031274421
+    },
     "started": "2026-12-03T03:54:56Z",
-    "status": "running",
+    "status": "ok",
     "step": "ci",
     "version": "26.2"
    },
@@ -3770,11 +3772,14 @@
     "fixes": 1,
     "flaky_retry": "rk-branches.py ci --repo /home/user/ModdyTheWishWatch/build/fork-branches/26.3 --target 26.3 --modid moddingfromamod --run --kit-version 102 | fork-branches: neoforge-26.3: python3 tools/port-ci.py --repo <its checkout> --modid moddingfromamod --gatec none --kit-version 102 --branch neoforge-26.3 | fork-branches: the checkout is on neoforge-26.3 with uncommitted changes: commit or stash them first",
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:gates",
     "kind": "tool",
     "lock": true,
     "note": "fixed by ModdyTheWishWatch@26.3_gates+fix; runs again",
     "phase": "overhead",
+    "pid": 2944,
+    "pstart": "1289979",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_gates.log"
     },
@@ -3785,8 +3790,8 @@
       "what": "ModdyTheWishWatch@26.3:gates failed (repo <its checkout> --modid moddingfromamod --gatec none --kit-version 102 --branch neoforge-26.3 | fork-branches: the checkout is on neoforge-26.3 with uncommitted changes: commit or stash them first): run once more, no fixer"
      }
     ],
-    "started": "2026-12-03T04:14:11Z",
-    "status": "pending",
+    "started": "2026-12-03T04:14:54Z",
+    "status": "running",
     "step": "gates",
     "version": "26.3"
    },
@@ -6202,5 +6207,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T04:14:52Z"
+ "updated_at": "2026-12-03T04:22:14Z"
 }
