@@ -982,6 +982,74 @@
         "1.21.11": "open"
       },
       "title": "1.21.11 spears are missing from the trigger table: a Builder power on a held spear takes its right-click charge"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/compat/CommandStacks.java",
+        "src/main/java/com/moddingfromamod/wish/WishExecutor.java"
+      ],
+      "id": "KI-45",
+      "lowest": "26.3",
+      "notes": "found by the round at 26.3 (review)",
+      "override": null,
+      "rubric": {
+        "failure": "cosmetic",
+        "reach": "feature",
+        "visibility": "rare",
+        "workaround": false
+      },
+      "severity": "S3",
+      "source": "review",
+      "status": {
+        "26.3": "open"
+      },
+      "title": "26.3: a wish's `say` line is shown in chat under the child's name instead of [wish]"
+    },
+    {
+      "files": [
+        "build.gradle"
+      ],
+      "id": "KI-46",
+      "lowest": "26.3",
+      "notes": "found by the round at 26.3 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "cosmetic",
+        "reach": "latent",
+        "visibility": "invisible",
+        "workaround": true
+      },
+      "severity": "S4",
+      "source": "review",
+      "status": {
+        "26.3": "open"
+      },
+      "title": "26.3: build.gradle's world-preset comment names its guard test GameTestWorldPresetTest, which does not exist (it is GateBWorldPresetTest)"
+    },
+    {
+      "files": [
+        "docs/MIXINS.md",
+        "src/main/java/com/moddingfromamod/compat/CommandStacks.java",
+        "src/main/java/com/moddingfromamod/mixin/CommandSourceStackNamedInvoker.java",
+        "src/main/java/com/moddingfromamod/wish/CommandPolicyGameTest.java",
+        "src/main/resources/moddingfromamod.mixins.json"
+      ],
+      "id": "KI-47",
+      "lowest": "26.3",
+      "notes": "found by the round at 26.3 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "functional",
+        "reach": "feature",
+        "visibility": "common",
+        "workaround": false
+      },
+      "severity": "S3",
+      "source": "review",
+      "status": {
+        "26.3": "open"
+      },
+      "title": "26.3: a wish's command source run as the child is named after the child, so a wish's say line reads as the child's own words ([<child>] instead of [wish])"
     }
   ],
   "schema": 1
