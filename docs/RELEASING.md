@@ -24,9 +24,12 @@ Taking `main` into `neoforge-1.21.8` always ships a new version:
    or run the workflow with `release = true`). Its gates are Gate A, Gate B and, as Gate C, the rig films
    (`tools/gate-c-rig.sh --targeted`: the core films plus what changed since the last release, declared in
    `.port/1.21.8/gate-c.json`), run in a real client on the full environment; the release's `gates-full.md` records
-   the Gate C row. Every rung declares the same in its own file ("Gate C on every version"). A set where a film failed and then passed its one retry (FLAKY, exit 3) is a pass on a release
-   run only, with a `WARNING FLAKY` Gate C row in the release notes (`release_flaky_exit` in that file); a pull
-   request's `rig-films` job and Port CI's push runs still count it as a failure. #171 tracks fixing the flakes.
+   the Gate C row. Every rung declares the same in its own file ("Gate C on every version"). A film that failed and then passed its one retry (FLAKY) is a
+   pass everywhere: on a pull request, a push and a release run alike, as a flaky test is in Gate A and Gate B (the
+   owner's rule, 2026-11-30). It is never silent: the Gate C summary says `PASS, FLAKY` with the first attempt's
+   verdict, the failed attempt's explanation is in the log, and a GitHub warning is raised on the run. A film that
+   fails twice, or cannot run, still fails. `tools/gate-c-rig.sh` no longer exits 3, so `release_flaky_exit` in the
+   `.port/*/gate-c.json` files is unused. #171 tracks fixing the flakes themselves.
 
 Never release the same version twice from an integrate. Port CI's `-r2`, `-r3` names are only for a port-only fix on
 a higher version branch, never for a 1.21.8 integrate.
@@ -106,8 +109,7 @@ so a new rung inherits the one below until it gets its own. A targeted run is:
 
 `python3 tools/rig-films.py --targeted [BASE]` prints the selection and why; `./tools/gate-c-rig.sh --targeted
 [BASE] --list` shows what a run would run. The pull request job (`rig-films` in `ci.yml`) still runs every film when a
-change touches what they measure. A film that fails is run once more and FLAKY is a pass only on a release run
-(`release_flaky_exit`), as before.
+change touches what they measure. A film that fails is run once more, and FLAKY passes, said and annotated (above).
 
 **The set is decided per version, in one place.** `tools/rig-films.py` takes the films the scoreboard names, minus
 `RIG_FILMS_NOT_RUN` (never run anywhere) and minus `RIG_FILMS_NOT_ON[<minecraft_version>]`: a version's declared
