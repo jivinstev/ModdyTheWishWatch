@@ -4071,21 +4071,20 @@
     ],
     "dispatched": "2026-12-03T07:36:34Z",
     "extra": {},
-    "finished": "2026-12-03T07:36:31Z",
+    "finished": "2026-12-03T07:38:17Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:release",
     "kind": "tool",
     "lock": false,
-    "note": "the release run on neoforge-26.3: Port CI (NeoForge 26.3.0.117 (Minecraft 26.3)) workflow_dispatch failure https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/47056137364",
+    "note": "ModdyTheWishWatch@26.3_release+fix: blocked: Failing job: release-gate of Port CI run 47056137364: \"release gate: REFUSED, the full tier not green for this tree: failure (Nightly run 47056181228)\".",
     "phase": "overhead",
     "result": {
      "from_run": 47036825149,
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_release.log"
     },
     "started": "2026-12-03T07:36:34Z",
-    "status": "running",
+    "status": "blocked",
     "step": "release",
     "version": "26.3"
    },
@@ -6343,5 +6342,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T07:36:55Z"
+ "updated_at": "2026-12-03T07:38:17Z"
 }
