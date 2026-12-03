@@ -2899,12 +2899,21 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 6680,
+    "pstart": "569486",
+    "result": {
+     "dispatched_at:arena": "2026-12-03T02:54:13Z",
+     "dispatched_at:isle": "2026-12-03T02:59:20Z",
+     "dispatched_for:arena": 47020313529,
+     "dispatched_for:isle": 47020313529
+    },
+    "started": "2026-12-03T02:54:12Z",
+    "status": "running",
     "step": "depgate",
     "version": "26.1.2"
    },
@@ -3424,18 +3433,17 @@
     },
     "finished": "2026-12-03T02:36:16Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: | version | result | detail | | |---|---|---| | | 26.3 | merged, RED (fork-port exit 10) | .port/26.3/RESIDUE.md | | fork-branches: cascade plan: /home/user/ModdyTheWishWatch/build/fork-branches/plan/CASCADE-PLAN.json (14 decision(s), 5 escalated; the owner's issue body: /home/user/ModdyTheWishWatch/build/fork-branches/plan/ISSUE.md) | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-26.3:keep-current/<date>-26.3, then open its PR into neoforge-26.3; never git push origin neoforge-26.3 | fork-branches: --apply-decisions: the cascade --apply stopped; no decision applied",
+    "note": "fixed by ModdyTheWishWatch@26.3_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_mergeup.log"
     },
     "started": "2026-12-03T02:36:19Z",
-    "status": "running",
+    "status": "pending",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -5987,5 +5995,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T02:54:09Z"
+ "updated_at": "2026-12-03T03:03:12Z"
 }
