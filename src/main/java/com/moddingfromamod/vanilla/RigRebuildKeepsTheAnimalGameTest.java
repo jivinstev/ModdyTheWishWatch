@@ -236,6 +236,32 @@ public final class RigRebuildKeepsTheAnimalGameTest {
         });
     }
 
+    /**
+     * <b>A moment's immunity is not "can't be hurt"</b> (KI-40). 26.3's {@code isInvulnerable()} is
+     * permanent OR temporary ({@code invulnerableTime > 0}), and only the permanent half is written
+     * back ({@code setPermanentlyInvulnerable}). A carrier or mob read during a temporary immunity was
+     * restored -- and saved -- as permanently invulnerable. Verified to fail with
+     * {@code isInvulnerable()} in {@link CarrierState#of} and {@code MobStates.read}.
+     */
+    @GameTest(template = "empty_test", batch = "t6g4_brief_immunity", timeoutTicks = 100)
+    public static void aBriefImmunityIsNotCapturedAsPermanent(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Mob c = helper.spawn(net.minecraft.world.entity.EntityTypes.COW, SpeciesOnRigGameTest.SPOT);
+        c.setInvulnerableTime(40);
+        helper.assertTrue(c.isInvulnerable() && !c.isPermanentlyInvulnerable(),
+                Component.literal("the setup did not take, so this proves nothing"));
+        helper.assertFalse(CarrierState.of(c).invulnerable(),
+                Component.literal("a carrier briefly immune was captured as permanently invulnerable"));
+        var mob = com.moddingfromamod.mob.MobStates.read(level.getScoreboard(), c);
+        helper.assertTrue(Boolean.FALSE.equals(mob.invulnerable()),
+                Component.literal("a mob briefly immune was recorded as permanently invulnerable: " + mob));
+        com.moddingfromamod.mob.MobStates.restore(level.getScoreboard(), c, mob);
+        helper.assertFalse(c.isPermanentlyInvulnerable(),
+                Component.literal("an undo made a briefly immune mob permanently invulnerable"));
+        c.discard();
+        helper.succeed();
+    }
+
     // ===================== helpers =====================
 
     /**
