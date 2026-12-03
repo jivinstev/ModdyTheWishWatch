@@ -596,7 +596,7 @@
   "week": "2026-12-02"
  },
  "host": "vm",
- "pid": 26790,
+ "pid": 177,
  "schema": 1,
  "state": {
   "allow": [
@@ -3993,20 +3993,26 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
-    "finished": "2026-12-03T05:16:22Z",
+    "finished": "2026-12-03T07:12:46Z",
     "fixes": 1,
     "flaky_retry": "jivinstev/Moddy-Worlds 26.3 (isle): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 47036825149) is NOT green (Port CI isle (NeoForge 26.3.0.117 (Minecraft 26.3)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47040393889): a blocking finding on the library version, which does not merge",
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
-    "note": "ModdyTheWishWatch@26.3_depgate_jivinstev_Moddy-Worlds+fix: blocked: blocked: a question for the owner, not a library defect. The dependent gate fails because of the dependent's own open known issue (Moddy-Worlds KI-26.3-1). No change to the library can fix it.",
+    "note": "waived (ci route: \"the dependent's own open known issue (Moddy-Worlds KI-26.3-1)\"; Owner's choice (w) on #280 (comment 7370709238, posted on the owner's account by the watching Claude session): waive the library 26.3 dependent gate on exactly the isle crash 'No key material_rule' (the CI failure, Port CI isle runs 47040393889/47040801824), isle only. Isle's crash comes from its third-party Standard SkyBlock 2.1.8 pack (26.2 only), pre-existing since push run 45755462371 on 2026-11-26. Arena is green against the candidate (run 47039901379). Isle's 26.3 rung is turned off as Moddy-Worlds KI-26.3-1.): ModdyTheWishWatch@26.3_depgate_jivinstev_Moddy-Worlds+fix: blocked: blocked: a question for the owner, not a library defect. The dependent gate fails because of the dependent's own open known issue (Moddy-Worlds KI-26.3-1). No change to the library can fix it.",
     "phase": "overhead",
     "result": {
      "dispatched_at:arena": "2026-12-03T05:04:31Z",
      "dispatched_for:arena": 47036825149,
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_depgate_jivinstev_Moddy-Worlds.log",
-     "route": "ci"
+     "route": "ci",
+     "waived": {
+      "at": "2026-12-03T07:12:46Z",
+      "route": "ci",
+      "signature": "the dependent's own open known issue (Moddy-Worlds KI-26.3-1)",
+      "why": "Owner's choice (w) on #280 (comment 7370709238, posted on the owner's account by the watching Claude session): waive the library 26.3 dependent gate on exactly the isle crash 'No key material_rule' (the CI failure, Port CI isle runs 47040393889/47040801824), isle only. Isle's crash comes from its third-party Standard SkyBlock 2.1.8 pack (26.2 only), pre-existing since push run 45755462371 on 2026-11-26. Arena is green against the candidate (run 47039901379). Isle's 26.3 rung is turned off as Moddy-Worlds KI-26.3-1."
+     }
     },
     "standing_calls": [
      {
@@ -4016,9 +4022,17 @@
      }
     ],
     "started": "2026-12-03T05:15:00Z",
-    "status": "blocked",
+    "status": "ok",
     "step": "depgate",
-    "version": "26.3"
+    "version": "26.3",
+    "waivers": [
+     {
+      "at": "2026-12-03T07:12:46Z",
+      "route": "ci",
+      "signature": "the dependent's own open known issue (Moddy-Worlds KI-26.3-1)",
+      "why": "Owner's choice (w) on #280 (comment 7370709238, posted on the owner's account by the watching Claude session): waive the library 26.3 dependent gate on exactly the isle crash 'No key material_rule' (the CI failure, Port CI isle runs 47040393889/47040801824), isle only. Isle's crash comes from its third-party Standard SkyBlock 2.1.8 pack (26.2 only), pre-existing since push run 45755462371 on 2026-11-26. Arena is green against the candidate (run 47039901379). Isle's 26.3 rung is turned off as Moddy-Worlds KI-26.3-1."
+     }
+    ]
    },
    {
     "arg": "",
@@ -6314,5 +6328,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T05:28:08Z"
+ "updated_at": "2026-12-03T07:12:46Z"
 }
