@@ -71,7 +71,11 @@ public final class WatchHome {
     /** The Java box's Submit. */
     public static final String MAKE_MY_WISH = WishCompose.ACTION;
     public static final String MY_WISHES = "📚 My wishes";
-    public static final String BUILD = "✦ Build it myself";
+    /**
+     * The Builder's one way in from the watch (#203 step 2): its menus are where a player BROWSES everything Moddy can
+     * make, beside the wish box rather than a choice of its own. Shown while {@code BuilderSettings.showsBrowse()}.
+     */
+    public static final String BROWSE = "✦ Browse Moddy's Parts";
     public static final String STOP = "✋ Stop the wish Moddy is making";
     public static final String WATCH = "🔍 Watch my wish being made";
     public static final String UNDO = "↩ Undo my last wish";
@@ -102,7 +106,8 @@ public final class WatchHome {
     }
 
     /**
-     * What decides the buttons: pure, so a test sets each. {@code magician} is the Magician tile's words, or null when
+     * What decides the buttons: pure, so a test sets each. {@code builder}: the ✦ Browse tile shows
+     * ({@code BuilderSettings.showsBrowse()}). {@code magician} is the Magician tile's words, or null when
      * this player has none ({@code MagicianSetup.watchTile}).
      */
     public record Facts(boolean builder, String making, String undoName, boolean wayBack, String magician) {
@@ -121,7 +126,7 @@ public final class WatchHome {
         List<Act> out = new ArrayList<>();
         out.add(new Act("library", MY_WISHES, "minecraft:book", m + LIBRARY_VERB));
         if (f.builder()) {
-            out.add(new Act("builder", BUILD, com.moddingfromamod.marshal.WatchIcons.BUILDER, m + ChildCommands.BUILDER));
+            out.add(new Act("builder", BROWSE, com.moddingfromamod.marshal.WatchIcons.BUILDER, m + ChildCommands.BUILDER));
         }
         if (f.making() != null) {
             out.add(new Act("stop", STOP, com.moddingfromamod.marshal.WatchIcons.STOP, m + ChildCommands.STOP));
@@ -157,7 +162,7 @@ public final class WatchHome {
 
     /** This player's facts, now. Server thread. */
     public static Facts facts(ServerPlayer p) {
-        boolean builder = com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(p.getUUID()).enabled();
+        boolean builder = com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(p.getUUID()).showsBrowse();
         var snapshot = WatchSnapshot.forPlayer(p);
         String making = null;
         for (String row : snapshot.happening()) {

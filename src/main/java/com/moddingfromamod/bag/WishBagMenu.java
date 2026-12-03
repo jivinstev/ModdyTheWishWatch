@@ -76,7 +76,7 @@ public final class WishBagMenu extends ChestMenu {
         for (int i = 0; i < SIZE; i++) {
             Slot old = this.slots.get(i);
             Slot mine = i < WishBagPages.PER_PAGE
-                    ? new BagSlot(container, i, old.x, old.y)
+                    ? new BagSlot(container, i, old.x, old.y, owner)
                     : new ButtonSlot(container, i, old.x, old.y);
             mine.index = i;
             this.slots.set(i, mine);
@@ -129,6 +129,14 @@ public final class WishBagMenu extends ChestMenu {
     private void lay() {
         var server = owner.getServer();
         List<ItemStack> all = WishBagService.contents(server, owner.getUUID());
+        if (WishBagLibrary.on()) {
+            // the library: every wish in it a full stack, once (a bag filled before it was on is settled here)
+            List<ItemStack> settled = settle(all, all);
+            if (!sameList(all, settled)) {
+                WishBagService.replace(server, owner.getUUID(), settled);
+                all = WishBagService.contents(server, owner.getUUID());
+            }
+        }
         page = WishBagPages.clampPage(page, all.size());
         List<ItemStack> cells = WishBagPages.page(all, page);
         Container c = getContainer();
@@ -211,7 +219,7 @@ public final class WishBagMenu extends ChestMenu {
         } else if (!bagCell && slotId >= SIZE && slotId < this.slots.size() && type == ClickType.QUICK_MOVE) {
             candidate = this.slots.get(slotId).getItem();
         }
-        return !candidate.isEmpty() && !WishedItems.isWished(candidate) && !isModdysOwn(candidate)
+        return !candidate.isEmpty() && !mayGoIn(candidate, owner) && !isModdysOwn(candidate)
                 ? candidate.copy() : ItemStack.EMPTY;
     }
 
@@ -245,9 +253,47 @@ public final class WishBagMenu extends ChestMenu {
         List<ItemStack> all = WishBagService.contents(owner.getServer(), owner.getUUID());
         List<ItemStack> next = WishBagPages.reconcile(all, page, nullEmpty(before), nullEmpty(now),
                 ItemStack::isSameItemSameComponents, ItemStack::getCount);
+        if (WishBagLibrary.on()) {
+            next = settle(all, next);   // a wish taken out fills back up; one put back joins its own
+        }
         WishBagService.replace(owner.getServer(), owner.getUUID(), next);
         lay();
         broadcastChanges();
+        if (WishBagLibrary.on()) {
+            sendAllDataToRemote();   // the client predicted an emptied cell; the library refilled it
+        }
+    }
+
+    /** The library's rule ({@link WishBagLibrary#settle}) on stacks: a wish is a proxy of HIS, kept as a full stack. */
+    private List<ItemStack> settle(List<ItemStack> before, List<ItemStack> after) {
+        return WishBagLibrary.settle(before, after, this::wishOf, com.moddingfromamod.wish.WishHotbar::libraryStack);
+    }
+
+    /** The wish a cell holds, for the library: a proxy he owns; anything else (his things, another's wish) is null. */
+    private String wishOf(ItemStack s) {
+        String r = com.moddingfromamod.wish.WishHotbar.recipeOf(s);
+        return r != null && owner.getUUID().toString().equals(com.moddingfromamod.wish.WishHotbar.ownerOf(s)) ? r : null;
+    }
+
+    private static boolean sameList(List<ItemStack> a, List<ItemStack> b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (int i = 0; i < a.size(); i++) {
+            if (!ItemStack.matches(a.get(i), b.get(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** May this go in his bag: a thing he wished for, or, with the library on, a wish of his own put back. */
+    static boolean mayGoIn(ItemStack stack, ServerPlayer owner) {
+        if (WishedItems.isWished(stack)) {
+            return true;
+        }
+        return WishBagLibrary.on() && owner != null && com.moddingfromamod.wish.WishHotbar.recipeOf(stack) != null
+                && owner.getUUID().toString().equals(com.moddingfromamod.wish.WishHotbar.ownerOf(stack));
     }
 
     private static List<ItemStack> nullEmpty(List<ItemStack> in) {
@@ -298,7 +344,20 @@ public final class WishBagMenu extends ChestMenu {
             return ItemStack.EMPTY;            // a button
         }
         ItemStack stack = slot.getItem();
+        if (!mayGoIn(stack, owner)) {
+            return ItemStack.EMPTY;
+        }
         if (!WishedItems.isWished(stack)) {
+            // a wish of his put back in the library: it joins its own (settled), and leaves his hand
+            List<ItemStack> all = WishBagService.contents(owner.getServer(), owner.getUUID());
+            List<ItemStack> with = new ArrayList<>();
+            with.add(stack.copy());
+            with.addAll(all);
+            WishBagService.replace(owner.getServer(), owner.getUUID(), settle(all, with));
+            stack.setCount(0);
+            slot.setChanged();
+            lay();
+            broadcastChanges();
             return ItemStack.EMPTY;
         }
         ItemStack moving = stack.copy();
@@ -314,13 +373,16 @@ public final class WishBagMenu extends ChestMenu {
 
     /** A cell of his bag: takes only wished things. */
     private static final class BagSlot extends Slot {
-        BagSlot(Container c, int i, int x, int y) {
+        private final ServerPlayer owner;
+
+        BagSlot(Container c, int i, int x, int y, ServerPlayer owner) {
             super(c, i, x, y);
+            this.owner = owner;
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return WishedItems.isWished(stack);
+            return mayGoIn(stack, owner);
         }
     }
 

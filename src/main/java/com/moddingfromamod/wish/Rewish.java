@@ -111,6 +111,17 @@ public final class Rewish {
         });
     }
 
+    /**
+     * #202: how the typed path would read these words of his now, nothing done, said or logged; null when it would
+     * not read them (the reader is off, or the Builder is off for him). What the next-wish ideas check before offering.
+     */
+    static RewishReader.Answer readOnly(ServerPlayer p, String text) {
+        return com.moddingfromamod.marshal.LocalOnly.during(() -> {
+            Reading r = reading(p, text, WishSource.TYPED, WishRoute.Hint.AUTO);
+            return r == null || !on() ? null : r.answer();
+        });
+    }
+
     /** His words read against his things, with what the reading needed; null when they are never read here. */
     private record Reading(boolean crafter, BuilderSettings settings, List<Mine> mine, RewishReader.Answer answer) {
     }
@@ -331,6 +342,9 @@ public final class Rewish {
                 case "speed" -> o.by() > 0 ? "faster" : "slower";
                 case "strength" -> o.by() > 0 ? "stronger" : "weaker";
                 case "scheme" -> v + " colours";
+                case "roof" -> v + " roof";
+                case "windows" -> v.equals("none") ? "no windows" : v.equals("lots") ? "lots of windows" : v + " windows";
+                case "floors" -> o.by() > 0 ? "one more floor" : "one floor less";
                 case "temper" -> switch (v) {
                     case "pet" -> "follows you";
                     case "stays" -> "stays put";

@@ -24,6 +24,9 @@ class BuilderPathCoverageTest {
 
     static final BuilderAllowlist ALLOW = BuilderAllowlist.REVIEWED;
 
+    /** How many slots may wait for the typed-change reader (#283). It only falls: lower it as each slot is read. */
+    static final int NOT_YET_CEILING = 18;
+
     /** Kept makes to change, one or more per kind: the examples, and an item with a look. */
     static List<BuilderSpec> priors() {
         List<BuilderSpec> out = new ArrayList<>();
@@ -170,6 +173,31 @@ class BuilderPathCoverageTest {
                 wrong.add(k + ": a row for a slot the Builder no longer has");
             }
         });
+        // #283: the slots the reader does not read YET are a closed list, and it only shrinks.
+        List<String> gap = new ArrayList<>();
+        BuilderPaths.ROWS.forEach((k, row) -> {
+            boolean says = row.why().contains(BuilderPaths.NOT_YET_WHY);
+            if (says && !BuilderPaths.NOT_YET.contains(k)) {
+                wrong.add(k + ": joins the not-yet list. A new slot is edited and read in the pull request that adds it,"
+                        + " or its row says why it never will be (BuilderPaths.NOT_YET is closed)");
+            }
+            if (!says && BuilderPaths.NOT_YET.contains(k)) {
+                wrong.add(k + ": is on BuilderPaths.NOT_YET but its row no longer says '" + BuilderPaths.NOT_YET_WHY
+                        + "': take it off the list, and lower NOT_YET_CEILING here");
+            }
+            if (row.edit() && !row.read()) {
+                gap.add(k);
+            }
+        });
+        if (BuilderPaths.NOT_YET.size() > NOT_YET_CEILING) {
+            wrong.add("BuilderPaths.NOT_YET has " + BuilderPaths.NOT_YET.size() + " slots; the ceiling is " + NOT_YET_CEILING
+                    + ", and it only falls");
+        }
+        if (BuilderPaths.NOT_YET.size() < NOT_YET_CEILING) {
+            wrong.add("BuilderPaths.NOT_YET fell to " + BuilderPaths.NOT_YET.size() + ": lower NOT_YET_CEILING here to match");
+        }
+        System.out.println("builder paths the editor changes and a typed change does not read yet (" + gap.size() + "): "
+                + String.join(", ", gap));
         StringBuilder out = new StringBuilder();
         table.forEach((k, v) -> out.append(k).append(' ').append(v).append('\n'));
         Files.createDirectories(Path.of("build"));

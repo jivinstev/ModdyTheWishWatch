@@ -328,7 +328,7 @@ public final class BuilderMenus {
             spec = apprenticeSpec(p, settings, tree, pick);
         } catch (RuntimeException e) {
             LOGGER.warn("apprentice pick {} does not press on this world's Builder: {}", Apprentice.key(pick), e.toString());
-            p.sendSystemMessage(Component.literal("That one didn't work. Try the Wish Builder on your watch."));
+            p.sendSystemMessage(Component.literal("That one didn't work. Try ✦ Browse on your watch."));
             return false;
         }
         if (name != null && !name.isBlank() && nameIsSafe(name)) {

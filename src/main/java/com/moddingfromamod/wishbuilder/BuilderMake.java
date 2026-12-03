@@ -614,12 +614,11 @@ public final class BuilderMake {
                     if (ok) {
                         keep(who, madeId, BuilderLowering.refOf(made, madeId), asked, wishId);
                         if (landing != com.moddingfromamod.world.Landing.LANDS) {
-                            handOver(server, who, madeId, spec, landing);
+                            handOver(server, who, madeId, spec, landing, heldIcon(who, made, madeId, spec));
                         } else if (editOf == null && keepable(spec)) {
                             // a new thing that landed is also a hotbar wish in his Wish Bag, to make again any time
                             com.moddingfromamod.wish.WishHotbar.pinToBag(server, who, BuilderAgain.recipeId(madeId),
-                                    BuilderLowering.label(spec),
-                                    com.moddingfromamod.marshal.WatchIcons.forKind(BuilderLowering.kindOf(spec)));
+                                    BuilderLowering.label(spec), heldIcon(who, made, madeId, spec));
                         }
                     }
                     ASKED.remove(madeId);
@@ -913,15 +912,24 @@ public final class BuilderMake {
     }
 
     /**
+     * The picture a held wish for this make wears (#311): the made thing's own, as his watch draws it, else its kind's.
+     */
+    static String heldIcon(UUID who, List<BuilderLowering.Call> made, String madeId, BuilderSpec spec) {
+        String own = com.moddingfromamod.wish.WatchSnapshot.iconOf(who.toString(),
+                BuilderLowering.refOf(made, madeId), madeId);
+        return own.isEmpty() ? com.moddingfromamod.marshal.WatchIcons.forKind(BuilderLowering.kindOf(spec)) : own;
+    }
+
+    /**
      * Hand a kept make over (#70, server thread): a wish on his hotbar (or in his Wish Bag) that makes it where he aims
      * it, or, for an item a world asked {@code KEPT_AS_ITEM} of, the real item already in his hand; then the world is
      * told. He is told where it went.
      */
     private static void handOver(MinecraftServer server, UUID who, String madeId, BuilderSpec spec,
-                                 com.moddingfromamod.world.Landing landing) {
+                                 com.moddingfromamod.world.Landing landing, String icon) {
         String kind = BuilderLowering.kindOf(spec);
         com.moddingfromamod.wish.KeptHandOver.give(server, who, madeId, kind, BuilderAgain.recipeId(madeId),
-                BuilderLowering.label(spec), MakeFacts.of(spec),
+                BuilderLowering.label(spec), icon, MakeFacts.of(spec),
                 kind.equals("item") && landing == com.moddingfromamod.world.Landing.KEPT_AS_ITEM);
     }
 

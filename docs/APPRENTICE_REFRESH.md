@@ -36,11 +36,11 @@ Each step is skipped on a re-run when it finished for this tree, so an interrupt
 | Step | What | Writes |
 |---|---|---|
 | `tree` | export the tree and its fingerprint from the Builder's menus | `build/builder-tree.json` |
-| `examples` | model-written example clauses for picks with too few | `corpus/apprentice/layer/pos.jsonl` |
+| `examples` | model-written example clauses for picks with too few; a clause that names a real animal its pick is not about ("like a cheetah") is dropped as it is written | `corpus/apprentice/layer/pos.jsonl` |
 | `varied` | independent test clauses, by another model and prompt, for picks with none; never trained on | `corpus/apprentice/sensitivity/varied.json` |
 | `corpus` | rebuild the sensitivity cases from the tree and the clauses | `corpus/apprentice/sensitivity/cases.jsonl` |
 | `train` | retrain the layer | `src/main/resources/apprentice/layer.*` |
-| `fixture` | the layer's answers for every clause the checks ask, so a check needs no model | `corpus/apprentice/layer/fixture.json.gz` |
+| `fixture` | the layer's answers for every clause the checks ask, and the whole wish's likeness to each tile of an unsure page (the rerank, #275), so a check needs no model; rebuild it after a matcher change too | `corpus/apprentice/layer/fixture.json.gz` |
 | `standins` | which words of a new or reworded pick only reach a stand-in | `src/main/resources/apprentice/standins.json` |
 | `measure` | re-measure, print before and after, move the floors by the floor rule (below) | `corpus/apprentice/sensitivity/floor.json`, `corpus/apprentice/typos/` |
 | `fingerprint` | record the tree and its export, last | `corpus/apprentice/tree-fingerprint.json`, `corpus/apprentice/builder-tree.json.gz` |

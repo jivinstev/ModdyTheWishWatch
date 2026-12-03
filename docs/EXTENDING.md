@@ -706,6 +706,16 @@ Three kinds of server, and how each is set up with what exists (there is no sett
 | **Magician off, except an allow list** | `magician.enabled on`, the door open (`crafters.open` true) and the server's `white-list` on: listed players and operators are answered by the Magician, everyone else by the Apprentice and the Builder |
 | **Magician never on** | `magician.enabled off` (a `SettingsOverride` can lock it) |
 
+### A world's Builder, and its Browse switch
+*`com.moddingfromamod.wishbuilder.BuilderSettings`*, read from the same manifest's `crafters.builder` block (absent: the
+Builder on, with the reviewed menu). Its keys are `enabled`, `ruleScope`, `kinds`, `temperaments`, `maxCount`,
+`supplies`, `ids`, `apprenticeLayer` and **`browse`**:
+
+- `browse` (default `true`): the watch shows the Builder as one tile, **✦ Browse Moddy's Parts**, and an Apprentice
+  page that was not quite right ends in the same tile, which opens the Builder's menus. `false` hides both, so a world
+  can measure whether Browse is missed; the Builder stays on, so the Apprentice still makes with it and a kept thing's
+  page still opens its edit page. `BuilderSettings.showsBrowse()` is the one answer (`enabled` and `browse`).
+
 ## Internal seams (do not build on these)
 
 These hooks are read by the public core but exist for our own servers. Each one's javadoc says so. They may
@@ -747,6 +757,7 @@ with no arguments lists each setting, its value and who sets it.
 | `magician.cheapFallback` | the same for the helper model | `none` | `none`, or a list of `haiku-5.5`, `muse-ember-1.0` each with `:subscription` or `:api` |
 | `agent.model` | the model that grants wishes, when no `magician.model` is picked | the mod's own choice | `opus`, `default` |
 | `agent.effort` | how hard the model thinks | low | nothing (an override only) |
+| `bag.library` | the Wish Bag as the library (#203): each wish in it is an endless stack of 16 that refills when taken from; a stack taken out spends one per wish made, and a wish put back joins its own. A trial, until it is measured on every client. A dedicated server, whose file has no line for it, sets it with `-Dmoddingfromamod.bag.library=on` | `off` | `on`, `off` |
 | `safety.mode` | the child-safety layer | on | nothing: it has no off switch anywhere a player or a file reaches |
 | `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character` | which provider each helper job may call and how it is paid (below) | the helper model's pick and its fallbacks | nothing: an override or the server's file only, and only to narrow or reorder the helper chain |
 
