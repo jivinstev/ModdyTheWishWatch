@@ -65,4 +65,13 @@ if APPRENTICE_REFRESH_OVERRIDES="$T/overrides" ./tools/apprentice-refresh.sh >"$
 check "a failing command in the MIDDLE of a step stops the refresh" '[ "$RC" = 1 ] && ! grep -q after-the-block "$T_LOG" && ! grep -qx fingerprint "$T_LOG"'
 check "and the fingerprint is not recorded" '[ "$(cat "$T_RECORDED")" = old ]'
 
+# 6. The examples step drops a clause that names an animal its pick is not about ("like a cheetah" on a
+# speed pick), keeps one its pick IS about, and does not see "cat" inside "scatter".
+NOA() { python3 -c 'import importlib.util,sys; s=importlib.util.spec_from_file_location("L","tools/apprentice-layer.py"); L=importlib.util.module_from_spec(s); s.loader.exec_module(L); print(",".join(L.names_other_animal(sys.argv[1], sys.argv[2])))' "$1" "$2"; }
+check "an example comparing a speed to a cheetah is dropped" '[ "$(NOA "runs like a cheetah" "speed=3 Fast")" = cheetah ]'
+check "a plural counts" '[ "$(NOA "as quick as rabbits" "speed=3 Fast")" = rabbit ]'
+check "an example about the pick's own animal is kept" '[ -z "$(NOA "a pack of wolves with it" "from=species/wolf Wolf wolf")" ]'
+check "a word that only contains an animal is not one" '[ -z "$(NOA "a scatter of leaves" "power:x Leaves")" ]'
+check "the compare style no longer asks for an animal" 'grep -q "never to a real" tools/apprentice-layer.py && ! grep -q "comparing it to an animal" tools/apprentice-layer.py'
+
 if [ "$FAILED" = 0 ]; then echo "all apprentice-refresh checks pass"; else echo "apprentice-refresh checks FAILED"; exit 1; fi

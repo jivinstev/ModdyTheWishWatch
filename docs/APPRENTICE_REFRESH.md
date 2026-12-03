@@ -36,7 +36,7 @@ Each step is skipped on a re-run when it finished for this tree, so an interrupt
 | Step | What | Writes |
 |---|---|---|
 | `tree` | export the tree and its fingerprint from the Builder's menus | `build/builder-tree.json` |
-| `examples` | model-written example clauses for picks with too few | `corpus/apprentice/layer/pos.jsonl` |
+| `examples` | model-written example clauses for picks with too few; a clause that names a real animal its pick is not about ("like a cheetah") is dropped as it is written | `corpus/apprentice/layer/pos.jsonl` |
 | `varied` | independent test clauses, by another model and prompt, for picks with none; never trained on | `corpus/apprentice/sensitivity/varied.json` |
 | `corpus` | rebuild the sensitivity cases from the tree and the clauses | `corpus/apprentice/sensitivity/cases.jsonl` |
 | `train` | retrain the layer | `src/main/resources/apprentice/layer.*` |

@@ -105,6 +105,10 @@ public final class Apprentice {
             Map.entry(BuilderTurnInto.TO_SLOT, 24));   //: what things turn INTO is what the change is for   // a snack's power is what the machine is FOR: it outranks the stock machine
     static final int OTHER_WEIGHT = 12;
     static final int KIND_WORD = 15;
+    /** A make whose anchor is in the wish's opening phrase ("a guard dog at the front of my house"). */
+    static final int HEAD_BONUS = 12;
+    /** A crowd event that read nobody to crowd (it would be the default's chickens). */
+    static final int CROWD_NOBODY = 15;
     /** Exact, an edit away, the same sound: index 3, 2, 1. */
     static final int[] QUALITY = {0, 6, 7, 10};
     /** With no word naming the kind, some kinds are the likelier reading of a bare noun ("a castle" is a building). */
@@ -623,7 +627,8 @@ public final class Apprentice {
     /** a plural with no number is a handful, not one; "a", "one", "my" before the noun is one. */
     static final Map<String, Integer> HANDFUL = Map.of("count", 3, "amount", 16);
     static final Set<String> ONE_WORDS = Set.of("a", "an", "one", "my", "this", "that", "single", "another");
-    static final Set<String> MANY_WORDS = Set.of("lots", "lot", "loads", "tons", "heaps", "pile", "zillion");
+    static final Set<String> MANY_WORDS = Set.of("lots", "lot", "loads", "tons", "heaps", "pile", "zillion", "bunch", "bunches",
+            "group", "groups");
     static final Set<String> MOST_WORDS = Set.of("army", "herd", "swarm", "flock", "horde", "crowd");
 
     /** The words of how many with no number ("lots", "an army") that no other phrase reads: "lots of legs" is legs. */
@@ -1564,6 +1569,22 @@ public final class Apprentice {
             BuilderTree.Entry e = from == null ? null : from.entry(c.pick().first("from"));
             return e != null && "1".equals(e.facts().get("ridden"));
         });
+        // What he names first is what he wants; a later clause or a place ("at the front of my house") adds to it. Only
+        // when some reading anchors there and some does not (Python twin: apprentice_match.HEAD_BONUS).
+        int openingEnd = toks.size();
+        for (int i = 1; i < toks.size(); i++) {
+            if (OPENING_ENDS.contains(toks.get(i))) {
+                openingEnd = i;
+                break;
+            }
+        }
+        final int end = openingEnd;
+        java.util.function.Predicate<Candidate> isHead = c -> c.anchors().stream().anyMatch(s -> s[0] < end);
+        long heads = cands.stream().filter(isHead).count();
+        if (heads > 0 && heads < cands.size()) {
+            cands.replaceAll(c -> isHead.test(c) ? new Candidate(c.pick(), c.score() + HEAD_BONUS, c.order(), c.used(),
+                    c.spans(), c.anchors(), c.lost()) : c);
+        }
         cands.sort(Comparator.<Candidate>comparingInt(c -> -c.score())
                 .thenComparingInt(c -> KIND_ORDER.indexOf(c.pick().kind())).thenComparingInt(Candidate::order));
         List<Candidate> offers = new ArrayList<>();
@@ -2665,6 +2686,10 @@ public final class Apprentice {
             used.addAll(kindHits.get(kind.id()));
         } else {
             score += KIND_PRIOR.getOrDefault(kind.id(), 0);
+        }
+        if (kind.id().equals("event") && picks.getOrDefault("motion", List.of()).contains("event:crowd")
+                && !bySlot.containsKey("what")) {
+            score -= CROWD_NOBODY;   // a crowd of nobody he named is the default's crowd (chickens)
         }
 
         List<int[]> spans = new ArrayList<>();
