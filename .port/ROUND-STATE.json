@@ -3660,15 +3660,67 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
+    "dispatched": "2026-12-03T03:56:59Z",
     "extra": {},
+    "finished": "2026-12-03T04:03:40Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:fix",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "blocking": [],
+     "commits": [
+      "b76b9da1",
+      "7236c5d1"
+     ],
+     "findings": [
+      {
+       "failure": "cosmetic",
+       "files": [
+        "build.gradle"
+       ],
+       "fixed": "b76b9da1",
+       "lowest": "26.3",
+       "reach": "latent",
+       "title": "26.3: build.gradle's world-preset comment names its guard test GameTestWorldPresetTest, which does not exist (it is GateBWorldPresetTest)",
+       "visibility": "invisible",
+       "workaround": "yes"
+      },
+      {
+       "failure": "functional",
+       "files": [
+        "src/main/java/com/moddingfromamod/compat/CommandStacks.java",
+        "src/main/java/com/moddingfromamod/mixin/CommandSourceStackNamedInvoker.java",
+        "src/main/resources/moddingfromamod.mixins.json",
+        "docs/MIXINS.md",
+        "src/main/java/com/moddingfromamod/wish/CommandPolicyGameTest.java"
+       ],
+       "fixed": "7236c5d1",
+       "lowest": "26.3",
+       "reach": "feature",
+       "title": "26.3: a wish's command source run as the child is named after the child, so a wish's say line reads as the child's own words ([<child>] instead of [wish])",
+       "visibility": "common",
+       "workaround": "no"
+      }
+     ],
+     "fixed": [
+      [
+       "KI-40",
+       "c37a0cf6"
+      ],
+      [
+       "KI-39",
+       "f5c66f78"
+      ]
+     ],
+     "not_ok": 4,
+     "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.3_fix.md"
+    },
+    "started": "2026-12-03T03:56:59Z",
+    "status": "ok",
     "step": "fix",
     "version": "26.3"
    },
@@ -6124,5 +6176,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T03:56:56Z"
+ "updated_at": "2026-12-03T04:03:40Z"
 }
