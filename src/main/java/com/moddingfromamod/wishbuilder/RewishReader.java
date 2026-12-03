@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
  * makes it NOTHING, the whole wish goes to the Magician, never half of it. Misspellings are read with the Apprentice's
  * own typo rules.
  *
- * <p>Pure: no Minecraft. Measured on the sealed test (corpus/rewish/README.md): 202/202 SURE right.
+ * <p>Pure: no Minecraft. Measured on the maintainers' sealed test: 202/202 SURE right.
  */
 public final class RewishReader {
 
