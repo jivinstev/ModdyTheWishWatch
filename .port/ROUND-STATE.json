@@ -4068,17 +4068,50 @@
     ],
     "extra": {},
     "final": true,
-    "finished": "2026-12-03T00:50:15Z",
+    "finished": "2026-12-03T05:28:08Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "re-queued: ModdyTheWishWatch@26.1.2:mergeup was retried after the ledger ran",
+    "note": "0 status update(s), pushed; 7 fix(es) for the default branch (the close lists them); NOT merged this round: 26.3; new in the ledger: KI-45, KI-46, KI-47; refused: finding '1.21.11 spears missing from the trigger table: a Builder power on a held spear takes its charge click': known-issues.py add refused it (r power offered on a spear took the click; ItemActionAuditGameTest had no kinetic-weapon signal and passed' (choose from 'crash', 'kick', 'data', 'hang', 'security', 'build', 'functional', 'cosmetic')); KI-46 (b76b9da1 is not on the merged neoforge-26.3); KI-47 (7236c5d1 is not on the merged neoforge-26.3); KI-40 (c37a0cf6 is not on the merged neoforge-26.3); KI-39 (f5c66f78 is not on the merged neoforge-26.3); KI-40 (c37a0cf6 is not on the merged neoforge-26.3); KI-39 (f5c66f78 is not on the merged neoforge-26.3); KI-40 (no `fixed:` line and no commit naming it on neoforge-26.3); KI-39 (no `fixed:` line and no commit naming it on neoforge-26.3)",
     "phase": "overhead",
-    "result": {},
-    "started": "2026-12-03T00:39:02Z",
-    "status": "pending",
+    "result": {
+     "added": [
+      "KI-45",
+      "KI-46",
+      "KI-47"
+     ],
+     "ledger_commits": [
+      "af0a581e769464ec277071272c484735bc1124df"
+     ],
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ledger.log",
+     "refused": [
+      "finding '1.21.11 spears missing from the trigger table: a Builder power on a held spear takes its charge click': known-issues.py add refused it (r power offered on a spear took the click; ItemActionAuditGameTest had no kinetic-weapon signal and passed' (choose from 'crash', 'kick', 'data', 'hang', 'security', 'build', 'functional', 'cosmetic'))",
+      "KI-46 (b76b9da1 is not on the merged neoforge-26.3)",
+      "KI-47 (7236c5d1 is not on the merged neoforge-26.3)",
+      "KI-40 (c37a0cf6 is not on the merged neoforge-26.3)",
+      "KI-39 (f5c66f78 is not on the merged neoforge-26.3)",
+      "KI-40 (c37a0cf6 is not on the merged neoforge-26.3)",
+      "KI-39 (f5c66f78 is not on the merged neoforge-26.3)",
+      "KI-40 (no `fixed:` line and no commit naming it on neoforge-26.3)",
+      "KI-39 (no `fixed:` line and no commit naming it on neoforge-26.3)"
+     ],
+     "unmerged": [
+      "26.3"
+     ],
+     "upstream": [
+      "- f4c759ef1f The 1.21.11 spears keep their charge: trigger table and audit (1.21.11): version-specific (a file it touches differs on main), kept at its version",
+      "- 522a2f1b81 neoforge-1.21.11: re-check of the spear fix f4c759ef (0 not-ok) (1.21.11): version-specific (a file it touches differs on main), kept at its version",
+      "- c37a0cf625 26.3: capture permanent invulnerability only, not a brief immunity (KI-40) (26.3): version-specific (a file it touches differs on main), kept at its version",
+      "- f5c66f7897 26.3: GameTests reset the hurt cooldown, damageCooldownTime (KI-39) (26.3): version-specific (a file it touches differs on main), kept at its version",
+      "- b76b9da11c 26.3: build.gradle names the world-preset guard test by its real name, GateBWorldPresetTest (26.3): version-specific (a file it touches differs on main), kept at its version",
+      "- 7236c5d1a8 26.3: a wish run as the child still speaks as \"wish\", not as the child (26.3): version-specific (a file it touches differs on main), kept at its version",
+      "- 8e799fe1cd Re-check of 26.3 at 7236c5d1 recorded (keep-current round) (26.3): version-specific (a file it touches differs on main), kept at its version"
+     ]
+    },
+    "started": "2026-12-03T05:16:25Z",
+    "status": "ok",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -6281,5 +6314,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T05:16:22Z"
+ "updated_at": "2026-12-03T05:28:08Z"
 }
