@@ -3993,15 +3993,14 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
-    "finished": "2026-12-03T05:14:57Z",
+    "finished": "2026-12-03T05:16:22Z",
     "fixes": 1,
-    "fixing": true,
     "flaky_retry": "jivinstev/Moddy-Worlds 26.3 (isle): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 47036825149) is NOT green (Port CI isle (NeoForge 26.3.0.117 (Minecraft 26.3)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47040393889): a blocking finding on the library version, which does not merge",
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
-    "note": "jivinstev/Moddy-Worlds 26.3 (isle): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 47036825149) is NOT green (Port CI isle (NeoForge 26.3.0.117 (Minecraft 26.3)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47040801824): a blocking finding on the library version, which does not merge",
+    "note": "ModdyTheWishWatch@26.3_depgate_jivinstev_Moddy-Worlds+fix: blocked: blocked: a question for the owner, not a library defect. The dependent gate fails because of the dependent's own open known issue (Moddy-Worlds KI-26.3-1). No change to the library can fix it.",
     "phase": "overhead",
     "result": {
      "dispatched_at:arena": "2026-12-03T05:04:31Z",
@@ -4017,7 +4016,7 @@
      }
     ],
     "started": "2026-12-03T05:15:00Z",
-    "status": "running",
+    "status": "blocked",
     "step": "depgate",
     "version": "26.3"
    },
@@ -6282,5 +6281,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T05:15:20Z"
+ "updated_at": "2026-12-03T05:16:22Z"
 }
