@@ -3323,19 +3323,20 @@
       ".port/26.3/shared-renames.tsv"
      ]
     },
-    "finished": "2026-12-03T02:21:51Z",
+    "finished": "2026-12-03T02:29:47Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:sync",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@26.3_sync+fix; runs again",
+    "note": "sync-shared committed 551195f336ff on neoforge-26.3",
     "phase": "upstream",
     "result": {
+     "commit": "551195f336ffcfb9c83ba8cd506b0a7d7a3de00e",
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_sync.log"
     },
-    "started": "2026-12-03T02:21:53Z",
-    "status": "pending",
+    "started": "2026-12-03T02:23:16Z",
+    "status": "ok",
     "step": "sync",
     "version": "26.3"
    },
@@ -5954,5 +5955,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T02:23:13Z"
+ "updated_at": "2026-12-03T02:29:47Z"
 }
