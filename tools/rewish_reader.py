@@ -391,6 +391,10 @@ def read_ops(toks, used, named, v=None):
             read.add(i)                          # "a dome roof": the roof was named, "roof" says nothing more
             i += 1
             continue
+        if (w in SIZE_UP or w in SIZE_DOWN) and describes_next(toks, i):
+            read.add(i)                          # "the big house", "a tiny crown": it says which, or how big that is
+            i += 1
+            continue
         if w in SIZE_UP or w in SIZE_DOWN:
             ops.append({"op": "step", "slot": "size", "by": 1 if w in SIZE_UP else -1})
         elif w in FASTER or w in SLOWER:
@@ -411,6 +415,21 @@ def read_ops(toks, used, named, v=None):
             seen.add(k)
             uniq.append(o)
     return uniq, unread
+
+
+# Words a size word can come before and still be the change itself ("bigger and red", "huge size", "small again").
+SIZE_TAIL = {"or", "than", "as", "again", "enough", "size", "sized", "then", "still"}
+
+
+def describes_next(toks, i):
+    """is the size word at i describing the word after it ("the big house", "a tiny crown", "a little bit bigger")
+    rather than asking for a size change ("make it big", "bigger and red")? A size word directly before another
+    word that is not a function word, a pointer, a size or speed word, or a tail like "again" describes that word."""
+    if i + 1 >= len(toks):
+        return False
+    n = toks[i + 1]
+    return not (n in STOP or n in POINT or n in SIZE_TAIL or n in SIZE_UP or n in SIZE_DOWN or n in FASTER
+                or n in SLOWER or n in STRONGER or n in WEAKER)
 
 
 def named_as_itself(toks, thing, names):
