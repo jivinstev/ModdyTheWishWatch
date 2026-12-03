@@ -3673,17 +3673,37 @@
     ],
     "extra": {},
     "final": true,
-    "finished": "2026-12-02T19:09:41Z",
+    "finished": "2026-12-03T00:13:58Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "re-queued: ModdyTheWishWatch@1.21.8:merge was retried after the ledger ran",
+    "note": "0 status update(s), pushed; 2 fix(es) for the default branch (the close lists them); NOT merged this round: 26.1.2, 26.2, 26.3; new in the ledger: KI-44; refused: finding '1.21.11 spears missing from the trigger table: a Builder power on a held spear takes its charge click': known-issues.py add refused it (r power offered on a spear took the click; ItemActionAuditGameTest had no kinetic-weapon signal and passed' (choose from 'crash', 'kick', 'data', 'hang', 'security', 'build', 'functional', 'cosmetic'))",
     "phase": "overhead",
-    "result": {},
-    "started": "2026-12-02T19:09:38Z",
-    "status": "pending",
+    "result": {
+     "added": [
+      "KI-44"
+     ],
+     "ledger_commits": [
+      "c4b5312bdfa171a5f386b6e64fd5e57a72fe268d"
+     ],
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ledger.log",
+     "refused": [
+      "finding '1.21.11 spears missing from the trigger table: a Builder power on a held spear takes its charge click': known-issues.py add refused it (r power offered on a spear took the click; ItemActionAuditGameTest had no kinetic-weapon signal and passed' (choose from 'crash', 'kick', 'data', 'hang', 'security', 'build', 'functional', 'cosmetic'))"
+     ],
+     "unmerged": [
+      "26.1.2",
+      "26.2",
+      "26.3"
+     ],
+     "upstream": [
+      "- f4c759ef1f The 1.21.11 spears keep their charge: trigger table and audit (1.21.11): version-specific (a file it touches differs on main), kept at its version",
+      "- 522a2f1b81 neoforge-1.21.11: re-check of the spear fix f4c759ef (0 not-ok) (1.21.11): version-specific (a file it touches differs on main), kept at its version"
+     ]
+    },
+    "started": "2026-12-03T00:02:34Z",
+    "status": "ok",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5886,5 +5906,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T00:02:31Z"
+ "updated_at": "2026-12-03T00:13:58Z"
 }
