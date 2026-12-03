@@ -74,7 +74,8 @@ public class ModdingFromAModMod {
         }
         // The agent endpoint (Claude connects here). Process-lifetime, started at common setup.
         modEventBus.addListener(com.moddingfromamod.agent.WishAgent::onCommonSetup);
-        modEventBus.addListener(com.moddingfromamod.wishbuilder.ItemBaseRegistry::onCommonSetup);   // #234: any item
+        // #234: any item. Gameplay bus: on 26.1 an item's components are bound when the server loads data.
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.moddingfromamod.wishbuilder.ItemBaseRegistry::onComponentsBound);
 
 
         // ⚠ THE CAMERA IS DECLARED A NON-CHILD HERE, at construction, and the timing is the point.

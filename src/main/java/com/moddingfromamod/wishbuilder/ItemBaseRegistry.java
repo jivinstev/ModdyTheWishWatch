@@ -12,10 +12,12 @@ import net.minecraft.world.item.GameMasterBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.DefaultDataComponentsBoundEvent;
 
 /**
- * <b>Hands the game's items to {@link ItemBases}</b> (#234), once the registries are frozen. The Minecraft-facing half:
+ * <b>Hands the game's items to {@link ItemBases}</b> (#234), once the items' default components are bound. On 26.1 they
+ * are bound when the server loads its data, not at common setup ({@code Components not bound yet} there), so this
+ * listens on {@code NeoForge.EVENT_BUS} for {@link DefaultDataComponentsBoundEvent}. The Minecraft-facing half:
  * which items exist, and each one's rarity. It leaves out only what the game itself keeps for operators: an item that
  * places a game-master block (command, structure, jigsaw, test blocks), the debug stick, and a block nobody can break
  * (bedrock, barriers, light blocks), whose wand would put down blocks no player could take away again. Every other
@@ -26,8 +28,10 @@ public final class ItemBaseRegistry {
     private ItemBaseRegistry() {
     }
 
-    public static void onCommonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(ItemBaseRegistry::load);
+    public static void onComponentsBound(DefaultDataComponentsBoundEvent event) {
+        if (event.shouldUpdateStaticData()) {
+            load();
+        }
     }
 
     static void load() {
