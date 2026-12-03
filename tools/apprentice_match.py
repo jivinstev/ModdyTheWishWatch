@@ -50,6 +50,8 @@ SLOT_WEIGHT = {"from": 30, "shape": 30, "look": 30, "motion": 30, "when": 24, "d
                "turn_to": 24}     # 2216: what things turn INTO is what the change is for     # a snack's power is what the machine is FOR: it outranks the stock machine
 OTHER_WEIGHT = 12
 KIND_WORD = 15
+HEAD_BONUS = 12      # a make whose anchor is in the wish's opening phrase ("a guard dog at the front of my house")
+CROWD_NOBODY = 15    # a crowd event that read nobody to crowd (it would be the default's chickens)
 QUALITY = {3: 10, 2: 7, 1: 6}          # exact, edit distance, same sound
 ANCHORS = {("item", "made_up"): ("shape", "power"), ("event", "made_up"): ("motion",), ("rule", "rule"): ("when", "does"),
            ("machine", "composed"): ("look",), ("magic_block", "made_up"): ("power", "trigger")}
@@ -650,6 +652,13 @@ def _keywords_uncached(tree, text):
                                       and c["pick"]["picks"]["from"][0] in RIDDEN_ONLY
                                       and (tree.entry("creature", c["pick"]["form"], "from", c["pick"]["picks"]["from"][0]) or {})
                                       .get("facts", {}).get("ridden") == "1")]
+    # What he names first is what he wants; a later clause or a place ("at the front of my house") adds to it. Only
+    # when some reading anchors there and some does not (Java twin: Apprentice.HEAD_BONUS).
+    opening_end = next((i for i, t in enumerate(toks) if t in OPENING_ENDS and i > 0), len(toks))
+    heads = [c for c in cands if any(a < opening_end for a, b in c["anchors"])]
+    if heads and len(heads) < len(cands):
+        for c in heads:
+            c["score"] += HEAD_BONUS
     cands.sort(key=lambda c: (-c["score"], KIND_ORDER.index(c["pick"]["kind"]), c["order"]))
     offers, seen = [], set()
     for c in cands:
@@ -1002,6 +1011,8 @@ def _fill(tree, kind, form, found, kind_hits, toks=()):
         used |= kind_hits[kind["id"]]
     else:
         score += KIND_PRIOR.get(kind["id"], 0)
+    if kind["id"] == "event" and "event:crowd" in picks.get("motion", []) and "what" not in by_slot:
+        score -= CROWD_NOBODY                    # a crowd of nobody he named is the default's crowd (chickens)
 
     base = {"kind": kind["id"], "form": form["id"], "picks": picks}
     out = []
