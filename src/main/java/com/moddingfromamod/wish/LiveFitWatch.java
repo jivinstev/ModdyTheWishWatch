@@ -62,7 +62,9 @@ import org.slf4j.LoggerFactory;
  *
  * <p>As everywhere in the live fit, nothing is persisted into a make: the fit is a modifier on the live body, and it
  * comes back to its own numbers when the limit rises, outside the region, or in a world with none. A world's own
- * creature ({@code Wished.isWorldWished}) is held by {@code WorldWishes}, never here. Server thread; registered on
+ * creature ({@code Wished.isWorldWished}) is held by {@code WorldWishes}, never here as a player's; only one that
+ * asked to be held to the world's own limits ({@code LiveFit.WORLD_HOLD_TAG}, #258) is held again here, where it stands,
+ * by {@code LiveFit.reholdWorld}. Server thread; registered on
  * {@code NeoForge.EVENT_BUS}.
  */
 public final class LiveFitWatch {
@@ -149,7 +151,8 @@ public final class LiveFitWatch {
                 || mob instanceof Player) {
             return;
         }
-        if (LiveFit.markedByTags(mob.entityTags()) || com.moddingfromamod.world.Wished.isWished(mob)) {
+        if (LiveFit.markedByTags(mob.entityTags()) || com.moddingfromamod.world.Wished.isWished(mob)
+                || mob.entityTags().contains(LiveFit.WORLD_HOLD_TAG)) {
             WHERE.put(mob.getUUID(), mob.level().dimension());
             SEEN.fitted(mob.getUUID(), regionAt(mob));
             if (event.loadedFromDisk() && LiveFit.speciesOf(mob) == null && MakeGate.anyWorld()) {
@@ -269,6 +272,11 @@ public final class LiveFitWatch {
             }
             read++;
             if (com.moddingfromamod.world.Wished.isWorldWished(mob)) {
+                // a world's own creature is held by WorldWishes, never as a player's; one that asked to be held to the
+                // world's limits where it stands is held again here as it moves, as they change and as its gear does
+                if (world && LiveFit.reholdWorld(mob)) {
+                    held++;
+                }
                 continue;
             }
             boolean crossed = SEEN.moved(id, regionAt(mob));

@@ -13,9 +13,9 @@ reviewer may add `missing` (a file that should exist) and `shared` (a shared hel
 the reviewing agent, distinct from the fixer; `commit` is the commit reviewed (`git rev-parse --short HEAD`).
 tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never changes a verdict.
 
-- reviewer: fresh agent session_01Cvm3m5fFikeBACAxaYVzRx, not the fixer; rows the fixes aa58862, ee14d58, 6e7d86b, bb899de and dd8f5a7 changed re-checked by a fresh re-checker (job ModdyTheWishWatch@26.1.2_recheck), the two superseded resources rows replaced by their new digests
-- date: 2026-11-28
-- commit: dd8f5a7
+- reviewer: fresh agent (job ModdyTheWishWatch@26.1.2_review, a fresh-context worker of round session session_01Cvm3m2EkVNyQwNEMaWhtbU), not the fixer (6b97781 was another job's); the five new rows reviewed, and every earlier `changed` row whose diff against the parent moved since dd8f5a7 (ClientHarness, LiveFit, LiveFitWatch, WorldWishesGameTest: the same getToUpload/entityTags renames, notes still hold) re-read; earlier rows by session_01Cvm3m5fFikeBACAxaYVzRx and the re-checker
+- date: 2026-12-03
+- commit: 8c7a103c
 
 | kind | file | verdict | note |
 |---|---|---|---|
@@ -236,3 +236,8 @@ tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never c
 | changed | tools/gen-hotbar-badge.py | ok | re-check at dd8f5a7: bb899de reads the version from client-<v>.jar's file name (folder name only for another layout): client-26.1.2.jar -> 26.1.2, client-1.21.11.jar -> 1.21.11; the default --client-jar is build/minecraft/client-<Target.MINECRAFT>.jar, so the field now records the Minecraft version. Nothing else changed. |
 | resources | src/main/resources/items/hotbar-badge.json @7ec6784c01c7 | ok | re-check at dd8f5a7: only "minecraft" changed, "minecraft" -> "26.1.2"; flatBlocks (208, golden_dandelion in) and exceptions as reviewed at @51bae6ab528a. Supersedes that row. |
 | resources | src/main/resources/precompiled/ready-mades.json.gz @2c10e3509008 | ok | re-check at dd8f5a7: dd8f5a7 re-recorded in game: 152 entries, keys and skeleton sources identical to neoforge-1.21.11's store (152/152), every file identical to it except pack.mcmeta (pack_format 94 -> 101, 152); against the reviewed @0915dd1ced64 the 128 non-food entries are identical and the 24 food entries differ only by minecraft:food={...,can_always_eat:true} (120 occurrences, as on 1.21.11), so #173's give-line half is back and MakeItemTool.alwaysEdibleFood does work on 26.1.2 (the recording ran it). Fingerprint 1c7fc4e3... unchanged and equal to manifest.json's. Supersedes that row. |
+| changed | src/main/java/com/moddingfromamod/ModdingFromAModMod.java | ok | 6b97781: ItemBaseRegistry moves from the mod bus (FMLCommonSetupEvent) to NeoForge.EVENT_BUS (DefaultDataComponentsBoundEvent is a game-bus event in 26.1.2.130), the one line commented why; nothing else in the file differs from the parent. |
+| changed | src/main/java/com/moddingfromamod/datapack/ItemActionAuditGameTest.java | ok | canBeEquippedBy now takes Holder<EntityType<?>>: player.typeHolder() is exactly vanilla's own Equippable.swapWithEquipmentSlot test on 26.1.2 (checked in the patched sources), unused EntityType import dropped. Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wishbuilder/ItemBaseRegistry.java | ok | 6b97781: #234's item bases load on DefaultDataComponentsBoundEvent when shouldUpdateStaticData() (checked in the 26.1.2.130 sources: server data load, or a remote client), since 26.1 binds components only then. load() is unchanged and idempotent (ItemBases.setRegistry synchronized, fields volatile), so a /reload or a second world re-reads the same list; every ItemBases reader runs in-world, after the first load. Javadoc says why. |
+| changed | tools/leak-scan.py | ok | ce4b648: a NeoForge 26.x version (<mc>.<build>, e.g. 26.1.2.130) was flagged as a routable IPv4; now skipped when its prefix is a versions/<mc>.properties of this tree. Narrow (only built versions), needed only from 26.x, so version-branch-only is right. leak-scan --tree: 0 findings here. |
+| changed | tools/test-leak-scan.py | ok | ce4b648: the test for the above, one case per versions/*.properties (skips only when there is none; ran here, not skipped). test-leak-scan.py: 20 tests OK (2 skips are the private-list ones, unchanged). |

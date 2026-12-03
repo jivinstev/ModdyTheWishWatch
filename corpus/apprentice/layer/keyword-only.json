@@ -1,0 +1,22 @@
+{
+ "_comment": "The Builder slots the Apprentice's trained layer does NOT read: the ONE list of them. Every other slot's picks must have a class in src/main/resources/apprentice/layer.json, and ApprenticeSlotCoverageTest (Gate A) fails a slot that has neither, so leaving a slot out is a decision written here, never an accident of how a form is laid out. tools/apprentice-layer.py (what is trained) and tools/apprentice-sensitivity.py (what a wish starts from) read this file. An entry with `revisit` is kept keyword-only on a measurement that is due to be taken again (the issue it names).",
+ "slots": {
+  "from": {
+   "why": "What a wish starts from, named by name (a body, a building, a picture, a supply). Its word lists carry the synonyms, and the keywords read a name exactly."
+  },
+  "shape": {
+   "why": "An item's shape: the thing an item wish starts from ('a wand', 'a sword'), named by name like `from`."
+  },
+  "itemlook": {
+   "why": "An item's look (204 pictures) is a noun the keywords read word for word ('a crown', 'shaped like a cupcake'). Trained once, its picks pushed the layer's threshold from 0.6 to 0.7 and cost 2.6 points of the varied top tile on picks it already read; in the maintainers' wish bank only 2 of 930 wishes needed a look said in other words.",
+   "revisit": "#249: re-measure training it, with an order of precedence for words that name several things (11 looks are also vanilla items)"
+  },
+  "look": {
+   "why": "What a machine makes (45 treats): what a machine wish starts from, named by name ('a popcorn machine'). In the maintainers' wish bank 16 of the 17 wishes whose right make uses it name the treat in its own words; the 17th is a misspelling, which is the typo mending's job. Its words overlap ingredients, pictures, supplies and rules, so a class here would compete for their clauses.",
+   "revisit": "#249: re-measure, with the same order of precedence"
+  },
+  "motion": {
+   "why": "How an event moves (11: rain, flood, quake, meteor…): what an event wish starts from, like `from`. The trained layer only fills a slot of a make the keywords already found, and an event make is only ever found through its motion words, which the keywords read even when loose ('cookies falling from the sky' is rain). Measured 2026-12-01: with no motion word, no event is offered at all ('a cookie disaster' is read as supplies), so a class here would have no wish to help."
+  }
+ }
+}
