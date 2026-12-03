@@ -525,21 +525,54 @@ public final class WishHotbar {
 
     /** Use the proxy: make the thing again, through the very path the page's "Make another one" takes. */
     public static Use use(ServerPlayer player, ItemStack stack) {
-        String recipe = recipeOf(stack);
-        if (recipe == null) {
-            return new Use(Used.NOT_A_PROXY, null);
+        return use(player, stack, null);
+    }
+
+    /**
+     * …made at {@code at} (a face it was pressed on, #203 step 4's spawn-egg form, put through the aim rules as a look
+     * would be: {@link WishAimer#landNext}), or where he looks when null.
+     */
+    public static Use use(ServerPlayer player, ItemStack stack, WishAim.Hit at) {
+        Used no = gate(player, stack);
+        if (no != null) {
+            return new Use(no, null);
+        }
+        player.getCooldowns().addCooldown(stack, REST_TICKS);   // at once: a second click inside the fire is no wish
+        WishService.Outcome outcome = fire(player, recipeOf(stack), at);
+        if (fromLibrary(stack) && spends(outcome)) {
+            stack.shrink(1);   // a stack from the library: this wish used one (#203 step 3)
+        }
+        return new Use(Used.WISHED, outcome);
+    }
+
+    /** May he use this stack now? Null when he may; else what the click was (another player's is told why). */
+    static Used gate(ServerPlayer player, ItemStack stack) {
+        if (recipeOf(stack) == null) {
+            return Used.NOT_A_PROXY;
         }
         if (player.getCooldowns().isOnCooldown(stack)) {
-            return new Use(Used.RESTING, null);
+            return Used.RESTING;
         }
         if (!player.getUUID().toString().equals(ownerOf(stack))) {
             player.sendSystemMessage(Component.literal("🎯 That wish belongs to someone else."));
-            return new Use(Used.NOT_YOURS, null);
+            return Used.NOT_YOURS;
         }
-        player.getCooldowns().addCooldown(stack, REST_TICKS);   // at once: a second click inside the fire is no wish
-        WishService.Outcome outcome = WishCommands.again(player, recipe);
-        if (fromLibrary(stack) && spends(outcome)) {
-            stack.shrink(1);   // a stack from the library: this wish used one (#203 step 3)
+        return null;
+    }
+
+    /**
+     * Make the wish again (aimed at {@code at} when given) and set the world's rest: what a use and a landed throw
+     * share. The landing is cleared whatever the fire did, so a refused fire never aims his next wish.
+     */
+    static WishService.Outcome fire(ServerPlayer player, String recipe, WishAim.Hit at) {
+        WishService.Outcome outcome;
+        if (at != null) {
+            WishAimer.landNext(player, at);
+        }
+        try {
+            outcome = WishCommands.again(player, recipe);
+        } finally {
+            WishAimer.clearLanding(player.getUUID());
         }
         // The world's rest, asked AFTER the fire so it answers for what just happened: the rest a fire it allowed
         // started, the time left on one it refused because the wish is still resting (never a fresh rest), none for
@@ -548,7 +581,7 @@ public final class WishHotbar {
         if (ticks != REST_TICKS) {
             setRest(player, recipe, ticks);
         }
-        return new Use(Used.WISHED, outcome);
+        return outcome;
     }
 
     /** Did a fire take a wish (it is being made, or is on its way), so a library stack spends one? */
@@ -633,7 +666,11 @@ public final class WishHotbar {
 
     @SubscribeEvent
     public static void onUse(PlayerInteractEvent.RightClickItem event) {
-        if (event.getEntity() instanceof ServerPlayer player && use(player, event.getItemStack()).spent()) {
+        if (event.getEntity() instanceof ServerPlayer player && WishThrow.on() && recipeOf(event.getItemStack()) != null) {
+            WishThrow.toss(player, event.getItemStack());   // #203 step 4: in the air, it is thrown
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+        } else if (event.getEntity() instanceof ServerPlayer player && use(player, event.getItemStack()).spent()) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
         } else if (event.getLevel().isClientSide() && recipeOf(event.getItemStack()) != null) {
@@ -642,10 +679,22 @@ public final class WishHotbar {
         }
     }
 
-    /** The same click aimed at a block: the wish is made, and the block is not used. */
+    /**
+     * The same click aimed at a block: the wish is made, and the block is not used. With throwing on (#203 step 4) it
+     * is made at the face he pressed, as a spawn egg is; otherwise where he looks, as before.
+     */
     @SubscribeEvent
     public static void onUseOnBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (event.getEntity() instanceof ServerPlayer player && use(player, event.getItemStack()).spent()) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        WishAim.Hit at = null;
+        if (WishThrow.on()) {
+            var b = event.getPos();
+            var f = event.getFace() == null ? net.minecraft.core.Direction.UP : event.getFace();
+            at = WishThrowPlan.onBlock(b.getX(), b.getY(), b.getZ(), f.getStepX(), f.getStepY(), f.getStepZ());
+        }
+        if (use(player, event.getItemStack(), at).spent()) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
         }
