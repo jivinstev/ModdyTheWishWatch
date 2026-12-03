@@ -32,10 +32,24 @@ public final class WishBagLibrary {
     /** How many uses a stack taken from the library holds. */
     public static final int STACK = 16;
 
+    /**
+     * The system property that sets it on a server, where the setting has no line in the server's file:
+     * {@code -Dmoddingfromamod.bag.library=on} (a dev run's {@code -Ptestprops="bag.library=on"}). It wins over the
+     * setting, as {@code BuilderSettings.BROWSE_PROPERTY} does.
+     */
+    public static final String PROPERTY = "moddingfromamod.bag.library";
+
     /** Is the library on? OFF when unset. */
     public static boolean on() {
         Boolean t = forTest;
-        return t != null ? t : "on".equals(com.moddingfromamod.config.ModdySettings.get(KNOB).orElse("off"));
+        if (t != null) {
+            return t;
+        }
+        String p = System.getProperty(PROPERTY);
+        if (p != null) {
+            return "on".equalsIgnoreCase(p.trim()) || "true".equalsIgnoreCase(p.trim());
+        }
+        return "on".equals(com.moddingfromamod.config.ModdySettings.get(KNOB).orElse("off"));
     }
 
     private static volatile Boolean forTest;
