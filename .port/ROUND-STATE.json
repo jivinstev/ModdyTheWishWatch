@@ -3159,12 +3159,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:reviewref",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 2944,
+    "pstart": "1289979",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-03T03:27:13Z",
+    "status": "running",
     "step": "reviewref",
     "version": "26.2"
    },
@@ -3503,17 +3507,34 @@
       }
      ]
     },
+    "finished": "2026-12-03T03:29:14Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:backlog",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "backlog",
-    "pstart": "569486",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "c37a0cf6",
+      "f5c66f78"
+     ],
+     "fixed": [
+      [
+       "KI-40",
+       "c37a0cf6"
+      ],
+      [
+       "KI-39",
+       "f5c66f78"
+      ]
+     ],
+     "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.3_backlog.md"
+    },
     "started": "2026-12-03T03:11:36Z",
-    "status": "running",
+    "status": "ok",
     "step": "backlog",
     "version": "26.3"
    },
@@ -6030,5 +6051,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T03:27:11Z"
+ "updated_at": "2026-12-03T03:29:14Z"
 }
