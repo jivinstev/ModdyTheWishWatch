@@ -589,6 +589,11 @@ public final class RewishReader {
                 i++;
                 continue;
             }
+            if ((SIZE_UP.contains(w) || SIZE_DOWN.contains(w)) && describesNext(toks, i)) {
+                read.add(i);   // "the big house", "a tiny crown": it says which, or how big that is
+                i++;
+                continue;
+            }
             if (SIZE_UP.contains(w) || SIZE_DOWN.contains(w)) {
                 ops.add(BuilderEdit.Op.step("size", SIZE_UP.contains(w) ? 1 : -1));
             } else if (FASTER.contains(w) || SLOWER.contains(w)) {
@@ -623,6 +628,25 @@ public final class RewishReader {
      * is his item named as ITSELF: pointed at, or by its whole name, or by its head noun (the last word of its name:
      * "my wand" for Speedy Wand)? Never by a word that decorates it ("my dragon" is not his Dragon Shield).
      */
+    /** Words a size word can come before and still be the change itself ("bigger and red", "huge size", "small again"). */
+    static final Set<String> SIZE_TAIL = set("or", "than", "as", "again", "enough", "size", "sized", "then", "still");
+
+    /**
+     * Is the size word at {@code i} describing the word after it ("the big house", "a tiny crown", "a little bit
+     * bigger") rather than asking for a size change ("make it big", "bigger and red")? A size word directly before
+     * another word that is not a function word, a pointer, a size or speed word, or a tail like "again" describes that
+     * word. The twin is {@code describes_next} in tools/rewish_reader.py.
+     */
+    static boolean describesNext(List<String> toks, int i) {
+        if (i + 1 >= toks.size()) {
+            return false;
+        }
+        String n = toks.get(i + 1);
+        return !(STOP.contains(n) || POINT.contains(n) || SIZE_TAIL.contains(n) || SIZE_UP.contains(n)
+                || SIZE_DOWN.contains(n) || FASTER.contains(n) || SLOWER.contains(n) || STRONGER.contains(n)
+                || WEAKER.contains(n));
+    }
+
     static boolean namedAsItself(List<String> toks, Thing thing, List<String> named) {
         if (!named.contains(thing.id())) {
             return true;   // pointed at ("make it a crown"): what he last made
