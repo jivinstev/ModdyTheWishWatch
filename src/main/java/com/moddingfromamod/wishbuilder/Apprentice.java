@@ -2192,19 +2192,17 @@ public final class Apprentice {
     /** How many of a reader's answers are looked at. */
     public static final int LAYER_READS = 6;
 
-    /** Does this wish have a clause the layer would be asked about? Cheap: the caller decides whether to wait for a reader. */
+    /**
+     * Does this wish want the reader: a clause the layer would be asked about, or (#275) any word the keywords left
+     * unread, since the whole wish then reorders the page ({@link #reranked}). Cheap: the caller decides whether to
+     * wait for a reader. The Python twin is {@code apprentice_match.wants_reader}.
+     */
     public boolean wantsReader(String text) {
-        Keywords got = keywords(text);
-        if (got.offers().isEmpty() || got.unread().isEmpty()) {
-            return false;
-        }
-        int end = baseEnd(got);
-        for (int i : got.unread()) {
-            if (i >= end) {
-                return true;
-            }
-        }
-        return false;
+        return wantsReader(keywords(text));
+    }
+
+    private boolean wantsReader(Keywords got) {
+        return !got.offers().isEmpty() && !got.unread().isEmpty();
     }
 
     private static int baseEnd(Keywords got) {
@@ -2218,7 +2216,78 @@ public final class Apprentice {
     /** The keyword answer with the layer's picks added. {@code reader == null} is {@link #match(String)}. */
     public Answer match(String text, ClauseReader reader, double threshold) {
         Keywords got = keywords(text);
-        return withNumber(got, withFound(got, hybrid(got, reader, threshold)).answer());
+        Paged found = withFound(got, hybrid(got, reader, threshold));
+        Answer page = withNumber(got, found.answer());
+        return reader == null || found.first() ? page : reranked(text, page, reader);   // #275
+    }
+
+    /** How many of a page's first tiles the whole wish reorders, and the likeness a tile gives up per place down. */
+    static final int RERANK_TILES = 5;
+    static final double RERANK_PULL = 0.2;
+
+    /**
+     * #275: when the keywords left words unread, the page's order is the matcher's best guess from the words it did
+     * read. The sentence model compares the WHOLE wish with each of the first {@link #RERANK_TILES} tiles, as a person
+     * reads them ({@link #tileText}), and the page is reordered by that likeness less {@link #RERANK_PULL} per place
+     * down, so a tile moves up only when the wish is clearly more like it. A page whose every word was read, or that
+     * opens with one of his own things named, is never moved, and so neither is a sure page (sure needs every word
+     * read). The Python twin is {@code apprentice_match.reranked}.
+     */
+    Answer reranked(String text, Answer page, ClauseReader reader) {
+        if (page.offers().size() < 2 || page.unmatched().isEmpty()) {
+            return page;
+        }
+        int n = Math.min(RERANK_TILES, page.offers().size());
+        List<String> tiles = new ArrayList<>();
+        for (Pick p : page.offers().subList(0, n)) {
+            tiles.add(tileText(p));
+        }
+        double[] sims = reader.similar(text, tiles);
+        if (sims == null) {
+            return page;
+        }
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            order.add(i);
+        }
+        order.sort(java.util.Comparator.comparingDouble(i -> -(sims[i] - RERANK_PULL * i)));   //: stable, as Python's
+        boolean moved = false;
+        for (int i = 0; i < n; i++) {
+            moved |= order.get(i) != i;
+        }
+        if (!moved) {
+            return page;
+        }
+        List<Pick> offers = new ArrayList<>();
+        for (int i : order) {
+            offers.add(page.offers().get(i));
+        }
+        offers.addAll(page.offers().subList(n, page.offers().size()));
+        List<List<String>> layer = page.layer();
+        if (layer.size() == page.offers().size()) {   //: what the layer added goes with its tile
+            layer = new ArrayList<>();
+            for (int i : order) {
+                layer.add(page.layer().get(i));
+            }
+            layer.addAll(page.layer().subList(n, page.layer().size()));
+        }
+        return new Answer(offers, page.reach(), page.unmatched(), layer);
+    }
+
+    /** A tile as the sentence model reads it: the kind's label, then each pick's label in the form's slot order. */
+    String tileText(Pick pick) {
+        BuilderTree.Kind kind = tree.kind(pick.kind());
+        StringBuilder b = new StringBuilder(kind.label());
+        BuilderTree.Form form = kind.form(pick.form());
+        if (form != null) {
+            for (BuilderTree.Slot s : form.slots()) {
+                for (String v : pick.picks().getOrDefault(s.id(), List.of())) {
+                    BuilderTree.Entry e = s.entry(v);
+                    b.append(", ").append(e != null ? e.label() : v);
+                }
+            }
+        }
+        return b.toString();
     }
 
     private Answer hybrid(Keywords got, ClauseReader reader, double threshold) {

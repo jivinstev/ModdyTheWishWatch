@@ -558,15 +558,30 @@ def cmd_check(args):
     return 1 if bad else 0
 
 
-def reader_for(layer, enc, record=None):
+def reader_for(layer, enc, record=None, sims=None):
     """The model and the layer as a reader. With `record`, answers are ROUNDED as the fixture stores them and kept,
-    so the wishes are decided on exactly the numbers a gate will later read back."""
+    so the wishes are decided on exactly the numbers a gate will later read back; `sims` does the same for the
+    whole-wish likenesses that reorder an unsure page (apprentice_match.reranked)."""
+    import numpy as np
+
     def read(clause):
         out = layer.read(enc.embed([clause])[0])
         if record is not None:
             record[clause] = [[k, round(p, 4)] for k, p in out]
             return [(k, p) for k, p in record[clause]]
         return out
+
+    def similar(text, tiles):
+        v = np.array(enc.embed([text] + list(tiles)), dtype=np.float64)
+        v = v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
+        out = [float(x) for x in v[1:] @ v[0]]
+        if sims is not None:
+            row = sims.setdefault(text, {})
+            for t, x in zip(tiles, out):
+                row[t] = round(x, 4)
+            return [row[t] for t in tiles]
+        return out
+    read.similar = similar
     return read
 
 
@@ -581,15 +596,16 @@ def fixture_cases():
 def cmd_fixture(args):
     tree = A.load_tree()
     layer, enc = Layer(), Encoder(model_dir(args))
-    answers = {}
-    read = reader_for(layer, enc, answers)
+    answers, sims = {}, {}
+    read = reader_for(layer, enc, answers, sims)
     texts = fixture_cases()
     for t in texts:
         M.match(tree, t, read, layer.meta["threshold"])
     out = {"_comment": "tools/apprentice-layer.py fixture. The trained layer's answers (best six, rounded) for every "
                        "clause the gates' wishes hand it. Java and Python both run the hybrid from this, so the gate "
                        "needs no model. Rebuild after: a retrain, a matcher change, a change to the corpora.",
-           "layer": layer.meta["binSha256"], "threshold": layer.meta["threshold"], "answers": dict(sorted(answers.items()))}
+           "layer": layer.meta["binSha256"], "threshold": layer.meta["threshold"], "answers": dict(sorted(answers.items())),
+           "sims": {t: dict(sorted(r.items())) for t, r in sorted(sims.items())}}
     with gzip.GzipFile(FIXTURE, "wb", mtime=0) as f:
         f.write(json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode())
     print(f"{len(answers)} clause(s) from {len(texts)} wishes -> {os.path.relpath(FIXTURE, REPO)} ({os.path.getsize(FIXTURE) // 1024} KB)")

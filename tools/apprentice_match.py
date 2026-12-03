@@ -543,6 +543,17 @@ def fixture_reader(path=FIXTURE):
         if clause not in table:
             raise KeyError(f"the layer fixture has no answer for {clause!r}: python3 tools/apprentice-layer.py fixture")
         return [(k, p) for k, p in table[clause]]
+
+    sims = data.get("sims")
+    if sims is not None:
+        def similar(text, tiles):
+            row = sims.get(text, {})
+            missing = [t for t in tiles if t not in row]
+            if missing:
+                raise KeyError(f"the layer fixture has no likeness of {text!r} to {missing[0]!r}: "
+                               "python3 tools/apprentice-layer.py fixture")
+            return [row[t] for t in tiles]
+        read.similar = similar
     return read, data["threshold"]
 
 
@@ -555,8 +566,51 @@ def match(tree, text, reader=None, threshold=None):
         page = {"offers": [o["pick"] for o in got["offers"]], "reach": got["reach"], "unmatched": got["unmatched"]}
     page = with_found(tree, text, got, page)          # : any installed creature or item his words name
     page = with_number(tree, text, got, page)         # : "7 bees", "20 torches", "ten torches"
-    page.pop("found_first", None)
+    first = page.pop("found_first", None)
+    if reader is not None and not first:
+        page = reranked(tree, text, page, reader)      # #275: an unsure page, reordered by the whole wish
     return page
+
+
+# ── THE WHOLE WISH REORDERS AN UNSURE PAGE (#275) ──────────────────────────────────────────────────────────────
+# When the keywords left words unread, the page's order is the matcher's best guess from the words it did read. The
+# sentence model then compares the WHOLE wish with each of the first RERANK_TILES tiles, as a person reads them (the
+# kind and the labels of its picks), and the page is reordered by that likeness less RERANK_PULL per place down, so a
+# tile moves up only when the wish is clearly more like it. A page whose every word was read, or that opens with one
+# of his own things named, is never moved, and neither is a sure page (sure needs every word read). The game hands
+# the reader every wish with a word left unread (Apprentice.wantsReader), so it reranks exactly what this does.
+# Measured on the test bank's makeable wishes: a first tile that does everything 232 -> 237 of 309 as typed, 221 -> 223
+# misspelt; on the sensitivity tiers no tier fell and the own words never moved. A pull of 0.1 gained more on the bank
+# but cost the paraphrase tiers. The Java twin is Apprentice.reranked.
+RERANK_TILES = 5
+RERANK_PULL = 0.2
+
+
+def tile_text(tree, pick):
+    """A tile as the sentence model reads it: the kind's label, then each pick's label in the form's slot order."""
+    parts = [tree.kinds[pick["kind"]]["label"]]
+    form = tree.form(pick["kind"], pick["form"])
+    for s in (form["slots"] if form else []):
+        for v in pick["picks"].get(s["id"], []):
+            e = tree.entry(pick["kind"], pick["form"], s["id"], v)
+            parts.append(e["label"] if e else str(v))
+    return ", ".join(parts)
+
+
+def reranked(tree, text, page, reader):
+    similar = getattr(reader, "similar", None)
+    if similar is None or len(page["offers"]) < 2 or not page.get("unmatched"):
+        return page
+    n = min(RERANK_TILES, len(page["offers"]))
+    sims = similar(text, [tile_text(tree, p) for p in page["offers"][:n]])
+    order = sorted(range(n), key=lambda i: -(sims[i] - RERANK_PULL * i))
+    if order == list(range(n)):
+        return page
+    out = dict(page)
+    out["offers"] = [page["offers"][i] for i in order] + page["offers"][n:]
+    if len(page.get("layer", [])) == len(page["offers"]):   # : what the layer added goes with its tile
+        out["layer"] = [page["layer"][i] for i in order] + page["layer"][n:]
+    return out
 
 
 NEGATIONS = {"never", "not", "no", "without", "nothing", "none"}

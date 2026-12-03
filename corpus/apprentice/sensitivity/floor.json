@@ -15,7 +15,7 @@
   "own.top5": 0.9896,
   "varied.base_lost": 0.0048,
   "varied.made_worse": 0.0036,
-  "varied.top1": 0.7088,
+  "varied.top1": 0.7102,
   "varied.top5": 0.7372,
   "varied.wrong_added": 0.0208
  },
@@ -25,9 +25,9 @@
   "why": "maintainers, 2026-11-25: accepted; 1 of 3634 own-words cases changed (s07272), toward the wanted pick (material blocklook:ice added to the top tile); a new corpus case from the rebuilt tree, not the new strength picks"
  },
  "samePicks": {
-  "against": "main at 970b3c515",
+  "against": "main at 066dec179",
   "hybrid own.top1": 0.9813,
-  "hybrid varied.top1": 0.7088,
+  "hybrid varied.top1": 0.7102,
   "own.top1": 0.9813
  }
 }
