@@ -7,7 +7,7 @@ import java.util.Map;
  * <b>The register of Builder paths</b> (every new Builder path is added to the Editor
  * and the Apprentice too). One row per slot of a kind's form in {@link BuilderTree}: does the
  * editor ({@link BuilderEdit}) change it on a kept make, and does a typed change ({@link RewishReader}, with its twin
- * tools/rewish_reader.py, the maintainers' reference) read it. The Apprentice reads every slot's words already (BuilderTreeTest fails an entry with
+ * tools/rewish_reader.py) read it. The Apprentice reads every slot's words already (BuilderTreeTest fails an entry with
  * none). A "no" says why. {@code BuilderPathCoverageTest} asks the real editor and reader and fails a row that is wrong, a
  * slot with no row, and a row for a slot that is gone.
  */
