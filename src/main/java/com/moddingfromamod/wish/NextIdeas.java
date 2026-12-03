@@ -31,11 +31,13 @@ import net.minecraft.server.level.ServerPlayer;
  *       colours, a creature's size), and the re-wish reader must be sure it is that change to that thing;</li>
  *   <li>SAME INTEREST: after two or three makes of one kind, a template of {@link NextIdeaPool} filled with the
  *       creature or the colour he keeps choosing;</li>
- *   <li>SOMETHING NEW: a starter he has not made (as its own recipe), or a pool wish;</li>
+ *   <li>SOMETHING NEW: a starter he has not made (as its own recipe, asked of the world by its commands as a press
+ *       asks it), or a pool wish;</li>
  *   <li>GO TO: "take me to …" for a building or creature of his that stands far from him (granted at once).</li>
  * </ul>
  * Every new-make idea must be read by the Apprentice as SURE, of the kind its line names, must not be read by the
- * re-wish reader as something of his, and must be shown by this world (kept or fitted, never locked or hidden).
+ * re-wish reader as something of his, and must be shown by this world (kept or fitted, never locked or hidden). No
+ * idea is offered that this world's charge would refuse to start (its {@code refuses} is free of side effects).
  * Server thread.
  */
 final class NextIdeas {
@@ -156,6 +158,9 @@ final class NextIdeas {
             } catch (RuntimeException e) {
                 return out;
             }
+            if (charged(WishAsk.of(p.getUUID(), WishSource.TYPED, WishAsk.Magic.BUILDER))) {
+                return out;
+            }
             for (EditIdeas.Idea idea : EditIdeas.accepted(settings.allow(), LibraryPresets.SHIPPED, t.builder().id(), spec)) {
                 out.add(new Candidate(idea.words(), Kind.BUILD_ON, new NextWish.Idea(idea.words(),
                         NextWish.Rung.BUILD_ON, "", t.builder().id(), idea.ops())));
@@ -164,6 +169,9 @@ final class NextIdeas {
         }
         if (t.builder() != null) {
             return out;   //: a Builder make the Magician changed: no change is sure to be made at once
+        }
+        if (charged(WishAsk.of(p.getUUID(), WishSource.TYPED, WishAsk.Magic.APPRENTICE))) {
+            return out;
         }
         for (EditIdeas.Idea idea : EditIdeas.forMagician(what(t.what()), t.said())) {
             RewishReader.Answer a = Rewish.readOnly(p, idea.words());
@@ -199,9 +207,9 @@ final class NextIdeas {
 
     private static List<Candidate> fresh(ServerPlayer p, BuilderSettings settings, Set<String> recipesMade) {
         List<Candidate> out = new ArrayList<>();
-        // a starter as its own recipe, where no world answers and nothing is priced: a world judges a make, and a
-        // starter's recipe is not one it can be asked about before it is made
-        if (!MakeGate.anyWorld() && !WishCharge.get().priced(p.getUUID())) {
+        // a starter as its own recipe: rated by its commands and asked of this world and its charge, exactly as the
+        // recipe is asked when it is pressed (WishService.askWorld), so a world never suggests what it would refuse
+        {
             Set<String> shown = new HashSet<>();
             com.moddingfromamod.library.WishLibrary.asPresets().forEach(pr -> shown.add(pr.templateId()));
             for (var e : com.moddingfromamod.library.WishLibrary.snapshot().templates()) {
@@ -210,7 +218,7 @@ final class NextIdeas {
                 }
                 String phrase = phrase(e.json());
                 String words = Recommender.sentence(phrase);
-                if (!words.isEmpty()) {
+                if (!words.isEmpty() && starterAllowed(p, e.id())) {
                     out.add(new Candidate(words, Kind.SOMETHING_NEW,
                             new NextWish.Idea(words, NextWish.Rung.SOMETHING_NEW, e.id(), "", List.of())));
                 }
@@ -225,6 +233,28 @@ final class NextIdeas {
             }
         }
         return out;
+    }
+
+    /** Would this world make the starter {@code recipe} for him now, and would its charge let the wish start? */
+    static boolean starterAllowed(ServerPlayer p, String recipe) {
+        WishAsk ask = WishAsk.replay(p.getUUID(), recipe);
+        if (charged(ask)) {
+            return false;
+        }
+        if (!MakeGate.anyWorld()) {
+            return true;
+        }
+        var facts = MakeFactsLookup.forRecipe(p.getServer(), p.getUUID(), recipe);
+        return MakeGate.ask(facts, ask).makes();   // a make fitted to the world's limits still makes
+    }
+
+    /** Would this world's charge refuse the wish {@code ask}? (Asking is free of side effects: WishCharge#refuses.) */
+    static boolean charged(WishAsk ask) {
+        try {
+            return WishCharge.get().refuses(ask).isPresent();
+        } catch (RuntimeException e) {
+            return true;   // a charge that cannot answer: no idea it might refuse
+        }
     }
 
     private static String phrase(String json) {
@@ -254,6 +284,9 @@ final class NextIdeas {
             RewishReader.Answer r = Rewish.readOnly(p, words);
             if (r != null && r.band() != RewishReader.Band.NOTHING) {
                 return false;   // it would be read as a change to (or a copy of) something of his, not this make
+            }
+            if (charged(WishAsk.of(p.getUUID(), WishSource.TYPED, WishAsk.Magic.APPRENTICE))) {
+                return false;
             }
             if (MakeGate.anyWorld()) {
                 BuilderPageFit.Seen seen = ApprenticeService.judge(p, settings, a.offers().get(0)).seen();

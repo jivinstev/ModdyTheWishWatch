@@ -46,4 +46,77 @@ public class NextWishGameTest {
         helper.assertTrue(NextWish.offer(p) == null, Component.literal("two ideas ignored in a row, and still offering"));
         helper.succeed();
     }
+
+    /**
+     * A starter is offered as an idea only where this world would make it and its charge would let it start: rated by
+     * its recipe's commands, as pressing it is ({@code WishService.askWorld}). With no world the item starters are
+     * offered; in a world that hides items they are not, and a starter the charge refuses is not, while a creature
+     * starter the world allows still is.
+     */
+    @GameTest(template = "empty_test", batch = "nextWishWorld")   // pins the running world module: its own batch
+    public static void aStarterIsOfferedOnlyWhereTheWorldWouldMakeIt(GameTestHelper helper) {
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer p = MockPlayerNetwork.inLevel(helper, "gtnextworld");
+        NextWish.forget(p.getUUID());
+        MockPlayerNetwork.afterTest(helper, () -> {
+            com.moddingfromamod.world.WorldModuleHost.moduleForTest(null);
+            NextWish.forget(p.getUUID());
+        });
+        java.util.function.Supplier<java.util.Set<String>> starters = () -> {
+            java.util.Set<String> out = new java.util.HashSet<>();
+            for (Recommender.Candidate c : NextIdeas.of(p, new java.util.Random(1)).somethingNew()) {
+                String recipe = ((NextWish.Idea) c.grant()).recipe();
+                if (!recipe.isEmpty()) {
+                    out.add(recipe);
+                }
+            }
+            return out;
+        };
+        java.util.Set<String> plain = starters.get();
+        helper.assertTrue(plain.contains("starter_lightning_sword") && plain.contains("starter_pet_dragon")
+                        && plain.contains("starter_meteor"),
+                Component.literal("with no world, the starters are offered: " + plain));
+
+        com.moddingfromamod.world.WorldModuleHost.moduleForTest(new com.moddingfromamod.world.WorldModule() {
+            @Override
+            public String id() {
+                return "gt_no_items";
+            }
+
+            @Override
+            public com.moddingfromamod.world.Bases start(net.minecraft.server.MinecraftServer server) {
+                return null;
+            }
+
+            @Override
+            public com.moddingfromamod.world.WorldMakes makes() {
+                return new com.moddingfromamod.world.WorldMakes() {
+                    @Override
+                    public com.moddingfromamod.world.MakeView view(com.moddingfromamod.wishbuilder.MakeFacts facts,
+                                                                   WishAsk ask) {
+                        return "item".equals(facts.kind()) ? com.moddingfromamod.world.MakeView.HIDDEN
+                                : com.moddingfromamod.world.MakeView.ALLOWED;
+                    }
+                };
+            }
+
+            @Override
+            public WishCharge charge() {
+                return new WishCharge() {
+                    @Override
+                    public java.util.Optional<String> refuses(WishAsk ask) {
+                        return "starter_meteor".equals(ask.recipe()) ? java.util.Optional.of("") : java.util.Optional.empty();
+                    }
+                };
+            }
+        });
+        java.util.Set<String> world = starters.get();
+        helper.assertFalse(world.contains("starter_lightning_sword") || world.contains("starter_jump_boots"),
+                Component.literal("a world that hides items is offered an item starter: " + world));
+        helper.assertFalse(world.contains("starter_meteor"),
+                Component.literal("a starter the charge refuses is offered: " + world));
+        helper.assertTrue(world.contains("starter_pet_dragon"),
+                Component.literal("a starter the world allows is no longer offered: " + world));
+        helper.succeed();
+    }
 }
