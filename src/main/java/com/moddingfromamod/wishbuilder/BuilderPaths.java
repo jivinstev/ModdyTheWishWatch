@@ -32,7 +32,6 @@ public final class BuilderPaths {
      * its ceiling there, which only falls.
      */
     public static final java.util.Set<String> NOT_YET = java.util.Set.of(
-            "building/made_up/floors", "building/made_up/roof", "building/made_up/windows",
             "event/made_up/motion", "event/made_up/size", "event/made_up/what", "event/made_up/wreck",
             "item/made_up/shape", "item/made_up/turn_from", "item/made_up/turn_to",
             "machine/composed/fill", "machine/composed/ingredient", "machine/composed/look", "machine/composed/snack_powers",
@@ -45,12 +44,12 @@ public final class BuilderPaths {
     }
 
     static {
-        row("building/made_up/floors", true, false, "not read by a typed change yet: #283");
+        row("building/made_up/floors", true, true, "");
         row("building/made_up/from", false, false, "a house's type is what it is: another type is a new make");
         row("building/made_up/outside", true, true, "");
-        row("building/made_up/roof", true, false, "not read by a typed change yet: #283");
+        row("building/made_up/roof", true, true, "");
         row("building/made_up/scheme", true, true, "");
-        row("building/made_up/windows", true, false, "not read by a typed change yet: #283");
+        row("building/made_up/windows", true, true, "");
         row("building/ready/from", true, false, "a new make, not a change of his");
         row("building/ready/outside", true, true, "");
         row("building/ready/scheme", true, true, "");
