@@ -959,6 +959,29 @@
         "26.2": "open"
       },
       "title": "[from 26.1] #minecraft:dirt no longer includes grass, podzol, mycelium, mud or moss in a player's or the Magician's own pack"
+    },
+    {
+      "files": [
+        "src/main/java/com/moddingfromamod/datapack/ItemActionAudit.java",
+        "src/main/java/com/moddingfromamod/datapack/ItemActionAuditGameTest.java",
+        "src/main/resources/items/trigger-compat.json"
+      ],
+      "id": "KI-44",
+      "lowest": "1.21.11",
+      "notes": "found by the round at 1.21.11 (review)",
+      "override": null,
+      "rubric": {
+        "failure": "functional",
+        "reach": "feature",
+        "visibility": "rare",
+        "workaround": true
+      },
+      "severity": "S3",
+      "source": "review",
+      "status": {
+        "1.21.11": "open"
+      },
+      "title": "1.21.11 spears are missing from the trigger table: a Builder power on a held spear takes its right-click charge"
     }
   ],
   "schema": 1
