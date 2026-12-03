@@ -627,7 +627,8 @@ public final class Apprentice {
     /** a plural with no number is a handful, not one; "a", "one", "my" before the noun is one. */
     static final Map<String, Integer> HANDFUL = Map.of("count", 3, "amount", 16);
     static final Set<String> ONE_WORDS = Set.of("a", "an", "one", "my", "this", "that", "single", "another");
-    static final Set<String> MANY_WORDS = Set.of("lots", "lot", "loads", "tons", "heaps", "pile", "zillion");
+    static final Set<String> MANY_WORDS = Set.of("lots", "lot", "loads", "tons", "heaps", "pile", "zillion", "bunch", "bunches",
+            "group", "groups");
     static final Set<String> MOST_WORDS = Set.of("army", "herd", "swarm", "flock", "horde", "crowd");
 
     /** The words of how many with no number ("lots", "an army") that no other phrase reads: "lots of legs" is legs. */

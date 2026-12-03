@@ -1759,7 +1759,7 @@ ABOUT = {"like", "about", "around", "maybe", "least", "roughly", "nearly"}
 # : a plural with no number is a handful, not one; "a", "one", "my" before the noun is one
 HANDFUL = {"count": 3, "amount": 16}
 ONE_WORDS = {"a", "an", "one", "my", "this", "that", "single", "another"}
-MANY_WORDS = {"lots", "lot", "loads", "tons", "heaps", "pile", "zillion"}
+MANY_WORDS = {"lots", "lot", "loads", "tons", "heaps", "pile", "zillion", "bunch", "bunches", "group", "groups"}
 MOST_WORDS = {"army", "herd", "swarm", "flock", "horde", "crowd"}
 
 
