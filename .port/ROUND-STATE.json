@@ -2966,6 +2966,7 @@
     "pid": 2944,
     "pstart": "1289979",
     "result": {
+     "dispatched_at": "2026-12-03T03:26:00Z",
      "dispatching_at": "2026-12-03T03:26:00Z",
      "from_run": 47020313529
     },
@@ -3056,6 +3057,7 @@
      "jivinstev/ModdyTheWishWatch#26.2",
      "jivinstev/ModdyTheWishWatch!git"
     ],
+    "dispatched": "2026-12-03T03:26:03Z",
     "extra": {
      "before": "nochange",
      "from": "neoforge-26.1.2",
@@ -3103,18 +3105,18 @@
      ]
     },
     "finished": "2026-12-03T03:26:00Z",
-    "fixes": 0,
+    "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:resync",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: fork-branches: reusing /home/user/ModdyTheWishWatch/build/fork-branches/26.2 as a stopped run left it, its own records uncommitted: .port/26.2/DRIFT.md | fork-branches: cascade STOPPED at 26.2: neoforge-26.1.2 does not merge into neoforge-26.2 by itself -- .port/26.1.2/DRIFT.md. Merge it by hand (git checkout neoforge-26.2 && git merge neoforge-26.1.2), resolve, commit, put the merged data in 26.2's forms (python3 tools/port-sync.py --repo <its checkout> --data-forms), then: python3 tools/fork-branches.py cascade --repo /home/user/ModdyTheWishWatch 26.2..26.2 (or plan the whole chain first: cascade --plan, then --apply) |  | | version | result | detail | | |---|---|---| | | 26.2 | STOPPED: conflict | .port/26.1.2/DRIFT.md |",
+    "note": "fixed by ModdyTheWishWatch@26.2_resync+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_resync.log"
     },
-    "started": "2026-12-03T03:25:59Z",
-    "status": "failed",
+    "started": "2026-12-03T03:26:03Z",
+    "status": "pending",
     "step": "resync",
     "version": "26.2"
    },
@@ -6021,5 +6023,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T03:26:00Z"
+ "updated_at": "2026-12-03T03:27:03Z"
 }
