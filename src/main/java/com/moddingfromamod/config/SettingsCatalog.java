@@ -52,6 +52,9 @@ public final class SettingsCatalog {
     /** The Wish Bag as the library (#203 step 3, {@code bag/WishBagLibrary}): off until it is measured on every client. */
     public static final String BAG_LIBRARY = "bag.library";
 
+    /** A held wish is thrown and made where it lands (#203 step 4, {@code wish/WishThrow}): off until it is measured. */
+    public static final String HOTBAR_THROW = "hotbar.throw";
+
     public static final List<Setting> ALL = List.of(
             new Setting(MAGICIAN, "Magician mode", "off", List.of("on", "off"), true),
             new Setting(MODEL, "the model", null, List.of("opus", "default"), true),
@@ -66,6 +69,7 @@ public final class SettingsCatalog {
             new Setting(CHEAP_FALLBACK, "the helper model's fallbacks", "none", entries(SupportedModels.Role.CHEAP),
                     true, true),
             new Setting(BAG_LIBRARY, "the Wish Bag as the library (a trial)", "off", List.of("on", "off"), true),
+            new Setting(HOTBAR_THROW, "throwing a held wish (a trial)", "off", List.of("on", "off"), true),
             route(HelperRoute.Job.DESCRIBER, "the picture describer's route"),
             route(HelperRoute.Job.RESEARCHER, "the reference researcher's route"),
             route(HelperRoute.Job.PLAN, "the plan grader's route"),
