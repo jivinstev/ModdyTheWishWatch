@@ -596,7 +596,7 @@
   "week": "2026-12-02"
  },
  "host": "vm",
- "pid": 3120,
+ "pid": 6651,
  "schema": 1,
  "state": {
   "allow": [
@@ -2492,7 +2492,16 @@
     "version": "1.21.11"
    },
    {
+    "answers": [
+     {
+      "at": "2026-12-03T01:25:46Z",
+      "job": "fix",
+      "step": "mergeup",
+      "why": "Owner's choice B (plan-issue comment 7364324197, posted on the owner's account by the watching Claude session). Diagnosis: Gate B fails before any test runs: java.lang.NullPointerException: Components not bound yet at Holder$Reference.components <- Item.components <- com.moddingfromamod.wishbuilder.ItemBaseRegistry.load(ItemBaseRegistry.java:42), called from enqueueWork in FMLCommonSetupEvent (registered at ModdingFromAModMod.java:77). Cause: the authors' #234 (704994d4) reads item components at common setup; on 26.1 item default components are bound later, when the server loads data. RESIDUE.md's 'Module moddingfromamod has been closed' is a later side effect from the wish-mcp-shutdown thread, not the cause. Fix (option A): in ItemBaseRegistry replace the common-setup hook with a NeoForge.EVENT_BUS listener on net.neoforged.neoforge.event.DefaultDataComponentsBoundEvent that calls load() when e.shouldUpdateStaticData() is true (fall back to ServerAboutToStartEvent if that event does not exist), and change the registration at ModdingFromAModMod.java:77 to match. Before RESULT: ok the fixer MUST run Gate B through round.py gate and see the server load and the tests run. Local neoforge-26.2 and neoforge-26.3 were merged with origin (divergence cleared) before this retry."
+     }
+    ],
     "arg": "",
+    "attempts": 0,
     "deps": [
      "ModdyTheWishWatch@1.21.11:mergeup"
     ],
@@ -2549,18 +2558,16 @@
      ]
     },
     "finished": "2026-12-02T21:26:59Z",
-    "fixes": 2,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "failed again after 2 fixer(s): fork-branches.py exit 1: fork-branches: cascade STOPPED at 26.1.2: still red -- start ONE fixer there (python3 tools/fork-port.py --repo /home/user/ModdyTheWishWatch/build/fork-branches/26.1.2 --target 26.1.2 --from-stage measure, with a budget), commit, then cascade 26.1.2..26.1.2 |  | | version | result | detail | | |---|---|---| | | 26.1.2 | merged earlier, RED (fork-port exit 11) | .port/26.1.2/RESIDUE.md | | fork-branches: cascade plan: /home/user/ModdyTheWishWatch/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated)",
+    "note": "retried at 2026-12-03T01:25:46Z: see the owner's decision in the job",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_mergeup.log"
-    },
+    "result": {},
     "started": "2026-12-02T21:16:00Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -3690,26 +3697,11 @@
     "id": "ModdyTheWishWatch@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "0 status update(s); 2 fix(es) for the default branch (the close lists them); NOT merged this round: 26.1.2, 26.2, 26.3; refused: finding '1.21.11 spears missing from the trigger table: a Builder power on a held spear takes its charge click': known-issues.py add refused it (r power offered on a spear took the click; ItemActionAuditGameTest had no kinetic-weapon signal and passed' (choose from 'crash', 'kick', 'data', 'hang', 'security', 'build', 'functional', 'cosmetic'))",
+    "note": "re-queued: ModdyTheWishWatch@26.1.2:mergeup was retried after the ledger ran",
     "phase": "overhead",
-    "result": {
-     "added": [],
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ledger.log",
-     "refused": [
-      "finding '1.21.11 spears missing from the trigger table: a Builder power on a held spear takes its charge click': known-issues.py add refused it (r power offered on a spear took the click; ItemActionAuditGameTest had no kinetic-weapon signal and passed' (choose from 'crash', 'kick', 'data', 'hang', 'security', 'build', 'functional', 'cosmetic'))"
-     ],
-     "unmerged": [
-      "26.1.2",
-      "26.2",
-      "26.3"
-     ],
-     "upstream": [
-      "- f4c759ef1f The 1.21.11 spears keep their charge: trigger table and audit (1.21.11): version-specific (a file it touches differs on main), kept at its version",
-      "- 522a2f1b81 neoforge-1.21.11: re-check of the spear fix f4c759ef (0 not-ok) (1.21.11): version-specific (a file it touches differs on main), kept at its version"
-     ]
-    },
+    "result": {},
     "started": "2026-12-03T00:39:02Z",
-    "status": "ok",
+    "status": "pending",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5864,23 +5856,11 @@
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "0 status update(s), no version merged; NOT merged this round: 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3",
+    "note": "re-queued: ModdyTheWishWatch@26.1.2:mergeup was retried after the ledger ran",
     "phase": "overhead",
-    "result": {
-     "added": [],
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ledger.log",
-     "refused": [],
-     "unmerged": [
-      "1.21.8",
-      "1.21.10",
-      "1.21.11",
-      "26.1.2",
-      "26.2",
-      "26.3"
-     ]
-    },
+    "result": {},
     "started": "2026-12-03T00:22:18Z",
-    "status": "ok",
+    "status": "pending",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5912,5 +5892,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T00:50:15Z"
+ "updated_at": "2026-12-03T01:25:46Z"
 }
