@@ -2682,14 +2682,19 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
+    "finished": "2026-12-03T01:55:16Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:reviewref",
     "kind": "tool",
     "lock": false,
+    "note": "a fresh review: REVIEW.md 95 file(s) changed since dd8f5a7, e.g. corpus/apprentice/builder-tree.json.gz: re-review and name the new commit",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_reviewref.log"
+    },
+    "started": "2026-12-03T01:52:52Z",
+    "status": "ok",
     "step": "reviewref",
     "version": "26.1.2"
    },
@@ -5922,5 +5927,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T01:52:49Z"
+ "updated_at": "2026-12-03T01:55:16Z"
 }
