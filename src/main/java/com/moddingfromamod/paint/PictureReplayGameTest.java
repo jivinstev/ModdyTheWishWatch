@@ -144,19 +144,24 @@ public class PictureReplayGameTest {
         ServerPlayer p = com.moddingfromamod.testing.MockPlayerNetwork.inLevel(helper, "gt_showcase");
         BlockPos stand = helper.absolutePos(new BlockPos(2, 2, 2));
         p.snapTo(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, 0f, 0f);
+        AABB near = new AABB(net.minecraft.world.phys.Vec3.atCenterOf(stand.offset(-20, -2, 1)), net.minecraft.world.phys.Vec3.atCenterOf(stand.offset(20, 20, 12)));
+        // Only this picture's frames are counted: another test's picture may already hang in this box (a release run
+        // counted castle's 16 tiles plus a neighbour's 9 as 25, and found the neighbour's 9 "left behind", #244).
+        java.util.Set<java.util.UUID> before = new java.util.HashSet<>();
+        level.getEntitiesOfClass(ItemFrame.class, near, f -> f.getItem().is(Items.FILLED_MAP))
+                .forEach(f -> before.add(f.getUUID()));
         String err = PictureCommand.hang(p, id);
         com.moddingfromamod.testing.MockPlayerNetwork.remove(p);
         helper.assertTrue(err == null, Component.literal("library picture '" + id + "' did not hang: " + err));
-        AABB near = new AABB(net.minecraft.world.phys.Vec3.atCenterOf(stand.offset(-20, -2, 1)), net.minecraft.world.phys.Vec3.atCenterOf(stand.offset(20, 20, 12)));
         // Past MapArtPanels' support check (every 100 ticks), so a picture hung on air is gone.
         helper.runAfterDelay(120, () -> {
-            long frames = level.getEntitiesOfClass(ItemFrame.class, near,
-                    f -> f.getItem().is(Items.FILLED_MAP)).size();
+            List<ItemFrame> mine = level.getEntitiesOfClass(ItemFrame.class, near,
+                    f -> f.getItem().is(Items.FILLED_MAP) && !before.contains(f.getUUID()));
+            long frames = mine.size();
             helper.assertTrue(frames > 0, Component.literal("library picture '" + id + "' left no maps on the wall"));
             helper.assertTrue(com.moddingfromamod.wish.WishUndo.undoOne(level.getServer(),
                     "painting", id), Component.literal("undoing library picture '" + id + "' reported nothing undone"));
-            long left = level.getEntitiesOfClass(ItemFrame.class, near,
-                    f -> f.getItem().is(Items.FILLED_MAP)).size();
+            long left = mine.stream().filter(f -> !f.isRemoved()).count();
             helper.assertTrue(left == 0, Component.literal("library picture '" + id + "' left " + left
                     + " of its " + frames + " maps behind after undo"));
             System.out.println("PICTURE SHOWCASE " + id + ": " + frames + " map tile(s), hung and undone");
