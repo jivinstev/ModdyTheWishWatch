@@ -2463,21 +2463,20 @@
     ],
     "dispatched": "2026-12-03T00:00:48Z",
     "extra": {},
-    "finished": "2026-12-03T00:00:43Z",
+    "finished": "2026-12-03T00:02:31Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:release",
     "kind": "tool",
     "lock": false,
-    "note": "the release run on neoforge-1.21.11: Port CI (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/46998374735",
+    "note": "ModdyTheWishWatch@1.21.11_release+fix: blocked: Blocked: a finding for the owner (no question). Step 6's rule: the failure is inside a gate body, not before it, so no re-run.",
     "phase": "overhead",
     "result": {
      "from_run": 46988385435,
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_release.log"
     },
     "started": "2026-12-03T00:00:49Z",
-    "status": "running",
+    "status": "blocked",
     "step": "release",
     "version": "1.21.11"
    },
@@ -5887,5 +5886,5 @@
   "round_start": "2026-12-02T16:22:54Z",
   "schema": 1
  },
- "updated_at": "2026-12-03T00:01:09Z"
+ "updated_at": "2026-12-03T00:02:31Z"
 }
