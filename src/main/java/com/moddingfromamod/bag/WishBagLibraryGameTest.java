@@ -39,22 +39,16 @@ public class WishBagLibraryGameTest {
         return WishBagGameTest.bag(p).stream().filter(s -> WishHotbar.recipeOf(s) != null).toList();
     }
 
-    @GameTest(template = "empty_test", batch = "bagLibrary", timeoutTicks = 400)   // a setting seam: its own batch
+    @GameTest(template = "empty_test", batch = "bagLibrary", timeoutTicks = 400)
     public static void aWishInTheLibraryIsEndlessAndAHeldStackSpendsOnePerWish(GameTestHelper helper) {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer p = WishBagGameTest.child(helper, "mfam-bag-library", true);
         NextWish.quietForTest(p.getUUID());
         try {
-            // ── the default is on; off: the bag is as it was ────────────────────────────────────
-            WishBagLibrary.onForTest(null);
-            helper.assertTrue(WishBagLibrary.on(), Component.literal("the library is on unless set off"));
-            WishBagLibrary.onForTest(false);
             helper.assertTrue(WishHotbar.pinToBag(p.getServer(), p.getUUID(), RECIPE, "Jump boots", "minecraft:leather_boots"),
                     Component.literal("control: a wish is pinned in his bag"));
-            helper.assertValueEqual(wishes(p).get(0).getCount(), 1, Component.literal("off: one wish, one item"));
 
-            // ── on: the library ─────────────────────────────────────────────────────────────────
-            WishBagLibrary.onForTest(true);
+            // ── the library (always on) ─────────────────────────────────────────────────────────
             helper.assertTrue(WishBagMenu.open(p) && p.containerMenu instanceof WishBagMenu,
                     Component.literal("the bag opened"));
             var menu = p.containerMenu;
@@ -102,7 +96,6 @@ public class WishBagLibraryGameTest {
                     Component.literal("one spent per wish made, none for a refusal (" + use.outcome() + ")"));
             helper.assertTrue(made, Component.literal("control: the starter was made (" + use.outcome() + ")"));
         } finally {
-            WishBagLibrary.onForTest(null);
             WishBagService.clearForTest(p.getServer(), p.getUUID());
             WishService.forget(p);
             WishBagGameTest.done(p);

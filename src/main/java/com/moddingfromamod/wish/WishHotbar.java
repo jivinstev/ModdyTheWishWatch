@@ -299,10 +299,7 @@ public final class WishHotbar {
     public static int addKept(ServerPlayer sp, String recipeId, String name, String icon) {
         WatchPanel.Cell cell = new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.WISH, name, "",
                 recipeId, "", icon, List.of());
-        remove(sp, recipeId);   // never two of one wish
-        if (!com.moddingfromamod.bag.WishBagLibrary.on()) {
-            takeFromBag(sp, recipeId);   // the bag's copy too: the one handed over now is where he is told it is
-        }   // the library keeps every wish, always (#203 step 3)
+        remove(sp, recipeId);   // never two of one wish; the library keeps every wish, always (#203 step 3)
         Inventory inv = sp.getInventory();
         for (int i = 0; i < WishHotbarPlan.SLOTS; i++) {
             if (inv.getItem(i).isEmpty()) {
@@ -423,10 +420,7 @@ public final class WishHotbar {
     }
 
     private static void place(ServerPlayer sp, WatchPanel.Cell cell, int slot) {
-        remove(sp, cell.recipeId());   // never two of one wish
-        if (!com.moddingfromamod.bag.WishBagLibrary.on()) {
-            takeFromBag(sp, cell.recipeId());   // the library keeps every wish, always (#203 step 3)
-        }
+        remove(sp, cell.recipeId());   // never two of one wish; the library keeps every wish, always (#203 step 3)
         sp.getInventory().setItem(slot, proxy(cell, sp.getUUID()));
         showRests(sp);   // a wish still resting in his world shows the time left, whether or not it was off a while
         sp.sendSystemMessage(Component.literal("🎯 On your hotbar, slot " + (slot + 1)
@@ -446,20 +440,6 @@ public final class WishHotbar {
         return false;
     }
 
-    /** Take every proxy for this recipe out of his Wish Bag; how many went. */
-    static int takeFromBag(ServerPlayer sp, String recipeId) {
-        if (sp.getServer() == null || recipeId == null) {
-            return 0;
-        }
-        int n = 0;
-        for (ItemStack e : com.moddingfromamod.bag.WishBagService.contents(sp.getServer(), sp.getUUID())) {
-            if (recipeId.equals(recipeOf(e))) {
-                n += com.moddingfromamod.bag.WishBagService.take(sp.getServer(), sp.getUUID(), e.copy(), e.getCount());
-            }
-        }
-        return n;
-    }
-
     /**
      * <b>Every new wish is also a hotbar wish in his Wish Bag</b> (#pins): a thing he wished for that can be made
      * again ({@code recipeId}: a Builder make's "Make another one", a Magician's taught recipe) is put in his bag as
@@ -473,7 +453,7 @@ public final class WishHotbar {
                                    String icon) {
         ServerPlayer sp = server == null || who == null ? null : server.getPlayerList().getPlayer(who);
         if (sp == null || recipeId == null || recipeId.isBlank() || !WatchPinService.bagApplies(sp)
-                || (!com.moddingfromamod.bag.WishBagLibrary.on() && has(sp, recipeId)) || inBag(sp, recipeId)) {
+                || inBag(sp, recipeId)) {
             return false;
         }
         WatchPanel.Cell cell = new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.WISH, name, "",
@@ -600,7 +580,7 @@ public final class WishHotbar {
         CompoundTag tag = tagOf(stack).copy();
         tag.putString(OWNER, me);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        boolean bagged = com.moddingfromamod.bag.WishBagLibrary.on() && !inBag(holder, recipe)
+        boolean bagged = !inBag(holder, recipe)
                 && com.moddingfromamod.bag.WishBagService.add(holder.getServer(), holder.getUUID(),
                         libraryStack(stack)) > 0;
         holder.sendSystemMessage(Component.literal("🎁 " + stack.getHoverName().getString()

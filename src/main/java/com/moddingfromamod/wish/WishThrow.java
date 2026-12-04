@@ -45,8 +45,8 @@ public final class WishThrow {
 
     /**
      * The system property that sets it on a server, where the setting has no line in the server's file:
-     * {@code -Dmoddingfromamod.hotbar.throw=on} (a dev run's {@code -Ptestprops="hotbar.throw=on"}). It wins over the
-     * setting, as {@code bag.library}'s does.
+     * {@code -Dmoddingfromamod.hotbar.throw=off} (a dev run's {@code -Ptestprops="hotbar.throw=off"}). It wins over the
+     * setting.
      */
     public static final String PROPERTY = "moddingfromamod.hotbar.throw";
 
