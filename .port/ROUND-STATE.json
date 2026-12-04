@@ -727,7 +727,7 @@
     "ledger_issues": [],
     "library": false,
     "name": "Moddy-Worlds",
-    "pins_installed": "98186da429038e334afb3aa748fa2713c7f05e123f23cd2cdbe204715ba11e6e",
+    "pins_installed": "591826622d468c448a222c10d2432294d5be45222f43dd5496ac17baace4259e",
     "shared": {
      "1.21.10": {
       "adopt": [],
@@ -1061,18 +1061,22 @@
      "upstream_branch": "main",
      "upstream_commit": "08a79b3bb3b035a015ab01f4a61583418c2b0310"
     },
+    "finished": "2026-12-04T23:41:32Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:bump",
     "kind": "tool",
     "lock": false,
+    "note": "#338 merged (5eeaa512720d): main moves gradle.properties 1.0.22 -> 1.0.23",
     "phase": "overhead",
-    "pid": 2157,
-    "pstart": "20370",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_bump.log",
+     "merge_sha": "5eeaa512720d0b9a323c6a6cdfa0b725bb3d3a23",
+     "pr": 338,
+     "version": "1.0.23"
+    },
     "started": "2026-12-04T23:34:19Z",
-    "status": "running",
+    "status": "ok",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -3440,6 +3444,7 @@
     "dirs": [
      "jivinstev/Moddy-Worlds"
     ],
+    "dispatched": "2026-12-04T23:34:31Z",
     "extra": {
      "upstream": "https://github.com/jivinstev/Moddy-Worlds",
      "upstream_branch": "main",
@@ -3447,12 +3452,15 @@
     },
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:authors",
     "kind": "agent",
     "lock": false,
     "phase": "upstream",
+    "pstart": "20370",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-04T23:34:31Z",
+    "status": "running",
     "step": "authors",
     "version": "1.21.8"
    },
@@ -5508,5 +5516,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-04T23:34:28Z"
+ "updated_at": "2026-12-04T23:41:32Z"
 }
