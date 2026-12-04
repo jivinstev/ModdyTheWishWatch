@@ -1638,7 +1638,7 @@
       "number": 232,
       "kind": "tint",
       "accent": false,
-      "category": "things",
+      "category": "menu",
       "source": "originals_d"
     },
     {
@@ -1646,7 +1646,7 @@
       "number": 233,
       "kind": "tint",
       "accent": false,
-      "category": "things",
+      "category": "menu",
       "source": "originals_d"
     }
   ]
