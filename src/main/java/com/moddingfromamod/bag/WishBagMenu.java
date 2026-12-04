@@ -352,6 +352,8 @@ public final class WishBagMenu extends ChestMenu {
         ItemStack in = getContainer().getItem(WishBagPages.BIN_SLOT);
         String recipe = isBin(in) ? null : com.moddingfromamod.wish.WishHotbar.recipeOf(in);
         if (recipe != null) {
+            org.slf4j.LoggerFactory.getLogger("moddingfromamod/bag").info("bag bin: {} forgot {}",
+                    owner.getGameProfile().getName(), recipe);
             com.moddingfromamod.wish.WatchMenu.forgetFor(owner, recipe);
         } else if (!in.isEmpty() && !isBin(in)) {
             // not a wish of his (the slot's mayPlace refuses those): give it back rather than lose it
