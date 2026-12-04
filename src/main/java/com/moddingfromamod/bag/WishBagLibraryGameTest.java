@@ -45,9 +45,10 @@ public class WishBagLibraryGameTest {
         ServerPlayer p = WishBagGameTest.child(helper, "mfam-bag-library", true);
         NextWish.quietForTest(p.getUUID());
         try {
-            // ── off (the default): the bag is as it was ─────────────────────────────────────────
+            // ── the default is on; off: the bag is as it was ────────────────────────────────────
             WishBagLibrary.onForTest(null);
-            helper.assertFalse(WishBagLibrary.on(), Component.literal("the library is off unless set"));
+            helper.assertTrue(WishBagLibrary.on(), Component.literal("the library is on unless set off"));
+            WishBagLibrary.onForTest(false);
             helper.assertTrue(WishHotbar.pinToBag(p.getServer(), p.getUUID(), RECIPE, "Jump boots", "minecraft:leather_boots"),
                     Component.literal("control: a wish is pinned in his bag"));
             helper.assertValueEqual(wishes(p).get(0).getCount(), 1, Component.literal("off: one wish, one item"));

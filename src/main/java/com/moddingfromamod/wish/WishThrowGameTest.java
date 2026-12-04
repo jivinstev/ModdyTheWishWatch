@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * <b>Throwing a held wish</b> (#203 step 4, {@link WishThrow}), through the real entry points: a throw flies wearing the
  * wish's picture, is made where it lands (the aim rules a look uses), a lost throw gives a library stack its use back,
- * another player's wish is not thrown, and a use on a block (the spawn-egg form) is made at that face.
+ * a wish he was handed is thrown as his own, and a use on a block (the spawn-egg form) is made at that face.
  */
 @GameTestHolder(ModdingFromAModMod.MODID)
 public final class WishThrowGameTest {
@@ -135,12 +135,15 @@ public final class WishThrowGameTest {
             check(helper, back == 16, "the lost throw's use came back: " + back);
             lost.wish().discard();
 
-            // ANOTHER PLAYER'S wish is not thrown
+            // A WISH HE WAS HANDED is his: thrown like his own, and marked his (#203: giving is handing it over)
             p.getCooldowns().removeCooldown(WishHotbar.group(recipe));   // the same recipe rests as one
             ItemStack theirs = WishHotbar.proxy(thing, UUID.randomUUID());
-            WishThrow.Thrown refused = WishThrow.toss(p, theirs);
-            check(helper, refused.used() == WishHotbar.Used.NOT_YOURS && refused.wish() == null,
-                    "another player's wish is not thrown: " + refused);
+            WishThrow.Thrown handed = WishThrow.toss(p, theirs);
+            check(helper, handed.wish() != null && p.getStringUUID().equals(WishHotbar.ownerOf(theirs)),
+                    "a wish he was handed is thrown as his: " + handed);
+            if (handed.wish() != null) {
+                handed.wish().discard();
+            }
 
             // THE SPAWN-EGG FORM: a use on a block makes it at that face
             p.getCooldowns().removeCooldown(WishHotbar.group(recipe));
