@@ -38,10 +38,10 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 /**
  * <b>A wish on the hotbar: one click makes it again, no typing and no menu.</b>
  *
- * <p>A thing he can make again from its own recipe ({@link WatchPanel.Cell#canRemake}) gets a tile on its page,
- * "Add to hotbar". It puts a PROXY in a hotbar slot: an inert item (paper underneath) that only LOOKS like the
- * thing's picture and is named "✨ Wish: …", so a wish for a sword is never mistaken for the sword. Using it runs
- * exactly what the page's "Make another one" runs ({@link WishCommands#again}), so the price, the world's rules and
+ * <p>A thing he can make again from its own recipe ({@link WatchPanel.Cell#canRemake}) is a wish in his Wish Bag
+ * ({@link #pinToBag}), moved to his hotbar with the game's own moves. It is a PROXY: an inert item (paper underneath)
+ * that only LOOKS like the thing's picture and is named "✨ Wish: …", so a wish for a sword is never mistaken for the
+ * sword. Using it runs {@link WishCommands#again}, the path {@code /moddy again} runs, so the price, the world's rules and
  * the safety layers are the ones every wish meets. Each proxy has its own vanilla item cooldown, which a stock
  * client draws as the sweep over the slot.
  *
@@ -49,7 +49,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * like any item; whoever picks it up (or takes it out of a chest, or simply uses it) is given it: it becomes theirs,
  * a copy of how it is made goes on their own shelf and in their Wish Bag, and casting it charges them and makes a thing
  * of theirs. It only ever replays a saved recipe, never calls a model. A death follows the game's rule: with
- * {@code keepInventory} it stays in its slot, without it it drops like any item. The same tile takes it off again.
+ * {@code keepInventory} it stays in its slot, without it it drops like any item.
  */
 @EventBusSubscriber(modid = ModdingFromAModMod.MODID)
 public final class WishHotbar {
@@ -68,12 +68,6 @@ public final class WishHotbar {
      */
     public static final String LIBRARY = "mfam_hotbar_library";
 
-    /** The page's two tiles. */
-    public static final String ADD_ID = "hotbar";
-    public static final String REMOVE_ID = "unhotbar";
-    public static final String ADD_LABEL = "🎯 Add to hotbar";
-    public static final String REMOVE_LABEL = "🎯 Take off hotbar";
-
     /**
      * Ticks a proxy rests after a use: long enough that one click is one wish. A world's charge can name a longer (or
      * shorter) rest per wish ({@link WishCharge#restLeft}), and the sweep then shows that.
@@ -88,35 +82,6 @@ public final class WishHotbar {
             DataComponents.MAP_COLOR);
 
     private WishHotbar() {
-    }
-
-    // ── the page's tile ───────────────────────────────────────────────────────────────────────────
-
-    /** The tile a thing's page shows for {@code holder}, or null when this thing cannot go on a hotbar. */
-    public static ThingPage.Verb verb(WatchPanel.Cell cell, ServerPlayer holder) {
-        if (holder == null || !cell.canRemake()) {
-            return null;
-        }
-        return has(holder, cell.recipeId())
-                ? new ThingPage.Verb(REMOVE_ID, "minecraft:shears", REMOVE_LABEL, "It stays in My wishes", null, null)
-                : new ThingPage.Verb(ADD_ID, "minecraft:item_frame", ADD_LABEL, "Then use it to make one, any time",
-                        null, null);
-    }
-
-    /** A press on the page: true when it was one of the two hotbar tiles (and is handled). */
-    public static boolean press(ServerPlayer sp, String id, WatchPanel.Cell cell) {
-        if (ADD_ID.equals(id)) {
-            add(sp, cell);
-            return true;
-        }
-        if (REMOVE_ID.equals(id)) {
-            sp.closeContainer();
-            int n = remove(sp, cell.recipeId());
-            sp.sendSystemMessage(Component.literal(n > 0 ? "🎯 Off your hotbar. It is still in My wishes."
-                    : "🎯 It was not on your hotbar."));
-            return true;
-        }
-        return false;
     }
 
     // ── the proxy ─────────────────────────────────────────────────────────────────────────────────
@@ -226,6 +191,10 @@ public final class WishHotbar {
         CompoundTag mine = tag.copy();
         mine.putBoolean(LIBRARY, true);
         s.set(DataComponents.CUSTOM_DATA, CustomData.of(mine));
+        if (RuleSwitchPlan.is(mine.getStringOr(RECIPE, ""))) {
+            s.setCount(1);   // a rule's lamp is one, never spent (#203 step 4)
+            return s;
+        }
         s.set(DataComponents.MAX_STACK_SIZE, com.moddingfromamod.bag.WishBagLibrary.STACK);
         s.setCount(com.moddingfromamod.bag.WishBagLibrary.STACK);
         return s;
@@ -299,10 +268,7 @@ public final class WishHotbar {
     public static int addKept(ServerPlayer sp, String recipeId, String name, String icon) {
         WatchPanel.Cell cell = new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.WISH, name, "",
                 recipeId, "", icon, List.of());
-        remove(sp, recipeId);   // never two of one wish
-        if (!com.moddingfromamod.bag.WishBagLibrary.on()) {
-            takeFromBag(sp, recipeId);   // the bag's copy too: the one handed over now is where he is told it is
-        }   // the library keeps every wish, always (#203 step 3)
+        remove(sp, recipeId);   // never two of one wish; the library keeps every wish, always (#203 step 3)
         Inventory inv = sp.getInventory();
         for (int i = 0; i < WishHotbarPlan.SLOTS; i++) {
             if (inv.getItem(i).isEmpty()) {
@@ -319,7 +285,7 @@ public final class WishHotbar {
         return -2;
     }
 
-    /** "Add to hotbar": the first empty slot, or ask which slot to give up. */
+    /** Put a proxy on his hotbar: the first empty slot, else his Wish Bag, else ask which slot to give up. */
     public static void add(ServerPlayer sp, WatchPanel.Cell cell) {
         Inventory inv = sp.getInventory();
         List<Boolean> empty = new ArrayList<>();
@@ -423,10 +389,7 @@ public final class WishHotbar {
     }
 
     private static void place(ServerPlayer sp, WatchPanel.Cell cell, int slot) {
-        remove(sp, cell.recipeId());   // never two of one wish
-        if (!com.moddingfromamod.bag.WishBagLibrary.on()) {
-            takeFromBag(sp, cell.recipeId());   // the library keeps every wish, always (#203 step 3)
-        }
+        remove(sp, cell.recipeId());   // never two of one wish; the library keeps every wish, always (#203 step 3)
         sp.getInventory().setItem(slot, proxy(cell, sp.getUUID()));
         showRests(sp);   // a wish still resting in his world shows the time left, whether or not it was off a while
         sp.sendSystemMessage(Component.literal("🎯 On your hotbar, slot " + (slot + 1)
@@ -446,20 +409,6 @@ public final class WishHotbar {
         return false;
     }
 
-    /** Take every proxy for this recipe out of his Wish Bag; how many went. */
-    static int takeFromBag(ServerPlayer sp, String recipeId) {
-        if (sp.getServer() == null || recipeId == null) {
-            return 0;
-        }
-        int n = 0;
-        for (ItemStack e : com.moddingfromamod.bag.WishBagService.contents(sp.getServer(), sp.getUUID())) {
-            if (recipeId.equals(recipeOf(e))) {
-                n += com.moddingfromamod.bag.WishBagService.take(sp.getServer(), sp.getUUID(), e.copy(), e.getCount());
-            }
-        }
-        return n;
-    }
-
     /**
      * <b>Every new wish is also a hotbar wish in his Wish Bag</b> (#pins): a thing he wished for that can be made
      * again ({@code recipeId}: a Builder make's "Make another one", a Magician's taught recipe) is put in his bag as
@@ -473,7 +422,7 @@ public final class WishHotbar {
                                    String icon) {
         ServerPlayer sp = server == null || who == null ? null : server.getPlayerList().getPlayer(who);
         if (sp == null || recipeId == null || recipeId.isBlank() || !WatchPinService.bagApplies(sp)
-                || (!com.moddingfromamod.bag.WishBagLibrary.on() && has(sp, recipeId)) || inBag(sp, recipeId)) {
+                || inBag(sp, recipeId)) {
             return false;
         }
         WatchPanel.Cell cell = new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.WISH, name, "",
@@ -512,7 +461,9 @@ public final class WishHotbar {
          */
         NOT_YOURS,
         /** The wish was handed to {@link WishCommands#again}; {@link Use#outcome} says what came of it. */
-        WISHED
+        WISHED,
+        /** A rule's lamp: the rule was switched off or on ({@link RuleSwitch}); nothing was made. */
+        SWITCHED
     }
 
     /** @param outcome the submit's answer for {@link Used#WISHED}, else null */
@@ -523,7 +474,7 @@ public final class WishHotbar {
         }
     }
 
-    /** Use the proxy: make the thing again, through the very path the page's "Make another one" takes. */
+    /** Use the proxy: make the thing again, through the very path {@code /moddy again} takes. */
     public static Use use(ServerPlayer player, ItemStack stack) {
         return use(player, stack, null);
     }
@@ -533,6 +484,9 @@ public final class WishHotbar {
      * would be: {@link WishAimer#landNext}), or where he looks when null.
      */
     public static Use use(ServerPlayer player, ItemStack stack, WishAim.Hit at) {
+        if (RuleSwitchPlan.is(recipeOf(stack))) {
+            return RuleSwitch.use(player, stack);   // a rule's lamp switches it, wherever it is aimed
+        }
         Used no = gate(player, stack);
         if (no != null) {
             return new Use(no, null);
@@ -573,8 +527,8 @@ public final class WishHotbar {
      */
     static boolean adopt(ServerPlayer holder, ItemStack stack) {
         String recipe = recipeOf(stack);
-        if (recipe == null) {
-            return false;
+        if (recipe == null || RuleSwitchPlan.is(recipe)) {
+            return false;   // a rule's lamp stays its maker's: it switches his rule (#203 step 4)
         }
         String me = holder.getStringUUID();
         String from = ownerOf(stack);
@@ -600,7 +554,7 @@ public final class WishHotbar {
         CompoundTag tag = tagOf(stack).copy();
         tag.putString(OWNER, me);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        boolean bagged = com.moddingfromamod.bag.WishBagLibrary.on() && !inBag(holder, recipe)
+        boolean bagged = !inBag(holder, recipe)
                 && com.moddingfromamod.bag.WishBagService.add(holder.getServer(), holder.getUUID(),
                         libraryStack(stack)) > 0;
         holder.sendSystemMessage(Component.literal("🎁 " + stack.getHoverName().getString()
@@ -615,7 +569,8 @@ public final class WishHotbar {
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
             String owner = ownerOf(s);
-            if (recipeOf(s) != null && !holder.getStringUUID().equals(owner) && adopt(holder, s)) {
+            if (recipeOf(s) != null && !RuleSwitchPlan.is(recipeOf(s)) && !holder.getStringUUID().equals(owner)
+                    && adopt(holder, s)) {
                 n++;
             }
         }
@@ -655,11 +610,27 @@ public final class WishHotbar {
         // The world's rest, asked AFTER the fire so it answers for what just happened: the rest a fire it allowed
         // started, the time left on one it refused because the wish is still resting (never a fresh rest), none for
         // one it refused for another reason. A charge that does not say keeps the one second above.
-        int ticks = WishHotbarPlan.shownRest(true, restLeft(player, recipe), REST_TICKS);
+        int core = WishHotbarPlan.coreRest(spends(outcome) && isEvent(player, recipe));   // a refused fire never rests long
+        int ticks = WishHotbarPlan.shownRest(true, restLeft(player, recipe), core);
         if (ticks != REST_TICKS) {
             setRest(player, recipe, ticks);
         }
         return outcome;
+    }
+
+    /** Is this wish an EVENT (a Builder event make, or a taught recipe that stages one)? It rests longer after a fire. */
+    static boolean isEvent(ServerPlayer player, String recipe) {
+        if (com.moddingfromamod.wishbuilder.BuilderAgain.is(recipe)) {
+            var made = com.moddingfromamod.wishbuilder.BuilderSpecStore.get(player.getStringUUID(),
+                    com.moddingfromamod.wishbuilder.BuilderAgain.makeIdOf(recipe));
+            return made != null && com.moddingfromamod.wishbuilder.BuilderSpec.Kind.EVENT.id().equals(made.kind());
+        }
+        for (String c : LearnedTemplates.commandsOf(recipe)) {
+            if (c.strip().replaceFirst("^/", "").startsWith("moddyevent ")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Did a fire take a wish (it is being made, or is on its way), so a library stack spends one? */
@@ -703,7 +674,7 @@ public final class WishHotbar {
         int n = 0;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             String recipe = recipeOf(inv.getItem(i));
-            if (recipe == null || !done.add(recipe)) {
+            if (recipe == null || RuleSwitchPlan.is(recipe) || !done.add(recipe)) {
                 continue;
             }
             int ticks = WishHotbarPlan.shownRest(false, restLeft(player, recipe), REST_TICKS);
@@ -744,7 +715,8 @@ public final class WishHotbar {
 
     @SubscribeEvent
     public static void onUse(PlayerInteractEvent.RightClickItem event) {
-        if (event.getEntity() instanceof ServerPlayer player && WishThrow.on() && recipeOf(event.getItemStack()) != null) {
+        if (event.getEntity() instanceof ServerPlayer player && WishThrow.on() && recipeOf(event.getItemStack()) != null
+                && !RuleSwitchPlan.is(recipeOf(event.getItemStack()))) {   // a rule's lamp is switched, never thrown
             WishThrow.toss(player, event.getItemStack());   // #203 step 4: in the air, it is thrown
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
@@ -783,7 +755,7 @@ public final class WishHotbar {
     /*
      * A held wish follows the game's own death rule: with {@code keepInventory} on it stays in its slot, and without it
      * it drops with everything else, for anyone to pick up (and then it is theirs, {@link #adopt}). It is never lost:
-     * My wishes and his Wish Bag still have it. A world that knocks players out often (an arena) turns
+     * His Wish Bag still has it. A world that knocks players out often (an arena) turns
      * {@code keepInventory} on.
      */
 
@@ -838,7 +810,7 @@ public final class WishHotbar {
             String name = stacks.get(i).getHoverName().getString();
             if (slot < 0) {
                 reborn.sendSystemMessage(Component.literal("🎯 No room for " + name
-                        + " on your hotbar. It is still in My wishes."));
+                        + " on your hotbar. It is still in your Wish Bag."));
                 continue;
             }
             inv.setItem(slot, stacks.get(i));

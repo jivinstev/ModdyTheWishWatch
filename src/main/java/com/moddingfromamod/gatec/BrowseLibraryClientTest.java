@@ -32,7 +32,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  *   <li>The watch opens on the wish box, with ✦ Browse among its buttons (photographed).</li>
  *   <li>A typed wish opens the Apprentice's page; its last tile is ✦ Browse; the client clicks it and the Builder's
  *       first page is what the client then shows.</li>
- *   <li>With {@code bag.library} on, the Wish Bag shows a wish as a stack of 16; the client picks it up and, after the
+ *   <li>The Wish Bag shows a wish as a stack of 16; the client picks it up and, after the
  *       server's answer, the cell the client predicted empty is full again and the cursor holds 16; put back, it is
  *       one cell; a number key takes a stack to the hotbar; using it makes the wish and the client sees 15.</li>
  * </ol>
@@ -127,7 +127,6 @@ public final class BrowseLibraryClientTest {
                         mc.setScreen(null);
                         server(mc, sp -> {
                             sp.closeContainer();
-                            WishBagLibrary.onForTest(true);
                             NOTES.add("pinned: " + WishHotbar.pinToBag(sp.getServer(), sp.getUUID(), RECIPE, "Jump boots",
                                     "minecraft:leather_boots"));
                             WishBagMenu.open(sp);
@@ -272,7 +271,6 @@ public final class BrowseLibraryClientTest {
         ClientHarness.verdict(SIG, pass, (pass ? "PASS — Browse and the library, on a real client" : "FAIL — " + FAILS)
                 + "\n" + String.join("\n", NOTES));
         phase = Phase.DONE;
-        WishBagLibrary.onForTest(null);
         Minecraft.getInstance().stop();
     }
 }

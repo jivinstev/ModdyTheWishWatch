@@ -78,6 +78,9 @@ class SelectionSurfaceTest {
             assertTrue(d.contains(shape), "the surface never mentions the '" + shape + "' shape");
         }
         for (String icon : ItemCatalogue.ICONS.keySet()) {
+            if (ItemCatalogue.menuOnly(icon)) {
+                continue;   // a menu's picture (a rule's lamp), never an item's
+            }
             assertTrue(d.contains(icon), "icon '" + icon + "' is not offered by name");
         }
         Files.createDirectories(ITEM_DUMP.getParent());

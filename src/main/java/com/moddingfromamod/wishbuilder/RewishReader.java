@@ -88,14 +88,20 @@ public final class RewishReader {
     static final Map<String, Set<String>> FITS = Map.ofEntries(Map.entry("powers", set("creature")),
             Map.entry("temper", set("creature")), Map.entry("abilities", set("creature")), Map.entry("parts", set("creature")),
             Map.entry("speed", set("creature")), Map.entry("size", set("creature", "building")),
-            Map.entry("scheme", set("creature", "item", "building")), Map.entry("outside", set("building")),
-            Map.entry("strength", set("item", "creature")), Map.entry("itemlook", set("item")), Map.entry("power", set("item")),
-            Map.entry("roof", set("building")), Map.entry("windows", set("building")), Map.entry("floors", set("building")));
+            Map.entry("scheme", set("creature", "item", "building", "magic_block")), Map.entry("outside", set("building")),
+            Map.entry("strength", set("item", "creature", "machine", "magic_block")), Map.entry("itemlook", set("item")),
+            Map.entry("power", set("item", "magic_block")), Map.entry("roof", set("building")), Map.entry("windows", set("building")),
+            Map.entry("floors", set("building")), Map.entry("look", set("machine")), Map.entry("ingredient", set("machine")),
+            Map.entry("snack_powers", set("machine")), Map.entry("fill", set("machine")),
+            Map.entry("material", set("magic_block")), Map.entry("shape", set("item")));
     /**
-     * an item's own slots, read ONLY when every thing the wish names is an item: its LOOK and its POWER,
-     * from the Builder's item kind alone (a magic block also has a "power" slot, which this never reads).
+     * the slots a kind has of its own, read ONLY when every thing the wish names is of that kind, from that kind's own
+     * entries ("power" is an item's in one and a magic block's in the other: each reads its own).
      */
-    static final Set<String> ITEM_SLOTS = set("itemlook", "power");
+    static final Map<String, Set<String>> OWN_SLOTS = Map.of("item", set("itemlook", "power", "shape"),
+            "machine", set("look", "ingredient", "snack_powers", "fill"), "magic_block", set("material", "power"));
+    /** a slot of one choice: a word for it SETS it (a power that is a list, the snack's, adds). */
+    static final Set<String> ONE_CHOICE = set("itemlook", "power", "shape", "look", "ingredient", "fill", "material");
     static final String TURN_INTO = "itempower:" + BuilderTurnInto.POWER;
     /** a drawn building's roof and windows: one of each, so a word for one SETS it. */
     static final Set<String> SET_SLOTS = set("roof", "windows");
@@ -106,17 +112,21 @@ public final class RewishReader {
     static final Set<String> FLOOR_WORDS = set("floor", "floors", "storey", "storeys", "story", "stories", "level", "levels");
     static final Set<String> FLOOR_UP = set("more", "another", "extra", "add");
     static final Set<String> FLOOR_DOWN = set("fewer", "less", "lower");
+    /** a machine's ingredient, said with a verb of its own ("use sugar", "it takes milk"): read with the ingredient. */
+    static final Set<String> USE_WORDS = set("use", "uses", "using", "takes", "take");
     private static final Pattern TOKEN = Pattern.compile("[a-z0-9']+");
 
     private final Map<List<String>, List<Item>> vocab;
-    /** the vocabulary read for an item: {@link #vocab}'s item-fitting entries plus the item's look and power. */
-    private final Map<List<String>, List<Item>> itemVocab;
+    /** per kind with slots of its own ({@link #OWN_SLOTS}): {@link #vocab}'s entries that fit it plus its own slots. */
+    private final Map<String, Map<List<String>, List<Item>>> ownVocab = new LinkedHashMap<>();
     private final Map<String, String[][]> starterTerms;
 
     /** A reader over this world's Builder (its tree's words) and the starters' own terms (templates.json). */
     public RewishReader(BuilderTree tree) {
         this.vocab = vocabOf(tree);
-        this.itemVocab = itemVocabOf(tree, vocab);
+        for (String kind : List.of("item", "machine", "magic_block")) {
+            ownVocab.put(kind, ownVocabOf(tree, vocab, kind));
+        }
         this.starterTerms = loadStarterTerms();
     }
 
@@ -158,23 +168,23 @@ public final class RewishReader {
         return out;
     }
 
-    private static Map<List<String>, List<Item>> itemVocabOf(BuilderTree tree, Map<List<String>, List<Item>> base) {
+    private static Map<List<String>, List<Item>> ownVocabOf(BuilderTree tree, Map<List<String>, List<Item>> base, String kind) {
         Map<List<String>, List<Item>> out = new LinkedHashMap<>();
         base.forEach((ph, items) -> {
-            List<Item> fit = items.stream().filter(x -> FITS.getOrDefault(x.slot(), Set.of()).contains("item")).toList();
+            List<Item> fit = items.stream().filter(x -> FITS.getOrDefault(x.slot(), Set.of()).contains(kind)).toList();
             if (!fit.isEmpty()) {
                 out.put(ph, new ArrayList<>(fit));
             }
         });
-        // a word the reader already read for an item (a colour) keeps that reading: looks and powers only add
+        // a word the reader already read for it (a colour) keeps that reading: its own slots only add
         Set<List<String>> already = new java.util.HashSet<>(out.keySet());
         for (BuilderTree.Kind k : tree.kinds()) {
-            if (!k.id().equals("item")) {
+            if (!k.id().equals(kind)) {
                 continue;
             }
             for (BuilderTree.Form f : k.forms()) {
                 for (BuilderTree.Slot s : f.slots()) {
-                    if (!ITEM_SLOTS.contains(s.id())) {
+                    if (!OWN_SLOTS.get(kind).contains(s.id())) {
                         continue;
                     }
                     for (BuilderTree.Entry e : s.entries()) {
@@ -565,6 +575,10 @@ public final class RewishReader {
                 }
             }
             String w = toks.get(i);
+            if (hit != null && hit.slot().equals("shape") && !shapeCued(toks, i)) {
+                hit = null;   // "those boots that make me jump": a noun, never what to turn it into
+                hn = 0;
+            }
             if (hit != null) {
                 ops.add(opOf(hit.slot(), hit.value()));
                 for (int j = i; j < i + hn; j++) {
@@ -608,6 +622,13 @@ public final class RewishReader {
             i++;
         }
         Set<String> filler = set("and", "also", "too", "please", "him", "her");
+        if (ops.stream().anyMatch(o -> o.slot().equals("ingredient"))) {
+            for (int j = 0; j < toks.size(); j++) {
+                if (USE_WORDS.contains(toks.get(j))) {
+                    read.add(j);   // "use sugar": what goes in it was named
+                }
+            }
+        }
         List<String> unread = new ArrayList<>();
         for (int j = 0; j < toks.size(); j++) {
             String t = toks.get(j);
@@ -618,8 +639,20 @@ public final class RewishReader {
         return new Ops(List.copyOf(new LinkedHashSet<>(ops)), unread);
     }
 
+    /** An item's SHAPE is read only as what to turn it into: "into (a) axe", or "make|turn my sword a staff". */
+    static boolean shapeCued(List<String> toks, int i) {
+        int j = i - 1;
+        if (j >= 0 && (toks.get(j).equals("a") || toks.get(j).equals("an"))) {
+            j--;
+            if (toks.get(0).equals("make") || toks.get(0).equals("turn")) {
+                return true;
+            }
+        }
+        return j >= 0 && toks.get(j).equals("into");
+    }
+
     private static BuilderEdit.Op opOf(String slot, String value) {
-        return slot.equals("scheme") || slot.equals("temper") || ITEM_SLOTS.contains(slot) || SET_SLOTS.contains(slot)
+        return slot.equals("scheme") || slot.equals("temper") || ONE_CHOICE.contains(slot) || SET_SLOTS.contains(slot)
                 ? BuilderEdit.Op.set(slot, value)
                 : BuilderEdit.Op.add(slot, value);
     }
@@ -676,17 +709,22 @@ public final class RewishReader {
         if (!FITS.getOrDefault(slot, Set.of()).contains(k)) {
             return false;
         }
-        if (ITEM_SLOTS.contains(slot)) {
-            return treeKind.equals("item");   // a magic block's "power" is never read: the item kind's alone
+        if (OWN_SLOTS.containsKey(k) && OWN_SLOTS.get(k).contains(slot)) {
+            return true;   // its own slots, from its own entries
+        }
+        final String sl = slot;
+        if (OWN_SLOTS.values().stream().anyMatch(o -> o.contains(sl))) {
+            return false;   // another kind's own slot
         }
         return SLOTS.contains(slot) || slot.equals("size") || slot.equals("speed") || slot.equals("strength") || slot.equals("floors");
     }
 
     static String kindOf(String what) {
-        String w = what == null ? "" : what.toLowerCase(Locale.ROOT);
+        String w = what == null ? "" : what.toLowerCase(Locale.ROOT).replace(' ', '_');
         return switch (w) {
             case "creature", "species", "mob", "ride" -> "creature";
             case "building", "build" -> "building";
+            case "machine", "magic_block" -> w;
             default -> "item";
         };
     }
@@ -822,15 +860,19 @@ public final class RewishReader {
             Map<String, Thing> byId = new LinkedHashMap<>();
             things.forEach(t -> byId.put(t.id(), t));
             final List<String> named = names.ids();
-            if (!referent.isEmpty() && referent.stream().allMatch(x -> byId.containsKey(x)
-                    && kindOf(byId.get(x).what()).equals("item") && namedAsItself(toks, byId.get(x), named))) {
-                // his ITEM: its look and power are read too, and only what fits an item (a creature's "glows"
-                // never competes with the item's "light up the dark"); typos respelt against those words as well
+            Set<String> kinds = new LinkedHashSet<>();
+            referent.stream().filter(byId::containsKey).forEach(x -> kinds.add(kindOf(byId.get(x).what())));
+            String own = kinds.size() == 1 && OWN_SLOTS.containsKey(kinds.iterator().next()) ? kinds.iterator().next() : null;
+            if (own != null && referent.stream().allMatch(x -> byId.containsKey(x) && namedAsItself(toks, byId.get(x), named))) {
+                // his ITEM, MACHINE or MAGIC BLOCK: its own slots are read too (an item's look and power, a machine's
+                // snack, a block's material and power), and only what fits it (a creature's "glows" never competes with
+                // the item's "light up the dark"); typos respelt against those words as well
+                Map<List<String>, List<Item>> ov = ownVocab.get(own);
                 Set<String> known = knownWords(things, starters);
-                itemVocab.keySet().forEach(known::addAll);
+                ov.keySet().forEach(known::addAll);
                 List<String> itoks = respell(tokens(wish), known, ownWords(things, starters));
                 if (itoks.size() == toks.size()) {
-                    first = readOps(itoks, names, itemVocab);
+                    first = readOps(itoks, names, ov);
                 }
             }
             final Ops o = first;

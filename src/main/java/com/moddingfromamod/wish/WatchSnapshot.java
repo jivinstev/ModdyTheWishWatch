@@ -303,7 +303,34 @@ public final class WatchSnapshot {
 
     /** whether a creation belongs in this child's history — his, or nobody's. */
     static boolean isHis(String viewer, String owner) {
+        if (Boolean.TRUE.equals(MADE_BY.get())) {
+            return com.moddingfromamod.marshal.ArtifactOwner.scopeOf(viewer, owner)
+                    == com.moddingfromamod.marshal.ArtifactOwner.Scope.OWN;
+        }
         return com.moddingfromamod.marshal.ArtifactOwner.visibleTo(viewer, owner);
+    }
+
+    /** Set while {@link #creationsMadeBy} lists: a thing nobody owns is not one he made. */
+    private static final ThreadLocal<Boolean> MADE_BY = new ThreadLocal<>();
+
+    /**
+     * {@link #creationsFor}, but only what HE made: no thing nobody owns (made before owner stamps, or by a
+     * gate). For a question about his own history, as the next-wish ideas ask ("build on what he just made"):
+     * an ownerless dragon in the world is on his watch, but it is not his newest make, and a wish nobody owns
+     * still being granted is not his wish in flight.
+     */
+    public static List<String> creationsMadeBy(String me) {
+        Boolean outer = MADE_BY.get();
+        MADE_BY.set(Boolean.TRUE);
+        try {
+            return creationsFor(me);
+        } finally {
+            if (outer == null) {
+                MADE_BY.remove();
+            } else {
+                MADE_BY.set(outer);
+            }
+        }
     }
 
     private static WatchRow.Creation creature(String me, Species species) {

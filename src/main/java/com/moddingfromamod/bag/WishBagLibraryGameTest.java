@@ -39,22 +39,16 @@ public class WishBagLibraryGameTest {
         return WishBagGameTest.bag(p).stream().filter(s -> WishHotbar.recipeOf(s) != null).toList();
     }
 
-    @GameTest(template = "empty_test", batch = "bagLibrary", timeoutTicks = 400)   // a setting seam: its own batch
+    @GameTest(template = "empty_test", batch = "bagLibrary", timeoutTicks = 400)
     public static void aWishInTheLibraryIsEndlessAndAHeldStackSpendsOnePerWish(GameTestHelper helper) {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer p = WishBagGameTest.child(helper, "mfam-bag-library", true);
         NextWish.quietForTest(p.getUUID());
         try {
-            // ── the default is on; off: the bag is as it was ────────────────────────────────────
-            WishBagLibrary.onForTest(null);
-            helper.assertTrue(WishBagLibrary.on(), Component.literal("the library is on unless set off"));
-            WishBagLibrary.onForTest(false);
             helper.assertTrue(WishHotbar.pinToBag(p.getServer(), p.getUUID(), RECIPE, "Jump boots", "minecraft:leather_boots"),
                     Component.literal("control: a wish is pinned in his bag"));
-            helper.assertValueEqual(wishes(p).get(0).getCount(), 1, Component.literal("off: one wish, one item"));
 
-            // ── on: the library ─────────────────────────────────────────────────────────────────
-            WishBagLibrary.onForTest(true);
+            // ── the library (always on) ─────────────────────────────────────────────────────────
             helper.assertTrue(WishBagMenu.open(p) && p.containerMenu instanceof WishBagMenu,
                     Component.literal("the bag opened"));
             var menu = p.containerMenu;
@@ -102,7 +96,106 @@ public class WishBagLibraryGameTest {
                     Component.literal("one spent per wish made, none for a refusal (" + use.outcome() + ")"));
             helper.assertTrue(made, Component.literal("control: the starter was made (" + use.outcome() + ")"));
         } finally {
-            WishBagLibrary.onForTest(null);
+            WishBagService.clearForTest(p.getServer(), p.getUUID());
+            WishService.forget(p);
+            WishBagGameTest.done(p);
+        }
+        helper.succeed();
+    }
+
+    /** Hiding a wish from his watch takes it out of his Wish Bag too; the control is that it was there. */
+    @GameTest(template = "empty_test", batch = "bagLibrary", timeoutTicks = 200)
+    public static void hidingAWishTakesItOutOfTheBagToo(GameTestHelper helper) {
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer p = WishBagGameTest.child(helper, "mfam-bag-hide", true);
+        NextWish.quietForTest(p.getUUID());
+        java.nio.file.Path players = com.moddingfromamod.runtime.RuntimeConfig.playersDir();
+        try {
+            helper.assertTrue(WishHotbar.pinToBag(p.getServer(), p.getUUID(), RECIPE, "Jump boots", "minecraft:leather_boots")
+                            && WishHotbar.inBag(p, RECIPE),
+                    Component.literal("control: the wish is in his bag"));
+            var hid = com.moddingfromamod.wish.WatchMenu.hide(p.getServer(), p.getStringUUID(), RECIPE);
+            helper.assertTrue(hid == com.moddingfromamod.wish.WatchMenu.Hid.HIDDEN,
+                    Component.literal("the starter's tile was hidden: " + hid));
+            helper.assertFalse(WishHotbar.inBag(p, RECIPE),
+                    Component.literal("hidden from the watch, and still in the bag: " + WishBagGameTest.bag(p)));
+        } finally {
+            try {
+                com.moddingfromamod.wish.WatchHides.unhide(players, p.getStringUUID(), RECIPE);
+            } catch (java.io.IOException ignored) {
+                // a fresh mock next run: nothing to keep
+            }
+            WishBagService.clearForTest(p.getServer(), p.getUUID());
+            WishService.forget(p);
+            WishBagGameTest.done(p);
+        }
+        helper.succeed();
+    }
+
+    /**
+     * The bin (bottom row): a wish dropped on it, by a click or a hotbar-key swap, is forgotten — off his watch and out
+     * of his bag — and the cauldron the vanilla swap handed him is taken back, wherever it landed.
+     */
+    @GameTest(template = "empty_test", batch = "bagLibrary", timeoutTicks = 200)
+    public static void aWishDroppedOnTheBinIsForgottenAndTheBinStays(GameTestHelper helper) {
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer p = WishBagGameTest.child(helper, "mfam-bag-bin", true);
+        NextWish.quietForTest(p.getUUID());
+        java.nio.file.Path players = com.moddingfromamod.runtime.RuntimeConfig.playersDir();
+        int bin = WishBagPages.BIN_SLOT;
+        try {
+            helper.assertTrue(WishHotbar.pinToBag(p.getServer(), p.getUUID(), RECIPE, "Jump boots", "minecraft:leather_boots"),
+                    Component.literal("control: a wish is pinned in his bag"));
+            helper.assertTrue(WishBagMenu.open(p) && p.containerMenu instanceof WishBagMenu,
+                    Component.literal("the bag opened"));
+            var menu = p.containerMenu;
+            helper.assertTrue(WishBagMenu.isBin(menu.getSlot(bin).getItem()),
+                    Component.literal("the bin is in its cell: " + menu.getSlot(bin).getItem()));
+
+            // a click: pick the wish up, put it on the bin
+            menu.clicked(0, 0, ClickType.PICKUP, p);
+            helper.assertTrue(WishHotbar.recipeOf(menu.getCarried()) != null, Component.literal("carrying the wish"));
+            menu.clicked(bin, 0, ClickType.PICKUP, p);
+            helper.assertTrue(menu.getCarried().isEmpty(),
+                    Component.literal("the swap's cauldron was taken back off the cursor: " + menu.getCarried()));
+            helper.assertTrue(WishBagMenu.isBin(menu.getSlot(bin).getItem()),
+                    Component.literal("the bin is back in its cell: " + menu.getSlot(bin).getItem()));
+            helper.assertFalse(WishHotbar.inBag(p, RECIPE), Component.literal("the wish is out of his bag: " + WishBagGameTest.bag(p)));
+            helper.assertTrue(com.moddingfromamod.wish.WatchHides.hiddenFor(p.getStringUUID()).contains(RECIPE),
+                    Component.literal("and off his watch"));
+
+            // a hotbar-key swap: a held copy of the wish in hotbar slot 3, swapped onto the bin
+            com.moddingfromamod.wish.WatchHides.unhide(players, p.getStringUUID(), RECIPE);
+            helper.assertTrue(WishHotbar.pinToBag(p.getServer(), p.getUUID(), RECIPE, "Jump boots", "minecraft:leather_boots"),
+                    Component.literal("control: pinned again"));
+            menu.clicked(0, 0, ClickType.PICKUP, p);
+            p.getInventory().setItem(3, menu.getCarried().copy());
+            menu.setCarried(ItemStack.EMPTY);
+            menu.clicked(bin, 3, ClickType.SWAP, p);
+            helper.assertTrue(p.getInventory().getItem(3).isEmpty(),
+                    Component.literal("the swap's cauldron was taken back out of hotbar slot 3: " + p.getInventory().getItem(3)));
+            helper.assertTrue(WishBagMenu.isBin(menu.getSlot(bin).getItem()), Component.literal("the bin stays"));
+            helper.assertFalse(WishHotbar.inBag(p, RECIPE), Component.literal("swapped in: out of his bag too"));
+
+            // and nothing but a wish goes in: a plain item stays on the cursor
+            menu.setCarried(new ItemStack(net.minecraft.world.item.Items.DIRT));
+            menu.clicked(bin, 0, ClickType.PICKUP, p);
+            helper.assertTrue(menu.getCarried().is(net.minecraft.world.item.Items.DIRT) && WishBagMenu.isBin(menu.getSlot(bin).getItem()),
+                    Component.literal("dirt is refused by the bin: carried " + menu.getCarried()));
+            menu.setCarried(ItemStack.EMPTY);
+            p.closeContainer();
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                helper.assertFalse(WishBagMenu.isBin(p.getInventory().getItem(i)),
+                        Component.literal("a bin cauldron left in his inventory at " + i));
+            }
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        } finally {
+            try {
+                com.moddingfromamod.wish.WatchHides.unhide(players, p.getStringUUID(), RECIPE);
+            } catch (java.io.IOException ignored) {
+                // a fresh mock next run
+            }
             WishBagService.clearForTest(p.getServer(), p.getUUID());
             WishService.forget(p);
             WishBagGameTest.done(p);

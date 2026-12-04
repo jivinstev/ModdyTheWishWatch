@@ -163,21 +163,22 @@ def load_vocab(path=TREE):
     return out
 
 
-def load_item_vocab(path=TREE):
-    """the vocabulary read for an item: vocab()'s item-fitting entries plus the item kind's look and power."""
+def load_own_vocab(kind, path=TREE):
+    """the vocabulary read for one of his things of a kind with slots of its own (an item, a machine, a magic block):
+    vocab()'s entries that fit that kind plus the kind's own slots (OWN_SLOTS)."""
     out = {}
     for ph, items in vocab().items():
-        fit = [x for x in items if "item" in FITS.get(x[0], set())]
+        fit = [x for x in items if kind in FITS.get(x[0], set())]
         if fit:
             out[ph] = list(fit)
-    base = set(out)   # a word the reader already read for an item (a colour) keeps that reading: looks and powers add
+    base = set(out)   # a word the reader already read for it (a colour) keeps that reading: its own slots only add
     t = _tree(path)
     for k in t["kinds"]:
-        if k["id"] != "item":
+        if k["id"] != kind:
             continue
         for f in k["forms"]:
             for s in f["slots"]:
-                if s["id"] not in ITEM_SLOTS:
+                if s["id"] not in OWN_SLOTS[kind]:
                     continue
                 for e in s.get("entries", []):
                     if e["id"] == TURN_INTO:
@@ -195,14 +196,17 @@ def load_item_vocab(path=TREE):
     return out
 
 
-_ITEM_VOCAB = None
+_OWN_VOCAB = {}
+
+
+def own_vocab(kind):
+    if kind not in _OWN_VOCAB:
+        _OWN_VOCAB[kind] = load_own_vocab(kind)
+    return _OWN_VOCAB[kind]
 
 
 def item_vocab():
-    global _ITEM_VOCAB
-    if _ITEM_VOCAB is None:
-        _ITEM_VOCAB = load_item_vocab()
-    return _ITEM_VOCAB
+    return own_vocab("item")
 
 
 _VOCAB = None
@@ -218,11 +222,17 @@ def vocab():
 # Which kinds each operator fits (the Builder offers it only there).
 FITS = {"powers": {"creature"}, "temper": {"creature"}, "abilities": {"creature"}, "parts": {"creature"},
         "speed": {"creature"}, "size": {"creature", "building"}, "scheme": {"creature", "item", "building"},
-        "outside": {"building"}, "strength": {"item", "creature"}, "itemlook": {"item"}, "power": {"item"},
-        "roof": {"building"}, "windows": {"building"}, "floors": {"building"}}
-# an item's own slots, read ONLY when every thing the wish names is an item: its LOOK and its POWER, from
-# the Builder's item kind alone (a magic block also has a "power" slot, which this never reads).
-ITEM_SLOTS = {"itemlook", "power"}
+        "outside": {"building"}, "strength": {"item", "creature", "machine", "magic_block"}, "itemlook": {"item"},
+        "power": {"item", "magic_block"}, "roof": {"building"}, "windows": {"building"}, "floors": {"building"},
+        "look": {"machine"}, "ingredient": {"machine"}, "snack_powers": {"machine"}, "fill": {"machine"},
+        "material": {"magic_block"}, "shape": {"item"}}
+FITS["scheme"] = FITS["scheme"] | {"magic_block"}
+# the slots a kind has of its own, read ONLY when every thing the wish names is of that kind, from that kind's own
+# entries ("power" is an item's in one and a magic block's in the other: each reads its own)
+OWN_SLOTS = {"item": {"itemlook", "power", "shape"}, "machine": {"look", "ingredient", "snack_powers", "fill"},
+             "magic_block": {"material", "power"}}
+# a slot of one choice: a word for it SETS it (a power that is a list, the snack's, adds)
+ONE_CHOICE = {"itemlook", "power", "shape", "look", "ingredient", "fill", "material"}
 TURN_INTO = "itempower:turn_into"
 # a drawn building's roof and windows: one of each, so a word for one SETS it
 SET_SLOTS = {"roof", "windows"}
@@ -231,12 +241,14 @@ SET_SLOTS = {"roof", "windows"}
 FLOOR_WORDS = {"floor", "floors", "storey", "storeys", "story", "stories", "level", "levels"}
 FLOOR_UP = {"more", "another", "extra", "add"}
 FLOOR_DOWN = {"fewer", "less", "lower"}
+# a machine's ingredient, said with a verb of its own ("use sugar", "it takes milk"): read with the ingredient
+USE_WORDS = {"use", "uses", "using", "takes", "take"}
 
 
 def kind_of(what):
-    w = (what or "").lower()
+    w = (what or "").lower().replace(" ", "_")
     return "creature" if w in ("creature", "species", "mob", "ride") else "building" if w in ("building", "build") \
-        else "item"
+        else w if w in ("machine", "magic_block") else "item"
 
 
 def fits(ops, what):
@@ -249,7 +261,7 @@ def op_of(slot, value):
         return {"op": "set", "slot": "scheme", "value": value}
     if slot == "temper":
         return {"op": "set", "slot": "temper", "value": value}
-    if slot in ITEM_SLOTS or slot in SET_SLOTS:
+    if slot in ONE_CHOICE or slot in SET_SLOTS:
         return {"op": "set", "slot": slot, "value": value}
     return {"op": "add", "slot": slot, "value": value}
 
@@ -354,6 +366,16 @@ def find_starters(toks, starters):
     return [h[0] for h in hits if h[1] == best]
 
 
+def shape_cued(toks, i):
+    """An item's SHAPE is read only as what to turn it into: "into (a) axe", or "make|turn my sword a staff"."""
+    j = i - 1
+    if j >= 0 and toks[j] in ("a", "an"):
+        j -= 1
+        if toks[0] in ("make", "turn"):
+            return True
+    return j >= 0 and toks[j] == "into"
+
+
 def read_ops(toks, used, named, v=None):
     """Every operator the Builder's words read in the wish, and the content words nothing read. A word of the thing it
     names (`named`, the winners' words) is never read; one only a losing thing matched may be, and is never unread."""
@@ -374,6 +396,8 @@ def read_ops(toks, used, named, v=None):
                     hit = (n, cands[0])
                     break
         w = toks[i]
+        if hit and hit[1][0] == "shape" and not shape_cued(toks, i):
+            hit = None                           # "those boots that make me jump": a noun, never what to turn it into
         if hit:
             n, (slot, value, _) = hit
             ops.append(op_of(slot, value))
@@ -406,6 +430,8 @@ def read_ops(toks, used, named, v=None):
             continue
         read.add(i)
         i += 1
+    if any(o["slot"] == "ingredient" for o in ops):
+        read.update(j for j, t in enumerate(toks) if t in USE_WORDS)   # "use sugar": what goes in it was named
     unread = [toks[j] for j in range(len(toks)) if j not in read and j not in used and toks[j] not in STOP and toks[j] not in POINT
               and toks[j] not in CHANGE_CUES and toks[j] not in {"and", "also", "too", "please", "him", "her"}]
     seen, uniq = set(), []
@@ -544,16 +570,17 @@ def read(wish, things, starters, last):
     if referent or (pointing and not last):
         ops, unread = read_ops(toks, used, named)
         by_id = {t["id"]: t for t in things}
-        if referent and all(x in by_id and kind_of(by_id[x]["what"]) == "item" and named_as_itself(toks, by_id[x], names)
-                            for x in referent):
-            # his ITEM: its look and power are read too, and only what fits an item; typos respelt against
-            # those words as well
+        kinds = {kind_of(by_id[x]["what"]) for x in referent if x in by_id}
+        own = next(iter(kinds)) if len(kinds) == 1 and next(iter(kinds)) in OWN_SLOTS else None
+        if own and all(x in by_id and named_as_itself(toks, by_id[x], names) for x in referent):
+            # his ITEM, MACHINE or MAGIC BLOCK: its own slots are read too (an item's look and power, a machine's snack,
+            # a block's material and power), and only what fits it; typos respelt against those words as well
             known = known_words(things, starters)
-            for ph in item_vocab():
+            for ph in own_vocab(own):
                 known |= set(ph)
             itoks = respell(tokens(wish), known, own_words(things, starters))
             if len(itoks) == len(toks):
-                ops, unread = read_ops(itoks, used, named, item_vocab())
+                ops, unread = read_ops(itoks, used, named, own_vocab(own))
         new_words = [t for t in toks if t in NEW_CUES]
         if not ops and not unread:
             return out

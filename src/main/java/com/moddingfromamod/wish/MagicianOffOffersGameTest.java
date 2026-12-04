@@ -54,7 +54,7 @@ public final class MagicianOffOffersGameTest {
 
     private static boolean saysMagicianWorks(String s) {
         return s.contains(ApprenticeWords.MAGICIAN_INSTEAD_LABEL) || s.contains(Rewish.ASK_MAGICIAN)
-                || s.contains("Magician magic") || s.contains(ThingPage.WISH_ABOUT_MAGICIAN)
+                || s.contains("Magician magic") || s.contains("✪ Wish about this")
                 || s.contains(ApprenticeWords.TO_THE_MAGICIAN);
     }
 
@@ -132,18 +132,13 @@ public final class MagicianOffOffersGameTest {
                 helper.assertTrue(box.inputs().stream().noneMatch(i -> i instanceof TuneDialog.Choice),
                         Component.literal(who + ": and has no Magician choice: " + box.inputs()));
 
-                // ── the 📖 page's toggle, the watch's compose tile, a thing's page ────────────────
+                // ── the 📖 page's toggle, the watch's compose tile ────────────────────────────────
                 helper.assertTrue(WatchMenu.guideFor(p).cells().stream().noneMatch(c -> c.action() == WatchPanel.Action.WISH_MODE),
                         Component.literal(who + ": no \"Typed wishes: … Magician ✪\" toggle on the 📖 page"));
                 WatchPanel.Cell compose = WatchMenu.planFor(p).cells().stream()
                         .filter(c -> c.action() == WatchPanel.Action.COMPOSE).findFirst().orElse(null);
                 helper.assertTrue(compose != null && compose.lore().equals(Crafters.COMPOSE_LORE),
                         Component.literal(who + ": the compose tile says the Apprentice answers: " + compose));
-                WatchPanel.Cell thing = new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.CARD,
-                        "Rex", "Rex", "", "Rex", WatchIcons.UNKNOWN, List.of());
-                String verbs = ThingPage.describe(ThingPage.verbs(thing, p.getUUID(), p));
-                helper.assertTrue(!saysMagicianWorks(verbs) && verbs.contains(ThingPage.WISH_ABOUT),
-                        Component.literal(who + ": a thing's page wishes the Apprentice's way: " + verbs));
             }
             SettingsCommand.hostForTest(null);
 

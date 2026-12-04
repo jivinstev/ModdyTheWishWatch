@@ -408,8 +408,8 @@ the limits the world gave.
   a restart. Each fire of its hotbar wish is its own wish, a make-again charged once by `WishCharge` like any other.
   The kept make itself is its shelf row (`builder-specs.json`, a versioned store that refuses a file it cannot read),
   and its provenance is published as for any make (the same tools make it). If it could not be handed over (he left
-  first, or his hotbar and Wish Bag were full), it stays on his shelf, and the watch's own "Add to hotbar" puts it
-  there as for any make he has.
+  first, or his hotbar and Wish Bag were full), it stays on his shelf, as any make he has does, and
+  a press on its tile in the watch's chest (`watch.textFirst=off`) makes it again.
 
   **Builder and Apprentice**: every new **creature, ride, item** (a machine or magic block too), **building** and
   **event**, asked before its first placing step with its own facts; its recipe is the kept make's, `builder:<id>`.
@@ -757,7 +757,6 @@ with no arguments lists each setting, its value and who sets it.
 | `magician.cheapFallback` | the same for the helper model | `none` | `none`, or a list of `haiku-5.5`, `muse-ember-1.0` each with `:subscription` or `:api` |
 | `agent.model` | the model that grants wishes, when no `magician.model` is picked | the mod's own choice | `opus`, `default` |
 | `agent.effort` | how hard the model thinks | low | nothing (an override only) |
-| `bag.library` | the Wish Bag as the library (#203): each wish in it is an endless stack of 16 that refills when taken from; a stack taken out spends one per wish made, and a wish put back joins its own. On since it was measured on Java and a Bedrock phone. A dedicated server, whose file has no line for it, turns it off with `-Dmoddingfromamod.bag.library=off` | `on` | `on`, `off` |
 | `hotbar.throw` | throwing a held wish (#203 step 4): a use in the air throws it (a snowball wearing the wish's picture) and it is made where it lands, through the same aim rules as a look; a use on a block makes it at that face, as a spawn egg does. A throw that never lands is lost and a library stack gets its use back. On by default since it was measured on Java and a Bedrock phone; a dedicated server turns it off with `-Dmoddingfromamod.hotbar.throw=off` | `on` | `on`, `off` |
 | `safety.mode` | the child-safety layer | on | nothing: it has no off switch anywhere a player or a file reaches |
 | `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character` | which provider each helper job may call and how it is paid (below) | the helper model's pick and its fallbacks | nothing: an override or the server's file only, and only to narrow or reorder the helper chain |

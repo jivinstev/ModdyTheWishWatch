@@ -47,8 +47,8 @@ public final class Rewish {
     public static final String CANT = "The Builder can't change that about it. Try a change it has, like bigger, a colour, or a power!";
 
     /** What a Crafter hears when the Builder CAN make his change but instant re-wishes are off on this world. */
-    public static final String CHANGE_IT_HERE = "Open your wish watch, press 📚 My wishes, press that thing, and press "
-            + "\"Change it in the Builder\" to change it!";
+    public static final String CHANGE_IT_HERE = "Open your wish watch, press ✦ Browse Moddy's Parts, and make it again "
+            + "with the change you want!";
 
     private static final Map<BuilderAllowlist, RewishReader> READERS = new ConcurrentHashMap<>();
 
@@ -141,7 +141,7 @@ public final class Rewish {
         List<Mine> mine = his(p);
         List<RewishReader.Thing> things = new ArrayList<>();
         for (Mine m : mine) {
-            things.add(new RewishReader.Thing(m.id(), m.kind(), m.name()));
+            things.add(new RewishReader.Thing(m.id(), readerKind(p, m), m.name()));
         }
         String last = mine.stream().max(Comparator.comparingLong(Mine::at)).map(Mine::id).orElse(null);
         List<String> starters = new ArrayList<>();
@@ -149,6 +149,20 @@ public final class Rewish {
             starters.add(pr.templateId());
         }
         return new Reading(crafter, settings, mine, reader(settings.allow()).read(text, things, starters, last));
+    }
+
+    /**
+     * What the reader is told a thing is: its watch kind, except an item the Builder made as a MACHINE or a MAGIC BLOCK,
+     * which has slots of its own (a machine's snack, a block's material) that an item's never reach (#305).
+     */
+    static String readerKind(ServerPlayer p, Mine m) {
+        if (!"item".equals(m.kind())) {
+            return m.kind();
+        }
+        String who = p.getUUID().toString();
+        String id = BuilderSpecStore.idFor(who, m.id(), m.name());
+        BuilderSpecStore.Made made = id == null ? null : BuilderSpecStore.get(who, id);
+        return made != null && (made.kind().equals("machine") || made.kind().equals("magic_block")) ? made.kind() : m.kind();
     }
 
     private static boolean tryAnswerLocally(ServerPlayer p, String text, WishSource source, WishRoute.Hint hint) {
@@ -301,7 +315,7 @@ public final class Rewish {
             if (o.slot().equals(com.moddingfromamod.wishbuilder.BuilderLooks.SLOT)) {
                 var l = com.moddingfromamod.wishbuilder.BuilderLooks.look(o.value());
                 look = l == null ? null : l.label();
-            } else if (o.slot().equals("power")) {
+            } else if (o.slot().equals("power") && o.value().startsWith("itempower:")) {
                 var w = com.moddingfromamod.wishbuilder.BuilderItemPowers.power(o.value().substring(o.value().indexOf(':') + 1));
                 power = w == null ? null : w.label();
             }
@@ -355,9 +369,14 @@ public final class Rewish {
                     yield withA(l == null ? v : l.label());
                 }
                 case "power" -> {
-                    var w = com.moddingfromamod.wishbuilder.BuilderItemPowers.power(v.replace(' ', '_'));
+                    var w = o.value() != null && o.value().startsWith("itempower:")
+                            ? com.moddingfromamod.wishbuilder.BuilderItemPowers.power(v.replace(' ', '_')) : null;
                     yield w == null ? v : w.label();
                 }
+                case "ingredient" -> "uses " + o.value().substring(o.value().lastIndexOf(':') + 1).replace('_', ' ');
+                case "look" -> "makes " + v;
+                case "fill" -> v + " per fill";
+                case "shape" -> withA(v);
                 default -> (o.verb() == BuilderEdit.Verb.REMOVE ? "no " : "") + v;
             });
         }
