@@ -187,9 +187,28 @@ public final class WishHotbarGameTest {
                     "Moddy's tile is the watch");
             check(helper, "minecraft:dirt".equals(WishHotbar.tileItem(new ItemStack(Items.DIRT))), "anything else is its item");
 
-            // SOMEONE ELSE'S: told so, nothing made.
-            ItemStack theirs = WishHotbar.proxy(cell("Theirs " + tag, recipe + "x"), UUID.randomUUID());
-            check(helper, WishHotbar.use(p, theirs).used() == WishHotbar.Used.NOT_YOURS, "another player's proxy is refused");
+            // HANDED OVER (#203: giving is handing the item over): a wish someone else dropped is his the moment he
+            // picks it up, through the game's own pickup.
+            String theirsRecipe = recipe + "x";
+            ItemEntity lying = new ItemEntity(helper.getLevel(), p.getX(), p.getY(), p.getZ(),
+                    WishHotbar.proxy(cell("Theirs " + tag, theirsRecipe), UUID.randomUUID()));
+            lying.setNoPickUpDelay();
+            helper.getLevel().addFreshEntity(lying);
+            lying.playerTouch(p);
+            int picked = -1;
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                if (theirsRecipe.equals(WishHotbar.recipeOf(inv.getItem(i)))) {
+                    picked = i;
+                }
+            }
+            check(helper, picked >= 0, "the dropped wish was not picked up");
+            check(helper, p.getStringUUID().equals(WishHotbar.ownerOf(inv.getItem(picked))),
+                    "a wish he picked up is his: " + WishHotbar.ownerOf(inv.getItem(picked)));
+            inv.setItem(picked, ItemStack.EMPTY);
+            // …and one he never picked up (a chest, a hopper) is his the moment he uses it.
+            ItemStack theirs = WishHotbar.proxy(cell("Theirs " + tag, theirsRecipe), UUID.randomUUID());
+            check(helper, WishHotbar.gate(p, theirs) == null && p.getStringUUID().equals(WishHotbar.ownerOf(theirs)),
+                    "a wish he was handed is his to use: " + WishHotbar.ownerOf(theirs));
 
             // ADD AGAIN never makes two; a FULL hotbar puts it in his WISH BAG (never nowhere), and a slot he picks
             // (the fallback when the bag cannot take it) moves what was there to his inventory and takes the bag's
@@ -212,7 +231,10 @@ public final class WishHotbarGameTest {
             }
             check(helper, inBag == 1, "pinning it again with the hotbar still full makes no second one: " + inBag);
             WishHotbar.pickedSlot(p, "slot0", other);
-            check(helper, !WishHotbar.inBag(p, recipe), "on the hotbar now, so out of the bag");
+            boolean library = com.moddingfromamod.bag.WishBagLibrary.on();
+            check(helper, WishHotbar.inBag(p, recipe) == library, library
+                    ? "on the hotbar now, and still in the bag: the library's copy is endless"
+                    : "on the hotbar now, so out of the bag");
             check(helper, recipe.equals(WishHotbar.recipeOf(inv.getItem(0))), "the picked slot holds the proxy");
             check(helper, inv.getItem(WishHotbarPlan.SLOTS).is(Items.STICK), "what was there moved into his bag");
             WishHotbar.add(p, other);
@@ -221,8 +243,8 @@ public final class WishHotbarGameTest {
             for (int i = 0; i < inv.getContainerSize(); i++) {
                 count += recipe.equals(WishHotbar.recipeOf(inv.getItem(i))) ? 1 : 0;
             }
-            check(helper, count == 1 && recipe.equals(WishHotbar.recipeOf(inv.getItem(3))) && !WishHotbar.inBag(p, recipe),
-                    "never two of one wish: " + count);
+            check(helper, count == 1 && recipe.equals(WishHotbar.recipeOf(inv.getItem(3)))
+                    && WishHotbar.inBag(p, recipe) == library, "never two of one wish: " + count);
 
             // EVERY NEW WISH is in his bag too (pinToBag), once, and never when he already holds it.
             String fresh = recipe + "-fresh";
@@ -250,8 +272,10 @@ public final class WishHotbarGameTest {
 
     /**
      * A REAL death and respawn ({@code PlayerList.respawn}, which fires the Clone from vanilla's own
-     * {@code restoreFrom}): two wishes in slots 2 and 6 are back in exactly those slots, one of each, and none lay in
-     * the world, with {@code keepInventory} as given. Each arm in a batch of its own: the game rule is the server's.
+     * {@code restoreFrom}): a held wish follows the game's death rule. With {@code keepInventory} on, two wishes in
+     * slots 2 and 6 are back in exactly those slots, one of each, and none lay in the world. Without it they drop with
+     * the dirt, and the respawned body holds none; whoever picks one up is given it (the hand-over test). Each arm in a
+     * batch of its own: the game rule is the server's.
      */
     private static void knockedOut(GameTestHelper helper, String name, boolean keepInventory) {
         ServerLevel level = helper.getLevel();
@@ -272,10 +296,13 @@ public final class WishHotbarGameTest {
             inv.setItem(6, WishHotbar.proxy(cell("Knocked B " + tag, b), p.getUUID()));
 
             p.die(p.damageSources().generic());
-            check(helper, WishHotbar.keeping(p), "his wishes were not written down at the death");
-            check(helper, level.getEntitiesOfClass(ItemEntity.class, new AABB(where).inflate(8),
-                    e -> WishHotbar.recipeOf(e.getItem()) != null).isEmpty(),
-                    "keepInventory=" + keepInventory + ": a wish lay in the world after he was knocked out");
+            List<ItemEntity> lying = level.getEntitiesOfClass(ItemEntity.class, new AABB(where).inflate(8),
+                    e -> WishHotbar.recipeOf(e.getItem()) != null);
+            java.util.Set<String> dropped = new java.util.HashSet<>();
+            lying.forEach(e -> dropped.add(WishHotbar.recipeOf(e.getItem())));
+            check(helper, dropped.equals(keepInventory ? java.util.Set.of() : java.util.Set.of(a, b)),
+                    "keepInventory=" + keepInventory + ": the wishes lying in the world after he was knocked out were "
+                            + dropped);
             boolean dirtDropped = !level.getEntitiesOfClass(ItemEntity.class, new AABB(where).inflate(8),
                     e -> e.getItem().is(Items.DIRT)).isEmpty();
             check(helper, dirtDropped == !keepInventory, "keepInventory=" + keepInventory
@@ -284,18 +311,20 @@ public final class WishHotbarGameTest {
             reborn = p.getServer().getPlayerList().respawn(p, false, Entity.RemovalReason.KILLED);
             check(helper, reborn != p, "respawn returned the same body, so nothing was tested");
             var after = reborn.getInventory();
-            check(helper, a.equals(WishHotbar.recipeOf(after.getItem(2))) && b.equals(WishHotbar.recipeOf(after.getItem(6))),
-                    "keepInventory=" + keepInventory + ": his wishes are not back in slots 3 and 7: "
-                            + after.getItem(2) + ", " + after.getItem(6));
             int count = 0;
             for (int i = 0; i < after.getContainerSize(); i++) {
                 count += WishHotbar.recipeOf(after.getItem(i)) != null ? 1 : 0;
             }
-            check(helper, count == 2, "keepInventory=" + keepInventory + ": " + count + " wishes, not one of each");
+            if (keepInventory) {
+                check(helper, a.equals(WishHotbar.recipeOf(after.getItem(2))) && b.equals(WishHotbar.recipeOf(after.getItem(6))),
+                        "keepInventory: his wishes are not back in slots 3 and 7: " + after.getItem(2) + ", " + after.getItem(6));
+                check(helper, count == 2, "keepInventory: " + count + " wishes, not one of each");
+                check(helper, reborn.getStringUUID().equals(WishHotbar.ownerOf(after.getItem(2))), "the wish is still his");
+            } else {
+                check(helper, count == 0, "no keepInventory: he came back holding " + count + " wishes that also dropped");
+            }
             check(helper, after.getItem(3).is(Items.DIRT) == keepInventory,
                     "keepInventory=" + keepInventory + ": the rest of his inventory did not follow the rule");
-            check(helper, !WishHotbar.keeping(reborn), "the stash was given back and kept, so the next death doubles it");
-            check(helper, reborn.getStringUUID().equals(WishHotbar.ownerOf(after.getItem(2))), "the wish is still his");
             helper.succeed();
         } finally {
             rule.set(was, level.getServer());
@@ -307,7 +336,7 @@ public final class WishHotbarGameTest {
     }
 
     @GameTest(template = "empty_test", batch = "wishhotbar_death_drop", timeoutTicks = 100)
-    public static void knockedOutWithoutKeepInventoryKeepsHisWishesInTheirSlots(GameTestHelper helper) {
+    public static void knockedOutWithoutKeepInventoryDropsHisWishesLikeAnyItem(GameTestHelper helper) {
         knockedOut(helper, "mfam-hotbar-ko", false);
     }
 
@@ -499,8 +528,16 @@ public final class WishHotbarGameTest {
             check(helper, use.outcome() == WishService.Outcome.FULFILLING, "the fourth rest starts: " + use);
             pass(p, charge, 30);
             ServerPlayer survivor = MockPlayerNetwork.asSurvival(p);
-            survivor.die(survivor.damageSources().generic());
-            ServerPlayer reborn = server.getPlayerList().respawn(survivor, false, Entity.RemovalReason.KILLED);
+            var keep = survivor.level().getGameRules().getRule(GameRules.RULE_KEEPINVENTORY);
+            boolean kept = keep.get();
+            keep.set(true, server);   // a held wish comes back through a death only with keepInventory (its own batch)
+            ServerPlayer reborn;
+            try {
+                survivor.die(survivor.damageSources().generic());
+                reborn = server.getPlayerList().respawn(survivor, false, Entity.RemovalReason.KILLED);
+            } finally {
+                keep.set(kept, server);
+            }
             rebornHolder[0] = reborn;
             check(helper, reborn != survivor, "respawn returned the same body, so nothing was tested");
             ItemStack back = null;

@@ -68,7 +68,7 @@ public final class SettingsCatalog {
                     true),
             new Setting(CHEAP_FALLBACK, "the helper model's fallbacks", "none", entries(SupportedModels.Role.CHEAP),
                     true, true),
-            new Setting(BAG_LIBRARY, "the Wish Bag as the library (a trial)", "off", List.of("on", "off"), true),
+            new Setting(BAG_LIBRARY, "the Wish Bag as the library", "on", List.of("on", "off"), true),
             new Setting(HOTBAR_THROW, "throwing a held wish (a trial)", "off", List.of("on", "off"), true),
             route(HelperRoute.Job.DESCRIBER, "the picture describer's route"),
             route(HelperRoute.Job.RESEARCHER, "the reference researcher's route"),
