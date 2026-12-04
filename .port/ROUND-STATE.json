@@ -1027,18 +1027,19 @@
      "branch": "keep-current/2026-12-04",
      "bumps": []
     },
+    "finished": "2026-12-04T23:34:16Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:setup",
     "kind": "tool",
     "lock": false,
+    "note": "on keep-current/2026-12-04",
     "phase": "overhead",
-    "pid": 2157,
-    "pstart": "20370",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_setup.log"
+    },
     "started": "2026-12-04T23:34:16Z",
-    "status": "running",
+    "status": "ok",
     "step": "setup",
     "version": "1.21.8"
    },
