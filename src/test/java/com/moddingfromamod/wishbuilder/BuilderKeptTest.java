@@ -57,4 +57,14 @@ class BuilderKeptTest {
                     Map.of())), k + " lands (not yet kept)");
         }
     }
+
+    @Test
+    void aPictureGoesInTheBagThoughNoWorldKeepsIt() {
+        BuilderSpec picture = new BuilderSpec(BuilderSpec.CURRENT, BuilderSpec.Kind.PICTURE, "", "", 2, List.of(), "", 1,
+                "", "", Map.of());
+        assertTrue(BuilderMake.pinsToBag(picture), "a picture is a wish to use again (#203)");
+        assertTrue(BuilderMake.pinsToBag(cats(1)), "and everything kept");
+        assertFalse(BuilderMake.pinsToBag(new BuilderSpec(BuilderSpec.CURRENT, BuilderSpec.Kind.CREATURE, "mob:pig", "", 2,
+                List.of(), "", 1, "", "", Map.of())), "a real mob has no recipe of his");
+    }
 }
