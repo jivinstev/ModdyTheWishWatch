@@ -581,7 +581,7 @@
   "week": "2026-12-04"
  },
  "host": "vm",
- "pid": 1947,
+ "pid": 2157,
  "schema": 1,
  "state": {
   "allow": [
@@ -892,6 +892,7 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch"
     ],
+    "dispatched": "2026-12-04T23:31:55Z",
     "extra": {
      "ask": [
       {
@@ -954,12 +955,15 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:lowest",
     "kind": "agent",
     "lock": false,
     "phase": "backlog",
+    "pstart": "20370",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-04T23:31:55Z",
+    "status": "running",
     "step": "lowest",
     "version": "1.21.8"
    },
@@ -5449,5 +5453,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-04T23:31:49Z"
+ "updated_at": "2026-12-04T23:32:15Z"
 }
