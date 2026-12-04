@@ -11,7 +11,7 @@ import java.util.function.UnaryOperator;
 
 /**
  * <b>The Wish Bag as the library</b> (#203 step 3), behind the {@link #KNOB} setting, on by default since it was
- * measured on Java and a Bedrock phone (owner, 2026-12-04). With it on, a hotbar wish in the bag is an <b>endless source</b>: its cell is a stack of
+ * measured on Java and a Bedrock phone. With it on, a hotbar wish in the bag is an <b>endless source</b>: its cell is a stack of
  * {@link #STACK}, taking from it (any vanilla move: pick up, half, shift-click, a number key, a drag) gives a copy to
  * hold and the cell fills back up; putting a wish back simply returns it (it joins the one already there, never a
  * second cell). A held copy is used up one wish at a time, so the count in the hand is a convenience, not a limit: a
