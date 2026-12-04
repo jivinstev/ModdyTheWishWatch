@@ -413,11 +413,13 @@ public final class WishHotbarGameTest {
         String strong = "gt15_rest_" + tag;
         String free = "gt15_free_" + tag;
         String nope = "gt15_nope_" + tag;
+        String event = "gt15_event_" + tag;
         List<String> had = LearnedTemplates.savedJsonForTest();
         List<String> with = new ArrayList<>(had);
-        for (String r : List.of(strong, free, nope)) {
+        for (String r : List.of(strong, free, nope, event)) {
             with.add("{\"id\":\"" + r + "\",\"all\":[\"" + r.replace("_", "") + "\"],\"ownerId\":\""
-                    + p.getStringUUID() + "\",\"commands\":[\"say a resting wish\"]}");
+                    + p.getStringUUID() + "\",\"commands\":[\"" + (r.equals(event) ? "moddyevent stage gt15_no_design"
+                    : "say a resting wish") + "\"]}");
         }
         LearnedTemplates.restoreForTest(with, server);
         TenSecondRest charge = new TenSecondRest(nope);
@@ -447,6 +449,15 @@ public final class WishHotbarGameTest {
             check(helper, use.outcome() == WishService.Outcome.FULFILLING, "with no charge the wish is made: " + use);
             int left = ticksLeft(p, plain, 1000);
             check(helper, left == WishHotbar.REST_TICKS, "with no charge the rest is one second, not " + left + " ticks");
+
+            // AN EVENT rests ten seconds (#203), so a meteor wish cannot be fired back to back.
+            WishService.forget(p);
+            ItemStack meteor = WishHotbar.proxy(cell("Event " + tag, event), p.getUUID());
+            use = WishHotbar.use(p, meteor);
+            check(helper, use.outcome() == WishService.Outcome.FULFILLING, "with no charge the event wish is made: " + use);
+            left = ticksLeft(p, meteor, 1000);
+            check(helper, left == WishHotbarPlan.EVENT_REST_TICKS, "an event wish rests ten seconds, not " + left + " ticks");
+            WishService.forget(p);
 
             // A FIRE IT ALLOWS: the sweep shows the ten seconds it names.
             Plugins.shared().replaceForTest(WishCharge.class, charge);

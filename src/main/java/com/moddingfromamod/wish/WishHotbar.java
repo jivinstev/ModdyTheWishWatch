@@ -600,11 +600,27 @@ public final class WishHotbar {
         // The world's rest, asked AFTER the fire so it answers for what just happened: the rest a fire it allowed
         // started, the time left on one it refused because the wish is still resting (never a fresh rest), none for
         // one it refused for another reason. A charge that does not say keeps the one second above.
-        int ticks = WishHotbarPlan.shownRest(true, restLeft(player, recipe), REST_TICKS);
+        int core = WishHotbarPlan.coreRest(spends(outcome) && isEvent(player, recipe));   // a refused fire never rests long
+        int ticks = WishHotbarPlan.shownRest(true, restLeft(player, recipe), core);
         if (ticks != REST_TICKS) {
             setRest(player, recipe, ticks);
         }
         return outcome;
+    }
+
+    /** Is this wish an EVENT (a Builder event make, or a taught recipe that stages one)? It rests longer after a fire. */
+    static boolean isEvent(ServerPlayer player, String recipe) {
+        if (com.moddingfromamod.wishbuilder.BuilderAgain.is(recipe)) {
+            var made = com.moddingfromamod.wishbuilder.BuilderSpecStore.get(player.getStringUUID(),
+                    com.moddingfromamod.wishbuilder.BuilderAgain.makeIdOf(recipe));
+            return made != null && com.moddingfromamod.wishbuilder.BuilderSpec.Kind.EVENT.id().equals(made.kind());
+        }
+        for (String c : LearnedTemplates.commandsOf(recipe)) {
+            if (c.strip().replaceFirst("^/", "").startsWith("moddyevent ")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Did a fire take a wish (it is being made, or is on its way), so a library stack spends one? */
