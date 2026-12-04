@@ -30,11 +30,8 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.UseCooldown;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -51,8 +48,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * <p><b>Giving is handing the item over</b> (#203, owner 2026-11-26 and 2026-12-04). A wish dropped lies in the world
  * like any item; whoever picks it up (or takes it out of a chest, or simply uses it) is given it: it becomes theirs,
  * a copy of how it is made goes on their own shelf and in their Wish Bag, and casting it charges them and makes a thing
- * of theirs. It only ever replays a saved recipe, never calls a model. It is kept when he is knocked out and back in the
- * same slot when he respawns, and the same tile takes it off again.
+ * of theirs. It only ever replays a saved recipe, never calls a model. A death follows the game's rule: with
+ * {@code keepInventory} it stays in its slot, without it it drops like any item. The same tile takes it off again.
  */
 @EventBusSubscriber(modid = ModdingFromAModMod.MODID)
 public final class WishHotbar {
@@ -783,26 +780,22 @@ public final class WishHotbar {
 
     // ── knocked out ───────────────────────────────────────────────────────────────────────
 
+    /*
+     * A held wish follows the game's own death rule: with {@code keepInventory} on it stays in its slot, and without it
+     * it drops with everything else, for anyone to pick up (and then it is theirs, {@link #adopt}). It is never lost:
+     * My wishes and his Wish Bag still have it. A world that knocks players out often (an arena) turns
+     * {@code keepInventory} on.
+     */
+
     /**
-     * His wishes kept through a death, under the tag NeoForge copies onto the new body: a list of
-     * {@code {slot, stack}}. Written at the death, read and cleared at the respawn's Clone, so it survives him logging
-     * out (or the server restarting) before he presses Respawn, exactly as {@code player/SurviveDeath}'s effects do.
+     * Wishes an earlier version took off him at a death and wrote down under the tag NeoForge copies onto the new body
+     * ({@code {slot, stack}}), to give back at the respawn. Nothing writes it any more; a player who was knocked out on
+     * that version and has not pressed Respawn yet still carries it in his save, so the respawn still gives it back,
+     * once (a player's save is not ours to rewrite).
      */
     static final String KEPT = "mfam_hotbar_kept";
 
-    /**
-     * He was knocked out: take his wishes off before anything drops or is kept, and write down where each was. So
-     * they never lie in the world, and with {@code keepInventory} on, the kept inventory holds none for the respawn to
-     * double. LOWEST and not for a cancelled death (a death prevented is not a death).
-     */
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onDeath(LivingDeathEvent event) {
-        if (event.getEntity() instanceof ServerPlayer sp) {
-            keep(sp);
-        }
-    }
-
-    /** The respawn's new body: his wishes back in their slots. */
+    /** The respawn's new body: anything an earlier version wrote down, back in its slot. */
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
         if (event.isWasDeath() && event.getEntity() instanceof ServerPlayer sp) {
@@ -810,41 +803,7 @@ public final class WishHotbar {
         }
     }
 
-    /** Take every proxy off and write it down with its slot; how many. */
-    static int keep(ServerPlayer dying) {
-        Inventory inv = dying.getInventory();
-        var ops = RegistryOps.create(NbtOps.INSTANCE, dying.registryAccess());
-        CompoundTag persisted = dying.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
-        ListTag kept = persisted.getListOrEmpty(KEPT).copy();   // a death before an earlier one was given back
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack s = inv.getItem(i);
-            if (recipeOf(s) == null) {
-                continue;
-            }
-            var encoded = ItemStack.CODEC.encodeStart(ops, s).result();
-            if (encoded.isPresent()) {
-                CompoundTag one = new CompoundTag();
-                one.putInt("slot", i);
-                one.put("stack", encoded.get());
-                kept.add(one);
-            }
-            inv.setItem(i, ItemStack.EMPTY);   // unwritable or not, it never drops: My wishes still has it
-        }
-        if (kept.isEmpty()) {
-            persisted.remove(KEPT);
-        } else {
-            persisted.put(KEPT, kept);
-        }
-        dying.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
-        return kept.size();
-    }
-
-    /** Has a death been written down and not yet given back? */
-    static boolean keeping(Player p) {
-        return p.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG).contains(KEPT);
-    }
-
-    /** Give back what {@link #keep} wrote down, once: its own slot, else the first free one; how many went back. */
+    /** Give back what an earlier version wrote down ({@link #KEPT}), once: its own slot, else the first free one; how many went back. */
     static int giveBack(ServerPlayer reborn) {
         CompoundTag persisted = reborn.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
         if (!persisted.contains(KEPT)) {
@@ -890,13 +849,5 @@ public final class WishHotbar {
             }
         }
         return given;
-    }
-
-    /** A safety net: should a proxy ever reach his death drops, it is gone rather than lying in the world. */
-    @SubscribeEvent
-    public static void onDrops(LivingDropsEvent event) {
-        if (event.getEntity() instanceof ServerPlayer) {
-            event.getDrops().removeIf(d -> recipeOf(d.getItem()) != null);
-        }
     }
 }
