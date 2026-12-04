@@ -630,6 +630,10 @@ public final class BuilderMake {
                             com.moddingfromamod.wish.WishHotbar.pinToBag(server, who, BuilderAgain.recipeId(madeId),
                                     BuilderLowering.label(spec), heldIcon(who, made, madeId, spec));
                         }
+                        if (spec.kind() == BuilderSpec.Kind.RULE) {
+                            // a rule is a lamp in his Wish Bag: use it to switch the rule off and on (#203 step 4)
+                            com.moddingfromamod.wish.RuleSwitch.pin(server, who, madeId, BuilderLowering.label(spec));
+                        }
                     }
                     ASKED.remove(madeId);
                     settleFree(who, wishId, free, apprentice, ok, ok ? madeId : editOf, spec);

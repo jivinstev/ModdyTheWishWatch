@@ -1632,6 +1632,22 @@
       "accent": true,
       "category": "tools & gadgets",
       "source": "reshoots_b"
+    },
+    {
+      "name": "rule_off",
+      "number": 232,
+      "kind": "tint",
+      "accent": false,
+      "category": "things",
+      "source": "originals_d"
+    },
+    {
+      "name": "rule_on",
+      "number": 233,
+      "kind": "tint",
+      "accent": false,
+      "category": "things",
+      "source": "originals_d"
     }
   ]
 }
