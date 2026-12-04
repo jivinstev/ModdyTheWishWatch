@@ -45,7 +45,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * the safety layers are the ones every wish meets. Each proxy has its own vanilla item cooldown, which a stock
  * client draws as the sweep over the slot.
  *
- * <p><b>Giving is handing the item over</b> (#203, owner 2026-11-26 and 2026-12-04). A wish dropped lies in the world
+ * <p><b>Giving is handing the item over</b> (#203). A wish dropped lies in the world
  * like any item; whoever picks it up (or takes it out of a chest, or simply uses it) is given it: it becomes theirs,
  * a copy of how it is made goes on their own shelf and in their Wish Bag, and casting it charges them and makes a thing
  * of theirs. It only ever replays a saved recipe, never calls a model. A death follows the game's rule: with
