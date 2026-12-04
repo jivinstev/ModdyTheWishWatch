@@ -22,7 +22,6 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -34,7 +33,6 @@ import net.minecraft.world.item.component.UseCooldown;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -50,9 +48,11 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * the safety layers are the ones every wish meets. Each proxy has its own vanilla item cooldown, which a stock
  * client draws as the sweep over the slot.
  *
- * <p>A proxy is his alone (another player using it is told so and nothing is made), it vanishes when dropped rather
- * than lying in the world, it is kept when he is knocked out and back in the same slot when he respawns,
- * and the same tile takes it off again.
+ * <p><b>Giving is handing the item over</b> (#203, owner 2026-11-26 and 2026-12-04). A wish dropped lies in the world
+ * like any item; whoever picks it up (or takes it out of a chest, or simply uses it) is given it: it becomes theirs,
+ * a copy of how it is made goes on their own shelf and in their Wish Bag, and casting it charges them and makes a thing
+ * of theirs. It only ever replays a saved recipe, never calls a model. It is kept when he is knocked out and back in the
+ * same slot when he respawns, and the same tile takes it off again.
  */
 @EventBusSubscriber(modid = ModdingFromAModMod.MODID)
 public final class WishHotbar {
@@ -509,7 +509,10 @@ public final class WishHotbar {
         NOT_A_PROXY,
         /** A proxy still resting from its last use: nothing happens. */
         RESTING,
-        /** Another player's proxy: he is told, nothing is made. */
+        /**
+         * A wish handed over whose recipe could not be given to him (the giver's own make is gone, or his shelf could not
+         * be written): he is told, nothing is made. A wish that can be handed over never answers this.
+         */
         NOT_YOURS,
         /** The wish was handed to {@link WishCommands#again}; {@link Use#outcome} says what came of it. */
         WISHED
@@ -553,11 +556,89 @@ public final class WishHotbar {
         if (player.getCooldowns().isOnCooldown(stack)) {
             return Used.RESTING;
         }
-        if (!player.getUUID().toString().equals(ownerOf(stack))) {
-            player.sendSystemMessage(Component.literal("🎯 That wish belongs to someone else."));
+        if (!adopt(player, stack)) {
+            player.sendSystemMessage(Component.literal(CANNOT_ADOPT));
             return Used.NOT_YOURS;
         }
         return null;
+    }
+
+    // ── handed over ───────────────────────────────────────────────────────────────────────────
+
+    /** Said when a wish he was handed cannot become his. */
+    static final String CANNOT_ADOPT = "🎯 I can't find how that wish was made any more, so I can't make it for you.";
+
+    /**
+     * Make a wish he holds HIS: a wish another player handed over (dropped, put in a chest, given) becomes the holder's
+     * the moment he has it. How it is made goes on his own shelf (a Builder make is copied there, since a Builder recipe
+     * is only ever read off the caster's own shelf), it goes in his Wish Bag when the bag is the library, and the stack
+     * is marked his. True when it is his (already, or now); false, and the stack untouched, when it cannot be.
+     */
+    static boolean adopt(ServerPlayer holder, ItemStack stack) {
+        String recipe = recipeOf(stack);
+        if (recipe == null) {
+            return false;
+        }
+        String me = holder.getStringUUID();
+        String from = ownerOf(stack);
+        if (me.equals(from)) {
+            return true;
+        }
+        if (com.moddingfromamod.wishbuilder.BuilderAgain.is(recipe)) {
+            String id = com.moddingfromamod.wishbuilder.BuilderAgain.makeIdOf(recipe);
+            if (com.moddingfromamod.wishbuilder.BuilderSpecStore.get(me, id) == null) {
+                var made = from == null || from.isEmpty() ? null
+                        : com.moddingfromamod.wishbuilder.BuilderSpecStore.get(from, id);
+                try {
+                    if (made == null || !com.moddingfromamod.wishbuilder.BuilderSpecStore.put(me, made)) {
+                        return false;
+                    }
+                } catch (java.io.IOException e) {
+                    org.slf4j.LoggerFactory.getLogger(ModdingFromAModMod.MODID)
+                            .warn("could not give {} the make {}: {}", holder.getGameProfile().getName(), id, e.toString());
+                    return false;
+                }
+            }
+        }
+        CompoundTag tag = tagOf(stack).copy();
+        tag.putString(OWNER, me);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        boolean bagged = com.moddingfromamod.bag.WishBagLibrary.on() && !inBag(holder, recipe)
+                && com.moddingfromamod.bag.WishBagService.add(holder.getServer(), holder.getUUID(),
+                        libraryStack(stack)) > 0;
+        holder.sendSystemMessage(Component.literal("🎁 " + stack.getHoverName().getString()
+                + " is yours now: use it and Moddy makes one for you." + (bagged ? " It is in your Wish Bag too." : "")));
+        return true;
+    }
+
+    /** Make every wish in his inventory that someone handed him his ({@link #adopt}); how many became his. */
+    static int adoptAll(ServerPlayer holder) {
+        Inventory inv = holder.getInventory();
+        int n = 0;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            String owner = ownerOf(s);
+            if (recipeOf(s) != null && !holder.getStringUUID().equals(owner) && adopt(holder, s)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Picked one up off the ground: it is his at once, in his library too. */
+    @SubscribeEvent
+    public static void onPickup(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post event) {
+        if (event.getPlayer() instanceof ServerPlayer sp && recipeOf(event.getOriginalStack()) != null) {
+            adoptAll(sp);
+        }
+    }
+
+    /** Took one out of a chest (or any container): the same, when he closes it. */
+    @SubscribeEvent
+    public static void onContainerClose(net.neoforged.neoforge.event.entity.player.PlayerContainerEvent.Close event) {
+        if (event.getEntity() instanceof ServerPlayer sp) {
+            adoptAll(sp);
+        }
     }
 
     /**
@@ -697,18 +778,6 @@ public final class WishHotbar {
         if (use(player, event.getItemStack(), at).spent()) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
-        }
-    }
-
-    /** Dropped: it is gone, never an item lying in the world for someone else to pick up. */
-    @SubscribeEvent
-    public static void onToss(ItemTossEvent event) {
-        ItemEntity e = event.getEntity();
-        if (recipeOf(e.getItem()) != null) {
-            event.setCanceled(true);
-            if (event.getPlayer() instanceof ServerPlayer sp) {
-                sp.sendSystemMessage(Component.literal("🎯 Off your hotbar. It is still in My wishes."));
-            }
         }
     }
 

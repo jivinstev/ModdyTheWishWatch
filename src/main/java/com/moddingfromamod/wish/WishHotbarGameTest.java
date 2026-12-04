@@ -187,9 +187,28 @@ public final class WishHotbarGameTest {
                     "Moddy's tile is the watch");
             check(helper, "minecraft:dirt".equals(WishHotbar.tileItem(new ItemStack(Items.DIRT))), "anything else is its item");
 
-            // SOMEONE ELSE'S: told so, nothing made.
-            ItemStack theirs = WishHotbar.proxy(cell("Theirs " + tag, recipe + "x"), UUID.randomUUID());
-            check(helper, WishHotbar.use(p, theirs).used() == WishHotbar.Used.NOT_YOURS, "another player's proxy is refused");
+            // HANDED OVER (#203: giving is handing the item over): a wish someone else dropped is his the moment he
+            // picks it up, through the game's own pickup.
+            String theirsRecipe = recipe + "x";
+            ItemEntity lying = new ItemEntity(helper.getLevel(), p.getX(), p.getY(), p.getZ(),
+                    WishHotbar.proxy(cell("Theirs " + tag, theirsRecipe), UUID.randomUUID()));
+            lying.setNoPickUpDelay();
+            helper.getLevel().addFreshEntity(lying);
+            lying.playerTouch(p);
+            int picked = -1;
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                if (theirsRecipe.equals(WishHotbar.recipeOf(inv.getItem(i)))) {
+                    picked = i;
+                }
+            }
+            check(helper, picked >= 0, "the dropped wish was not picked up");
+            check(helper, p.getStringUUID().equals(WishHotbar.ownerOf(inv.getItem(picked))),
+                    "a wish he picked up is his: " + WishHotbar.ownerOf(inv.getItem(picked)));
+            inv.setItem(picked, ItemStack.EMPTY);
+            // …and one he never picked up (a chest, a hopper) is his the moment he uses it.
+            ItemStack theirs = WishHotbar.proxy(cell("Theirs " + tag, theirsRecipe), UUID.randomUUID());
+            check(helper, WishHotbar.gate(p, theirs) == null && p.getStringUUID().equals(WishHotbar.ownerOf(theirs)),
+                    "a wish he was handed is his to use: " + WishHotbar.ownerOf(theirs));
 
             // ADD AGAIN never makes two; a FULL hotbar puts it in his WISH BAG (never nowhere), and a slot he picks
             // (the fallback when the bag cannot take it) moves what was there to his inventory and takes the bag's
