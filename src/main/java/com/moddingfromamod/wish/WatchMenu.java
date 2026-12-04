@@ -390,6 +390,14 @@ public final class WatchMenu extends ChestMenu {
 
     /** The bin, for the player at it: {@link #forgetRecipe}, and what Moddy says back. */
     public static void forgetFor(ServerPlayer player, String recipeId) {
+        if (RuleSwitchPlan.is(recipeId)) {
+            String label = RuleSwitch.binned(player, recipeId);   // a rule's lamp: the rule goes off, and is kept
+            forgetRecipe(player.getServer(), player.getStringUUID(), recipeId);
+            String line = RuleSwitchPlan.binned(label);
+            player.sendSystemMessage(Component.literal(WishFeedback.sweeps(line, "") ? line
+                    : RuleSwitchPlan.binned(RuleSwitchPlan.ruleOf(recipeId))));
+            return;
+        }
         forgetRecipe(player.getServer(), player.getStringUUID(), recipeId);
         player.sendSystemMessage(Component.literal(
                 "🙈 Gone from your watch and your Wish Bag! Wish for it again any time and it comes back."));
