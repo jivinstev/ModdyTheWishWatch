@@ -364,11 +364,21 @@ public final class BuilderMake {
     /** A world's design (its owner and spec) → the species it was made as, this run of the game. */
     private static final Map<String, String> WORLD_MADE = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /**
+     * The spellings a world's kept make of {@code design} may be stored under: as asked, and as capped for worlds. The
+     * two are usually the SAME string (a world's design is normally within its cap), so this is never {@code Set.of},
+     * which throws on a duplicate: that threw for every such design, the catch below hid it, and a world made its
+     * designs again after every restart instead of reusing the ones it kept.
+     */
+    static java.util.Set<String> keptSpellings(BuilderSpec design) {
+        return new java.util.LinkedHashSet<>(List.of(design.toJson().toString(),
+                BuilderAllowlist.FOR_WORLDS.capped(design).toJson().toString()));
+    }
+
     /** The species a world already made from this very design (kept on its shelf, still registered), or null. */
     static String keptWorldMake(UUID owner, BuilderSpec design) {
         try {
-            java.util.Set<String> same = java.util.Set.of(design.toJson().toString(),
-                    BuilderAllowlist.FOR_WORLDS.capped(design).toJson().toString());
+            java.util.Set<String> same = keptSpellings(design);
             for (BuilderSpecStore.Made m : BuilderSpecStore.all(com.moddingfromamod.runtime.RuntimeConfig.playersDir(),
                     owner.toString()).values()) {
                 if (m.spec() == null || !same.contains(m.spec().toString())) {

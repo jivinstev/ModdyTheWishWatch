@@ -24,7 +24,7 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 
 /**
- * <b>A held wish is thrown</b> (#203 step 4, behind {@code hotbar.throw}, off): a use in the air throws it, and it is
+ * <b>A held wish is thrown</b> (#203 step 4, {@code hotbar.throw}, on by default since it was measured on Java and a Bedrock phone): a use in the air throws it, and it is
  * made where it lands. The server throws it (a snowball carrying the wish's own picture, which a stock client draws
  * in flight as it draws any thrown item), the landing goes through the aim rules a look does ({@link WishThrowPlan},
  * {@link WishAimer#landNext}) and the wish fires through the very path a use takes ({@link WishHotbar#fire}).
@@ -69,7 +69,7 @@ public final class WishThrow {
 
     private static volatile Boolean forTest;
 
-    /** Is throwing on? OFF when unset. */
+    /** Is throwing on? ON when unset; a server turns it off with {@code -Dmoddingfromamod.hotbar.throw=off}. */
     public static boolean on() {
         Boolean t = forTest;
         if (t != null) {
@@ -79,7 +79,7 @@ public final class WishThrow {
         if (p != null) {
             return "on".equalsIgnoreCase(p.trim()) || "true".equalsIgnoreCase(p.trim());
         }
-        return "on".equals(com.moddingfromamod.config.ModdySettings.get(KNOB).orElse("off"));
+        return "on".equals(com.moddingfromamod.config.ModdySettings.get(KNOB).orElse("on"));
     }
 
     /** Test seam: on, off, or null for the setting. */
