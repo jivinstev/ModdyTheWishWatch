@@ -727,7 +727,7 @@
     "ledger_issues": [],
     "library": false,
     "name": "Moddy-Worlds",
-    "pins_installed": "98186da429038e334afb3aa748fa2713c7f05e123f23cd2cdbe204715ba11e6e",
+    "pins_installed": "591826622d468c448a222c10d2432294d5be45222f43dd5496ac17baace4259e",
     "shared": {
      "1.21.10": {
       "adopt": [],
@@ -847,7 +847,7 @@
      "recorded": {}
     },
     "name": "ModdyTheWishWatch",
-    "pins_installed": "d7a4c824dedf2bb11efb4caca8303a0f4b99798725116bd94cf4eed2b17f8253",
+    "pins_installed": "a20e8f7e4cf7109a67ab589d53e7bdc44f4ed1a61d2a74f3d3b27208b7ee3a71",
     "shared": {
      "1.21.10": {
       "adopt": [],
@@ -998,20 +998,20 @@
     ],
     "dispatched": "2026-12-04T23:32:44Z",
     "extra": {},
-    "finished": "2026-12-04T23:32:41Z",
+    "finished": "2026-12-04T23:34:14Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:ci-check",
     "kind": "tool",
     "lock": false,
-    "note": "5 workflow warning(s): fork-branches: ci-check: WARNING neoforge-1.21.10: its workflow pins Port CI kit 102, older than kit 105",
+    "note": "workflows current",
     "phase": "overhead",
     "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ci-check.log"
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ci-check.log",
+     "pushed": []
     },
-    "started": "2026-12-04T23:32:44Z",
-    "status": "running",
+    "started": "2026-12-04T23:34:11Z",
+    "status": "ok",
     "step": "ci-check",
     "version": "1.21.8"
    },
@@ -1027,14 +1027,19 @@
      "branch": "keep-current/2026-12-04",
      "bumps": []
     },
+    "finished": "2026-12-04T23:34:16Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:setup",
     "kind": "tool",
     "lock": false,
+    "note": "on keep-current/2026-12-04",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_setup.log"
+    },
+    "started": "2026-12-04T23:34:16Z",
+    "status": "ok",
     "step": "setup",
     "version": "1.21.8"
    },
@@ -1056,14 +1061,22 @@
      "upstream_branch": "main",
      "upstream_commit": "08a79b3bb3b035a015ab01f4a61583418c2b0310"
     },
+    "finished": "2026-12-04T23:41:32Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:bump",
     "kind": "tool",
     "lock": false,
+    "note": "#338 merged (5eeaa512720d): main moves gradle.properties 1.0.22 -> 1.0.23",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_bump.log",
+     "merge_sha": "5eeaa512720d0b9a323c6a6cdfa0b725bb3d3a23",
+     "pr": 338,
+     "version": "1.0.23"
+    },
+    "started": "2026-12-04T23:34:19Z",
+    "status": "ok",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -1075,6 +1088,7 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch"
     ],
+    "dispatched": "2026-12-04T23:41:35Z",
     "extra": {
      "upstream": "https://github.com/jivinstev/ModdyTheWishWatch.git",
      "upstream_branch": "main",
@@ -1082,12 +1096,15 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:authors",
     "kind": "agent",
     "lock": false,
     "phase": "upstream",
+    "pstart": "20370",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-04T23:41:35Z",
+    "status": "running",
     "step": "authors",
     "version": "1.21.8"
    },
@@ -3337,20 +3354,20 @@
     ],
     "dispatched": "2026-12-04T23:32:46Z",
     "extra": {},
-    "finished": "2026-12-04T23:32:42Z",
+    "finished": "2026-12-04T23:34:22Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:ci-check",
     "kind": "tool",
     "lock": false,
-    "note": "5 workflow warning(s): fork-branches: ci-check: WARNING neoforge-1.21.10: .github/workflows/port-ci-arena.yml: its workflow pins Port CI kit 98, older than kit 105; .github/workflows/port-ci-isle.yml: its workflow pins Port CI kit 98, older than kit 105",
+    "note": "workflows current",
     "phase": "overhead",
     "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ci-check.log"
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ci-check.log",
+     "pushed": []
     },
-    "started": "2026-12-04T23:32:46Z",
-    "status": "running",
+    "started": "2026-12-04T23:34:19Z",
+    "status": "ok",
     "step": "ci-check",
     "version": "1.21.8"
    },
@@ -3366,14 +3383,19 @@
      "branch": "keep-current/2026-12-04",
      "bumps": []
     },
+    "finished": "2026-12-04T23:34:25Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:setup",
     "kind": "tool",
     "lock": false,
+    "note": "on keep-current/2026-12-04",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_setup.log"
+    },
+    "started": "2026-12-04T23:34:25Z",
+    "status": "ok",
     "step": "setup",
     "version": "1.21.8"
    },
@@ -3401,14 +3423,20 @@
      "upstream_branch": "main",
      "upstream_commit": "39e3e682332e06a5a7620c21281ae4ad356e6f55"
     },
+    "finished": "2026-12-04T23:34:28Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:bump",
     "kind": "tool",
     "lock": false,
+    "note": "no bump: arena/gradle.properties already names 0.1.9 (the head has 0.1.8); isle/gradle.properties already names 0.1.8 (the head has 0.1.7)",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_bump.log",
+     "skipped": true
+    },
+    "started": "2026-12-04T23:34:28Z",
+    "status": "ok",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -3420,6 +3448,7 @@
     "dirs": [
      "jivinstev/Moddy-Worlds"
     ],
+    "dispatched": "2026-12-04T23:34:31Z",
     "extra": {
      "upstream": "https://github.com/jivinstev/Moddy-Worlds",
      "upstream_branch": "main",
@@ -3427,12 +3456,15 @@
     },
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:authors",
     "kind": "agent",
     "lock": false,
     "phase": "upstream",
+    "pstart": "20370",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-04T23:34:31Z",
+    "status": "running",
     "step": "authors",
     "version": "1.21.8"
    },
@@ -5488,5 +5520,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-04T23:33:06Z"
+ "updated_at": "2026-12-04T23:41:55Z"
 }
