@@ -102,4 +102,33 @@ public class WishBagLibraryGameTest {
         }
         helper.succeed();
     }
+
+    /** Hiding a wish from his watch takes it out of his Wish Bag too; the control is that it was there. */
+    @GameTest(template = "empty_test", batch = "bagLibrary", timeoutTicks = 200)
+    public static void hidingAWishTakesItOutOfTheBagToo(GameTestHelper helper) {
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer p = WishBagGameTest.child(helper, "mfam-bag-hide", true);
+        NextWish.quietForTest(p.getUUID());
+        java.nio.file.Path players = com.moddingfromamod.runtime.RuntimeConfig.playersDir();
+        try {
+            helper.assertTrue(WishHotbar.pinToBag(p.getServer(), p.getUUID(), RECIPE, "Jump boots", "minecraft:leather_boots")
+                            && WishHotbar.inBag(p, RECIPE),
+                    Component.literal("control: the wish is in his bag"));
+            var hid = com.moddingfromamod.wish.WatchMenu.hide(p.getServer(), p.getStringUUID(), RECIPE);
+            helper.assertTrue(hid == com.moddingfromamod.wish.WatchMenu.Hid.HIDDEN,
+                    Component.literal("the starter's tile was hidden: " + hid));
+            helper.assertFalse(WishHotbar.inBag(p, RECIPE),
+                    Component.literal("hidden from the watch, and still in the bag: " + WishBagGameTest.bag(p)));
+        } finally {
+            try {
+                com.moddingfromamod.wish.WatchHides.unhide(players, p.getStringUUID(), RECIPE);
+            } catch (java.io.IOException ignored) {
+                // a fresh mock next run: nothing to keep
+            }
+            WishBagService.clearForTest(p.getServer(), p.getUUID());
+            WishService.forget(p);
+            WishBagGameTest.done(p);
+        }
+        helper.succeed();
+    }
 }

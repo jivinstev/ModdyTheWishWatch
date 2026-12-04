@@ -340,6 +340,15 @@ public final class WatchMenu extends ChestMenu {
      */
     public static java.util.Map<String, WatchPanel.Family> tilesFor(String viewerId) {
         java.util.Map<String, WatchPanel.Family> out = new java.util.LinkedHashMap<>();
+        for (var e : cellsFor(viewerId).entrySet()) {
+            out.put(e.getKey(), e.getValue().family());
+        }
+        return out;
+    }
+
+    /** every tile on this child's watch, by the id a hide names, and its cell. Server thread. */
+    private static java.util.Map<String, WatchPanel.Cell> cellsFor(String viewerId) {
+        java.util.Map<String, WatchPanel.Cell> out = new java.util.LinkedHashMap<>();
         List<String> creations = WatchSnapshot.creationsFor(viewerId);
         WatchPanel.Layout first = planFor(viewerId, List.of(), creations, true, 0);
         for (int page = 0; page < first.pageCount(); page++) {
@@ -347,7 +356,7 @@ public final class WatchMenu extends ChestMenu {
             for (WatchPanel.Cell c : l.cells()) {
                 String id = tileIdOf(c);
                 if (!id.isEmpty()) {
-                    out.putIfAbsent(id, c.family());
+                    out.putIfAbsent(id, c);
                 }
             }
         }
@@ -382,12 +391,13 @@ public final class WatchMenu extends ChestMenu {
         if (WatchHides.hiddenFor(who).contains(tileId)) {
             return Hid.HIDDEN;
         }
-        WatchPanel.Family family = tilesFor(who).get(tileId);
-        if (family == null) {
+        WatchPanel.Cell cell = cellsFor(who).get(tileId);
+        if (cell == null) {
             return Hid.ABSENT;
         }
-        if (family == WatchPanel.Family.PRESET
+        if (cell.family() == WatchPanel.Family.PRESET
                 && LearnedTemplates.forgetOwned(server, who, tileId) == LearnedTemplates.Forgot.FORGOT) {
+            outOfBag(server, who, cell.recipeId());
             return Hid.FORGOT;
         }
         try {
@@ -396,14 +406,42 @@ public final class WatchMenu extends ChestMenu {
         } catch (java.io.IOException e) {
             return Hid.REFUSED;
         }
-        return WatchHides.hiddenFor(who).contains(tileId) ? Hid.HIDDEN : Hid.REFUSED;
+        if (!WatchHides.hiddenFor(who).contains(tileId)) {
+            return Hid.REFUSED;
+        }
+        outOfBag(server, who, cell.recipeId());
+        return Hid.HIDDEN;
+    }
+
+    /**
+     * A hidden wish goes out of his Wish Bag too: the bag is his library of what the watch shows, so a wish
+     * hidden from the watch and still in the bag would be a wish he cannot get rid of. Wishing for it again
+     * puts it back in both. How many copies went.
+     */
+    static int outOfBag(net.minecraft.server.MinecraftServer server, String who, String recipeId) {
+        if (server == null || recipeId == null || recipeId.isBlank()) {
+            return 0;
+        }
+        java.util.UUID id;
+        try {
+            id = java.util.UUID.fromString(who);
+        } catch (IllegalArgumentException e) {
+            return 0;
+        }
+        int n = 0;
+        for (net.minecraft.world.item.ItemStack e : com.moddingfromamod.bag.WishBagService.contents(server, id)) {
+            if (recipeId.equals(WishHotbar.recipeOf(e))) {
+                n += com.moddingfromamod.bag.WishBagService.take(server, id, e, e.getCount());
+            }
+        }
+        return n;
     }
 
     /** The child's own [🙈 Hide from my watch]: {@link #hide}, and what Moddy says back. */
     public static Hid hideFor(ServerPlayer player, String tileId) {
         Hid r = hide(player.getServer(), player.getStringUUID(), tileId);
         String said = switch (r) {
-            case HIDDEN, FORGOT -> "🙈 Gone from your watch! Wish for it again any time and it comes back.";
+            case HIDDEN, FORGOT -> "🙈 Gone from your watch and your Wish Bag! Wish for it again any time and it comes back.";
             case ABSENT -> "🤔 I can't find that on your watch.";
             case REFUSED -> "😕 I couldn't take that off your watch just now.";
         };
