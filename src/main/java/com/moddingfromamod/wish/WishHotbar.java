@@ -38,10 +38,10 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 /**
  * <b>A wish on the hotbar: one click makes it again, no typing and no menu.</b>
  *
- * <p>A thing he can make again from its own recipe ({@link WatchPanel.Cell#canRemake}) gets a tile on its page,
- * "Add to hotbar". It puts a PROXY in a hotbar slot: an inert item (paper underneath) that only LOOKS like the
- * thing's picture and is named "✨ Wish: …", so a wish for a sword is never mistaken for the sword. Using it runs
- * exactly what the page's "Make another one" runs ({@link WishCommands#again}), so the price, the world's rules and
+ * <p>A thing he can make again from its own recipe ({@link WatchPanel.Cell#canRemake}) is a wish in his Wish Bag
+ * ({@link #pinToBag}), moved to his hotbar with the game's own moves. It is a PROXY: an inert item (paper underneath)
+ * that only LOOKS like the thing's picture and is named "✨ Wish: …", so a wish for a sword is never mistaken for the
+ * sword. Using it runs {@link WishCommands#again}, the path {@code /moddy again} runs, so the price, the world's rules and
  * the safety layers are the ones every wish meets. Each proxy has its own vanilla item cooldown, which a stock
  * client draws as the sweep over the slot.
  *
@@ -49,7 +49,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * like any item; whoever picks it up (or takes it out of a chest, or simply uses it) is given it: it becomes theirs,
  * a copy of how it is made goes on their own shelf and in their Wish Bag, and casting it charges them and makes a thing
  * of theirs. It only ever replays a saved recipe, never calls a model. A death follows the game's rule: with
- * {@code keepInventory} it stays in its slot, without it it drops like any item. The same tile takes it off again.
+ * {@code keepInventory} it stays in its slot, without it it drops like any item.
  */
 @EventBusSubscriber(modid = ModdingFromAModMod.MODID)
 public final class WishHotbar {
@@ -68,12 +68,6 @@ public final class WishHotbar {
      */
     public static final String LIBRARY = "mfam_hotbar_library";
 
-    /** The page's two tiles. */
-    public static final String ADD_ID = "hotbar";
-    public static final String REMOVE_ID = "unhotbar";
-    public static final String ADD_LABEL = "🎯 Add to hotbar";
-    public static final String REMOVE_LABEL = "🎯 Take off hotbar";
-
     /**
      * Ticks a proxy rests after a use: long enough that one click is one wish. A world's charge can name a longer (or
      * shorter) rest per wish ({@link WishCharge#restLeft}), and the sweep then shows that.
@@ -88,35 +82,6 @@ public final class WishHotbar {
             DataComponents.MAP_COLOR);
 
     private WishHotbar() {
-    }
-
-    // ── the page's tile ───────────────────────────────────────────────────────────────────────────
-
-    /** The tile a thing's page shows for {@code holder}, or null when this thing cannot go on a hotbar. */
-    public static ThingPage.Verb verb(WatchPanel.Cell cell, ServerPlayer holder) {
-        if (holder == null || !cell.canRemake()) {
-            return null;
-        }
-        return has(holder, cell.recipeId())
-                ? new ThingPage.Verb(REMOVE_ID, "minecraft:shears", REMOVE_LABEL, "It stays in My wishes", null, null)
-                : new ThingPage.Verb(ADD_ID, "minecraft:item_frame", ADD_LABEL, "Then use it to make one, any time",
-                        null, null);
-    }
-
-    /** A press on the page: true when it was one of the two hotbar tiles (and is handled). */
-    public static boolean press(ServerPlayer sp, String id, WatchPanel.Cell cell) {
-        if (ADD_ID.equals(id)) {
-            add(sp, cell);
-            return true;
-        }
-        if (REMOVE_ID.equals(id)) {
-            sp.closeContainer();
-            int n = remove(sp, cell.recipeId());
-            sp.sendSystemMessage(Component.literal(n > 0 ? "🎯 Off your hotbar. It is still in My wishes."
-                    : "🎯 It was not on your hotbar."));
-            return true;
-        }
-        return false;
     }
 
     // ── the proxy ─────────────────────────────────────────────────────────────────────────────────
@@ -316,7 +281,7 @@ public final class WishHotbar {
         return -2;
     }
 
-    /** "Add to hotbar": the first empty slot, or ask which slot to give up. */
+    /** Put a proxy on his hotbar: the first empty slot, else his Wish Bag, else ask which slot to give up. */
     public static void add(ServerPlayer sp, WatchPanel.Cell cell) {
         Inventory inv = sp.getInventory();
         List<Boolean> empty = new ArrayList<>();
@@ -503,7 +468,7 @@ public final class WishHotbar {
         }
     }
 
-    /** Use the proxy: make the thing again, through the very path the page's "Make another one" takes. */
+    /** Use the proxy: make the thing again, through the very path {@code /moddy again} takes. */
     public static Use use(ServerPlayer player, ItemStack stack) {
         return use(player, stack, null);
     }
@@ -763,7 +728,7 @@ public final class WishHotbar {
     /*
      * A held wish follows the game's own death rule: with {@code keepInventory} on it stays in its slot, and without it
      * it drops with everything else, for anyone to pick up (and then it is theirs, {@link #adopt}). It is never lost:
-     * My wishes and his Wish Bag still have it. A world that knocks players out often (an arena) turns
+     * His Wish Bag still has it. A world that knocks players out often (an arena) turns
      * {@code keepInventory} on.
      */
 
@@ -818,7 +783,7 @@ public final class WishHotbar {
             String name = stacks.get(i).getHoverName().getString();
             if (slot < 0) {
                 reborn.sendSystemMessage(Component.literal("🎯 No room for " + name
-                        + " on your hotbar. It is still in My wishes."));
+                        + " on your hotbar. It is still in your Wish Bag."));
                 continue;
             }
             inv.setItem(slot, stacks.get(i));

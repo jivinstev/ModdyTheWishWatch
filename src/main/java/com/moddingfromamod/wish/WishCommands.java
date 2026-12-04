@@ -121,9 +121,10 @@ public final class WishCommands {
         // watch shows (WatchMenu.hide re-checks); a string, because a creation id carries `:`/`~`.
         // THE WISH BUILDER: its menus, the tune dialog's Make, and "change one thing".
         moddy.then(com.moddingfromamod.wishbuilder.BuilderMenus.childBranch());
-        //, the text-first watch's buttons: "📚 My wishes" (the library chest) and "📖 What do I do now?".
+        // the text-first watch's buttons: "🎒 My Wish Bag" (its verb is still `library`, so an older button opens the
+        // bag) and "📖 What do I do now?".
         moddy.then(Commands.literal(WatchHome.LIBRARY_VERB)
-                .executes(ctx -> WatchMenu.openLibrary(ctx.getSource().getPlayerOrException()) ? 1 : 0));
+                .executes(ctx -> com.moddingfromamod.bag.WishBagMenu.open(ctx.getSource().getPlayerOrException()) ? 1 : 0));
         moddy.then(Commands.literal(WatchHome.NOW_VERB)
                 .executes(ctx -> WatchHome.openNow(ctx.getSource().getPlayerOrException()) ? 1 : 0));
         // THE WISH BOX'S SUBMIT (D2): the dialog's button runs `/moddy wishbox <words>`, which

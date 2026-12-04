@@ -13,13 +13,9 @@ import net.minecraft.world.item.Items;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 
 /**
- * <b> — he takes a tile off his watch; it stays off; wishing it again brings it back.</b>
- *
- * <p>On the real stores of a real server, with a thing he really owns (an item, keyed
- * {@code id:<design>} like every {@code make_item} grant — the id shape with a {@code :} that a
- * plain {@code word()} argument cannot carry). Driven through the operator command the account page
- * reaches him by, {@code /moddyop hide}, so the greedy argument and the re-check are what is tested,
- * not a helper. Its own batch: it binds a mock child and writes his (test) shelf.
+ * <b>Hiding a tile off his watch: the shared fixtures.</b> Its one test checked that a thing's page offered "Hide from
+ * my watch"; the page is gone (#203 step 4: hiding is {@code /moddy hide} and the Wish Bag's bin), and so is that test.
+ * {@link #wand} and {@link #op} stay, for the operator path's test, which lives beside {@code /moddyop}.
  */
 @GameTestHolder(ModdingFromAModMod.MODID)
 public class WatchHideGameTest {
@@ -46,23 +42,4 @@ public class WatchHideGameTest {
     }
 
     // The /moddyop hide path is WatchHideCommandGameTest: /moddyop is the private operator root.
-
-
-    /** The card offers it, and the link runs the registered child command with the tile's id. */
-    @GameTest(template = "empty_test", batch = BATCH)
-    public static void theCardOffersHideWithTheTilesOwnId(GameTestHelper helper) {
-        WatchPanel.Cell creation = new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.CARD,
-                "Cake Fork", "id:cake_fork_heal", "", "", null, java.util.List.of());
-        WatchPanel.Cell button = new WatchPanel.Cell(0, WatchPanel.Family.PRESET, WatchPanel.Action.WISH,
-                "✨ Rain", "chicken rain", "chicken_rain", "", null, java.util.List.of());
-        String c = ThingPage.describe(ThingPage.verbs(creation, null));
-        String b = ThingPage.describe(ThingPage.verbs(button, null));
-        helper.assertTrue(c.contains("Hide from my watch")
-                        && c.contains(ChildCommands.hide("id:cake_fork_heal")),
-                Component.literal("a creation's card does not offer to hide it by its own id: " + c));
-        helper.assertTrue(b.contains(ChildCommands.hide("chicken_rain")),
-                Component.literal("a button's card does not offer to hide it by its recipe: " + b));
-        helper.succeed();
-    }
-
 }

@@ -113,7 +113,7 @@ public final class WishHotbarPlan {
      *
      * @param empty  one entry per inventory slot of the new body, true where it is empty
      * @param wanted the slot each wish was in when he died, in order
-     * @return one entry per wish: the slot it goes to, or -1 when there is no free slot left (it stays in My wishes)
+     * @return one entry per wish: the slot it goes to, or -1 when there is no free slot left (it stays in his Wish Bag)
      */
     public static List<Integer> restore(List<Boolean> empty, List<Integer> wanted) {
         Set<Integer> taken = new HashSet<>();

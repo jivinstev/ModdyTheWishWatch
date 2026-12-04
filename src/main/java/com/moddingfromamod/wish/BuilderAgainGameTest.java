@@ -140,19 +140,17 @@ public final class BuilderAgainGameTest {
     }
 
     /**
-     * Stage 1 (once the make stands): his tile carries the make's recipe, its page offers both tiles, "Add to hotbar"
-     * puts the proxy in his hotbar, and using it is a recipe press. Returns the replay's outcome.
+     * Stage 1 (once the make stands): his tile carries the make's recipe, its proxy goes on his hotbar, and using it is
+     * a recipe press. Returns the replay's outcome.
      */
     private static WishService.Outcome addAndFire(GameTestHelper helper, ServerPlayer p, BuilderSpecStore.Made made) {
         String recipe = BuilderAgain.recipeId(made.id());
         WatchPanel.Cell tile = tileOf(p, made.id());
         helper.assertTrue(tile != null, Component.literal("his watch has no tile for '" + made.id() + "'"));
         helper.assertValueEqual(tile.recipeId(), recipe, Component.literal("the tile's recipe"));
-        String page = ThingPage.describe(ThingPage.verbs(tile, p.getUUID(), p));
-        helper.assertTrue(page.contains("✨ Make another one"), Component.literal("no Make another one: " + page));
-        helper.assertTrue(page.contains(WishHotbar.ADD_LABEL), Component.literal("no Add to hotbar: " + page));
+        helper.assertTrue(tile.canRemake(), Component.literal("his tile cannot be made again: " + tile));
         p.getInventory().clearContent();
-        helper.assertTrue(WishHotbar.press(p, WishHotbar.ADD_ID, tile), Component.literal("the page handles Add to hotbar"));
+        WishHotbar.add(p, tile);   // what moving its wish from his Wish Bag to the hotbar leaves there
         ItemStack proxy = proxyIn(p, recipe);
         helper.assertTrue(!proxy.isEmpty(), Component.literal("no proxy on his hotbar for " + recipe));
         WishHotbar.Use used = WishHotbar.use(p, proxy);

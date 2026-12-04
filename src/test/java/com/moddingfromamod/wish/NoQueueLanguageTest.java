@@ -41,7 +41,6 @@ class NoQueueLanguageTest {
             "src/main/java/com/moddingfromamod/agent/tools/AskWhichTool.java",
             "src/main/java/com/moddingfromamod/wish/WishGo.java",
             "src/main/java/com/moddingfromamod/wish/GuidePages.java",
-            "src/main/java/com/moddingfromamod/wish/ThingPage.java",
             "src/main/java/com/moddingfromamod/wish/WishHotbar.java",   //: the hotbar proxy's lines
             "src/main/java/com/moddingfromamod/wish/WishThrow.java",    // #203: a thrown wish that never landed
             "src/main/java/com/moddingfromamod/wish/KeptHandOver.java",   //: where a kept make went (#70)

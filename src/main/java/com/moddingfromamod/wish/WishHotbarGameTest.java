@@ -94,18 +94,9 @@ public final class WishHotbarGameTest {
             var inv = p.getInventory();
             inv.clearContent();
 
-            // THE TILE: only for a thing with a recipe, and only for a player who is here.
-            String page = ThingPage.describe(ThingPage.verbs(thing, p.getUUID(), p));
-            check(helper, page.contains(WishHotbar.ADD_LABEL), "a thing he can make again offers the hotbar: " + page);
-            // (the LABEL, not the word: the fixture's recipe id is in the page's "make another" command)
-            check(helper, !ThingPage.describe(ThingPage.verbs(cell("No Recipe " + tag, ""), p.getUUID(), p))
-                    .contains(WishHotbar.ADD_LABEL), "a thing with no recipe cannot go on a hotbar");
-            check(helper, !ThingPage.describe(ThingPage.verbs(thing, p.getUUID())).contains(WishHotbar.ADD_LABEL),
-                    "with no player in hand the page offers no hotbar tile");
-
             // ADD: slot 0 is taken, so the first EMPTY slot (1) gets the proxy.
             inv.setItem(0, new ItemStack(Items.STICK));
-            check(helper, WishHotbar.press(p, WishHotbar.ADD_ID, thing), "the page handles the hotbar press itself");
+            WishHotbar.add(p, thing);
             ItemStack proxy = inv.getItem(1);
             check(helper, recipe.equals(WishHotbar.recipeOf(proxy)), "the proxy is in the first empty slot: " + proxy);
             check(helper, proxy.is(Items.PAPER) && p.getStringUUID().equals(WishHotbar.ownerOf(proxy)),
@@ -119,8 +110,6 @@ public final class WishHotbarGameTest {
             // the Moddy badge marks it a wish now, so the glint has gone
             check(helper, WishHotbar.badged(proxy) && !proxy.has(DataComponents.ENCHANTMENT_GLINT_OVERRIDE),
                     "the proxy wears the Moddy badge and no glint: " + proxy.getComponentsPatch());
-            check(helper, ThingPage.describe(ThingPage.verbs(thing, p.getUUID(), p)).contains(WishHotbar.REMOVE_LABEL),
-                    "once it is there the tile takes it off");
 
             // USE: the real submit, once; a second click while it rests does nothing.
             WishHotbar.Use first = WishHotbar.use(p, proxy);
@@ -259,8 +248,8 @@ public final class WishHotbarGameTest {
             }
 
             // OFF.
-            check(helper, WishHotbar.press(p, WishHotbar.REMOVE_ID, thing) && !WishHotbar.has(p, recipe),
-                    "the tile takes it off again");
+            check(helper, WishHotbar.remove(p, recipe) > 0 && !WishHotbar.has(p, recipe),
+                    "it comes off his hotbar again");
         });
         helper.succeed();
     }
@@ -481,7 +470,7 @@ public final class WishHotbarGameTest {
             check(helper, !p.getCooldowns().isOnCooldown(proxy), "the sweep outlasted the world's ten seconds");
 
             // A FIRE IT REFUSES BECAUSE IT IS STILL RESTING shows the time LEFT, not a fresh ten seconds: here the
-            // game's sweep was lost (fired from My wishes, a new client) while the world's rest ran on.
+            // game's sweep was lost (fired from another copy, a new client) while the world's rest ran on.
             WishService.forget(p);   // ten seconds have passed for the world: the limiter's double-click guard is not under test
             use = WishHotbar.use(p, proxy);
             check(helper, use.outcome() == WishService.Outcome.FULFILLING, "the second rest starts: " + use);

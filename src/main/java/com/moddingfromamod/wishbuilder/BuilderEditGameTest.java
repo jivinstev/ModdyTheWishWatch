@@ -380,7 +380,7 @@ public class BuilderEditGameTest {
      * slice 1, through the real tools: a creature that is the MAGICIAN's (here a Builder cat a wish has since changed,
      * an earlier issue's mark, so the Builder no longer re-lowers it) is changed by the Builder's own pages in its Magician mode:
      * bigger and flying. Its design under the SAME id is bigger and flies, its parts are the same parts, and every power
-     * it had is still there. His thing page offers "✦ Change it ✪" for it.
+     * it had is still there.
      */
     @GameTest(template = "empty_test", batch = "builderMagicianCreature", timeoutTicks = 12000)   // sets the acting child
     public static void aMagicianCreatureIsChangedOnlyWhereTheBuilderCan(GameTestHelper helper) {
@@ -400,7 +400,6 @@ public class BuilderEditGameTest {
         AtomicReference<String> wrong = new AtomicReference<>();
         AtomicReference<com.moddingfromamod.species.Species> before = new AtomicReference<>();
         AtomicReference<String> partsBefore = new AtomicReference<>();
-        AtomicReference<String> verbs = new AtomicReference<>();
         CompletableFuture<?> all = onServer(server, () -> BuilderMake.run(server, who, cat, null, protocol(), false, false))
                 .thenComposeAsync(made -> {
                     if (made.outcome() != BuilderMake.Outcome.MADE && made.outcome() != BuilderMake.Outcome.PARTIAL) {
@@ -420,9 +419,6 @@ public class BuilderEditGameTest {
                         wrong.set("a cat a wish changed is not the Builder's to change as a Magician creature");
                         return CompletableFuture.completedFuture(null);
                     }
-                    var cell = new com.moddingfromamod.marshal.WatchPanel.Cell(0, com.moddingfromamod.marshal.WatchPanel.Family.CREATION,
-                            com.moddingfromamod.marshal.WatchPanel.Action.CARD, "Wizzy", made.madeId(), "", "", "", List.of());
-                    verbs.set(com.moddingfromamod.wish.ThingPage.describe(com.moddingfromamod.wish.ThingPage.verbs(cell, child.getUUID())));
                     BuilderFlow f = BuilderFlow.editingMagician(BuilderAllowlist.REVIEWED, LibraryPresets.SHIPPED,
                             BuilderMenus.magicianThing(made.madeId()));
                     f.press("power:flies");
@@ -447,8 +443,6 @@ public class BuilderEditGameTest {
             helper.assertTrue(sp.powers().containsAll(before.get().powers()),
                     Component.literal("a power it had was lost: was " + before.get().powers() + ", now " + sp.powers()));
             helper.assertValueEqual(geometryParts(id.get()), partsBefore.get(), Component.literal("its parts"));
-            helper.assertTrue(verbs.get().contains(MagicianCreature.VERB_LABEL),
-                    Component.literal("his thing page does not offer the Builder for it: " + verbs.get()));
             BuilderSpecStore.Made kept = BuilderSpecStore.get(owner, id.get());
             helper.assertTrue(kept != null && kept.magicianTouched(), Component.literal("it is still the Magician's, not a Builder make"));
             // Never a creature that is not HIS: one owned by nobody is the library's, everyone's (ForkPolicy).
