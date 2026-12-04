@@ -1,7 +1,6 @@
 package com.moddingfromamod.wish;
 
 import net.minecraft.network.chat.Component;
-import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.marshal.WatchPanel;
 import com.moddingfromamod.testing.MockPlayerNetwork;
 import com.moddingfromamod.testing.gt.GameTest;
@@ -10,15 +9,14 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import com.moddingfromamod.testing.gt.GameTestHolder;
 
 /**
  * <b>Hiding a tile off his watch: the shared fixtures.</b> Its one test checked that a thing's page offered "Hide from
  * my watch"; the page is gone (#203 step 4: hiding is {@code /moddy hide} and the Wish Bag's bin), and so is that test.
- * {@link #wand} and {@link #op} stay, for the operator path's test, which lives beside {@code /moddyop}.
+ * {@link #wand} and {@link #op} stay, for the operator path's test, which lives beside {@code /moddyop}. It holds no
+ * test, so it is no GameTest class (a holder that registers nothing fails the gate's "ran no test" check).
  */
-@GameTestHolder(ModdingFromAModMod.MODID)
-public class WatchHideGameTest {
+public class WatchHideFixtures {
 
     public static final String BATCH = "watch_hide";
 
