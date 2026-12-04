@@ -91,6 +91,17 @@ public final class WishHotbarPlan {
      * @param coreRest   the core's own rest after a fire ({@link WishHotbar#REST_TICKS})
      * @return the ticks to set the cooldown to ({@code 0} clears it), or {@code -1}: leave it as it is
      */
+    /**
+     * The core's own rest after a fire, when the world's charge names none: one second, so one click is one wish; ten
+     * for an EVENT (#203), so a meteor wish cannot be fired back to back while the last one is still falling.
+     */
+    public static int coreRest(boolean event) {
+        return event ? EVENT_REST_TICKS : WishHotbar.REST_TICKS;
+    }
+
+    /** An event wish's own rest: ten seconds. */
+    public static final int EVENT_REST_TICKS = 200;
+
     public static int shownRest(boolean fired, int chargeSays, int coreRest) {
         if (chargeSays < 0) {
             return fired ? coreRest : -1;        // the charge does not say: one second after a fire, else untouched

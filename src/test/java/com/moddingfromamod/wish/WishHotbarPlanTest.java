@@ -119,6 +119,14 @@ class WishHotbarPlanTest {
     }
 
     @Test
+    void anEventWishRestsTenSecondsAndEveryOtherOne() {
+        assertEquals(20, WishHotbarPlan.coreRest(false), "a wish rests one second: one click is one wish");
+        assertEquals(200, WishHotbarPlan.coreRest(true), "an event rests ten: no meteor fired back to back");
+        assertEquals(200, WishHotbarPlan.shownRest(true, -1, WishHotbarPlan.coreRest(true)),
+                "with no charge naming a rest, an event shows its own ten seconds");
+    }
+
+    @Test
     void afterAFireTheSweepIsTheRestTheChargeNamesElseOneSecond() {
         int core = 20;
         assertEquals(200, WishHotbarPlan.shownRest(true, 200, core), "a fire it allowed: the rest it names");
