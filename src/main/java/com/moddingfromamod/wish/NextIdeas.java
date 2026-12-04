@@ -70,7 +70,7 @@ final class NextIdeas {
         Map<String, BuilderSpecStore.Made> makes = settings.enabled()
                 ? BuilderSpecStore.all(com.moddingfromamod.runtime.RuntimeConfig.playersDir(), me) : Map.of();
         Set<String> recipesMade = new HashSet<>();
-        for (String row : WatchSnapshot.creationsFor(me)) {
+        for (String row : WatchSnapshot.creationsMadeBy(me)) {   // his own makes, never a thing nobody owns
             com.moddingfromamod.marshal.WatchRow.Creation c;
             try {
                 c = com.moddingfromamod.marshal.WatchRow.Creation.decode(row);
