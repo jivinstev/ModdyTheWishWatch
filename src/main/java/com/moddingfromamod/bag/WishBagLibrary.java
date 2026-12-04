@@ -10,8 +10,8 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
 /**
- * <b>The Wish Bag as the library</b> (#203 step 3), behind the {@link #KNOB} setting, off by default until it is
- * measured on every client. With it on, a hotbar wish in the bag is an <b>endless source</b>: its cell is a stack of
+ * <b>The Wish Bag as the library</b> (#203 step 3), behind the {@link #KNOB} setting, on by default since it was
+ * measured on Java and a Bedrock phone (owner, 2026-12-04). With it on, a hotbar wish in the bag is an <b>endless source</b>: its cell is a stack of
  * {@link #STACK}, taking from it (any vanilla move: pick up, half, shift-click, a number key, a drag) gives a copy to
  * hold and the cell fills back up; putting a wish back simply returns it (it joins the one already there, never a
  * second cell). A held copy is used up one wish at a time, so the count in the hand is a convenience, not a limit: a
@@ -26,7 +26,7 @@ public final class WishBagLibrary {
     private WishBagLibrary() {
     }
 
-    /** The setting: {@code on} makes the bag the library; off (the default) keeps it as it was. */
+    /** The setting: {@code on} (the default) makes the bag the library; {@code off} keeps it as it was. */
     public static final String KNOB = com.moddingfromamod.config.SettingsCatalog.BAG_LIBRARY;
 
     /** How many uses a stack taken from the library holds. */
@@ -34,12 +34,12 @@ public final class WishBagLibrary {
 
     /**
      * The system property that sets it on a server, where the setting has no line in the server's file:
-     * {@code -Dmoddingfromamod.bag.library=on} (a dev run's {@code -Ptestprops="bag.library=on"}). It wins over the
+     * {@code -Dmoddingfromamod.bag.library=off} (a dev run's {@code -Ptestprops="bag.library=off"}). It wins over the
      * setting, as {@code BuilderSettings.BROWSE_PROPERTY} does.
      */
     public static final String PROPERTY = "moddingfromamod.bag.library";
 
-    /** Is the library on? OFF when unset. */
+    /** Is the library on? ON when unset. */
     public static boolean on() {
         Boolean t = forTest;
         if (t != null) {
@@ -49,7 +49,7 @@ public final class WishBagLibrary {
         if (p != null) {
             return "on".equalsIgnoreCase(p.trim()) || "true".equalsIgnoreCase(p.trim());
         }
-        return "on".equals(com.moddingfromamod.config.ModdySettings.get(KNOB).orElse("off"));
+        return "on".equals(com.moddingfromamod.config.ModdySettings.get(KNOB).orElse("on"));
     }
 
     private static volatile Boolean forTest;

@@ -339,6 +339,63 @@ public final class BuilderAgainGameTest {
         helper.succeed();
     }
 
+    // ── handed over ───────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * #203: giving is handing the item over. A brother's held wish for his Builder make, in this child's hands, is his:
+     * the make is copied to his own shelf (a Builder recipe is only read off the caster's shelf), the wish fires as a
+     * recipe for him, and nothing asks a model. One whose make the brother no longer keeps is refused, in words, and
+     * files nothing.
+     */
+    @GameTest(template = "empty_test", batch = "builderAgainHanded", timeoutTicks = 400)
+    public static void aBrothersWishHandedOverIsHisToCast(GameTestHelper helper) throws Exception {
+        setUp(helper);
+        ServerPlayer p = MockPlayerNetwork.inLevel(helper, "gtagainhand");
+        WishService.forget(p);
+        long refusedBefore = com.moddingfromamod.marshal.LocalOnly.refusedSoFar();
+        String brother = UUID.randomUUID().toString();
+        String hisId = "gt203_brothers_cat_" + brother.substring(0, 6);
+        var spec = com.moddingfromamod.wishbuilder.BuilderSpec.read(com.google.gson.JsonParser.parseString(
+                "{\"builder\":1,\"kind\":\"creature\",\"from\":\"preset:species/cat\",\"size\":2,\"name\":\"Bro\"}")
+                .getAsJsonObject());
+        helper.assertTrue(BuilderSpecStore.put(RuntimeConfig.playersDir(), brother, new BuilderSpecStore.Made(hisId, hisId,
+                "creature", spec.toJson(), "w", System.currentTimeMillis())), Component.literal("the brother's make was kept"));
+        helper.assertTrue(BuilderSpecStore.get(RuntimeConfig.playersDir(), p.getStringUUID(), hisId) == null,
+                Component.literal("the make is already on his shelf, so nothing would be tested"));
+        ItemStack handed = WishHotbar.proxy(new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.CARD,
+                "Bro", "Bro", BuilderAgain.recipeId(hisId), "Bro", "", List.of()), UUID.fromString(brother));
+        WishHotbar.Use used = WishHotbar.use(p, handed);
+        helper.assertTrue(used.used() == WishHotbar.Used.WISHED && used.outcome() == WishService.Outcome.FULFILLING,
+                Component.literal("the handed-over wish was not made for him: " + used));
+        helper.assertTrue(p.getStringUUID().equals(WishHotbar.ownerOf(handed)),
+                Component.literal("the wish is not marked his: " + WishHotbar.ownerOf(handed)));
+        helper.assertTrue(BuilderSpecStore.get(RuntimeConfig.playersDir(), p.getStringUUID(), hisId) != null,
+                Component.literal("the make was not copied to his shelf"));
+        helper.assertTrue(BuilderSpecStore.get(RuntimeConfig.playersDir(), brother, hisId) != null,
+                Component.literal("the brother lost his own make"));
+
+        // A make the brother no longer keeps: told, nothing filed.
+        String goneRecipe = BuilderAgain.recipeId("gt203_never_kept_" + brother.substring(0, 6));
+        ItemStack gone = WishHotbar.proxy(new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.CARD,
+                "Gone", "Gone", goneRecipe, "Gone", "", List.of()), UUID.fromString(brother));
+        p.getCooldowns().removeCooldown(WishHotbar.group(goneRecipe));
+        int mark = MockPlayerNetwork.chat(p).size();
+        helper.assertTrue(WishHotbar.use(p, gone).used() == WishHotbar.Used.NOT_YOURS,
+                Component.literal("a handed-over wish whose make is gone was not refused"));
+        helper.assertTrue(!p.getStringUUID().equals(WishHotbar.ownerOf(gone)),
+                Component.literal("a wish that could not be given was marked his anyway"));
+        List<String> said = MockPlayerNetwork.chat(p);
+        helper.assertTrue(said.subList(Math.min(mark, said.size()), said.size()).stream()
+                        .anyMatch(s -> s.contains(WishHotbar.CANNOT_ADOPT)),
+                Component.literal("he was not told why: " + said));
+        helper.assertTrue(WishBook.get(helper.getLevel().getServer()).recent(50).stream()
+                        .noneMatch(w -> goneRecipe.equals(w.templateId())),
+                Component.literal("the gone recipe filed a wish"));
+        long refused = com.moddingfromamod.marshal.LocalOnly.refusedSoFar() - refusedBefore;
+        helper.assertTrue(refused == 0, Component.literal(refused + " model or web call(s) asked"));
+        helper.succeed();
+    }
+
     /** Press the tile (or control) meaning {@code id} on the open pick chest, as a click. */
     private static void click(GameTestHelper helper, ServerPlayer child, String id) {
         if (!(child.containerMenu instanceof MenuKit.PickMenu menu)) {
