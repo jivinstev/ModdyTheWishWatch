@@ -49,10 +49,7 @@ public final class SettingsCatalog {
     private static final java.util.List<String> MODES =
             java.util.Arrays.stream(SupportedModels.Mode.values()).map(m -> m.id).toList();
 
-    /** The Wish Bag as the library (#203 step 3, {@code bag/WishBagLibrary}): off until it is measured on every client. */
-    public static final String BAG_LIBRARY = "bag.library";
-
-    /** A held wish is thrown and made where it lands (#203 step 4, {@code wish/WishThrow}): off until it is measured. */
+    /** A held wish is thrown and made where it lands (#203 step 4, {@code wish/WishThrow}): on by default. */
     public static final String HOTBAR_THROW = "hotbar.throw";
 
     public static final List<Setting> ALL = List.of(
@@ -68,7 +65,6 @@ public final class SettingsCatalog {
                     true),
             new Setting(CHEAP_FALLBACK, "the helper model's fallbacks", "none", entries(SupportedModels.Role.CHEAP),
                     true, true),
-            new Setting(BAG_LIBRARY, "the Wish Bag as the library", "on", List.of("on", "off"), true),
             new Setting(HOTBAR_THROW, "throwing a held wish", "on", List.of("on", "off"), true),
             route(HelperRoute.Job.DESCRIBER, "the picture describer's route"),
             route(HelperRoute.Job.RESEARCHER, "the reference researcher's route"),

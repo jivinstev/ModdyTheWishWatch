@@ -129,13 +129,11 @@ public final class WishBagMenu extends ChestMenu {
     private void lay() {
         var server = owner.getServer();
         List<ItemStack> all = WishBagService.contents(server, owner.getUUID());
-        if (WishBagLibrary.on()) {
-            // the library: every wish in it a full stack, once (a bag filled before it was on is settled here)
-            List<ItemStack> settled = settle(all, all);
-            if (!sameList(all, settled)) {
-                WishBagService.replace(server, owner.getUUID(), settled);
-                all = WishBagService.contents(server, owner.getUUID());
-            }
+        // the library: every wish in it a full stack, once (a bag filled before the library is settled here)
+        List<ItemStack> settled = settle(all, all);
+        if (!sameList(all, settled)) {
+            WishBagService.replace(server, owner.getUUID(), settled);
+            all = WishBagService.contents(server, owner.getUUID());
         }
         page = WishBagPages.clampPage(page, all.size());
         List<ItemStack> cells = WishBagPages.page(all, page);
@@ -253,15 +251,11 @@ public final class WishBagMenu extends ChestMenu {
         List<ItemStack> all = WishBagService.contents(owner.getServer(), owner.getUUID());
         List<ItemStack> next = WishBagPages.reconcile(all, page, nullEmpty(before), nullEmpty(now),
                 ItemStack::isSameItemSameComponents, ItemStack::getCount);
-        if (WishBagLibrary.on()) {
-            next = settle(all, next);   // a wish taken out fills back up; one put back joins its own
-        }
+        next = settle(all, next);   // a wish taken out fills back up; one put back joins its own
         WishBagService.replace(owner.getServer(), owner.getUUID(), next);
         lay();
         broadcastChanges();
-        if (WishBagLibrary.on()) {
-            sendAllDataToRemote();   // the client predicted an emptied cell; the library refilled it
-        }
+        sendAllDataToRemote();   // the client predicted an emptied cell; the library refilled it
     }
 
     /** The library's rule ({@link WishBagLibrary#settle}) on stacks: a wish is a proxy of HIS, kept as a full stack. */
@@ -287,12 +281,12 @@ public final class WishBagMenu extends ChestMenu {
         return true;
     }
 
-    /** May this go in his bag: a thing he wished for, or, with the library on, a wish of his own put back. */
+    /** May this go in his bag: a thing he wished for, or a wish of his own put back. */
     static boolean mayGoIn(ItemStack stack, ServerPlayer owner) {
         if (WishedItems.isWished(stack)) {
             return true;
         }
-        return WishBagLibrary.on() && owner != null && com.moddingfromamod.wish.WishHotbar.recipeOf(stack) != null
+        return owner != null && com.moddingfromamod.wish.WishHotbar.recipeOf(stack) != null
                 && owner.getUUID().toString().equals(com.moddingfromamod.wish.WishHotbar.ownerOf(stack));
     }
 

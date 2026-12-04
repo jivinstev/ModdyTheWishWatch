@@ -231,10 +231,7 @@ public final class WishHotbarGameTest {
             }
             check(helper, inBag == 1, "pinning it again with the hotbar still full makes no second one: " + inBag);
             WishHotbar.pickedSlot(p, "slot0", other);
-            boolean library = com.moddingfromamod.bag.WishBagLibrary.on();
-            check(helper, WishHotbar.inBag(p, recipe) == library, library
-                    ? "on the hotbar now, and still in the bag: the library's copy is endless"
-                    : "on the hotbar now, so out of the bag");
+            check(helper, WishHotbar.inBag(p, recipe), "on the hotbar now, and still in the bag: the library's copy is endless");
             check(helper, recipe.equals(WishHotbar.recipeOf(inv.getItem(0))), "the picked slot holds the proxy");
             check(helper, inv.getItem(WishHotbarPlan.SLOTS).is(Items.STICK), "what was there moved into his bag");
             WishHotbar.add(p, other);
@@ -244,7 +241,7 @@ public final class WishHotbarGameTest {
                 count += recipe.equals(WishHotbar.recipeOf(inv.getItem(i))) ? 1 : 0;
             }
             check(helper, count == 1 && recipe.equals(WishHotbar.recipeOf(inv.getItem(3)))
-                    && WishHotbar.inBag(p, recipe) == library, "never two of one wish: " + count);
+                    && WishHotbar.inBag(p, recipe), "never two of one wish: " + count);
 
             // EVERY NEW WISH is in his bag too (pinToBag), once, and never when he already holds it.
             String fresh = recipe + "-fresh";
