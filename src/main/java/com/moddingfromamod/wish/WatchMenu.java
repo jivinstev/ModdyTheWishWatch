@@ -414,6 +414,35 @@ public final class WatchMenu extends ChestMenu {
     }
 
     /**
+     * The Wish Bag's bin: forget the wish this recipe makes. Every tile on his watch with that recipe is hidden
+     * ({@link #hide}), and it goes out of his bag. How many tiles were hidden or forgotten.
+     */
+    public static int forgetRecipe(net.minecraft.server.MinecraftServer server, String viewerId, String recipeId) {
+        String who = com.moddingfromamod.marshal.ArtifactOwner.normalise(viewerId);
+        if (recipeId == null || recipeId.isBlank() || !com.moddingfromamod.store.PlayerShelf.isShelvable(who)) {
+            return 0;
+        }
+        int n = 0;
+        for (var e : cellsFor(who).entrySet()) {
+            if (recipeId.equals(e.getValue().recipeId())) {
+                Hid r = hide(server, who, e.getKey());
+                if (r == Hid.HIDDEN || r == Hid.FORGOT) {
+                    n++;
+                }
+            }
+        }
+        outOfBag(server, who, recipeId);
+        return n;
+    }
+
+    /** The bin, for the player at it: {@link #forgetRecipe}, and what Moddy says back. */
+    public static void forgetFor(ServerPlayer player, String recipeId) {
+        forgetRecipe(player.getServer(), player.getStringUUID(), recipeId);
+        player.sendSystemMessage(Component.literal(
+                "🙈 Gone from your watch and your Wish Bag! Wish for it again any time and it comes back."));
+    }
+
+    /**
      * A hidden wish goes out of his Wish Bag too: the bag is his library of what the watch shows, so a wish
      * hidden from the watch and still in the bag would be a wish he cannot get rid of. Wishing for it again
      * puts it back in both. How many copies went.

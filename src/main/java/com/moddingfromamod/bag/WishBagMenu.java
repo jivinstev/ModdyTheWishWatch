@@ -77,6 +77,8 @@ public final class WishBagMenu extends ChestMenu {
             Slot old = this.slots.get(i);
             Slot mine = i < WishBagPages.PER_PAGE
                     ? new BagSlot(container, i, old.x, old.y, owner)
+                    : i == WishBagPages.BIN_SLOT
+                    ? new BinSlot(container, i, old.x, old.y, owner)
                     : new ButtonSlot(container, i, old.x, old.y);
             mine.index = i;
             this.slots.set(i, mine);
@@ -156,6 +158,7 @@ public final class WishBagMenu extends ChestMenu {
             case OLDER -> button(Items.ARROW, WishBagWords.OLDER, ChatFormatting.AQUA);
             case NEWER -> button(Items.ARROW, WishBagWords.NEWER, ChatFormatting.AQUA);
             case COUNTER -> button(Items.NETHER_STAR, WishBagWords.counter(page, size), ChatFormatting.LIGHT_PURPLE);
+            case BIN -> bin();
             case GLASS -> glass();
         };
     }
@@ -165,6 +168,30 @@ public final class WishBagMenu extends ChestMenu {
         s.set(DataComponents.CUSTOM_NAME, Component.literal(label)
                 .setStyle(Style.EMPTY.withColor(colour).withItalic(false)));
         return s;
+    }
+
+    /** The tag that marks the bin's cauldron, so one a swap carried out of its cell can be found and taken back. */
+    static final String BIN_TAG = "moddingfromamod_bag_bin";
+
+    /** The bin: a cauldron, named for what it does. */
+    static ItemStack bin() {
+        ItemStack s = button(Items.CAULDRON, WishBagWords.BIN, ChatFormatting.GRAY);
+        s.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(WishBagWords.BIN_LORE.stream()
+                .map(l -> (Component) Component.literal(l).setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(false)))
+                .toList()));
+        net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+        t.putBoolean(BIN_TAG, true);
+        s.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(t));
+        return s;
+    }
+
+    /** Is this the bin's cauldron (wherever a swap put it)? */
+    static boolean isBin(ItemStack s) {
+        if (s == null || s.isEmpty() || !s.is(Items.CAULDRON)) {
+            return false;
+        }
+        var data = s.get(DataComponents.CUSTOM_DATA);
+        return data != null && data.copyTag().getBooleanOr(BIN_TAG, false);
     }
 
     /** Purple trim, with no tooltip at all: hovering it should not say "Purple Stained Glass Pane". */
@@ -184,6 +211,15 @@ public final class WishBagMenu extends ChestMenu {
 
     @Override
     public void clicked(int slotId, int button, ClickType type, Player player) {
+        if (slotId == WishBagPages.BIN_SLOT) {
+            // The bin is a vanilla move and nothing else: a wish put on it swaps with the cauldron, as on any
+            // chest (so a Bedrock client's tap-to-move is the same clicks). What the move did is read after.
+            if (type == ClickType.PICKUP || type == ClickType.SWAP) {
+                super.clicked(slotId, button, type, player);
+            }
+            binned();
+            return;
+        }
         if (slotId >= WishBagPages.PER_PAGE && slotId < SIZE) {
             press(slotId);
             return;
@@ -307,6 +343,45 @@ public final class WishBagMenu extends ChestMenu {
         }
     }
 
+    /**
+     * After any move on the bin: a wish in its cell is forgotten (off his watch, out of his bag:
+     * {@link com.moddingfromamod.wish.WatchMenu#forgetRecipe}), the cauldron goes back in its cell, and the one the
+     * swap handed him (on his cursor, or in the slot the wish came from) is taken back.
+     */
+    private void binned() {
+        ItemStack in = getContainer().getItem(WishBagPages.BIN_SLOT);
+        String recipe = isBin(in) ? null : com.moddingfromamod.wish.WishHotbar.recipeOf(in);
+        if (recipe != null) {
+            com.moddingfromamod.wish.WatchMenu.forgetFor(owner, recipe);
+        } else if (!in.isEmpty() && !isBin(in)) {
+            // not a wish of his (the slot's mayPlace refuses those): give it back rather than lose it
+            owner.getInventory().placeItemBackInInventory(in.copy());
+        }
+        scrubBins();
+        lay();
+        broadcastChanges();
+        sendAllDataToRemote();
+    }
+
+    /** No bin cauldron anywhere but its cell: off his cursor and out of his inventory. */
+    private void scrubBins() {
+        if (isBin(getCarried())) {
+            setCarried(ItemStack.EMPTY);
+        }
+        var inv = owner.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            if (isBin(inv.getItem(i))) {
+                inv.setItem(i, ItemStack.EMPTY);
+            }
+        }
+    }
+
+    @Override
+    public void removed(Player player) {
+        scrubBins();
+        super.removed(player);
+    }
+
     /** The client predicted a move the server did not make: send it the truth. */
     private void refuse() {
         sendAllDataToRemote();
@@ -377,6 +452,26 @@ public final class WishBagMenu extends ChestMenu {
         @Override
         public boolean mayPlace(ItemStack stack) {
             return mayGoIn(stack, owner);
+        }
+    }
+
+    /** The bin: takes only a wish of his, and gives up its cauldron to the swap (which {@link #binned} takes back). */
+    private static final class BinSlot extends Slot {
+        private final ServerPlayer owner;
+
+        BinSlot(Container c, int i, int x, int y, ServerPlayer owner) {
+            super(c, i, x, y);
+            this.owner = owner;
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return com.moddingfromamod.wish.WishHotbar.recipeOf(stack) != null && mayGoIn(stack, owner);
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 64;
         }
     }
 
