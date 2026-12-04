@@ -712,7 +712,8 @@ public final class RewishReader {
         if (OWN_SLOTS.containsKey(k) && OWN_SLOTS.get(k).contains(slot)) {
             return true;   // its own slots, from its own entries
         }
-        if (OWN_SLOTS.values().stream().anyMatch(o -> o.contains(slot))) {
+        final String sl = slot;
+        if (OWN_SLOTS.values().stream().anyMatch(o -> o.contains(sl))) {
             return false;   // another kind's own slot
         }
         return SLOTS.contains(slot) || slot.equals("size") || slot.equals("speed") || slot.equals("strength") || slot.equals("floors");
