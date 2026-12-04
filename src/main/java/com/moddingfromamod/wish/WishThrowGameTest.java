@@ -45,6 +45,8 @@ public final class WishThrowGameTest {
         p.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         var server = helper.getLevel().getServer();
         SafetyGrader.forTest(t -> SafetyVerdict.fine(SafetyVerdict.Provenance.HAIKU));
+        WishThrow.onForTest(null);
+        check(helper, WishThrow.on(), "throwing is on unless set off");
         WishThrow.onForTest(true);
 
         String tag = UUID.randomUUID().toString().substring(0, 6);
