@@ -19,12 +19,12 @@ class WatchHomeTest {
 
     @Test
     void aQuietWatchShowsOnlyWhatAlwaysApplies() {
-        assertEquals(List.of("📚 My wishes", "📖 What do I do now?"), labels(new WatchHome.Facts(false, null, null, false)));
+        assertEquals(List.of("🎒 My Wish Bag", "📖 What do I do now?"), labels(new WatchHome.Facts(false, null, null, false)));
     }
 
     @Test
     void everyButtonInThePinnedOrderWhenEachApplies() {
-        assertEquals(List.of("📚 My wishes", "✦ Browse Moddy's Parts", "✋ Stop the wish Moddy is making",
+        assertEquals(List.of("🎒 My Wish Bag", "✦ Browse Moddy's Parts", "✋ Stop the wish Moddy is making",
                         "🔍 Watch my wish being made", "↩ Undo my last wish: Sparky", "🏠 Take me back",
                         "📖 What do I do now?"),
                 labels(new WatchHome.Facts(true, "ab12cd", "Sparky", true)));
@@ -66,11 +66,11 @@ class WatchHomeTest {
     void theJavaBoxIsAMultiActionDialogWhoseEscapeRunsNothing() {
         TuneDialog box = WishCompose.dialog("✨ Make a Wish!", "");
         // ODD number of actions: Cancel fills the grid's last cell, Submit spans the last row alone.
-        JsonObject j = WishCompose.home(box, List.of(new WishBoxDialog.Button("📚 My wishes", "moddy library"))).json();
+        JsonObject j = WishCompose.home(box, List.of(new WishBoxDialog.Button("🎒 My Wish Bag", "moddy library"))).json();
         assertEquals("minecraft:multi_action", j.get("type").getAsString());
         assertEquals(2, j.get("columns").getAsInt());
         var actions = j.getAsJsonArray("actions");
-        assertEquals(List.of("📚 My wishes", "Cancel", "✨ Make my wish"),
+        assertEquals(List.of("🎒 My Wish Bag", "Cancel", "✨ Make my wish"),
                 List.of(text(actions.get(0)), text(actions.get(1)), text(actions.get(2))));
         assertEquals("moddy library", actions.get(0).getAsJsonObject().getAsJsonObject("action").get("command").getAsString());
         assertTrue(!actions.get(1).getAsJsonObject().has("action"), "Cancel runs nothing (#2000)");
@@ -85,7 +85,7 @@ class WatchHomeTest {
         assertEquals(1, j.getAsJsonArray("inputs").size());
 
         // EVEN: the actions fill their rows, Submit alone last, Cancel in the footer with no action.
-        JsonObject e = WishCompose.home(box, List.of(new WishBoxDialog.Button("📚 My wishes", "moddy library"),
+        JsonObject e = WishCompose.home(box, List.of(new WishBoxDialog.Button("🎒 My Wish Bag", "moddy library"),
                 new WishBoxDialog.Button("📖 What do I do now?", "moddy now"))).json();
         var ea = e.getAsJsonArray("actions");
         assertEquals(3, ea.size());
@@ -103,7 +103,7 @@ class WatchHomeTest {
     @Test
     void aFilledBoxHasASmallClearLinkAboveIt() {
         TuneDialog box = WishCompose.dialog("Moddy", "Make Sparky follow me");
-        var buttons = List.of(new WishBoxDialog.Button("📚 My wishes", "moddy library"),
+        var buttons = List.of(new WishBoxDialog.Button("🎒 My Wish Bag", "moddy library"),
                 new WishBoxDialog.Button("📖 What do I do now?", "moddy now"));
         JsonObject j = WishCompose.home(box, buttons, true).json();
         String body = j.getAsJsonArray("body").toString();

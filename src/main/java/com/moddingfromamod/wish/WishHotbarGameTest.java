@@ -94,18 +94,9 @@ public final class WishHotbarGameTest {
             var inv = p.getInventory();
             inv.clearContent();
 
-            // THE TILE: only for a thing with a recipe, and only for a player who is here.
-            String page = ThingPage.describe(ThingPage.verbs(thing, p.getUUID(), p));
-            check(helper, page.contains(WishHotbar.ADD_LABEL), "a thing he can make again offers the hotbar: " + page);
-            // (the LABEL, not the word: the fixture's recipe id is in the page's "make another" command)
-            check(helper, !ThingPage.describe(ThingPage.verbs(cell("No Recipe " + tag, ""), p.getUUID(), p))
-                    .contains(WishHotbar.ADD_LABEL), "a thing with no recipe cannot go on a hotbar");
-            check(helper, !ThingPage.describe(ThingPage.verbs(thing, p.getUUID())).contains(WishHotbar.ADD_LABEL),
-                    "with no player in hand the page offers no hotbar tile");
-
             // ADD: slot 0 is taken, so the first EMPTY slot (1) gets the proxy.
             inv.setItem(0, new ItemStack(Items.STICK));
-            check(helper, WishHotbar.press(p, WishHotbar.ADD_ID, thing), "the page handles the hotbar press itself");
+            WishHotbar.add(p, thing);
             ItemStack proxy = inv.getItem(1);
             check(helper, recipe.equals(WishHotbar.recipeOf(proxy)), "the proxy is in the first empty slot: " + proxy);
             check(helper, proxy.is(Items.PAPER) && p.getStringUUID().equals(WishHotbar.ownerOf(proxy)),
@@ -119,8 +110,6 @@ public final class WishHotbarGameTest {
             // the Moddy badge marks it a wish now, so the glint has gone
             check(helper, WishHotbar.badged(proxy) && !proxy.has(DataComponents.ENCHANTMENT_GLINT_OVERRIDE),
                     "the proxy wears the Moddy badge and no glint: " + proxy.getComponentsPatch());
-            check(helper, ThingPage.describe(ThingPage.verbs(thing, p.getUUID(), p)).contains(WishHotbar.REMOVE_LABEL),
-                    "once it is there the tile takes it off");
 
             // USE: the real submit, once; a second click while it rests does nothing.
             WishHotbar.Use first = WishHotbar.use(p, proxy);
@@ -231,10 +220,7 @@ public final class WishHotbarGameTest {
             }
             check(helper, inBag == 1, "pinning it again with the hotbar still full makes no second one: " + inBag);
             WishHotbar.pickedSlot(p, "slot0", other);
-            boolean library = com.moddingfromamod.bag.WishBagLibrary.on();
-            check(helper, WishHotbar.inBag(p, recipe) == library, library
-                    ? "on the hotbar now, and still in the bag: the library's copy is endless"
-                    : "on the hotbar now, so out of the bag");
+            check(helper, WishHotbar.inBag(p, recipe), "on the hotbar now, and still in the bag: the library's copy is endless");
             check(helper, recipe.equals(WishHotbar.recipeOf(inv.getItem(0))), "the picked slot holds the proxy");
             check(helper, inv.getItem(WishHotbarPlan.SLOTS).is(Items.STICK), "what was there moved into his bag");
             WishHotbar.add(p, other);
@@ -244,7 +230,7 @@ public final class WishHotbarGameTest {
                 count += recipe.equals(WishHotbar.recipeOf(inv.getItem(i))) ? 1 : 0;
             }
             check(helper, count == 1 && recipe.equals(WishHotbar.recipeOf(inv.getItem(3)))
-                    && WishHotbar.inBag(p, recipe) == library, "never two of one wish: " + count);
+                    && WishHotbar.inBag(p, recipe), "never two of one wish: " + count);
 
             // EVERY NEW WISH is in his bag too (pinToBag), once, and never when he already holds it.
             String fresh = recipe + "-fresh";
@@ -262,8 +248,8 @@ public final class WishHotbarGameTest {
             }
 
             // OFF.
-            check(helper, WishHotbar.press(p, WishHotbar.REMOVE_ID, thing) && !WishHotbar.has(p, recipe),
-                    "the tile takes it off again");
+            check(helper, WishHotbar.remove(p, recipe) > 0 && !WishHotbar.has(p, recipe),
+                    "it comes off his hotbar again");
         });
         helper.succeed();
     }
@@ -427,11 +413,13 @@ public final class WishHotbarGameTest {
         String strong = "gt15_rest_" + tag;
         String free = "gt15_free_" + tag;
         String nope = "gt15_nope_" + tag;
+        String event = "gt15_event_" + tag;
         List<String> had = LearnedTemplates.savedJsonForTest();
         List<String> with = new ArrayList<>(had);
-        for (String r : List.of(strong, free, nope)) {
+        for (String r : List.of(strong, free, nope, event)) {
             with.add("{\"id\":\"" + r + "\",\"all\":[\"" + r.replace("_", "") + "\"],\"ownerId\":\""
-                    + p.getStringUUID() + "\",\"commands\":[\"say a resting wish\"]}");
+                    + p.getStringUUID() + "\",\"commands\":[\"" + (r.equals(event) ? "moddyevent stage gt15_no_design"
+                    : "say a resting wish") + "\"]}");
         }
         LearnedTemplates.restoreForTest(with, server);
         TenSecondRest charge = new TenSecondRest(nope);
@@ -462,6 +450,15 @@ public final class WishHotbarGameTest {
             int left = ticksLeft(p, plain, 1000);
             check(helper, left == WishHotbar.REST_TICKS, "with no charge the rest is one second, not " + left + " ticks");
 
+            // AN EVENT rests ten seconds (#203), so a meteor wish cannot be fired back to back.
+            WishService.forget(p);
+            ItemStack meteor = WishHotbar.proxy(cell("Event " + tag, event), p.getUUID());
+            use = WishHotbar.use(p, meteor);
+            check(helper, use.outcome() == WishService.Outcome.FULFILLING, "with no charge the event wish is made: " + use);
+            left = ticksLeft(p, meteor, 1000);
+            check(helper, left == WishHotbarPlan.EVENT_REST_TICKS, "an event wish rests ten seconds, not " + left + " ticks");
+            WishService.forget(p);
+
             // A FIRE IT ALLOWS: the sweep shows the ten seconds it names.
             Plugins.shared().replaceForTest(WishCharge.class, charge);
             WishHotbar.add(p, cell("Strong " + tag, strong));
@@ -484,7 +481,7 @@ public final class WishHotbarGameTest {
             check(helper, !p.getCooldowns().isOnCooldown(proxy), "the sweep outlasted the world's ten seconds");
 
             // A FIRE IT REFUSES BECAUSE IT IS STILL RESTING shows the time LEFT, not a fresh ten seconds: here the
-            // game's sweep was lost (fired from My wishes, a new client) while the world's rest ran on.
+            // game's sweep was lost (fired from another copy, a new client) while the world's rest ran on.
             WishService.forget(p);   // ten seconds have passed for the world: the limiter's double-click guard is not under test
             use = WishHotbar.use(p, proxy);
             check(helper, use.outcome() == WishService.Outcome.FULFILLING, "the second rest starts: " + use);

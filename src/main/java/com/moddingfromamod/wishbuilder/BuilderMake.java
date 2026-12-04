@@ -625,10 +625,14 @@ public final class BuilderMake {
                         keep(who, madeId, BuilderLowering.refOf(made, madeId), asked, wishId);
                         if (landing != com.moddingfromamod.world.Landing.LANDS) {
                             handOver(server, who, madeId, spec, landing, heldIcon(who, made, madeId, spec));
-                        } else if (editOf == null && keepable(spec)) {
+                        } else if (editOf == null && pinsToBag(spec)) {
                             // a new thing that landed is also a hotbar wish in his Wish Bag, to make again any time
                             com.moddingfromamod.wish.WishHotbar.pinToBag(server, who, BuilderAgain.recipeId(madeId),
                                     BuilderLowering.label(spec), heldIcon(who, made, madeId, spec));
+                        }
+                        if (spec.kind() == BuilderSpec.Kind.RULE) {
+                            // a rule is a lamp in his Wish Bag: use it to switch the rule off and on (#203 step 4)
+                            com.moddingfromamod.wish.RuleSwitch.pin(server, who, madeId, BuilderLowering.label(spec));
                         }
                     }
                     ASKED.remove(madeId);
@@ -886,6 +890,14 @@ public final class BuilderMake {
      * event kept on his shelf, so its hotbar wish can make it again (each has a replay command, {@link BuilderAgain}).
      * A real mob and supplies are not kept, a picture lands (not yet kept), and a rule has nothing to place.
      */
+    /**
+     * Does a new make of this kind go in his Wish Bag as a wish to use again? Everything kept, and a picture too (#203):
+     * no world keeps one, but it is made again where he aims. A rule goes in as an on/off wish of its own.
+     */
+    static boolean pinsToBag(BuilderSpec spec) {
+        return keepable(spec) || spec.kind() == BuilderSpec.Kind.PICTURE;
+    }
+
     static boolean keepable(BuilderSpec spec) {
         return switch (spec.kind()) {
             case CREATURE, RIDE, ITEM, MACHINE, MAGIC_BLOCK, BUILDING, EVENT ->

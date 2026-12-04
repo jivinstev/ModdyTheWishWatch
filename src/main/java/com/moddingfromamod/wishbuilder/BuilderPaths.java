@@ -33,9 +33,7 @@ public final class BuilderPaths {
      */
     public static final java.util.Set<String> NOT_YET = java.util.Set.of(
             "event/made_up/motion", "event/made_up/size", "event/made_up/what", "event/made_up/wreck",
-            "item/made_up/shape", "item/made_up/turn_from", "item/made_up/turn_to",
-            "machine/composed/fill", "machine/composed/ingredient", "machine/composed/look", "machine/composed/snack_powers",
-            "magic_block/made_up/material", "magic_block/made_up/power",
+            "item/made_up/turn_from", "item/made_up/turn_to",
             "picture/ready/background", "picture/ready/frame",
             "rule/rule/does", "rule/rule/when", "rule/rule/who");
 
@@ -78,17 +76,17 @@ public final class BuilderPaths {
         row("item/made_up/itemlook", true, true, "");
         row("item/made_up/power", true, true, "");
         row("item/made_up/scheme", true, true, "");
-        row("item/made_up/shape", true, false, "not read by a typed change yet: #283");
+        row("item/made_up/shape", true, true, "");
         row("item/made_up/strength", true, true, "");
         row("item/made_up/turn_from", false, false, "only with Turn things into… as its power (its own pages); not read by a typed change yet: #283");
         row("item/made_up/turn_to", false, false, "only with Turn things into… as its power (its own pages); not read by a typed change yet: #283");
-        row("machine/composed/fill", true, false, "not read by a typed change yet: #283");
-        row("machine/composed/ingredient", true, false, "not read by a typed change yet: #283");
-        row("machine/composed/look", true, false, "not read by a typed change yet: #283");
-        row("machine/composed/snack_powers", true, false, "not read by a typed change yet: #283");
+        row("machine/composed/fill", true, true, "");
+        row("machine/composed/ingredient", true, true, "");
+        row("machine/composed/look", true, true, "");
+        row("machine/composed/snack_powers", true, true, "");
         row("machine/composed/strength", true, true, "");
-        row("magic_block/made_up/material", true, false, "not read by a typed change yet: #283");
-        row("magic_block/made_up/power", true, false, "not read by a typed change yet: #283");
+        row("magic_block/made_up/material", true, true, "");
+        row("magic_block/made_up/power", true, true, "");
         row("magic_block/made_up/scheme", true, true, "");
         row("magic_block/made_up/strength", true, true, "");
         row("magic_block/made_up/trigger", false, false, "the trigger is fixed by its power: a typed change changes the power");

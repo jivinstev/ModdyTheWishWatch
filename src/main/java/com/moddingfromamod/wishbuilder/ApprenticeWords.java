@@ -46,11 +46,11 @@ public final class ApprenticeWords {
     public static final String TAG_CHANGE_AFTER = "You can change it after.";
     /**
      * Said when an Apprentice make stands and its thing can be changed (not a real mob): where, and that the first
-     * change is free until his next wish ({@link FreeEdit}). No mouse button is named: a press opens the
-     * thing's page on every edition.
+     * change is free until his next wish ({@link FreeEdit}). Since #203 step 4 a thing has no page of its own: the
+     * change is wished, in his words, and {@code Rewish} reads it.
      */
     public static final String CHANGE_IT_FREE =
-            "Want to change it? Press it on your watch, then ✦ Change it. Free until you wish again.";
+            "Want to change it? Wish for the change, like \"make it red\". Free until you wish again.";
 
     /** The first line for this answer. */
     public static String hello(BuilderTree tree, Apprentice.Answer answer) {

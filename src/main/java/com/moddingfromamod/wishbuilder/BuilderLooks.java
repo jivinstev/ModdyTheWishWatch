@@ -59,6 +59,8 @@ public final class BuilderLooks {
 
     /** Each library category: its label on the tile and a vanilla item every edition draws. */
     private static final Map<String, String[]> CATEGORY = new LinkedHashMap<>();
+    /** The library category of a picture only a menu or a held wish wears (a rule's lamp): never a Builder look. */
+    public static final String MENU = "menu";
 
     static {
         CATEGORY.put("magic & treasure", new String[] {"Hats, crowns & treasure", "minecraft:golden_helmet"});
@@ -149,6 +151,9 @@ public final class BuilderLooks {
         Map<String, List<Look>> byCategory = new LinkedHashMap<>();
         CATEGORY.keySet().forEach(c -> byCategory.put(c, new ArrayList<>()));
         for (IconSprites.LibraryIcon icon : IconSprites.drawn()) {
+            if (MENU.equals(icon.category())) {
+                continue;   // a picture a menu wears (a rule's lamp), never a look he picks
+            }
             List<Look> in = byCategory.get(icon.category());
             if (in == null) {
                 throw new IllegalStateException("icon " + icon.name() + " has a category the Builder does not list: "
