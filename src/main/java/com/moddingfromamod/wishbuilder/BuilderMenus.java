@@ -152,7 +152,7 @@ public final class BuilderMenus {
         return true;
     }
 
-    /** the command a Magician creature's "✦ Change it ✪" ({@link MagicianCreature#VERB_LABEL}) runs. */
+    /** the command that opens a Magician creature in the Builder ({@code /moddy builder magician <id>}, typed). */
     public static String magicianCommand(String id) {
         return "/" + com.moddingfromamod.wish.ChildCommands.MODDY + " " + com.moddingfromamod.wish.ChildCommands.BUILDER
                 + " magician " + id;
@@ -303,8 +303,8 @@ public final class BuilderMenus {
     /**
      * An Apprentice tile, pressed: MAKE what it says, at once, for the Builder's half a wish. No
      * tune dialog first, because a wish has none; the spec is the one the tune dialog would have started on (the
-     * size, count and colours his words named, Moddy's name for it). When it stands he is told it can be changed in
-     * the Builder from its page on his watch, free once until his next wish ({@link FreeEdit}). False when the pick
+     * size, count and colours his words named, Moddy's name for it). When it stands he is told it can be changed by
+     * wishing the change, free once until his next wish ({@link FreeEdit}). False when the pick
      * cannot be pressed on this world's menus (said, never made short of a piece).
      */
     public static boolean makeApprentice(ServerPlayer p, BuilderSettings settings, BuilderTree tree, Apprentice.Pick pick) {

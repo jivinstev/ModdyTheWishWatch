@@ -47,8 +47,8 @@ public final class Rewish {
     public static final String CANT = "The Builder can't change that about it. Try a change it has, like bigger, a colour, or a power!";
 
     /** What a Crafter hears when the Builder CAN make his change but instant re-wishes are off on this world. */
-    public static final String CHANGE_IT_HERE = "Open your wish watch, press 📚 My wishes, press that thing, and press "
-            + "\"Change it in the Builder\" to change it!";
+    public static final String CHANGE_IT_HERE = "Open your wish watch, press ✦ Browse Moddy's Parts, and make it again "
+            + "with the change you want!";
 
     private static final Map<BuilderAllowlist, RewishReader> READERS = new ConcurrentHashMap<>();
 

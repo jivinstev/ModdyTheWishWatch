@@ -408,8 +408,8 @@ the limits the world gave.
   a restart. Each fire of its hotbar wish is its own wish, a make-again charged once by `WishCharge` like any other.
   The kept make itself is its shelf row (`builder-specs.json`, a versioned store that refuses a file it cannot read),
   and its provenance is published as for any make (the same tools make it). If it could not be handed over (he left
-  first, or his hotbar and Wish Bag were full), it stays on his shelf, and the watch's own "Add to hotbar" puts it
-  there as for any make he has.
+  first, or his hotbar and Wish Bag were full), it stays on his shelf, as any make he has does, and
+  a press on its tile in the watch's chest (`watch.textFirst=off`) makes it again.
 
   **Builder and Apprentice**: every new **creature, ride, item** (a machine or magic block too), **building** and
   **event**, asked before its first placing step with its own facts; its recipe is the kept make's, `builder:<id>`.
