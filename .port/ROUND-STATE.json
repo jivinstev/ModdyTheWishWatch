@@ -5464,13 +5464,13 @@
     "extra": {},
     "finished": "2026-12-05T08:07:46Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:release",
     "kind": "tool",
     "lock": false,
-    "note": "the merge's push run on neoforge-1.21.11 is red (Port CI isle (NeoForge 21.11.45 (Minecraft 1.21.11)) push success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47496622484; Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) push failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47496622488): it blocks the pre-releases' promotion",
+    "note": "Moddy-Worlds@1.21.11_release+fix: re-run of the identical tree",
     "phase": "overhead",
+    "rerun_after_fail": " isle (NeoForge 21.11.45 (Minecraft 1.21.11)) push success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47496622484; Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) push failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47496622488): it blocks the pre-releases' promotion",
     "result": {
      "after_merge:arena": [],
      "after_merge:isle": [],
@@ -5485,7 +5485,7 @@
      "released_sha:isle": "d766229b6173fad73d7b110682d92bfdc06ab400"
     },
     "started": "2026-12-05T08:07:46Z",
-    "status": "running",
+    "status": "pending",
     "step": "release",
     "version": "1.21.11"
    },
@@ -6606,5 +6606,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T08:12:23Z"
+ "updated_at": "2026-12-05T08:12:46Z"
 }
