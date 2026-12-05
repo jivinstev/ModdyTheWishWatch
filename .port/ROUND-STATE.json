@@ -2871,22 +2871,19 @@
       }
      ]
     },
-    "finished": "2026-12-05T03:00:41Z",
+    "finished": "2026-12-05T03:45:22Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@26.2_mergeup+fix; runs again",
+    "note": "fork-branches.py exit 1:  | | version | result | detail | | |---|---|---| | | 26.2 | merged, gates exit 17 | - | | fork-branches: cascade plan: /home/user/ModdyTheWishWatch/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated) | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-26.2:keep-current/<date>-26.2, then open its PR into neoforge-26.2; never git push origin neoforge-26.2",
     "phase": "upstream",
-    "pid": 190,
-    "pstart": "1562",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_mergeup.log"
     },
     "started": "2026-12-05T03:26:52Z",
-    "status": "running",
+    "status": "failed",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -4059,10 +4056,15 @@
     "pstart": "1562",
     "result": {
      "after_merge:arena": [],
+     "after_merge:isle": [],
      "dispatched_at:arena": "2026-12-05T03:36:30Z",
+     "dispatched_at:isle": "2026-12-05T03:43:39Z",
      "dispatching_at:arena": "2026-12-05T03:36:30Z",
+     "dispatching_at:isle": "2026-12-05T03:43:39Z",
      "from_run:arena": null,
-     "released_sha:arena": "0fe950a9a213d4f4bfdfa93f23cd5af372c87cd7"
+     "from_run:isle": null,
+     "released_sha:arena": "0fe950a9a213d4f4bfdfa93f23cd5af372c87cd7",
+     "released_sha:isle": "0fe950a9a213d4f4bfdfa93f23cd5af372c87cd7"
     },
     "started": "2026-12-05T03:36:28Z",
     "status": "running",
@@ -5932,5 +5934,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T03:38:35Z"
+ "updated_at": "2026-12-05T03:45:22Z"
 }
