@@ -5463,12 +5463,22 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.11:release",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 8387,
+    "pstart": "1351460",
+    "result": {
+     "after_merge:arena": [],
+     "dispatched_at:arena": "2026-12-05T07:57:32Z",
+     "dispatching_at:arena": "2026-12-05T07:57:32Z",
+     "from_run:arena": null,
+     "released_sha:arena": "d766229b6173fad73d7b110682d92bfdc06ab400"
+    },
+    "started": "2026-12-05T07:57:30Z",
+    "status": "running",
     "step": "release",
     "version": "1.21.11"
    },
@@ -5542,22 +5552,19 @@
      "from": "1.21.11",
      "head_cascade": false
     },
-    "finished": "2026-12-05T07:38:07Z",
+    "finished": "2026-12-05T08:01:11Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@26.1.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by Moddy-Worlds@26.1.2_mergeup+fix; runs again",
+    "note": "1.21.11 merged into neoforge-26.1.2, A/B green",
     "phase": "upstream",
-    "pid": 8387,
-    "pstart": "1351460",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_mergeup.log"
     },
     "started": "2026-12-05T07:53:27Z",
-    "status": "running",
+    "status": "ok",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -6572,5 +6579,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T07:57:28Z"
+ "updated_at": "2026-12-05T08:01:11Z"
 }
