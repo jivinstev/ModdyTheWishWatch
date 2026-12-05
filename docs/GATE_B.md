@@ -150,6 +150,8 @@ The report answers three questions without re-running anything:
 - **Add a row only** after `gate.py report` shows the test passed AND failed at one gate tree (a clean commit, nothing
   changed between the two results), and with an issue for it in this repository.
 - **Remove the row** in the pull request that fixes the test.
+- **Fixing one:** [`docs/TESTING.md`](TESTING.md), part 2, is the one-pass playbook (evidence, signatures, a test
+  that is red without the fix, and why a longer timeout or an own batch is a last resort).
 - A release run leaves the register's tests out (`gate.py run --flake-register corpus/gate-flakes.json`) and its record
   names them (`excluded`), so its green says exactly what it covered. The nightly still runs them, and reports a
   failure of one as `known-flaky` rather than red: that is how a fix is seen to hold.
