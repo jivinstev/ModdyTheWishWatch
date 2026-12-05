@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * the text-first watch, through the real doors. Vanilla's own codec reads the Java wish box
- * with its buttons; "📚 My wishes" is his things and the ready-made wishes and NO action; and with the knob off the watch is the chest it
+ * with its buttons; "🎒 My Wish Bag" opens his Wish Bag; and with the knob off the watch is the chest it
  * always was. A Bedrock player's watch (the button page) is the private Bedrock module's own test:
  * WatchHomeBedrockGameTest.
  */
@@ -25,7 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 public class WatchHomeGameTest {
 
     @GameTest(template = "empty_test", batch = "watchHome")   // a knob seam: its own batch
-    public static void theTextFirstWatchOpensTheBoxAndTheLibrary(GameTestHelper helper) {
+    public static void theTextFirstWatchOpensTheBoxAndTheBag(GameTestHelper helper) {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer java = MockPlayerNetwork.inLevel(helper, "home_java");
         MockPlayerNetwork.afterTest(helper, () -> WatchHome.onForTest(null));
@@ -60,30 +60,12 @@ public class WatchHomeGameTest {
                     Component.literal("the box keeps the same idea while it is unused"));
             helper.assertFalse(java.containerMenu instanceof WatchMenu, Component.literal("on: no chest under the box"));
 
-            // 📚 MY WISHES: his things and the ready-made wishes, never an action.
-            helper.assertTrue(WatchMenu.openLibrary(java) && java.containerMenu instanceof WatchMenu,
-                    Component.literal("the library opens"));
-            // Exactly the old chest's things and ready-made wishes, on every page (the test world's shelf varies).
-            List<WatchPanel.Cell> cells = new ArrayList<>();
-            int pages = WatchMenu.libraryFor(java, 0).pageCount();
-            for (int pg = 0; pg < pages; pg++) {
-                cells.addAll(WatchMenu.libraryFor(java, pg).cells());
-            }
-            List<String> chest = new ArrayList<>();
-            int chestPages = WatchMenu.planFor(java, 0).pageCount();
-            for (int pg = 0; pg < chestPages; pg++) {
-                WatchMenu.planFor(java, pg).cells().stream()
-                        .filter(c -> c.action() == WatchPanel.Action.WISH || c.action() == WatchPanel.Action.CARD)
-                        .forEach(c -> chest.add(c.label()));
-            }
-            List<String> lib = cells.stream()
-                    .filter(c -> c.action() == WatchPanel.Action.WISH || c.action() == WatchPanel.Action.CARD)
-                    .map(WatchPanel.Cell::label).toList();
-            helper.assertTrue(new java.util.HashSet<>(lib).equals(new java.util.HashSet<>(chest)),
-                    Component.literal("the library holds the chest's things and ready-made wishes: " + lib.size()
-                            + " vs " + chest.size()));
-            helper.assertTrue(cells.stream().noneMatch(c -> WatchMenu.NOT_IN_LIBRARY.contains(c.action())),
-                    Component.literal("no action is in the library: " + cells.stream().map(WatchPanel.Cell::action).toList()));
+            // 🎒 MY WISH BAG (#203 step 4: it replaced the "My wishes" chest): its button's command opens his bag.
+            WatchHome.Act bag = WatchHome.acts(WatchHome.facts(java)).get(0);
+            helper.assertTrue(bag.label().equals(WatchHome.MY_BAG), Component.literal("the first button is the bag: " + bag));
+            java.level().getServer().getCommands().performPrefixedCommand(java.createCommandSourceStack(), bag.command());
+            helper.assertTrue(java.containerMenu instanceof com.moddingfromamod.bag.WishBagMenu,
+                    Component.literal(bag.command() + " opens his Wish Bag: " + java.containerMenu));
             java.closeContainer();
 
             // "📖 What do I do now?": the guide page.

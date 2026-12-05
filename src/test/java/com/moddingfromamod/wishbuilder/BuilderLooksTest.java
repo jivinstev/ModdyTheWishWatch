@@ -22,7 +22,9 @@ class BuilderLooksTest {
     @Test
     void everyDrawnIconIsALookWithThreeWordsAnIconMakeItemKnowsAndAStockItem() {
         List<BuilderLooks.Look> all = BuilderLooks.all();
-        assertEquals(com.moddingfromamod.item.IconSprites.drawn().size(), all.size(), "every drawn icon is offered");
+        assertEquals(com.moddingfromamod.item.IconSprites.drawn().stream()
+                .filter(i -> !BuilderLooks.MENU.equals(i.category())).count(), all.size(),
+                "every drawn icon is offered, but a menu's picture (a rule's lamp)");
         List<String> wrong = new ArrayList<>();
         for (BuilderLooks.Look l : all) {
             if (l.words().size() < 3) {
@@ -152,6 +154,9 @@ class BuilderLooksTest {
     void everyLookTileIsItsOwnIconInAColour() {
         List<String> wrong = new ArrayList<>();
         for (var icon : com.moddingfromamod.item.IconSprites.drawn()) {
+            if (BuilderLooks.MENU.equals(icon.category())) {
+                continue;
+            }
             BuilderLooks.Look l = BuilderLooks.look(icon.name());
             var sprite = com.moddingfromamod.marshal.WatchIcons.spriteOf(l.tile());
             if (sprite == null || !sprite.name().equals(icon.name())) {

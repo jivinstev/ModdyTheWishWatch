@@ -15,10 +15,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * the Java reader IS the reader that was measured. {@code tools/rewish_reader.py} is the reference, and
- * {@code src/test/resources/rewish/sync.json} holds its answer on every wish of the re-wish corpus (dev and the sealed
- * test, each also as its misspelt twin: {@code rewish-eval.py SPLIT [--typos] --fixture}). The Java answer must be the
- * same on every one: intent, thing, operators, command and band. A change to either reader that is not made to both
- * fails here by name; refresh the fixture only after changing BOTH.
+ * {@code src/test/resources/rewish/sync.json} holds its answer on every wish of the maintainers' re-wish corpus (dev
+ * and the sealed test, each also as its misspelt twin). The Java answer must be the same on every one: intent, thing,
+ * operators, command and band; {@code tools/test-rewish-reader.py} holds the Python reference to the same file. A change
+ * to one reader that is not made to both fails one of the two by name.
  */
 class RewishReaderSyncTest {
 

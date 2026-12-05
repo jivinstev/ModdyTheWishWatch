@@ -146,6 +146,7 @@ public final class BuilderMakeGameTest {
                     }
                     if (res.outcome() == BuilderMake.Outcome.MADE || res.outcome() == BuilderMake.Outcome.PARTIAL) {
                         landed.put(spec.kind().id() + " " + json.hashCode(), landedCheck(helper, child, spec, res.madeId()));
+                        landed.put(spec.kind().id() + " held " + json.hashCode(), heldIconCheck(child, spec, res.madeId()));
                         // LOCKED like a wish, and it went THERE — never wherever a tool defaults to.
                         BlockPos aimed = BuilderMake.aimedAt(res.wishId());
                         if (placed(spec.kind())) {
@@ -556,6 +557,26 @@ public final class BuilderMakeGameTest {
     }
 
     /** It stands within a few blocks of the spot the make was locked to. */
+    /**
+     * #311: the held wish for a kept make (the bag's proxy, {@code WishHotbar.pinToBag}) wears the made thing's OWN
+     * picture as his watch draws it, never its kind's: a Builder sword was a diamond in the bag, every creature a cow
+     * egg, every building bricks. Asked of the real thing the make left in the world, through the one method pinToBag
+     * is handed ({@code BuilderMake.heldIcon}); the mock child has no bag to read it back from.
+     */
+    static java.util.function.Supplier<String> heldIconCheck(net.minecraft.server.level.ServerPlayer child,
+                                                              BuilderSpec spec, String madeId) {
+        String kind = BuilderLowering.kindOf(spec);
+        if (!BuilderMake.keepable(spec) || !List.of("creature", "building", "item").contains(kind)) {
+            return () -> null;   // a picture or an event has no registry picture of its own: the kind's is right
+        }
+        return () -> {
+            String icon = BuilderMake.heldIcon(child.getUUID(), BuilderLowering.lower(spec, madeId, LibraryPresets.SHIPPED),
+                    madeId, spec);
+            return icon.equals(com.moddingfromamod.marshal.WatchIcons.forKind(kind))
+                    ? "its held wish wears the " + kind + " kind's picture (" + icon + "), not its own" : null;
+        };
+    }
+
     static java.util.function.Supplier<String> whereCheck(GameTestHelper helper, BuilderSpec spec, String madeId, BlockPos aimed) {
         final double near = 8;
         return switch (spec.kind()) {
