@@ -5599,19 +5599,19 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-05T08:04:24Z",
+    "finished": "2026-12-05T08:11:57Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:repin",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by Moddy-Worlds@26.1.2_repin+fix; runs again",
+    "note": "layer-deps.py exit 15:  generated (TEST-ITEMS.md): python3 tools/fork-port.py --repo /root/.mmvu/cache/git/jivinstev__ModdyTheWishWatch --target 26.1.2 --write-test-items; behaviour inventory: the committed .port/26.1.2/INVENTORY-CHECK.json is missing -- a release reads the committed one: run tools/fork-port.py on the branch (it rewrites it) and commit it; its parent 1.21.11 is still not done (added with --allow-undone-parent: 1.21.11 2026-11-24: no green Gate C recorded in GATES.md; and no release record either: no release of jivinstev/ModdyTheWishWatch for 1.21.11 carries gate summaries) | layer-deps: STOP required dependencies with no build for 26.1.2: com.moddingfromamod:moddingfromamod (jivinstev/ModdyTheWishWatch's release moddingfromamod-1.0.23-mc26.1.2: no asset of the release stands for moddingfromamod-1.0.23%2Bmc26.1.2.jar (none of the same name and variant among moddingfromamod-1.0.23+mc26.1.2.jar))",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_repin.log"
     },
-    "started": "2026-12-05T08:04:26Z",
-    "status": "pending",
+    "started": "2026-12-05T08:08:52Z",
+    "status": "failed",
     "step": "repin",
     "version": "26.1.2"
    },
@@ -6605,5 +6605,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T08:08:50Z"
+ "updated_at": "2026-12-05T08:11:57Z"
 }
