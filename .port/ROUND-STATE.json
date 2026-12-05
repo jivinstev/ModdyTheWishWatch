@@ -5946,13 +5946,13 @@
     "extra": {},
     "finished": "2026-12-05T13:21:47Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:release",
     "kind": "tool",
     "lock": false,
-    "note": "the release run on neoforge-26.1.2 (port-ci-arena.yml): Port CI arena (NeoForge 26.1.2.130 (Minecraft 26.1.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47524117391",
+    "note": "Moddy-Worlds@26.1.2_release+fix: re-run of the identical tree",
     "phase": "overhead",
+    "rerun_after_fail": "the release run on neoforge-26.1.2 (port-ci-arena.yml): Port CI arena (NeoForge 26.1.2.130 (Minecraft 26.1.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47524117391",
     "result": {
      "after_merge:arena": [],
      "from_run:arena": null,
@@ -5960,7 +5960,7 @@
      "released_sha:arena": "94417d2fba64e0c3789c8737ef1523cc2290ebda"
     },
     "started": "2026-12-05T13:21:49Z",
-    "status": "running",
+    "status": "pending",
     "step": "release",
     "version": "26.1.2"
    },
@@ -6380,12 +6380,22 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.2:release",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 213,
+    "pstart": "2957",
+    "result": {
+     "after_merge:arena": [],
+     "dispatched_at:arena": "2026-12-05T13:27:59Z",
+     "dispatching_at:arena": "2026-12-05T13:27:59Z",
+     "from_run:arena": null,
+     "released_sha:arena": "6a808a835ab1092e8149fff15ff73bdf4b5f4a11"
+    },
+    "started": "2026-12-05T13:27:57Z",
+    "status": "running",
     "step": "release",
     "version": "26.2"
    },
@@ -6694,12 +6704,16 @@
     },
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.3:resync",
     "kind": "tool",
     "lock": false,
     "phase": "upstream",
+    "pid": 213,
+    "pstart": "2957",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T13:27:57Z",
+    "status": "running",
     "step": "resync",
     "version": "26.3"
    },
@@ -6857,5 +6871,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:27:54Z"
+ "updated_at": "2026-12-05T13:29:17Z"
 }
