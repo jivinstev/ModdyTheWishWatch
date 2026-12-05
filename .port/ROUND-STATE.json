@@ -3271,18 +3271,20 @@
       ".port/26.3/shared-renames.tsv"
      ]
     },
+    "finished": "2026-12-05T04:17:58Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:sync",
     "kind": "tool",
     "lock": false,
+    "note": "sync-shared committed fee3a7ca34c1 on neoforge-26.3",
     "phase": "upstream",
-    "pid": 190,
-    "pstart": "1562",
-    "result": {},
+    "result": {
+     "commit": "fee3a7ca34c17429ca13d86d1bd5b6c42e4bea06",
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_sync.log"
+    },
     "started": "2026-12-05T04:11:34Z",
-    "status": "running",
+    "status": "ok",
     "step": "sync",
     "version": "26.3"
    },
@@ -4339,13 +4341,15 @@
      "jivinstev/Moddy-Worlds#1.21.10",
      "jivinstev/Moddy-Worlds!git"
     ],
+    "dispatched": "2026-12-05T04:15:17Z",
     "extra": {
      "decisions_file": true,
      "from": "neoforge-1.21.8",
      "head_cascade": true
     },
     "finished": "2026-12-05T04:15:15Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:mergeup",
     "kind": "tool",
@@ -4355,8 +4359,8 @@
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_mergeup.log"
     },
-    "started": "2026-12-05T04:02:31Z",
-    "status": "failed",
+    "started": "2026-12-05T04:15:17Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -6020,5 +6024,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T04:15:15Z"
+ "updated_at": "2026-12-05T04:17:58Z"
 }
