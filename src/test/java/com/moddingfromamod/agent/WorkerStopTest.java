@@ -99,6 +99,25 @@ class WorkerStopTest {
     }
 
     @Test
+    void aWorkerThatExitedByItselfIsStillOnRecordForTheStopThatForgetsIt() throws Exception {
+        // A `claude -p` worker whose model ends its turn exits 0, and the deaf rule stops its slot minutes later. When
+        // the exit dropped the launch record, that stop warned "has no record of how it was started" (#2589) for a
+        // worker that was simply finished (seen three times in a seven-hour soak).
+        Process done = new ProcessBuilder("sh", "-c", "exit 0").start();
+        AgentSession.adoptForTest("wish-granter", "cccc3333", done, AgentSession.PROVIDER_CLAUDE);
+        assertTrue(gone(done.toHandle()));
+        long until = System.currentTimeMillis() + 5_000;
+        while (!AgentSession.sessionIds().isEmpty() && System.currentTimeMillis() < until) {
+            Thread.sleep(20);
+        }
+        assertTrue(AgentSession.sessionIds().isEmpty(), "an exited worker no longer counts as a session");
+        assertTrue(AgentSession.launchRecordedForTest("cccc3333"),
+                "an exited worker's launch is kept until the stop that forgets its slot");
+        AgentSession.stop();
+        assertFalse(AgentSession.launchRecordedForTest("cccc3333"), "and that stop drops it");
+    }
+
+    @Test
     void startReplacesAPoolStartedForTheOtherProvider() throws Exception {
         Process launcher = workerWithAChild();
         List<ProcessHandle> tree = tree(launcher);

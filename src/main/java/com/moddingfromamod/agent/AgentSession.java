@@ -200,7 +200,9 @@ public final class AgentSession {
      * <b>The process each worker was STARTED as, keyed by its id in {@link #sessionIds}</b>: every worker is this
      * JVM's own child, and every stop ends exactly that process tree, never asking {@link ClaudeCli#resolve()} (null
      * once the Magician is off or no Claude model is picked) nor {@link #workerCliDir()} (worked out from the CURRENT
-     * wish model). See {@link WorkerStopper}.
+     * wish model). See {@link WorkerStopper}. A worker that exits on its own keeps its entry until the stop that
+     * forgets its slot (the deaf rule's, or the pool's): that stop then finds a finished process and has nothing to
+     * do, where a missing entry would read as a launch with no record (#2589).
      */
     private static final java.util.Map<String, Process> LAUNCHES =
             new java.util.concurrent.ConcurrentHashMap<>();
@@ -1111,16 +1113,7 @@ public final class AgentSession {
                 sessionIds.add(sessionId);
             }
             ROSTER.cliId(name, sessionId);
-            p.onExit().thenRun(() -> {
-                synchronized (sessionIds) {
-                    sessionIds.remove(sessionId);   // the roster keeps the slot, so the deaf rule replaces it
-                }
-                LAUNCHES.remove(sessionId);
-                LOGGER.info("wish agent '{}' (session {}) ended with exit {}", name, sessionId, p.exitValue());
-                // what did it die of? A failing sign-in, a spent window or a rate limit skips its chain entry, so
-                // the replacement launches on the next one, and the wish it held goes back to the queue.
-                ModelFallbackRuntime.workerEnded(name, logSince(log, offset));
-            });
+            whenEnded(name, sessionId, p, log, offset);
             LOGGER.info("wish agent '{}' ({} of {}) starting against port {}, session {}",
                     name, worker, workers, port, sessionId);
         } catch (IOException e) {
@@ -1158,16 +1151,7 @@ public final class AgentSession {
                 sessionIds.add(id);
             }
             ROSTER.cliId(name, id);
-            Process p = started.getKey();
-            p.onExit().thenRun(() -> {
-                synchronized (sessionIds) {
-                    sessionIds.remove(id);   // the roster keeps the slot, so the deaf rule replaces it
-                }
-                LAUNCHES.remove(id);
-                // what did it die of? A spent window, a rate limit or a failing sign-in skips its entry, so
-                // the replacement launches on the next one, and the wish it held goes back to the queue.
-                ModelFallbackRuntime.workerEnded(name, logSince(log, offset));
-            });
+            whenEnded(name, id, started.getKey(), log, offset);
             LOGGER.info("wish agent '{}' ({} of {}) on Muse Code against port {}", name, worker, workers, port);
         } catch (IOException e) {
             LOGGER.warn("could not start wish agent {} on Muse Code: {}", worker, e.toString());
@@ -1266,6 +1250,30 @@ public final class AgentSession {
         return true;
     }
 
+    /**
+     * What happens when a worker's process ends, by itself or stopped: it leaves {@link #sessionIds}, but the roster
+     * keeps its slot (so the deaf rule replaces it) and {@link #LAUNCHES} keeps its finished process (so that rule's
+     * stop has nothing to do). Its log since launch says what it died of: a failing sign-in, a spent window or a rate
+     * limit skips its chain entry, so the replacement launches on the next one, and the wish it held goes back to the
+     * queue. {@code log} is null for a test's stand-in.
+     */
+    private static void whenEnded(String name, String id, Process p, Path log, long offset) {
+        p.onExit().thenRun(() -> {
+            synchronized (sessionIds) {
+                sessionIds.remove(id);
+            }
+            LOGGER.info("wish agent '{}' (session {}) ended with exit {}", name, id, p.exitValue());
+            if (log != null) {
+                ModelFallbackRuntime.workerEnded(name, logSince(log, offset));
+            }
+        });
+    }
+
+    /** Does the pool still hold the process {@code id} was started as? */
+    static boolean launchRecordedForTest(String id) {
+        return LAUNCHES.containsKey(id);
+    }
+
     private static void stopOne(String id) {
         if (id == null) {
             return;
@@ -1287,6 +1295,7 @@ public final class AgentSession {
         }
         ROSTER.booted(name, System.currentTimeMillis());
         ROSTER.cliId(name, id);
+        whenEnded(name, id, launched, null, 0L);
         poolProvider = provider;
     }
 
