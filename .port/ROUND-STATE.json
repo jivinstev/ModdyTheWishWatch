@@ -581,7 +581,7 @@
   "week": "2026-12-04"
  },
  "host": "vm",
- "pid": 22182,
+ "pid": 179,
  "schema": 1,
  "state": {
   "allow": [
@@ -5586,7 +5586,16 @@
     "version": "26.1.2"
    },
    {
+    "answers": [
+     {
+      "at": "2026-12-05T12:31:50Z",
+      "job": "fix",
+      "step": "repin",
+      "why": "MMVU #385 (on public main cf7c7cf): a + in a release asset name survives the pin URL; round's MMVU checkout fast-forwarded"
+     }
+    ],
     "arg": "",
+    "attempts": 0,
     "deps": [
      "Moddy-Worlds@26.1.2:mergeup",
      "ModdyTheWishWatch@26.1.2:release"
@@ -5610,18 +5619,16 @@
      ]
     },
     "finished": "2026-12-05T08:13:21Z",
-    "fixes": 2,
+    "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:repin",
     "kind": "tool",
     "lock": false,
-    "note": "Moddy-Worlds@26.1.2_repin+fix: blocked: Needs the owner (an MMVU tool defect, not the fork's): the re-pin cannot pass while MMVU writes an asset name URL-encoded in one place and compares it as a plain name in another. No fork-side fix lasts, because the pieces involved are gener",
+    "note": "retried at 2026-12-05T12:31:50Z: see the owner's decision in the job",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_repin.log"
-    },
+    "result": {},
     "started": "2026-12-05T08:11:59Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "repin",
     "version": "26.1.2"
    },
@@ -6610,26 +6617,11 @@
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "0 status update(s), pushed; 2 fix(es) for the default branch (the close lists them); NOT merged this round: 26.1.2, 26.2, 26.3; refused: 5 finding(s) not ledgered: the fork has no .port/KNOWN-ISSUES.json; they are in the jobs' summaries",
+    "note": "re-queued: Moddy-Worlds@26.1.2:repin was retried after the ledger ran",
     "phase": "overhead",
-    "result": {
-     "added": [],
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ledger.log",
-     "refused": [
-      "5 finding(s) not ledgered: the fork has no .port/KNOWN-ISSUES.json; they are in the jobs' summaries"
-     ],
-     "unmerged": [
-      "26.1.2",
-      "26.2",
-      "26.3"
-     ],
-     "upstream": [
-      "- 21ebeb9d7c neoforge-1.21.10: isle THIRD_PARTY_NOTICES names the pinned pack versions (2.1.3, 1.4.3, 1.0.10) (1.21.10): applies to the authors' main as it is -- offer it to the authors (the round never pushes to their repository)",
-      "- 76649a86b3 neoforge-1.21.10: REVIEW.md re-check of fix 21ebeb9 (isle THIRD_PARTY_NOTICES, datapacks.lock.json) (1.21.10): version-specific (a file it touches differs on main), kept at its version"
-     ]
-    },
+    "result": {},
     "started": "2026-12-05T09:25:30Z",
-    "status": "ok",
+    "status": "pending",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -6661,5 +6653,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T09:25:40Z"
+ "updated_at": "2026-12-05T12:31:50Z"
 }
