@@ -6444,14 +6444,19 @@
     "extra": {
      "library": "jivinstev/ModdyTheWishWatch"
     },
+    "finished": "2026-12-05T13:42:27Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
+    "note": "library record 766a3468dfd9",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@26.2_librecord_ModdyTheWishWatch.log"
+    },
+    "started": "2026-12-05T13:42:20Z",
+    "status": "ok",
     "step": "librecord",
     "version": "26.2"
    },
@@ -6939,5 +6944,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:42:18Z"
+ "updated_at": "2026-12-05T13:42:27Z"
 }
