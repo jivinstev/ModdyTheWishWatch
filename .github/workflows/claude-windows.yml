@@ -158,9 +158,15 @@ jobs:
           cp run/logs/latest.log "$out/" 2>/dev/null || true
           find run ~/.moddingfromamod -maxdepth 4 -name 'agent*.log' -exec cp --parents {} "$out/" \; 2>/dev/null || true
           if [ -n "$ANTHROPIC_API_KEY" ]; then
-            grep -rlF -- "$ANTHROPIC_API_KEY" "$out" | while read -r f; do echo "dropped (held the key): $f"; rm -f "$f"; done
+            { grep -rlF -- "$ANTHROPIC_API_KEY" "$out" || true; } | while read -r f; do echo "dropped (held the key): $f"; rm -f "$f"; done
           fi
           find "$out" -type f | head -50
+          # the workers' own words, here in the job log (GitHub masks the key in a log; an artifact it does not)
+          for f in $(find "$out" -name 'agent*.log'); do echo "===== $f"; tail -c 6000 "$f"; echo; done
+          echo "===== claude agents"
+          for d in ~/.moddingfromamod/session-*/; do echo "-- $d"; ls -la "$d" | head -40; done
+          claude_exe="$USERPROFILE/.local/bin/claude.exe"
+          timeout 60 "$claude_exe" agents --json 2>&1 | head -c 4000 || true
       - name: Wish logs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v5
