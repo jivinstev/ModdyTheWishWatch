@@ -29,7 +29,7 @@ concurrency:
 env:
   TAG: ${{ inputs.tag || github.event.release.tag_name }}
   KIT_REPO: jivinstev/mc-mod-version-upgrade
-  KIT_REF: 0478bb7620ac24903d4c79da70d48ca6050d74c6
+  KIT_REF: 09c8c5d26c3e5533a8e33c6a1b4999670dac6302
   MESA_VERSION: 26.2.4          # the kit's windows.yml Gate C pin
   MESA_SHA256: 351fc8c8b695878ffb3eaa044b3ead08672a48b1a045e3c3e3975811df0f6695
 
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: jivinstev/mc-mod-version-upgrade
-          ref: 0478bb7620ac24903d4c79da70d48ca6050d74c6
+          ref: 09c8c5d26c3e5533a8e33c6a1b4999670dac6302
           path: kit
       - id: m
         name: What runs for this tag
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: jivinstev/mc-mod-version-upgrade
-          ref: 0478bb7620ac24903d4c79da70d48ca6050d74c6
+          ref: 09c8c5d26c3e5533a8e33c6a1b4999670dac6302
           path: kit
       - uses: actions/setup-python@v5
         with:
@@ -173,7 +173,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: jivinstev/mc-mod-version-upgrade
-          ref: 0478bb7620ac24903d4c79da70d48ca6050d74c6
+          ref: 09c8c5d26c3e5533a8e33c6a1b4999670dac6302
           path: kit
       - uses: actions/setup-python@v5
         with:
@@ -262,7 +262,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: jivinstev/mc-mod-version-upgrade
-          ref: 0478bb7620ac24903d4c79da70d48ca6050d74c6
+          ref: 09c8c5d26c3e5533a8e33c6a1b4999670dac6302
           path: kit
       - uses: actions/setup-python@v5
         with:
@@ -335,7 +335,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: jivinstev/mc-mod-version-upgrade
-          ref: 0478bb7620ac24903d4c79da70d48ca6050d74c6
+          ref: 09c8c5d26c3e5533a8e33c6a1b4999670dac6302
           path: kit
       - uses: actions/download-artifact@v4
         with:
