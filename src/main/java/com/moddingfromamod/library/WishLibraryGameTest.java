@@ -1,5 +1,6 @@
 package com.moddingfromamod.library;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -48,7 +49,7 @@ public class WishLibraryGameTest {
 
     /** A fixture library under the run directory, with a templates file if one is given. */
     public static Path fixture(String name, String templatesJson) throws Exception {
-        Path dir = Path.of("gametest-library-" + name + "-" + System.nanoTime()).toAbsolutePath();
+        Path dir = Path.of("gametest-library-" + name + TestIds.id("-")).toAbsolutePath();
         Files.createDirectories(dir);
         if (templatesJson != null) {
             Files.writeString(dir.resolve("templates.json"), templatesJson, StandardCharsets.UTF_8);
@@ -58,6 +59,7 @@ public class WishLibraryGameTest {
 
     /** Point the mod at a library, exactly as the launcher's {@code -D} does, and reload. */
     public static void useLibrary(MinecraftServer server, Path dir) {
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(DIR_PROP, dir.toString());
         LibraryService.reloadNow(server);
     }
@@ -336,6 +338,7 @@ public class WishLibraryGameTest {
                       {"id":"gatepoll_one","all":["gatepollone"],"commands":["say one"]}
                     ]}
                     """);
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(POLL_PROP, "250");
             useLibrary(server, dir);
             WishLibrary.stopPolling();

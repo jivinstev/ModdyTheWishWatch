@@ -1,5 +1,6 @@
 package com.moddingfromamod.vanilla;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import static com.moddingfromamod.vanilla.SpeciesOnRigGameTest.SPOT;
 import static com.moddingfromamod.vanilla.SpeciesOnRigGameTest.carrier;
@@ -122,7 +123,7 @@ public final class RigPowersGameTest {
         java.util.UUID wishId = java.util.UUID.randomUUID();
         // A LIVE wish: the shimmer ends itself for any wish that is not (WishShimmer.onServerTick).
         com.moddingfromamod.marshal.Marshal.global().submit(wishId, kid.getUUID(), "make me a boss");
-        com.moddingfromamod.marshal.Marshal.global().assign("gt-boss-wished-" + helper.getLevel().getGameTime(), wishId);
+        com.moddingfromamod.marshal.Marshal.global().assign(TestIds.id("gt-boss-wished-"), wishId);
         WishShimmer.begin(wishId, java.util.List.of(id), helper.getLevel().getGameTime());
         wish(helper, id);
         java.util.concurrent.atomic.AtomicInteger quietTicks = new java.util.concurrent.atomic.AtomicInteger();
@@ -163,7 +164,7 @@ public final class RigPowersGameTest {
                 helper.assertTrue(RigPowers.barOf(c) != null, Component.literal("his boss has no bar before the wish"));
                 com.moddingfromamod.marshal.Marshal.global().submit(wishId, kid.getUUID(), "make my boss bigger");
                 var r = com.moddingfromamod.marshal.Marshal.global().assign(
-                        "gt-boss-edited-" + helper.getLevel().getGameTime(), wishId);
+                        TestIds.id("gt-boss-edited-"), wishId);
                 r.about(id);   // what plan_wish's 'about' records
                 run.set(r);
                 helper.fail(Component.literal("the wish just planned"));

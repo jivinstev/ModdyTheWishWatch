@@ -806,6 +806,7 @@ public class VanillaCarrierAbilityGameTest {
         // guessing which tick we started on.
         helper.runAfterDelay(onTheSecond + 60L, () -> {
             try {
+                // clock-id: ok a diagnostic message, not an id
                 String seen = " [gameTime=" + level.getGameTime()
                         + " inList=" + (p.getServer() != null
                                 && p.getServer().getPlayerList().getPlayer(p.getUUID()) != null)

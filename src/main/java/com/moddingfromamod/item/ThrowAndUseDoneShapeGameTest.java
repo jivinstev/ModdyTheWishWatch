@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -107,7 +108,7 @@ public final class ThrowAndUseDoneShapeGameTest {
         }
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = player(helper, feet);
-        ItemStack stack = made(helper, p, what + " " + helper.getLevel().getGameTime(), "on_throw_land", base, 4);
+        ItemStack stack = made(helper, p, what + TestIds.id(" "), "on_throw_land", base, 4);
         if (stack.isEmpty()) {
             MockPlayerNetwork.remove(p);
             return;
@@ -193,7 +194,7 @@ public final class ThrowAndUseDoneShapeGameTest {
         }
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = player(helper, feet);
-        ItemStack horn = made(helper, p, "Glow Horn " + helper.getLevel().getGameTime(), "on_use_done",
+        ItemStack horn = made(helper, p, TestIds.id("Glow Horn "), "on_use_done",
                 "minecraft:goat_horn", 1);
         if (horn.isEmpty()) {
             MockPlayerNetwork.remove(p);
@@ -227,7 +228,7 @@ public final class ThrowAndUseDoneShapeGameTest {
             return;
         }
         JsonObject o = new JsonObject();
-        o.addProperty("name", "Ride Snowball " + helper.getLevel().getGameTime());
+        o.addProperty("name", TestIds.id("Ride Snowball "));
         o.addProperty("icon", "orb");
         o.addProperty("colour", "#40C0FF");
         o.addProperty("shape", "thrown");

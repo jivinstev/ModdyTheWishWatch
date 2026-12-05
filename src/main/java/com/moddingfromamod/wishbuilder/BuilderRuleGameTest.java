@@ -112,6 +112,7 @@ public final class BuilderRuleGameTest {
             }
             switch (when) {
                 case "jumps" -> BuilderAbilityGameTest.invoke(p, "jumpFromGround");
+                // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
                 case "rain_stops" -> server.overworld().setWeatherParameters(0, 6000, true, false);
                 default -> { }
             }

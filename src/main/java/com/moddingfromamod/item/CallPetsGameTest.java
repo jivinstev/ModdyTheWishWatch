@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -139,7 +140,7 @@ public final class CallPetsGameTest {
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = owner(helper, feet);
         try {
-            ItemStack whistle = made(helper, p, "Wolf Whistle " + helper.getLevel().getGameTime(), "held", null, "wolf");
+            ItemStack whistle = made(helper, p, TestIds.id("Wolf Whistle "), "held", null, "wolf");
             Pets pets = pets(helper, p);
             p.getInventory().clearContent();
             p.setItemInHand(InteractionHand.MAIN_HAND, whistle);
@@ -160,7 +161,7 @@ public final class CallPetsGameTest {
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = owner(helper, feet);
         try {
-            ItemStack horn = made(helper, p, "Pet Horn " + helper.getLevel().getGameTime(), "on_use_done",
+            ItemStack horn = made(helper, p, TestIds.id("Pet Horn "), "on_use_done",
                     "minecraft:goat_horn", "any");
             Pets pets = pets(helper, p);
             p.getInventory().clearContent();
@@ -198,7 +199,7 @@ public final class CallPetsGameTest {
                         com.moddingfromamod.wishbuilder.LibraryPresets.SHIPPED).stream()
                 .filter(c -> c.tool().equals("make_item")).findFirst()
                 .orElseThrow(() -> GameTestCompat.assertion("the Builder's horn lowers to no make_item")).args();
-        String name = "Builder Horn " + helper.getLevel().getGameTime();
+        String name = TestIds.id("Builder Horn ");
         args.addProperty("name", name);
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = owner(helper, feet);

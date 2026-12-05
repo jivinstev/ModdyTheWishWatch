@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -105,7 +106,7 @@ public final class TriggerCorpusMatrixGameTest {
 
     /** make_item + the real give, one stack in his main hand; the shape as make_item BUILDS it. */
     private static ItemStack make(GameTestHelper helper, ServerPlayer p, Pair pair, String shape, int count) {
-        String name = "Matrix " + pair.base().substring(10) + " " + helper.getLevel().getGameTime();
+        String name = "Matrix " + pair.base().substring(10) + TestIds.id(" ");
         JsonObject o = new JsonObject();
         o.addProperty("name", name);
         o.addProperty("icon", "wand");

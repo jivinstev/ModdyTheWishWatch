@@ -1,5 +1,6 @@
 package com.moddingfromamod.test.contract;
 
+import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -587,7 +588,7 @@ public final class ContractWorldGameTest {
         final net.minecraft.world.entity.Entity naturalPig = natural;
         helper.assertFalse(com.moddingfromamod.world.Wished.isWished(naturalPig), Component.literal("a natural pig is nobody's wish"));
         // the Magician: a plain mob its command summons, inside its wish's scope
-        String wish = "gtcontract-wished-" + System.nanoTime();
+        String wish = TestIds.id("gtcontract-wished-");
         Set<java.util.UUID> before = wishedNear(helper, p);
         com.moddingfromamod.mob.SpawnScope.during(wish, com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, () ->
                 com.moddingfromamod.wish.WishExecutor.runOne(server, level, at, null, "summon minecraft:pig ~2 ~ ~ {NoAI:1b}"));
@@ -1159,7 +1160,7 @@ public final class ContractWorldGameTest {
         AtomicReference<String> id = new AtomicReference<>();
         AtomicReference<Double> small = new AtomicReference<>();
         AtomicReference<Integer> step = new AtomicReference<>(0);
-        StringBuilder chat = new StringBuilder();
+        AtomicReference<com.moddingfromamod.wish.LiveFit.Refit> refit = new AtomicReference<>();
         AtomicReference<Integer> toldBefore = new AtomicReference<>(0);
         com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
             BuilderMake.Result r = made.get();
@@ -1182,9 +1183,8 @@ public final class ContractWorldGameTest {
                     helper.assertTrue(scale < species.scale() - 1e-6,
                             Component.literal("the first round: it stands at size step 3, smaller than asked: " + scale));
                     small.set(scale);
-                    said(p, chat);
-                    toldBefore.set(count(chat.toString(), com.moddingfromamod.wish.LiveFit.UNLEASHED));
-                    ContractWorld.round(p.getUUID(), 2);   // RAISE: every size
+                    toldBefore.set(count(told(p), com.moddingfromamod.wish.LiveFit.UNLEASHED));
+                    refit.set(ContractWorld.round(p.getUUID(), 2));   // RAISE: every size
                     step.set(1);
                     helper.fail(Component.literal("waiting for it to grow"));
                 }
@@ -1192,18 +1192,26 @@ public final class ContractWorldGameTest {
                     helper.assertTrue(Math.abs(scale - species.scale()) < 1e-6,
                             Component.literal("raised, the cat standing there grows to its asked size: " + scale + " of "
                                     + species.scale()));
-                    helper.assertTrue(count(said(p, chat), com.moddingfromamod.wish.LiveFit.UNLEASHED) == toldBefore.get() + 1,
-                            Component.literal("told once: " + chat));
-                    toldBefore.set(count(chat.toString(), com.moddingfromamod.wish.LiveFit.HELD_DOWN));
-                    ContractWorld.round(p.getUUID(), 1);   // LOWER: back to size step 3
+                    // PROBE (a 1-in-95 flake: the cat grew, yet "told once" read the shrink line only). Say first what
+                    // the refit counted, from the in-memory chat list, so the next failure names which of
+                    // "the refit saw the cat as unchanged" / "the player was not told" / "the line was swept" it was.
+                    helper.assertTrue(refit.get() != null && refit.get().raised() >= 1,
+                            Component.literal("the raise's refit counted the cat as raised: " + refit.get()
+                                    + " (same = the refit did not see it as moved); chat: " + MockPlayerNetwork.chat(p)));
+                    helper.assertTrue(count(told(p), com.moddingfromamod.wish.LiveFit.UNLEASHED) == toldBefore.get() + 1,
+                            Component.literal("told once: " + MockPlayerNetwork.chat(p) + " (refit " + refit.get() + ")"));
+                    toldBefore.set(count(told(p), com.moddingfromamod.wish.LiveFit.HELD_DOWN));
+                    refit.set(ContractWorld.round(p.getUUID(), 1));   // LOWER: back to size step 3
                     step.set(2);
                     helper.fail(Component.literal("waiting for it to shrink"));
                 }
                 default -> {
                     helper.assertTrue(Math.abs(scale - small.get()) < 1e-6,
                             Component.literal("lowered, it shrinks back: " + scale + ", was " + small.get()));
-                    helper.assertTrue(count(said(p, chat), com.moddingfromamod.wish.LiveFit.HELD_DOWN) == toldBefore.get() + 1,
-                            Component.literal("told once: " + chat));
+                    helper.assertTrue(refit.get() != null && refit.get().lowered() >= 1,
+                            Component.literal("the lower's refit counted the cat as lowered: " + refit.get()));
+                    helper.assertTrue(count(told(p), com.moddingfromamod.wish.LiveFit.HELD_DOWN) == toldBefore.get() + 1,
+                            Component.literal("told once: " + MockPlayerNetwork.chat(p) + " (refit " + refit.get() + ")"));
                 }
             }
         });
@@ -1387,7 +1395,7 @@ public final class ContractWorldGameTest {
                                 Component.literal("Give me one is stamped as the kept thing given again: " + now.keySet()));
                         before.set(now.keySet());
                         // the Magician's hand-over: a made item handed over by its give command inside its wish's scope
-                        String magicianWish = "gt-contract-magician-" + System.nanoTime();
+                        String magicianWish = TestIds.id("gt-contract-magician-");
                         var ran = com.moddingfromamod.mob.SpawnScope.during(magicianWish,
                                 com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER,
                                 () -> com.moddingfromamod.wish.WishExecutor.runOne(server, level, p.position(), p,
@@ -1397,7 +1405,7 @@ public final class ContractWorldGameTest {
                         helper.assertTrue(now.containsKey(magicianWish), Component.literal("the Magician's hand-over says its wish: "
                                 + now.keySet()));
                         // a plain vanilla gift handed over the same way is NOT stamped: it keeps stacking with his own
-                        String giftWish = "gt-contract-gift-" + System.nanoTime();
+                        String giftWish = TestIds.id("gt-contract-gift-");
                         com.moddingfromamod.mob.SpawnScope.during(giftWish,
                                 com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER,
                                 () -> com.moddingfromamod.wish.WishExecutor.runOne(server, level, p.position(), p,
@@ -1462,6 +1470,11 @@ public final class ContractWorldGameTest {
                 + carRating + " vs " + sameAsAFighter));
         helper.assertTrue(ContractWorld.rating(m) >= 2, Component.literal("fights + strong by its moves: " + ContractWorld.rating(m)));
         helper.succeed();
+    }
+
+    /** Every chat line this mock was sent, from the in-memory list (not the channel, which a flush can miss). */
+    private static String told(ServerPlayer p) {
+        return String.join("\n", MockPlayerNetwork.chat(p));
     }
 
     private static int count(String in, String what) {
