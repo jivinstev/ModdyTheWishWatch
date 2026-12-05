@@ -6279,22 +6279,19 @@
      "from": "26.2",
      "head_cascade": false
     },
-    "finished": "2026-12-05T08:40:09Z",
+    "finished": "2026-12-05T08:49:07Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@26.3:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by Moddy-Worlds@26.3_mergeup+fix; runs again",
+    "note": "fork-branches.py exit 1: fork-branches: --apply-decisions: merging the decisions up and re-planning (cascade --apply) |  | | version | result | detail | | |---|---|---| | | 26.3 | up to date | - | | fork-branches: cascade plan: /home/user/Moddy-Worlds/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated)",
     "phase": "upstream",
-    "pid": 22182,
-    "pstart": "1999148",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.3_mergeup.log"
     },
     "started": "2026-12-05T08:47:56Z",
-    "status": "running",
+    "status": "failed",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -6635,5 +6632,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T08:48:16Z"
+ "updated_at": "2026-12-05T08:49:07Z"
 }
