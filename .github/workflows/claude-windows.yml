@@ -1,14 +1,16 @@
-# Claude Code on Windows, Haiku only: a real Windows runner installs Claude Code the way a player does (its own
-# installer, `irm https://claude.ai/install.ps1 | iex`), then
+# Claude Code and Muse Code on Windows: a real Windows runner installs each the way a player does (its own installer:
+# `irm https://claude.ai/install.ps1 | iex`, `irm https://dev.meta.ai/install.ps1 | iex`), then
 #   smoke: ClaudeWindowsLiveSmokeTest checks the mod finds claude.exe unaided (ClaudeCli.locate()), the Magician setup's
 #          program check says it works on the API key, and a helper-shaped Haiku call gets back words cmd.exe would
 #          have re-read, unchanged;
-#   wish:  one REAL wish on a headless dedicated server (Gate C-and-a-half: HeadlessWishProbe), the wish worker forced
-#          to Haiku (-Dmoddingfromamod.model), so the whole Claude path runs on Windows: the `claude --bg` worker, its
-#          hook, the MCP tools, the safety graders.
-# Every model call is Haiku: a few cents a run.
+#   wish:  one REAL wish on a headless dedicated server (Gate C-and-a-half: HeadlessWishProbe), once per program:
+#          claude: the worker forced to Haiku (-Dmoddingfromamod.model): the `claude --bg` worker, its hook, the MCP
+#                  tools, the safety graders;
+#          muse:   the server file picks Muse Spark 1.2 Contributor + Ember on MUSE_API_KEY, so the dedicated server's
+#                  Magician start-up check runs first (every grader, a forced refusal, a test wish), then the wish.
+# Claude calls are Haiku only, Muse calls Spark Contributor and Ember: a few cents a run.
 #
-# The key is ANTHROPIC_API_KEY in the `real-wishes` environment (Settings -> Environments): a CI-only key in a
+# The keys are ANTHROPIC_API_KEY and MUSE_API_KEY in the `real-wishes` environment (Settings -> Environments): a CI-only key in a
 # spend-limited workspace, never a workflow input (a public repository shows inputs on the run page) and never a
 # repository secret. The environment's deployment rules decide which branches may use it.
 name: Claude Code on Windows
@@ -93,11 +95,15 @@ jobs:
           if-no-files-found: warn
 
   wish:
-    name: One real wish on Windows (Claude Code, Haiku)
+    name: One real wish on Windows (${{ matrix.program }})
     needs: smoke
     runs-on: windows-latest
     environment: real-wishes
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        program: [claude, muse]
     defaults:
       run:
         shell: bash
@@ -110,8 +116,16 @@ jobs:
           distribution: temurin
           java-version: "21"
       - name: Install Claude Code with its Windows installer, as a player does
+        if: matrix.program == 'claude'
         shell: pwsh
         run: irm https://claude.ai/install.ps1 | iex
+      - name: Install Muse Code with its Windows installer, as a player does
+        if: matrix.program == 'muse'
+        shell: pwsh
+        env:
+          MUSE_LOGIN: "0"               # never start a device sign-in on a runner
+          MUSE_NO_MODIFY_PATH: "1"
+        run: irm https://dev.meta.ai/install.ps1 | iex
       - uses: actions/cache@v6
         with:
           path: |
@@ -121,56 +135,82 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-${{ runner.arch }}-
       - name: Maven Central through its public mirror
         run: mkdir -p ~/.gradle/init.d && cp .github/gradle/central-mirror.init.gradle ~/.gradle/init.d/
-      - name: A real wish on a headless server, the worker on Haiku (HeadlessWishProbe)
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: The server's Magician picks (muse only; claude forces Haiku with -Dmoddingfromamod.model)
+        if: matrix.program == 'muse'
         run: |
-          [ -n "$ANTHROPIC_API_KEY" ] || { echo "::error::no ANTHROPIC_API_KEY in the real-wishes environment"; exit 1; }
+          mkdir -p run/config
+          cat > run/config/moddingfromamod-server.toml <<'TOML'
+          [magician]
+          enabled = true
+          provider = "muse"
+          mode = "api"
+          model = "muse-spark-1.2-contributor"
+          cheapModel = "muse-ember-1.0"
+          fallback = "none"
+          cheapFallback = "none"
+          TOML
+          sed -i 's/^          //' run/config/moddingfromamod-server.toml
+          cat run/config/moddingfromamod-server.toml
+      - name: A real wish on a headless server (HeadlessWishProbe)
+        env:
+          ANTHROPIC_API_KEY: ${{ matrix.program == 'claude' && secrets.ANTHROPIC_API_KEY || '' }}
+          MUSE_API_KEY: ${{ matrix.program == 'muse' && secrets.MUSE_API_KEY || '' }}
+        run: |
+          if [ "${{ matrix.program }}" = claude ]; then
+            [ -n "$ANTHROPIC_API_KEY" ] || { echo "::error::no ANTHROPIC_API_KEY in the real-wishes environment"; exit 1; }
+            picks="model=claude-haiku-5-5,effort=low,"
+          else
+            [ -n "$MUSE_API_KEY" ] || { echo "::error::no MUSE_API_KEY in the real-wishes environment"; exit 1; }
+            picks=""
+          fi
           sig="$(cygpath -m "$RUNNER_TEMP")/headless"
           wish=$(printf 'make me a small red pig with a party hat' | base64 | tr -d '\n')
           mkdir -p run && echo 'eula=true' > run/eula.txt     # the dedicated server stops without it
+          echo "SIG=$sig" >> "$GITHUB_ENV"
           set +e
           timeout 55m ./gradlew runServer -Pstore_jar=false --console=plain \
-            -Ptestprops="agent=on,model=claude-haiku-5-5,effort=low,headlesswish=$wish,headlesswishsig=$sig,headlesswishtimeout=1200" \
+            -Ptestprops="agent=on,${picks}headlesswish=$wish,headlesswishsig=$sig,headlesswishtimeout=1200" \
             2>&1 | tee "$RUNNER_TEMP/server.out"
           set -e
-          echo "SIG=$sig" >> "$GITHUB_ENV"
       - name: The verdict
         if: ${{ !cancelled() }}
         run: |
           {
-            echo '#### Claude Code on Windows: one real wish (Haiku)'
+            echo '#### One real wish on Windows (${{ matrix.program }})'
             echo '```'
             cat "$SIG/result" 2>/dev/null || echo "no verdict file"
-            grep -a -E '\[headlesswish\]|wish agent|could not (start|find)|Workspace not trusted|not logged in' \
-              "$RUNNER_TEMP/server.out" | tail -40 || true
+            grep -a -E '\[headlesswish\]|wish agent|could not (start|find)|Workspace not trusted|not logged in|settings: ' \
+              "$RUNNER_TEMP/server.out" | tail -60 || true
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
           grep -q '^PASS' "$SIG/result"
-      - name: Gather the logs (any file holding the key is dropped, never uploaded)
+      - name: Gather the logs (any file holding a key is dropped, never uploaded)
         if: ${{ !cancelled() }}
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ matrix.program == 'claude' && secrets.ANTHROPIC_API_KEY || '' }}
+          MUSE_API_KEY: ${{ matrix.program == 'muse' && secrets.MUSE_API_KEY || '' }}
         run: |
           out="$RUNNER_TEMP/wish-logs"; mkdir -p "$out"
           cp "$RUNNER_TEMP/server.out" "$out/" 2>/dev/null || true
           cp -r "$SIG" "$out/headless" 2>/dev/null || true
           cp run/logs/latest.log "$out/" 2>/dev/null || true
-          find run ~/.moddingfromamod -maxdepth 4 -name 'agent*.log' -exec cp --parents {} "$out/" \; 2>/dev/null || true
-          if [ -n "$ANTHROPIC_API_KEY" ]; then
-            { grep -rlF -- "$ANTHROPIC_API_KEY" "$out" || true; } | while read -r f; do echo "dropped (held the key): $f"; rm -f "$f"; done
-          fi
+          find run ~/.moddingfromamod -maxdepth 5 \( -name 'agent*.log' -o -name '*.log' -path '*muse*' \) \
+            -exec cp --parents {} "$out/" \; 2>/dev/null || true
+          for k in "$ANTHROPIC_API_KEY" "$MUSE_API_KEY"; do
+            [ -n "$k" ] || continue
+            { grep -rlF -- "$k" "$out" || true; } | while read -r f; do echo "dropped (held a key): $f"; rm -f "$f"; done
+          done
           find "$out" -type f | head -50
-          # the workers' own words, here in the job log (GitHub masks the key in a log; an artifact it does not)
-          for f in $(find "$out" -name 'agent*.log'); do echo "===== $f"; tail -c 6000 "$f"; echo; done
-          echo "===== claude agents"
-          for d in ~/.moddingfromamod/session-*/; do echo "-- $d"; ls -la "$d" | head -40; done
-          claude_exe="$USERPROFILE/.local/bin/claude.exe"
-          timeout 60 "$claude_exe" agents --json 2>&1 | head -c 4000 || true
+          # the workers' own words, here in the job log (GitHub masks the keys in a log; an artifact it does not)
+          for f in $(find "$out" -name '*.log' ! -name latest.log); do echo "===== $f"; tail -c 6000 "$f"; echo; done
+          if [ "${{ matrix.program }}" = claude ]; then
+            echo "===== the trusted folders Claude Code has on record (paths only)"
+            python -c "import json,os; p=os.path.expanduser('~/.claude.json'); print(list(json.load(open(p)).get('projects',{}).keys()) if os.path.exists(p) else 'no ~/.claude.json')" || true
+          fi
       - name: Wish logs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v5
         with:
-          name: claude-windows-wish-logs
+          name: wish-logs-${{ matrix.program }}
           path: ${{ runner.temp }}/wish-logs
           if-no-files-found: warn

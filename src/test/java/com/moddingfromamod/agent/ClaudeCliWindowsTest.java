@@ -68,6 +68,15 @@ class ClaudeCliWindowsTest {
         org.junit.jupiter.api.Assertions.assertTrue(line < 32_767, "the Windows command line still fits: " + line);
     }
 
+    @Test
+    void aWindowsFolderIsTrustedUnderBothSpellings() {
+        String dir = "C:\\Users\\runneradmin\\.moddingfromamod\\session-25585";
+        List<String> keys = com.moddingfromamod.worker.WorkspaceTrustKeys.of(dir, true);
+        assertEquals(List.of(dir, "C:/Users/runneradmin/.moddingfromamod/session-25585"), keys);
+        assertEquals(List.of("/home/me/.moddingfromamod/session-1"),
+                com.moddingfromamod.worker.WorkspaceTrustKeys.of("/home/me/.moddingfromamod/session-1", false));
+    }
+
     private static Path file(Path p) throws IOException {
         Files.createDirectories(p.getParent());
         Files.writeString(p, "");
