@@ -5462,15 +5462,14 @@
     ],
     "dispatched": "2026-12-05T08:07:46Z",
     "extra": {},
-    "finished": "2026-12-05T08:07:46Z",
+    "finished": "2026-12-05T08:12:52Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:release",
     "kind": "tool",
     "lock": false,
-    "note": "Moddy-Worlds@1.21.11_release+fix: re-run of the identical tree",
+    "note": "pre-release arena-0.1.9-mc1.21.11, isle-0.1.8-mc1.21.11",
     "phase": "overhead",
-    "rerun_after_fail": " isle (NeoForge 21.11.45 (Minecraft 1.21.11)) push success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47496622484; Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) push failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47496622488): it blocks the pre-releases' promotion",
     "result": {
      "after_merge:arena": [],
      "after_merge:isle": [],
@@ -5478,14 +5477,20 @@
      "dispatched_at:isle": "2026-12-05T08:02:39Z",
      "dispatching_at:arena": "2026-12-05T07:57:32Z",
      "dispatching_at:isle": "2026-12-05T08:02:39Z",
+     "flaky": "passed on re-run of the identical tree, after an in-gate failure:  isle (NeoForge 21.11.45 (Minecraft 1.21.11)) push success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47496622484; Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) push failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47496622488): it blocks the pre-releases' promotion",
      "from_run:arena": null,
      "from_run:isle": null,
      "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_release.log",
      "released_sha:arena": "d766229b6173fad73d7b110682d92bfdc06ab400",
-     "released_sha:isle": "d766229b6173fad73d7b110682d92bfdc06ab400"
+     "released_sha:isle": "d766229b6173fad73d7b110682d92bfdc06ab400",
+     "tag": "arena-0.1.9-mc1.21.11",
+     "tags": {
+      "arena": "arena-0.1.9-mc1.21.11",
+      "isle": "isle-0.1.8-mc1.21.11"
+     }
     },
-    "started": "2026-12-05T08:07:46Z",
-    "status": "pending",
+    "started": "2026-12-05T08:12:48Z",
+    "status": "ok",
     "step": "release",
     "version": "1.21.11"
    },
@@ -6606,5 +6611,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T08:12:46Z"
+ "updated_at": "2026-12-05T08:12:52Z"
 }
