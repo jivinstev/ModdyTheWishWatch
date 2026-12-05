@@ -6325,18 +6325,17 @@
     },
     "finished": "2026-12-05T09:18:51Z",
     "fixes": 2,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:repin",
     "kind": "tool",
     "lock": false,
-    "note": "the fork's after_repin command `python3 tools/core-pins.py --write` failed in /home/user/Moddy-Worlds/build/fork-branches/26.3: core-pins.py exit 1: s/build/fork-branches/26.3 --target 26.3 --run --kit-version 105 | fork-branches: neoforge-26.3 (arena): python3 tools/port-ci.py --repo <its checkout> --modid moddyarena --mod-dir arena --also-path shared --also-path gradle --also-path gradlew --dep-jar jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.23-mc26.3/moddingfromamod-1.0.23%2Bmc26.3.jar=com.moddingfromamod:moddingfromamod:1.0.23-mc26.3 --gatec launch,spawn --kit-version 105 --branch neoforge-26.3 | committed .github/workflows/port-ci-arena.yml on neoforge-26.3 | fork-branches: committed on neoforge-26.3 in /home/user/Moddy-Worlds/build/fork-branches/26.3; nothing pushed: git push origin neoforge-26.3 | $ /usr/local/bin/python3 tools/core-pins.py --write | core-pins: isle: no .github/workflows/port-ci-isle.yml (generate it with MMVU's tools/port-ci.py --mod-dir isle ... --dep-jar ..., or tools/core-pins.py --set isle <core tag>)",
+    "note": "fixed by Moddy-Worlds@26.3_repin+fix; runs again",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.3_repin.log"
     },
     "started": "2026-12-05T09:18:54Z",
-    "status": "running",
+    "status": "pending",
     "step": "repin",
     "version": "26.3"
    },
@@ -6643,5 +6642,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T09:19:14Z"
+ "updated_at": "2026-12-05T09:20:37Z"
 }
