@@ -63,7 +63,7 @@ public class WatchHomeGameTest {
             // 🎒 MY WISH BAG (#203 step 4: it replaced the "My wishes" chest): its button's command opens his bag.
             WatchHome.Act bag = WatchHome.acts(WatchHome.facts(java)).get(0);
             helper.assertTrue(bag.label().equals(WatchHome.MY_BAG), Component.literal("the first button is the bag: " + bag));
-            java.getServer().getCommands().performPrefixedCommand(java.createCommandSourceStack(), bag.command());
+            java.level().getServer().getCommands().performPrefixedCommand(java.createCommandSourceStack(), bag.command());
             helper.assertTrue(java.containerMenu instanceof com.moddingfromamod.bag.WishBagMenu,
                     Component.literal(bag.command() + " opens his Wish Bag: " + java.containerMenu));
             java.closeContainer();
