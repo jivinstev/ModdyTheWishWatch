@@ -581,7 +581,7 @@
   "week": "2026-12-04"
  },
  "host": "vm",
- "pid": 3758,
+ "pid": 190,
  "schema": 1,
  "state": {
   "allow": [
@@ -3975,17 +3975,19 @@
     ],
     "dispatched": "2026-12-05T01:17:43Z",
     "extra": {},
-    "finished": "2026-12-05T01:19:03Z",
+    "finished": "2026-12-05T03:17:11Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:ci",
     "kind": "tool",
     "lock": false,
-    "note": "retried at 2026-12-05T03:16:56Z: see the owner's decision in the job",
+    "note": "PR #79 CI: Port CI arena (NeoForge 21.8.57 (Minecraft 1.21.8)) pull_request success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47459246996; Release line follows main pull_request failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47459246943; Port CI isle (NeoForge 21.8.57 (Minecraft 1.21.8)) pull_request success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47459246922",
     "phase": "overhead",
-    "result": {},
-    "started": "2026-12-05T01:17:43Z",
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ci.log"
+    },
+    "started": "2026-12-05T03:17:10Z",
+    "status": "failed",
     "step": "ci",
     "version": "1.21.8"
    },
@@ -5892,5 +5894,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T03:16:56Z"
+ "updated_at": "2026-12-05T03:17:11Z"
 }
