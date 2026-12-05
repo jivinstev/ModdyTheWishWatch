@@ -39,7 +39,7 @@ public final class JoinIntro {
             "✍ Open him, type what you want in plain words, and send it. "
                     + "A long wish? Type /wish and your words in chat.",
             "✨ What Moddy makes goes in your hotbar, and the rest goes in your Wish Bag (slot 2).",
-            "📚 Everything you wished for is in \"My wishes\", so you can make it again with one press.",
+            "🎒 Everything you wished for is a wish in your Wish Bag: use it to make another one.",
             "↩ Not what you wanted? Press \"Undo my last wish\". "
                     + "Type /moddy help to see all this again.");
 

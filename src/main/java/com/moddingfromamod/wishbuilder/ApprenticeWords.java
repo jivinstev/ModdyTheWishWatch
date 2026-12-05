@@ -46,11 +46,11 @@ public final class ApprenticeWords {
     public static final String TAG_CHANGE_AFTER = "You can change it after.";
     /**
      * Said when an Apprentice make stands and its thing can be changed (not a real mob): where, and that the first
-     * change is free until his next wish ({@link FreeEdit}). No mouse button is named: a press opens the
-     * thing's page on every edition.
+     * change is free until his next wish ({@link FreeEdit}). Since #203 step 4 a thing has no page of its own: the
+     * change is wished, in his words, and {@code Rewish} reads it.
      */
     public static final String CHANGE_IT_FREE =
-            "Want to change it? Press it on your watch, then ✦ Change it. Free until you wish again.";
+            "Want to change it? Wish for the change, like \"make it red\". Free until you wish again.";
 
     /** The first line for this answer. */
     public static String hello(BuilderTree tree, Apprentice.Answer answer) {
@@ -104,15 +104,29 @@ public final class ApprenticeWords {
     /** Nothing he named is in Moddy's Parts. Honest: no tile is stretched to fit. */
     public static final String OUT = "✨ That one isn't in Moddy's Parts, so Moddy's Apprentice has no tile for it.";
     /** No tile fits and the Magician is off (#78): what he can do instead, in a child's words. */
-    public static final String NO_MAGICIAN_TRY = "✨ Try other words, or build it yourself in the 🛠 Wish Builder on your watch!";
+    public static final String NO_MAGICIAN_TRY = "✨ Try other words, or find it in ✦ Browse on your watch!";
+    /** The same, in a world that hides Browse (#203 step 2): only other words. */
+    public static final String NO_MAGICIAN_TRY_WORDS = "✨ Try saying it with other words!";
     /** …and for the host only, where the Magician is turned on; {@link #HOST_TURN_ON} is the link that opens it. */
     public static final String HOST_MAGICIAN_OFF = "✪ The Magician is off. A grown-up can ";
     public static final String HOST_TURN_ON = "turn it on";
     /** The last tile, for a Crafter. */
     public static final String NONE_LABEL = "None of these";
-    public static final List<String> NONE_LORE = List.of("Not what you meant?", "Press to see who can");
+    public static final List<String> NONE_LORE = List.of("Not what you meant?", "Try other words");
     /** "None of these", pressed by a Crafter: honest, and it collects nothing. */
-    public static final String NONE_SAID = "No problem! The Wish Builder on your watch has all of Moddy's Parts.";
+    public static final String NONE_SAID = "No problem! Try saying it with other words.";
+    /**
+     * The way out of a page that was not quite right, where the world shows Browse (#203 step 2, "not what you meant?
+     * browse"): it opens the Builder's menus, every one of Moddy's Parts.
+     */
+    public static final String BROWSE_LABEL = "✦ Browse Moddy's Parts";
+    public static final List<String> BROWSE_LORE = List.of("Not what you meant?", "See everything to pick from");
+    /** Said as Browse opens from the page. */
+    public static final String BROWSE_SAID = "No problem! Here are all of Moddy's Parts.";
+    /** Browse's tile id, on a page whose last tile is the Magician's. */
+    public static final String BROWSE = "browse";
+    /** Browse's picture: the watch's own Builder tile's. */
+    public static final String BROWSE_ICON = com.moddingfromamod.marshal.WatchIcons.BUILDER;
     /** The capped nudge after it: what a Wish Magician could do with those exact words. The link follows. */
     public static final String UPSELL = "A Wish Magician could wish for exactly what you typed. Grown-ups (18+) can become one at ";
     /** The last tile, for a Magician in Apprentice mode: his words go to the agent instead. */
@@ -320,6 +334,17 @@ public final class ApprenticeWords {
     public static PickPage page(BuilderAllowlist allow, LibraryPresets presets, BuilderTree tree, List<Apprentice.Pick> offers,
                                 Apprentice.Answer answer, List<Apprentice.Notes> notes, boolean magician, boolean priced,
                                 boolean magicianSecond) {
+        return page(allow, presets, tree, offers, answer, notes, magician, priced, magicianSecond, false);
+    }
+
+    /**
+     * …and {@code browse} (#203 step 2): where the world shows Browse, a page that was not quite right has a way into
+     * it. Without the Magician, "None of these" BECOMES ✦ Browse (id {@link #NONE}, so a press still answers the
+     * page); with him, ✦ Browse ({@link #BROWSE}) is the page's last tile, after his.
+     */
+    public static PickPage page(BuilderAllowlist allow, LibraryPresets presets, BuilderTree tree, List<Apprentice.Pick> offers,
+                                Apprentice.Answer answer, List<Apprentice.Notes> notes, boolean magician, boolean priced,
+                                boolean magicianSecond, boolean browse) {
         List<PickPage.Tile> tiles = new ArrayList<>();
         for (int i = 0; i < offers.size(); i++) {
             List<String> lore = new ArrayList<>(List.of(TILE_LORE));
@@ -349,16 +374,21 @@ public final class ApprenticeWords {
             }
             tiles.add(new PickPage.Tile(OFFER + i, icon(allow, presets, tree, offers.get(i)), label(tree, offers.get(i)), lore, false));
         }
-        List<String> last = new ArrayList<>(magician ? MAGICIAN_INSTEAD_LORE : NONE_LORE);
+        List<String> last = new ArrayList<>(magician ? MAGICIAN_INSTEAD_LORE : browse ? BROWSE_LORE : NONE_LORE);
         if (magician && priced) {
             last.add(WHOLE_WISH);
         }
-        PickPage.Tile lastTile = new PickPage.Tile(NONE, magician ? "minecraft:nether_star" : "minecraft:barrier",
-                magician ? MAGICIAN_INSTEAD_LABEL : NONE_LABEL, last, false);
+        PickPage.Tile lastTile = magician
+                ? new PickPage.Tile(NONE, "minecraft:nether_star", MAGICIAN_INSTEAD_LABEL, last, false)
+                : browse ? new PickPage.Tile(NONE, BROWSE_ICON, BROWSE_LABEL, last, false)
+                : new PickPage.Tile(NONE, "minecraft:barrier", NONE_LABEL, last, false);
         if (magician && magicianSecond && tiles.size() >= 1) {
             tiles.add(1, lastTile);
         } else {
             tiles.add(lastTile);
+        }
+        if (magician && browse) {
+            tiles.add(new PickPage.Tile(BROWSE, BROWSE_ICON, BROWSE_LABEL, BROWSE_LORE, false));
         }
         return PickPage.of(TITLE, tiles, false);
     }

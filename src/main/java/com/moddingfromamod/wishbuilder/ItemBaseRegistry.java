@@ -12,22 +12,32 @@ import net.minecraft.world.item.GameMasterBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 
 /**
- * <b>Hands the game's items to {@link ItemBases}</b> (#234), once the registries are frozen. The Minecraft-facing half:
+ * <b>Hands the game's items to {@link ItemBases}</b> (#234), as each server starts. The Minecraft-facing half:
  * which items exist, and each one's rarity. It leaves out only what the game itself keeps for operators: an item that
  * places a game-master block (command, structure, jigsaw, test blocks), the debug stick, and a block nobody can break
  * (bedrock, barriers, light blocks), whose wand would put down blocks no player could take away again. Every other
  * rule is {@link ItemBases}'s, where a test can reach it.
+ *
+ * <p><b>Why server start, not common setup</b> (#288): reading an item's rarity reads its default components. On
+ * 1.21.x they are bound when the items register, but on 26.1 and later they are bound only when a server loads its
+ * data, and before that {@code components()} throws {@code Components not bound yet}. {@link ServerAboutToStartEvent}
+ * fires on every version after that data has loaded (the dedicated server and the integrated one both load it first),
+ * and before {@code ServerStartedEvent}, where the Apprentice warms its trees from this list. Nothing reads
+ * {@link ItemBases} before a server is running: every reader is a Builder or Apprentice page, a wish, or a GameTest.
+ * A {@code /reload} needs no second read: the rarity is set in code ({@code Item.Properties.rarity}), not by data, so
+ * a reload cannot change it. Each server start reads it again, which is the same answer in one game.
  */
 public final class ItemBaseRegistry {
 
     private ItemBaseRegistry() {
     }
 
-    public static void onCommonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(ItemBaseRegistry::load);
+    /** On {@code NeoForge.EVENT_BUS}: the server's data is loaded, so every item's components are bound. */
+    public static void onServerAboutToStart(ServerAboutToStartEvent event) {
+        load();
     }
 
     static void load() {

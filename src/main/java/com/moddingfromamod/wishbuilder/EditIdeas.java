@@ -37,6 +37,22 @@ public final class EditIdeas {
         return null;
     }
 
+    /** #202: every idea the editor accepts on this make, in a fixed order (the caller chooses among them). */
+    public static List<Idea> accepted(BuilderAllowlist allow, LibraryPresets presets, String id, BuilderSpec spec) {
+        List<Idea> out = new ArrayList<>();
+        for (Idea idea : candidates(spec, presets)) {
+            if (BuilderEdit.apply(allow, presets, id, spec, idea.ops()).ok()) {
+                out.add(idea);
+            }
+        }
+        return out;
+    }
+
+    /** #202: how he says this make in a sentence ("my whale", "Sparky"). */
+    public static String said(BuilderSpec spec) {
+        return name(spec, LibraryPresets.SHIPPED);
+    }
+
     /** Every change worth suggesting for this kind, before the editor is asked which it accepts. */
     static List<Idea> candidates(BuilderSpec spec) {
         return candidates(spec, LibraryPresets.SHIPPED);
@@ -98,10 +114,19 @@ public final class EditIdeas {
      */
     static String name(BuilderSpec spec, LibraryPresets presets) {
         String n = spec.name().strip();
+        return said(n, n.isEmpty() || BuilderNames.isModdys(spec, presets, n), spec.kind().id().replace('_', ' '));
+    }
+
+    /**
+     * #202: the same rule for any thing of his, by its name alone. {@code moddys}: Moddy gave the name (a name he
+     * chose is said bare); {@code kind}: the word for it when it has no name ("creature").
+     */
+    public static String said(String name, boolean moddys, String kind) {
+        String n = name == null ? "" : name.strip();
         if (n.isEmpty()) {
-            return "my " + spec.kind().id().replace('_', ' ');
+            return "my " + kind;
         }
-        if (!BuilderNames.isModdys(spec, presets, n)) {
+        if (!moddys) {
             return n;   // a name he chose: said as he wrote it
         }
         if (n.contains(" the ")) {
@@ -116,6 +141,25 @@ public final class EditIdeas {
         return "my " + said;
     }
 
+    /**
+     * #202: ideas for a thing the Magician made, which the Builder's editor does not hold: only the changes a typed
+     * change makes on such a thing at once, with no model (its colours; a creature's size). {@code what} is the
+     * re-wish reader's word for it (creature, building, item).
+     */
+    public static List<Idea> forMagician(String what, String it) {
+        List<Idea> out = new ArrayList<>();
+        if ("creature".equals(what)) {
+            out.add(new Idea("Make " + it + " bigger", List.of(BuilderEdit.Op.step("size", 1))));
+            out.add(new Idea("Make " + it + " smaller", List.of(BuilderEdit.Op.step("size", -1))));
+        }
+        for (Schemes.Scheme s : Schemes.ALL) {
+            if (IDEA_SOLIDS.contains(s.id()) && !it.toLowerCase(java.util.Locale.ROOT).contains(s.id())) {
+                out.add(new Idea(colour(it, s), List.of(BuilderEdit.Op.set("scheme", s.id()))));   //: plain colours
+            }
+        }
+        return out;
+    }
+
     static String name(BuilderSpec spec) {
         return name(spec, LibraryPresets.SHIPPED);
     }
@@ -128,7 +172,7 @@ public final class EditIdeas {
      * colours", and a colour that IS one word as one: "Make my whale gold".
      */
     /** the solids an idea may suggest. */
-    static final java.util.Set<String> IDEA_SOLIDS = java.util.Set.of("red", "blue", "green", "black", "white", "pink");
+    public static final java.util.Set<String> IDEA_SOLIDS = java.util.Set.of("red", "blue", "green", "black", "white", "pink");
 
     static String colour(String it, Schemes.Scheme s) {
         return Schemes.solid(s.id()) ? "Make " + it + " " + s.label().toLowerCase(java.util.Locale.ROOT)
