@@ -30,8 +30,11 @@ after it was written.
 2. **Stage the stranger yourself, as a permanent control.** A cow you do not own, an ownerless thing, a block at a
    neighbour's offset, a wish you did not submit. Make it *newer* than your subject and past any cap, or it proves
    nothing. The leaky version of the assertion then goes red every run.
-3. **Undo on every ending.** `MockPlayerNetwork.afterTest(helper, …)` runs on pass, fail and timeout. Cleanup inside a
-   `succeedWhen` lambda runs only on success. A reset restores the default, never `null`.
+3. **Undo on every ending.** `MockPlayerNetwork.afterTest(helper, …)` runs on pass, fail and timeout; a test that changes shared state registers
+   its cleanup there ⚙. Cleanup inside a `succeedWhen` lambda runs only on success. A reset restores the default, never
+   `ForTest(null)` ⚙ (both `SourceRuleSweepTest`). A listener is a static nested class you can unregister, never an
+   anonymous one ⚙ (`SourceRuleSweepTest`): an anonymous listener outlives its test and the heap grows until the run
+   dies.
 4. **Use the per-test seams.** Species `SpeciesForTest.put` ⚙ (`SpeciesCleanupRuleTest`); events
    `EventsForTest.endsWithTheTest`; builds `BuilderMakeGameTest.takeDownWhenDone`; your own wish `Marshal.forTest`.
    Never wipe a global ⚙ (`SourceRuleSweepTest`). A test that wants an empty table calls that table's test method
@@ -40,10 +43,12 @@ after it was written.
    whatever another test left. Use your own `marshal.submit` + `assign`, or
    `MockPlayerNetwork.inLevel(helper, name)` with a name of your own.
 6. **Ids never come from world values or clocks.** Not game time, not a position, not `nanoTime() % N`: a fixed
-   prefix plus a counter. (A `…_<gameTime>` id once read as a product suffix and was stripped.)
+   prefix plus a counter, `testing/TestIds.id(prefix)` ⚙ (`SourceRuleSweepTest`). (A `…_<gameTime>` id once read as a
+   product suffix and was stripped.)
 7. **Wait on the thing, not on tick N.** `startSequence().thenWaitUntil(...)` or `RealTime.succeedWhen` ⚙
    (`runAfterDelay` must not wait for a job). Wait for setup to have APPLIED (a function loaded, chunks ticking, a
-   pose settled) before you act.
+   pose settled) before you act. Evidence that lives a few ticks (a bolt, a fire) is watched on every tick with
+   `testing/Witness`, not by a poller that may look too late.
 8. **Fail fast once the verdict is final.** A check that can no longer pass polls to the wall-clock floor and reports
    only its last tick. Record the first failing clause and fail then, naming every value.
 
@@ -61,7 +66,8 @@ after it was written.
 **Wish and pipeline GameTests**
 
 12. **Every wish you start ends with your test.** `TestHygiene` finishes runs your body's thread submitted; anything a
-    driver thread, listener or `runAfterDelay` submits is yours to finish. Start an async make once
+    driver thread, listener or `runAfterDelay` submits is yours to finish. A wish still live when your test ends is
+    logged `[gt-hygiene]` and recorded as `leakedLiveWish` in the run record ⚙, naming your test. Start an async make once
     (`AtomicBoolean.compareAndSet`), never on "not busy and no result yet" (#251).
 
 **Datapack-dependent GameTests**
