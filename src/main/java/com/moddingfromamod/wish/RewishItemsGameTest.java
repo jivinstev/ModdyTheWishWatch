@@ -61,42 +61,43 @@ public final class RewishItemsGameTest {
                         wrong.set("the crown was not made: " + made.detail());
                         return;
                     }
-                // PERMANENT CONTROL: strangers' things. In the long Gate B server every earlier test leaves ownerless things in
-                // the world, and the display list (WatchSnapshot.creationsFor) holds 64 of them, newest first. 70 here, made by
-                // another player AFTER the crown is made, so they are newer than it and fill the capped list ahead of it.
-                ServerPlayer stranger = MockPlayerNetwork.inLevel(helper, "rewish_items_stranger");
-                for (int i = 0; i < 70; i++) {
-                    com.moddingfromamod.item.delivery.WishDelivery.give(stranger,
-                            com.moddingfromamod.bag.WishBagGameTest.wished("Stranger Gem " + i), "",
-                            com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, false);
-                }
-                        if (Rewish.his(p).stream().noneMatch(m -> "Crown".equals(m.name()))) {
-                            wrong.set("the crown he just made is not among his things: "
-                                    + Rewish.his(p).stream().map(m -> m.kind() + ":" + m.name()).toList());
-                            return;
-                        }
-                        WishService.Outcome out = WishService.submit(p, "make my crown a wizard hat", WishSource.TYPED);
-                        if (out != WishService.Outcome.APPRENTICE) {
-                            // Say what the reader saw, so a runner-only red (#40) names its cause: whether the reader was
-                            // on, and which of his things it could read against.
-                            wrong.set("'make my crown a wizard hat' was not answered at once: " + out + " (reader on: "
-                                    + Rewish.on() + ", builder on: " + System.getProperty(BuilderSettings.ENABLED_PROPERTY)
-                                    + ", his things: " + Rewish.his(p).stream().map(m -> m.kind() + ":" + m.name()).toList()
-                                    + ", made: " + made.madeId() + ")");
-                            return;
-                        }
-                        id.set(made.madeId());
-                    }));
+                    // PERMANENT CONTROL: strangers' things. In the long Gate B server earlier tests leave OWNERLESS things
+                    // in the world, and the watch's display list (WatchSnapshot.creationsFor) holds only 64 of them, newest
+                    // first. 120 made AFTER the crown are newer than it and fill that list ahead of it; "my crown" must
+                    // still be found among HIS things.
+                    ServerPlayer stranger = MockPlayerNetwork.inLevel(helper, "rewish_items_stranger");
+                    for (int i = 0; i < 120; i++) {
+                        com.moddingfromamod.item.delivery.WishDelivery.give(stranger,
+                                com.moddingfromamod.bag.WishBagGameTest.wished("Stranger Gem " + i), "",
+                                com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, false);
+                    }
+                    if (Rewish.his(p).stream().noneMatch(m -> "Crown".equals(m.name()))) {
+                        wrong.set("the crown he just made is not among his things: "
+                                + Rewish.his(p).stream().map(m -> m.kind() + ":" + m.name()).limit(5).toList());
+                        return;
+                    }
+                    WishService.Outcome out = WishService.submit(p, "make my crown a wizard hat", WishSource.TYPED);
+                    if (out != WishService.Outcome.APPRENTICE) {
+                        // Say what the reader saw, so a runner-only red (#40) names its cause: whether the reader was
+                        // on, and which of his things it could read against.
+                        wrong.set("'make my crown a wizard hat' was not answered at once: " + out + " (reader on: "
+                                + Rewish.on() + ", builder on: " + System.getProperty(BuilderSettings.ENABLED_PROPERTY)
+                                + ", his things: " + Rewish.his(p).stream().map(m -> m.kind() + ":" + m.name()).toList()
+                                + ", made: " + made.madeId() + ")");
+                        return;
+                    }
+                    id.set(made.madeId());
+                }));
         int hat = com.moddingfromamod.datapack.ItemCatalogue.ICONS.get("wizard_hat");
         com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
-                helper.assertTrue(wrong.get() == null, Component.literal(String.valueOf(wrong.get())));
-                helper.assertTrue(id.get() != null, Component.literal("still making the crown"));
-                BuilderSpecStore.Made kept = BuilderSpecStore.get(owner, id.get());
-                helper.assertTrue(kept != null && "wizard_hat".equals(kept.read().opt(BuilderLooks.SLOT)),
-                        Component.literal("his shelf does not keep the new look: " + (kept == null ? null : kept.spec())));
-                helper.assertTrue(!com.moddingfromamod.wishbuilder.BuilderLooksGameTest.held(p, null, hat).isEmpty(),
-                        Component.literal("he does not hold a wizard hat (" + hat + "): "
-                                + com.moddingfromamod.wishbuilder.BuilderLooksGameTest.holding(p)));
+            helper.assertTrue(wrong.get() == null, Component.literal(String.valueOf(wrong.get())));
+            helper.assertTrue(id.get() != null, Component.literal("still making the crown"));
+            BuilderSpecStore.Made kept = BuilderSpecStore.get(owner, id.get());
+            helper.assertTrue(kept != null && "wizard_hat".equals(kept.read().opt(BuilderLooks.SLOT)),
+                    Component.literal("his shelf does not keep the new look: " + (kept == null ? null : kept.spec())));
+            helper.assertTrue(!com.moddingfromamod.wishbuilder.BuilderLooksGameTest.held(p, null, hat).isEmpty(),
+                    Component.literal("he does not hold a wizard hat (" + hat + "): "
+                            + com.moddingfromamod.wishbuilder.BuilderLooksGameTest.holding(p)));
         });
     }
 
@@ -120,38 +121,38 @@ public final class RewishItemsGameTest {
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         Rewish.onForTest(true);
         MockPlayerNetwork.afterTest(helper, () -> {
-                BuilderMake.riseMillis = rise;
-                BuilderMake.takeCard = card;
-                Rewish.onForTest(null);
-                if (builderWas == null) {
-                    System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
-                } else {
-                    System.setProperty(BuilderSettings.ENABLED_PROPERTY, builderWas);
-                }
+            BuilderMake.riseMillis = rise;
+            BuilderMake.takeCard = card;
+            Rewish.onForTest(null);
+            if (builderWas == null) {
+                System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
+            } else {
+                System.setProperty(BuilderSettings.ENABLED_PROPERTY, builderWas);
+            }
         });
         var f = new com.moddingfromamod.wishbuilder.BuilderFlow(com.moddingfromamod.wishbuilder.BuilderAllowlist.REVIEWED,
-                    com.moddingfromamod.wishbuilder.LibraryPresets.SHIPPED);
+                com.moddingfromamod.wishbuilder.LibraryPresets.SHIPPED);
         for (String press : java.util.List.of("item", com.moddingfromamod.wishbuilder.BuilderFlow.STOCK_PREFIX + "sword", "itempower:fire")) {
-                f.press(press);
+            f.press(press);
         }
         var sword = f.spec(f.values(""));
         AtomicReference<WishService.Outcome> out = new AtomicReference<>();
         AtomicReference<String> wrong = new AtomicReference<>();
         BuilderMake.run(server, BuilderMake.Who.of(p), sword, null, BuilderMake.protocolForTest(), false, false).thenAcceptAsync(made ->
-                    server.execute(() -> {
-                        if (made.outcome() != BuilderMake.Outcome.MADE && made.outcome() != BuilderMake.Outcome.PARTIAL) {
-                            wrong.set("the sword was not made: " + made.detail());
-                            return;
-                        }
-                        out.set(WishService.submit(p, "turn my sword into a candy cane", WishSource.TYPED));
-                    }));
+                server.execute(() -> {
+                    if (made.outcome() != BuilderMake.Outcome.MADE && made.outcome() != BuilderMake.Outcome.PARTIAL) {
+                        wrong.set("the sword was not made: " + made.detail());
+                        return;
+                    }
+                    out.set(WishService.submit(p, "turn my sword into a candy cane", WishSource.TYPED));
+                }));
         com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
-                helper.assertTrue(wrong.get() == null, Component.literal(String.valueOf(wrong.get())));
-                helper.assertTrue(out.get() != null, Component.literal("still making the sword"));
-                // his words go on as typed (a new candy cane may be offered by the Apprentice): the change is never announced
-                for (String line : MockPlayerNetwork.chat(p)) {
-                    helper.assertTrue(!line.contains("Turning your"), Component.literal("announced a refused change: " + line));
-                }
+            helper.assertTrue(wrong.get() == null, Component.literal(String.valueOf(wrong.get())));
+            helper.assertTrue(out.get() != null, Component.literal("still making the sword"));
+            // his words go on as typed (a new candy cane may be offered by the Apprentice): the change is never announced
+            for (String line : MockPlayerNetwork.chat(p)) {
+                helper.assertTrue(!line.contains("Turning your"), Component.literal("announced a refused change: " + line));
+            }
         });
     }
 }
