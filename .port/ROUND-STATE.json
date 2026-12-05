@@ -1870,6 +1870,7 @@
      "jivinstev/ModdyTheWishWatch#1.21.11",
      "jivinstev/ModdyTheWishWatch!git"
     ],
+    "dispatched": "2026-12-05T01:37:06Z",
     "extra": {
      "decisions_file": true,
      "from": "1.21.10",
@@ -1918,7 +1919,8 @@
      ]
     },
     "finished": "2026-12-05T01:37:04Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
@@ -1928,8 +1930,8 @@
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_mergeup.log"
     },
-    "started": "2026-12-05T01:33:51Z",
-    "status": "failed",
+    "started": "2026-12-05T01:37:06Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -5730,5 +5732,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T01:37:04Z"
+ "updated_at": "2026-12-05T01:37:26Z"
 }
