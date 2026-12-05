@@ -422,6 +422,21 @@ def cmd_varied(args):
     return 1 if missing else 0
 
 
+def colour_lead_want(tree, kind_id, pick, slot, e, said):
+    """The owner's colour rule, as the case expects it: a BUILDING given one plain colour, with no word for "all over"
+    ("white", "red coloured"), takes that colour's three-tone lead ("a red house" is Lava, led by red); "all red",
+    "solid red" is the plain colour. So such a case wants the lead, not the plain pick. None when the rule does not
+    apply. (The rule's table is the tree's: colours.lead and colours.allOver, Schemes.LEAD in Java.)"""
+    c = tree.data.get("colours") or {}
+    lead = (c.get("lead") or {}).get(e["id"])
+    if kind_id != "building" or slot["id"] != "scheme" or not lead:
+        return None
+    if set(M.words_of(said)) & set(c.get("allOver") or []):
+        return None
+    to = next((x for x in slot["entries"] if x["id"] == lead), None)
+    return with_mod(tree, pick, slot, to) if to else None
+
+
 def cmd_build(args):
     tree = A.load_tree()
     para = json.load(open(PARA))["phrases"] if os.path.exists(PARA) else {}
@@ -497,7 +512,8 @@ def cmd_build(args):
                             rows.append({"id": f"s{len(rows):05d}", "tier": "para" if tier in ("fresh", "varied") else tier, "half": half, "kind": kind["id"], "form": form["id"],
                                          "slot": slot["id"], "entry": e["id"], "label": e["label"], "base": t,
                                          "base_parts": d, "said": said, "text": text, "base_pick": p,
-                                         "want": with_mod(tree, p, slot, e)})
+                                         "want": colour_lead_want(tree, kind["id"], p, slot, e, said)
+                                         or with_mod(tree, p, slot, e)})
     os.makedirs(HOME, exist_ok=True)
     with open(CASES, "w") as f:
         for r in rows:

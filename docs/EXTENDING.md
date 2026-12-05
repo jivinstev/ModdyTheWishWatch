@@ -267,7 +267,7 @@ afford it, charging and refunding, and the words a menu, the guide book and `/mo
 |---|---|---|
 | `refuses(ask)` | **what a new charge implements.** `ask` is a `WishAsk` (below). Asked as a wish starts, before anything runs or opens: typed words before the Apprentice's page or the re-wish reader opens (so a world that refuses typed words right now refuses them before any page), a Builder or Apprentice make before it is built, a recipe press, "Make another one" and a hotbar fire before the rate limiter. `Optional.empty()` lets it start; a value refuses it and **is the line the player reads**, said once by the core and nothing else with it. Your line is written by a world, so it passes the text sweep a chat line passes; a line that does not is replaced by "✨ That wish can't be made here right now. Try a different wish!". `Optional.of("")` refuses and says nothing more (you said your own words; a Builder make then adds "Your wish bank is empty. It fills up again soon."). **Cheap and free of side effects**: the core may ask more than once for one wish (again when what answers turns out different), and a menu will ask while it draws, once per tile per draw; do your bookkeeping in `charge(ask, wishId)`. The default asks `refusesAtSubmit` and maps `true` to `Optional.of("")` | server |
 | `refusesAtSubmit(player, distress, text, recipe)` | still supported, asked by the default `refuses`, so a charge written before `refuses` behaves as it did; `true` refuses (say why to the player yourself). `distress` is always `false` (see [Removed, kept for older world jars](#removed-kept-for-older-world-jars)). `recipe` is true for a wish served with no model that was named by what started it: a button, a "make another one" or a hotbar fire (of a Builder make too, whose `text` is then the thing's own name), `/moddy try`, a Builder or Apprentice make (whose `text` starts `Builder: `); false for typed words, also when a cached recipe his words matched serves them | server |
-| `restLeft(ask)` | `ask` is a `WishAsk` (below); at a hotbar proxy it is `WishAsk.replay(player, recipe)`: `PRESET`, its recipe id, `REPLAY`, also when the proxy only lands in his inventory and no wish is in flight. How many ticks that wish still rests for that player, from now: `0` ready, `-1` (the default) you do not say. Asked right after every fire of a hotbar proxy, whatever came of it, and the proxy's vanilla cooldown sweep is set to your answer: the rest a fire you allowed started, the time left on one you refused because it is still resting (so the sweep never restarts), `0` for one you refused for another reason; `-1` keeps the core's one second. Asked again whenever a proxy is put in his inventory (added, given back after a knock-out, at login, after a respawn or a change of dimension), where an answer above `0` puts the sweep back at what is left, because the game keeps no cooldown across a logout or a respawn and his client loses its own on any respawn or change of dimension. **A query with no side effects**: answering must never start, restart or change a rest, since the core asks whenever it likes. Refuse a resting wish through `refuses` (or `refusesAtSubmit`) as before | server |
+| `restLeft(ask)` | `ask` is a `WishAsk` (below); at a hotbar proxy it is `WishAsk.replay(player, recipe)`: `PRESET`, its recipe id, `REPLAY`, also when the proxy only lands in his inventory and no wish is in flight. How many ticks that wish still rests for that player, from now: `0` ready, `-1` (the default) you do not say. Asked right after every fire of a hotbar proxy, whatever came of it, and the proxy's vanilla cooldown sweep is set to your answer: the rest a fire you allowed started, the time left on one you refused because it is still resting (so the sweep never restarts), `0` for one you refused for another reason; `-1` keeps the core's one second. Asked again whenever a proxy is put in his inventory (added, kept through a knock-out by `keepInventory`, at login, after a respawn or a change of dimension), where an answer above `0` puts the sweep back at what is left, because the game keeps no cooldown across a logout or a respawn and his client loses its own on any respawn or change of dimension. **A query with no side effects**: answering must never start, restart or change a rest, since the core asks whenever it likes. Refuse a resting wish through `refuses` (or `refusesAtSubmit`) as before | server |
 | `waiveIfEmpty(player, wishId)` | **removed; never asked.** Kept so older world jars still load; deleted in a later release (see [Removed, kept for older world jars](#removed-kept-for-older-world-jars)) | — |
 | `charge(ask, wishId)` | a wish served with no model starts (a recipe, a hotbar fire, "Make another one", a Builder or Apprentice make), after the rate limiter: a fire the limiter refuses never reaches it. Where a charge takes its price and starts a rest (keyed by `ask.recipe()`). The default asks `charge(player, wishId, agent)` | server |
 | `charge(player, wishId, agent)` | still supported, asked by the default `charge(ask, wishId)`: `agent` is false | server |
@@ -408,8 +408,8 @@ the limits the world gave.
   a restart. Each fire of its hotbar wish is its own wish, a make-again charged once by `WishCharge` like any other.
   The kept make itself is its shelf row (`builder-specs.json`, a versioned store that refuses a file it cannot read),
   and its provenance is published as for any make (the same tools make it). If it could not be handed over (he left
-  first, or his hotbar and Wish Bag were full), it stays on his shelf, and the watch's own "Add to hotbar" puts it
-  there as for any make he has.
+  first, or his hotbar and Wish Bag were full), it stays on his shelf, as any make he has does, and
+  a press on its tile in the watch's chest (`watch.textFirst=off`) makes it again.
 
   **Builder and Apprentice**: every new **creature, ride, item** (a machine or magic block too), **building** and
   **event**, asked before its first placing step with its own facts; its recipe is the kept make's, `builder:<id>`.
@@ -706,6 +706,16 @@ Three kinds of server, and how each is set up with what exists (there is no sett
 | **Magician off, except an allow list** | `magician.enabled on`, the door open (`crafters.open` true) and the server's `white-list` on: listed players and operators are answered by the Magician, everyone else by the Apprentice and the Builder |
 | **Magician never on** | `magician.enabled off` (a `SettingsOverride` can lock it) |
 
+### A world's Builder, and its Browse switch
+*`com.moddingfromamod.wishbuilder.BuilderSettings`*, read from the same manifest's `crafters.builder` block (absent: the
+Builder on, with the reviewed menu). Its keys are `enabled`, `ruleScope`, `kinds`, `temperaments`, `maxCount`,
+`supplies`, `ids`, `apprenticeLayer` and **`browse`**:
+
+- `browse` (default `true`): the watch shows the Builder as one tile, **✦ Browse Moddy's Parts**, and an Apprentice
+  page that was not quite right ends in the same tile, which opens the Builder's menus. `false` hides both, so a world
+  can measure whether Browse is missed; the Builder stays on, so the Apprentice still makes with it and a kept thing's
+  page still opens its edit page. `BuilderSettings.showsBrowse()` is the one answer (`enabled` and `browse`).
+
 ## Internal seams (do not build on these)
 
 These hooks are read by the public core but exist for our own servers. Each one's javadoc says so. They may
@@ -747,6 +757,7 @@ with no arguments lists each setting, its value and who sets it.
 | `magician.cheapFallback` | the same for the helper model | `none` | `none`, or a list of `haiku-5.5`, `muse-ember-1.0` each with `:subscription` or `:api` |
 | `agent.model` | the model that grants wishes, when no `magician.model` is picked | the mod's own choice | `opus`, `default` |
 | `agent.effort` | how hard the model thinks | low | nothing (an override only) |
+| `hotbar.throw` | throwing a held wish (#203 step 4): a use in the air throws it (a snowball wearing the wish's picture) and it is made where it lands, through the same aim rules as a look; a use on a block makes it at that face, as a spawn egg does. A throw that never lands is lost and a library stack gets its use back. On by default since it was measured on Java and a Bedrock phone; a dedicated server turns it off with `-Dmoddingfromamod.hotbar.throw=off` | `on` | `on`, `off` |
 | `safety.mode` | the child-safety layer | on | nothing: it has no off switch anywhere a player or a file reaches |
 | `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character` | which provider each helper job may call and how it is paid (below) | the helper model's pick and its fallbacks | nothing: an override or the server's file only, and only to narrow or reorder the helper chain |
 
