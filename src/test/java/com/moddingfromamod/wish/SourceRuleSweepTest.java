@@ -693,7 +693,20 @@ class SourceRuleSweepTest {
                     text -> java.util.regex.Pattern.compile(
                             "new\\s+ClientboundAddEntityPacket\\([^;]*?\\.blockPosition\\(\\)")
                             .matcher(text).find(),
-                    "p.connection.send(new ClientboundAddEntityPacket(e, 0, e.blockPosition()));\n"));
+                    "p.connection.send(new ClientboundAddEntityPacket(e, 0, e.blockPosition()));\n"),
+            new Rule("a decision never reads WatchSnapshot.creationsFor, the display list",
+                    """
+                    creationsFor is what his watch lays out: capped at 64 and holding every OWNERLESS \
+                    thing in the world beside his. On a long server (the Gate B one) 64 strangers' \
+                    things pushed the crown he had just made off the list, so the re-wish reader \
+                    could not resolve "my crown" and escalated (RewishItemsGameTest). A decision \
+                    ("his newest", "which of his things") asks creationsMadeBy. Display code says so \
+                    with a creations-display: ok comment on the line.""",
+                    p -> isJavaSource(p) && !name(p).equals("WatchMenu.java")
+                            && !name(p).equals("WatchSnapshot.java") && !name(p).endsWith("GameTest.java"),
+                    text -> text.lines().anyMatch(l -> l.contains("creationsFor(")
+                            && !l.contains("creations-display: ok")),
+                    "for (String row : WatchSnapshot.creationsFor(me)) {\n"));
 
     // ──────────────────────────── the same idea, for the shell tooling ────────────────────────────
 
