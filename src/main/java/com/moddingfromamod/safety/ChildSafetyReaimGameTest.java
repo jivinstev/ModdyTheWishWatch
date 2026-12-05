@@ -31,9 +31,6 @@ import com.moddingfromamod.wish.WishText;
 import net.minecraft.core.BlockPos;
 import com.moddingfromamod.testing.gt.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerPlayer;
 import com.moddingfromamod.testing.gt.GameTestHolder;
@@ -89,6 +86,7 @@ public class ChildSafetyReaimGameTest {
      * nothing.
      */
     private static Wishing begin(GameTestHelper helper, String tag) {
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(MODE, "on");
         RuntimeConfig.invalidate();
         MockPlayerNetwork.clearStaleMocks(helper);
@@ -118,27 +116,7 @@ public class ChildSafetyReaimGameTest {
      * process-wide grader stub before the test had begun (the CS-S3 failure).
      */
     private static void tidyWhenTheTestEnds(GameTestHelper helper, Wishing w) {
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override
-            public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override
-            public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end(w);
-            }
-
-            @Override
-            public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end(w);
-            }
-
-            @Override
-            public void testAddedForRerun(GameTestInfo before, GameTestInfo after,
-                                          GameTestRunner runner) {
-                end(w);
-            }
-        });
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> end(w));
     }
 
     private static void end(Wishing w) {

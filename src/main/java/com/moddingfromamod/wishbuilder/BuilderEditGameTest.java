@@ -190,7 +190,7 @@ public class BuilderEditGameTest {
             BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
             com.moddingfromamod.wish.NextWish.forget(child.getUUID());
-            com.moddingfromamod.wish.NextWish.randomForTest(null);
+            com.moddingfromamod.wish.NextWish.randomForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         });
         BuilderSpec cat = BuilderSpec.read(JsonParser.parseString(
                 "{\"builder\":1,\"kind\":\"creature\",\"from\":\"preset:species/cat\",\"size\":2,\"name\":\"Mittens\"}")

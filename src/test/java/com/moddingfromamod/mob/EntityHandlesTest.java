@@ -18,6 +18,20 @@ import org.junit.jupiter.api.Test;
 class EntityHandlesTest {
 
     @Test
+    void clearTableEmptiesTheTableButKeepsSaveOnChange() {
+        EntityHandles h = new EntityHandles();
+        int[] saved = {0};
+        h.onChange(() -> saved[0]++);
+        h.remember(UUID.randomUUID(), "minecraft:zombie", null);
+        h.clearTable();
+        assertEquals(0, h.size());
+        int before = saved[0];
+        h.remember(UUID.randomUUID(), "minecraft:turtle", null);
+        assertTrue(saved[0] > before, "a change after clearTable() still reaches the store: a test that clears must not "
+                + "switch save-on-change off for every later one");
+    }
+
+    @Test
     void namesComeFromTheEntitysOwnId() {
         EntityHandles h = new EntityHandles();
         assertEquals("@wither_storm",
@@ -415,7 +429,7 @@ class EntityHandlesTest {
     void clearResetsEverythingForANewRun() {
         EntityHandles h = new EntityHandles();
         h.remember(UUID.randomUUID(), "minecraft:zombie", null);
-        h.clear();
+        h.clearTable();
         assertEquals(0, h.size());
         // Naming starts fresh, so the first zombie of the new run is @zombie again.
         assertEquals("@zombie", h.remember(UUID.randomUUID(), "minecraft:zombie", null));

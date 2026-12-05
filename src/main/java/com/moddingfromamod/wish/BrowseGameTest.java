@@ -91,7 +91,7 @@ public class BrowseGameTest {
             System.clearProperty(BuilderSettings.BROWSE_PROPERTY);
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
-            SafetyGrader.transportForTest(null);
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             ApprenticeService.forget(p.getUUID());
             CrafterService.forgetForTest(p.getUUID());
             WishService.forget(p);

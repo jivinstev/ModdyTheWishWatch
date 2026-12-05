@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.TestPlots;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import net.minecraft.core.BlockPos;
@@ -67,18 +68,28 @@ public final class RespawnGuardGameTest {
 
     /**
      * <b>A home that is lava, with nothing safe anywhere near, sends him to a glass pad above it</b> — never
-     * back into the lava. In open sky high above the plot, so nothing within reach has a floor, exactly as a
-     * lava-covered island in the void. Control: the home spot itself is lava (he would burn there).
+     * back into the lava. In open sky on its own {@link TestPlots} site, so nothing within reach has a floor,
+     * exactly as a lava-covered island in the void. (A plot is not enough: the safe-spot search reaches 24
+     * blocks sideways and 96 up, into whatever a neighbouring plot's test left standing.)
+     * Controls: the home spot itself is lava (he would burn there), and the search finds nothing else.
      */
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
     public static void aLavaHomeWithNowhereSafeNearGetsAGlassPadAbove(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer p = MockPlayerNetwork.asSurvival(MockPlayerNetwork.inLevel(helper));
-        BlockPos home = helper.absolutePos(new BlockPos(4, 120, 4));
+        BlockPos site = TestPlots.RESPAWN_GUARD.at(helper, 0, 4, 0, 4);
+        BlockPos home = new BlockPos(site.getX(), helper.absolutePos(new BlockPos(0, 120, 0)).getY(), site.getZ());
         clear(level, home, 3, 60);
         level.setBlockAndUpdate(home.below(), Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(home, Blocks.LAVA.defaultBlockState());
         try {
+            // Premise: nothing safe within the search's reach, so the home comes back as itself.
+            var found = com.moddingfromamod.vanilla.SafePlacement.safeHome(level, p, home.getX() + 0.5,
+                    home.getY(), home.getZ() + 0.5);
+            helper.assertTrue(found.distanceTo(new com.moddingfromamod.runtime.SafeSpot.Spot(
+                    home.getX() + 0.5, home.getY(), home.getZ() + 0.5)) < 1.0e-6,
+                    Component.literal("control: the premise 'nothing safe near the home' is broken, the search found "
+                            + found + " (a neighbour's leftovers?)"));
             helper.assertTrue(com.moddingfromamod.vanilla.SafePlacement.buriedAt(level, p, home.getX() + 0.5,
                     home.getY(), home.getZ() + 0.5), Component.literal("control: a lava home spot must read as unsafe"));
             WorldModuleHost.goHome(p, basesFor(p, home.getX(), home.getY(), home.getZ()), level,

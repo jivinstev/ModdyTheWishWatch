@@ -1,5 +1,6 @@
 package com.moddingfromamod.item.delivery;
 
+import com.moddingfromamod.testing.TestIds;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -371,7 +372,7 @@ public class WishGiveKindGameTest {
         helper.startSequence()
                 .thenExecute(() -> {
                     JsonObject o = new JsonObject();
-                    o.addProperty("name", "Gt Treasure Wand " + helper.getLevel().getGameTime());
+                    o.addProperty("name", TestIds.id("Gt Treasure Wand "));
                     o.addProperty("icon", "orb");
                     o.addProperty("colour", "yellow");
                     o.addProperty("shape", "held");

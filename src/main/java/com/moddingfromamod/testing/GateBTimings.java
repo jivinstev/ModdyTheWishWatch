@@ -53,7 +53,7 @@ public final class GateBTimings implements TestReporter {
 
     private record Row(String name, long ms, boolean passed, boolean required,
                        int timeoutTicks, String error, String batch, long finishedMs,
-                       boolean skipped) { }
+                       boolean skipped, int batchIndex, String origin) { }
 
     private final TestReporter delegate;
     private final List<Row> rows = new CopyOnWriteArrayList<>();
@@ -69,6 +69,32 @@ public final class GateBTimings implements TestReporter {
     /** A test's body is starting (the adapter's registered function runs it). */
     public static void started(String testId) {
         STARTED.putIfAbsent(testId, System.currentTimeMillis());
+    }
+
+    /**
+     * Tests whose body left a wish live that the harness had to finish ({@code testing.gt.TestHygiene}). Warning
+     * only: the run record names them ({@code leakedLiveWish}) and {@code gate.py}'s summary prints them.
+     */
+    private static final java.util.Set<String> LEAKED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** A test ended with the live wish its body submitted still running; the harness finished it. */
+    public static void leakedLiveWish(String testId) {
+        LEAKED.add(testId);
+    }
+
+    private static final BatchLog BATCHES = new BatchLog();
+
+    /**
+     * The same, with where the test's plot is (the adapter has the helper): one {@code [gt-batch]} log line per test,
+     * and the batch's index and the plot's origin are kept for the run record. See {@link BatchLog}.
+     */
+    public static void started(String testId, String batch, net.minecraft.core.BlockPos origin) {
+        started(testId);
+        try {
+            LOGGER.info(BATCHES.started(testId, batch, origin.getX(), origin.getY(), origin.getZ()));
+        } catch (RuntimeException e) {
+            // never fail a run over the instrument
+        }
     }
 
     /** Milliseconds a test ran: the framework's own number when it has one, else from its body's start. */
@@ -200,7 +226,7 @@ public final class GateBTimings implements TestReporter {
         String err = null;
         if (info.getError() != null) {
             String m = info.getError().getMessage();
-            err = m == null ? info.getError().getClass().getSimpleName() : m.split("\n", 2)[0];
+            err = m == null ? info.getError().getClass().getSimpleName() : FailureText.keep(m);
         }
         // BATCH + FINISH TIME, so "which batch was this in" stops being a manual join.
         //
@@ -225,8 +251,11 @@ public final class GateBTimings implements TestReporter {
         // row keeps its shape, and is always false.
         long now = System.currentTimeMillis();
         String id = info.id().toString();
+        BATCHES.ended();
+        BatchLog.Placement placed = BATCHES.placement(id);
         return new Row(id, runMillis(info.getRunTime(), STARTED.get(id), now), passed, info.isRequired(),
-                info.getTimeoutTicks(), err, batch, now, false);
+                info.getTimeoutTicks(), err, batch, now, false, placed == null ? 0 : placed.index(),
+                placed == null ? null : placed.origin());
     }
 
     /**
@@ -314,10 +343,17 @@ public final class GateBTimings implements TestReporter {
                 t.addProperty("timeoutTicks", r.timeoutTicks());
                 t.addProperty("batch", r.batch());
                 t.addProperty("finishedMs", r.finishedMs());
+                if (r.batchIndex() > 0) {
+                    t.addProperty("batchIndex", r.batchIndex());   // inferred: see BatchLog
+                    t.addProperty("origin", r.origin());
+                }
                 // Written only when true: a run record stays the shape it was for every test
                 // that really ran, so gate-history.py keeps reading 3-tuples for those.
                 if (r.skipped()) {
                     t.addProperty("skipped", true);
+                }
+                if (LEAKED.contains(r.name())) {
+                    t.addProperty("leakedLiveWish", true);
                 }
                 if (r.error() == null) {
                     t.add("error", com.google.gson.JsonNull.INSTANCE);

@@ -45,7 +45,7 @@ public final class RewishItemsGameTest {
         MockPlayerNetwork.afterTest(helper, () -> {
             BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
-            Rewish.onForTest(null);
+            Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             if (builderWas == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {
@@ -59,6 +59,21 @@ public final class RewishItemsGameTest {
                 server.execute(() -> {
                     if (made.outcome() != BuilderMake.Outcome.MADE && made.outcome() != BuilderMake.Outcome.PARTIAL) {
                         wrong.set("the crown was not made: " + made.detail());
+                        return;
+                    }
+                    // PERMANENT CONTROL: strangers' things. In the long Gate B server earlier tests leave OWNERLESS things
+                    // in the world, and the watch's display list (WatchSnapshot.creationsFor) holds only 64 of them, newest
+                    // first. 120 made AFTER the crown are newer than it and fill that list ahead of it; "my crown" must
+                    // still be found among HIS things.
+                    ServerPlayer stranger = MockPlayerNetwork.inLevel(helper, "rewish_items_stranger");
+                    for (int i = 0; i < 120; i++) {
+                        com.moddingfromamod.item.delivery.WishDelivery.give(stranger,
+                                com.moddingfromamod.bag.WishBagGameTest.wished("Stranger Gem " + i), "",
+                                com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, false);
+                    }
+                    if (Rewish.his(p).stream().noneMatch(m -> "Crown".equals(m.name()))) {
+                        wrong.set("the crown he just made is not among his things: "
+                                + Rewish.his(p).stream().map(m -> m.kind() + ":" + m.name()).limit(5).toList());
                         return;
                     }
                     WishService.Outcome out = WishService.submit(p, "make my crown a wizard hat", WishSource.TYPED);
@@ -108,7 +123,7 @@ public final class RewishItemsGameTest {
         MockPlayerNetwork.afterTest(helper, () -> {
             BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
-            Rewish.onForTest(null);
+            Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             if (builderWas == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {

@@ -264,6 +264,10 @@ change.
 
 ## Traps that cost contributors time
 
+- **Writing a test? Read part 1 of [`docs/TESTING.md`](docs/TESTING.md) first** (one screen). Fixing a flaky one?
+  Its part 2 is the one-pass playbook. Most flakes here were a test looking at more than it made: other tests'
+  leftovers, a global count, a wish another test left running. A flake fix comes with a test that is red without it;
+  a longer timeout or an own batch is a last resort that the pull request has to justify.
 - **Wait on the log, not the process.** `runGameTestServer` exits 0 even when it never ran the tests. Wait for the
   line `[0-9]+ required tests (passed|failed)` and do not anchor on `All` (only the passing line has it). A
   `pgrep -f pattern` wait loop matches its own shell and never ends.
