@@ -1,7 +1,7 @@
 package com.moddingfromamod.compat;
 
 /**
- * <b>Where 1.21.x kept the mod's saved data</b>, so a world opened on 26.1 finds it (known issue KI-9).
+ * <b>Where 1.21.x kept the mod's saved data</b>, so a world opened on 26.1 finds it (known issue KI-42).
  *
  * <p>26.1 moved every dimension's saved data to {@code dimensions/<namespace>/<path>/data/} and names a file by its
  * {@code Identifier} ({@code moddingfromamod/rules.dat}). 1.21.x kept the overworld's in {@code data/}, the nether's in

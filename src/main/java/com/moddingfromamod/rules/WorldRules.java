@@ -124,6 +124,11 @@ public final class WorldRules {
     public static final class Store extends SavedData {
         public static final int VERSION = 1;
         final Map<String, WorldRule> rules = new LinkedHashMap<>();
+        /**
+         * The rules he switched OFF with their lamp (#203 step 4): kept, and not carried out. Saved beside
+         * {@code rules} as an extra key, so an older build still reads its rules (and carries every one out).
+         */
+        final Set<String> off = new java.util.LinkedHashSet<>();
         /** A copy written by a newer build: read nothing, write nothing. */
         String refused;
 
@@ -144,6 +149,13 @@ public final class WorldRules {
                     LOGGER.warn("[rules] an unreadable rule was skipped: {}", e.toString());
                 }
             }
+            ListTag off = tag.getListOrEmpty("off");
+            for (int i = 0; i < off.size(); i++) {
+                String n = off.getStringOr(i, "");
+                if (s.rules.containsKey(n)) {
+                    s.off.add(n);
+                }
+            }
             return s;
         }
         public CompoundTag save(CompoundTag tag, HolderLookup.Provider lookup) {
@@ -153,6 +165,13 @@ public final class WorldRules {
                 list.add(StringTag.valueOf(r.toJson().toString()));
             }
             tag.put("rules", list);
+            if (!off.isEmpty()) {
+                ListTag offs = new ListTag();
+                for (String n : off) {
+                    offs.add(StringTag.valueOf(n));
+                }
+                tag.put("off", offs);
+            }
             return tag;
         }
 
@@ -175,6 +194,7 @@ public final class WorldRules {
     public static void put(MinecraftServer server, WorldRule rule) {
         Store s = writable(server);
         s.rules.put(rule.name(), rule);
+        s.off.remove(rule.name());   // set again: it is on
         s.setDirty();
         LAST_ERROR.remove(rule.name());
         refresh(server);
@@ -184,12 +204,40 @@ public final class WorldRules {
     public static boolean remove(MinecraftServer server, String name) {
         Store s = writable(server);
         boolean had = s.rules.remove(name) != null;
+        s.off.remove(name);
         if (had) {
             s.setDirty();
             LAST_ERROR.remove(name);
             refresh(server);
         }
         return had;
+    }
+
+    /** Is there a rule by this name in this world (on or off)? */
+    public static boolean has(MinecraftServer server, String name) {
+        return name != null && store(server).rules.containsKey(name);
+    }
+
+    /** Is this rule carried out (it exists and he has not switched it off)? */
+    public static boolean isOn(MinecraftServer server, String name) {
+        Store s = store(server);
+        return name != null && s.rules.containsKey(name) && !s.off.contains(name);
+    }
+
+    /**
+     * Switch a rule on or off (its lamp, #203 step 4). An off rule is kept, listed and not carried out. False when
+     * there is no rule by that name. Throws when the store refused to load.
+     */
+    public static boolean setOn(MinecraftServer server, String name, boolean on) {
+        Store s = writable(server);
+        if (name == null || !s.rules.containsKey(name)) {
+            return false;
+        }
+        if (on ? s.off.remove(name) : s.off.add(name)) {
+            s.setDirty();
+            refresh(server);
+        }
+        return true;
     }
 
     /** The last failure a rule's commands reported when it fired, or null. */
@@ -207,7 +255,8 @@ public final class WorldRules {
 
     private static void refresh(MinecraftServer server) {
         Store s = store(server);
-        live = s.refused != null ? List.of() : List.copyOf(s.rules.values());
+        live = s.refused != null ? List.of()
+                : s.rules.values().stream().filter(r -> !s.off.contains(r.name())).toList();
         loaded = true;
     }
 

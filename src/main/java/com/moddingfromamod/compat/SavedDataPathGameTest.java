@@ -29,7 +29,7 @@ import net.minecraft.world.level.storage.SavedDataStorage;
  * ({@code moddingfromamod_rules}) into {@code moddingfromamod:rules}. A world made on 26.1.2 must keep its world rules
  * and its events across a save, so each store is marked dirty, the overworld's storage saved, and each file read
  * back from the path 26.1 uses. A world UPGRADED from 1.21.x keeps its old files in the old folder, where 26.1 does
- * not look (known issue KI-9): {@link SavedDataTypes} reads such a file when a store has no 26.1 file yet, which the
+ * not look (known issue KI-42): {@link SavedDataTypes} reads such a file when a store has no 26.1 file yet, which the
  * second test proves with a probe store written the way 1.21.x wrote it.
  */
 @GameTestHolder(ModdingFromAModMod.MODID)

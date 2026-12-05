@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-/** {@link LegacySavedDataPath}: where 1.21.x kept each dimension's saved data (KI-9). */
+/** {@link LegacySavedDataPath}: where 1.21.x kept each dimension's saved data (KI-42). */
 class LegacySavedDataPathTest {
 
     @Test

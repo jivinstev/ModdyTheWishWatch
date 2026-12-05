@@ -147,10 +147,32 @@ public final class WishAimer {
         STAGED.remove(player);
     }
 
+    /**
+     * (#203 step 4): the next wish this player locks is aimed at this face (where a thrown wish landed, or the block a
+     * wish was pressed on), through the same rules as a look that hit it ({@link WishAim#aim}, sure). One-shot; the
+     * firing path clears it whatever happened ({@link WishHotbar#fire}).
+     */
+    private static final java.util.Map<java.util.UUID, WishAim.Hit> LANDED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void landNext(ServerPlayer player, WishAim.Hit at) {
+        LANDED.put(player.getUUID(), at);
+    }
+
+    public static void clearLanding(java.util.UUID player) {
+        LANDED.remove(player);
+    }
+
+    public static boolean hasLanding(java.util.UUID player) {
+        return LANDED.containsKey(player);
+    }
+
     public static BlockPos lockAtWishTime(ServerPlayer player, WishRun run, String wishShort) {
         WishRun.Aim from = snapshot(player);
         BlockPos staged = STAGED.remove(player.getUUID());
-        WishAim.Spot s = staged != null ? new WishAim.Spot(staged.getX(), staged.getY(), staged.getZ(), "staged") : aim(player);
+        WishAim.Hit landed = LANDED.remove(player.getUUID());
+        WishAim.Spot s = staged != null ? new WishAim.Spot(staged.getX(), staged.getY(), staged.getZ(), "staged")
+                : landed != null ? landed(WishAim.aim(pure(from), landed, world(player.level()), true))
+                : aim(player);
         BlockPos at = new BlockPos(s.x(), s.y(), s.z());
         if (run != null) {
             run.aimedFrom(from);
@@ -160,6 +182,10 @@ public final class WishAimer {
         }
         logAim(wishShort, from, s);
         return at;
+    }
+
+    private static WishAim.Spot landed(WishAim.Spot s) {
+        return new WishAim.Spot(s.x(), s.y(), s.z(), "landed: " + s.how());
     }
 
     /** {@link WishAim#slide} against this level, or null when the spot does not move. */
