@@ -581,7 +581,7 @@
   "week": "2026-12-04"
  },
  "host": "vm",
- "pid": 11535,
+ "pid": 8387,
  "schema": 1,
  "state": {
   "allow": [
@@ -3863,14 +3863,23 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
+    "finished": "2026-12-05T06:28:13Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
+    "note": "jivinstev/Moddy-Worlds 26.3: every mod's CI green against jivinstev/ModdyTheWishWatch's candidate jar (PR run 47486882954)",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "candidate_run": 47486882954,
+     "dispatched_at:arena": "2026-12-05T06:24:08Z",
+     "dispatched_for:arena": 47486882954,
+     "evidence": "arena: Port CI arena (NeoForge 26.3.0.117 (Minecraft 26.3)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47488735766",
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_depgate_jivinstev_Moddy-Worlds.log"
+    },
+    "started": "2026-12-05T06:24:06Z",
+    "status": "ok",
     "step": "depgate",
     "version": "26.3"
    },
@@ -6268,5 +6277,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T06:24:01Z"
+ "updated_at": "2026-12-05T06:28:13Z"
 }
