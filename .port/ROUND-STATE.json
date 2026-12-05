@@ -4636,18 +4636,17 @@
     },
     "finished": "2026-12-05T07:00:18Z",
     "fixes": 2,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: fork-port 1.21.10: A/B green, Gate C not run -- NOT done until a real client has run it: python3 tools/fork-port.py --repo /home/user/Moddy-Worlds/build/fork-branches/1.21.10 --target 1.21.10 --from-stage gates --budget 0 --gates full --untaken-ok /home/user/round/frozen.json -- summary in /home/user/Moddy-Worlds/build/fork-branches/1.21.10/build/mc1.21.10/fork-port/fork-port.json |  | | version | result | detail | | |---|---|---| | | 1.21.10 | merged earlier, gated now, gates exit 17 | - | | fork-branches: cascade plan: /home/user/Moddy-Worlds/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated)",
+    "note": "fixed by Moddy-Worlds@1.21.10_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_mergeup.log"
     },
     "started": "2026-12-05T07:00:19Z",
-    "status": "running",
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -6311,5 +6310,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T07:04:21Z"
+ "updated_at": "2026-12-05T07:05:44Z"
 }
