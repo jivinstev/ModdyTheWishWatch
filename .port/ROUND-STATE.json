@@ -5888,10 +5888,11 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
-    "dispatched": "2026-12-05T12:59:49Z",
+    "dispatched": "2026-12-05T13:11:03Z",
     "extra": {},
     "finished": "2026-12-05T13:11:01Z",
-    "fixes": 1,
+    "fixes": 2,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:ci",
     "kind": "tool",
@@ -5901,8 +5902,8 @@
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_ci.log"
     },
-    "started": "2026-12-05T13:05:57Z",
-    "status": "failed",
+    "started": "2026-12-05T13:11:03Z",
+    "status": "running",
     "step": "ci",
     "version": "26.1.2"
    },
@@ -6808,5 +6809,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:11:01Z"
+ "updated_at": "2026-12-05T13:11:23Z"
 }
