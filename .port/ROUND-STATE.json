@@ -4673,14 +4673,23 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
+    "finished": "2026-12-05T07:06:26Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:repin",
     "kind": "tool",
     "lock": false,
+    "note": "re-pinned jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.23-mc1.21.10, 4fd20c5f677b",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_repin.log",
+     "pins": [
+      "jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.23-mc1.21.10"
+     ],
+     "superseded_bumps": []
+    },
+    "started": "2026-12-05T07:05:50Z",
+    "status": "ok",
     "step": "repin",
     "version": "1.21.10"
    },
@@ -6310,5 +6319,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T07:05:48Z"
+ "updated_at": "2026-12-05T07:06:26Z"
 }
