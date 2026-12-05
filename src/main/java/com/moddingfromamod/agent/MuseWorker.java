@@ -339,7 +339,7 @@ public final class MuseWorker {
         String museSession = UUID.randomUUID().toString();
         List<String> cmd = argv(bin, apiKey, supportedLocks(helpText(bin)), promptFile, modelSpec, effort,
                 museSession);
-        ProcessBuilder pb = new ProcessBuilder(cmd);
+        ProcessBuilder pb = new ProcessBuilder(WindowsArgs.forProcess(cmd));
         applyEnv(pb.environment(), run);
         pb.directory(run.toFile());
         pb.redirectErrorStream(true);

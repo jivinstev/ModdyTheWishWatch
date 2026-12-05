@@ -370,7 +370,7 @@ public final class MuseExec {
                 via.addAll(argv.subList(2, argv.size()));
                 argv = via;
             }
-            ProcessBuilder pb = new ProcessBuilder(argv);
+            ProcessBuilder pb = new ProcessBuilder(WindowsArgs.forProcess(argv));
             pb.directory(dir.toFile());
             if (failure != null) {
                 pb.redirectErrorStream(true);    //: the chain reads why it failed (parseRun skips non-JSON lines)

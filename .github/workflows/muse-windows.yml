@@ -21,6 +21,9 @@ on:
       - .github/workflows/muse-windows.yml
       - src/main/java/com/moddingfromamod/agent/MuseExec.java
       - src/main/java/com/moddingfromamod/agent/MuseWindowsInstall.java
+      - src/main/java/com/moddingfromamod/agent/MuseWorker.java
+      - src/main/java/com/moddingfromamod/agent/WindowsArgs.java
+      - src/main/java/com/moddingfromamod/config/CliHarnessProbe.java
       - src/test/java/com/moddingfromamod/agent/MuseWindowsLiveSmokeTest.java
 
 permissions:
