@@ -471,7 +471,7 @@
     "ledger_issues": [],
     "library": false,
     "name": "Moddy-Worlds",
-    "pins_installed": "68e767a57f3ec87ad3810c4195ad32521ee8622620a331dabace02b408998422",
+    "pins_installed": "8167b8168ab30168fd442b5a8f6c941d2a71b5663c27814c3ce5ece9effea066",
     "shared": {
      "1.21.10": {
       "adopt": [],
@@ -2925,6 +2925,7 @@
     "dirs": [
      "jivinstev/Moddy-Worlds"
     ],
+    "dispatched": "2026-12-05T21:49:01Z",
     "extra": {
      "upstream": "https://github.com/jivinstev/Moddy-Worlds",
      "upstream_branch": "main",
@@ -2932,12 +2933,15 @@
     },
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:authors",
     "kind": "agent",
     "lock": false,
     "phase": "upstream",
+    "pstart": "23551",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T21:49:01Z",
+    "status": "running",
     "step": "authors",
     "version": "1.21.8"
    },
@@ -4872,5 +4876,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T21:48:57Z"
+ "updated_at": "2026-12-05T21:49:21Z"
 }
