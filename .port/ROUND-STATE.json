@@ -5993,20 +5993,19 @@
     "extra": {
      "library": "jivinstev/ModdyTheWishWatch"
     },
-    "finished": "2026-12-05T13:41:40Z",
+    "finished": "2026-12-05T13:43:10Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 2: $ /usr/local/bin/python3 /home/user/mmvu/tools/fork-branches.py library-record --repo /home/user/ModdyTheWishWatch/build/fork-branches/26.1.2 --target 26.1.2 --dependent /home/user/Moddy-Worlds/build/fork-branches/26.1.2 --slug jivinstev/ModdyTheWishWatch | fork-branches: the dependent's Gate C is not green and current: mod arena: no green Gate C recorded in arena/GATES.md; and no release record either: arena-0.1.9-mc26.1.2's gates-minimal.md has a FAIL row",
+    "note": "Moddy-Worlds@26.1.2_librecord_ModdyTheWishWatch+fix: blocked: Question for the owner/driver: dispatch a NEW Port CI arena run with release=true on neoforge-26.1.2 @ 94417d2. It must be a fresh run, not a re-run of run 47524117391. It has to replace arena-0.1.9-mc26.1.2's gates-*.md (or cut the release",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_librecord_ModdyTheWishWatch.log"
     },
     "started": "2026-12-05T13:41:42Z",
-    "status": "running",
+    "status": "blocked",
     "step": "librecord",
     "version": "26.1.2"
    },
@@ -6944,5 +6943,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:42:27Z"
+ "updated_at": "2026-12-05T13:43:10Z"
 }
