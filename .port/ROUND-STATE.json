@@ -3778,20 +3778,21 @@
     "dirs": [
      "jivinstev/Moddy-Worlds"
     ],
+    "dispatched": "2026-12-05T01:17:43Z",
     "extra": {},
-    "finished": "2026-12-05T01:17:40Z",
-    "fixes": 0,
+    "finished": "2026-12-05T01:19:03Z",
+    "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #79 CI: Release line follows main pull_request failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47459246943; Port CI isle (NeoForge 21.8.57 (Minecraft 1.21.8)) pull_request success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47459246922; Port CI arena (NeoForge 21.8.57 (Minecraft 1.21.8)) pull_request failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47459246996",
+    "note": "Moddy-Worlds@1.21.8_ci+fix: blocked: Owner question: land the worlds' core re-pin to moddingfromamod-1.0.23-mc1.21.8 on main first (its own PR on main:",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ci.log"
     },
-    "started": "2026-12-05T01:07:33Z",
-    "status": "failed",
+    "started": "2026-12-05T01:17:43Z",
+    "status": "blocked",
     "step": "ci",
     "version": "1.21.8"
    },
@@ -5695,5 +5696,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T01:17:40Z"
+ "updated_at": "2026-12-05T01:19:03Z"
 }
