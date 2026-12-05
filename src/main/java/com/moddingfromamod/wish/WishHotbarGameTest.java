@@ -525,15 +525,15 @@ public final class WishHotbarGameTest {
             check(helper, use.outcome() == WishService.Outcome.FULFILLING, "the fourth rest starts: " + use);
             pass(p, charge, 30);
             ServerPlayer survivor = MockPlayerNetwork.asSurvival(p);
-            var keep = survivor.level().getGameRules().getRule(GameRules.KEEP_INVENTORY);
-            boolean kept = keep.get();
-            keep.set(true, server);   // a held wish comes back through a death only with keepInventory (its own batch)
+            var keepRules = survivor.level().getGameRules();
+            boolean kept = keepRules.get(GameRules.KEEP_INVENTORY);
+            keepRules.set(GameRules.KEEP_INVENTORY, true, server);   // a held wish comes back through a death only with keepInventory (its own batch)
             ServerPlayer reborn;
             try {
                 survivor.die(survivor.damageSources().generic());
                 reborn = server.getPlayerList().respawn(survivor, false, Entity.RemovalReason.KILLED);
             } finally {
-                keep.set(kept, server);
+                keepRules.set(GameRules.KEEP_INVENTORY, kept, server);
             }
             rebornHolder[0] = reborn;
             check(helper, reborn != survivor, "respawn returned the same body, so nothing was tested");
