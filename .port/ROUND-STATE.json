@@ -5756,7 +5756,7 @@
     "id": "Moddy-Worlds@26.1.2:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
+    "note": "runs again: Moddy-Worlds@26.1.2_ci+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "ci_record": true,
@@ -5789,7 +5789,7 @@
      }
     ],
     "started": "2026-12-05T12:46:29Z",
-    "status": "ok",
+    "status": "pending",
     "step": "gates",
     "version": "26.1.2"
    },
@@ -5812,13 +5812,13 @@
     "id": "Moddy-Worlds@26.1.2:freeze",
     "kind": "tool",
     "lock": false,
-    "note": "freeze moved, 01b4e19ff607; 17 reviewed change(s) recorded",
+    "note": "runs again: Moddy-Worlds@26.1.2_ci+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_freeze.log"
     },
     "started": "2026-12-05T12:54:28Z",
-    "status": "ok",
+    "status": "pending",
     "step": "freeze",
     "version": "26.1.2"
    },
@@ -5867,7 +5867,7 @@
     "id": "Moddy-Worlds@26.1.2:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#84 (keep-current/2026-12-04-26.1.2 -> neoforge-26.1.2)",
+    "note": "runs again: Moddy-Worlds@26.1.2_ci+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_pr.log",
@@ -5876,7 +5876,7 @@
      "work": "keep-current/2026-12-04-26.1.2"
     },
     "started": "2026-12-05T12:54:35Z",
-    "status": "ok",
+    "status": "pending",
     "step": "pr",
     "version": "26.1.2"
    },
@@ -5892,18 +5892,17 @@
     "extra": {},
     "finished": "2026-12-05T12:59:46Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #84 CI: CI pull_request failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47522141853; Port CI arena (NeoForge 26.1.2.130 (Minecraft 26.1.2)) pull_request failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47522141855; Port CI isle (NeoForge 26.1.2.130 (Minecraft 26.1.2)) pull_request success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47522141940",
+    "note": "runs again: Moddy-Worlds@26.1.2_ci+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_ci.log"
     },
     "started": "2026-12-05T12:59:49Z",
-    "status": "running",
+    "status": "pending",
     "step": "ci",
     "version": "26.1.2"
    },
@@ -6809,5 +6808,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:00:09Z"
+ "updated_at": "2026-12-05T13:01:32Z"
 }
