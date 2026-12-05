@@ -54,18 +54,18 @@ class ClaudeCliWindowsTest {
     }
 
     @Test
-    void aWindowsWorkerReadsItsPromptFromAFileAndKeepsEveryOtherFlag() {
+    void aChildWorkerKeepsItsPromptOffTheCommandLineAndEveryOtherFlag() {
         String prompt = "x".repeat(40_000);   // the real one is over 33 KB; Windows allows 32,767 for the whole line
-        List<String> argv = com.moddingfromamod.worker.WorkerArgv.build("claude.exe", "wish-granter", prompt,
+        List<String> bg = com.moddingfromamod.worker.WorkerArgv.build("claude.exe", "wish-granter", prompt,
                 "mcp.json", "mcp__wishwatch__await_wish", "claude-haiku-5-5", "low", List.of());
-        List<String> moved = com.moddingfromamod.worker.WorkerArgv.promptFromFile(argv, "C:\\w\\prompt.md");
-        assertEquals(com.moddingfromamod.worker.WorkerArgv.FILE_PROMPT_STARTER, moved.get(4));
-        assertEquals(List.of("--append-system-prompt-file", "C:\\w\\prompt.md"), moved.subList(argv.size(), moved.size()));
-        List<String> rest = new java.util.ArrayList<>(moved.subList(0, argv.size()));
-        rest.set(4, prompt);
-        assertEquals(argv, rest, "nothing but the prompt moved: the tools, permissions and MCP flags are the same");
-        int line = String.join(" ", WindowsArgs.forProcess(moved, true)).length();
-        org.junit.jupiter.api.Assertions.assertTrue(line < 32_767, "the Windows command line still fits: " + line);
+        List<String> child = com.moddingfromamod.worker.WorkerArgv.buildChild("claude.exe", "wish-granter", "sid",
+                "mcp.json", "mcp__wishwatch__await_wish", "claude-haiku-5-5", "low", List.of());
+        assertEquals(List.of("claude.exe", "-p", "-n", "wish-granter", "--session-id", "sid"), child.subList(0, 6));
+        assertEquals(bg.subList(5, bg.size()), child.subList(6, child.size()),
+                "the tools, permissions and MCP flags are the same");
+        org.junit.jupiter.api.Assertions.assertFalse(child.contains(prompt));
+        int line = String.join(" ", WindowsArgs.forProcess(child, true)).length();
+        org.junit.jupiter.api.Assertions.assertTrue(line < 32_767, "the Windows command line fits: " + line);
     }
 
     @Test

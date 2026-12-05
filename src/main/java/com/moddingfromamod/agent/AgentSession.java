@@ -1041,15 +1041,11 @@ public final class AgentSession {
                 LOGGER.warn("SOAK: wish agent {} (boot {}) is DELIBERATELY DEAF — its token is wrong",
                         worker, boots);
             }
-            List<String> cmd = new ArrayList<>(com.moddingfromamod.worker.WorkerArgv.build(
-                    claudeCli, name, prompt(), config.toString(),
+            // this JVM's own child (`claude -p`), its prompt on stdin: see WorkerArgv.buildChild.
+            String sessionId = java.util.UUID.randomUUID().toString();
+            List<String> cmd = new ArrayList<>(com.moddingfromamod.worker.WorkerArgv.buildChild(
+                    claudeCli, name, sessionId, config.toString(),
                     allowedTools(), model, effort, cacheFlags));
-            // Windows: one command line of at most 32,767 characters, and the prompt alone is over 33 KB.
-            if (WindowsArgs.onWindows()) {
-                Path promptFile = config.getParent().resolve("worker-prompt-" + name + ".md");
-                Files.writeString(promptFile, prompt(), StandardCharsets.UTF_8);
-                cmd = new ArrayList<>(com.moddingfromamod.worker.WorkerArgv.promptFromFile(cmd, promptFile.toString()));
-            }
             // its first turn waits until this endpoint has sent it its tools (writeToolsWait).
             cmd.add("--settings");
             cmd.add(writeToolsWait(config.getParent(), name).toString());
@@ -1100,29 +1096,42 @@ public final class AgentSession {
             // A clean working directory: started in the game's cwd the agent reads whatever
             // CLAUDE.md happens to be there and invents a mission from it (observed in the probe).
             pb.directory(configFile.getParent().toFile());
-            // Explicitly nothing on stdin. Inheriting the JVM's stdin makes the CLI wait for input
-            // that will never come — it logs "no stdin data received in 3s" and stalls that long
-            // before starting (observed in the first live run).
-            pb.redirectInput(com.moddingfromamod.agent.WindowsArgs.nullFile());
+            // The prompt goes in on stdin, then stdin is closed: `-p` reads it to the end and starts.
+            pb.redirectInput(ProcessBuilder.Redirect.PIPE);
             pb.redirectErrorStream(true);
             // Its OWN log. One shared file interleaves two agents' output line by line, which is
             // unreadable exactly when something has gone wrong and reading it is the only recourse.
             Path log = configFile.resolveSibling(name.equals(AGENT_NAME) ? "agent.log"
                     : "agent-" + name.substring(AGENT_NAME.length() + 1) + ".log");
             // APPENDED, so a replaced worker's log is kept beside its replacement's — the deaf
-            // one's last words are the evidence asks for. The id is read from the new part.
+            // one's last words are the evidence asks for.
             long offset = Files.isRegularFile(log) ? Files.size(log) : 0L;
             pb.redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile()));
             ROSTER.booted(name, System.currentTimeMillis());
             CLAUDE_LAUNCHES.put(log, offset);
-            // the daemons alive just before this launch, so one it brings up is known to be Moddy's.
-            java.util.Set<String> daemonsBefore = WorkerStopper.daemonsNow();
-            Process launcher = pb.start();
-            processes.put(name, launcher);
-            captureSessionId(log, offset, name,
-                    new WorkerStopper.Launch(claudeCli, cliDir, false, launcher), daemonsBefore);
-            LOGGER.info("wish agent '{}' ({} of {}) starting against port {} — watch it with `claude agents`",
-                    name, worker, workers, port);
+            Process p = pb.start();
+            try (java.io.OutputStream in = p.getOutputStream()) {
+                in.write(prompt().getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                WorkerStopper.killTree(p.toHandle());
+                throw e;
+            }
+            processes.put(name, p);
+            LAUNCHES.put(sessionId, new WorkerStopper.Launch(claudeCli, cliDir, true, p));
+            synchronized (sessionIds) {
+                sessionIds.add(sessionId);
+            }
+            ROSTER.cliId(name, sessionId);
+            p.onExit().thenRun(() -> {
+                synchronized (sessionIds) {
+                    sessionIds.remove(sessionId);   // the roster keeps the slot, so the deaf rule replaces it
+                }
+                LAUNCHES.remove(sessionId);
+                LOGGER.info("wish agent '{}' (session {}) ended with exit {}", name, sessionId, p.exitValue());
+                ModelFallbackRuntime.workerEnded(name, logSince(log, offset));
+            });
+            LOGGER.info("wish agent '{}' ({} of {}) starting against port {}, session {}",
+                    name, worker, workers, port, sessionId);
         } catch (IOException e) {
             LOGGER.warn("could not start wish agent {}: {}", worker, e.toString());
             com.moddingfromamod.health.AgentWarnings.note(

@@ -166,25 +166,31 @@ public final class WorkerArgv {
     }
 
     /**
-     * What a worker is told as its first message when its instructions travel in a file ({@link #promptFromFile}).
-     */
-    public static final String FILE_PROMPT_STARTER =
-            "Your instructions are in your system prompt. Begin with STEP 0 now, and then work in the loop they describe.";
-
-    /**
-     * {@code cmd} (as {@link #build} made it) with its prompt moved into {@code promptFile}, read by the CLI as
-     * {@code --append-system-prompt-file}, and a one-line {@link #FILE_PROMPT_STARTER} in its place.
+     * The command line of a worker that is <b>this JVM's own child</b>: {@code claude -p}, with its prompt on STDIN
+     * (the caller writes it and closes stdin) and its session id chosen here ({@code --session-id}). Every flag after
+     * the prompt, the security boundary included, is {@link #build}'s, unchanged.
      *
-     * <p>For Windows: a process there gets ONE command line of at most 32,767 characters, and the worker prompt alone
-     * is over 33 KB, so {@code claude --bg} never started ({@code CreateProcess error=206, The filename or extension
-     * is too long}, a windows-latest runner, Claude Code 2.1.337, 2026-12-05). Every other flag, the security
-     * boundary included, is unchanged. The caller writes the file.
+     * <p>Why not {@code --bg}: a {@code --bg} session detaches, so the game had to scrape its id, stop it through the
+     * CLI and hunt for the daemon it brought up; and as an INTERACTIVE session it ignores {@code ANTHROPIC_API_KEY}
+     * unless the key was approved in the CLI's own settings, so on the API key every worker logged "Not logged in"
+     * and never claimed a wish (a windows-latest runner, Claude Code 2.1.337, 2026-12-05). A {@code -p} child uses the
+     * key, is stopped with {@code destroy()}, and dies with the game. And a prompt on stdin has no length limit, where
+     * Windows caps a whole command line at 32,767 characters and the prompt alone is over 33 KB.
+     *
+     * @param sessionId a fresh UUID: the worker's id in the pool and the name of its transcript
      */
-    public static List<String> promptFromFile(List<String> cmd, String promptFile) {
-        List<String> out = new ArrayList<>(cmd);
-        out.set(PROMPT_INDEX, FILE_PROMPT_STARTER);
-        out.add("--append-system-prompt-file");
-        out.add(promptFile);
+    public static List<String> buildChild(String claudeCli, String name, String sessionId, String mcpConfig,
+                                          String allowedTools, String model, String effort,
+                                          List<String> cacheFlags) {
+        List<String> bg = build(claudeCli, name, "", mcpConfig, allowedTools, model, effort, cacheFlags);
+        List<String> out = new ArrayList<>(bg.size() + 2);
+        out.add(claudeCli);
+        out.add("-p");
+        out.add("-n");
+        out.add(name);
+        out.add("--session-id");
+        out.add(sessionId);
+        out.addAll(bg.subList(PROMPT_INDEX + 1, bg.size()));
         return out;
     }
 
