@@ -2386,24 +2386,25 @@
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-05T04:22:35Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:release",
     "kind": "tool",
     "lock": false,
+    "note": "pre-release moddingfromamod-1.0.23-mc1.21.11",
     "phase": "overhead",
-    "pid": 190,
-    "pstart": "1562",
     "result": {
      "after_merge": [],
      "dispatched_at": "2026-12-05T04:00:11Z",
      "dispatching_at": "2026-12-05T04:00:11Z",
      "from_run": 47472315636,
-     "released_sha": "21f201c2249be6e55a8069704c3635147889ca2f"
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_release.log",
+     "released_sha": "21f201c2249be6e55a8069704c3635147889ca2f",
+     "tag": "moddingfromamod-1.0.23-mc1.21.11"
     },
     "started": "2026-12-05T04:00:09Z",
-    "status": "running",
+    "status": "ok",
     "step": "release",
     "version": "1.21.11"
    },
@@ -3297,6 +3298,7 @@
      "jivinstev/ModdyTheWishWatch#26.3",
      "jivinstev/ModdyTheWishWatch!git"
     ],
+    "dispatched": "2026-12-05T04:21:37Z",
     "extra": {
      "decisions_file": true,
      "from": "26.2",
@@ -3345,7 +3347,8 @@
      ]
     },
     "finished": "2026-12-05T04:21:35Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:mergeup",
     "kind": "tool",
@@ -3355,8 +3358,8 @@
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_mergeup.log"
     },
-    "started": "2026-12-05T04:18:01Z",
-    "status": "failed",
+    "started": "2026-12-05T04:21:37Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -6029,5 +6032,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T04:21:35Z"
+ "updated_at": "2026-12-05T04:22:35Z"
 }
