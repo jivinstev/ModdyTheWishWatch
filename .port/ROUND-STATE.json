@@ -1586,12 +1586,16 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
     "phase": "upstream",
+    "pid": 2157,
+    "pstart": "20370",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T01:06:18Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -3668,15 +3672,25 @@
     "dirs": [
      "jivinstev/Moddy-Worlds"
     ],
+    "dispatched": "2026-12-05T01:06:18Z",
     "extra": {},
+    "finished": "2026-12-05T01:06:38Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:fix",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "fixed": [],
+     "not_ok": 1,
+     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.8_fix.md"
+    },
+    "started": "2026-12-05T01:06:18Z",
+    "status": "ok",
     "step": "fix",
     "version": "1.21.8"
    },
@@ -5640,5 +5654,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T01:06:16Z"
+ "updated_at": "2026-12-05T01:06:38Z"
 }
