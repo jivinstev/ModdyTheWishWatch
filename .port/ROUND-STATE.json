@@ -5750,13 +5750,13 @@
     ],
     "dispatched": "2026-12-05T12:39:19Z",
     "extra": {},
-    "finished": "2026-12-05T12:54:25Z",
+    "finished": "2026-12-05T13:05:46Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:gates",
     "kind": "tool",
     "lock": true,
-    "note": "runs again: Moddy-Worlds@26.1.2_ci+fix may have changed the code it gated",
+    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
     "phase": "overhead",
     "result": {
      "ci_record": true,
@@ -5771,9 +5771,9 @@
       }
      ],
      "flaky": "passed on its one retry, after: --stacktrace option to get the stack trace. > Run with --info or --debug option to get more log output. | Residue: .port/26.1.2/RESIDUE.md | Choices (ask the person; do not pick one silently): |   - read build/mc26.1.2/fork-port/measure-arena.log; fix what keeps javac from attributing | fork-port: summary in /home/user/Moddy-Worlds/build/fork-branches/26.1.2/build/mc26.1.2/fork-port/fork-port.json",
-     "gated_at": 1796474790.3793468,
-     "gated_head": "c4c59cbc1522bdf4f80b1696ecb174039d9404f2",
-     "head_after": "c4c59cbc1522bdf4f80b1696ecb174039d9404f2",
+     "gated_at": 1796475695.113007,
+     "gated_head": "c5775a41ae0c460fba81a5959de959e56247ce31",
+     "head_after": "c5775a41ae0c460fba81a5959de959e56247ce31",
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_gates.log"
     },
     "standing_calls": [
@@ -5788,8 +5788,8 @@
       "what": "Moddy-Worlds@26.1.2:gates: green on its retry, recorded flaky; flaky again this round (Moddy-Worlds@1.21.11:release): filed as a known issue"
      }
     ],
-    "started": "2026-12-05T12:46:29Z",
-    "status": "pending",
+    "started": "2026-12-05T13:01:35Z",
+    "status": "ok",
     "step": "gates",
     "version": "26.1.2"
    },
@@ -6808,5 +6808,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:01:32Z"
+ "updated_at": "2026-12-05T13:05:46Z"
 }
