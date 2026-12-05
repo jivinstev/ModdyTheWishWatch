@@ -5060,12 +5060,16 @@
     },
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.10:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 8387,
+    "pstart": "1351460",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T07:34:27Z",
+    "status": "running",
     "step": "librecord",
     "version": "1.21.10"
    },
@@ -5154,18 +5158,19 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
+    "finished": "2026-12-05T07:34:28Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.11:repin",
     "kind": "tool",
     "lock": false,
+    "note": "layer-deps.py exit 15: ated (TEST-ITEMS.md): python3 tools/fork-port.py --repo /root/.mmvu/cache/git/jivinstev__ModdyTheWishWatch --target 1.21.11 --write-test-items; behaviour inventory: the committed .port/1.21.11/INVENTORY-CHECK.json is missing -- a release reads the committed one: run tools/fork-port.py on the branch (it rewrites it) and commit it; its parent 1.21.10 is still not done (added with --allow-undone-parent: 1.21.10 2026-11-24: no green Gate C recorded in GATES.md; and no release record either: no release of jivinstev/ModdyTheWishWatch for 1.21.10 carries gate summaries) | layer-deps: STOP required dependencies with no build for 1.21.11: com.moddingfromamod:moddingfromamod (jivinstev/ModdyTheWishWatch's release moddingfromamod-1.0.23-mc1.21.11: no asset of the release stands for moddingfromamod-1.0.23%2Bmc1.21.11.jar (none of the same name and variant among moddingfromamod-1.0.23+mc1.21.11.jar))",
     "phase": "overhead",
-    "pid": 8387,
-    "pstart": "1351460",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_repin.log"
+    },
     "started": "2026-12-05T07:32:43Z",
-    "status": "running",
+    "status": "failed",
     "step": "repin",
     "version": "1.21.11"
    },
@@ -6483,5 +6488,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T07:34:25Z"
+ "updated_at": "2026-12-05T07:34:28Z"
 }
