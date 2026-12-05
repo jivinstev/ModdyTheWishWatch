@@ -5291,26 +5291,23 @@
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
     "extra": {},
-    "finished": "2026-12-05T07:44:36Z",
+    "finished": "2026-12-05T07:57:11Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.11:gates",
     "kind": "tool",
     "lock": true,
-    "note": "runs again: Moddy-Worlds@1.21.11_ci+fix may have changed the code it gated",
+    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
     "phase": "overhead",
-    "pid": 8387,
-    "pstart": "1351460",
     "result": {
      "ci_record": true,
-     "gated_at": 1796456468.8363411,
-     "gated_head": "3032c9f55620bd239b9a903fc98e0dee5fcd5d9b",
-     "head_after": "3032c9f55620bd239b9a903fc98e0dee5fcd5d9b",
+     "gated_at": 1796457044.463111,
+     "gated_head": "cde0c016ca3bf6bfbe4452d31be111c213c3d8c2",
+     "head_after": "cde0c016ca3bf6bfbe4452d31be111c213c3d8c2",
      "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_gates.log"
     },
     "started": "2026-12-05T07:50:44Z",
-    "status": "running",
+    "status": "ok",
     "step": "gates",
     "version": "1.21.11"
    },
@@ -5540,16 +5537,19 @@
     "finished": "2026-12-05T07:38:07Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.1.2:mergeup",
     "kind": "tool",
     "lock": false,
     "note": "fixed by Moddy-Worlds@26.1.2_mergeup+fix; runs again",
     "phase": "upstream",
+    "pid": 8387,
+    "pstart": "1351460",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_mergeup.log"
     },
-    "started": "2026-12-05T07:38:09Z",
-    "status": "pending",
+    "started": "2026-12-05T07:53:27Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -6564,5 +6564,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T07:53:24Z"
+ "updated_at": "2026-12-05T07:57:11Z"
 }
