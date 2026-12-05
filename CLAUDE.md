@@ -134,6 +134,13 @@ of the ladder needs its own.
   - Either way, the round carries `neoforge-1.21.8` up the other version branches and pre-releases them.
 - **A hotfix:** a pair of pull requests, `main` first, then `neoforge-1.21.8`, with the version bump.
 - **Promotion:** only the owner's `/promote`, after playing the build.
+- **After a promotion, start the installer's follow at once.** Once a `/promote` (or a promote run) has made a
+  release a full release, dispatch the Moddy Friends installer's follow workflow:
+  `gh api -X POST repos/jivinstev/moddy-friends/actions/workflows/follow.yml/dispatches -f ref=main`.
+  Then check its run: the pin check is green, a new bundle is committed to that repository's `main`, `current.json` names
+  the promoted versions, and no `follow-red` issue is open. Its hourly schedule is only the backstop. The follow
+  takes full releases only, so a pre-release never reaches players through it. A session that cannot reach that
+  repository says so to the owner instead of skipping the step.
 
 Never cascade by hand. The plan workflow and the round task are installed only by MMVU's Setup, never edited by hand.
 
