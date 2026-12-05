@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "tag": "moddingfromamod-1.0.23-mc1.21.8",
+  "mc": "1.21.8",
+  "run": "https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/47491865849",
+  "at": "2026-12-05T07:03:20Z",
+  "green": false,
+  "missing": [],
+  "failed": [
+    "companions/06-builder-last-sword",
+    "model-free/01-builder-wish",
+    "model-free/02-apprentice-wish",
+    "real-wish/03m-muse-api-key",
+    "real-wish/04m-magician-check-and-switch",
+    "real-wish/05m-magician-wish"
+  ],
+  "legs": {
+    "companions": {
+      "1": {
+        "06-builder-last-sword": {
+          "script": "tools/client-validation/playtests/06-builder-last-sword.playtest",
+          "verdict": "FAIL",
+          "versions": [],
+          "detail": "did not run (no report)"
+        }
+      }
+    },
+    "model-free": {
+      "1": {
+        "01-builder-wish": {
+          "script": "tools/client-validation/playtests/01-builder-wish.playtest",
+          "verdict": "FAIL",
+          "versions": [],
+          "detail": "did not run (no report)"
+        },
+        "02-apprentice-wish": {
+          "script": "tools/client-validation/playtests/02-apprentice-wish.playtest",
+          "verdict": "FAIL",
+          "versions": [],
+          "detail": "did not run (no report)"
+        }
+      }
+    },
+    "real-wish": {
+      "1": {
+        "03m-muse-api-key": {
+          "script": "tools/client-validation/playtests/03m-muse-api-key.playtest",
+          "verdict": "FAIL",
+          "versions": [],
+          "detail": "did not run (no report)"
+        },
+        "04m-magician-check-and-switch": {
+          "script": "tools/client-validation/playtests/04m-magician-check-and-switch.playtest",
+          "verdict": "FAIL",
+          "versions": [],
+          "detail": "did not run (no report)"
+        },
+        "05m-magician-wish": {
+          "script": "tools/client-validation/playtests/05m-magician-wish.playtest",
+          "verdict": "FAIL",
+          "versions": [],
+          "detail": "did not run (no report)"
+        }
+      }
+    }
+  }
+}
