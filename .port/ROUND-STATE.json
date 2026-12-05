@@ -721,17 +721,23 @@
     ],
     "dispatched": "2026-12-05T22:22:10Z",
     "extra": {},
+    "finished": "2026-12-05T22:23:15Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:review",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "pstart": "23551",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "fixed": [],
+     "not_ok": 0,
+     "summary": "/home/user/round/summaries/ModdyTheWishWatch@1.21.8_review.md"
+    },
     "started": "2026-12-05T22:22:10Z",
-    "status": "running",
+    "status": "ok",
     "step": "review",
     "version": "1.21.8"
    },
@@ -744,14 +750,16 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
+    "finished": "2026-12-05T22:23:15Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:fix",
     "kind": "agent",
     "lock": false,
+    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "pending",
+    "status": "skipped",
     "step": "fix",
     "version": "1.21.8"
    },
@@ -764,14 +772,16 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
+    "finished": "2026-12-05T22:23:15Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:recheck",
     "kind": "agent",
     "lock": false,
+    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "pending",
+    "status": "skipped",
     "step": "recheck",
     "version": "1.21.8"
    },
@@ -4904,5 +4914,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T22:22:32Z"
+ "updated_at": "2026-12-05T22:23:15Z"
 }
