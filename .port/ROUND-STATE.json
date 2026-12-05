@@ -5748,9 +5748,11 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
+    "dispatched": "2026-12-05T12:39:19Z",
     "extra": {},
     "finished": "2026-12-05T12:39:16Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "flaky_retry": "--stacktrace option to get the stack trace. > Run with --info or --debug option to get more log output. | Residue: .port/26.1.2/RESIDUE.md | Choices (ask the person; do not pick one silently): |   - read build/mc26.1.2/fork-port/measure-arena.log; fix what keeps javac from attributing | fork-port: summary in /home/user/Moddy-Worlds/build/fork-branches/26.1.2/build/mc26.1.2/fork-port/fork-port.json",
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:gates",
@@ -5768,8 +5770,8 @@
       "what": "Moddy-Worlds@26.1.2:gates failed (ead build/mc26.1.2/fork-port/measure-arena.log; fix what keeps javac from attributing | fork-port: summary in /home/user/Moddy-Worlds/build/fork-branches/26.1.2/build/mc26.1.2/fork-port/fork-port.json): run once more, no fixer"
      }
     ],
-    "started": "2026-12-05T12:39:08Z",
-    "status": "failed",
+    "started": "2026-12-05T12:39:19Z",
+    "status": "running",
     "step": "gates",
     "version": "26.1.2"
    },
@@ -6702,5 +6704,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T12:39:16Z"
+ "updated_at": "2026-12-05T12:39:39Z"
 }
