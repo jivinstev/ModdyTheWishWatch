@@ -2328,21 +2328,25 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
+    "finished": "2026-12-05T03:59:59Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
+    "note": "jivinstev/Moddy-Worlds 1.21.11: every mod's CI green against jivinstev/ModdyTheWishWatch's candidate jar (PR run 47472315636)",
     "phase": "overhead",
-    "pid": 190,
-    "pstart": "1562",
     "result": {
+     "candidate_run": 47472315636,
      "dispatched_at:arena": "2026-12-05T03:50:49Z",
-     "dispatched_for:arena": 47472315636
+     "dispatched_at:isle": "2026-12-05T03:55:54Z",
+     "dispatched_for:arena": 47472315636,
+     "dispatched_for:isle": 47472315636,
+     "evidence": "arena: Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47475468279; isle: Port CI isle (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47475901478",
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_depgate_jivinstev_Moddy-Worlds.log"
     },
     "started": "2026-12-05T03:50:47Z",
-    "status": "running",
+    "status": "ok",
     "step": "depgate",
     "version": "1.21.11"
    },
@@ -4136,6 +4140,7 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
+    "dispatched": "2026-12-05T03:54:04Z",
     "extra": {
      "decisions": [
       {
@@ -4272,12 +4277,15 @@
     },
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.10:decisions",
     "kind": "agent",
     "lock": false,
     "phase": "upstream",
+    "pstart": "1562",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T03:54:04Z",
+    "status": "running",
     "step": "decisions",
     "version": "1.21.10"
    },
@@ -5966,5 +5974,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T03:54:02Z"
+ "updated_at": "2026-12-05T03:59:59Z"
 }
