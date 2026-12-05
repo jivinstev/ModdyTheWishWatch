@@ -301,6 +301,9 @@ change.
   agent calls, the real command), and check that a guard's enabling condition is actually written by shipped code.
 - **When Minecraft or another mod silently does nothing, read the bytecode** (`javap`, a decompiler) before a third
   hypothesis.
+- **Names a tool parses are a format.** The coverage map's dump, batch and log names (`testing/gt/CoverageMap`) are read
+  by `tools/gate/covmap.py` and by downstream parsers; rename or add one only with the parser in the same pull request,
+  and say in the pull request that the format changed. A parser that misses one fails at its next mapping run, at night.
 - **A camera bug does not throw**: a screenshot of the wrong thing passes. Look at images you capture, and hash them.
 - **A green number can be a smaller number.** A test that skips, lands in no shard, or never ran reads as a pass. Check
   the count.
