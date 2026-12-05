@@ -364,7 +364,7 @@ public final class WishBagMenu extends ChestMenu {
             com.moddingfromamod.wish.WatchMenu.forgetFor(owner, recipe);
         } else if (!in.isEmpty() && !isBin(in)) {
             // not a wish of his (the slot's mayPlace refuses those): give it back rather than lose it
-            owner.getInventory().placeItemBackInInventory(in.copy());
+            owner.getInventory().placeItemBackInInventory(in.copy(), net.minecraft.util.Prediction.SERVER_ONLY);
         }
         scrubBins();
         lay();
