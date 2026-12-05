@@ -1853,12 +1853,21 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 17718,
+    "pstart": "751976",
+    "result": {
+     "dispatched_at:arena": "2026-12-05T02:10:49Z",
+     "dispatched_at:isle": "2026-12-05T02:14:55Z",
+     "dispatched_for:arena": 47463799666,
+     "dispatched_for:isle": 47463799666
+    },
+    "started": "2026-12-05T02:10:48Z",
+    "status": "running",
     "step": "depgate",
     "version": "1.21.10"
    },
@@ -2345,22 +2354,19 @@
       }
      ]
     },
-    "finished": "2026-12-05T02:06:54Z",
+    "finished": "2026-12-05T02:21:33Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@26.1.2_mergeup+fix; runs again",
+    "note": "fork-branches.py exit 1: fork-port 26.1.2: A/B green, Gate C not run -- NOT done until a real client has run it: python3 tools/fork-port.py --repo /home/user/ModdyTheWishWatch/build/fork-branches/26.1.2 --target 26.1.2 --from-stage gates --budget 0 --gates full --untaken-ok /home/user/round/frozen.json -- summary in /home/user/ModdyTheWishWatch/build/fork-branches/26.1.2/build/mc26.1.2/fork-port/fork-port.json |  | | version | result | detail | | |---|---|---| | | 26.1.2 | merged earlier, gated now, gates exit 17 | - | | fork-branches: cascade plan: /home/user/ModdyTheWishWatch/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated)",
     "phase": "upstream",
-    "pid": 17718,
-    "pstart": "751976",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_mergeup.log"
     },
     "started": "2026-12-05T02:08:19Z",
-    "status": "running",
+    "status": "failed",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -5781,5 +5787,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T02:10:45Z"
+ "updated_at": "2026-12-05T02:21:33Z"
 }
