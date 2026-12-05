@@ -5461,15 +5461,14 @@
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-05T08:07:46Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.11:release",
     "kind": "tool",
     "lock": false,
+    "note": "the merge's push run on neoforge-1.21.11 is red (Port CI isle (NeoForge 21.11.45 (Minecraft 1.21.11)) push success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47496622484; Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) push failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47496622488): it blocks the pre-releases' promotion",
     "phase": "overhead",
-    "pid": 8387,
-    "pstart": "1351460",
     "result": {
      "after_merge:arena": [],
      "after_merge:isle": [],
@@ -5479,11 +5478,12 @@
      "dispatching_at:isle": "2026-12-05T08:02:39Z",
      "from_run:arena": null,
      "from_run:isle": null,
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_release.log",
      "released_sha:arena": "d766229b6173fad73d7b110682d92bfdc06ab400",
      "released_sha:isle": "d766229b6173fad73d7b110682d92bfdc06ab400"
     },
     "started": "2026-12-05T07:57:30Z",
-    "status": "running",
+    "status": "failed",
     "step": "release",
     "version": "1.21.11"
    },
@@ -5907,13 +5907,15 @@
      "jivinstev/Moddy-Worlds#26.2",
      "jivinstev/Moddy-Worlds!git"
     ],
+    "dispatched": "2026-12-05T08:06:06Z",
     "extra": {
      "decisions_file": true,
      "from": "26.1.2",
      "head_cascade": false
     },
     "finished": "2026-12-05T08:06:03Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:mergeup",
     "kind": "tool",
@@ -5923,8 +5925,8 @@
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.2_mergeup.log"
     },
-    "started": "2026-12-05T08:04:29Z",
-    "status": "failed",
+    "started": "2026-12-05T08:06:06Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -6602,5 +6604,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T08:06:03Z"
+ "updated_at": "2026-12-05T08:07:46Z"
 }
