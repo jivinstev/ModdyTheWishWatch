@@ -49,8 +49,8 @@ class ClaudeCliWindowsTest {
     void offWindowsNothingChanges() {
         assertEquals("claude", ClaudeCli.programName(false));
         assertEquals("claude.exe", ClaudeCli.programName(true));
-        assertEquals("/dev/null", WindowsArgs.nullFile(false).getPath());
-        assertEquals("NUL", WindowsArgs.nullFile(true).getPath());
+        assertEquals(new java.io.File("/dev/null"), WindowsArgs.nullFile(false));
+        assertEquals(new java.io.File("NUL"), WindowsArgs.nullFile(true));
     }
 
     private static Path file(Path p) throws IOException {

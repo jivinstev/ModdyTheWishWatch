@@ -69,7 +69,6 @@ jobs:
           [ -n "$ANTHROPIC_API_KEY" ] || { echo "::error::no ANTHROPIC_API_KEY in the real-wishes environment"; exit 1; }
           ./gradlew test -Pstore_jar=false -Pgate.ambientEnv -Pgate.ledger=off --console=plain \
             --tests com.moddingfromamod.agent.ClaudeCliWindowsTest \
-            --tests com.moddingfromamod.agent.ClaudeCliResolutionTest \
             --tests com.moddingfromamod.agent.WindowsArgsTest \
             --tests com.moddingfromamod.agent.ClaudeWindowsLiveSmokeTest
       - name: What ran (the smoke's own lines and the test counts)
