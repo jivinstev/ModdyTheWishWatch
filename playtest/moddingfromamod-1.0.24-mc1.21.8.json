@@ -1,0 +1,302 @@
+{
+  "schema": 1,
+  "tag": "moddingfromamod-1.0.24-mc1.21.8",
+  "mc": "1.21.8",
+  "run": "https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/47500667814",
+  "at": "2026-12-05T09:01:40Z",
+  "green": false,
+  "missing": [],
+  "failed": [
+    "real-wish/03m-muse-api-key",
+    "real-wish/04m-magician-check-and-switch",
+    "real-wish/05m-magician-wish"
+  ],
+  "legs": {
+    "companions": {
+      "1": {
+        "06-builder-last-sword": {
+          "script": "repo\\tools\\client-validation\\playtests\\06-builder-last-sword.playtest",
+          "verdict": "PASS",
+          "versions": [
+            {
+              "mc": "1.21.8",
+              "verdict": "PASS",
+              "detail": "5/5 steps; result D:\\a\\_temp\\out\\06-builder-last-sword\\1.21.8\\frames\\playtest-result.json",
+              "steps": [
+                {
+                  "n": 1,
+                  "name": "a clear stage",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 2,
+                  "name": "find The Last Sword in the Builder's supplies",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 3,
+                  "name": "the Builder makes it",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 4,
+                  "name": "a Warden to fight",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 5,
+                  "name": "the sword kills it",
+                  "verdict": "PASS"
+                }
+              ],
+              "frames": {
+                "01-step-1-end.png": "39dfe940495e7c435318effba0d23d3f76805261f4937be52988a78d1bdb9bee",
+                "02-find-box.png": "ca554cce097fbda63a66e521f9b528321a451417623387477a7ae07acecbf1ee",
+                "03-found.png": "bc91f004183ce8a04bb6ae755efd219e36b04c119e6d6c791f7c91ec531c6cf5",
+                "04-step-2-end.png": "0d87e415fd7cba7d8c0780503fa73757f368fc47d5890f0fc6cad954adf009f7",
+                "05-after-pick.png": "67574fdba8ec1d9c2d402d4cfb46e74ac6d67e56bf76581e7ac53dbbb79e0105",
+                "06-got-the-sword.png": "8591c8109ba6a37c1145776ab19b146218e6beb38a6cf1aa63b8e5a1a35f6e02",
+                "07-step-3-end.png": "e2ffff6c73e28e444204fc62a2251722368ee4467ec78491c28cd5ca2e7251de",
+                "08-the-warden.png": "641cdf58205032b41dd54b42d1fbfefafa70c1b368becb8b9c53628c4bd482bc",
+                "09-step-4-end.png": "3dd3bdef41a7ba2ba06d73a9ea2c55647bde068d4866d4a71425c344da325256",
+                "10-warden-defeated.png": "5b32f2c242bfac8276a39b02f9f0381e6c6e0f059fcd9b1cd2c1d2e051b9d898",
+                "11-step-5-end.png": "36a8237ab6f9a7e426ca495ab5e790ec9a89942ae08c97cdb74df01d8b81b52f"
+              },
+              "video": "playtest-1.21.8.mp4"
+            }
+          ]
+        }
+      }
+    },
+    "model-free": {
+      "1": {
+        "01-builder-wish": {
+          "script": "repo\\tools\\client-validation\\playtests\\01-builder-wish.playtest",
+          "verdict": "PASS",
+          "versions": [
+            {
+              "mc": "1.21.8",
+              "verdict": "PASS",
+              "detail": "6/6 steps; result D:\\a\\_temp\\out\\01-builder-wish\\1.21.8\\frames\\playtest-result.json",
+              "steps": [
+                {
+                  "n": 1,
+                  "name": "a clear stage",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 2,
+                  "name": "open the Wish Builder",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 3,
+                  "name": "a creature, from the first body (a cat)",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 4,
+                  "name": "no extra parts, powers or moves",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 5,
+                  "name": "make it",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 6,
+                  "name": "the creature is in the world",
+                  "verdict": "PASS"
+                }
+              ],
+              "frames": {
+                "01-step-1-end.png": "89c9c64ebe595bbc52cf83a6b23824f53de76c4397fd01133ce195bd0e18dad9",
+                "02-what-shall-we-make.png": "a8571500ec015a80a5df9021e2fcfdd6d1b950db02356600e39d2f05ca5d3a04",
+                "03-step-2-end.png": "8967325a65b1cb2d43cded4b8b573b26093c3a9ac26365a74d5f3ef570c2f09e",
+                "04-parts.png": "0570423996e40fbbcee57ee6d6c126bf5b6561395daa673f13273547063c7412",
+                "05-step-3-end.png": "d94e4a880723dae30e42a36e8d7d45243726b340f75f6e73d29464cfda68943e",
+                "06-tune-dialog.png": "25b4d4a2ee64618c8b1c112e79ad8bda2fa3495508d0382f3be1d9836ae2130f",
+                "07-step-4-end.png": "5eb4a5fa4a556cfbf56a28188d32942af479f4db390a240e9c30428a94b6e2aa",
+                "08-the-wish-made.png": "659574e3a53ed6fecfd5c667acfc7f3dcd0ca86ba3f78be3897b2a2a36d9cf03",
+                "09-step-5-end.png": "2933c9af2568e6683471f8338350befd310e98bb43feb326a71d50a16b0f01f5",
+                "10-step-6-end.png": "42da57e111c7bc0a3df71623933219072032b05073ace596f358a6b4e2e0f5c1"
+              },
+              "video": "playtest-1.21.8.mp4"
+            }
+          ]
+        },
+        "02-apprentice-wish": {
+          "script": "repo\\tools\\client-validation\\playtests\\02-apprentice-wish.playtest",
+          "verdict": "PASS",
+          "versions": [
+            {
+              "mc": "1.21.8",
+              "verdict": "PASS",
+              "detail": "4/4 steps; result D:\\a\\_temp\\out\\02-apprentice-wish\\1.21.8\\frames\\playtest-result.json",
+              "steps": [
+                {
+                  "n": 1,
+                  "name": "a clear stage",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 2,
+                  "name": "type a wish for the Apprentice",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 3,
+                  "name": "pick its best offer",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 4,
+                  "name": "the creature is in the world",
+                  "verdict": "PASS"
+                }
+              ],
+              "frames": {
+                "01-step-1-end.png": "17499febd50c765d64bbfe3ccd617c9c0db366e6de53df069ee651e2c6f5210d",
+                "02-the-apprentice-offers.png": "cc0f72837ef439c48040a58aef62211e2ae0a5a9cfb5200fb1804143acc20861",
+                "03-step-2-end.png": "049c9de211d7c0631e9fc5826a51dde05514f92d13ed7cf0f364b694676f6255",
+                "04-the-wish-made.png": "9c2247a6f74f4a5429c1d9e99f37e12602555874d14d31bdf159cfd45fee4b44",
+                "05-step-3-end.png": "32b57e4ab2199b014646f63b214c2ff79346c065485d9da9fe7c346053ede6a9",
+                "06-step-4-end.png": "b9d88e90b89f13c73f1c08605c241b6999f691b1c85103eeff1b691ebfe690e6"
+              },
+              "video": "playtest-1.21.8.mp4"
+            }
+          ]
+        }
+      }
+    },
+    "real-wish": {
+      "1": {
+        "03m-muse-api-key": {
+          "script": "repo\\tools\\client-validation\\playtests\\03m-muse-api-key.playtest",
+          "verdict": "FAIL",
+          "versions": [
+            {
+              "mc": "1.21.8",
+              "verdict": "FAIL",
+              "detail": "4/5 steps; result D:\\a\\_temp\\out\\03m-muse-api-key\\1.21.8\\frames\\playtest-result.json",
+              "steps": [
+                {
+                  "n": 1,
+                  "name": "a clear stage",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 2,
+                  "name": "open the watch",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 3,
+                  "name": "press \"Turn on the Magician\"",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 4,
+                  "name": "choose the API key",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 5,
+                  "name": "the check passes and the Magician is on",
+                  "verdict": "FAIL"
+                }
+              ],
+              "frames": {
+                "01-step-1-end.png": "86886bff6aa97716f3b0f7373d8d033f440f18ceb56c5316dc63e75721f1a6f4",
+                "02-watch-magician-off.png": "f91597be2890973983d26f47e50d7880e98b5a714d40c8904cdcb7fcb6ffc23b",
+                "03-step-2-end.png": "c2cddde46e38221b0295480c71f1621fb349e7045b23ccf7a6691119556fd0d0",
+                "04-magician-setup.png": "f3977a91239ecd7796c443716feab98acb20679a07ca3184c4d7dc164044adbe",
+                "05-step-3-end.png": "3c7cd867e42d2067dab90240b0b3cdba95aaec3aeeea6a82536a3143dc3a631e",
+                "06-checking-claude-code.png": "f1bdf2fb6456422d1e0a433b9fe6be80560e1378d9e68025da3baa3351e7424b",
+                "07-magician-check-running.png": "83289a0ab056503b30e17bc0e4fef3d270ccb458205c6623225bd0c40c8d6361",
+                "08-step-4-end.png": "1cd9010922a2400aa2a478373015adf838ff00b085745a6810b7d1f425385053",
+                "09-step-5-fail.png": "e7d8f6e8476feaebb54f2344e18a436c7fa0decba8e9dbf08898c4b929030dd8",
+                "10-step-5-end.png": "e7d8f6e8476feaebb54f2344e18a436c7fa0decba8e9dbf08898c4b929030dd8"
+              },
+              "video": "playtest-1.21.8.mp4"
+            }
+          ]
+        },
+        "04m-magician-check-and-switch": {
+          "script": "repo\\tools\\client-validation\\playtests\\04m-magician-check-and-switch.playtest",
+          "verdict": "FAIL",
+          "versions": [
+            {
+              "mc": "1.21.8",
+              "verdict": "FAIL",
+              "detail": "0/3 steps; result D:\\a\\_temp\\out\\04m-magician-check-and-switch\\1.21.8\\frames\\playtest-result.json",
+              "steps": [
+                {
+                  "n": 1,
+                  "name": "the watch shows the Magician is on",
+                  "verdict": "FAIL"
+                },
+                {
+                  "n": 2,
+                  "name": "switch the wish box to the Apprentice",
+                  "verdict": "SKIPPED"
+                },
+                {
+                  "n": 3,
+                  "name": "and back to the Magician",
+                  "verdict": "SKIPPED"
+                }
+              ],
+              "frames": {
+                "01-step-1-fail.png": "7eca8ad41db7f654416e106e5e035f3bd318cb4f58c1a0cfa00d9d41432a9f27",
+                "02-step-1-end.png": "7eca8ad41db7f654416e106e5e035f3bd318cb4f58c1a0cfa00d9d41432a9f27"
+              },
+              "video": "playtest-1.21.8.mp4"
+            }
+          ]
+        },
+        "05m-magician-wish": {
+          "script": "repo\\tools\\client-validation\\playtests\\05m-magician-wish.playtest",
+          "verdict": "FAIL",
+          "versions": [
+            {
+              "mc": "1.21.8",
+              "verdict": "FAIL",
+              "detail": "1/4 steps; result D:\\a\\_temp\\out\\05m-magician-wish\\1.21.8\\frames\\playtest-result.json",
+              "steps": [
+                {
+                  "n": 1,
+                  "name": "a clear stage",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 2,
+                  "name": "wish for something new, on the watch",
+                  "verdict": "FAIL"
+                },
+                {
+                  "n": 3,
+                  "name": "the wish comes true",
+                  "verdict": "SKIPPED"
+                },
+                {
+                  "n": 4,
+                  "name": "the creature is in the world",
+                  "verdict": "SKIPPED"
+                }
+              ],
+              "frames": {
+                "01-step-1-end.png": "5a3cb8e2c91ec3c3580652e5169513545d5b4bbb4156f38c2b52c2a41b02122b",
+                "02-the-wish-typed.png": "b3cdb4c1847ac38828b5116f1f28c70381ac18ffe1f7026b105b10a7e5f7dc9f",
+                "03-step-2-fail.png": "62aa0f4ae163390c5f169b851941278deab7e20e3a022d89d79a64a48b4d53bc",
+                "04-step-2-end.png": "62aa0f4ae163390c5f169b851941278deab7e20e3a022d89d79a64a48b4d53bc"
+              },
+              "video": "playtest-1.21.8.mp4"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
