@@ -2874,16 +2874,19 @@
     "finished": "2026-12-05T03:45:22Z",
     "fixes": 2,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:mergeup",
     "kind": "tool",
     "lock": false,
     "note": "fixed by ModdyTheWishWatch@26.2_mergeup+fix; runs again",
     "phase": "upstream",
+    "pid": 190,
+    "pstart": "1562",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_mergeup.log"
     },
-    "started": "2026-12-05T03:45:24Z",
-    "status": "pending",
+    "started": "2026-12-05T03:46:27Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -4045,15 +4048,14 @@
      "jivinstev/Moddy-Worlds"
     ],
     "extra": {},
+    "finished": "2026-12-05T03:50:47Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:release",
     "kind": "tool",
     "lock": false,
+    "note": "pre-release arena-0.1.9-mc1.21.8, isle-0.1.8-mc1.21.8",
     "phase": "overhead",
-    "pid": 190,
-    "pstart": "1562",
     "result": {
      "after_merge:arena": [],
      "after_merge:isle": [],
@@ -4063,11 +4065,17 @@
      "dispatching_at:isle": "2026-12-05T03:43:39Z",
      "from_run:arena": null,
      "from_run:isle": null,
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_release.log",
      "released_sha:arena": "0fe950a9a213d4f4bfdfa93f23cd5af372c87cd7",
-     "released_sha:isle": "0fe950a9a213d4f4bfdfa93f23cd5af372c87cd7"
+     "released_sha:isle": "0fe950a9a213d4f4bfdfa93f23cd5af372c87cd7",
+     "tag": "arena-0.1.9-mc1.21.8",
+     "tags": {
+      "arena": "arena-0.1.9-mc1.21.8",
+      "isle": "isle-0.1.8-mc1.21.8"
+     }
     },
     "started": "2026-12-05T03:36:28Z",
-    "status": "running",
+    "status": "ok",
     "step": "release",
     "version": "1.21.8"
    },
@@ -5934,5 +5942,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T03:46:25Z"
+ "updated_at": "2026-12-05T03:50:47Z"
 }
