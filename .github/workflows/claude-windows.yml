@@ -166,7 +166,7 @@ jobs:
             id=$(printf '%s' "$out" | grep -o 'backgrounded[^0-9a-f]*[0-9a-f]\{6,\}' | grep -o '[0-9a-f]\{6,\}$' | head -1)
             sleep 40
             echo "===== ARM $arm (session $id): what the session shows, ANSI stripped"
-            timeout 60 "$exe" logs "$id" 2>&1 | sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' | grep -aE 'PERIWINKLE|logged in|API key|Error|error|❯|⎿' | head -15
+            timeout 60 "$exe" logs "$id" 2>&1 | sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' | grep -aoE '[^│]*(PERIWINKLE|[Ll]ogged in|API key|API Usage|rror|login)[^│]*' | sed 's/  */ /g' | sort -u | head -20
             timeout 30 "$exe" stop "$id" >/dev/null 2>&1
             rm -f cfg/.claude.json                 # the approved arm's file holds the key's last 20 characters
             unset CLAUDE_CONFIG_DIR
