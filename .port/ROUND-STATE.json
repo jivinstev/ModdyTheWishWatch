@@ -5583,6 +5583,7 @@
      "jivinstev/Moddy-Worlds#26.1.2",
      "jivinstev/Moddy-Worlds!git"
     ],
+    "dispatched": "2026-12-05T08:04:26Z",
     "extra": {
      "after_repin": [
       [
@@ -5597,7 +5598,8 @@
      ]
     },
     "finished": "2026-12-05T08:04:24Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:repin",
     "kind": "tool",
@@ -5607,8 +5609,8 @@
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_repin.log"
     },
-    "started": "2026-12-05T08:01:14Z",
-    "status": "failed",
+    "started": "2026-12-05T08:04:26Z",
+    "status": "running",
     "step": "repin",
     "version": "26.1.2"
    },
@@ -5879,14 +5881,20 @@
       ".port/26.2/shared-renames.tsv"
      ]
     },
+    "finished": "2026-12-05T08:04:27Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:sync",
     "kind": "tool",
     "lock": false,
+    "note": "sync-shared committed dfba54bfe0ec on neoforge-26.2",
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "commit": "dfba54bfe0ec2fe1da138c8d86e78d8b0af189aa",
+     "log": "/home/user/round/logs/Moddy-Worlds@26.2_sync.log"
+    },
+    "started": "2026-12-05T08:04:26Z",
+    "status": "ok",
     "step": "sync",
     "version": "26.2"
    },
@@ -6589,5 +6597,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T08:04:24Z"
+ "updated_at": "2026-12-05T08:04:27Z"
 }
