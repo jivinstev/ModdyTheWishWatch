@@ -4774,17 +4774,50 @@
     ],
     "dispatched": "2026-12-05T07:08:16Z",
     "extra": {},
+    "finished": "2026-12-05T07:10:43Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.10:fix",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "pstart": "1351460",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "21ebeb9"
+     ],
+     "findings": [
+      {
+       "failure": "cosmetic",
+       "files": [
+        "isle/THIRD_PARTY_NOTICES.txt"
+       ],
+       "fixed": "21ebeb9",
+       "lowest": "1.21.10",
+       "reach": "normal",
+       "title": "Isle THIRD_PARTY_NOTICES.txt names the 1.21.8 SkyBlock Collection pack versions while datapacks.lock.json pins the 1.21.9-1.21.10 builds",
+       "visibility": "rare",
+       "workaround": "yes"
+      },
+      {
+       "failure": "build",
+       "files": [
+        ".port/INVENTORY.json"
+       ],
+       "lowest": "1.21.10",
+       "reach": "latent",
+       "title": "No behaviour inventory on neoforge-1.21.10: layer-inventory.py scans only a root src/, so this multi-world repo (arena/, isle/, shared/) builds an empty .port/INVENTORY.json",
+       "visibility": "invisible",
+       "workaround": "yes"
+      }
+     ],
+     "fixed": [],
+     "not_ok": 1,
+     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.10_fix.md"
+    },
     "started": "2026-12-05T07:08:16Z",
-    "status": "running",
+    "status": "ok",
     "step": "fix",
     "version": "1.21.10"
    },
@@ -6367,5 +6400,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T07:10:40Z"
+ "updated_at": "2026-12-05T07:10:43Z"
 }
