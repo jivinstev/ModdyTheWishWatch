@@ -5890,19 +5890,19 @@
     ],
     "dispatched": "2026-12-05T12:59:49Z",
     "extra": {},
-    "finished": "2026-12-05T12:59:46Z",
+    "finished": "2026-12-05T13:11:01Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:ci",
     "kind": "tool",
     "lock": false,
-    "note": "runs again: Moddy-Worlds@26.1.2_ci+fix may have changed the code it gated",
+    "note": "PR #84 CI: CI pull_request success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47523144419; Port CI arena (NeoForge 26.1.2.130 (Minecraft 26.1.2)) pull_request failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47523144447; Port CI isle (NeoForge 26.1.2.130 (Minecraft 26.1.2)) pull_request success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47523144429",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_ci.log"
     },
-    "started": "2026-12-05T12:59:49Z",
-    "status": "pending",
+    "started": "2026-12-05T13:05:57Z",
+    "status": "failed",
     "step": "ci",
     "version": "26.1.2"
    },
@@ -6808,5 +6808,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:05:54Z"
+ "updated_at": "2026-12-05T13:11:01Z"
 }
