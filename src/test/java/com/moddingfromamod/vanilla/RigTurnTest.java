@@ -154,4 +154,23 @@ class RigTurnTest {
         assertFalse(RigTurn.steep(3.0, 3.0, 0.0), "45 degrees up is still a direction");
         assertFalse(RigTurn.steep(0.0, 0.0, 0.0));
     }
+
+    @Test
+    @DisplayName("moving is travel: a path it was only given is not moving, and a stand-still turn under a child holds")
+    void movingIsTravelNotAPendingPath() {
+        // The nightly's 24.0 in one tick: a path started and finished in a tick made a standing creature "moving".
+        assertFalse(RigTurn.moving(0, 0, 0, 0), "standing, nothing travelled");
+        assertFalse(RigTurn.moving(0.01, 0.01, Double.NaN, Double.NaN), "a drift under the speed, no last draw");
+        assertTrue(RigTurn.moving(0.1, 0, 0, 0), "walking by its velocity");
+        assertTrue(RigTurn.moving(0, 0, 0, 0.2), "it went somewhere since the last draw");
+        RigTurn t = new RigTurn();
+        t.snap(0f);
+        assertEquals(RigTurn.Decision.SNAP, t.last());
+        assertEquals(0f, t.hold(170f), 1e-3f);
+        assertEquals(RigTurn.Decision.HOLD, t.last());
+        t.step(170f, false);
+        assertEquals(RigTurn.Decision.STEP_REST, t.last());
+        t.step(170f, true);
+        assertEquals(RigTurn.Decision.STEP_MOVING, t.last());
+    }
 }
