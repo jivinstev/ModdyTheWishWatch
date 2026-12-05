@@ -2531,17 +2531,25 @@
     ],
     "dispatched": "2026-12-05T03:16:30Z",
     "extra": {},
+    "finished": "2026-12-05T03:27:12Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:review",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "pstart": "1562",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "2fe27b9c"
+     ],
+     "fixed": [],
+     "not_ok": 0,
+     "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.1.2_review.md"
+    },
     "started": "2026-12-05T03:16:30Z",
-    "status": "running",
+    "status": "ok",
     "step": "review",
     "version": "26.1.2"
    },
@@ -2554,14 +2562,16 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
+    "finished": "2026-12-05T03:27:12Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:fix",
     "kind": "agent",
     "lock": false,
+    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "pending",
+    "status": "skipped",
     "step": "fix",
     "version": "26.1.2"
    },
@@ -2574,14 +2584,16 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
+    "finished": "2026-12-05T03:27:12Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:recheck",
     "kind": "agent",
     "lock": false,
+    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "pending",
+    "status": "skipped",
     "step": "recheck",
     "version": "26.1.2"
    },
@@ -2856,16 +2868,19 @@
     "finished": "2026-12-05T03:00:41Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:mergeup",
     "kind": "tool",
     "lock": false,
     "note": "fixed by ModdyTheWishWatch@26.2_mergeup+fix; runs again",
     "phase": "upstream",
+    "pid": 190,
+    "pstart": "1562",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_mergeup.log"
     },
-    "started": "2026-12-05T03:00:42Z",
-    "status": "pending",
+    "started": "2026-12-05T03:26:52Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -5896,5 +5911,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T03:26:49Z"
+ "updated_at": "2026-12-05T03:27:12Z"
 }
