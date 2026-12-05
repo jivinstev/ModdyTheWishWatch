@@ -291,8 +291,33 @@ STYLES = {
     "plain": "the plainest, most direct wording a child would use, with small variations and common synonyms",
     "slang": "kid slang and sloppy typing: run-ons, missing words, simple spelling mistakes, 'like', 'kinda', 'sooo', but still recognisable",
     "describe": "describing what it LOOKS like or what it DOES instead of naming it",
-    "compare": "comparing it to an animal, a thing or something from games or cartoons ('like a ...')",
+    "compare": "comparing it to a thing, a place or something from games or cartoons ('like a ...'); never to a real "
+               "animal, creature or character unless the detail itself is about one",
 }
+# What an example clause may not name unless its pick is about it: real animals and creatures. A comparison ("like a
+# cheetah") is never what a pick needs, and a creature named in training is one the layer can never be tested on.
+ANIMALS = tuple("""alligator ant ape axolotl badger bat bear beaver bee beetle bird bison boar buffalo bull bunny butterfly
+camel cat caterpillar cheetah chicken chimp chimpanzee cobra cow coyote crab crane crocodile crow deer dinosaur dog
+dolphin donkey dove dragonfly duck eagle eel elephant elk falcon ferret fish flamingo fly fox frog gazelle gecko
+giraffe goat goldfish goose gorilla grasshopper hamster hare hawk hedgehog hen heron hippo hippopotamus horse
+hummingbird hyena iguana jaguar jellyfish kangaroo koala ladybug lamb leopard lion lizard llama lobster mammoth
+meerkat mole monkey moose mosquito moth mouse mule octopus orca ostrich otter owl ox panda panther parrot peacock
+pelican penguin pig pigeon pony porcupine possum puppy rabbit raccoon ram rat raven reindeer rhino rhinoceros rooster
+salamander scorpion seal shark sheep shrimp skunk sloth slug snail snake sparrow spider squid squirrel stingray swan
+tiger toad tortoise turkey turtle walrus wasp weasel whale wolf wolverine worm yak zebra""".split())
+_ANIMAL_RE = None
+
+
+def names_other_animal(clause, about):
+    """The animals a clause names that its pick (`about`: its key, label and words, as one text) does not: such a
+    clause is dropped as it is written. Plurals count ('like wolves' names a wolf)."""
+    import re
+    global _ANIMAL_RE
+    if _ANIMAL_RE is None:
+        _ANIMAL_RE = re.compile(r"(?<![a-z])(" + "|".join(sorted(ANIMALS, key=len, reverse=True)) + r")(?:e?s)?(?![a-z])")
+    found = {m.group(1) for m in _ANIMAL_RE.finditer(clause.lower())}
+    mine = {m.group(1) for m in _ANIMAL_RE.finditer(about.lower())}
+    return sorted(found - mine)
 EXAMPLE_MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5")     # never the model that wrote a test set (Opus)
 
 
@@ -331,7 +356,8 @@ def cmd_examples(args):
         for sk, v in A.json_block(text).items():
             for t in v:
                 t = str(t).lower().strip()
-                if sk in short and t and t not in banned and not held.search(t):
+                about = " ".join([short.get(sk, ""), picks[short[sk]][1], " ".join(picks[short[sk]][2])]) if sk in short else ""
+                if sk in short and t and t not in banned and not held.search(t) and not names_other_animal(t, about):
                     rows.append({"key": short[sk], "t": t, "m": model, "s": style})
         return rows, usd
 
@@ -532,15 +558,30 @@ def cmd_check(args):
     return 1 if bad else 0
 
 
-def reader_for(layer, enc, record=None):
+def reader_for(layer, enc, record=None, sims=None):
     """The model and the layer as a reader. With `record`, answers are ROUNDED as the fixture stores them and kept,
-    so the wishes are decided on exactly the numbers a gate will later read back."""
+    so the wishes are decided on exactly the numbers a gate will later read back; `sims` does the same for the
+    whole-wish likenesses that reorder an unsure page (apprentice_match.reranked)."""
+    import numpy as np
+
     def read(clause):
         out = layer.read(enc.embed([clause])[0])
         if record is not None:
             record[clause] = [[k, round(p, 4)] for k, p in out]
             return [(k, p) for k, p in record[clause]]
         return out
+
+    def similar(text, tiles):
+        v = np.array(enc.embed([text] + list(tiles)), dtype=np.float64)
+        v = v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
+        out = [float(x) for x in v[1:] @ v[0]]
+        if sims is not None:
+            row = sims.setdefault(text, {})
+            for t, x in zip(tiles, out):
+                row[t] = round(x, 4)
+            return [row[t] for t in tiles]
+        return out
+    read.similar = similar
     return read
 
 
@@ -555,15 +596,16 @@ def fixture_cases():
 def cmd_fixture(args):
     tree = A.load_tree()
     layer, enc = Layer(), Encoder(model_dir(args))
-    answers = {}
-    read = reader_for(layer, enc, answers)
+    answers, sims = {}, {}
+    read = reader_for(layer, enc, answers, sims)
     texts = fixture_cases()
     for t in texts:
         M.match(tree, t, read, layer.meta["threshold"])
     out = {"_comment": "tools/apprentice-layer.py fixture. The trained layer's answers (best six, rounded) for every "
                        "clause the gates' wishes hand it. Java and Python both run the hybrid from this, so the gate "
                        "needs no model. Rebuild after: a retrain, a matcher change, a change to the corpora.",
-           "layer": layer.meta["binSha256"], "threshold": layer.meta["threshold"], "answers": dict(sorted(answers.items()))}
+           "layer": layer.meta["binSha256"], "threshold": layer.meta["threshold"], "answers": dict(sorted(answers.items())),
+           "sims": {t: dict(sorted(r.items())) for t, r in sorted(sims.items())}}
     with gzip.GzipFile(FIXTURE, "wb", mtime=0) as f:
         f.write(json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode())
     print(f"{len(answers)} clause(s) from {len(texts)} wishes -> {os.path.relpath(FIXTURE, REPO)} ({os.path.getsize(FIXTURE) // 1024} KB)")

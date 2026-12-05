@@ -45,6 +45,14 @@ public final class WishBagWords {
     /** The bottom-right arrow: towards newer wishes (an earlier page). */
     public static final String NEWER = "Newer wishes ▶";
 
+    /** The bin cell's name: what dropping a wish on it does. */
+    public static final String BIN = "Bin: drop a wish here to forget it";
+
+    /** The bin cell's tooltip. */
+    public static final List<String> BIN_LORE = List.of(
+            "It goes off your watch and out of your bag.",
+            "Wish for it again any time and it comes back.");
+
     private WishBagWords() {
     }
 

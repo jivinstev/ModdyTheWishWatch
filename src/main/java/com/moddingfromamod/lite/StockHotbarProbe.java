@@ -12,7 +12,6 @@ import com.moddingfromamod.wish.WishHotbar;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -22,11 +21,11 @@ import net.minecraft.world.level.GameType;
  * <b>The wish hotbar in a STOCK client </b>: the server half of {@code HOTBARWISH=on ./tools/stock-icons.sh}.
  *
  * <p>Three things he can make again, one per kind of picture a proxy wears (a vanilla cake, a dyed icon-library
- * sprite, a wished potion drawn as itself). For each the probe opens the thing's real page and writes
- * {@code page-N} with where the "Add to hotbar" tile is; the harness moves a stock client's pointer there,
- * photographs, and CLICKS, and the probe waits for the proxy to appear in his inventory ({@code added-N}). Then
+ * sprite, a wished potion drawn as itself). For each the probe puts the proxy on his hotbar and writes
+ * {@code page-N} as {@code -1 0 <label>} (a thing's page, where the harness used to click "Add to hotbar", is gone
+ * since #203 step 4), then {@code added-N} once the proxy is in his inventory. Then
  * {@code hud}: the harness photographs the hotbar, the tooltips and a use; a use runs the learned recipe, which
- * tags him, and the probe writes {@code fired-N}. Every click is the client's; the server only stages.
+ * tags him, and the probe writes {@code fired-N}. Every use is the client's; the server only stages.
  *
  * <p>Recipes are learned in memory for the run and the shelf is the run's own ({@code playersDir} under the
  * probe's directory, set by the harness): a probe never writes a child's shelf (docs/WISH_STORES.md §9).
@@ -120,24 +119,17 @@ final class StockHotbarProbe {
         if (step < 3) {
             WatchPanel.Cell cell = cells[step];
             if (ticks == 40) {
-                com.moddingfromamod.wish.ThingPage.open(sp, cell, 0);
-                if (!(sp.containerMenu instanceof ChestMenu chest)) {
-                    mark.accept("page-" + step, "NOPAGE " + sp.containerMenu.getClass().getSimpleName());
-                    return false;
-                }
-                int tile = -1;
-                for (int i = 0; i < chest.getRowCount() * 9; i++) {
-                    if (chest.getSlot(i).getItem().getHoverName().getString().equals(WishHotbar.ADD_LABEL)) {
-                        tile = i;
-                    }
-                }
-                mark.accept("page-" + step, tile + " " + chest.getRowCount() + " " + cell.label());
+                // #203 step 4: a thing's own page (and its "Add to hotbar" tile) is gone; every wish is in his Wish Bag
+                // and moved to the hotbar with the game's own moves, so the probe stages the proxy itself. The
+                // harness reads tile -1 as "nothing to click".
+                WishHotbar.add(sp, cell);
+                mark.accept("page-" + step, "-1 0 " + cell.label());
             }
             if (ticks > 40) {
                 int at = slotOf(sp, cell.recipeId());
                 if (at >= 0) {
                     ItemStack s = sp.getInventory().getItem(at);
-                    mark.accept("added-" + step, at + " clicked by the client; badged=" + WishHotbar.badged(s)
+                    mark.accept("added-" + step, at + " staged; badged=" + WishHotbar.badged(s)
                             + " glint=" + s.has(DataComponents.ENCHANTMENT_GLINT_OVERRIDE) + " " + s.getComponentsPatch());
                     step++;
                     ticks = 0;

@@ -122,10 +122,16 @@ def _minecraft_versions():
 _MC_VERSIONS = _minecraft_versions()
 
 
+#: A four-part number right after a word that says it is a version (NeoForge 26.x has four parts, as in "NeoForge 26.1.2.130").
+_VERSION_BEFORE = re.compile(r"(?i)\b(?:(?:neoforged?|forge|minecraft|mc)(?:_version)?|version)[\s:=_@-]*v?$")
+
+
 def _routable_ipv4(m):
     """A real address someone could reach: not loopback, private, link-local, documentation or a
     version number that happens to have four parts (longer ones are skipped by the lookarounds; a
     NeoForge 26.x version, <minecraft version>.<build> such as 26.1.2.130, by its Minecraft prefix)."""
+    if _VERSION_BEFORE.search(m.string, max(0, m.start() - 24), m.start()):
+        return False                       # "NeoForge 26.1.2.130": a four-part version, named as one
     try:
         ip = ipaddress.IPv4Address(m.group(0))
     except ValueError:

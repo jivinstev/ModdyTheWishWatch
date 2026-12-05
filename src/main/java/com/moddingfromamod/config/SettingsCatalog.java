@@ -49,6 +49,9 @@ public final class SettingsCatalog {
     private static final java.util.List<String> MODES =
             java.util.Arrays.stream(SupportedModels.Mode.values()).map(m -> m.id).toList();
 
+    /** A held wish is thrown and made where it lands (#203 step 4, {@code wish/WishThrow}): on by default. */
+    public static final String HOTBAR_THROW = "hotbar.throw";
+
     public static final List<Setting> ALL = List.of(
             new Setting(MAGICIAN, "Magician mode", "off", List.of("on", "off"), true),
             new Setting(MODEL, "the model", null, List.of("opus", "default"), true),
@@ -62,6 +65,7 @@ public final class SettingsCatalog {
                     true),
             new Setting(CHEAP_FALLBACK, "the helper model's fallbacks", "none", entries(SupportedModels.Role.CHEAP),
                     true, true),
+            new Setting(HOTBAR_THROW, "throwing a held wish", "on", List.of("on", "off"), true),
             route(HelperRoute.Job.DESCRIBER, "the picture describer's route"),
             route(HelperRoute.Job.RESEARCHER, "the reference researcher's route"),
             route(HelperRoute.Job.PLAN, "the plan grader's route"),
