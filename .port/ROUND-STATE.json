@@ -3348,22 +3348,19 @@
       }
      ]
     },
-    "finished": "2026-12-05T04:21:35Z",
+    "finished": "2026-12-05T04:37:19Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@26.3_mergeup+fix; runs again",
+    "note": "fork-branches.py exit 1: fork-port 26.3: A/B green, Gate C not run -- NOT done until a real client has run it: python3 tools/fork-port.py --repo /home/user/ModdyTheWishWatch/build/fork-branches/26.3 --target 26.3 --from-stage gates --budget 0 --gates full --untaken-ok /home/user/round/frozen.json -- summary in /home/user/ModdyTheWishWatch/build/fork-branches/26.3/build/mc26.3/fork-port/fork-port.json |  | | version | result | detail | | |---|---|---| | | 26.3 | merged earlier, gated now, gates exit 17 | - | | fork-branches: cascade plan: /home/user/ModdyTheWishWatch/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated)",
     "phase": "upstream",
-    "pid": 190,
-    "pstart": "1562",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_mergeup.log"
     },
     "started": "2026-12-05T04:23:40Z",
-    "status": "running",
+    "status": "failed",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -6036,5 +6033,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T04:34:55Z"
+ "updated_at": "2026-12-05T04:37:19Z"
 }
