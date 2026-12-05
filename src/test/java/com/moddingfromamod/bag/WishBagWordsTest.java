@@ -49,6 +49,8 @@ class WishBagWordsTest {
         lines.addAll(WishBagWords.LORE);
         lines.add(WishBagWords.OLDER);
         lines.add(WishBagWords.NEWER);
+        lines.add(WishBagWords.BIN);
+        lines.addAll(WishBagWords.BIN_LORE);
         lines.add(WishBagWords.refusal(true));
         lines.add(WishBagWords.refusal(false));
         for (int size : new int[] {0, 1, 45, 46, 300}) {

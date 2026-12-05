@@ -5,6 +5,9 @@ a rule for your world) and it makes it, right there in your game.
 
 - **Single-player.** Moddy is a NeoForge mod for **Minecraft 1.21.8**. Your game is both client and server, so
   there is nothing else to install or host.
+- **Friends can join.** Open your world to LAN and a friend who has the same version of Moddy installed sees Moddy's
+  art from his own copy, with no download. A friend without Moddy is offered it as a resource pack, served from your
+  computer at its address on your home network.
 - **The Apprentice and the Builder** work with no AI and no account: you pick from ready-made parts, or type a
   wish in your own words and the Apprentice matches it to things it can make. Both run on your computer, offline.
 - **Requirements:** NeoForge for Minecraft 1.21.8 and nothing else. Builder and Apprentice powers are compiled when
@@ -144,10 +147,10 @@ Questions and bug reports go to GitHub Issues.
 
 | Minecraft | Branch | Newest build | Done |
 |---|---|---|---|
-| 1.21.8 | [`neoforge-1.21.8`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-1.21.8) | [`moddingfromamod-1.0.13-mc1.21.8`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.13-mc1.21.8) (pre-release) | head |
-| 1.21.10 | [`neoforge-1.21.10`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-1.21.10) | [`moddingfromamod-1.0.13-mc1.21.10`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.13-mc1.21.10) (pre-release) | not done |
-| 1.21.11 | [`neoforge-1.21.11`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-1.21.11) | [`moddingfromamod-1.0.13-mc1.21.11`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.13-mc1.21.11) (pre-release) | not done |
-| 26.1.2 | [`neoforge-26.1.2`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-26.1.2) | [`moddingfromamod-1.0.13-mc26.1.2`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.13-mc26.1.2) (pre-release) | not done |
+| 1.21.8 | [`neoforge-1.21.8`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-1.21.8) | [`moddingfromamod-1.0.17-mc1.21.8`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.17-mc1.21.8) (pre-release) | head |
+| 1.21.10 | [`neoforge-1.21.10`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-1.21.10) | [`moddingfromamod-1.0.17-mc1.21.10`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.17-mc1.21.10) (pre-release) | not done |
+| 1.21.11 | [`neoforge-1.21.11`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-1.21.11) | [`moddingfromamod-1.0.17-mc1.21.11`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.17-mc1.21.11) (pre-release) | not done |
+| 26.1.2 | [`neoforge-26.1.2`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-26.1.2) | [`moddingfromamod-1.0.17-mc26.1.2`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.17-mc26.1.2) (pre-release) | not done |
 | 26.2 | [`neoforge-26.2`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-26.2) | [`moddingfromamod-1.0.13-mc26.2`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.13-mc26.2) (pre-release) | not done |
 | 26.3 | [`neoforge-26.3`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-26.3) | [`moddingfromamod-1.0.10-mc26.3`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.10-mc26.3) (pre-release) | not done |
 

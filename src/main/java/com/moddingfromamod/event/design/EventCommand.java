@@ -103,8 +103,18 @@ public final class EventCommand {
         ServerLevel level = src.getLevel();
         Entity who = src.getEntity();
         EventBuild.Result r;
-        if (at == null && who instanceof ServerPlayer p) {
+        // A replay (a wish fired from his hand or the bag, #203) names no spot: it goes where the wish was AIMED, the
+        // locked focus a throw's landing or a look set, as a picture and a building do; ahead of him only when nothing
+        // was aimed (a grown-up's /moddyevent stage at a console). A wave keeps its own placing: it is born out ahead
+        // and rolls back toward him, which a spot alone cannot say.
+        BlockPos aimed = at == null && who instanceof ServerPlayer p0 && d.motion() != EventDesign.Motion.MOVING_FRONT
+                ? com.moddingfromamod.wish.WishProgress.manifestAnchor(p0) : null;
+        if (at == null && aimed == null && who instanceof ServerPlayer p) {
             r = EventBuild.nearPlayer(p, d, p.getGameProfile().name());
+        } else if (aimed != null) {
+            ServerPlayer p = (ServerPlayer) who;
+            r = EventBuild.stage(level, d, EventBuild.ground(level, aimed.getX(), aimed.getZ()), p.getYRot(), p,
+                    p.getGameProfile().name(), 0);
         } else {
             BlockPos spot = at != null ? at : BlockPos.containing(src.getPosition());
             ServerPlayer viewer = nearestPlayer(level, spot);

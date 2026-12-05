@@ -315,6 +315,16 @@ class BuilderFlowTest {
                 "only enabled:false turns it off");
     }
 
+    @Test
+    void aWorldCanHideBrowseAndKeepItsBuilder() {
+        assertTrue(BuilderSettings.parse("{}").showsBrowse(), "#203 step 2: Browse shows unless a world hides it");
+        BuilderSettings hidden = BuilderSettings.parse("{\"crafters\":{\"builder\":{\"browse\":false}}}");
+        assertTrue(hidden.enabled(), "hiding Browse leaves the Builder on: the Apprentice still makes with it");
+        assertFalse(hidden.showsBrowse());
+        assertFalse(BuilderSettings.parse("{\"crafters\":{\"builder\":{\"enabled\":false}}}").showsBrowse(),
+                "no Builder, no Browse");
+    }
+
     // ------------------------------------------------------------------: "change one thing"
 
     @Test

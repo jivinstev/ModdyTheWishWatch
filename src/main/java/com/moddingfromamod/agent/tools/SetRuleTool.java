@@ -163,6 +163,11 @@ public final class SetRuleTool implements McpTool {
                     }
                     WorldRules.put(server, rule);
                     registerScope(rule, args);
+                    // his lamp for it, in his Wish Bag: use it to switch the rule off and on (#203 step 4)
+                    var run = com.moddingfromamod.agent.AgentContext.currentRun();
+                    if (run != null && run.playerId() != null) {
+                        com.moddingfromamod.wish.RuleSwitch.pin(server, run.playerId(), rule.name(), "");
+                    }
                 } catch (IllegalStateException e) {
                     return ToolResult.error(e.getMessage());
                 }
@@ -226,6 +231,9 @@ public final class SetRuleTool implements McpTool {
         StringBuilder b = new StringBuilder(all.size() + " rule(s):");
         for (WorldRule r : all) {
             b.append("\n- ").append(r.name()).append(": ").append(r.describe());
+            if (!WorldRules.isOn(server, r.name())) {
+                b.append(" (SWITCHED OFF by the player with its lamp; setting it again switches it on)");
+            }
             String err = WorldRules.lastError(r.name());
             if (err != null) {
                 b.append(" LAST ERROR: ").append(err);
