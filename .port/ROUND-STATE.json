@@ -2299,18 +2299,20 @@
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-05T03:38:35Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:ci",
     "kind": "tool",
     "lock": false,
+    "note": "PR #341 CI green (Port CI run 47472315636)",
     "phase": "overhead",
-    "pid": 190,
-    "pstart": "1562",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_ci.log",
+     "run_id": 47472315636
+    },
     "started": "2026-12-05T03:16:26Z",
-    "status": "running",
+    "status": "ok",
     "step": "ci",
     "version": "1.21.11"
    },
@@ -4048,12 +4050,22 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:release",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 190,
+    "pstart": "1562",
+    "result": {
+     "after_merge:arena": [],
+     "dispatched_at:arena": "2026-12-05T03:36:30Z",
+     "dispatching_at:arena": "2026-12-05T03:36:30Z",
+     "from_run:arena": null,
+     "released_sha:arena": "0fe950a9a213d4f4bfdfa93f23cd5af372c87cd7"
+    },
+    "started": "2026-12-05T03:36:28Z",
+    "status": "running",
     "step": "release",
     "version": "1.21.8"
    },
@@ -5920,5 +5932,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T03:36:26Z"
+ "updated_at": "2026-12-05T03:38:35Z"
 }
