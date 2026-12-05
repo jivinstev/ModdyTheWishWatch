@@ -5942,9 +5942,11 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
+    "dispatched": "2026-12-05T13:21:49Z",
     "extra": {},
     "finished": "2026-12-05T13:21:47Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:release",
     "kind": "tool",
@@ -5957,8 +5959,8 @@
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_release.log",
      "released_sha:arena": "94417d2fba64e0c3789c8737ef1523cc2290ebda"
     },
-    "started": "2026-12-05T13:16:37Z",
-    "status": "failed",
+    "started": "2026-12-05T13:21:49Z",
+    "status": "running",
     "step": "release",
     "version": "26.1.2"
    },
@@ -6203,28 +6205,25 @@
      "jivinstev/Moddy-Worlds#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-05T12:49:36Z",
+    "finished": "2026-12-05T13:23:35Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@26.2:gates",
     "kind": "tool",
     "lock": true,
-    "note": "runs again: code committed after the gated commit 14ab84e30dde (.port/26.1.2/branch.properties): the gates run again before the push",
+    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
     "phase": "overhead",
-    "pid": 213,
-    "pstart": "2957",
     "result": {
      "ci_record": true,
-     "gated_at": 1796474426.118503,
-     "gated_head": "14ab84e30dde79368baab14914f4929120751ae2",
-     "head_after": "14ab84e30dde79368baab14914f4929120751ae2",
+     "gated_at": 1796476850.447006,
+     "gated_head": "f143da4f403e3a49bfbcf8869c871d589dfcfb86",
+     "head_after": "f143da4f403e3a49bfbcf8869c871d589dfcfb86",
      "log": "/home/user/round/logs/Moddy-Worlds@26.2_gates.log",
      "regated_for": "f143da4f403e3a49bfbcf8869c871d589dfcfb86",
      "regated_from": "14ab84e30dde79368baab14914f4929120751ae2"
     },
     "started": "2026-12-05T13:20:50Z",
-    "status": "running",
+    "status": "ok",
     "step": "gates",
     "version": "26.2"
    },
@@ -6842,5 +6841,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:21:47Z"
+ "updated_at": "2026-12-05T13:23:35Z"
 }
