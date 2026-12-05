@@ -5967,16 +5967,19 @@
     "finished": "2026-12-05T08:38:48Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.2:repin",
     "kind": "tool",
     "lock": false,
     "note": "fixed by Moddy-Worlds@26.2_repin+fix; runs again",
     "phase": "overhead",
+    "pid": 22182,
+    "pstart": "1999148",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.2_repin.log"
     },
-    "started": "2026-12-05T08:38:51Z",
-    "status": "pending",
+    "started": "2026-12-05T08:49:09Z",
+    "status": "running",
     "step": "repin",
     "version": "26.2"
    },
@@ -6273,25 +6276,25 @@
      "jivinstev/Moddy-Worlds#26.3",
      "jivinstev/Moddy-Worlds!git"
     ],
-    "dispatched": "2026-12-05T08:40:11Z",
+    "dispatched": "2026-12-05T08:49:09Z",
     "extra": {
      "decisions_file": true,
      "from": "26.2",
      "head_cascade": false
     },
     "finished": "2026-12-05T08:49:07Z",
-    "fixes": 1,
+    "fixes": 2,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: fork-branches: --apply-decisions: merging the decisions up and re-planning (cascade --apply) |  | | version | result | detail | | |---|---|---| | | 26.3 | up to date | - | | fork-branches: cascade plan: /home/user/Moddy-Worlds/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated)",
+    "note": "fixed by Moddy-Worlds@26.3_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.3_mergeup.log"
     },
-    "started": "2026-12-05T08:47:56Z",
-    "status": "failed",
+    "started": "2026-12-05T08:49:09Z",
+    "status": "pending",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -6632,5 +6635,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T08:49:07Z"
+ "updated_at": "2026-12-05T08:52:09Z"
 }
