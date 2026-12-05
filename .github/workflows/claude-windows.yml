@@ -135,11 +135,49 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-${{ runner.arch }}-
       - name: Maven Central through its public mirror
         run: mkdir -p ~/.gradle/init.d && cp .github/gradle/central-mirror.init.gradle ~/.gradle/init.d/
+      - name: Probe a background session on Windows (claude only; Haiku; never fails the job)
+        if: matrix.program == 'claude'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set +e
+          d="$(cygpath -m "$RUNNER_TEMP")/bgprobe"; mkdir -p "$d"; cd "$d"
+          exe="$USERPROFILE/.local/bin/claude.exe"
+          printf 'The secret word is PERIWINKLE. When asked for the secret word, answer with it alone.\n' > sys.md
+          printf '#!/bin/sh\ndate > "$1"\nexit 0\n' > hook.sh
+          w="$(cygpath -w "$d")"
+          python - "$w" <<'PY'
+          import json, sys
+          d = sys.argv[1]
+          hook = {"type": "command", "command": "/bin/sh '" + d + "\\hook.sh' '" + d + "\\hook-ran'"}
+          json.dump({"remoteControlAtStartup": False, "hooks": {"UserPromptSubmit": [{"hooks": [hook]}]}},
+                    open("settings.json", "w"))
+          c = {}
+          import os
+          p = os.path.expanduser("~/.claude.json")
+          if os.path.exists(p):
+              c = json.load(open(p))
+          for k in (d, d.replace("\\", "/")):
+              c.setdefault("projects", {}).setdefault(k, {})["hasTrustDialogAccepted"] = True
+          json.dump(c, open(p, "w"))
+          PY
+          cat settings.json; echo
+          out=$(timeout 60 "$exe" --bg -n bgprobe "What is the secret word?" --model claude-haiku-5-5 \
+            --append-system-prompt-file "$w\\sys.md" --settings "$w\\settings.json" \
+            --tools "" --strict-mcp-config --permission-mode dontAsk </dev/null 2>&1)
+          echo "$out"
+          id=$(printf '%s' "$out" | grep -o 'backgrounded[^0-9a-f]*[0-9a-f]\{6,\}' | grep -o '[0-9a-f]\{6,\}$' | head -1)
+          sleep 45                                # let the background session take its turn
+          echo "===== hook marker: $(cat hook-ran 2>/dev/null || echo 'NOT WRITTEN: the UserPromptSubmit hook did not run')"
+          echo "===== claude logs $id"
+          timeout 60 "$exe" logs "$id" 2>&1 | tail -c 5000
+          timeout 30 "$exe" stop "$id" >/dev/null 2>&1
+          exit 0
       - name: The server's Magician picks (muse only; claude forces Haiku with -Dmoddingfromamod.model)
         if: matrix.program == 'muse'
         run: |
-          mkdir -p run/config
-          cat > run/config/moddingfromamod-server.toml <<'TOML'
+          mkdir -p run/server/config         # runServer's game directory is run/server
+          cat > run/server/config/moddingfromamod-server.toml <<'TOML'
           [magician]
           enabled = true
           provider = "muse"
@@ -149,8 +187,7 @@ jobs:
           fallback = "none"
           cheapFallback = "none"
           TOML
-          sed -i 's/^          //' run/config/moddingfromamod-server.toml
-          cat run/config/moddingfromamod-server.toml
+          cat run/server/config/moddingfromamod-server.toml
       - name: A real wish on a headless server (HeadlessWishProbe)
         env:
           ANTHROPIC_API_KEY: ${{ matrix.program == 'claude' && secrets.ANTHROPIC_API_KEY || '' }}
@@ -165,7 +202,7 @@ jobs:
           fi
           sig="$(cygpath -m "$RUNNER_TEMP")/headless"
           wish=$(printf 'make me a small red pig with a party hat' | base64 | tr -d '\n')
-          mkdir -p run && echo 'eula=true' > run/eula.txt     # the dedicated server stops without it
+          mkdir -p run/server && echo 'eula=true' > run/server/eula.txt     # the dedicated server stops without it
           echo "SIG=$sig" >> "$GITHUB_ENV"
           set +e
           timeout 55m ./gradlew runServer -Pstore_jar=false --console=plain \
@@ -193,7 +230,7 @@ jobs:
           out="$RUNNER_TEMP/wish-logs"; mkdir -p "$out"
           cp "$RUNNER_TEMP/server.out" "$out/" 2>/dev/null || true
           cp -r "$SIG" "$out/headless" 2>/dev/null || true
-          cp run/logs/latest.log "$out/" 2>/dev/null || true
+          cp run/server/logs/latest.log "$out/" 2>/dev/null || true
           find run ~/.moddingfromamod -maxdepth 5 \( -name 'agent*.log' -o -name '*.log' -path '*muse*' \) \
             -exec cp --parents {} "$out/" \; 2>/dev/null || true
           for k in "$ANTHROPIC_API_KEY" "$MUSE_API_KEY"; do
