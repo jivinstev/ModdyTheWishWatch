@@ -83,8 +83,10 @@ public final class AwaitWishTool implements McpTool {
      * <p>{@code CLAUDE_AUTO_BACKGROUND_TASKS} does <b>not</b> save you here. It genuinely works in
      * {@code -p} mode — calls were held to completion at 200 s and 400 s with it off — but a
      * {@code --bg} agent backgrounds at 121 s regardless, tested with both {@code 0} and
-     * {@code false}. The mod runs {@code --bg}, so 121 s is the real wall. It is left set because
-     * it is free and correct for the mode where it applies.
+     * {@code false}. The mod ran {@code --bg} when this was set, so 121 s was the real wall; since
+     * #353 every worker is a {@code -p} child, where the variable (set by {@code PromptCache}) applies.
+     * A longer hold would halve the idle polling again, but it changes what an idle worker costs and
+     * how long a stopped worker's await lingers ({@code WishQueue}): measure it before raising this.
      *
      * <p>So <b>110 s</b>: as much of that window as can be taken without touching the edge. ~33
      * polls an hour instead of ~65, about <b>$1.08 per idle worker per hour</b> against $2.16 —

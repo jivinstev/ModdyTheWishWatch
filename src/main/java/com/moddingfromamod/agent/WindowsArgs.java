@@ -37,6 +37,19 @@ public final class WindowsArgs {
         return osName != null && osName.toLowerCase(Locale.ROOT).startsWith("windows");
     }
 
+    /**
+     * The empty input for a child's stdin: {@code NUL} on Windows, {@code /dev/null} elsewhere. A
+     * {@code new File("/dev/null")} on Windows names a file that does not exist, so {@code start()} throws and the
+     * program is never run (every Claude Code call on Windows, measured 2026-12-05).
+     */
+    public static java.io.File nullFile() {
+        return nullFile(onWindows());
+    }
+
+    static java.io.File nullFile(boolean windows) {
+        return new java.io.File(windows ? "NUL" : "/dev/null");
+    }
+
     /** {@code argv} ready for a {@link ProcessBuilder} on this machine: unchanged off Windows. */
     public static List<String> forProcess(List<String> argv) {
         return forProcess(argv, onWindows());
