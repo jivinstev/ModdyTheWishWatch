@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
@@ -142,7 +143,7 @@ public final class WishPartsGameTest {
         String worker = "gt-1349-bag-" + wish;
         Marshal.global().submit(wish, p.getUUID(), "a wand for a full bag");
         Marshal.global().assign(worker, wish);
-        String name = "Bagful Wand " + (helper.getLevel().getGameTime() % 100000);
+        String name = TestIds.id("Bagful Wand ");
         var tool = new com.moddingfromamod.agent.tools.MakeItemTool();
         String feature = null;
         try {

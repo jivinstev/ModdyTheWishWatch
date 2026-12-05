@@ -89,7 +89,7 @@ public final class ApprenticeNameGameTest {
             list.getWhiteList().remove(p.getGameProfile());
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
-            SafetyGrader.transportForTest(null);
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         }
     }
 }

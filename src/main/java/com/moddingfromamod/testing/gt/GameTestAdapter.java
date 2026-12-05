@@ -133,7 +133,7 @@ public final class GameTestAdapter {
                     } catch (ReflectiveOperationException ex) {
                         throw GameTestCompat.failure(ex);
                     } finally {
-                        TestHygiene.after(helper, f.id(), live);
+                        TestHygiene.after(helper, f.id(), testId.toString(), live);
                     }
                 });
             }

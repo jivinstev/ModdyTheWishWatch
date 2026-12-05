@@ -1,5 +1,6 @@
 package com.moddingfromamod.datapack;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -174,7 +175,7 @@ public class DatapackGameTest {
      */
     @GameTest(template = "empty_test")
     public static void theAgentCanReadTheScriptAFeatureIsRunning(GameTestHelper helper) {
-        String id = "gt_readback_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_readback_");
         String script = "# a marker only this test writes\nfunction rainthing()\n"
                 + "    /say GT_READBACK_MARKER only at night\nend\n";
         try {
@@ -239,7 +240,7 @@ public class DatapackGameTest {
      */
     @GameTest(template = "empty_test", batch = "datapackRefuse")
     public static void aLossyRewriteIsRefusedOnceAndThenAllowed(GameTestHelper helper) {
-        String id = "gt_refuse_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_refuse_");
         String rich = "function rain()\n"
                 + "    /summon minecraft:cod ~ ~40 ~\n"
                 + "    /particle minecraft:explosion_emitter ~ ~ ~ 0 0 0 0 1 force\n"
@@ -309,7 +310,7 @@ public class DatapackGameTest {
      */
     @GameTest(template = "empty_test", batch = "datapackRefuse")
     public static void anAuthoredPackTellsTheChildWhenItGoesOff(GameTestHelper helper) {
-        String id = "gt_trigger_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_trigger_");
         // A real on_hit program in the agent's OWN words — no mfam_ scoreboards, no template
         // substitution. HurtTime is the signature because it is the only way to know something was
         // just damaged that works for mobs as well as players (see on_hit.cbs).

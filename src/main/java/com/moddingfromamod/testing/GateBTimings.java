@@ -71,6 +71,17 @@ public final class GateBTimings implements TestReporter {
         STARTED.putIfAbsent(testId, System.currentTimeMillis());
     }
 
+    /**
+     * Tests whose body left a wish live that the harness had to finish ({@code testing.gt.TestHygiene}). Warning
+     * only: the run record names them ({@code leakedLiveWish}) and {@code gate.py}'s summary prints them.
+     */
+    private static final java.util.Set<String> LEAKED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** A test ended with the live wish its body submitted still running; the harness finished it. */
+    public static void leakedLiveWish(String testId) {
+        LEAKED.add(testId);
+    }
+
     /** Milliseconds a test ran: the framework's own number when it has one, else from its body's start. */
     static long runMillis(long frameworkMs, Long startedAt, long now) {
         if (frameworkMs > 0) {
@@ -318,6 +329,9 @@ public final class GateBTimings implements TestReporter {
                 // that really ran, so gate-history.py keeps reading 3-tuples for those.
                 if (r.skipped()) {
                     t.addProperty("skipped", true);
+                }
+                if (LEAKED.contains(r.name())) {
+                    t.addProperty("leakedLiveWish", true);
                 }
                 if (r.error() == null) {
                     t.add("error", com.google.gson.JsonNull.INSTANCE);

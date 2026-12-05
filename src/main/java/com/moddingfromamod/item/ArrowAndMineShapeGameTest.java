@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -84,7 +85,7 @@ public final class ArrowAndMineShapeGameTest {
         }
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper);
-        ItemStack bow = made(helper, p, "Glow Bow " + helper.getLevel().getGameTime(), "arrow", "minecraft:bow");
+        ItemStack bow = made(helper, p, TestIds.id("Glow Bow "), "arrow", "minecraft:bow");
         if (bow.isEmpty()) {
             MockPlayerNetwork.remove(p);
             return;
@@ -126,7 +127,7 @@ public final class ArrowAndMineShapeGameTest {
         }
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper);
-        ItemStack trident = made(helper, p, "Glow Trident " + helper.getLevel().getGameTime(), "arrow",
+        ItemStack trident = made(helper, p, TestIds.id("Glow Trident "), "arrow",
                 "minecraft:trident");
         if (trident.isEmpty()) {
             MockPlayerNetwork.remove(p);
@@ -166,7 +167,7 @@ public final class ArrowAndMineShapeGameTest {
         }
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper);
-        ItemStack pick = made(helper, p, "Glow Pick " + helper.getLevel().getGameTime(), "on_mine",
+        ItemStack pick = made(helper, p, TestIds.id("Glow Pick "), "on_mine",
                 "minecraft:diamond_pickaxe");
         if (pick.isEmpty()) {
             MockPlayerNetwork.remove(p);

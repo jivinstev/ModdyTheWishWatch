@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -51,7 +52,7 @@ public class TestedClaimGateGameTest {
     public static void aNoteMayNotClaimATestWhenNothingWasBuiltToTest(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         UUID player = UUID.nameUUIDFromBytes(
-                ("gt-tested-" + helper.getLevel().getGameTime()).getBytes());
+                (TestIds.id("gt-tested-")).getBytes());
 
         Wish wish = WishBook.get(server).add(Wish.create(
                 "make me a drawbridge that opens up when I pull a lever, out of stone bricks",
@@ -111,14 +112,14 @@ public class TestedClaimGateGameTest {
     public static void aWishThatBuiltSomethingMayStillSayItTestedIt(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         UUID player = UUID.nameUUIDFromBytes(
-                ("gt-tested-ok-" + helper.getLevel().getGameTime()).getBytes());
+                (TestIds.id("gt-tested-ok-")).getBytes());
 
         Wish wish = WishBook.get(server).add(Wish.create(
                 "build me a lookout tower", WishSource.TYPED, System.currentTimeMillis(),
                 player, "Steve", "minecraft:overworld", 0, 64, 0));
         Marshal.global().submit(wish.id(), player, wish.text());
         var run = Marshal.global().assign("gt-tested-w2", wish.id());
-        run.made(MadeKind.BUILD, "lookout_" + helper.getLevel().getGameTime());
+        run.made(MadeKind.BUILD, TestIds.id("lookout_"));
 
         AtomicReference<String> answer = new AtomicReference<>();
         AtomicBoolean done = new AtomicBoolean();

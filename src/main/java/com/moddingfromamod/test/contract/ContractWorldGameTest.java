@@ -1,5 +1,6 @@
 package com.moddingfromamod.test.contract;
 
+import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -587,7 +588,7 @@ public final class ContractWorldGameTest {
         final net.minecraft.world.entity.Entity naturalPig = natural;
         helper.assertFalse(com.moddingfromamod.world.Wished.isWished(naturalPig), Component.literal("a natural pig is nobody's wish"));
         // the Magician: a plain mob its command summons, inside its wish's scope
-        String wish = "gtcontract-wished-" + System.nanoTime();
+        String wish = TestIds.id("gtcontract-wished-");
         Set<java.util.UUID> before = wishedNear(helper, p);
         com.moddingfromamod.mob.SpawnScope.during(wish, com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, () ->
                 com.moddingfromamod.wish.WishExecutor.runOne(server, level, at, null, "summon minecraft:pig ~2 ~ ~ {NoAI:1b}"));
@@ -1387,7 +1388,7 @@ public final class ContractWorldGameTest {
                                 Component.literal("Give me one is stamped as the kept thing given again: " + now.keySet()));
                         before.set(now.keySet());
                         // the Magician's hand-over: a made item handed over by its give command inside its wish's scope
-                        String magicianWish = "gt-contract-magician-" + System.nanoTime();
+                        String magicianWish = TestIds.id("gt-contract-magician-");
                         var ran = com.moddingfromamod.mob.SpawnScope.during(magicianWish,
                                 com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER,
                                 () -> com.moddingfromamod.wish.WishExecutor.runOne(server, level, p.position(), p,
@@ -1397,7 +1398,7 @@ public final class ContractWorldGameTest {
                         helper.assertTrue(now.containsKey(magicianWish), Component.literal("the Magician's hand-over says its wish: "
                                 + now.keySet()));
                         // a plain vanilla gift handed over the same way is NOT stamped: it keeps stacking with his own
-                        String giftWish = "gt-contract-gift-" + System.nanoTime();
+                        String giftWish = TestIds.id("gt-contract-gift-");
                         com.moddingfromamod.mob.SpawnScope.during(giftWish,
                                 com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER,
                                 () -> com.moddingfromamod.wish.WishExecutor.runOne(server, level, p.position(), p,

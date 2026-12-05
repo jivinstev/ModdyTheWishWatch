@@ -1,5 +1,6 @@
 package com.moddingfromamod.datapack;
 
+import com.moddingfromamod.testing.TestIds;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.zip.ZipEntry;
@@ -44,7 +45,7 @@ public class VictimTagInstallGameTest {
                 "the installed cookie's tick does not tag its victims -- the install rewrite did not run: " + tick));
         DatapackReloader.installAndReload(server, PACK, DatapackStore.zipFor(PACK));
 
-        String p = "gtvt" + Long.toHexString(System.nanoTime() & 0xffffff);
+        String p = TestIds.id("gtvt");
         Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 1, 3)));
         CommandSourceStack src = server.createCommandSourceStack().withLevel(helper.getLevel())
                 .withPosition(at).withPermission(4).withSuppressedOutput();

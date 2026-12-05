@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -339,8 +340,8 @@ public final class CommandBlockGuardGameTest {
         AtomicReference<Boolean> done = new AtomicReference<>(false);
         Bases bases = baseAround(him);
         WorldRules rules = closedRules();
-        String obj = "gtcoins" + (System.nanoTime() % 100000);
-        String team = "gtblue" + (System.nanoTime() % 100000);
+        String obj = TestIds.id("gtcoins");
+        String team = TestIds.id("gtblue");
         inBackground(helper, () -> {
             Wish onClosed = wish(him, bases, rules);
             try {

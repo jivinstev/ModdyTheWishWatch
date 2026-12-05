@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -179,7 +180,7 @@ public final class MagicBlockGameTest {
         BlockPos floor = helper.absolutePos(new BlockPos(4, 1, 4));
         helper.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         ServerPlayer p = player(helper, floor, 2);
-        String id = makeAndPlace(helper, p, spec("Pad Test " + helper.getLevel().getGameTime(), "launch",
+        String id = makeAndPlace(helper, p, spec(TestIds.id("Pad Test "), "launch",
                 obj("POWER", "launch"),
                 obj("when", "stepped_on", "who", "everyone", "look", "minecraft:slime_block")), floor);
         BlockPos body = floor.above();
@@ -208,7 +209,7 @@ public final class MagicBlockGameTest {
         BlockPos floor = helper.absolutePos(new BlockPos(4, 1, 4));
         helper.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         ServerPlayer p = player(helper, floor, 6);
-        makeAndPlace(helper, p, spec("Pull Test " + helper.getLevel().getGameTime(), "pull",
+        makeAndPlace(helper, p, spec(TestIds.id("Pull Test "), "pull",
                 obj("STRENGTH", "strong", "REACH", "3"),
                 obj("when", "every", "seconds", "0.25", "who", "everyone", "radius", "3")), floor);
         Vec3 centre = Vec3.atBottomCenterOf(floor.above());
@@ -241,7 +242,7 @@ public final class MagicBlockGameTest {
         helper.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         ServerPlayer p = player(helper, floor, 7);
         // NO `who`: anything that hurts reaches hostile mobs unless the wish said otherwise.
-        makeAndPlace(helper, p, spec("Storm Test " + helper.getLevel().getGameTime(), "lightning",
+        makeAndPlace(helper, p, spec(TestIds.id("Storm Test "), "lightning",
                 obj("STRIKES", "1"),
                 obj("seconds", "0.5", "where", "on_each", "radius", "5")), floor);
         LivingEntity monster = still(helper, EntityType.HUSK, floor.above().east(3));
@@ -273,7 +274,7 @@ public final class MagicBlockGameTest {
             c.setItem(0, new ItemStack(Items.DIAMOND, 5));
         }
         ServerPlayer p = player(helper, floor, 6);
-        String id = makeAndPlace(helper, p, spec("Fill Test " + helper.getLevel().getGameTime(),
+        String id = makeAndPlace(helper, p, spec(TestIds.id("Fill Test "),
                 "fill_blocks", obj("BLOCK", "minecraft:glass", "RADIUS", "1"),
                 obj("seconds", "0.5")), floor);
         BlockPos above = floor.above().above();
@@ -347,7 +348,7 @@ public final class MagicBlockGameTest {
         BlockPos floor = helper.absolutePos(new BlockPos(4, 1, 4));
         helper.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         ServerPlayer p = player(helper, floor, 4);
-        String id = makeAndPlace(helper, p, spec("Surprise Test " + helper.getLevel().getGameTime(),
+        String id = makeAndPlace(helper, p, spec(TestIds.id("Surprise Test "),
                 "outcome_table",
                 obj("PRESENTS", "minecraft:diamond*2", "SURPRISES", "minecraft:chicken", "BOOM", "no"),
                 obj("when", "broken", "look", "minecraft:gold_block")), floor);
@@ -401,7 +402,7 @@ public final class MagicBlockGameTest {
         BlockPos floor = helper.absolutePos(new BlockPos(4, 1, 4));
         helper.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         ServerPlayer p = player(helper, floor, 4);
-        String name = "Plain Block Test " + helper.getLevel().getGameTime();
+        String name = TestIds.id("Plain Block Test ");
         JsonObject call = new JsonObject();
         call.addProperty("name", name);
         call.addProperty("icon", "block");
@@ -448,7 +449,7 @@ public final class MagicBlockGameTest {
             return;
         }
         MakeItemTool tool = new MakeItemTool();
-        ToolResult r = tool.call(spec("Ghost Test " + helper.getLevel().getGameTime(), "outcome_table",
+        ToolResult r = tool.call(spec(TestIds.id("Ghost Test "), "outcome_table",
                 obj("PRESENTS", "minecraft:not_a_real_item", "SURPRISES", "none", "BOOM", "no"),
                 obj("when", "broken")));
         helper.assertTrue(r.isError(), Component.literal("a present that is not a real item was accepted: " + r.text()));

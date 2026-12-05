@@ -1,5 +1,6 @@
 package com.moddingfromamod.datapack;
 
+import com.moddingfromamod.testing.TestIds;
 import java.util.List;
 
 import com.moddingfromamod.testing.GateShards;
@@ -29,7 +30,7 @@ public final class NoPythonGameTest {
 
     @GameTest(template = "empty_test", batch = "datapackRefuse")
     public static void aMagicianDatapackWishStartsNoPython(GameTestHelper helper) {
-        String id = "gt_nopy_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_nopy_");
         String source = "clock tick\n"
                 + "    /execute as @e[tag=gtnopy] at @s as "
                 + "@e[nbt={HurtTime:10s},distance=..6,tag=!gtnopy] run "
