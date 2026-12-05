@@ -197,7 +197,7 @@ public final class WishThrow {
     @SubscribeEvent
     public static void onImpact(ProjectileImpactEvent event) {
         Projectile p = event.getProjectile();
-        if (p.level().isClientSide() || !p.getTags().contains(TAG)) {
+        if (p.level().isClientSide() || !p.entityTags().contains(TAG)) {
             return;
         }
         event.setCanceled(true);   // never a snowball's own hit (it hurts a blaze); the wish is what lands
@@ -218,7 +218,7 @@ public final class WishThrow {
     /** Out of the world, or unloaded with its chunk, before it landed: lost. */
     @SubscribeEvent
     public static void onLeave(EntityLeaveLevelEvent event) {
-        if (!event.getLevel().isClientSide() && event.getEntity() instanceof Projectile p && p.getTags().contains(TAG)) {
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof Projectile p && p.entityTags().contains(TAG)) {
             lost(p);
         }
     }
