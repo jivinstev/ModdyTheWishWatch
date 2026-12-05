@@ -4831,17 +4831,38 @@
     ],
     "dispatched": "2026-12-05T07:10:45Z",
     "extra": {},
+    "finished": "2026-12-05T07:11:47Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.10:recheck",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "pstart": "1351460",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "76649a8"
+     ],
+     "findings": [
+      {
+       "failure": "functional",
+       "files": [
+        ".port/INVENTORY.json"
+       ],
+       "lowest": "1.21.10",
+       "reach": "latent",
+       "title": "1.21.10 port has no behaviour inventory (.port/INVENTORY.json), so its hook changes are unaccounted",
+       "visibility": "invisible",
+       "workaround": "yes"
+      }
+     ],
+     "fixed": [],
+     "not_ok": 1,
+     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.10_recheck.md"
+    },
     "started": "2026-12-05T07:10:45Z",
-    "status": "running",
+    "status": "ok",
     "step": "recheck",
     "version": "1.21.10"
    },
@@ -6404,5 +6425,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T07:11:05Z"
+ "updated_at": "2026-12-05T07:11:47Z"
 }
