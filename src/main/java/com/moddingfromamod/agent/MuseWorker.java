@@ -68,7 +68,7 @@ public final class MuseWorker {
     static final Map<String, String> EFFORT = Map.of("low", "low", "medium", "medium", "high", "high",
             "xhigh", "xhigh", "max", "ultra");
 
-    /** A worker's id in the pool's session list: never a Claude session id, so {@code claude stop} is never asked. */
+    /** A worker's id in the pool's session list: never a Claude session id (those are UUIDs the pool chose). */
     static final String ID_PREFIX = "musew";
 
     /** The MCP server's name, as the Claude workers see it, so the tool names ({@code mcp__wishwatch__*}) match. */

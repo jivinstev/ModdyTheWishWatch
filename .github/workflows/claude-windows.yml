@@ -4,8 +4,8 @@
 #          program check says it works on the API key, and a helper-shaped Haiku call gets back words cmd.exe would
 #          have re-read, unchanged;
 #   wish:  one REAL wish on a headless dedicated server (Gate C-and-a-half: HeadlessWishProbe), once per program:
-#          claude: the worker forced to Haiku (-Dmoddingfromamod.model): the `claude --bg` worker, its hook, the MCP
-#                  tools, the safety graders;
+#          claude: the worker forced to Haiku (-Dmoddingfromamod.model) on ANTHROPIC_API_KEY: the `claude -p` worker
+#                  (the game's own child, #353), its hook, the MCP tools, the safety graders;
 #          muse:   the server file picks Muse Spark 1.2 Contributor + Ember on MUSE_API_KEY, so the dedicated server's
 #                  Magician start-up check runs first (every grader, a forced refusal, a test wish), then the wish.
 # Claude calls are Haiku only, Muse calls Spark Contributor and Ember: a few cents a run.
@@ -135,43 +135,6 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-${{ runner.arch }}-
       - name: Maven Central through its public mirror
         run: mkdir -p ~/.gradle/init.d && cp .github/gradle/central-mirror.init.gradle ~/.gradle/init.d/
-      - name: Probe how a background session can use the API key (claude only; Haiku; never fails the job)
-        if: matrix.program == 'claude'
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          set +e
-          exe="$USERPROFILE/.local/bin/claude.exe"
-          for arm in helper approved; do
-            d="$(cygpath -m "$RUNNER_TEMP")/bg-$arm"; mkdir -p "$d/cfg"; cd "$d"
-            w="$(cygpath -w "$d")"
-            printf 'The secret word is PERIWINKLE. When asked for the secret word, answer with it alone.\n' > sys.md
-            python - "$w" "$arm" <<'PY'
-          import json, os, sys
-          d, arm = sys.argv[1], sys.argv[2]
-          settings = {"remoteControlAtStartup": False}
-          if arm == "helper":
-              settings["apiKeyHelper"] = "printenv ANTHROPIC_API_KEY"
-          json.dump(settings, open("settings.json", "w"))
-          cfg = {"projects": {k: {"hasTrustDialogAccepted": True} for k in (d, d.replace("\\", "/"))},
-                 "hasCompletedOnboarding": True}
-          if arm == "approved":
-              cfg["customApiKeyResponses"] = {"approved": [os.environ["ANTHROPIC_API_KEY"][-20:]], "rejected": []}
-          json.dump(cfg, open(os.path.join("cfg", ".claude.json"), "w"))
-          PY
-            export CLAUDE_CONFIG_DIR="$w\\cfg"
-            out=$(timeout 60 "$exe" --bg -n "bg-$arm" "What is the secret word?" --model claude-haiku-5-5 \
-              --append-system-prompt-file "$w\\sys.md" --settings "$w\\settings.json" \
-              --tools "" --strict-mcp-config --permission-mode dontAsk </dev/null 2>&1)
-            id=$(printf '%s' "$out" | grep -o 'backgrounded[^0-9a-f]*[0-9a-f]\{6,\}' | grep -o '[0-9a-f]\{6,\}$' | head -1)
-            sleep 40
-            echo "===== ARM $arm (session $id): what the session shows, ANSI stripped"
-            timeout 60 "$exe" logs "$id" 2>&1 | sed 's/\x1b\[[0-9;?]*[A-Za-z]//g' | grep -aoE '[^│]*(PERIWINKLE|[Ll]ogged in|API key|API Usage|rror|login)[^│]*' | sed 's/  */ /g' | sort -u | head -20
-            timeout 30 "$exe" stop "$id" >/dev/null 2>&1
-            rm -f cfg/.claude.json                 # the approved arm's file holds the key's last 20 characters
-            unset CLAUDE_CONFIG_DIR
-          done
-          exit 0
       - name: The server's Magician picks (muse only; claude forces Haiku with -Dmoddingfromamod.model)
         if: matrix.program == 'muse'
         run: |

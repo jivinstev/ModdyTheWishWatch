@@ -54,16 +54,14 @@ class ClaudeCliWindowsTest {
     }
 
     @Test
-    void aChildWorkerKeepsItsPromptOffTheCommandLineAndEveryOtherFlag() {
-        String prompt = "x".repeat(40_000);   // the real one is over 33 KB; Windows allows 32,767 for the whole line
-        List<String> bg = com.moddingfromamod.worker.WorkerArgv.build("claude.exe", "wish-granter", prompt,
-                "mcp.json", "mcp__wishwatch__await_wish", "claude-haiku-5-5", "low", List.of());
-        List<String> child = com.moddingfromamod.worker.WorkerArgv.buildChild("claude.exe", "wish-granter", "sid",
-                "mcp.json", "mcp__wishwatch__await_wish", "claude-haiku-5-5", "low", List.of());
-        assertEquals(List.of("claude.exe", "-p", "-n", "wish-granter", "--session-id", "sid"), child.subList(0, 6));
-        assertEquals(bg.subList(5, bg.size()), child.subList(6, child.size()),
-                "the tools, permissions and MCP flags are the same");
-        org.junit.jupiter.api.Assertions.assertFalse(child.contains(prompt));
+    void aWorkerKeepsItsPromptOffTheCommandLine() throws IOException {
+        // the prompt is over 33 KB; Windows allows 32,767 characters for the whole line. It goes in on stdin.
+        org.junit.jupiter.api.Assertions.assertTrue(AgentSession.prompt().length() > 32_767 / 2);
+        List<String> child = com.moddingfromamod.worker.WorkerArgv.build("claude.exe", "wish-granter",
+                "0b9c6f2e-6a1d-4a43-9d2e-2f8d1c7e5a10", "mcp.json",
+                com.moddingfromamod.worker.WorkerArgv.allowedToolsFromResource(), "claude-haiku-5-5", "low",
+                List.of());
+        org.junit.jupiter.api.Assertions.assertFalse(child.contains(AgentSession.prompt()));
         int line = String.join(" ", WindowsArgs.forProcess(child, true)).length();
         org.junit.jupiter.api.Assertions.assertTrue(line < 32_767, "the Windows command line fits: " + line);
     }
