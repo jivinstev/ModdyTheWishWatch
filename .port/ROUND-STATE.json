@@ -3381,6 +3381,7 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
+    "dispatched": "2026-12-05T04:42:43Z",
     "extra": {
      "fixes": [
       {
@@ -3399,12 +3400,15 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:backlog",
     "kind": "agent",
     "lock": false,
     "phase": "backlog",
+    "pstart": "711434",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T04:42:43Z",
+    "status": "running",
     "step": "backlog",
     "version": "26.3"
    },
@@ -4365,20 +4369,19 @@
      "from": "neoforge-1.21.8",
      "head_cascade": true
     },
-    "finished": "2026-12-05T04:15:15Z",
+    "finished": "2026-12-05T04:42:43Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: | version | result | detail | | |---|---|---| | | 1.21.10 | merged, RED (fork-port exit 10) | .port/1.21.10/RESIDUE.md | | fork-branches: cascade plan: /home/user/Moddy-Worlds/build/fork-branches/plan/CASCADE-PLAN.json (6 decision(s), 1 escalated; the owner's issue body: /home/user/Moddy-Worlds/build/fork-branches/plan/ISSUE.md) | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-1.21.10:keep-current/<date>-1.21.10, then open its PR into neoforge-1.21.10; never git push origin neoforge-1.21.10 | fork-branches: --apply-decisions: the cascade --apply stopped; no decision applied",
+    "note": "Moddy-Worlds@1.21.10_mergeup+fix: blocked: blocking: fork-port's mixin audit refuses a mod with no mixins (arena/isle ship none): `fork-port.py --from-stage measure` stops at audit, exit 13, \"NO TARGETS CHECKED\"; it needs MMVU (owner) to let a mod with no mixins through, or to skip ",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_mergeup.log"
     },
     "started": "2026-12-05T04:15:17Z",
-    "status": "running",
+    "status": "blocked",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -6042,5 +6045,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T04:42:41Z"
+ "updated_at": "2026-12-05T04:42:43Z"
 }
