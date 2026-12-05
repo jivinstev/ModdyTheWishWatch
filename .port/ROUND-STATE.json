@@ -581,7 +581,7 @@
   "week": "2026-12-04"
  },
  "host": "vm",
- "pid": 2157,
+ "pid": 17718,
  "schema": 1,
  "state": {
   "allow": [
@@ -1610,14 +1610,20 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
+    "finished": "2026-12-05T01:33:52Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:nochange",
     "kind": "tool",
     "lock": false,
+    "note": "shipped code changed (132 file(s): art/icons/originals_d/rule_off.png, art/icons/originals_d/rule_on.png, corpus/apprentice/layer/fixture.json.gz, corpus/apprentice/sensitivity/cases.jsonl): the full cycle",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_nochange.log",
+     "pre_push": "5a33ea24b65cce2a8b83ebb5853c8b2aff468961"
+    },
+    "started": "2026-12-05T01:33:51Z",
+    "status": "ok",
     "step": "nochange",
     "version": "1.21.10"
    },
@@ -1904,12 +1910,16 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
     "phase": "upstream",
+    "pid": 17718,
+    "pstart": "751976",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T01:33:51Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -5656,12 +5666,16 @@
     "final": true,
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 17718,
+    "pstart": "751976",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T01:33:51Z",
+    "status": "running",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5693,5 +5707,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T01:33:45Z"
+ "updated_at": "2026-12-05T01:33:52Z"
 }
