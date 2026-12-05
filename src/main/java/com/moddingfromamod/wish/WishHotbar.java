@@ -546,7 +546,7 @@ public final class WishHotbar {
                     }
                 } catch (java.io.IOException e) {
                     org.slf4j.LoggerFactory.getLogger(ModdingFromAModMod.MODID)
-                            .warn("could not give {} the make {}: {}", holder.getGameProfile().getName(), id, e.toString());
+                            .warn("could not give {} the make {}: {}", holder.getGameProfile().name(), id, e.toString());
                     return false;
                 }
             }
@@ -555,7 +555,7 @@ public final class WishHotbar {
         tag.putString(OWNER, me);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         boolean bagged = !inBag(holder, recipe)
-                && com.moddingfromamod.bag.WishBagService.add(holder.getServer(), holder.getUUID(),
+                && com.moddingfromamod.bag.WishBagService.add(holder.level().getServer(), holder.getUUID(),
                         libraryStack(stack)) > 0;
         holder.sendSystemMessage(Component.literal("🎁 " + stack.getHoverName().getString()
                 + " is yours now: use it and Moddy makes one for you." + (bagged ? " It is in your Wish Bag too." : "")));
