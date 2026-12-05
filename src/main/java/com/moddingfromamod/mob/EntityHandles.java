@@ -512,11 +512,22 @@ public final class EntityHandles {
      *
      * <p><b>Does not notify.</b> Clearing is not an edit — a save triggered from here would write an
      * empty table over the world that is closing, which is the whole point of persisting undone.
-     * The listener is KEPT: dropping it turned off save-on-change for the rest of the run for any caller that
-     * cleared (CreatureResolverGameTest, ModifyMobReachesTheRigGameTest), and a later test then read a file that
-     * never got written. Not notifying is what protects the closing world, and it still holds.
+     * The listener is dropped for the same reason: it is {@code save(server)} for the server that is closing.
+     * A test that only wants an empty table calls {@link #clearTable()}, which keeps it.
      */
     public synchronized void clear() {
+        byName.clear();
+        newestFirst.clear();
+        nameCounters.clear();
+        onChange = () -> { };
+    }
+
+    /**
+     * Empty the table and KEEP save-on-change. For a test that wants a clean table mid-run: {@link #clear()} also
+     * drops the listener (right for a world closing), and a test that called it turned off saving for every later
+     * test in the run, so a test that then read the file found it never written.
+     */
+    public synchronized void clearTable() {
         byName.clear();
         newestFirst.clear();
         nameCounters.clear();
