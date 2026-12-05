@@ -1044,6 +1044,12 @@ public final class AgentSession {
             List<String> cmd = new ArrayList<>(com.moddingfromamod.worker.WorkerArgv.build(
                     claudeCli, name, prompt(), config.toString(),
                     allowedTools(), model, effort, cacheFlags));
+            // Windows: one command line of at most 32,767 characters, and the prompt alone is over 33 KB.
+            if (WindowsArgs.onWindows()) {
+                Path promptFile = config.getParent().resolve("worker-prompt-" + name + ".md");
+                Files.writeString(promptFile, prompt(), StandardCharsets.UTF_8);
+                cmd = new ArrayList<>(com.moddingfromamod.worker.WorkerArgv.promptFromFile(cmd, promptFile.toString()));
+            }
             // its first turn waits until this endpoint has sent it its tools (writeToolsWait).
             cmd.add("--settings");
             cmd.add(writeToolsWait(config.getParent(), name).toString());

@@ -53,6 +53,21 @@ class ClaudeCliWindowsTest {
         assertEquals(new java.io.File("NUL"), WindowsArgs.nullFile(true));
     }
 
+    @Test
+    void aWindowsWorkerReadsItsPromptFromAFileAndKeepsEveryOtherFlag() {
+        String prompt = "x".repeat(40_000);   // the real one is over 33 KB; Windows allows 32,767 for the whole line
+        List<String> argv = com.moddingfromamod.worker.WorkerArgv.build("claude.exe", "wish-granter", prompt,
+                "mcp.json", "mcp__wishwatch__await_wish", "claude-haiku-5-5", "low", List.of());
+        List<String> moved = com.moddingfromamod.worker.WorkerArgv.promptFromFile(argv, "C:\\w\\prompt.md");
+        assertEquals(com.moddingfromamod.worker.WorkerArgv.FILE_PROMPT_STARTER, moved.get(4));
+        assertEquals(List.of("--append-system-prompt-file", "C:\\w\\prompt.md"), moved.subList(argv.size(), moved.size()));
+        List<String> rest = new java.util.ArrayList<>(moved.subList(0, argv.size()));
+        rest.set(4, prompt);
+        assertEquals(argv, rest, "nothing but the prompt moved: the tools, permissions and MCP flags are the same");
+        int line = String.join(" ", WindowsArgs.forProcess(moved, true)).length();
+        org.junit.jupiter.api.Assertions.assertTrue(line < 32_767, "the Windows command line still fits: " + line);
+    }
+
     private static Path file(Path p) throws IOException {
         Files.createDirectories(p.getParent());
         Files.writeString(p, "");

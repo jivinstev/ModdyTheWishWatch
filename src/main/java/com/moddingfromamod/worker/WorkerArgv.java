@@ -164,4 +164,30 @@ public final class WorkerArgv {
         }
         return cmd;
     }
+
+    /**
+     * What a worker is told as its first message when its instructions travel in a file ({@link #promptFromFile}).
+     */
+    public static final String FILE_PROMPT_STARTER =
+            "Your instructions are in your system prompt. Begin with STEP 0 now, and then work in the loop they describe.";
+
+    /**
+     * {@code cmd} (as {@link #build} made it) with its prompt moved into {@code promptFile}, read by the CLI as
+     * {@code --append-system-prompt-file}, and a one-line {@link #FILE_PROMPT_STARTER} in its place.
+     *
+     * <p>For Windows: a process there gets ONE command line of at most 32,767 characters, and the worker prompt alone
+     * is over 33 KB, so {@code claude --bg} never started ({@code CreateProcess error=206, The filename or extension
+     * is too long}, a windows-latest runner, Claude Code 2.1.337, 2026-12-05). Every other flag, the security
+     * boundary included, is unchanged. The caller writes the file.
+     */
+    public static List<String> promptFromFile(List<String> cmd, String promptFile) {
+        List<String> out = new ArrayList<>(cmd);
+        out.set(PROMPT_INDEX, FILE_PROMPT_STARTER);
+        out.add("--append-system-prompt-file");
+        out.add(promptFile);
+        return out;
+    }
+
+    /** Where {@link #build} puts the prompt: after the program, {@code --bg}, {@code -n} and the name. */
+    static final int PROMPT_INDEX = 4;
 }
