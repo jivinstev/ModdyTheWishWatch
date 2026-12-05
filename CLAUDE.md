@@ -134,6 +134,13 @@ of the ladder needs its own.
   - Either way, the round carries `neoforge-1.21.8` up the other version branches and pre-releases them.
 - **A hotfix:** a pair of pull requests, `main` first, then `neoforge-1.21.8`, with the version bump.
 - **Promotion:** only the owner's `/promote`, after playing the build.
+- **After a promotion, start the installer's follow at once.** Once a `/promote` (or a promote run) has made a
+  release a full release, dispatch the Moddy Friends installer's follow workflow:
+  `gh api -X POST repos/jivinstev/moddy-friends/actions/workflows/follow.yml/dispatches -f ref=main`.
+  Then check its run: the pin check is green, a new bundle is committed to that repository's `main`, `current.json` names
+  the promoted versions, and no `follow-red` issue is open. Its hourly schedule is only the backstop. The follow
+  takes full releases only, so a pre-release never reaches players through it. A session that cannot reach that
+  repository says so to the owner instead of skipping the step.
 
 Never cascade by hand. The plan workflow and the round task are installed only by MMVU's Setup, never edited by hand.
 
@@ -264,6 +271,10 @@ change.
 
 ## Traps that cost contributors time
 
+- **Writing a test? Read part 1 of [`docs/TESTING.md`](docs/TESTING.md) first** (one screen). Fixing a flaky one?
+  Its part 2 is the one-pass playbook. Most flakes here were a test looking at more than it made: other tests'
+  leftovers, a global count, a wish another test left running. A flake fix comes with a test that is red without it;
+  a longer timeout or an own batch is a last resort that the pull request has to justify.
 - **Wait on the log, not the process.** `runGameTestServer` exits 0 even when it never ran the tests. Wait for the
   line `[0-9]+ required tests (passed|failed)` and do not anchor on `All` (only the passing line has it). A
   `pgrep -f pattern` wait loop matches its own shell and never ends.
@@ -297,6 +308,9 @@ change.
   agent calls, the real command), and check that a guard's enabling condition is actually written by shipped code.
 - **When Minecraft or another mod silently does nothing, read the bytecode** (`javap`, a decompiler) before a third
   hypothesis.
+- **Names a tool parses are a format.** The coverage map's dump, batch and log names (`testing/gt/CoverageMap`) are read
+  by `tools/gate/covmap.py` and by downstream parsers; rename or add one only with the parser in the same pull request,
+  and say in the pull request that the format changed. A parser that misses one fails at its next mapping run, at night.
 - **A camera bug does not throw**: a screenshot of the wrong thing passes. Look at images you capture, and hash them.
 - **A green number can be a smaller number.** A test that skips, lands in no shard, or never ran reads as a pass. Check
   the count.

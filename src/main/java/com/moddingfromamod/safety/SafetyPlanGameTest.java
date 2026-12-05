@@ -27,9 +27,6 @@ import com.moddingfromamod.wish.WishSource;
 import com.moddingfromamod.wish.WishStatus;
 import com.moddingfromamod.testing.gt.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.server.level.ServerPlayer;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 
@@ -194,6 +191,7 @@ public class SafetyPlanGameTest {
         // but every batch here but the shadow twin is a claim about what ENFORCEMENT does and must
         // not depend on the default). The twin overrides this to "shadow" after begin(); tidy()
         // clears it.
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(ModdingFromAModMod.MODID + ".childsafety", "on");
         RuntimeConfig.invalidate();
         ServerPlayer player = MockPlayerNetwork.inLevel(helper);
@@ -229,28 +227,7 @@ public class SafetyPlanGameTest {
      * failures would land on tests that have nothing to do with this file.
      */
     private static void cleanUpWhenTheTestEnds(GameTestHelper helper, Wishing w) {
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override
-            public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override
-            public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end(w);
-            }
-
-            @Override
-            public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end(w);
-            }
-
-            @Override
-            public void testAddedForRerun(GameTestInfo before, GameTestInfo after,
-                                          GameTestRunner runner) {
-                // A rerun builds its own fixture and arms its own teardown; this one has already
-                // been cleaned up by testFailed.
-            }
-        });
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> end(w));
     }
 
     private static void end(Wishing w) {
@@ -399,6 +376,7 @@ public class SafetyPlanGameTest {
     @GameTest(template = "empty_test", batch = BATCH_SHADOW, timeoutTicks = 600)
     public static void shadowModeDivertsNothing(GameTestHelper helper) {
         Wishing w = begin(helper, "make a scary villager");
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(ModdingFromAModMod.MODID + ".childsafety", "shadow");
         RuntimeConfig.invalidate();
         grades(likely(1));

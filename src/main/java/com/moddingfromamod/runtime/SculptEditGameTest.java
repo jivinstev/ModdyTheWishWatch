@@ -1,5 +1,6 @@
 package com.moddingfromamod.runtime;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 
@@ -83,7 +84,7 @@ public class SculptEditGameTest {
     @GameTest(template = "empty_test", batch = "sculptEdit")
     public static void thePersistedPaletteDescribesTheCreature(GameTestHelper helper)
             throws Exception {
-        String id = "gt_pal_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_pal_");
         JsonObject create = creation(id);
         SculptCreatureTool.persistAndPublish(id,
                 CreatureSculpt.parseParts(create.getAsJsonArray("parts")), create);
@@ -113,7 +114,7 @@ public class SculptEditGameTest {
      */
     @GameTest(template = "empty_test", batch = "sculptEdit")
     public static void editingACreatureTwiceKeepsItsBody(GameTestHelper helper) throws Exception {
-        String id = "gt_edit_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_edit_");
 
         // 1. Create it.
         JsonObject create = creation(id);
@@ -161,7 +162,7 @@ public class SculptEditGameTest {
      */
     @GameTest(template = "empty_test", batch = "sculptEdit")
     public static void aReshapedBodyCarriesItsTailAndIsSaved(GameTestHelper helper) throws Exception {
-        String id = "gt_reshape_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_reshape_");
         JsonObject create = JsonParser.parseString("""
             {"id":"%s","parts":[
               {"name":"body","from":[-4,6,-8],"to":[4,13,8],"colour":"orange"},

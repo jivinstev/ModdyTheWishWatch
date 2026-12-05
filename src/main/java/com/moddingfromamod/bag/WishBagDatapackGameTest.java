@@ -1,5 +1,6 @@
 package com.moddingfromamod.bag;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -46,7 +47,7 @@ public class WishBagDatapackGameTest {
         helper.startSequence()
                 .thenExecute(() -> {
                     JsonObject o = new JsonObject();
-                    o.addProperty("name", "Gt Pineapple Paradise " + helper.getLevel().getGameTime());
+                    o.addProperty("name", TestIds.id("Gt Pineapple Paradise "));
                     o.addProperty("icon", "wand");
                     o.addProperty("colour", "yellow");
                     o.addProperty("shape", com.moddingfromamod.datapack.ItemCatalogue.PLAIN);

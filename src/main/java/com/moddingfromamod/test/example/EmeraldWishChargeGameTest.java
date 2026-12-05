@@ -17,9 +17,6 @@ import com.moddingfromamod.wish.WishService;
 import com.moddingfromamod.wish.WishSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,28 +54,11 @@ public class EmeraldWishChargeGameTest {
         with.add("{\"id\":\"" + wish + "\",\"all\":[\"gt2459emerald" + tag + "\"],\"ownerId\":\""
                 + p.getStringUUID() + "\",\"commands\":[\"say an emerald wish\"]}");
         LearnedTemplates.restoreForTest(with, server);
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end();
-            }
-
-            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end();
-            }
-
-            @Override public void testAddedForRerun(GameTestInfo a, GameTestInfo b, GameTestRunner r) {
-                end();
-            }
-
-            private void end() {
-                Plugins.shared().replaceForTest(WishCharge.class, null);
-                SafetyGrader.forTest(null);
-                LearnedTemplates.restoreForTest(had, server);
-                MockPlayerNetwork.remove(p);
-            }
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            Plugins.shared().replaceForTest(WishCharge.class, null);
+            SafetyGrader.forTest(null);
+            LearnedTemplates.restoreForTest(had, server);
+            MockPlayerNetwork.remove(p);
         });
 
         p.getInventory().setItem(0, new ItemStack(Items.EMERALD, 1));

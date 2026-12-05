@@ -1,5 +1,6 @@
 package com.moddingfromamod.vanilla;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,7 +87,7 @@ public final class TickScalingGameTest {
         Species sp = species(id);
         com.moddingfromamod.testing.SpeciesForTest.putSaved(helper, sp);
         Pig c = carrier(helper, 1, id);
-        UUID wish = UUID.nameUUIDFromBytes(("tickscaling-" + System.nanoTime()).getBytes());
+        UUID wish = UUID.nameUUIDFromBytes((TestIds.id("tickscaling-")).getBytes());
         Marshal.global().submit(wish, UUID.randomUUID(), "make my voiced thing bigger");
         // One step per tick, from one handler (scheduling from inside a scheduled callback crashes
         // the GameTest runner): each answer is read on a LATER tick than the change it follows.

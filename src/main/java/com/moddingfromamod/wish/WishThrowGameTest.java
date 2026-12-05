@@ -14,9 +14,6 @@ import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
@@ -45,7 +42,7 @@ public final class WishThrowGameTest {
         p.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         var server = helper.getLevel().getServer();
         SafetyGrader.forTest(t -> SafetyVerdict.fine(SafetyVerdict.Provenance.HAIKU));
-        WishThrow.onForTest(null);
+        WishThrow.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         check(helper, WishThrow.on(), "throwing is on unless set off");
         WishThrow.onForTest(true);
 
@@ -56,28 +53,11 @@ public final class WishThrowGameTest {
         with.add("{\"id\":\"" + recipe + "\",\"all\":[\"gt203throw" + tag + "\"],\"ownerId\":\""
                 + p.getStringUUID() + "\",\"commands\":[\"say a thrown wish\"]}");
         LearnedTemplates.restoreForTest(with, server);
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end();
-            }
-
-            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end();
-            }
-
-            @Override public void testAddedForRerun(GameTestInfo a, GameTestInfo b, GameTestRunner r) {
-                end();
-            }
-
-            private void end() {
-                WishThrow.onForTest(null);
-                SafetyGrader.forTest(null);
-                LearnedTemplates.restoreForTest(had, server);
-                MockPlayerNetwork.remove(p);
-            }
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            WishThrow.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
+            SafetyGrader.forTest(null);
+            LearnedTemplates.restoreForTest(had, server);
+            MockPlayerNetwork.remove(p);
         });
 
         MockPlayerNetwork.withoutChannels(p, () -> {
@@ -169,26 +149,9 @@ public final class WishThrowGameTest {
         p.setXRot(90f);   // straight down
         WishThrow.onForTest(true);
         WishThrow.LAST_LANDING.remove(p.getUUID());
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end();
-            }
-
-            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end();
-            }
-
-            @Override public void testAddedForRerun(GameTestInfo a, GameTestInfo b, GameTestRunner r) {
-                end();
-            }
-
-            private void end() {
-                WishThrow.onForTest(null);
-                MockPlayerNetwork.remove(p);
-            }
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            WishThrow.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
+            MockPlayerNetwork.remove(p);
         });
         WatchPanel.Cell thing = new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.CARD,
                 "Flight", "Flight", "gt203_flight_" + UUID.randomUUID().toString().substring(0, 6), "Flight",

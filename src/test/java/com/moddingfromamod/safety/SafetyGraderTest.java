@@ -334,7 +334,7 @@ class SafetyGraderTest {
                 "src/main/java/com/moddingfromamod/safety/SafetyGrader.java"));
         int call = src.indexOf("List<String> cmd = new ArrayList<>(List.of(");
         assertTrue(call > 0, "the grader's argv moved; this gate is now blind");
-        String args = src.substring(call, src.indexOf("new ProcessBuilder(cmd)", call));
+        String args = src.substring(call, src.indexOf("new ProcessBuilder(", call));
         assertTrue(args.contains("\"--tools\", \"\""), "the grader must have NO tools");
         assertTrue(args.contains("\"--allowed-tools\", \"\""));
         assertTrue(args.contains("\"--strict-mcp-config\""), "and no MCP servers");

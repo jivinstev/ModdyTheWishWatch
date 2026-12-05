@@ -118,6 +118,17 @@ public final class DatapackVerifier {
     }
 
     /**
+     * Pure: is {@code featureId}'s OWN pack ({@code file/<id>.zip}) in this selection? A substring
+     * match read {@code file/abc_extra.zip} as the pack {@code abc}: a pack that never went on then
+     * read as loaded with every function missing, and was reported refused by the server.
+     */
+    static boolean isSelected(java.util.Collection<String> selectedIds, String featureId) {
+        String ns = featureId.trim().toLowerCase(java.util.Locale.ROOT);
+        return selectedIds.contains(DatapackReloader.packId(ns))
+                || selectedIds.contains(DatapackReloader.packId(featureId.trim()));
+    }
+
+    /**
      * Verify a pack by asking the server's own function registry about it.
      *
      * @param entries function names the pack declares (without the namespace), or empty to accept
@@ -128,8 +139,7 @@ public final class DatapackVerifier {
     public static Report verify(MinecraftServer server, String featureId, List<String> entries,
                                 boolean run) {
         String ns = featureId.trim().toLowerCase(java.util.Locale.ROOT);
-        boolean loaded = server.getPackRepository().getSelectedIds().stream()
-                .anyMatch(s -> s.contains(ns));
+        boolean loaded = isSelected(server.getPackRepository().getSelectedIds(), ns);
 
         var library = server.getFunctions();
         Set<String> ours = new LinkedHashSet<>();

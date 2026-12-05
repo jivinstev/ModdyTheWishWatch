@@ -190,28 +190,21 @@ public final class AgentSession {
     private static Path configFile;
 
     /**
-     * The CLI's own id for the background session, parsed from its output.
-     *
-     * <p>Load-bearing. {@code --bg} <b>detaches</b>: the process we launch prints
-     * {@code backgrounded · <id> · <name>} and exits within seconds, so {@code destroy()} kills
-     * nothing. Without this id the agent would outlive the game — the stray daemon this whole class
-     * exists to prevent. Measured, not assumed: a probe confirmed the launcher was dead 12s after
-     * start while the agent ran on.
+     * Every live worker's id: the {@code --session-id} the pool chose for a Claude Code worker (also the name of its
+     * transcript), Muse Code's own id for a Muse worker. What {@link #stop()} walks.
      */
     private static final List<String> sessionIds =
             java.util.Collections.synchronizedList(new ArrayList<>());
 
     /**
-     * <b>How each worker was STARTED, keyed by its id in {@link #sessionIds}</b>: the program path and the CLI
-     * config folder of its launch. Every stop reads these and never {@link ClaudeCli#resolve()} (null once the
-     * Magician is off or no Claude model is picked) nor {@link #workerCliDir()} (worked out from the CURRENT wish
-     * model). See {@link WorkerStopper}.
+     * <b>The process each worker was STARTED as, keyed by its id in {@link #sessionIds}</b>: every worker is this
+     * JVM's own child, and every stop ends exactly that process tree, never asking {@link ClaudeCli#resolve()} (null
+     * once the Magician is off or no Claude model is picked) nor {@link #workerCliDir()} (worked out from the CURRENT
+     * wish model). See {@link WorkerStopper}. A worker that exits on its own keeps its entry until the stop that
+     * forgets its slot (the deaf rule's, or the pool's): that stop then finds a finished process and has nothing to
+     * do, where a missing entry would read as a launch with no record (#2589).
      */
-    private static final java.util.Map<String, WorkerStopper.Launch> LAUNCHES =
-            new java.util.concurrent.ConcurrentHashMap<>();
-
-    /** The {@code claude daemon run} processes this game started (see {@link WorkerStopper}, "The daemon"). */
-    private static final java.util.Map<Long, WorkerStopper.Daemon> MODDY_DAEMONS =
+    private static final java.util.Map<String, Process> LAUNCHES =
             new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Pool providers: which program runs the wish workers. */
@@ -308,9 +301,8 @@ public final class AgentSession {
             com.moddingfromamod.health.AgentWarnings.clear();
             configFile = writeMcpConfig(port);
             if (!muse) {
-                // Claude Code only: Muse Code workers are this JVM's own children, never a --bg daemon.
+                // Claude Code only: the CLI refuses an untrusted working directory (Muse Code does not ask).
                 trustWorkspace(configFile.getParent());
-                reapFinishedAgents(claudeCli);
             }
             // ONE worker, not the whole pool. The rest are started only when a wish actually takes
             // the last free one -- see startSupervisor and PoolPlan. Worker 1 goes up inline so
@@ -561,9 +553,8 @@ public final class AgentSession {
      * everything else it wants. Stopping all of them needs no such map, and an empty world is
      * exactly the case where "all of them" is the right answer anyway.
      *
-     * <p>{@link #stop()} is reused rather than reimplemented: it bumps the generation, stops every
-     * session by id through {@code claude stop} — never {@code kill}, which measured makes the
-     * daemon restart the agent ~60 s later from its transcript — and clears the process list. The
+     * <p>{@link #stop()} is reused rather than reimplemented: it bumps the generation, destroys every
+     * worker's process tree and clears the process list. The
      * generation bump is also what ends the supervisor that called this.
      *
      * @return whether the pool was stopped, so the caller can stand down
@@ -601,7 +592,7 @@ public final class AgentSession {
      * wish is never taken away: that refuses, and the sleep is called off, exactly as a wish in
      * flight always blocked it.
      *
-     * <p>The stop itself ({@link #stop()}: one {@code claude stop} per session, up to 10 s each) runs
+     * <p>The stop itself ({@link #stop()}: every worker's process tree, one grace for all of them) runs
      * on a daemon thread, because this is called on the server thread through RCON; the caller confirms
      * with {@code /moddyop health} that {@code agent.workers} reached 0.
      *
@@ -835,7 +826,7 @@ public final class AgentSession {
      * bounded {@code -p} harness it looked spectacular — an added worker fell from write 34,257
      * over three turns to write 886 over one, a 93–95% cut.
      *
-     * <p>In the production shape ({@code --bg}, real prompt, real tool list, per-worker {@code -n}
+     * <p>In the production shape of the time ({@code --bg}, real prompt, real tool list, per-worker {@code -n}
      * name, and an {@code await_wish} that actually BLOCKS) it evaporates. Two runs of
      * {@code tools/fork-arm.py --workers 3}:
      *
@@ -874,9 +865,9 @@ public final class AgentSession {
         }
         String help = "";
         try {
-            Process p = new ProcessBuilder(claudeCli, "--help")
+            Process p = new ProcessBuilder(WindowsArgs.forProcess(List.of(claudeCli, "--help")))
                     .redirectErrorStream(true)
-                    .redirectInput(new File("/dev/null"))
+                    .redirectInput(com.moddingfromamod.agent.WindowsArgs.nullFile())
                     .start();
             byte[] out = p.getInputStream().readAllBytes();
             if (p.waitFor(20, TimeUnit.SECONDS)) {
@@ -896,15 +887,16 @@ public final class AgentSession {
     /**
      * One parked worker.
      *
-     * <p>Each gets its own NAME so it is distinguishable in {@code claude agents} and in the app —
-     * without that, a grown-up watching two agents work sees two identical rows and cannot tell
-     * which is granting what. They are distinguished to the MOD by their MCP session id, which the
+     * <p>Each gets its own NAME ({@code -n}, carried in its transcript, and its slot in the roster) — without
+     * that, a grown-up reading two agents' transcripts cannot tell which is granting what. They are
+     * distinguished to the MOD by their MCP session id, which the
      * CLI establishes on its own, so nothing here has to allocate one.
      *
      * <h2>The name was suspected of splitting the prompt cache. It does not. MEASURED — do not
      * re-try this </h2>
      *
-     * <p>It is a reasonable suspicion and it survives a long way. Under {@code --bg} the name is not
+     * <p>It is a reasonable suspicion and it survives a long way. Under {@code --bg} (how workers were launched
+     * until #353) the name is not
      * merely a display label: the CLI writes it into the conversation as {@code agent-name} and
      * {@code custom-title} records, and those are the FIRST records in the session — ahead of the
      * prompt and every attachment. A prefix is hashed in order, so a per-worker name sitting at the
@@ -966,7 +958,7 @@ public final class AgentSession {
 
     private static void startOne(String claudeCli, int port, int workers) {
         // The lowest free slot, so a replacement takes the name of the worker it replaced and
-        // `claude agents` never shows wish-granter-7 in a three-slot pool.
+        // a three-slot pool never has a wish-granter-7.
         String name = ROSTER.nextName(AGENT_NAME, workers);
         int worker = processes.size() + 1;
         // the host's chain (the pick, then magician.fallback) decides THIS launch's model; a worker already
@@ -1041,8 +1033,10 @@ public final class AgentSession {
                 LOGGER.warn("SOAK: wish agent {} (boot {}) is DELIBERATELY DEAF — its token is wrong",
                         worker, boots);
             }
+            // this JVM's own child (`claude -p`), its id chosen here, its prompt on stdin: see WorkerArgv.build.
+            String sessionId = java.util.UUID.randomUUID().toString();
             List<String> cmd = new ArrayList<>(com.moddingfromamod.worker.WorkerArgv.build(
-                    claudeCli, name, prompt(), config.toString(),
+                    claudeCli, name, sessionId, config.toString(),
                     allowedTools(), model, effort, cacheFlags));
             // its first turn waits until this endpoint has sent it its tools (writeToolsWait).
             cmd.add("--settings");
@@ -1055,7 +1049,7 @@ public final class AgentSession {
                     // Logged because a CONDITIONAL flag that silently never applies is
                     // indistinguishable from one that applies and does nothing. See PromptCache.
                     cacheFlags.isEmpty() ? "none — this CLI does not advertise them" : cacheFlags);
-            ProcessBuilder pb = new ProcessBuilder(cmd);
+            ProcessBuilder pb = new ProcessBuilder(WindowsArgs.forProcess(cmd));
             // NOT THIS SESSION'S IDENTITY. A worker launched from inside another Claude
             // session inherits its session id, remote-session wiring and messaging socket, which
             // is two agents claiming one identity. Scrubbed before anything below adds its own.
@@ -1071,9 +1065,8 @@ public final class AgentSession {
             } else {
                 com.moddingfromamod.config.MagicianWiring.applyMain(pb.environment());
             }
-            // its own CLI config dir, and so its own --bg daemon. Set AFTER the redirect,
-            // which clears every CLAUDE* variable. Null for a worker on this machine's sign-in.
-            // kept with the launch, so the stop uses THIS folder whatever the wish model is by then.
+            // a redirected worker's own CLI config dir, so no other session's sign-in or settings reach it (#1679).
+            // Set AFTER the redirect, which clears every CLAUDE* variable. Null for a worker on this machine's sign-in.
             Path cliDir = workerCliDir();
             WorkerCliConfig.applyTo(pb.environment(), cliDir);
             // Wonder-first or Spark-only, per world (the agent.wishModel knob). Read at THIS
@@ -1094,29 +1087,35 @@ public final class AgentSession {
             // A clean working directory: started in the game's cwd the agent reads whatever
             // CLAUDE.md happens to be there and invents a mission from it (observed in the probe).
             pb.directory(configFile.getParent().toFile());
-            // Explicitly nothing on stdin. Inheriting the JVM's stdin makes the CLI wait for input
-            // that will never come — it logs "no stdin data received in 3s" and stalls that long
-            // before starting (observed in the first live run).
-            pb.redirectInput(new File("/dev/null"));
+            // The prompt goes in on stdin, then stdin is closed: `-p` reads it to the end and starts.
+            pb.redirectInput(ProcessBuilder.Redirect.PIPE);
             pb.redirectErrorStream(true);
             // Its OWN log. One shared file interleaves two agents' output line by line, which is
             // unreadable exactly when something has gone wrong and reading it is the only recourse.
             Path log = configFile.resolveSibling(name.equals(AGENT_NAME) ? "agent.log"
                     : "agent-" + name.substring(AGENT_NAME.length() + 1) + ".log");
             // APPENDED, so a replaced worker's log is kept beside its replacement's — the deaf
-            // one's last words are the evidence asks for. The id is read from the new part.
+            // one's last words are the evidence asks for.
             long offset = Files.isRegularFile(log) ? Files.size(log) : 0L;
             pb.redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile()));
             ROSTER.booted(name, System.currentTimeMillis());
             CLAUDE_LAUNCHES.put(log, offset);
-            // the daemons alive just before this launch, so one it brings up is known to be Moddy's.
-            java.util.Set<String> daemonsBefore = WorkerStopper.daemonsNow();
-            Process launcher = pb.start();
-            processes.put(name, launcher);
-            captureSessionId(log, offset, name,
-                    new WorkerStopper.Launch(claudeCli, cliDir, false, launcher), daemonsBefore);
-            LOGGER.info("wish agent '{}' ({} of {}) starting against port {} — watch it with `claude agents`",
-                    name, worker, workers, port);
+            Process p = pb.start();
+            try (java.io.OutputStream in = p.getOutputStream()) {
+                in.write(prompt().getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                WorkerStopper.killTree(p.toHandle());
+                throw e;
+            }
+            processes.put(name, p);
+            LAUNCHES.put(sessionId, p);
+            synchronized (sessionIds) {
+                sessionIds.add(sessionId);
+            }
+            ROSTER.cliId(name, sessionId);
+            whenEnded(name, sessionId, p, log, offset);
+            LOGGER.info("wish agent '{}' ({} of {}) starting against port {}, session {}",
+                    name, worker, workers, port, sessionId);
         } catch (IOException e) {
             LOGGER.warn("could not start wish agent {}: {}", worker, e.toString());
             com.moddingfromamod.health.AgentWarnings.note(
@@ -1126,8 +1125,8 @@ public final class AgentSession {
 
     /**
      * One wish worker on <b>Muse Code</b>: the host's picks chose a Muse model. {@link MuseWorker} builds and
-     * starts it; it is this JVM's own child, so its id goes straight into the pool's lists (no {@code backgrounded}
-     * line to read) and every stop path ends it by destroying the process ({@link #stopOne} never asks a CLI).
+     * starts it; like a Claude Code worker it is this JVM's own child, so its id goes straight into the pool's lists
+     * and every stop path ends it by destroying its process tree ({@link #stopOne}).
      */
     private static void startOneMuse(String name, int worker, int workers, int port, boolean apiKey,
                                      String modelSpec) {
@@ -1147,21 +1146,12 @@ public final class AgentSession {
                     AgentToken.token(), modelSpec, resolvedEffort(), apiKey, MCP_CLIENT_TIMEOUT_MS);
             processes.put(name, started.getKey());
             String id = started.getValue().id();
-            LAUNCHES.put(id, new WorkerStopper.Launch(bin, null, true, started.getKey()));
+            LAUNCHES.put(id, started.getKey());
             synchronized (sessionIds) {
                 sessionIds.add(id);
             }
             ROSTER.cliId(name, id);
-            Process p = started.getKey();
-            p.onExit().thenRun(() -> {
-                synchronized (sessionIds) {
-                    sessionIds.remove(id);   // the roster keeps the slot, so the deaf rule replaces it
-                }
-                LAUNCHES.remove(id);
-                // what did it die of? A spent window, a rate limit or a failing sign-in skips its entry, so
-                // the replacement launches on the next one, and the wish it held goes back to the queue.
-                ModelFallbackRuntime.workerEnded(name, logSince(log, offset));
-            });
+            whenEnded(name, id, started.getKey(), log, offset);
             LOGGER.info("wish agent '{}' ({} of {}) on Muse Code against port {}", name, worker, workers, port);
         } catch (IOException e) {
             LOGGER.warn("could not start wish agent {} on Muse Code: {}", worker, e.toString());
@@ -1187,8 +1177,8 @@ public final class AgentSession {
     /**
      * Stop the agent. Called on server stop and from a JVM shutdown hook.
      *
-     * <p>Killing the launcher is <b>not</b> enough — it detached and exited long ago. The session
-     * has to be stopped by id through the CLI, which is why {@link #sessionId} is captured at all.
+     * <p>Every worker is this JVM's own child, so stopping one is destroying its process tree ({@link WorkerStopper});
+     * nothing is asked of a CLI.
      */
     public static synchronized void stop() {
         poolGeneration++;   // any stagger still pending belongs to a pool that no longer exists
@@ -1202,33 +1192,28 @@ public final class AgentSession {
             sessionIds.clear();
         }
         processes.clear();
-        // the daemons Moddy started, with their children listed NOW — a spare pty host is re-parented to init
-        // once its daemon exits, and would no longer be found under it.
-        List<WorkerStopper.Daemon> daemons = new ArrayList<>();
-        for (WorkerStopper.Daemon d : MODDY_DAEMONS.values()) {
-            daemons.add(WorkerStopper.withChildrenNow(d));
+        // The WHOLE pool is going: every worker's tree, all destroyed first and then waited for together, so a pool of
+        // four takes one grace, not four. EVERY one of them, and one failing must not strand the rest — a worker left
+        // running after the game is exactly what this whole mechanism exists to prevent.
+        List<ProcessHandle> all = new ArrayList<>();
+        for (String id : ids) {
+            Process p = LAUNCHES.remove(id);
+            if (p != null) {
+                launchers.add(p);
+            }
         }
-        MODDY_DAEMONS.clear();
-        // The WHOLE pool is going, so each launcher's whole tree goes with it (a Muse worker and its children; a
-        // Claude launcher has usually exited already, and anything under it is something it started).
         for (Process p : launchers) {
             if (p != null) {
-                WorkerStopper.killTree(p.toHandle());
+                try {
+                    all.addAll(p.toHandle().descendants().toList());
+                } catch (RuntimeException ignored) {
+                    // exited already
+                }
+                all.add(p.toHandle());
             }
         }
-        // EVERY one of them, and one failing must not strand the rest — a stray daemon per worker
-        // is exactly what this whole mechanism exists to prevent.
-        for (String id : ids) {
-            stopOne(id);
-        }
+        WorkerStopper.killAll(all);
         LAUNCHES.clear();
-        for (WorkerStopper.Daemon d : daemons) {
-            try {
-                WorkerStopper.stopDaemon(d, n -> ReapRule.isOurs(n, AGENT_NAME));
-            } catch (RuntimeException e) {
-                LOGGER.warn("could not stop the claude daemon {}: {}", d.handle().pid(), e.toString());
-            }
-        }
     }
 
     /**
@@ -1265,6 +1250,30 @@ public final class AgentSession {
         return true;
     }
 
+    /**
+     * What happens when a worker's process ends, by itself or stopped: it leaves {@link #sessionIds}, but the roster
+     * keeps its slot (so the deaf rule replaces it) and {@link #LAUNCHES} keeps its finished process (so that rule's
+     * stop has nothing to do). Its log since launch says what it died of: a failing sign-in, a spent window or a rate
+     * limit skips its chain entry, so the replacement launches on the next one, and the wish it held goes back to the
+     * queue. {@code log} is null for a test's stand-in.
+     */
+    private static void whenEnded(String name, String id, Process p, Path log, long offset) {
+        p.onExit().thenRun(() -> {
+            synchronized (sessionIds) {
+                sessionIds.remove(id);
+            }
+            LOGGER.info("wish agent '{}' (session {}) ended with exit {}", name, id, p.exitValue());
+            if (log != null) {
+                ModelFallbackRuntime.workerEnded(name, logSince(log, offset));
+            }
+        });
+    }
+
+    /** Does the pool still hold the process {@code id} was started as? */
+    static boolean launchRecordedForTest(String id) {
+        return LAUNCHES.containsKey(id);
+    }
+
     private static void stopOne(String id) {
         if (id == null) {
             return;
@@ -1275,25 +1284,22 @@ public final class AgentSession {
 
     /**
      * A TEST's stand-in worker, put in the pool as a real launch would be: {@code id} is its session id,
-     * {@code launch} how it was "started", {@code provider} the provider its pool runs. Never called by the game.
+     * {@code launched} the process it was "started" as, {@code provider} the provider its pool runs. Never called by
+     * the game.
      */
-    static synchronized void adoptForTest(String name, String id, WorkerStopper.Launch launch, String provider) {
-        processes.put(name, launch.process());
-        LAUNCHES.put(id, launch);
+    static synchronized void adoptForTest(String name, String id, Process launched, String provider) {
+        processes.put(name, launched);
+        LAUNCHES.put(id, launched);
         synchronized (sessionIds) {
             sessionIds.add(id);
         }
         ROSTER.booted(name, System.currentTimeMillis());
         ROSTER.cliId(name, id);
+        whenEnded(name, id, launched, null, 0L);
         poolProvider = provider;
     }
 
-    /** A TEST's stand-in daemon "Moddy started". Never called by the game. */
-    static void adoptDaemonForTest(WorkerStopper.Daemon d) {
-        MODDY_DAEMONS.put(d.handle().pid(), d);
-    }
-
-    /** The first background session's id, once the CLI has reported it. Null until then. */
+    /** The first worker's session id, or null with no worker. */
     public static String sessionId() {
         synchronized (sessionIds) {
             return sessionIds.isEmpty() ? null : sessionIds.get(0);
@@ -1375,32 +1381,6 @@ public final class AgentSession {
         return false;
     }
 
-    /**
-     * Read the session id out of the CLI's output.
-     *
-     * <p>On a daemon thread: {@link #start} runs on the server thread during world load, and
-     * waiting there for a subprocess to print would stall the game.
-     */
-    private static final java.util.regex.Pattern BACKGROUNDED =
-            java.util.regex.Pattern.compile("backgrounded\\s*\\W\\s*(\\w{6,})");
-
-    /**
-     * The session id the CLI printed AFTER byte {@code offset} of an appended log, or null.
-     *
-     * <p>⚠ Sliced as BYTES, then decoded. The first version sliced the decoded string at the byte
-     * offset under a comment claiming the two agree because "the banner is ASCII up to the id". It
-     * is not: the CLI prints {@code backgrounded · <id>}, and {@code ·} is two bytes. Every earlier
-     * banner in the file moved the character index further behind the byte offset, so the slice
-     * began PAST the new id, the id was never read, and the worker could not be stopped — found by
-     * the pool soak on the second run into one log, when two of three workers leaked.
-     */
-    static String sessionIdAfter(byte[] log, long offset) {
-        int from = (int) Math.max(0, Math.min(offset, log.length));
-        String fresh = new String(log, from, log.length - from, StandardCharsets.UTF_8);
-        var m = BACKGROUNDED.matcher(fresh);
-        return m.find() ? m.group(1) : null;
-    }
-
     /** Each Claude Code worker log, and where its newest launch's output starts (for {@link #workerTrustProblem}). */
     private static final java.util.Map<Path, Long> CLAUDE_LAUNCHES = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -1454,81 +1434,9 @@ public final class AgentSession {
     }
 
     /**
-     * Record any {@code claude daemon run} that came up across this launch and was spawned from the pool's folder:
-     * Moddy started it, so a whole-pool stop may stop it (see {@link WorkerStopper}, "The daemon"). One that was
-     * already running — the player's — is in {@code before} and never recorded.
-     */
-    private static void noteDaemons(java.util.Set<String> before, WorkerStopper.Launch launch) {
-        Path cfg = configFile;
-        if (before == null || cfg == null) {
-            return;
-        }
-        try {
-            for (ProcessHandle h : WorkerStopper.startedSince(before, cfg.getParent())) {
-                if (MODDY_DAEMONS.putIfAbsent(h.pid(),
-                        new WorkerStopper.Daemon(h, launch.program(), launch.configDir(), List.of())) == null) {
-                    LOGGER.info("the claude daemon {} was started by Moddy's wish worker; it is stopped with the pool "
-                            + "unless somebody else's session is on it", h.pid());
-                }
-            }
-        } catch (RuntimeException e) {
-            LOGGER.debug("could not look for the claude daemon: {}", e.toString());
-        }
-    }
-
-    private static void captureSessionId(Path log, long offset, String name, WorkerStopper.Launch launch,
-                                         java.util.Set<String> daemonsBefore) {
-        Thread t = new Thread(() -> {
-            for (int i = 0; i < 40; i++) {
-                try {
-                    Thread.sleep(500);
-                    if (Files.isRegularFile(log)) {
-                        String id = sessionIdAfter(Files.readAllBytes(log), offset);
-                        if (id != null) {
-                            // how it was started, BEFORE the id is stoppable, so no stop finds it unrecorded.
-                            LAUNCHES.put(id, launch);
-                            noteDaemons(daemonsBefore, launch);
-                            // Each worker watches its OWN log, so ids cannot be attributed to the
-                            // wrong one; the list is what stop() walks.
-                            synchronized (sessionIds) {
-                                if (!sessionIds.contains(id)) {
-                                    sessionIds.add(id);
-                                }
-                            }
-                            ROSTER.cliId(name, id);
-                            LOGGER.info("wish agent session {} is live — `claude attach {}` to watch",
-                                    id, id);
-                            return;
-                        }
-                    }
-                } catch (IOException ignored) {
-                    // keep trying; the file may not exist yet
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return;
-                }
-            }
-            LOGGER.warn("could not read a wish agent's session id from {} — it may not stop "
-                    + "cleanly", log.getFileName());
-            noteDaemons(daemonsBefore, launch);   // a daemon it brought up is still Moddy's to stop
-            // a Claude worker that never came up may have been refused by its account (not signed in, a bad
-            // key, a usage limit): that skips its chain entry, so the next launch tries the next one.
-            ModelFallbackRuntime.workerEnded(name, logSince(log, offset));
-        }, "wish-agent-id");
-        t.setDaemon(true);
-        t.start();
-    }
-
-    /**
-     * Stop finished wish-granters left over from previous games.
-     *
-     * <p>A detached session that has completed lingers in {@code claude agents} forever, and within
-     * a few sessions the live one is impossible to pick out of the list.
-     */
-    /**
      * This server's redirected workers' own CLI config dir, prepared, or null when the workers run
      * on this machine's own sign-in (or the dir could not be made — then they share the default
-     * daemon, which is the behaviour, logged).
+     * config, which is the behaviour, logged).
      */
     public static Path workerCliDir() {
         Path dir = WorkerCliConfig.dirFor(com.moddingfromamod.runtime.RuntimeConfig.home(),
@@ -1541,81 +1449,13 @@ public final class AgentSession {
             return dir;
         } catch (IOException e) {
             LOGGER.warn("could not prepare the redirected workers' CLI config {} ({}); they share "
-                    + "the default --bg daemon, so another session's sign-in can reach them (#1679)",
+                    + "this machine's default CLI config, so another session's sign-in can reach them (#1679)",
                     dir, e.toString());
             return null;
         }
     }
 
-    private static void reapFinishedAgents(String cli) {
-        // The default daemon (workers on this machine's sign-in, and any redirected worker started
-        //) and, for a redirect, the worker's own.
-        reapFinishedAgents(cli, null);
-        Path own = workerCliDir();
-        if (own != null) {
-            reapFinishedAgents(cli, own);
-        }
-    }
-
-    private static void reapFinishedAgents(String cli, Path configDir) {
-        try {
-            ProcessBuilder listPb = new ProcessBuilder(cli, "agents", "--json");
-            WorkerCliConfig.applyTo(listPb.environment(), configDir);
-            Process list = listPb
-                    .redirectInput(new File("/dev/null")).start();
-            String out = new String(list.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            list.waitFor(10, TimeUnit.SECONDS);
-            var arr = com.google.gson.JsonParser.parseString(out);
-            if (!arr.isJsonArray()) {
-                return;
-            }
-            for (var el : arr.getAsJsonArray()) {
-                if (!el.isJsonObject()) {
-                    continue;
-                }
-                var o = el.getAsJsonObject();
-                boolean ours = o.has("name")
-                        && ReapRule.isOurs(o.get("name").getAsString(), AGENT_NAME);
-                String state = o.has("state") ? o.get("state").getAsString() : null;
-                String cwd = o.has("cwd") ? o.get("cwd").getAsString() : null;
-                // A blocked session is only ours to stop once its client is gone; see ReapRule.
-                boolean stop = ReapRule.shouldStop(state, clientAlive(cwd));
-                if (ours && stop && o.has("id")) {
-                    ProcessBuilder stopPb = new ProcessBuilder(cli, "stop", o.get("id").getAsString());
-                    WorkerCliConfig.applyTo(stopPb.environment(), configDir);
-                    stopPb.redirectInput(new File("/dev/null"))
-                            .redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
-                }
-            }
-        } catch (Exception ignored) {
-            // Tidying up is never worth failing a world load over.
-        }
-    }
-
-    /**
-     * Is the Minecraft client this session was granting wishes for still running?
-     *
-     * <p>Asked by connecting to its MCP port. Anything other than a refusal is treated as ALIVE —
-     * an unreadable cwd, an unparseable port, a socket error we did not expect. The failure modes
-     * are not symmetric: leaving a dead session registered costs some memory and an untidy list,
-     * while stopping a live granter takes a running agent away from a child mid-wish.
-     */
-    private static boolean clientAlive(String cwd) {
-        var port = ReapRule.portOf(cwd);
-        if (port.isEmpty()) {
-            return true;
-        }
-        try (java.net.Socket s = new java.net.Socket()) {
-            s.connect(new java.net.InetSocketAddress("127.0.0.1", port.getAsInt()), 250);
-            return true;
-        } catch (java.net.ConnectException refused) {
-            return false;
-        } catch (Exception other) {
-            return true;
-        }
-    }
-
-    /** Name the session appears under in `claude agents` and the Claude app. */
+    /** The workers' base name: {@code wish-granter-1}, {@code -2}, … are their slots and their {@code -n} names. */
     private static final String AGENT_NAME = "wish-granter";
 
     /**
@@ -1673,8 +1513,8 @@ public final class AgentSession {
     /**
      * <b>Why a worker's first turn waits for its tool list</b>. The CLI fixes the tools of a turn
      * when the prompt is submitted, and with every wish tool up front ({@code ENABLE_TOOL_SEARCH=false})
-     * there is no ToolSearch to wait for a server that is still listing. A {@code --bg} worker's
-     * prompt is submitted ~0.3 s after it starts connecting; our tool list is ~205 KB, and while a freshly
+     * there is no ToolSearch to wait for a server that is still listing. A worker's prompt was
+     * submitted ~0.3 s after it started connecting (measured under {@code --bg}, before #353); our tool list is ~205 KB, and while a freshly
      * booted server is busy the list lands after that — measured: worker 1's tools 23 ms late on a fresh
      * machine, then in a stub with our real tool list, every time on a cold CLI daemon. Such a worker says
      * "no tools are available", ends its only turn, and never speaks again; the issue's first wish went
@@ -1686,7 +1526,8 @@ public final class AgentSession {
      * touches when it sends THAT worker its tool list ({@link #toolsListed}), then half a second for the
      * CLI to read it — at most {@value #TOOLS_WAIT_DECISECONDS} tenths of a second, so a hook can never
      * hold a worker for long. It prints nothing: a {@code UserPromptSubmit} hook's output would be added
-     * to the prompt.
+     * to the prompt. It fires the same for a {@code claude -p} worker whose prompt arrives on stdin (#353; Claude
+     * Code 2.1.337, measured), so it was kept through the switch from {@code --bg}.
      */
     static final int TOOLS_WAIT_DECISECONDS = 100;
 
@@ -1755,8 +1596,7 @@ public final class AgentSession {
     /**
      * Stop every slot the roster calls deaf, so the supervisor's top-up replaces it.
      *
-     * <p>Through {@code claude stop}, never {@code kill} (a killed session is restarted by
-     * the daemon from its transcript ~60 s later). A deaf worker holds no wish — it was neither
+     * <p>By destroying its process tree ({@link #stopOne}). A deaf worker holds no wish — it was neither
      * parked nor working for {@link com.moddingfromamod.marshal.PoolPlan#DEAF_STOP_MS} — but the
      * marshal is told anyway, so if that is ever wrong the wish goes back to the front of the queue
      * rather than being lost with the worker.
@@ -1780,9 +1620,6 @@ public final class AgentSession {
         for (String name : ROSTER.deaf(accounted, nowMs)) {
             var slot = ROSTER.forget(name);
             Process launcher = processes.remove(name);
-            if (launcher != null && launcher.isAlive()) {
-                launcher.destroy();
-            }
             if (slot.mcpId() != null) {
                 marshal.workerDied(slot.mcpId());
             }
@@ -1800,8 +1637,10 @@ public final class AgentSession {
             LOGGER.warn("deaf wish worker: {}", why);
             com.moddingfromamod.health.AgentWarnings.note("deaf wish worker: " + why);
             if (slot.cliId() == null) {
-                LOGGER.warn("deaf wish worker {} never printed a CLI session id, so it cannot be "
-                        + "stopped by id — it holds no wish, but may linger in `claude agents`", name);
+                // no id (never the case for a launch of this pool): its process is still ours to end.
+                if (launcher != null) {
+                    WorkerStopper.killTree(launcher.toHandle());
+                }
                 continue;
             }
             synchronized (sessionIds) {
@@ -1825,11 +1664,11 @@ public final class AgentSession {
      * is not left holding a slot. Stopped exactly the way a deaf worker is
      * ({@link #replaceDeafWorkers}): forgotten by the roster -- so any await it sends afterwards is
      * refused as a stale incarnation ({@code WorkerRoster.mayTake}) -- its launcher dropped, its CLI
-     * session id removed, then {@code claude stop} by id. The supervisor's next tick starts a
+     * session id removed, then its process tree destroyed. The supervisor's next tick starts a
      * replacement if the pool is short of a spare.
      *
      * <p>On its own daemon thread: the caller is the health sweep, and the stop takes this class's
-     * monitor (which the supervisor holds across launches) and then waits up to 10 s for the CLI.
+     * monitor (which the supervisor holds across launches) and then waits out the process's grace.
      * A session no slot owns -- one the pool already stopped -- has nothing left to stop.
      *
      * @param mcpId the MCP session id the wish was assigned under, or null
@@ -1863,10 +1702,7 @@ public final class AgentSession {
                 String cliId;
                 synchronized (AgentSession.class) {
                     var slot = ROSTER.forget(name);
-                    Process launcher = processes.remove(name);
-                    if (launcher != null && launcher.isAlive()) {
-                        launcher.destroy();
-                    }
+                    processes.remove(name);   // its process tree is ended by id below (stopOne)
                     cliId = slot == null ? null : slot.cliId();
                     if (cliId != null) {
                         synchronized (sessionIds) {
@@ -1914,8 +1750,8 @@ public final class AgentSession {
      *
      * <p>Stopped exactly the way a deaf worker is ({@link #replaceDeafWorkers}): forgotten by the
      * roster, its launcher dropped, its CLI session id removed from {@link #sessionIds} so
-     * {@link #stop()} does not stop it twice, then {@code claude stop} by id — on a daemon thread,
-     * because that waits up to 10 s and the supervisor holds this class's monitor, which the
+     * {@link #stop()} does not stop it twice, then its process tree destroyed — on a daemon thread,
+     * because that waits out a grace and the supervisor holds this class's monitor, which the
      * wish-submission path also takes ({@link #isRunning()}).
      *
      * <p>Spend accounting needs nothing: {@code spend.idle} is per (worker, hour) from the worker's
@@ -1930,10 +1766,7 @@ public final class AgentSession {
             return;
         }
         var slot = ROSTER.forget(name);
-        Process launcher = processes.remove(name);
-        if (launcher != null && launcher.isAlive()) {
-            launcher.destroy();
-        }
+        processes.remove(name);   // its process tree is ended by id below (stopOne)
         extrasStopped++;
         String cliId = slot == null ? null : slot.cliId();
         if (cliId != null) {

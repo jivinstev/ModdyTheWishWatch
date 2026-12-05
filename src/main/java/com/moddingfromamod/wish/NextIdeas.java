@@ -238,14 +238,19 @@ final class NextIdeas {
     /** Would this world make the starter {@code recipe} for him now, and would its charge let the wish start? */
     static boolean starterAllowed(ServerPlayer p, String recipe) {
         WishAsk ask = WishAsk.replay(p.getUUID(), recipe);
-        if (charged(ask)) {
-            return false;
-        }
+        return !charged(ask) && starterMadeHere(p, recipe);
+    }
+
+    /**
+     * Would this world make the starter {@code recipe} for him: not hidden, not locked (a make fitted to the world's
+     * limits still makes)? The world alone, not its charge, which is about this moment and not the wish.
+     */
+    static boolean starterMadeHere(ServerPlayer p, String recipe) {
         if (!MakeGate.anyWorld()) {
             return true;
         }
         var facts = MakeFactsLookup.forRecipe(p.level().getServer(), p.getUUID(), recipe);
-        return MakeGate.ask(facts, ask).makes();   // a make fitted to the world's limits still makes
+        return MakeGate.ask(facts, WishAsk.replay(p.getUUID(), recipe)).makes();
     }
 
     /** Would this world's charge refuse the wish {@code ask}? (Asking is free of side effects: WishCharge#refuses.) */

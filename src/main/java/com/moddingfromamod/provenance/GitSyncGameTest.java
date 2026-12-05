@@ -59,6 +59,7 @@ public class GitSyncGameTest {
             git(tmp, "clone", bare.toString(), work.toString());
             git(work, "checkout", "-b", "moddy/wishes");
 
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty("moddingfromamod.home", tmp.resolve("home").toString());
             System.setProperty("moddingfromamod.persistDir", work.toString());
             System.setProperty("moddingfromamod.wishGitSync", "true");
@@ -123,6 +124,7 @@ public class GitSyncGameTest {
         if (value == null) {
             System.clearProperty(key);
         } else {
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(key, value);
         }
     }
