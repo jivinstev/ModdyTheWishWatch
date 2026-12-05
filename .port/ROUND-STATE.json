@@ -5992,14 +5992,19 @@
     "extra": {
      "library": "jivinstev/ModdyTheWishWatch"
     },
+    "finished": "2026-12-05T13:41:40Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
+    "note": "fork-branches.py exit 2: $ /usr/local/bin/python3 /home/user/mmvu/tools/fork-branches.py library-record --repo /home/user/ModdyTheWishWatch/build/fork-branches/26.1.2 --target 26.1.2 --dependent /home/user/Moddy-Worlds/build/fork-branches/26.1.2 --slug jivinstev/ModdyTheWishWatch | fork-branches: the dependent's Gate C is not green and current: mod arena: no green Gate C recorded in arena/GATES.md; and no release record either: arena-0.1.9-mc26.1.2's gates-minimal.md has a FAIL row",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_librecord_ModdyTheWishWatch.log"
+    },
+    "started": "2026-12-05T13:41:37Z",
+    "status": "failed",
     "step": "librecord",
     "version": "26.1.2"
    },
@@ -6927,5 +6932,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:41:35Z"
+ "updated_at": "2026-12-05T13:41:40Z"
 }
