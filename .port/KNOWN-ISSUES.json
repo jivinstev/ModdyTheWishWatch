@@ -858,7 +858,7 @@
       "severity": "S2",
       "source": "review",
       "status": {
-        "26.3": "open"
+        "26.3": "fixed@f5c66f78"
       },
       "title": "26.3: GameTests' hurt-cooldown resets (setInvulnerableTime(0)) are no-ops"
     },
@@ -882,7 +882,7 @@
       "severity": "S1",
       "source": "review",
       "status": {
-        "26.3": "open"
+        "26.3": "fixed@c37a0cf6"
       },
       "title": "26.3: a temporarily invulnerable entity or player is restored as permanently invulnerable (isInvulnerable read, setPermanentlyInvulnerable written)"
     },
@@ -929,7 +929,9 @@
       "severity": "S2",
       "source": "review",
       "status": {
-        "26.1.2": "open"
+        "26.1.2": "fixed@6e7d86bc",
+        "26.2": "fixed@6e7d86bc",
+        "26.3": "fixed@6e7d86bc"
       },
       "title": "[upgrade-only, from 26.1.2] a world made before 26.1 loses its world rules, events, event designs and build-ground journal"
     },
