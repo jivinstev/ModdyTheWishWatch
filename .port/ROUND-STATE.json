@@ -628,18 +628,22 @@
      "upstream_branch": "main",
      "upstream_commit": "82606a5e1efff25befd5e26f5311a6e7b8bc6fc1"
     },
+    "finished": "2026-12-05T21:46:25Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:bump",
     "kind": "tool",
     "lock": false,
+    "note": "#366 merged (0e8bc0826149): main moves gradle.properties 1.0.25 -> 1.0.26",
     "phase": "overhead",
-    "pid": 1858,
-    "pstart": "23551",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_bump.log",
+     "merge_sha": "0e8bc0826149705db00046939379081da6e06301",
+     "pr": 366,
+     "version": "1.0.26"
+    },
     "started": "2026-12-05T21:39:13Z",
-    "status": "running",
+    "status": "ok",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -2889,12 +2893,16 @@
     },
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:bump",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 1858,
+    "pstart": "23551",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T21:39:44Z",
+    "status": "running",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -4853,5 +4861,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T21:39:42Z"
+ "updated_at": "2026-12-05T21:46:25Z"
 }
