@@ -2608,12 +2608,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:gates",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
+    "pid": 190,
+    "pstart": "1562",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T03:27:14Z",
+    "status": "running",
     "step": "gates",
     "version": "26.1.2"
    },
@@ -3989,22 +3993,20 @@
     ],
     "dispatched": "2026-12-05T03:17:14Z",
     "extra": {},
-    "finished": "2026-12-05T03:17:11Z",
+    "finished": "2026-12-05T03:28:13Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:ci",
     "kind": "tool",
     "lock": false,
-    "note": "runs again: Moddy-Worlds@1.21.8_ci+fix may have changed the code it gated",
+    "note": "PR #79 CI green",
     "phase": "overhead",
-    "pid": 190,
-    "pstart": "1562",
     "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ci.log"
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ci.log",
+     "run_id": null
     },
     "started": "2026-12-05T03:22:09Z",
-    "status": "running",
+    "status": "ok",
     "step": "ci",
     "version": "1.21.8"
    },
@@ -5911,5 +5913,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T03:27:12Z"
+ "updated_at": "2026-12-05T03:28:13Z"
 }
