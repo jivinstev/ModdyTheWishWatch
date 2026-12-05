@@ -67,7 +67,7 @@ after it was written.
 
 12. **Every wish you start ends with your test.** `TestHygiene` finishes runs your body's thread submitted; anything a
     driver thread, listener or `runAfterDelay` submits is yours to finish. A wish still live when your test ends is
-    logged `[gt-hygiene]` and recorded as `leakedLiveWish` in the run record ⚙, naming your test. Start an async make once
+    logged `[gt-hygiene]` and recorded as `leakedLiveWish` in the run record, naming your test. Start an async make once
     (`AtomicBoolean.compareAndSet`), never on "not busy and no result yet" (#251).
 
 **Datapack-dependent GameTests**
