@@ -61,6 +61,28 @@ public final class DatapackReloader {
      * invisible to the coalescing check and could still start a pile-up. Server thread only.
      */
     static void kickReload(MinecraftServer server, List<String> selected) {
+        kickReload(new ReloadDriver() {
+            @Override
+            public java.util.concurrent.CompletableFuture<Void> reload(List<String> selection) {
+                return server.reloadResources(selection);
+            }
+
+            @Override
+            public void onServerThread(Runnable task) {
+                server.execute(task);
+            }
+        }, selected);
+    }
+
+    /** What {@link #kickReload} needs from the server, so the coalescing is driven by a unit test. */
+    interface ReloadDriver {
+        java.util.concurrent.CompletableFuture<Void> reload(List<String> selection);
+
+        void onServerThread(Runnable task);
+    }
+
+    /** Seam: {@link #kickReload(MinecraftServer, List)} against any driver. Server thread only. */
+    static void kickReload(ReloadDriver server, List<String> selected) {
         if (shouldCoalesce()) {
             // ONE FOLLOW-UP, NOT ONE PER ARRIVAL. Two wishes authoring datapacks at the same time
             // is a thing concurrency makes reachable, and a resource reload occupies the server
@@ -68,26 +90,63 @@ public final class DatapackReloader {
             // 35 retries once became 34 full reloads and 48 JEI restarts in fifteen minutes.
             //
             // Skipping the second outright would be wrong -- it is the reload that makes a
-            // just-authored pack real -- so instead it is DEFERRED: whatever arrives during the
-            // window collapses into a single follow-up carrying the LATEST selection, which is a
-            // superset (enableAndReload re-selects every saved pack), so nothing is lost.
-            pendingSelection = new ArrayList<>(selected);
+            // just-authored pack real -- so instead it is DEFERRED into a single follow-up.
+            //
+            // ⚠ THE FOLLOW-UP CARRIES EVERY WAITING KICK'S PACKS, NOT THE LAST LIST. Each list was
+            // computed from the selection APPLIED when it was asked, so a list asked for while a
+            // reload ran knows neither that reload's packs nor an earlier waiting kick's. The last
+            // list was taken to be a superset because enableAndReload re-selects every SAVED pack,
+            // but a ready-made item or ability is not saved in the store: two makes during one
+            // reload left only the second on, and the first reported success and did nothing.
+            // So the wish packs of the running reload and of every waiting kick are carried over,
+            // and what was switched off meanwhile is taken out when the follow-up RUNS
+            // (followUpSelection), so a disable is never undone by a list from before it.
+            pendingSelection = mergeWaiting(pendingSelection, inFlightSelection, selected);
             java.util.concurrent.CompletableFuture<Void> current = inFlight;
             if (current != null && !followUpArmed) {
                 followUpArmed = true;
-                current.whenComplete((ignored, error) -> server.execute(() -> {
-                    followUpArmed = false;
-                    List<String> latest = pendingSelection;
+                current.whenComplete((ignored, error) -> server.onServerThread(() -> {
+                    List<String> waiting = pendingSelection;
                     pendingSelection = null;
-                    if (latest != null) {
+                    followUpArmed = false;
+                    if (waiting != null) {
+                        List<String> latest = followUpSelection(waiting, disabledThisSession);
                         LOGGER.info("coalesced datapack reload: {} pack(s)", latest.size());
-                        trackReload(server.reloadResources(latest));
+                        trackReload(server.reload(latest), latest);
                     }
                 }));
             }
             return;
         }
-        trackReload(server.reloadResources(selected));
+        trackReload(server.reload(selected), selected);
+    }
+
+    /**
+     * Pure: the selection a waiting follow-up holds once {@code selected} joins it — {@code selected}
+     * in its order, then every wish pack ({@code file/}) the earlier waiting kicks or the running
+     * reload asked for that it lacks. Only wish packs carry over: vanilla and mod packs are in every
+     * list, and a non-wish pack a later list left out was left out on purpose.
+     */
+    static List<String> mergeWaiting(List<String> waiting, List<String> running, List<String> selected) {
+        List<String> out = new ArrayList<>(selected);
+        for (List<String> earlier : java.util.Arrays.asList(waiting, running)) {
+            if (earlier == null) {
+                continue;
+            }
+            for (String id : earlier) {
+                if (isWishPack(id) && !out.contains(id)) {
+                    out.add(id);
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Pure: what a follow-up applies when it runs — what waited, less every pack switched off since. */
+    static List<String> followUpSelection(List<String> waiting, java.util.Collection<String> switchedOff) {
+        List<String> out = new ArrayList<>(waiting);
+        out.removeIf(id -> isWishPack(id) && switchedOff.contains(id));
+        return out;
     }
 
     // ---------------------------------------------------------------------------------------
@@ -218,12 +277,17 @@ public final class DatapackReloader {
     /** True once a follow-up has been chained, so arrivals two through N add nothing. */
     private static volatile boolean followUpArmed;
 
+    /** The selection the running reload ({@link #inFlight}) applies, or null when unknown. */
+    private static volatile List<String> inFlightSelection;
+
     /**
-     * Pure decision, so the coalescing can be unit-tested without a server: defer only when a reload
-     * is genuinely still running.
+     * Pure decision, so the coalescing can be unit-tested without a server: defer while a reload is
+     * running, AND while a follow-up is queued behind one that just finished. In that gap no reload
+     * runs, but the queued follow-up will; a kick that reloaded on its own there was then switched
+     * straight back off by the follow-up's older list.
      */
     static boolean shouldCoalesce() {
-        return reloadInProgress();
+        return reloadInProgress() || followUpArmed;
     }
 
     /** Is a reload waiting to run behind the current one? For tests and diagnostics. */
@@ -236,6 +300,7 @@ public final class DatapackReloader {
         pendingSelection = null;
         followUpArmed = false;
         inFlight = null;
+        inFlightSelection = null;
     }
 
     /**
@@ -244,6 +309,12 @@ public final class DatapackReloader {
      * guard nothing exercises is a guard that quietly stops working.
      */
     static void trackReload(java.util.concurrent.CompletableFuture<Void> reload) {
+        trackReload(reload, null);
+    }
+
+    /** {@link #trackReload(java.util.concurrent.CompletableFuture)}, remembering what it applies. */
+    static void trackReload(java.util.concurrent.CompletableFuture<Void> reload, List<String> selection) {
+        inFlightSelection = selection == null ? null : List.copyOf(selection);
         inFlight = reload;
     }
 
@@ -643,7 +714,7 @@ public final class DatapackReloader {
                 keep.remove(packId(featureId));
             }
             java.util.concurrent.CompletableFuture<Void> without = server.reloadResources(keep);
-            trackReload(without);
+            trackReload(without, keep);
             server.managedBlock(without::isDone);
         };
         if (server.isSameThread()) {

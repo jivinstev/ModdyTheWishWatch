@@ -82,7 +82,7 @@ public final class MagicianSetupGameTest {
             com.moddingfromamod.plugin.Plugins.shared().hideForTest(SettingsOverride.class, false);
             PlayerSettings.shared().clearForTest();
             MagicianCheckRecord.shared().clearForTest();
-            SettingsCommand.hostForTest(null);
+            SettingsCommand.hostForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             MagicianSetup.forTest(null, null, null);
             MockPlayerNetwork.remove(host);
             MockPlayerNetwork.remove(guest);

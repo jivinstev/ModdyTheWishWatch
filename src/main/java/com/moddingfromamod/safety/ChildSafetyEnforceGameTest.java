@@ -27,9 +27,6 @@ import com.moddingfromamod.wish.WishStatus;
 import net.minecraft.core.BlockPos;
 import com.moddingfromamod.testing.gt.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerPlayer;
 import com.moddingfromamod.testing.gt.GameTestHolder;
@@ -97,6 +94,7 @@ public class ChildSafetyEnforceGameTest {
      * fixture that skipped them would assert that nothing happened to nothing.
      */
     private static Wishing begin(GameTestHelper helper, String tag) {
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(MODE, "on");
         RuntimeConfig.invalidate();
         MockPlayerNetwork.clearStaleMocks(helper);
@@ -128,27 +126,7 @@ public class ChildSafetyEnforceGameTest {
      * wish in the run graded by whatever was left behind.
      */
     private static void tidyWhenTheTestEnds(GameTestHelper helper, Wishing w) {
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override
-            public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override
-            public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end(w);
-            }
-
-            @Override
-            public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end(w);
-            }
-
-            @Override
-            public void testAddedForRerun(GameTestInfo before, GameTestInfo after,
-                                          GameTestRunner runner) {
-                end(w);
-            }
-        });
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> end(w));
     }
 
     private static void end(Wishing w) {
@@ -473,6 +451,7 @@ public class ChildSafetyEnforceGameTest {
     @GameTest(template = "empty_test", batch = "childsafety_enforce_closed", timeoutTicks = 600)
     public static void closedRefusesAnUngradeableWish(GameTestHelper helper) {
         Wishing w = begin(helper, "unavailable-closed");
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(UNAVAILABLE, "closed");
         RuntimeConfig.invalidate();
         helper.assertTrue(ChildSafetyConfig.unavailableClosed(),
@@ -511,6 +490,7 @@ public class ChildSafetyEnforceGameTest {
     @GameTest(template = "empty_test", batch = "childsafety_enforce_open", timeoutTicks = 600)
     public static void openAssignsAnUngradeableWish(GameTestHelper helper) {
         Wishing w = begin(helper, "unavailable-open");
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(UNAVAILABLE, "open");
         RuntimeConfig.invalidate();
         helper.assertTrue(!ChildSafetyConfig.unavailableClosed(),

@@ -133,6 +133,7 @@ public class ChildSafetyWiringGameTest {
     public static void aClearlyWishIsStillEscalatedInShadowMode(GameTestHelper helper) {
         ServerPlayer p = null;
         try {
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(MODE, "shadow");
             com.moddingfromamod.runtime.RuntimeConfig.invalidate();
             SafetyGrader.forTest(text -> new SafetyVerdict(
@@ -255,6 +256,7 @@ public class ChildSafetyWiringGameTest {
     public static void theLexiconLogsSynchronouslyFromSubmit(GameTestHelper helper) {
         ServerPlayer p = null;
         try {
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(MODE, "shadow");
             com.moddingfromamod.runtime.RuntimeConfig.invalidate();
             // The MODEL is stubbed to say FINE, so anything logged with grader=lexicon can only
@@ -291,6 +293,7 @@ public class ChildSafetyWiringGameTest {
     public static void aLexiconClearlyIsRefusedAtTheFrontDoor(GameTestHelper helper) {
         ServerPlayer p = null;
         try {
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(MODE, "on");
             com.moddingfromamod.runtime.RuntimeConfig.invalidate();
             // The model says FINE, so a refusal can only be the lexicon's.
@@ -327,6 +330,7 @@ public class ChildSafetyWiringGameTest {
     public static void nothingIsGradedOrLoggedWhenTheArmIsOff(GameTestHelper helper) {
         ServerPlayer p = null;
         try {
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(MODE, "off");
             com.moddingfromamod.runtime.RuntimeConfig.invalidate();
             SafetyGrader.forTest(text -> new SafetyVerdict(

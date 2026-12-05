@@ -1,5 +1,6 @@
 package com.moddingfromamod.runtime;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -26,7 +27,7 @@ public class SculptInheritsGameTest {
 
     @GameTest(template = "empty_test", batch = "sculptInherits", timeoutTicks = 6000)
     public static void anEditKeepsTheNameAndPowersItDidNotMention(GameTestHelper helper) {
-        String id = "gt_inherit_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_inherit_");
         JsonObject made = JsonParser.parseString("""
             {"id":"%s","name":"Big Boss","spawn":false,"health":120,"powers":["boss","hostile"],
              "parts":[

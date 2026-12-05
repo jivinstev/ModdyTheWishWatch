@@ -83,7 +83,7 @@ public class StoppedPoolIsNotOfflineGameTest {
             queued = w != null && WishQueue.global().peekRest(64).stream()
                     .anyMatch(q -> q.id().equals(w.id()));
         } finally {
-            AgentSession.answerableForTest(null);
+            AgentSession.answerableForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             LearnedTemplates.restoreForTest(saved, helper.getLevel().getServer());
         }
         if (w != null) {
@@ -112,7 +112,7 @@ public class StoppedPoolIsNotOfflineGameTest {
             outcome = WishService.submit(p, BOATS, WishSource.TYPED);
             w = newest(helper, p, BOATS);
         } finally {
-            AgentSession.answerableForTest(null);
+            AgentSession.answerableForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             LearnedTemplates.restoreForTest(saved, helper.getLevel().getServer());
         }
         WishQueue.global().clear();

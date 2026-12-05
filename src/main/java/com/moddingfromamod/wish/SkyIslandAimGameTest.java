@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import com.google.gson.JsonParser;
@@ -37,9 +38,29 @@ public final class SkyIslandAimGameTest {
 
     /** The island, the pad and him on the island's east edge, facing east over the drop. */
     private static ServerPlayer setUp(GameTestHelper helper, String name) {
+        return setUp(helper, name, false);
+    }
+
+    /**
+     * {@code stray}: plant a block where a neighbouring plot's leftover farm can land, to prove the gaze does
+     * not depend on the neighbours (the runner never clears a finished plot, and which neighbour is beside a
+     * plot changes every run). Planted before the clearing below, which must remove it.
+     */
+    private static ServerPlayer setUp(GameTestHelper helper, String name, boolean stray) {
         MockPlayerNetwork.clearStaleMocks(helper);
         BlockPos o = helper.absolutePos(BlockPos.ZERO);
         var level = helper.getLevel();
+        if (stray) {
+            level.setBlockAndUpdate(o.offset(5, ISLAND + 1, 2), Blocks.STONE.defaultBlockState());
+        }
+        // Own the space around the island: nothing hangs at his level beside him (a neighbour's farm does).
+        for (int x = -1; x <= 10; x++) {
+            for (int z = -2; z <= 6; z++) {
+                for (int y = ISLAND + 1; y <= ISLAND + 5; y++) {
+                    level.setBlockAndUpdate(o.offset(x, y, z), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
         for (int x = 0; x <= 4; x++) {
             for (int z = 0; z <= 4; z++) {
                 level.setBlockAndUpdate(o.offset(x, ISLAND, z), Blocks.GRASS_BLOCK.defaultBlockState());
@@ -59,6 +80,17 @@ public final class SkyIslandAimGameTest {
         long rise = BuilderMake.riseMillis;
         BuilderMake.riseMillis = 0;
         MockPlayerNetwork.afterTest(helper, () -> {
+            // Nothing stays hanging in the sky for the plots beside this one (the runner never clears them).
+            for (int x = 0; x <= 4; x++) {
+                for (int z = 0; z <= 4; z++) {
+                    level.setBlockAndUpdate(o.offset(x, ISLAND, z), Blocks.AIR.defaultBlockState());
+                }
+            }
+            for (int x = 23; x <= 25; x++) {
+                for (int z = 1; z <= 3; z++) {
+                    level.setBlockAndUpdate(o.offset(x, PAD, z), Blocks.AIR.defaultBlockState());
+                }
+            }
             BuilderMake.takeCard = true;
             BuilderMake.riseMillis = rise;
             if (before == null) {
@@ -91,6 +123,8 @@ public final class SkyIslandAimGameTest {
         BuilderMake.make(p, BuilderSpec.read(JsonParser.parseString(FARM).getAsJsonObject()), BuilderAllowlist.REVIEWED)
                 .thenAcceptAsync(made::set);
         BlockPos o = helper.absolutePos(BlockPos.ZERO);
+        com.moddingfromamod.wishbuilder.BuilderMakeGameTest.takeDownWhenDone(helper,
+                () -> made.get() == null || made.get().madeId() == null ? List.of() : List.of(made.get().madeId()));
         com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
             BuilderMake.Result r = made.get();
             helper.assertTrue(r != null && r.outcome() == BuilderMake.Outcome.MADE, Component.literal("the farm: " + r));
@@ -124,8 +158,29 @@ public final class SkyIslandAimGameTest {
 
     @GameTest(template = "empty_test", batch = "sky_island_sure", timeoutTicks = 40000)
     public static void aSteadyLookFarBelowSettlesWhereHeLooked(GameTestHelper helper) {
-        ServerPlayer p = setUp(helper, "gtskysure");
+        steadyLookAtThePad(helper, "gtskysure", false);
+    }
+
+    /** The same look with a stray block planted beside the island: the clearing must take it away. */
+    @GameTest(template = "empty_test", batch = "sky_island_sure", timeoutTicks = 40000)
+    public static void aStrayBlockBesideTheIslandDoesNotBendTheGaze(GameTestHelper helper) {
+        steadyLookAtThePad(helper, "gtskystray", true);
+    }
+
+    private static void steadyLookAtThePad(GameTestHelper helper, String name, boolean stray) {
+        ServerPlayer p = setUp(helper, name, stray);
         float pitch = atThePad(helper, p);
+        // Premise: his gaze reaches the pad and nothing else (a neighbour's leftover would stand in the way).
+        look(p, pitch);
+        var eye = p.getEyePosition(1.0f);
+        var hit = helper.getLevel().clip(new net.minecraft.world.level.ClipContext(eye,
+                eye.add(p.getViewVector(1.0f).scale(60)), net.minecraft.world.level.ClipContext.Block.OUTLINE,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+        BlockPos o = helper.absolutePos(BlockPos.ZERO);
+        helper.assertTrue(hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
+                        && hit.getBlockPos().getY() == o.getY() + PAD && hit.getBlockPos().getX() >= o.getX() + 23,
+                Component.literal("control: his gaze should land on the pad but hit " + hit.getType() + " "
+                        + hit.getBlockPos().toShortString() + " " + helper.getLevel().getBlockState(hit.getBlockPos())));
         // held for more than AimConfidence.STEADY_TICKS: a gaze. Sent every tick, as a client sends his look (a mock's
         // rotation is not kept between ticks by anything else).
         java.util.concurrent.atomic.AtomicBoolean pressed = new java.util.concurrent.atomic.AtomicBoolean();

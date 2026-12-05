@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -114,7 +115,7 @@ public final class GoHomeGameTest {
         BlockPos home = feet.offset(5, 0, 0);
         ServerPlayer p = atStart(helper, feet, home);
         try {
-            ItemStack pearl = made(helper, p, "Home Pearl " + helper.getLevel().getGameTime(), "on_throw_land",
+            ItemStack pearl = made(helper, p, TestIds.id("Home Pearl "), "on_throw_land",
                     "minecraft:ender_pearl");
             p.getInventory().clearContent();
             p.setItemInHand(InteractionHand.MAIN_HAND, pearl);
@@ -138,7 +139,7 @@ public final class GoHomeGameTest {
         BlockPos home = feet.offset(5, 0, 0);
         ServerPlayer p = atStart(helper, feet, home);
         try {
-            ItemStack button = made(helper, p, "Home Button " + helper.getLevel().getGameTime(), "held", null);
+            ItemStack button = made(helper, p, TestIds.id("Home Button "), "held", null);
             p.getInventory().clearContent();
             p.setItemInHand(InteractionHand.MAIN_HAND, button);
             p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);

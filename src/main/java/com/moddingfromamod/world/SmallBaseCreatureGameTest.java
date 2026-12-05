@@ -1,5 +1,6 @@
 package com.moddingfromamod.world;
 
+import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -184,7 +185,7 @@ public final class SmallBaseCreatureGameTest {
         ServerPlayer him = MockPlayerNetwork.inLevel(helper, "gtsmallbaseclamp");
         MockPlayerNetwork.actingChildFor(helper, him);
         var server = helper.getLevel().getServer();
-        String tag = "gt_smallbase_" + helper.getLevel().getGameTime();
+        String tag = TestIds.id("gt_smallbase_");
         Bases bases = arenaBaseAround(him);
         WorldRules rules = ScopedPacksGameTest.closedRules();
         WorldModuleHost.forTest(bases);
