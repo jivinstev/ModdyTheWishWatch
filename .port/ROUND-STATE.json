@@ -1851,23 +1851,25 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
+    "finished": "2026-12-05T02:23:04Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
+    "note": "jivinstev/Moddy-Worlds 1.21.10: every mod's CI green against jivinstev/ModdyTheWishWatch's candidate jar (PR run 47463799666)",
     "phase": "overhead",
-    "pid": 17718,
-    "pstart": "751976",
     "result": {
+     "candidate_run": 47463799666,
      "dispatched_at:arena": "2026-12-05T02:10:49Z",
      "dispatched_at:isle": "2026-12-05T02:14:55Z",
      "dispatched_for:arena": 47463799666,
-     "dispatched_for:isle": 47463799666
+     "dispatched_for:isle": 47463799666,
+     "evidence": "arena: Port CI arena (NeoForge 21.10.64 (Minecraft 1.21.10)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47465954415; isle: Port CI isle (NeoForge 21.10.64 (Minecraft 1.21.10)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47466361859",
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_depgate_jivinstev_Moddy-Worlds.log"
     },
     "started": "2026-12-05T02:10:48Z",
-    "status": "running",
+    "status": "ok",
     "step": "depgate",
     "version": "1.21.10"
    },
@@ -2306,7 +2308,7 @@
      "jivinstev/ModdyTheWishWatch#26.1.2",
      "jivinstev/ModdyTheWishWatch!git"
     ],
-    "dispatched": "2026-12-05T02:06:56Z",
+    "dispatched": "2026-12-05T02:21:35Z",
     "extra": {
      "decisions_file": true,
      "from": "1.21.11",
@@ -2355,7 +2357,8 @@
      ]
     },
     "finished": "2026-12-05T02:21:33Z",
-    "fixes": 1,
+    "fixes": 2,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:mergeup",
     "kind": "tool",
@@ -2365,8 +2368,8 @@
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_mergeup.log"
     },
-    "started": "2026-12-05T02:08:19Z",
-    "status": "failed",
+    "started": "2026-12-05T02:21:35Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -5787,5 +5790,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T02:21:33Z"
+ "updated_at": "2026-12-05T02:23:04Z"
 }
