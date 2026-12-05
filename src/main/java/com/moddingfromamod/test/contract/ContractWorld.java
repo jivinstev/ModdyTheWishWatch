@@ -76,9 +76,9 @@ public final class ContractWorld implements ModdyPlugin {
      * Start round {@code round} for {@code player} (1 is the first) and tell the core, as a world does when what it
      * answers changes: from round 2 his creatures may have {@link #TOUGHEST_LATER} health and size step {@link #BIGGEST_STEP_LATER}.
      */
-    public static void round(UUID player, int round) {
+    public static com.moddingfromamod.wish.LiveFit.Refit round(UUID player, int round) {
         ROUNDS.put(player, round);
-        WorldMakes.limitsChanged(player);
+        return WorldMakes.limitsChanged(player);
     }
 
     /** This world's limits for {@code player}, in the round he is in. */

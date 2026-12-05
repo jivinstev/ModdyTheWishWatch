@@ -74,15 +74,22 @@ public final class Rewish {
     }
 
     static List<Mine> his(ServerPlayer p) {
+        // A DECISION, so never the display list alone: creationsFor is capped for the watch and carries every
+        // ownerless thing in the world, which on a long server push his own make off it. His own makes first
+        // (creationsMadeBy), then the ownerless ones behind them, as before.
+        String me = p.getUUID().toString();
         List<Mine> out = new ArrayList<>();
-        for (String row : WatchSnapshot.creationsFor(p.getUUID().toString())) {
-            try {
-                WatchRow.Creation c = WatchRow.Creation.decode(row);
-                if (!c.inFlight()) {
-                    out.add(new Mine(c.id(), c.kind(), c.name(), c.recipeId(), c.updatedAt()));
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (List<String> rows : List.of(WatchSnapshot.creationsMadeBy(me), WatchSnapshot.creationsFor(me))) {   // creations-display: ok (the ownerless fallback, behind his own)
+            for (String row : rows) {
+                try {
+                    WatchRow.Creation c = WatchRow.Creation.decode(row);
+                    if (!c.inFlight() && seen.add(c.id())) {
+                        out.add(new Mine(c.id(), c.kind(), c.name(), c.recipeId(), c.updatedAt()));
+                    }
+                } catch (RuntimeException ignored) {
+                    // a row that does not read is not one of his things here
                 }
-            } catch (RuntimeException ignored) {
-                // a row that does not read is not one of his things here
             }
         }
         return out;

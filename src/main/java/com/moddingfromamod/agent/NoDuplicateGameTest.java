@@ -1,5 +1,6 @@
 package com.moddingfromamod.agent;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -66,7 +67,7 @@ public final class NoDuplicateGameTest {
 
     @GameTest(template = "empty_test", batch = "noDuplicateBuild", timeoutTicks = 600)
     public static void aSecondBuildInOneWishLeavesOneBuilding(GameTestHelper helper) {
-        String tag = Long.toString(System.nanoTime() % 1_000_000_000L, 36);
+        String tag = TestIds.id("t");
         String first = "gt1353_volcano_" + tag;
         String second = "gt1353_ocean_volcano_" + tag;
         String other = "gt1353_tower_" + tag;
@@ -129,7 +130,7 @@ public final class NoDuplicateGameTest {
         String worker = "gt-1353-item-" + wish;
         Marshal.global().submit(wish, p.getUUID(), "a grappling hook");
         Marshal.global().assign(worker, wish);
-        String name = "Hook " + Long.toString(System.nanoTime() % 1_000_000_000L, 36);
+        String name = "Hook " + TestIds.id("t");
         MakeItemTool tool = new MakeItemTool();
         String hook = null;
         String second = null;

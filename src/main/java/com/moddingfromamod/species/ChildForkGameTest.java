@@ -1,5 +1,6 @@
 package com.moddingfromamod.species;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -72,7 +73,7 @@ public final class ChildForkGameTest {
     public static void bRefiningAsCreatureGetsHisOwnAndAsIsUntouched(GameTestHelper helper) {
         UUID alice = UUID.randomUUID();
         UUID bob = UUID.randomUUID();
-        String id = "gt_fork_spikor_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_fork_spikor_");
         AtomicReference<String> done = new AtomicReference<>();
         AtomicReference<String> bobSaid = new AtomicReference<>();
 
@@ -124,7 +125,7 @@ public final class ChildForkGameTest {
     public static void bRefiningAsItemGetsHisOwnAndAsIsUntouched(GameTestHelper helper) {
         UUID alice = UUID.randomUUID();
         UUID bob = UUID.randomUUID();
-        String name = "Gt Fork Wand " + helper.getLevel().getGameTime();
+        String name = TestIds.id("Gt Fork Wand ");
         AtomicReference<String> aliceId = new AtomicReference<>();
         AtomicReference<String> done = new AtomicReference<>();
         AtomicReference<String> bobSaid = new AtomicReference<>();
@@ -203,7 +204,7 @@ public final class ChildForkGameTest {
     public static void aSameNamedNewItemIsHisOwnNeverAWriteIntoHers(GameTestHelper helper) {
         UUID alice = UUID.randomUUID();
         UUID bob = UUID.randomUUID();
-        String name = "Gt Twin Pick " + helper.getLevel().getGameTime();
+        String name = TestIds.id("Gt Twin Pick ");
         AtomicReference<String> aliceId = new AtomicReference<>();
         AtomicReference<String> bobId = new AtomicReference<>();
         AtomicReference<String> done = new AtomicReference<>();

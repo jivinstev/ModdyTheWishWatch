@@ -1,5 +1,6 @@
 package com.moddingfromamod.agent.tools;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.datapack.DatapackStore;
@@ -52,7 +53,7 @@ public class VerifyDatapackAddendaGameTest {
      */
     @GameTest(template = "empty_test", batch = "verifyAddenda")
     public static void aFunctionMinecraftRefusedIsNamedWithItsReason(GameTestHelper helper) {
-        String id = "gt_refused_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_refused_");
         try {
             java.nio.file.Files.createDirectories(DatapackStore.featureDir(id));
             try (var zip = new java.util.zip.ZipOutputStream(
@@ -80,7 +81,7 @@ public class VerifyDatapackAddendaGameTest {
 
     @GameTest(template = "empty_test", batch = "verifyAddenda")
     public static void aTimeGatedPackIsToldToCheckTheOtherHalfOfTheClock(GameTestHelper helper) {
-        String id = "gt_clock_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_clock_");
         // Verbatim the gate from the script that leaked: cod at night as asked, and again
         // at midday, with the source reading correctly and the cell scoring 1.000.
         if (!stage(helper, id, "clock tick\n"
@@ -105,7 +106,7 @@ public class VerifyDatapackAddendaGameTest {
 
     @GameTest(template = "empty_test", batch = "verifyAddenda")
     public static void anOrdinaryPackIsNotSentOnAWildGooseChase(GameTestHelper helper) {
-        String id = "gt_noclock_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_noclock_");
         // A warning that fires on everything gets ignored, and then it is not there for the one
         // pack that needed it. This program compares a counter against a range on every tick and
         // has nothing to do with the clock.
@@ -130,7 +131,7 @@ public class VerifyDatapackAddendaGameTest {
 
     @GameTest(template = "empty_test", batch = "verifyAddenda")
     public static void aPackWatchingATagNobodyWearsIsSaidToSelectNobody(GameTestHelper helper) {
-        String id = "gt_deadsel_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_deadsel_");
         // The other addendum, which had no wiring test at all. A selector matching nothing is a
         // SUCCESSFUL no-op, so this pack passes every other check here and is inert for ever.
         if (!stage(helper, id, "clock tick\n"
@@ -152,7 +153,7 @@ public class VerifyDatapackAddendaGameTest {
     public static void aTickSelectorWithNoTagIsSaidToCheckEveryEntity(GameTestHelper helper) {
         // the tag index answers @e[tag=…]; an @e with no tag and no position still walks every
         // entity in the world each time it runs, and a creature is dozens of them.
-        String id = "gt_costsel_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_costsel_");
         if (!stage(helper, id, "clock tick\n"
                 + "    /execute as @e[scores={gtcostsel=1..}] run scoreboard players remove @s gtcostsel 1\n"
                 + "    /execute as @e[tag=gtcostseltagged] run say fine\n"
