@@ -581,7 +581,7 @@
   "week": "2026-12-04"
  },
  "host": "vm",
- "pid": 8387,
+ "pid": 9174,
  "schema": 1,
  "state": {
   "allow": [
@@ -3951,12 +3951,16 @@
     "final": true,
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 8387,
+    "pstart": "1351460",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T06:49:47Z",
+    "status": "running",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -4592,7 +4596,16 @@
     "version": "1.21.10"
    },
    {
+    "answers": [
+     {
+      "at": "2026-12-05T06:50:20Z",
+      "job": "fix",
+      "step": "mergeup",
+      "why": "MMVU PR #383 (owner-merged, on public main 3b062d2): a mod that ships no mixin skips the mixin audit; the round's MMVU checkout fast-forwarded to it"
+     }
+    ],
     "arg": "",
+    "attempts": 0,
     "deps": [
      "Moddy-Worlds@1.21.10:decisions"
     ],
@@ -4607,18 +4620,16 @@
      "head_cascade": true
     },
     "finished": "2026-12-05T04:42:43Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "Moddy-Worlds@1.21.10_mergeup+fix: blocked: blocking: fork-port's mixin audit refuses a mod with no mixins (arena/isle ship none): `fork-port.py --from-stage measure` stops at audit, exit 13, \"NO TARGETS CHECKED\"; it needs MMVU (owner) to let a mod with no mixins through, or to skip ",
+    "note": "retried at 2026-12-05T06:50:20Z: see the owner's decision in the job",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_mergeup.log"
-    },
+    "result": {},
     "started": "2026-12-05T04:15:17Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -6246,24 +6257,11 @@
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "0 status update(s), pushed; NOT merged this round: 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3; refused: 1 finding(s) not ledgered: the fork has no .port/KNOWN-ISSUES.json; they are in the jobs' summaries",
+    "note": "re-queued: Moddy-Worlds@1.21.10:mergeup was retried after the ledger ran",
     "phase": "overhead",
-    "result": {
-     "added": [],
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ledger.log",
-     "refused": [
-      "1 finding(s) not ledgered: the fork has no .port/KNOWN-ISSUES.json; they are in the jobs' summaries"
-     ],
-     "unmerged": [
-      "1.21.10",
-      "1.21.11",
-      "26.1.2",
-      "26.2",
-      "26.3"
-     ]
-    },
+    "result": {},
     "started": "2026-12-05T04:49:43Z",
-    "status": "ok",
+    "status": "pending",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -6295,5 +6293,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T06:49:45Z"
+ "updated_at": "2026-12-05T06:50:20Z"
 }
