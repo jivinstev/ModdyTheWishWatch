@@ -874,9 +874,9 @@ public final class AgentSession {
         }
         String help = "";
         try {
-            Process p = new ProcessBuilder(claudeCli, "--help")
+            Process p = new ProcessBuilder(WindowsArgs.forProcess(List.of(claudeCli, "--help")))
                     .redirectErrorStream(true)
-                    .redirectInput(new File("/dev/null"))
+                    .redirectInput(com.moddingfromamod.agent.WindowsArgs.nullFile())
                     .start();
             byte[] out = p.getInputStream().readAllBytes();
             if (p.waitFor(20, TimeUnit.SECONDS)) {
@@ -1055,7 +1055,7 @@ public final class AgentSession {
                     // Logged because a CONDITIONAL flag that silently never applies is
                     // indistinguishable from one that applies and does nothing. See PromptCache.
                     cacheFlags.isEmpty() ? "none — this CLI does not advertise them" : cacheFlags);
-            ProcessBuilder pb = new ProcessBuilder(cmd);
+            ProcessBuilder pb = new ProcessBuilder(WindowsArgs.forProcess(cmd));
             // NOT THIS SESSION'S IDENTITY. A worker launched from inside another Claude
             // session inherits its session id, remote-session wiring and messaging socket, which
             // is two agents claiming one identity. Scrubbed before anything below adds its own.
@@ -1097,7 +1097,7 @@ public final class AgentSession {
             // Explicitly nothing on stdin. Inheriting the JVM's stdin makes the CLI wait for input
             // that will never come — it logs "no stdin data received in 3s" and stalls that long
             // before starting (observed in the first live run).
-            pb.redirectInput(new File("/dev/null"));
+            pb.redirectInput(com.moddingfromamod.agent.WindowsArgs.nullFile());
             pb.redirectErrorStream(true);
             // Its OWN log. One shared file interleaves two agents' output line by line, which is
             // unreadable exactly when something has gone wrong and reading it is the only recourse.
@@ -1559,10 +1559,10 @@ public final class AgentSession {
 
     private static void reapFinishedAgents(String cli, Path configDir) {
         try {
-            ProcessBuilder listPb = new ProcessBuilder(cli, "agents", "--json");
+            ProcessBuilder listPb = new ProcessBuilder(WindowsArgs.forProcess(List.of(cli, "agents", "--json")));
             WorkerCliConfig.applyTo(listPb.environment(), configDir);
             Process list = listPb
-                    .redirectInput(new File("/dev/null")).start();
+                    .redirectInput(com.moddingfromamod.agent.WindowsArgs.nullFile()).start();
             String out = new String(list.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
             list.waitFor(10, TimeUnit.SECONDS);
             var arr = com.google.gson.JsonParser.parseString(out);
@@ -1581,9 +1581,9 @@ public final class AgentSession {
                 // A blocked session is only ours to stop once its client is gone; see ReapRule.
                 boolean stop = ReapRule.shouldStop(state, clientAlive(cwd));
                 if (ours && stop && o.has("id")) {
-                    ProcessBuilder stopPb = new ProcessBuilder(cli, "stop", o.get("id").getAsString());
+                    ProcessBuilder stopPb = new ProcessBuilder(WindowsArgs.forProcess(List.of(cli, "stop", o.get("id").getAsString())));
                     WorkerCliConfig.applyTo(stopPb.environment(), configDir);
-                    stopPb.redirectInput(new File("/dev/null"))
+                    stopPb.redirectInput(com.moddingfromamod.agent.WindowsArgs.nullFile())
                             .redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
                 }
             }

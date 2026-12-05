@@ -342,7 +342,7 @@ public final class WorkerStopper {
      */
     static String runCli(List<String> argv, Path configDir) {
         try {
-            ProcessBuilder pb = new ProcessBuilder(argv);
+            ProcessBuilder pb = new ProcessBuilder(WindowsArgs.forProcess(argv));
             // The folder the worker ran in, and nothing else: none means this machine's default folder, so an inherited
             // CLAUDE_CONFIG_DIR (a game started from a Claude session) must not point the stop elsewhere.
             pb.environment().remove(WorkerCliConfig.VAR);
@@ -351,7 +351,7 @@ public final class WorkerStopper {
             try {
                 Process p = pb.redirectErrorStream(true)
                         .redirectOutput(out.toFile())
-                        .redirectInput(new File("/dev/null"))
+                        .redirectInput(com.moddingfromamod.agent.WindowsArgs.nullFile())
                         .start();
                 if (!p.waitFor(CLI_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
                     p.destroyForcibly();

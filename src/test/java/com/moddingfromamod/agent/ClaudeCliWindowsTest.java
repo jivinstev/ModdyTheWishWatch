@@ -1,0 +1,62 @@
+package com.moddingfromamod.agent;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * Claude Code on Windows, found where its installer puts it ({@code irm https://claude.ai/install.ps1 | iex} writes
+ * {@code %USERPROFILE%\.local\bin\claude.exe}) and on a {@code ;}-separated {@code PATH}, and never as npm's
+ * {@code claude.cmd}: a {@code .cmd} runs through {@code cmd.exe}, which re-reads every argument. Pure: a temp home and
+ * a {@code windows} flag, so it says the same on any machine; the real install is
+ * {@code ClaudeWindowsLiveSmokeTest}'s.
+ */
+class ClaudeCliWindowsTest {
+
+    @Test
+    void theWindowsInstallersExeIsFound(@TempDir Path home) throws IOException {
+        Path exe = file(home.resolve(".local/bin/claude.exe"));
+        assertEquals(exe.toString(), ClaudeCli.fromWellKnown(home, true));
+    }
+
+    @Test
+    void aBareClaudeOrACmdIsNotTheWindowsProgram(@TempDir Path home) throws IOException {
+        file(home.resolve(".local/bin/claude"));
+        file(home.resolve(".local/bin/claude.cmd"));
+        assertNull(ClaudeCli.fromWellKnown(home, true));
+    }
+
+    @Test
+    void windowsPathEntriesAreSplitOnSemicolonsAndOnlyTheExeIsTaken(@TempDir Path root) throws IOException {
+        Path npm = Files.createDirectories(root.resolve("npm"));
+        file(npm.resolve("claude.cmd"));
+        file(npm.resolve("claude"));
+        Path bin = Files.createDirectories(root.resolve("bin"));
+        Path exe = file(bin.resolve("claude.exe"));
+        String path = String.join(";", List.of(npm.toString(), "", bin.toString()));
+        assertEquals(exe.toAbsolutePath().toString(), ClaudeCli.fromPath(path, true));
+        assertNull(ClaudeCli.fromPath(npm.toString(), true));
+    }
+
+    @Test
+    void offWindowsNothingChanges() {
+        assertEquals("claude", ClaudeCli.programName(false));
+        assertEquals("claude.exe", ClaudeCli.programName(true));
+        assertEquals("/dev/null", WindowsArgs.nullFile(false).getPath());
+        assertEquals("NUL", WindowsArgs.nullFile(true).getPath());
+    }
+
+    private static Path file(Path p) throws IOException {
+        Files.createDirectories(p.getParent());
+        Files.writeString(p, "");
+        p.toFile().setExecutable(true);
+        return p;
+    }
+}

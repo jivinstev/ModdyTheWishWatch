@@ -273,7 +273,7 @@ public final class MuseWorker {
     }
 
     private static String nullDevice() {
-        return System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).startsWith("windows") ? "NUL"
+        return WindowsArgs.onWindows() ? "NUL"
                 : "/dev/null";
     }
 

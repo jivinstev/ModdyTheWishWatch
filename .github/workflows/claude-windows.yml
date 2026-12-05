@@ -1,0 +1,171 @@
+# Claude Code on Windows, Haiku only: a real Windows runner installs Claude Code the way a player does (its own
+# installer, `irm https://claude.ai/install.ps1 | iex`), then
+#   smoke: ClaudeWindowsLiveSmokeTest checks the mod finds claude.exe unaided (ClaudeCli.locate()), the Magician setup's
+#          program check says it works on the API key, and a helper-shaped Haiku call gets back words cmd.exe would
+#          have re-read, unchanged;
+#   wish:  one REAL wish on a headless dedicated server (Gate C-and-a-half: HeadlessWishProbe), the wish worker forced
+#          to Haiku (-Dmoddingfromamod.model), so the whole Claude path runs on Windows: the `claude --bg` worker, its
+#          hook, the MCP tools, the safety graders.
+# Every model call is Haiku: a few cents a run.
+#
+# The key is ANTHROPIC_API_KEY in the `real-wishes` environment (Settings -> Environments): a CI-only key in a
+# spend-limited workspace, never a workflow input (a public repository shows inputs on the run page) and never a
+# repository secret. The environment's deployment rules decide which branches may use it.
+name: Claude Code on Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/claude-code-on-windows
+    paths:
+      - .github/workflows/claude-windows.yml
+      - src/main/java/**
+      - src/test/java/com/moddingfromamod/agent/ClaudeWindowsLiveSmokeTest.java
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Claude Code on Windows (install, find, answer on Haiku)
+    runs-on: windows-latest
+    environment: real-wishes
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: LF checkout (the build reads its tables line by line)
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install Claude Code with its Windows installer, as a player does
+        shell: pwsh
+        run: |
+          irm https://claude.ai/install.ps1 | iex
+          Get-ChildItem -Force (Join-Path $env:USERPROFILE '.local\bin') | Format-Table Name, Length
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle.properties', 'build.gradle', 'versions/*.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-${{ runner.arch }}-
+      - name: Maven Central through its public mirror
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/central-mirror.init.gradle ~/.gradle/init.d/
+      - name: The mod finds it, checks it and gets an answer (ClaudeWindowsLiveSmokeTest)
+        env:
+          MODDY_CLAUDE_WINDOWS_SMOKE: "1"
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          [ -n "$ANTHROPIC_API_KEY" ] || { echo "::error::no ANTHROPIC_API_KEY in the real-wishes environment"; exit 1; }
+          ./gradlew test -Pstore_jar=false -Pgate.ambientEnv -Pgate.ledger=off --console=plain \
+            --tests com.moddingfromamod.agent.ClaudeCliWindowsTest \
+            --tests com.moddingfromamod.agent.ClaudeCliResolutionTest \
+            --tests com.moddingfromamod.agent.WindowsArgsTest \
+            --tests com.moddingfromamod.agent.ClaudeWindowsLiveSmokeTest
+      - name: What ran (the smoke's own lines and the test counts)
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo '#### Claude Code on Windows: smoke'
+            echo '```'
+            grep -h -o 'SMOKE [^<]*' build/test-results/test/TEST-*ClaudeWindows*.xml || echo "no SMOKE lines"
+            grep -h -o 'tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' \
+              build/test-results/test/TEST-*Claude*.xml build/test-results/test/TEST-*WindowsArgs*.xml || echo "no test results"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          # the live test SKIPS when its switch or OS is off: a skip here is a failure, not a pass
+          ! grep -q 'skipped="[1-9]' build/test-results/test/TEST-*ClaudeWindowsLiveSmokeTest.xml
+      - name: Test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: claude-windows-smoke-results
+          path: build/test-results/test/TEST-*.xml
+          if-no-files-found: warn
+
+  wish:
+    name: One real wish on Windows (Claude Code, Haiku)
+    needs: smoke
+    runs-on: windows-latest
+    environment: real-wishes
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: LF checkout (the build reads its tables line by line)
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install Claude Code with its Windows installer, as a player does
+        shell: pwsh
+        run: irm https://claude.ai/install.ps1 | iex
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle.properties', 'build.gradle', 'versions/*.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-${{ runner.arch }}-
+      - name: Maven Central through its public mirror
+        run: mkdir -p ~/.gradle/init.d && cp .github/gradle/central-mirror.init.gradle ~/.gradle/init.d/
+      - name: A real wish on a headless server, the worker on Haiku (HeadlessWishProbe)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          [ -n "$ANTHROPIC_API_KEY" ] || { echo "::error::no ANTHROPIC_API_KEY in the real-wishes environment"; exit 1; }
+          sig="$(cygpath -m "$RUNNER_TEMP")/headless"
+          wish=$(printf 'make me a small red pig with a party hat' | base64 | tr -d '\n')
+          mkdir -p run && echo 'eula=true' > run/eula.txt     # the dedicated server stops without it
+          set +e
+          timeout 55m ./gradlew runServer -Pstore_jar=false --console=plain \
+            -Ptestprops="agent=on,model=claude-haiku-5-5,effort=low,headlesswish=$wish,headlesswishsig=$sig,headlesswishtimeout=1200" \
+            2>&1 | tee "$RUNNER_TEMP/server.out"
+          set -e
+          echo "SIG=$sig" >> "$GITHUB_ENV"
+      - name: The verdict
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo '#### Claude Code on Windows: one real wish (Haiku)'
+            echo '```'
+            cat "$SIG/result" 2>/dev/null || echo "no verdict file"
+            grep -a -E '\[headlesswish\]|wish agent|could not (start|find)|Workspace not trusted|not logged in' \
+              "$RUNNER_TEMP/server.out" | tail -40 || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -q '^PASS' "$SIG/result"
+      - name: Gather the logs (any file holding the key is dropped, never uploaded)
+        if: ${{ !cancelled() }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          out="$RUNNER_TEMP/wish-logs"; mkdir -p "$out"
+          cp "$RUNNER_TEMP/server.out" "$out/" 2>/dev/null || true
+          cp -r "$SIG" "$out/headless" 2>/dev/null || true
+          cp run/logs/latest.log "$out/" 2>/dev/null || true
+          find run ~/.moddingfromamod -maxdepth 4 -name 'agent*.log' -exec cp --parents {} "$out/" \; 2>/dev/null || true
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            grep -rlF -- "$ANTHROPIC_API_KEY" "$out" | while read -r f; do echo "dropped (held the key): $f"; rm -f "$f"; done
+          fi
+          find "$out" -type f | head -50
+      - name: Wish logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: claude-windows-wish-logs
+          path: ${{ runner.temp }}/wish-logs
+          if-no-files-found: warn
