@@ -313,12 +313,22 @@ public class MobIdentityGameTest {
         Vec3 here = PlotChild.spot(helper);
         LivingEntity turtle = place(level, EntityType.TURTLE, here.add(4, 0, 0));
 
+        // In its OWN wish, as undoingAMobWishPutsTheAnimalBack does: a bare rung (no worker) resolves "the child"
+        // from global state (the sole live run, else the first player), so a wish another test left in flight could
+        // send it elsewhere and the turtle was never targeted (a 1-in-80 flake, "has no name after a reload").
+        var marshal = com.moddingfromamod.marshal.Marshal.global();
+        java.util.UUID wishId = java.util.UUID.randomUUID();
+        marshal.submit(wishId, PlotChild.childId(helper), "make the turtle bigger");
+        marshal.assign("mobid-turtle-w1", wishId);
         AtomicReference<Ladder> out = new AtomicReference<>();
-        ladder(out, l -> l.rung(2, "turtle", "\"scale\":2.0"));
+        ladder(out, l -> l.rung(2, "turtle", "\"scale\":2.0", "mobid-turtle-w1"));
 
         helper.succeedWhen(() -> {
             Ladder l = waitFor(helper, out);
             helper.assertFalse(l.failed(), Component.literal(l.why()));
+            helper.assertTrue(com.moddingfromamod.mob.EntityHandles.global().handleFor(turtle.getUUID()) != null,
+                    Component.literal("the live table has no name for the turtle the rung changed (before any disk "
+                            + "round trip): the rung never targeted it. " + l.trace()));
             var server = level.getServer();
             MobHandleStore.save(server);                     // what every change already does
 
@@ -1017,18 +1027,25 @@ public class MobIdentityGameTest {
                     ? new ModifyMobTool().call(args)
                     : AgentContext.with(workerId, () -> new ModifyMobTool().call(args));
             replies.add(r == null ? "(no reply)" : r.text());
+            if (r == null || r.isError()) {
+                errors.add("rung " + n + " on \"" + target + "\": " + (r == null ? "(no reply)" : r.text()));
+            }
         }
 
         boolean done() {
             return finished;
         }
 
+        /** The ladder threw, or a rung's reply was a tool error (it used to read as a pass: nothing was changed). */
         boolean failed() {
-            return finished && blewUp != null;
+            return finished && (blewUp != null || !errors.isEmpty());
         }
 
+        final List<String> errors = new java.util.concurrent.CopyOnWriteArrayList<>();
+
         String why() {
-            return blewUp == null ? "" : "the ladder threw: " + blewUp;
+            return blewUp != null ? "the ladder threw: " + blewUp
+                    : errors.isEmpty() ? "" : "a rung got a tool error: " + errors + " " + trace();
         }
 
         /** What each rung sent and got back — the only way to read a failure here. */

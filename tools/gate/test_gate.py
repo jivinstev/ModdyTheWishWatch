@@ -950,5 +950,81 @@ class FailureExcerpts(unittest.TestCase):
         self.assertNotIn("pkgtest.fine", printed.lower())
 
 
+class Probes(unittest.TestCase):
+    """The failure record keeps what the next failure needs to name its cause (docs/GATE_B.md, "The run record")."""
+
+    def test_a_multi_line_failure_keeps_every_line_and_the_summary_shows_the_first(self):
+        err = "the turtle has no name\\nrungs:\\n  1 modify_mob target=turtle"
+        res = {"kind": "local", "label": "", "verdict": "red", "problems": [],
+               "tests": [{"name": "A.t", "outcome": "failed", "required": True, "error": err}]}
+        text = run.summary(res)
+        self.assertIn("-- the turtle has no name", text)
+        self.assertNotIn("rungs:", text, "the summary line is the first line only")
+        self.assertEqual(run.first_line(err), "the turtle has no name")
+
+    def test_a_failed_tests_console_group_prints_its_whole_message_and_its_batch(self):
+        d = tempfile.mkdtemp()
+        try:
+            log = "\n".join(["noise"] * 3 + [
+                "[gt-batch] #1 defaultBatch origin (0,1,0) tests=[m:a.x]", "[gt-batch] #1 member m:a.y origin (8,1,0)",
+                "[gt-batch] #2 defaultBatch origin (0,1,0) tests=[m:b.z]", "[gt-batch] #2 member m:b.w origin (8,1,0)",
+                "m:b.w failed! boom"])
+            g.write_text(os.path.join(d, "run.log"), log)
+            res = {"tests": [{"name": "B.w", "id": "m:b.w", "outcome": "failed", "error": "boom\\nrungs: 1,2"}],
+                   "retries": []}
+            import io
+            import contextlib
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                run.print_failure_logs(res, d)
+            out = buf.getvalue()
+            self.assertIn("#2 member m:b.w", out)
+            self.assertIn("#2 defaultBatch origin (0,1,0) tests=[m:b.z]", out, "the neighbour is named")
+            self.assertIn("#1 defaultBatch", out, "and the batch before it")
+            self.assertNotIn("#1 member", out.split("-- the [gt-batch]")[1], "not the earlier batch's members")
+            self.assertIn("boom\nrungs: 1,2", out, "the whole message, newlines back")
+        finally:
+            shutil.rmtree(d)
+
+    def test_a_run_that_dropped_a_rig_is_red_and_names_the_batch(self):
+        log = "\n".join(["[gt-batch] #4 b origin (0,1,0) tests=[m:c.one]", "[gt-batch] #4 member m:c.two origin (8,1,0)",
+                         "[WARN] rig animator failed for abc -- dropping it rather than throwing every tick"])
+        found = run.rig_drops(log)
+        self.assertEqual(len(found), 1)
+        self.assertIn("m:c.one", found[0])
+        self.assertIn("m:c.two", found[0])
+        self.assertEqual(run.rig_drops("all fine"), [])
+
+    def test_two_records_of_one_run_are_one_run_and_one_failure(self):
+        a = dict(stored("t1", "failed", "2026-11-25T09:00:00Z"), kind="pr", label="pr7", runUrl="u/1")
+        b = dict(a, label="run9")
+        self.assertEqual(len(history.dedupe([a, b])), 1)
+        self.assertEqual(history.flaky(history.dedupe([a, b, dict(stored("t1", "passed", "x"), startedUtc="z")]))
+                         .get("AGameTest.t0", {}).get("failures"), 1)
+        self.assertEqual(len(history.dedupe([dict(a, runUrl=""), dict(a, runUrl="")])), 2, "no run URL, no merging")
+
+    def test_harvest_does_not_store_a_run_already_stored_under_another_label(self):
+        d = tempfile.mkdtemp()
+        try:
+            a = dict(stored("t1", "failed", "2026-11-25T09:00:00Z"), kind="pr", label="pr7", runUrl="u/1")
+            history.store(d, a)
+            self.assertIn(history.run_key(dict(a, label="run9")), history.stored_keys(d))
+        finally:
+            shutil.rmtree(d)
+
+    def test_a_deterministic_red_at_a_tree_with_no_pass_is_not_failing_more(self):
+        runs = [dict(stored("t%d" % i, "passed", "2026-11-%02dT09:00:00Z" % (i + 1))) for i in range(7)]
+        runs += [dict(stored("tx", "failed", "2026-11-%02dT09:00:00Z" % (i + 10))) for i in range(7)]
+        self.assertEqual(history.trend(runs)["AGameTest.t0"]["failRecent"], 0.0)
+        runs.append(dict(stored("t0", "passed", "2026-11-30T09:00:00Z")))
+        runs.append(dict(stored("tx", "passed", "2026-11-30T10:00:00Z")))
+        self.assertGreater(history.trend(runs[-14:] if False else runs)["AGameTest.t0"]["failRecent"], 0.0,
+                           "a tree that also passed is a real flake")
+
+    def test_the_repeat_tally_counts_passes_per_test(self):
+        mk = lambda o: {"tests": [{"name": "A.t", "outcome": o}, {"name": "A.u", "outcome": "passed"}]}
+        self.assertEqual(run.repeat_tally([mk("passed"), mk("failed"), mk("passed")]), ["  2/3  A.t", "  3/3  A.u"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

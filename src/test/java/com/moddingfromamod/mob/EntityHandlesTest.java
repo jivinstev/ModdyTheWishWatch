@@ -18,6 +18,20 @@ import org.junit.jupiter.api.Test;
 class EntityHandlesTest {
 
     @Test
+    void clearingEmptiesTheTableButKeepsSaveOnChange() {
+        EntityHandles h = new EntityHandles();
+        int[] saved = {0};
+        h.onChange(() -> saved[0]++);
+        h.remember(UUID.randomUUID(), "minecraft:zombie", null);
+        h.clear();
+        assertEquals(0, h.size());
+        int before = saved[0];
+        h.remember(UUID.randomUUID(), "minecraft:turtle", null);
+        assertTrue(saved[0] > before, "a change after clear() still reaches the store: a test that clears must not "
+                + "switch save-on-change off for every later one");
+    }
+
+    @Test
     void namesComeFromTheEntitysOwnId() {
         EntityHandles h = new EntityHandles();
         assertEquals("@wither_storm",
