@@ -116,12 +116,51 @@ def load_records(data_dir: str) -> List[dict]:
                 except (OSError, ValueError) as e:
                     print("gate-data: skipping unreadable %s: %s" % (f, e))
     out.sort(key=lambda r: (r.get("startedUtc") or "", r.get("kind") or ""))
+    out = dedupe(out)
     renames = load_renames()
     if renames:
         for r in out:
             for t in r.get("tests", []):
                 t["name"] = rename(t["name"], renames)
     return out
+
+
+def run_key(rec: dict) -> Optional[Tuple[str, str]]:
+    """What names one run however many times it was stored: its run URL and start time. None when a record has no
+    run URL (a nightly's own record), which is never merged with another."""
+    url, started = rec.get("runUrl") or "", rec.get("startedUtc") or ""
+    return (url, started) if url and started else None
+
+
+def dedupe(records: List[dict]) -> List[dict]:
+    """One record per run: a pull request run was once stored as both `...-pr<N>` and `...-run<id>` (same run URL and
+    start), and the report counted its failures twice. The first of a pair (oldest order, then as given) is kept."""
+    seen = set()
+    out = []
+    for r in records:
+        k = run_key(r)
+        if k is not None:
+            if k in seen:
+                continue
+            seen.add(k)
+        out.append(r)
+    return out
+
+
+def stored_keys(data_dir: str) -> set:
+    """The run keys already in a gate-data checkout, so a harvest does not store a run a second time."""
+    keys = set()
+    base = os.path.join(data_dir, "runs")
+    for dirpath, _d, files in os.walk(base):
+        for f in files:
+            if f.endswith(".json.gz") or f.endswith(".json"):
+                try:
+                    k = run_key(g.read_json(os.path.join(dirpath, f)))
+                except (OSError, ValueError):
+                    continue
+                if k:
+                    keys.add(k)
+    return keys
 
 
 def load_renames(path: str = RENAMES) -> Dict[str, str]:
@@ -216,8 +255,15 @@ def trend(records: List[dict], window: int = 7) -> Dict[str, dict]:
         if not before:
             continue
 
+        # a `failed` row at a tree where this test never passed is a deterministic red in a pull request (it failed
+        # alone on its retry too), not the test "failing more": only a tree that also passed, or a `flaky` row, counts
+        passed_at = {r[0] for r in rows if r[2] in ("passed", "flaky", "known-flaky")}
+
+        def counts(r):
+            return r[2] in ("flaky", "known-flaky") or (r[2] == "failed" and r[0] in passed_at)
+
         def rate(rs):
-            return sum(1 for r in rs if r[2] in ("failed", "flaky", "known-flaky")) / float(len(rs))
+            return sum(1 for r in rs if counts(r)) / float(len(rs))
 
         def med(rs):
             return statistics.median([r[3] for r in rs])
@@ -293,6 +339,7 @@ def harvest(data_dir: str, repo: str, workflow: str = "ci.yml", days: int = 3) -
         return out.stdout
 
     stored = []
+    have = stored_keys(data_dir)
     page = 1
     while True:
         runs = json.loads(gh("repos/%s/actions/workflows/%s/runs?status=completed&created=%%3E%%3D%s&per_page=100&page=%d"
@@ -309,7 +356,12 @@ def harvest(data_dir: str, repo: str, workflow: str = "ci.yml", days: int = 3) -
                 if not names:
                     continue
                 job = json.loads(z.read(names[0]).decode("utf-8"))
-                stored.append(store(data_dir, pr_record(job, run)))
+                rec = pr_record(job, run)
+                key = run_key(rec)
+                if key is not None and key in have:
+                    continue   # this run is already stored (under another label): not a second copy of it
+                have.add(key)
+                stored.append(store(data_dir, rec))
         if len(runs) < 100:
             break
         page += 1
