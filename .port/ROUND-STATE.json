@@ -3949,18 +3949,33 @@
     ],
     "extra": {},
     "final": true,
+    "finished": "2026-12-05T07:04:21Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
+    "note": "6 status update(s), pushed; 6 fix(es) for the default branch (the close lists them)",
     "phase": "overhead",
-    "pid": 8387,
-    "pstart": "1351460",
-    "result": {},
+    "result": {
+     "added": [],
+     "ledger_commits": [
+      "17d2a2d853b55a3a2c94c6fe40426529c0ad1bcf"
+     ],
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ledger.log",
+     "refused": [],
+     "unmerged": [],
+     "upstream": [
+      "- cc8321b499 26.1.2: name the saved-data upgrade read by its ledger id, KI-42 (26.1.2): version-specific (a file it touches differs on main), kept at its version",
+      "- 6e7d86bc12 Read the mod's 1.21.x saved data on 26.1 (KI-9) (26.1.2): version-specific (a file it touches differs on main), kept at its version",
+      "- c37a0cf625 26.3: capture permanent invulnerability only, not a brief immunity (KI-40) (26.3): version-specific (a file it touches differs on main), kept at its version",
+      "- f5c66f7897 26.3: GameTests reset the hurt cooldown, damageCooldownTime (KI-39) (26.3): version-specific (a file it touches differs on main), kept at its version",
+      "- c37a0cf625 26.3: capture permanent invulnerability only, not a brief immunity (KI-40) (26.3): version-specific (a file it touches differs on main), kept at its version",
+      "- f5c66f7897 26.3: GameTests reset the hurt cooldown, damageCooldownTime (KI-39) (26.3): version-specific (a file it touches differs on main), kept at its version"
+     ]
+    },
     "started": "2026-12-05T06:49:47Z",
-    "status": "running",
+    "status": "ok",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -4613,14 +4628,15 @@
      "jivinstev/Moddy-Worlds#1.21.10",
      "jivinstev/Moddy-Worlds!git"
     ],
-    "dispatched": "2026-12-05T06:51:16Z",
+    "dispatched": "2026-12-05T07:00:19Z",
     "extra": {
      "decisions_file": true,
      "from": "neoforge-1.21.8",
      "head_cascade": true
     },
     "finished": "2026-12-05T07:00:18Z",
-    "fixes": 1,
+    "fixes": 2,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:mergeup",
     "kind": "tool",
@@ -4630,8 +4646,8 @@
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_mergeup.log"
     },
-    "started": "2026-12-05T06:56:39Z",
-    "status": "failed",
+    "started": "2026-12-05T07:00:19Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -6295,5 +6311,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T07:00:18Z"
+ "updated_at": "2026-12-05T07:04:21Z"
 }
