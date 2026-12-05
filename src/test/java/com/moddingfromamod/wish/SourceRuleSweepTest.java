@@ -315,7 +315,54 @@ class SourceRuleSweepTest {
                     "getPlayerList\\(\\)\\.getPlayers\\(\\)\\s*\\.\\s*stream\\(\\)"
                     + "\\s*\\.?\\s*\\n?\\s*\\.\\s*findFirst\\(\\)");
 
+    /**
+     * #288, verbatim from the pre-fix source: the item bases read each item's rarity from a common-setup handler. On
+     * 26.x an item's components are bound only when a server loads its data, so this threw {@code Components not bound
+     * yet} and the mod failed to load.
+     */
+    private static final String COMPONENTS_AT_COMMON_SETUP = """
+            public static void onCommonSetup(FMLCommonSetupEvent event) {
+                event.enqueueWork(ItemBaseRegistry::load);
+            }
+
+            static void load() {
+                for (Item item : BuiltInRegistries.ITEM) {
+                    Rarity r = item.components().getOrDefault(DataComponents.RARITY, Rarity.COMMON);
+                }
+            }
+            """;
+
+    /** The fixed shape (#288): the same read, from a server-start handler. The rule must leave it alone. */
+    private static final String COMPONENTS_AT_SERVER_START = """
+            public static void onCommonSetup(FMLCommonSetupEvent event) {
+                event.enqueueWork(McpHttpServer::start);
+            }
+
+            public static void onServerAboutToStart(ServerAboutToStartEvent event) {
+                load();
+            }
+
+            static void load() {
+                for (Item item : BuiltInRegistries.ITEM) {
+                    Rarity r = item.components().getOrDefault(DataComponents.RARITY, Rarity.COMMON);
+                }
+            }
+            """;
+
     private static final List<Rule> RULES = List.of(
+            new Rule("nothing reads an item's components from a common-setup handler",
+                    """
+                    #288: ItemBaseRegistry read every item's rarity (item.components()) from an \
+                    FMLCommonSetupEvent handler. On 1.21.x the components are bound by then; on 26.1 \
+                    and later they are bound only when a server loads its data, so the read threw \
+                    "Components not bound yet" and the mod failed to load on every 26.x version. \
+                    Read components once a server's data is loaded: ServerAboutToStartEvent on \
+                    NeoForge.EVENT_BUS, which every version has. The rule follows the handler into \
+                    the methods of the same file it calls (load(), Foo::load, enqueueWork), so it \
+                    flags the read where it really runs and not every file that mentions both.""",
+                    p -> true,
+                    SourceRuleSweepTest::readsItemComponentsAtCommonSetup,
+                    COMPONENTS_AT_COMMON_SETUP),
             new Rule("a refusal because NOBODY IS ONLINE goes through ToolResult.noPlayerOnline",
                     """
                     Ten tools refuse for this reason and each said it in its own words, so the \
@@ -1393,6 +1440,75 @@ class SourceRuleSweepTest {
             }
         }
         return false;
+    }
+
+    /** A method declaration: its name and parameter list, up to the opening brace of its body. */
+    private static final Pattern METHOD_DECL = Pattern.compile(
+            "(?m)^\\s*(?:(?:public|protected|private|static|final|synchronized)\\s+)*[\\w<>\\[\\],.? ]+?\\s+(\\w+)\\s*\\(([^)]*)\\)\\s*(?:throws[^{;]+)?\\{");
+
+    /** What reads an item's (possibly unbound) default components. */
+    private static final Pattern READS_COMPONENTS = Pattern.compile(
+            "\\.components\\(\\)|getDefaultInstance\\(\\)\\s*\\.\\s*(?:get|has|getOrDefault|getComponents|getRarity)\\b");
+
+    /**
+     * #288: does a method taking {@code FMLCommonSetupEvent}, or any method of the same file it reaches by name
+     * ({@code load()}, {@code Foo::load}), read an item's components? Precise rather than a grep for both words: a
+     * file may have a common-setup handler for one thing and read components at server start for another.
+     */
+    static boolean readsItemComponentsAtCommonSetup(String text) {
+        Map<String, String> bodies = new java.util.HashMap<>();
+        List<String> roots = new ArrayList<>();
+        Matcher m = METHOD_DECL.matcher(text);
+        while (m.find()) {
+            String name = m.group(1);
+            if (name.equals("if") || name.equals("for") || name.equals("while") || name.equals("switch")
+                    || name.equals("catch") || name.equals("synchronized")) {
+                continue;
+            }
+            int open = m.end() - 1;
+            int depth = 0;
+            int end = text.length();
+            for (int i = open; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c == '{') {
+                    depth++;
+                } else if (c == '}' && --depth == 0) {
+                    end = i + 1;
+                    break;
+                }
+            }
+            String body = text.substring(open, end);
+            bodies.merge(name, body, (a, b) -> a + b);
+            if (m.group(2).contains("FMLCommonSetupEvent")) {
+                roots.add(body);
+            }
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>(roots);
+        Pattern calls = Pattern.compile("(?:::|\\b)(\\w+)\\s*(?=\\(|[,)\\s;])");
+        while (!todo.isEmpty()) {
+            String body = todo.pop();
+            if (READS_COMPONENTS.matcher(body).find()) {
+                return true;
+            }
+            Matcher c = calls.matcher(body);
+            while (c.find()) {
+                String callee = c.group(1);
+                if (bodies.containsKey(callee) && seen.add(callee)) {
+                    todo.push(bodies.get(callee));
+                }
+            }
+        }
+        return false;
+    }
+
+    @Test
+    @DisplayName("#288's rule leaves a components read alone when only a server-start handler reaches it")
+    void theCommonSetupComponentsRuleIsPrecise() {
+        assertTrue(readsItemComponentsAtCommonSetup(COMPONENTS_AT_COMMON_SETUP),
+                "the pre-fix ItemBaseRegistry is no longer flagged");
+        assertFalse(readsItemComponentsAtCommonSetup(COMPONENTS_AT_SERVER_START),
+                "a components read reached only from ServerAboutToStartEvent is flagged; the rule is a blunt grep");
     }
 
     private static String read(Path p) {

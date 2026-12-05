@@ -214,15 +214,36 @@ class ApprenticeCorpusTest {
                 f = JsonParser.parseReader(in).getAsJsonObject();
             }
             JsonObject answers = f.getAsJsonObject("answers");
-            return new Recorded(clause -> {
-                JsonArray rows = answers.getAsJsonArray(clause);
-                if (rows == null) {
-                    throw new IllegalStateException("the layer fixture has no answer for '" + clause
-                            + "': python3 tools/apprentice-layer.py fixture");
+            JsonObject sims = f.getAsJsonObject("sims");   //: the whole-wish likenesses that reorder an unsure page (#275)
+            return new Recorded(new ClauseReader() {
+                @Override
+                public List<ClauseReader.Guess> read(String clause) {
+                    JsonArray rows = answers.getAsJsonArray(clause);
+                    if (rows == null) {
+                        throw new IllegalStateException("the layer fixture has no answer for '" + clause
+                                + "': python3 tools/apprentice-layer.py fixture");
+                    }
+                    List<ClauseReader.Guess> out = new ArrayList<>();
+                    rows.forEach(r -> out.add(new ClauseReader.Guess(r.getAsJsonArray().get(0).getAsString(), r.getAsJsonArray().get(1).getAsDouble())));
+                    return out;
                 }
-                List<ClauseReader.Guess> out = new ArrayList<>();
-                rows.forEach(r -> out.add(new ClauseReader.Guess(r.getAsJsonArray().get(0).getAsString(), r.getAsJsonArray().get(1).getAsDouble())));
-                return out;
+
+                @Override
+                public double[] similar(String text, List<String> tiles) {
+                    if (sims == null) {
+                        return null;
+                    }
+                    JsonObject row = sims.getAsJsonObject(text);
+                    double[] out = new double[tiles.size()];
+                    for (int i = 0; i < out.length; i++) {
+                        if (row == null || !row.has(tiles.get(i))) {
+                            throw new IllegalStateException("the layer fixture has no likeness of '" + text + "' to '"
+                                    + tiles.get(i) + "': python3 tools/apprentice-layer.py fixture");
+                        }
+                        out[i] = row.get(tiles.get(i)).getAsDouble();
+                    }
+                    return out;
+                }
             }, f.get("threshold").getAsDouble());
         }
     }

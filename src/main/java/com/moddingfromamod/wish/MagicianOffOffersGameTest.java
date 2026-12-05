@@ -54,7 +54,7 @@ public final class MagicianOffOffersGameTest {
 
     private static boolean saysMagicianWorks(String s) {
         return s.contains(ApprenticeWords.MAGICIAN_INSTEAD_LABEL) || s.contains(Rewish.ASK_MAGICIAN)
-                || s.contains("Magician magic") || s.contains(ThingPage.WISH_ABOUT_MAGICIAN)
+                || s.contains("Magician magic") || s.contains("✪ Wish about this")
                 || s.contains(ApprenticeWords.TO_THE_MAGICIAN);
     }
 
@@ -111,14 +111,14 @@ public final class MagicianOffOffersGameTest {
                         Component.literal(who + ": control: the Apprentice's page opened"));
                 String tiles = tilesOf(p);
                 helper.assertFalse(saysMagicianWorks(tiles), Component.literal(who + ": no ✪ tile on the page: " + tiles));
-                helper.assertTrue(tiles.contains(ApprenticeWords.NONE_LABEL), Component.literal(who + ": its last tile is "
-                        + "\"None of these\": " + tiles));
+                helper.assertTrue(tiles.contains(ApprenticeWords.BROWSE_LABEL), Component.literal(who + ": its last tile is "
+                        + "✦ Browse (#203 step 2): " + tiles));
                 mark = MockPlayerNetwork.chat(p).size();
                 int book = WishBook.get(p.level().getServer()).recent(40).size();
                 ApprenticeService.pressForTest(p, ApprenticeWords.NONE);
                 said = since(p, mark);
-                helper.assertTrue(said.stream().anyMatch(l -> l.contains(ApprenticeWords.NONE_SAID)),
-                        Component.literal(who + ": pressed, it points at the Builder: " + said));
+                helper.assertTrue(said.stream().anyMatch(l -> l.contains(ApprenticeWords.BROWSE_SAID)),
+                        Component.literal(who + ": pressed, it opens the Builder: " + said));
                 helper.assertValueEqual(ApprenticeService.pendingOffers(p.getUUID()), -1,
                         Component.literal(who + ": and does not open the same page again"));
                 helper.assertValueEqual(WishBook.get(p.level().getServer()).recent(40).size(), book,
@@ -132,18 +132,13 @@ public final class MagicianOffOffersGameTest {
                 helper.assertTrue(box.inputs().stream().noneMatch(i -> i instanceof TuneDialog.Choice),
                         Component.literal(who + ": and has no Magician choice: " + box.inputs()));
 
-                // ── the 📖 page's toggle, the watch's compose tile, a thing's page ────────────────
+                // ── the 📖 page's toggle, the watch's compose tile ────────────────────────────────
                 helper.assertTrue(WatchMenu.guideFor(p).cells().stream().noneMatch(c -> c.action() == WatchPanel.Action.WISH_MODE),
                         Component.literal(who + ": no \"Typed wishes: … Magician ✪\" toggle on the 📖 page"));
                 WatchPanel.Cell compose = WatchMenu.planFor(p).cells().stream()
                         .filter(c -> c.action() == WatchPanel.Action.COMPOSE).findFirst().orElse(null);
                 helper.assertTrue(compose != null && compose.lore().equals(Crafters.COMPOSE_LORE),
                         Component.literal(who + ": the compose tile says the Apprentice answers: " + compose));
-                WatchPanel.Cell thing = new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.CARD,
-                        "Rex", "Rex", "", "Rex", WatchIcons.UNKNOWN, List.of());
-                String verbs = ThingPage.describe(ThingPage.verbs(thing, p.getUUID(), p));
-                helper.assertTrue(!saysMagicianWorks(verbs) && verbs.contains(ThingPage.WISH_ABOUT),
-                        Component.literal(who + ": a thing's page wishes the Apprentice's way: " + verbs));
             }
             SettingsCommand.hostForTest(null);
 
@@ -155,8 +150,8 @@ public final class MagicianOffOffersGameTest {
             p.closeContainer();
             WishService.submit(p, "a lion", WishSource.TYPED);
             String crafterTiles = tilesOf(p);
-            helper.assertTrue(crafterTiles.contains(ApprenticeWords.NONE_LABEL) && !saysMagicianWorks(crafterTiles),
-                    Component.literal("a Crafter's page ends in \"None of these\": " + crafterTiles));
+            helper.assertTrue(crafterTiles.contains(ApprenticeWords.BROWSE_LABEL) && !saysMagicianWorks(crafterTiles),
+                    Component.literal("a Crafter's page ends in ✦ Browse: " + crafterTiles));
             p.closeContainer();
         } finally {
             SettingsCommand.hostForTest(null);

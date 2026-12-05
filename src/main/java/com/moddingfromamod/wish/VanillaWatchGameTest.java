@@ -504,13 +504,9 @@ public class VanillaWatchGameTest {
                                     == WatchPanel.Family.PRESET
                                     && "onetile_orphan_tpl".equals(c.recipeId())),
                             Component.literal("an ORPHAN taught wish (it replays no creation) lost its button"));
-                    String row = ThingPage.describe(ThingPage.verbs(tile, null));
-                    String cmds = row;
-                    helper.assertTrue(row.contains("Make another one")
-                                    && cmds.contains(ChildCommands.again("onetile_probe_tpl")),
-                            Component.literal("the card's remake is not recipe-backed, so pressing the thing he "
-                                    + "made no longer replays it instantly: " + row + " | "
-                                    + cmds));
+                    helper.assertTrue(tile.canRemake(),
+                            Component.literal("the one tile cannot be made again from its taught recipe, so pressing "
+                                    + "the thing he made no longer replays it instantly: " + tile));
                 });
             } finally {
                 LearnedTemplates.restoreForTest(saved, server);
@@ -521,14 +517,13 @@ public class VanillaWatchGameTest {
     }
 
     /**
-     * <b>Pressing a past wish opens its page; the page's ✨ Make another one replays it</b> (2026-11-10,
-     * replacing an earlier issue's left/right split — a phone has one press). Driven on the real panel with real
-     * container clicks (button 0 and button 1 of {@code PICKUP}, the two a stock client sends), on the
-     * one-tile fixture above: neither button may make a wish, both must open {@link ThingPage}, and its
-     * "again" tile must record a PRESET wish naming the taught recipe.
+     * <b>Pressing a past wish makes it again</b> (#203 step 4: its own page is gone, and its "Make another one" was the
+     * press that mattered). Driven on the real panel with real container clicks (button 0 and button 1 of
+     * {@code PICKUP}, the two a stock client sends), on the one-tile fixture above: either button records a PRESET wish
+     * naming the taught recipe, as using its wish does.
      */
     @GameTest(template = "empty_test", batch = BATCH)
-    public void pressingAThingOpensItsPageAndItsRemakeReplaysTheRecipe(GameTestHelper helper) {
+    public void pressingAThingMakesItAgainFromItsRecipe(GameTestHelper helper) {
         withRoute(() -> {
             ServerPlayer p = player(helper);
             var server = serverOf();
@@ -563,44 +558,27 @@ public class VanillaWatchGameTest {
                                     com.moddingfromamod.marshal.WatchClick.creationHint(true)),
                             Component.literal("the tile does not say what each click does: " + tile.lore()));
 
-                    // EITHER BUTTON opens the thing's page and makes no wish (2026-11-10: one press,
-                    // one page, on every edition — a phone has no right-click).
+                    // EITHER BUTTON makes it again: a PRESET wish naming the taught recipe (one press, on every
+                    // edition — a phone has no right-click).
                     for (int button : new int[] {0, 1}) {
+                        // the same words twice in a row are a double-click and silently dropped: start each press clean
+                        WishService.forget(p);
                         helper.assertTrue(WatchMenu.open(p), Component.literal("the panel refused to open"));
                         ((WatchMenu) p.containerMenu).showPage(p, onPage);
                         var before = newestOf(server, p);
                         p.containerMenu.clicked(tile.slot(), button, ClickType.PICKUP, p);
-                        var after = newestOf(server, p);
-                        helper.assertTrue(java.util.Objects.equals(before == null ? null : before.id(),
-                                        after == null ? null : after.id()),
-                                Component.literal("pressing a thing (button " + button + ") made a wish; it must "
-                                        + "open its page"));
-                        helper.assertTrue(p.containerMenu instanceof com.moddingfromamod.ui.MenuKit.PickMenu pm
-                                        && pm.page().title().contains(name),
-                                Component.literal("pressing a thing (button " + button + ") did not open its page: "
-                                        + p.containerMenu));
+                        var wish = newestOf(server, p);
+                        helper.assertTrue(wish != null && (before == null || !wish.id().equals(before.id())),
+                                Component.literal("pressing a thing (button " + button + ") made no wish; Moddy said: "
+                                        + com.moddingfromamod.testing.MockPlayerNetwork.chat(p)));
+                        helper.assertTrue(wish.source() == WishSource.PRESET
+                                        && "twoclick_probe_tpl".equals(wish.templateId()),
+                                Component.literal("pressing a thing is not the recipe remake: source "
+                                        + wish.source() + ", recipe " + wish.templateId()));
+                        helper.assertTrue(p.containerMenu == p.inventoryMenu,
+                                Component.literal("the panel stayed open after the press: " + p.containerMenu));
+                        WishCancel.stop(p, "", com.moddingfromamod.marshal.CancelMode.STOP, "");
                     }
-                    // …and the page's ✨ Make another one is the recipe-backed remake.
-                    var page = ((com.moddingfromamod.ui.MenuKit.PickMenu) p.containerMenu).page();
-                    int again = -1;
-                    for (var e : page.slots().entrySet()) {
-                        if ("again".equals(e.getValue())) {
-                            again = e.getKey();
-                        }
-                    }
-                    helper.assertTrue(again >= 0, Component.literal("the page offers no Make another one: "
-                            + page.tiles()));
-                    var beforeAgain = newestOf(server, p);
-                    p.containerMenu.clicked(again, 0, ClickType.PICKUP, p);
-                    var wish = newestOf(server, p);
-                    helper.assertTrue(wish != null && (beforeAgain == null || !wish.id().equals(beforeAgain.id())),
-                            Component.literal("Make another one made no wish; Moddy said: "
-                                    + com.moddingfromamod.testing.MockPlayerNetwork.chat(p)));
-                    helper.assertTrue(wish.source() == WishSource.PRESET
-                                    && "twoclick_probe_tpl".equals(wish.templateId()),
-                            Component.literal("Make another one is not the recipe remake: source "
-                                    + wish.source() + ", recipe " + wish.templateId()));
-                    WishCancel.stop(p, "", com.moddingfromamod.marshal.CancelMode.STOP, "");
                 });
             } finally {
                 LearnedTemplates.restoreForTest(saved, server);

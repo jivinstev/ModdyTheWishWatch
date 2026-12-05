@@ -87,8 +87,6 @@ public final class WatchMenu extends ChestMenu {
 
     /** The page on screen now. Not final: paging RE-LAYS this same menu. */
     private WatchPanel.Layout layout;
-    /** the text-first watch's LIBRARY ("📚 My wishes"): his things and the ready-made wishes, no actions. */
-    private boolean library;
     /** this chest is the guide page "📖 What do I do now?" opened from the text-first watch. */
     private boolean fromHome;
 
@@ -126,28 +124,6 @@ public final class WatchMenu extends ChestMenu {
         return true;
     }
 
-    /**
-     * <b>Open the wish LIBRARY</b>: the text-first watch's "📚 My wishes". The same chest as
-     * the panel, holding only his things and the ready-made wishes (and Close and the page turns); every action lives
-     * on the wish box (Java) or the watch's button page (Bedrock), {@link WatchHome}.
-     */
-    public static boolean openLibrary(ServerPlayer player) {
-        if (player == null) {
-            return false;
-        }
-        com.moddingfromamod.agent.AgentSession.intent(player.getUUID(), "watch");
-        WatchPanel.Layout plan = libraryFor(player, 0);
-        SimpleContainer container = new SimpleContainer(WatchPanel.SIZE);
-        fill(container, plan);
-        player.openMenu(new SimpleMenuProvider((id, inv, p) -> {
-            WatchMenu m = new WatchMenu(id, inv, container, plan);
-            m.library = true;
-            return m;
-        }, com.moddingfromamod.net.ButtonChest.title(LIBRARY_TITLE, player)));
-        com.moddingfromamod.agent.ActionLog.menuOpen(player.getUUID().toString(), "library");
-        return true;
-    }
-
     /** "📖 What do I do now?" from the text-first watch: the panel's chest, opened on its guide page. */
     public static boolean openGuide(ServerPlayer player) {
         if (!open(player)) {
@@ -158,29 +134,6 @@ public final class WatchMenu extends ChestMenu {
             w.showGuide(player);
         }
         return true;
-    }
-
-    /** The library's title. */
-    public static final String LIBRARY_TITLE = "📚 My wishes";
-
-    /** The actions the library leaves out: each is a button on the wish box or the watch's button page. */
-    static final java.util.Set<WatchPanel.Action> NOT_IN_LIBRARY = java.util.EnumSet.of(WatchPanel.Action.COMPOSE,
-            WatchPanel.Action.BUILDER, WatchPanel.Action.STOP, WatchPanel.Action.REJECT, WatchPanel.Action.GUIDE,
-            WatchPanel.Action.GO, WatchPanel.Action.BACK_HOME);
-
-    /** One page of his library: no happening row, no way-back tile, no Builder slot, no action cells. */
-    public static WatchPanel.Layout libraryFor(ServerPlayer player, int page) {
-        var snapshot = WatchSnapshot.forPlayer(player);
-        WatchPanel.Layout l = magicianMarked(player, planFor(player.getUUID().toString(), List.of(), snapshot.creations(),
-                true, page, com.moddingfromamod.net.PlayerClient.grid(player), true));
-        List<WatchPanel.Cell> cells = new ArrayList<>();
-        for (WatchPanel.Cell c : l.cells()) {
-            if (!NOT_IN_LIBRARY.contains(c.action())) {
-                cells.add(c);
-            }
-        }
-        return new WatchPanel.Layout(cells, l.omittedPresets(), l.omittedHappening(), l.omittedCreations(),
-                l.page(), l.pageCount());
     }
 
     /** The panel's own title, where there is no wish bank. */
@@ -211,13 +164,13 @@ public final class WatchMenu extends ChestMenu {
      */
     public void showPage(ServerPlayer player, int page) {
         if (fromHome && WatchHome.on()) {
-            // with the text-first watch the only chest that is not the library is the guide page, and its
+            // with the text-first watch the only chest is the guide page, and its
             // "◀ Back to my wishes" goes back to the watch he opened it from, never to the old mixed chest.
             player.closeContainer();
             WatchHome.open(player);
             return;
         }
-        WatchPanel.Layout next = library ? libraryFor(player, page) : planFor(player, page);
+        WatchPanel.Layout next = planFor(player, page);
         fill(getContainer(), next);
         this.layout = next;
         broadcastChanges();
@@ -340,6 +293,15 @@ public final class WatchMenu extends ChestMenu {
      */
     public static java.util.Map<String, WatchPanel.Family> tilesFor(String viewerId) {
         java.util.Map<String, WatchPanel.Family> out = new java.util.LinkedHashMap<>();
+        for (var e : cellsFor(viewerId).entrySet()) {
+            out.put(e.getKey(), e.getValue().family());
+        }
+        return out;
+    }
+
+    /** every tile on this child's watch, by the id a hide names, and its cell. Server thread. */
+    private static java.util.Map<String, WatchPanel.Cell> cellsFor(String viewerId) {
+        java.util.Map<String, WatchPanel.Cell> out = new java.util.LinkedHashMap<>();
         List<String> creations = WatchSnapshot.creationsFor(viewerId);
         WatchPanel.Layout first = planFor(viewerId, List.of(), creations, true, 0);
         for (int page = 0; page < first.pageCount(); page++) {
@@ -347,7 +309,7 @@ public final class WatchMenu extends ChestMenu {
             for (WatchPanel.Cell c : l.cells()) {
                 String id = tileIdOf(c);
                 if (!id.isEmpty()) {
-                    out.putIfAbsent(id, c.family());
+                    out.putIfAbsent(id, c);
                 }
             }
         }
@@ -382,12 +344,13 @@ public final class WatchMenu extends ChestMenu {
         if (WatchHides.hiddenFor(who).contains(tileId)) {
             return Hid.HIDDEN;
         }
-        WatchPanel.Family family = tilesFor(who).get(tileId);
-        if (family == null) {
+        WatchPanel.Cell cell = cellsFor(who).get(tileId);
+        if (cell == null) {
             return Hid.ABSENT;
         }
-        if (family == WatchPanel.Family.PRESET
+        if (cell.family() == WatchPanel.Family.PRESET
                 && LearnedTemplates.forgetOwned(server, who, tileId) == LearnedTemplates.Forgot.FORGOT) {
+            outOfBag(server, who, cell.recipeId());
             return Hid.FORGOT;
         }
         try {
@@ -396,14 +359,79 @@ public final class WatchMenu extends ChestMenu {
         } catch (java.io.IOException e) {
             return Hid.REFUSED;
         }
-        return WatchHides.hiddenFor(who).contains(tileId) ? Hid.HIDDEN : Hid.REFUSED;
+        if (!WatchHides.hiddenFor(who).contains(tileId)) {
+            return Hid.REFUSED;
+        }
+        outOfBag(server, who, cell.recipeId());
+        return Hid.HIDDEN;
+    }
+
+    /**
+     * The Wish Bag's bin: forget the wish this recipe makes. Every tile on his watch with that recipe is hidden
+     * ({@link #hide}), and it goes out of his bag. How many tiles were hidden or forgotten.
+     */
+    public static int forgetRecipe(net.minecraft.server.MinecraftServer server, String viewerId, String recipeId) {
+        String who = com.moddingfromamod.marshal.ArtifactOwner.normalise(viewerId);
+        if (recipeId == null || recipeId.isBlank() || !com.moddingfromamod.store.PlayerShelf.isShelvable(who)) {
+            return 0;
+        }
+        int n = 0;
+        for (var e : cellsFor(who).entrySet()) {
+            if (recipeId.equals(e.getValue().recipeId())) {
+                Hid r = hide(server, who, e.getKey());
+                if (r == Hid.HIDDEN || r == Hid.FORGOT) {
+                    n++;
+                }
+            }
+        }
+        outOfBag(server, who, recipeId);
+        return n;
+    }
+
+    /** The bin, for the player at it: {@link #forgetRecipe}, and what Moddy says back. */
+    public static void forgetFor(ServerPlayer player, String recipeId) {
+        if (RuleSwitchPlan.is(recipeId)) {
+            String label = RuleSwitch.binned(player, recipeId);   // a rule's lamp: the rule goes off, and is kept
+            forgetRecipe(player.level().getServer(), player.getStringUUID(), recipeId);
+            String line = RuleSwitchPlan.binned(label);
+            player.sendSystemMessage(Component.literal(WishFeedback.sweeps(line, "") ? line
+                    : RuleSwitchPlan.binned(RuleSwitchPlan.ruleOf(recipeId))));
+            return;
+        }
+        forgetRecipe(player.level().getServer(), player.getStringUUID(), recipeId);
+        player.sendSystemMessage(Component.literal(
+                "🙈 Gone from your watch and your Wish Bag! Wish for it again any time and it comes back."));
+    }
+
+    /**
+     * A hidden wish goes out of his Wish Bag too: the bag is his library of what the watch shows, so a wish
+     * hidden from the watch and still in the bag would be a wish he cannot get rid of. Wishing for it again
+     * puts it back in both. How many copies went.
+     */
+    static int outOfBag(net.minecraft.server.MinecraftServer server, String who, String recipeId) {
+        if (server == null || recipeId == null || recipeId.isBlank()) {
+            return 0;
+        }
+        java.util.UUID id;
+        try {
+            id = java.util.UUID.fromString(who);
+        } catch (IllegalArgumentException e) {
+            return 0;
+        }
+        int n = 0;
+        for (net.minecraft.world.item.ItemStack e : com.moddingfromamod.bag.WishBagService.contents(server, id)) {
+            if (recipeId.equals(WishHotbar.recipeOf(e))) {
+                n += com.moddingfromamod.bag.WishBagService.take(server, id, e, e.getCount());
+            }
+        }
+        return n;
     }
 
     /** The child's own [🙈 Hide from my watch]: {@link #hide}, and what Moddy says back. */
     public static Hid hideFor(ServerPlayer player, String tileId) {
         Hid r = hide(player.level().getServer(), player.getStringUUID(), tileId);
         String said = switch (r) {
-            case HIDDEN, FORGOT -> "🙈 Gone from your watch! Wish for it again any time and it comes back.";
+            case HIDDEN, FORGOT -> "🙈 Gone from your watch and your Wish Bag! Wish for it again any time and it comes back.";
             case ABSENT -> "🤔 I can't find that on your watch.";
             case REFUSED -> "😕 I couldn't take that off your watch just now.";
         };
@@ -419,12 +447,6 @@ public final class WatchMenu extends ChestMenu {
     private static WatchPanel.Layout planFor(String viewerId, List<WatchRow.Happening> happening,
                                              List<String> creationRows, boolean starters, int page,
                                              WatchPanel.Grid grid) {
-        return planFor(viewerId, happening, creationRows, starters, page, grid, false);
-    }
-
-    private static WatchPanel.Layout planFor(String viewerId, List<WatchRow.Happening> happening,
-                                             List<String> creationRows, boolean starters, int page,
-                                             WatchPanel.Grid grid, boolean library) {
         List<WatchRow.Creation> creations = new ArrayList<>();
         for (String row : creationRows) {
             WatchRow.Creation c = WatchRow.Creation.decode(row);
@@ -477,8 +499,8 @@ public final class WatchMenu extends ChestMenu {
         } catch (IllegalArgumentException notAUuid) {
             viewer = null;
         }
-        return WatchPanel.lay(presets, happening, creations, page, grid, wayBack && !library,
-                !library && com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(viewer).enabled());
+        return WatchPanel.lay(presets, happening, creations, page, grid, wayBack,
+                com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(viewer).enabled());
     }
 
     /** This world's view of one thing on a watch: allowed when no world answers, or the viewer is not a player. */
@@ -903,6 +925,22 @@ public final class WatchMenu extends ChestMenu {
                 player);
     }
 
+    /** Said when a press on one of his things cannot make it again (it has no recipe of its own). */
+    static final String NO_AGAIN = "🎒 Your wishes are in your Wish Bag: use one there to make it again.";
+
+    /**
+     * A press on one of his things (#203 step 4: its own page is gone): make it again, as using its wish does
+     * ({@link WishCommands#again}); one that has no recipe of its own is only told where his wishes are.
+     */
+    static void again(ServerPlayer sp, WatchPanel.Cell cell) {
+        sp.closeContainer();
+        if (cell.canRemake()) {
+            WishCommands.again(sp, cell.recipeId());
+        } else {
+            sp.sendSystemMessage(net.minecraft.network.chat.Component.literal(NO_AGAIN));
+        }
+    }
+
     /** Turn a click on a panel slot into the thing the cell says it is, and never a slot move. */
     private void press(int slotId, boolean secondary, Player player) {
         refuse(player);
@@ -914,8 +952,8 @@ public final class WatchMenu extends ChestMenu {
                 cell.family().name(), layout.page(), slotId,
                 com.moddingfromamod.marshal.WatchClick.logged(cell), secondary);   // step 1
         if (com.moddingfromamod.marshal.WatchClick.decide(cell, secondary)
-                == com.moddingfromamod.marshal.WatchClick.Press.CARD) {
-            ThingPage.open(sp, cell, layout.page());
+                == com.moddingfromamod.marshal.WatchClick.Press.AGAIN) {
+            again(sp, cell);
             return;
         }
         switch (cell.action()) {
@@ -930,7 +968,7 @@ public final class WatchMenu extends ChestMenu {
                 sp.closeContainer();
                 WishGo.go(sp, cell.arg());
             }
-            case CARD -> ThingPage.open(sp, cell, layout.page());
+            case CARD -> again(sp, cell);
             case STOP -> {
                 sp.closeContainer();
                 WishCancel.stop(sp, "", com.moddingfromamod.marshal.CancelMode.STOP, null);

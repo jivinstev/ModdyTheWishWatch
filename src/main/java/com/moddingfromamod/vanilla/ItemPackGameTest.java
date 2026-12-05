@@ -59,6 +59,31 @@ public final class ItemPackGameTest {
         return out;
     }
 
+    /**
+     * Run a body with exactly these PLAY channels on the player's connection (a client that advertises only what it
+     * has: a guest running the Moddy jar with no plug-in has the core's presence channel and nothing else), and always
+     * put back what was there. Scoped for {@link MockPlayerNetwork#withoutChannels}'s reason: no tick boundary falls
+     * inside it, so nothing else on the server sees the mock without its channels.
+     */
+    static void withOnlyChannels(ServerPlayer player, java.util.Collection<net.minecraft.resources.Identifier> ids,
+            Runnable body) {
+        var connection = player.connection.getConnection();
+        var was = net.neoforged.neoforge.network.registration.ChannelAttributes.getPayloadSetup(connection);
+        java.util.Map<net.minecraft.resources.Identifier, net.neoforged.neoforge.network.registration.NetworkChannel>
+                only = new java.util.HashMap<>();
+        for (var id : ids) {
+            only.put(id, new net.neoforged.neoforge.network.registration.NetworkChannel(id, "1"));
+        }
+        try {
+            net.neoforged.neoforge.network.registration.ChannelAttributes.setPayloadSetup(connection,
+                    new net.neoforged.neoforge.network.registration.NetworkPayloadSetup(
+                            java.util.Map.of(net.minecraft.network.ConnectionProtocol.PLAY, only)));
+            body.run();
+        } finally {
+            net.neoforged.neoforge.network.registration.ChannelAttributes.setPayloadSetup(connection, was);
+        }
+    }
+
     public static List<ClientboundResourcePackPushPacket> pushes(List<Object> packets) {
         List<ClientboundResourcePackPushPacket> out = new ArrayList<>();
         for (Object o : packets) {
@@ -218,7 +243,66 @@ public final class ItemPackGameTest {
         helper.succeed();
     }
 
-    // A client WITH the mod is ItemPackModdedClientGameTest: only the private modded-client plug-in recognises one.
+    /**
+     * <b>A guest whose game runs this Moddy jar is pushed nothing</b>, exactly as the host is (D32): his client advertises
+     * the core's own presence channel and nothing else (no plug-in), and draws Moddy's art from the jar. Before, the
+     * public mod could not tell him from a stock client, pushed him a REQUIRED pack, and its URL named the host's
+     * loopback, which on his machine is his own computer.
+     *
+     * <p>And the plug-in's probe keeps its meaning: {@code hasOurJar} is still false for him, so nothing that sends a
+     * plug-in payload starts sending one to a client that cannot decode it.
+     */
+    @GameTest(template = "empty_test", batch = BATCH)
+    public void aGuestRunningModdyIsNotPushedThePack(GameTestHelper helper) {
+        MockPlayerNetwork.clearStaleMocks(helper);
+        published(helper);
+        ServerPlayer guest = MockPlayerNetwork.inLevel(helper);
+        helper.assertFalse(ItemPackService.isIntegratedHost(guest),
+                Component.literal("the guest read as the integrated server's host, so this test measured D32 instead"));
+        withOnlyChannels(guest, List.of(com.moddingfromamod.net.ModdyPresence.type().id()), () -> {
+            helper.assertTrue(com.moddingfromamod.net.ModdyPresence.isPresent(guest),
+                    Component.literal("the instrument did not give the guest the presence channel"));
+            helper.assertFalse(com.moddingfromamod.net.Send.hasOurJar(guest),
+                    Component.literal("hasOurJar read the presence channel as the plug-in's: plug-in payloads would "
+                            + "now be sent to a client that cannot decode them"));
+            drain(helper, guest);
+            boolean pushed = ItemPackService.offerTo(guest,
+                    "http://127.0.0.1/pack/" + ItemPackService.currentSha1() + ".zip",
+                    ItemPackService.currentSha1());
+            helper.assertFalse(pushed, Component.literal("a guest running Moddy was pushed the item pack; his game "
+                    + "already draws the art from the jar, and the required download can disconnect him"));
+            helper.assertValueEqual(pushes(drain(helper, guest)).size(), 0,
+                    Component.literal("resource-pack pushes the Moddy guest received"));
+        });
+        helper.succeed();
+    }
+
+    /**
+     * <b>A guest on ANOTHER Moddy release is a stock client</b>: his presence channel has another id, the negotiation
+     * drops it, and his jar's art table may not be this server's, so he is pushed the pack.
+     */
+    @GameTest(template = "empty_test", batch = BATCH)
+    public void aGuestOnAnotherModdyReleaseIsStillPushed(GameTestHelper helper) {
+        MockPlayerNetwork.clearStaleMocks(helper);
+        published(helper);
+        ServerPlayer guest = MockPlayerNetwork.inLevel(helper);
+        var other = net.minecraft.resources.Identifier.fromNamespaceAndPath(ModdingFromAModMod.MODID,
+                com.moddingfromamod.net.ModdyPresence.channelPath("0.0.0-some-other-release"));
+        helper.assertFalse(other.equals(com.moddingfromamod.net.ModdyPresence.type().id()),
+                Component.literal("the fixture's other release has this jar's channel id"));
+        withOnlyChannels(guest, List.of(other), () -> {
+            drain(helper, guest);
+            boolean pushed = ItemPackService.offerTo(guest,
+                    "http://127.0.0.1/pack/" + ItemPackService.currentSha1() + ".zip",
+                    ItemPackService.currentSha1());
+            helper.assertTrue(pushed, Component.literal("a guest on another Moddy release was not pushed the pack"));
+            helper.assertValueEqual(pushes(drain(helper, guest)).size(), 1,
+                    Component.literal("resource-pack pushes the other-release guest received"));
+        });
+        helper.succeed();
+    }
+
+    // A client with the plug-in's channels is ItemPackModdedClientGameTest, beside the plug-in that registers them.
 
     /**
      * <b>The two packs are a STACK, not one slot.</b>
