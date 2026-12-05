@@ -5963,9 +5963,14 @@
       "tag": "arena-0.1.9-mc26.1.2"
      },
      "after_merge:arena": [],
+     "after_merge:isle": [],
+     "dispatched_at:isle": "2026-12-05T13:29:23Z",
+     "dispatching_at:isle": "2026-12-05T13:29:23Z",
      "from_run:arena": null,
+     "from_run:isle": null,
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_release.log",
-     "released_sha:arena": "94417d2fba64e0c3789c8737ef1523cc2290ebda"
+     "released_sha:arena": "94417d2fba64e0c3789c8737ef1523cc2290ebda",
+     "released_sha:isle": "94417d2fba64e0c3789c8737ef1523cc2290ebda"
     },
     "started": "2026-12-05T13:29:19Z",
     "status": "running",
@@ -6738,20 +6743,23 @@
      "jivinstev/Moddy-Worlds#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-05T13:29:20Z",
+    "finished": "2026-12-05T13:29:28Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:pr",
     "kind": "tool",
     "lock": false,
-    "note": "code committed after the gated commit cb8c6d964bf2 (.port/26.1.2/branch.properties): the gates run again before the push",
+    "note": "#86 (keep-current/2026-12-04-26.3 -> neoforge-26.3)",
     "phase": "overhead",
     "resets": 1,
     "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_pr.log"
+     "log": "/home/user/round/logs/Moddy-Worlds@26.3_pr.log",
+     "pr": 86,
+     "sha": "fc607aa7e6b7c868311539337964cc3181a9e5fc",
+     "work": "keep-current/2026-12-04-26.3"
     },
-    "started": "2026-12-05T13:29:19Z",
-    "status": "pending",
+    "started": "2026-12-05T13:29:24Z",
+    "status": "ok",
     "step": "pr",
     "version": "26.3"
    },
@@ -6889,5 +6897,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:29:22Z"
+ "updated_at": "2026-12-05T13:29:28Z"
 }
