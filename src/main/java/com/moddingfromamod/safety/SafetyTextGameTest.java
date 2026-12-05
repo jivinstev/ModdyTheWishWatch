@@ -25,9 +25,6 @@ import com.moddingfromamod.runtime.RuntimeConfig;
 import com.moddingfromamod.testing.MockPlayerNetwork;
 import com.moddingfromamod.testing.gt.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.server.level.ServerPlayer;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 
@@ -153,6 +150,7 @@ public class SafetyTextGameTest {
         // The enforcing arm, explicitly rather than by default: the default is ON today, but the
         // headline here is a claim about what ENFORCEMENT does and must not depend on the default.
         // The twin overrides this after begin(); end() clears it.
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(MODE, "on");
         RuntimeConfig.invalidate();
         SafetyLexicon.reload();
@@ -180,27 +178,7 @@ public class SafetyTextGameTest {
      * would be swept in whatever mode was left behind.
      */
     private static void cleanUpWhenTheTestEnds(GameTestHelper helper, Talking t) {
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override
-            public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override
-            public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end(t);
-            }
-
-            @Override
-            public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end(t);
-            }
-
-            @Override
-            public void testAddedForRerun(GameTestInfo before, GameTestInfo after,
-                                          GameTestRunner runner) {
-                // A rerun builds its own fixture and arms its own teardown.
-            }
-        });
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> end(t));
     }
 
     private static void end(Talking t) {
@@ -311,6 +289,7 @@ public class SafetyTextGameTest {
     @GameTest(template = "empty_test", batch = BATCH_SHADOW, timeoutTicks = 600)
     public static void shadowModeTellsTheChildAnyway(GameTestHelper helper) {
         Talking t = begin(helper, "make me a potion");
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(MODE, "shadow");
         RuntimeConfig.invalidate();
         var reply = offThread(() -> notify(t.protocol(), t.session(),

@@ -45,7 +45,7 @@ public final class RewishItemsGameTest {
         MockPlayerNetwork.afterTest(helper, () -> {
             BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
-            Rewish.onForTest(null);
+            Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             if (builderWas == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {
@@ -123,7 +123,7 @@ public final class RewishItemsGameTest {
         MockPlayerNetwork.afterTest(helper, () -> {
             BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
-            Rewish.onForTest(null);
+            Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             if (builderWas == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {

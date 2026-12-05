@@ -303,7 +303,7 @@ def run_job(args) -> int:
                      "batch": t.get("batch"), "batchIndex": t.get("batchIndex"),
                      "origin": t.get("origin"), "required": t.get("required", True),
                      "outcome": "skipped" if t.get("skipped") else ("passed" if t.get("passed") else "failed"),
-                     "error": t.get("error")})
+                     "error": t.get("error"), "leakedLiveWish": bool(t.get("leakedLiveWish"))})
     failed = [r for r in rows if r["outcome"] == "failed" and r["required"]]
     retries = []
     if failed and args.retry:
@@ -499,6 +499,10 @@ def summary(result: dict) -> str:
     for r in rows:
         if r["outcome"] in ("failed", "flaky", "skipped"):
             lines.append("  %-7s %s%s" % (r["outcome"], r["name"], ("  -- " + first_line(r["error"])) if r.get("error") else ""))
+    # a warning, never a failure: the harness finished the wish, but the test that left it is named
+    for r in rows:
+        if r.get("leakedLiveWish"):
+            lines.append("  leaked a live wish: %s" % r["name"])
     for p in result["problems"]:
         lines.append("  PROBLEM %s" % p)
     return "\n".join(lines)

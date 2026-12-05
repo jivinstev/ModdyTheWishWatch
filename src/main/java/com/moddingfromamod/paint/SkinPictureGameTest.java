@@ -1,5 +1,6 @@
 package com.moddingfromamod.paint;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -117,7 +118,7 @@ public final class SkinPictureGameTest {
                     "https://textures.minecraft.net/texture/0123456789abcdef", "0123456789abcdef",
                     false, png));
         });
-        String id = "gt_skin_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_skin_");
         AtomicReference<String> done = new AtomicReference<>();
         AtomicReference<String> privateAnswer = new AtomicReference<>();
         AtomicReference<String> unlinkedAnswer = new AtomicReference<>();

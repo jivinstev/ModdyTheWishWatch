@@ -53,7 +53,7 @@ public final class TestHygiene {
     }
 
     /** After the body: whatever it put in flight is finished when the test ends, however it ends. */
-    public static void after(GameTestHelper helper, String test, Set<UUID> before) {
+    public static void after(GameTestHelper helper, String test, String testId, Set<UUID> before) {
         List<UUID> mine = new ArrayList<>();
         String bodyThread = Thread.currentThread().getName();
         for (WishRun r : Marshal.global().live()) {
@@ -70,6 +70,8 @@ public final class TestHygiene {
                 if (r != null && r.state().isLive()) {
                     LOG.warn("[gt-hygiene] {} ended with its wish '{}' still {} in Marshal.global(); finished it "
                             + "so no later test reads it as the wish in flight (#2240)", test, r.text(), r.state());
+                    // Named in the run record too ("leakedLiveWish"), so a report can say which test did it.
+                    com.moddingfromamod.testing.GateBTimings.leakedLiveWish(testId);
                     Marshal.global().finish(id);
                 }
             }

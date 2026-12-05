@@ -1,5 +1,6 @@
 package com.moddingfromamod.runtime;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.UUID;
@@ -63,7 +64,7 @@ public final class SculptOnePieceGameTest {
 
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 6000)
     public static void aCreatureInPiecesIsSentBackOnceThenAllowed(GameTestHelper helper) {
-        String id = "gt_piece_crown_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_piece_crown_");
         JsonObject crowned = JsonParser.parseString("""
             {"id":"%s","spawn":false,"parts":[
               {"name":"body","from":[-4,0,-4],"to":[4,12,4],"colour":"blue"},
@@ -95,7 +96,7 @@ public final class SculptOnePieceGameTest {
 
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 6000)
     public static void aMuchSmallerBodyIsSentBackOnceThenCarriesItsEarsAndLegs(GameTestHelper helper) {
-        String base = "gt_piece_cat_" + helper.getLevel().getGameTime();
+        String base = TestIds.id("gt_piece_cat_");
         String edit = base + "_diamond";
         // The starter cat's layout, cut down: ears hang from the head, legs stand under the body.
         JsonObject cat = JsonParser.parseString("""
@@ -149,7 +150,7 @@ public final class SculptOnePieceGameTest {
      */
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 6000)
     public static void aFourLeggedSculptIsStoredAsAFourLeggedBody(GameTestHelper helper) {
-        String id = "gt_shape_dog_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_shape_dog_");
         JsonObject dog = JsonParser.parseString("""
             {"id":"%s","spawn":false,"parts":[
               {"name":"body","from":[-4,6,-8],"to":[4,13,8],"colour":"brown"},

@@ -1,5 +1,6 @@
 package com.moddingfromamod.selector;
 
+import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -89,7 +90,7 @@ public class SelectorIndexGameTest {
         SelectorIndex.setModeForTest(SelectorIndex.Mode.VERIFY);
         long mis0 = SelectorIndex.MISMATCHES.get();
         long idx0 = SelectorIndex.INDEXED.get();
-        Run r = start(helper, "gtsi" + Long.toHexString(System.nanoTime() & 0xffffff) + "_");
+        Run r = start(helper, TestIds.id("gtsi") + "_");
         try {
             for (int i = 0; i < 30; i++) {
                 String tags = (i % 2 == 0 ? "\"$a\"," : "") + (i % 3 == 0 ? "\"$b\"," : "") + "\"$all\"";
@@ -205,7 +206,7 @@ public class SelectorIndexGameTest {
     @GameTest(template = "empty_test", batch = "selector_index", timeoutTicks = 100)
     public static void theIndexAnswersWhatVanillaWouldInOrdinaryMode(GameTestHelper helper) {
         // ON (the default): the answer that is USED is the index's. Count it against what is there.
-        Run r = start(helper, "gtsj" + Long.toHexString(System.nanoTime() & 0xffffff) + "_");
+        Run r = start(helper, TestIds.id("gtsj") + "_");
         for (int i = 0; i < 12; i++) {
             r.run("summon pig ~" + i + " ~ ~ {NoAI:1b,Tags:[\"$a\"" + (i < 5 ? ",\"$b\"" : "") + "]}");
         }

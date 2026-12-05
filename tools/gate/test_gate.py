@@ -264,6 +264,15 @@ class DownloadRetry(unittest.TestCase):
         res["verdict"] = "red"
         self.assertNotIn("passed on a download retry", run.summary(res))
 
+    def test_a_test_that_left_a_live_wish_is_named_but_does_not_turn_the_gate_red(self):
+        row = {"name": "OneEndingGameTest.oneEnding", "outcome": "passed", "required": True,
+               "leakedLiveWish": True}
+        res = {"kind": "ci", "label": "", "verdict": "green", "tests": [row], "problems": []}
+        self.assertIn("leaked a live wish: OneEndingGameTest.oneEnding", run.summary(res))
+        self.assertEqual(run.job_verdict(res), "green", "a warning, never a failure")
+        row["leakedLiveWish"] = False
+        self.assertNotIn("leaked a live wish", run.summary(res))
+
 
 class Retry(unittest.TestCase):
     """run_job with the server replaced: a failure is retried once, by itself, and flaky only if it then passes."""
