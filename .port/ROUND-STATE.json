@@ -581,7 +581,7 @@
   "week": "2026-12-04"
  },
  "host": "vm",
- "pid": 8387,
+ "pid": 22182,
  "schema": 1,
  "state": {
   "allow": [
@@ -5585,7 +5585,7 @@
      "jivinstev/Moddy-Worlds#26.1.2",
      "jivinstev/Moddy-Worlds!git"
     ],
-    "dispatched": "2026-12-05T08:04:26Z",
+    "dispatched": "2026-12-05T08:11:59Z",
     "extra": {
      "after_repin": [
       [
@@ -5600,7 +5600,8 @@
      ]
     },
     "finished": "2026-12-05T08:11:57Z",
-    "fixes": 1,
+    "fixes": 2,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:repin",
     "kind": "tool",
@@ -5610,8 +5611,8 @@
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_repin.log"
     },
-    "started": "2026-12-05T08:08:52Z",
-    "status": "failed",
+    "started": "2026-12-05T08:11:59Z",
+    "status": "running",
     "step": "repin",
     "version": "26.1.2"
    },
@@ -6605,5 +6606,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T08:11:57Z"
+ "updated_at": "2026-12-05T08:12:23Z"
 }
