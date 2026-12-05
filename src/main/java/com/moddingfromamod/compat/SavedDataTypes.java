@@ -24,7 +24,7 @@ import org.slf4j.Logger;
  * than an overridden {@code save}. This builds that Codec from the store's existing
  * {@code load(tag, lookup)} / {@code save(tag, lookup)}, so the file on disk keeps the same bytes.
  *
- * <p><b>The file moved at 26.1</b> (known issue KI-9): when a store has no 26.1 file yet, the 1.21.x file of the same
+ * <p><b>The file moved at 26.1</b> (known issue KI-42): when a store has no 26.1 file yet, the 1.21.x file of the same
  * dimension ({@link LegacySavedDataPath}) is read with the store's own {@code load}, marked dirty so it is written at the
  * new path on the next save, and logged; the old file is left where it was. Mojang's world upgrade moves only vanilla's
  * files, so without this a world made before 26.1 would start its rules, events, event designs and build-ground journal

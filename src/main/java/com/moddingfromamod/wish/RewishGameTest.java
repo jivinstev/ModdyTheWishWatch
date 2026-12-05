@@ -159,7 +159,7 @@ public class RewishGameTest {
                     int mark2 = MockPlayerNetwork.chat(p).size();
                     if (!Rewish.tryAnswer(p, "make Tumble bigger", WishSource.TYPED, WishRoute.Hint.AUTO)
                             || MockPlayerNetwork.chat(p).subList(mark2, MockPlayerNetwork.chat(p).size()).stream()
-                            .noneMatch(l -> l.contains("Change it in the Builder"))) {
+                            .noneMatch(l -> l.contains(Rewish.CHANGE_IT_HERE))) {
                         wrong.set("with re-wishes off, a Builder-able change was not pointed at the Builder");
                         return;
                     }

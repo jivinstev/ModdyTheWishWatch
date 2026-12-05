@@ -50,6 +50,8 @@ SLOT_WEIGHT = {"from": 30, "shape": 30, "look": 30, "motion": 30, "when": 24, "d
                "turn_to": 24}     # 2216: what things turn INTO is what the change is for     # a snack's power is what the machine is FOR: it outranks the stock machine
 OTHER_WEIGHT = 12
 KIND_WORD = 15
+HEAD_BONUS = 12      # a make whose anchor is in the wish's opening phrase ("a guard dog at the front of my house")
+CROWD_NOBODY = 15    # a crowd event that read nobody to crowd (it would be the default's chickens)
 QUALITY = {3: 10, 2: 7, 1: 6}          # exact, edit distance, same sound
 ANCHORS = {("item", "made_up"): ("shape", "power"), ("event", "made_up"): ("motion",), ("rule", "rule"): ("when", "does"),
            ("machine", "composed"): ("look",), ("magic_block", "made_up"): ("power", "trigger")}
@@ -541,6 +543,17 @@ def fixture_reader(path=FIXTURE):
         if clause not in table:
             raise KeyError(f"the layer fixture has no answer for {clause!r}: python3 tools/apprentice-layer.py fixture")
         return [(k, p) for k, p in table[clause]]
+
+    sims = data.get("sims")
+    if sims is not None:
+        def similar(text, tiles):
+            row = sims.get(text, {})
+            missing = [t for t in tiles if t not in row]
+            if missing:
+                raise KeyError(f"the layer fixture has no likeness of {text!r} to {missing[0]!r}: "
+                               "python3 tools/apprentice-layer.py fixture")
+            return [row[t] for t in tiles]
+        read.similar = similar
     return read, data["threshold"]
 
 
@@ -553,8 +566,51 @@ def match(tree, text, reader=None, threshold=None):
         page = {"offers": [o["pick"] for o in got["offers"]], "reach": got["reach"], "unmatched": got["unmatched"]}
     page = with_found(tree, text, got, page)          # : any installed creature or item his words name
     page = with_number(tree, text, got, page)         # : "7 bees", "20 torches", "ten torches"
-    page.pop("found_first", None)
+    first = page.pop("found_first", None)
+    if reader is not None and not first:
+        page = reranked(tree, text, page, reader)      # #275: an unsure page, reordered by the whole wish
     return page
+
+
+# ── THE WHOLE WISH REORDERS AN UNSURE PAGE (#275) ──────────────────────────────────────────────────────────────
+# When the keywords left words unread, the page's order is the matcher's best guess from the words it did read. The
+# sentence model then compares the WHOLE wish with each of the first RERANK_TILES tiles, as a person reads them (the
+# kind and the labels of its picks), and the page is reordered by that likeness less RERANK_PULL per place down, so a
+# tile moves up only when the wish is clearly more like it. A page whose every word was read, or that opens with one
+# of his own things named, is never moved, and neither is a sure page (sure needs every word read). The game hands
+# the reader every wish with a word left unread (Apprentice.wantsReader), so it reranks exactly what this does.
+# Measured on the test bank's makeable wishes: a first tile that does everything 232 -> 237 of 309 as typed, 221 -> 223
+# misspelt; on the sensitivity tiers no tier fell and the own words never moved. A pull of 0.1 gained more on the bank
+# but cost the paraphrase tiers. The Java twin is Apprentice.reranked.
+RERANK_TILES = 5
+RERANK_PULL = 0.2
+
+
+def tile_text(tree, pick):
+    """A tile as the sentence model reads it: the kind's label, then each pick's label in the form's slot order."""
+    parts = [tree.kinds[pick["kind"]]["label"]]
+    form = tree.form(pick["kind"], pick["form"])
+    for s in (form["slots"] if form else []):
+        for v in pick["picks"].get(s["id"], []):
+            e = tree.entry(pick["kind"], pick["form"], s["id"], v)
+            parts.append(e["label"] if e else str(v))
+    return ", ".join(parts)
+
+
+def reranked(tree, text, page, reader):
+    similar = getattr(reader, "similar", None)
+    if similar is None or len(page["offers"]) < 2 or not page.get("unmatched"):
+        return page
+    n = min(RERANK_TILES, len(page["offers"]))
+    sims = similar(text, [tile_text(tree, p) for p in page["offers"][:n]])
+    order = sorted(range(n), key=lambda i: -(sims[i] - RERANK_PULL * i))
+    if order == list(range(n)):
+        return page
+    out = dict(page)
+    out["offers"] = [page["offers"][i] for i in order] + page["offers"][n:]
+    if len(page.get("layer", [])) == len(page["offers"]):   # : what the layer added goes with its tile
+        out["layer"] = [page["layer"][i] for i in order] + page["layer"][n:]
+    return out
 
 
 NEGATIONS = {"never", "not", "no", "without", "nothing", "none"}
@@ -650,6 +706,13 @@ def _keywords_uncached(tree, text):
                                       and c["pick"]["picks"]["from"][0] in RIDDEN_ONLY
                                       and (tree.entry("creature", c["pick"]["form"], "from", c["pick"]["picks"]["from"][0]) or {})
                                       .get("facts", {}).get("ridden") == "1")]
+    # What he names first is what he wants; a later clause or a place ("at the front of my house") adds to it. Only
+    # when some reading anchors there and some does not (Java twin: Apprentice.HEAD_BONUS).
+    opening_end = next((i for i, t in enumerate(toks) if t in OPENING_ENDS and i > 0), len(toks))
+    heads = [c for c in cands if any(a < opening_end for a, b in c["anchors"])]
+    if heads and len(heads) < len(cands):
+        for c in heads:
+            c["score"] += HEAD_BONUS
     cands.sort(key=lambda c: (-c["score"], KIND_ORDER.index(c["pick"]["kind"]), c["order"]))
     offers, seen = [], set()
     for c in cands:
@@ -1002,6 +1065,8 @@ def _fill(tree, kind, form, found, kind_hits, toks=()):
         used |= kind_hits[kind["id"]]
     else:
         score += KIND_PRIOR.get(kind["id"], 0)
+    if kind["id"] == "event" and "event:crowd" in picks.get("motion", []) and "what" not in by_slot:
+        score -= CROWD_NOBODY                    # a crowd of nobody he named is the default's crowd (chickens)
 
     base = {"kind": kind["id"], "form": form["id"], "picks": picks}
     out = []
@@ -1748,7 +1813,7 @@ ABOUT = {"like", "about", "around", "maybe", "least", "roughly", "nearly"}
 # : a plural with no number is a handful, not one; "a", "one", "my" before the noun is one
 HANDFUL = {"count": 3, "amount": 16}
 ONE_WORDS = {"a", "an", "one", "my", "this", "that", "single", "another"}
-MANY_WORDS = {"lots", "lot", "loads", "tons", "heaps", "pile", "zillion"}
+MANY_WORDS = {"lots", "lot", "loads", "tons", "heaps", "pile", "zillion", "bunch", "bunches", "group", "groups"}
 MOST_WORDS = {"army", "herd", "swarm", "flock", "horde", "crowd"}
 
 

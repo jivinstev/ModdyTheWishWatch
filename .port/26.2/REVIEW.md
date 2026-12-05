@@ -13,10 +13,10 @@ reviewer may add `missing` (a file that should exist) and `shared` (a shared hel
 the reviewing agent, distinct from the fixer; `commit` is the commit reviewed (`git rev-parse --short HEAD`).
 tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never changes a verdict.
 
-- reviewer: fresh agent session_01Cvm3m2EkVNyQwNEMaWhtbU (job ModdyTheWishWatch@26.2_review, keep-current round 2026-12-02), not the fixer
-- date: 2026-12-03
-- commit: a61e7e4
-- re-review: every row was re-checked at a61e7e4 against the parent neoforge-26.1.2 at the merge-base 97e1d5c4; each file's change against the parent is line-for-line the change reviewed at ffda923 (diffed mechanically, file by file) except ClientHarness.java (context only), hotbar-badge.json, ready-mades.json.gz and the two leak-scan files (new rows), so the earlier verdicts stand
+- reviewer: fresh agent session_01Cvm3m5znDbzA2cZywmhugK (job ModdyTheWishWatch@26.2_review, keep-current round 2026-12-04), not the fixer
+- date: 2026-12-05
+- commit: 327072d4
+- re-review: every row was re-checked at 327072d4 against the parent neoforge-26.1.2 at the merge-base cde5e322; each file's change against the parent is line-for-line the change reviewed at a61e7e4 (diffed mechanically, file by file: no text diff differs, no file added to or dropped from the changed set but BrowseLibraryClientTest.java and HeldIconsClientTest.java, whose changes are the renames.tsv rows alone), renames.tsv and the versions/26.1.2.properties deletion unchanged, so the earlier verdicts stand; the two precompiled stores and the three WishHotbar inventory items are new rows
 
 | kind | file | verdict | note |
 |---|---|---|---|
@@ -138,3 +138,8 @@ tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never c
 | changed | tools/test-leak-scan.py | ok | only the skip message names the new .port/<mc>/ source; the test that every ladder version's .130 build is not an IP is unchanged and now covers the carried rungs. |
 | resources | src/main/resources/items/hotbar-badge.json @3db6cba03a92 | ok | against the parent: "minecraft" 26.1.2 -> 26.2 (the pinned client the ids are measured against, HotbarBadgeTest checks it) and minecraft:sulfur_spike added to flatBlocks in sorted place (new 26.2 flat block item); nothing removed. Supersedes the @4b853bc2b17c row. |
 | resources | src/main/resources/precompiled/ready-mades.json.gz @93848a4da20b | ok | re-recorded in 0177313c: unpacked, the same 152 skeleton keys as the parent's store, 120 can_always_eat food components as on 26.1.2 (the ffda923 store had 0: the #173 loss the re-record fixes), pack_format 107 throughout; fingerprint ce25339c0424 equals manifest.json. Supersedes the @ab8c40147e99 row. |
+| resources | src/main/resources/precompiled/manifest.json @b2a5e12c2295 | ok | against the parent: only the fingerprint, 1c7fc4e3 -> ce25339c (26.2's vendored compiler; the same fingerprint the reviewed a61e7e4 store had); entries 164 as on 26.1.2 (152 at a61e7e4: the 1.21.8 merge added 12 makes) and equal to the store; comment unchanged. |
+| resources | src/main/resources/precompiled/ready-mades.json.gz @d0f0cd5135d4 | ok | re-precompiled in 4b563802: unpacked, the same 164 entry keys as the parent's store (a61e7e4's 152 plus the merge's 12), 120 can_always_eat as on 26.1.2, and every entry equal to the parent's but pack_format/min_format/max_format 101 -> 107 (26.2); fingerprint ce25339c equals manifest.json. Supersedes the @93848a4da20b row. |
+| item | main:com/moddingfromamod/wish/WishHotbar.java#event:@SubscribeEvent ItemTossEvent | ok | the authors removed it on main in e9717a59 (#320: a held wish now follows keepInventory and drops like any item, so the toss/death/drops handlers went), reached here through the 1.21.8 merge; absent from neoforge-1.21.8, origin/main and 26.1.2 alike, so not a port loss (INVENTORY.json is from the older base 84af3bd1). |
+| item | main:com/moddingfromamod/wish/WishHotbar.java#event:@SubscribeEvent LivingDeathEvent | ok | the authors removed it on main in e9717a59 (#320: a held wish now follows keepInventory and drops like any item, so the toss/death/drops handlers went), reached here through the 1.21.8 merge; absent from neoforge-1.21.8, origin/main and 26.1.2 alike, so not a port loss (INVENTORY.json is from the older base 84af3bd1). |
+| item | main:com/moddingfromamod/wish/WishHotbar.java#event:@SubscribeEvent LivingDropsEvent | ok | the authors removed it on main in e9717a59 (#320: a held wish now follows keepInventory and drops like any item, so the toss/death/drops handlers went), reached here through the 1.21.8 merge; absent from neoforge-1.21.8, origin/main and 26.1.2 alike, so not a port loss (INVENTORY.json is from the older base 84af3bd1). |
