@@ -5926,18 +5926,17 @@
     },
     "finished": "2026-12-05T08:06:03Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: | version | result | detail | | |---|---|---| | | 26.2 | merged, RED (fork-port exit 10) | .port/26.2/RESIDUE.md | | fork-branches: cascade plan: /home/user/Moddy-Worlds/build/fork-branches/plan/CASCADE-PLAN.json (6 decision(s), 1 escalated; the owner's issue body: /home/user/Moddy-Worlds/build/fork-branches/plan/ISSUE.md) | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-26.2:keep-current/<date>-26.2, then open its PR into neoforge-26.2; never git push origin neoforge-26.2 | fork-branches: --apply-decisions: the cascade --apply stopped; no decision applied",
+    "note": "fixed by Moddy-Worlds@26.2_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.2_mergeup.log"
     },
     "started": "2026-12-05T08:06:06Z",
-    "status": "running",
+    "status": "pending",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -6615,5 +6614,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T08:28:24Z"
+ "updated_at": "2026-12-05T08:28:27Z"
 }
