@@ -5950,7 +5950,7 @@
      "jivinstev/Moddy-Worlds#26.2",
      "jivinstev/Moddy-Worlds!git"
     ],
-    "dispatched": "2026-12-05T08:38:51Z",
+    "dispatched": "2026-12-05T08:56:40Z",
     "extra": {
      "after_repin": [
       [
@@ -5965,7 +5965,8 @@
      ]
     },
     "finished": "2026-12-05T08:56:38Z",
-    "fixes": 1,
+    "fixes": 2,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:repin",
     "kind": "tool",
@@ -5975,8 +5976,8 @@
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.2_repin.log"
     },
-    "started": "2026-12-05T08:49:09Z",
-    "status": "failed",
+    "started": "2026-12-05T08:56:40Z",
+    "status": "running",
     "step": "repin",
     "version": "26.2"
    },
@@ -6279,19 +6280,19 @@
      "from": "26.2",
      "head_cascade": false
     },
-    "finished": "2026-12-05T08:49:07Z",
+    "finished": "2026-12-05T08:56:41Z",
     "fixes": 2,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by Moddy-Worlds@26.3_mergeup+fix; runs again",
+    "note": "26.2 merged into neoforge-26.3, A/B green",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.3_mergeup.log"
     },
-    "started": "2026-12-05T08:49:09Z",
-    "status": "pending",
+    "started": "2026-12-05T08:56:40Z",
+    "status": "ok",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -6632,5 +6633,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T08:56:38Z"
+ "updated_at": "2026-12-05T08:56:41Z"
 }
