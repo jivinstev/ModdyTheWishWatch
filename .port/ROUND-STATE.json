@@ -3640,17 +3640,23 @@
     ],
     "dispatched": "2026-12-05T01:02:30Z",
     "extra": {},
+    "finished": "2026-12-05T01:06:16Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:review",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "pstart": "20370",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "fixed": [],
+     "not_ok": 1,
+     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.8_review.md"
+    },
     "started": "2026-12-05T01:02:30Z",
-    "status": "running",
+    "status": "ok",
     "step": "review",
     "version": "1.21.8"
    },
@@ -5634,5 +5640,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T01:06:13Z"
+ "updated_at": "2026-12-05T01:06:16Z"
 }
