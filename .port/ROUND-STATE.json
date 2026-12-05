@@ -5190,14 +5190,19 @@
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-05T07:40:01Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:reviewref",
     "kind": "tool",
     "lock": false,
+    "note": "the version has its own work this round: a fresh review",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_reviewref.log"
+    },
+    "started": "2026-12-05T07:40:01Z",
+    "status": "ok",
     "step": "reviewref",
     "version": "1.21.11"
    },
@@ -6507,5 +6512,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T07:39:59Z"
+ "updated_at": "2026-12-05T07:40:01Z"
 }
