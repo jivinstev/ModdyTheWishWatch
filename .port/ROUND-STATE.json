@@ -5944,18 +5944,14 @@
     ],
     "dispatched": "2026-12-05T13:21:49Z",
     "extra": {},
-    "finished": "2026-12-05T13:21:47Z",
+    "finished": "2026-12-05T13:41:35Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@26.1.2:release",
     "kind": "tool",
     "lock": false,
-    "note": "Moddy-Worlds@26.1.2_release+fix: re-run of the identical tree",
+    "note": "pre-release arena-0.1.9-mc26.1.2, isle-0.1.8-mc26.1.2 (adopted arena-0.1.9-mc26.1.2: released at 94417d2fba64 by run 47524117391, verified to contain the merge)",
     "phase": "overhead",
-    "pid": 213,
-    "pstart": "2957",
-    "rerun_after_fail": "the release run on neoforge-26.1.2 (port-ci-arena.yml): Port CI arena (NeoForge 26.1.2.130 (Minecraft 26.1.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47524117391",
     "result": {
      "adopted:arena": {
       "commit": "94417d2fba64e0c3789c8737ef1523cc2290ebda",
@@ -5966,14 +5962,20 @@
      "after_merge:isle": [],
      "dispatched_at:isle": "2026-12-05T13:29:23Z",
      "dispatching_at:isle": "2026-12-05T13:29:23Z",
+     "flaky": "passed on re-run of the identical tree, after an in-gate failure: the release run on neoforge-26.1.2 (port-ci-arena.yml): Port CI arena (NeoForge 26.1.2.130 (Minecraft 26.1.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47524117391",
      "from_run:arena": null,
      "from_run:isle": null,
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_release.log",
      "released_sha:arena": "94417d2fba64e0c3789c8737ef1523cc2290ebda",
-     "released_sha:isle": "94417d2fba64e0c3789c8737ef1523cc2290ebda"
+     "released_sha:isle": "94417d2fba64e0c3789c8737ef1523cc2290ebda",
+     "tag": "arena-0.1.9-mc26.1.2",
+     "tags": {
+      "arena": "arena-0.1.9-mc26.1.2",
+      "isle": "isle-0.1.8-mc26.1.2"
+     }
     },
     "started": "2026-12-05T13:29:19Z",
-    "status": "running",
+    "status": "ok",
     "step": "release",
     "version": "26.1.2"
    },
@@ -6832,12 +6834,22 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.3:release",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 213,
+    "pstart": "2957",
+    "result": {
+     "after_merge:arena": [],
+     "dispatched_at:arena": "2026-12-05T13:39:47Z",
+     "dispatching_at:arena": "2026-12-05T13:39:47Z",
+     "from_run:arena": null,
+     "released_sha:arena": "87b65d99d6a3e1650e8a9d576baca11975899e82"
+    },
+    "started": "2026-12-05T13:39:45Z",
+    "status": "running",
     "step": "release",
     "version": "26.3"
    },
@@ -6915,5 +6927,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:39:43Z"
+ "updated_at": "2026-12-05T13:41:35Z"
 }
