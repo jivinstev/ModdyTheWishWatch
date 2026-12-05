@@ -5966,18 +5966,17 @@
     },
     "finished": "2026-12-05T08:38:48Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:repin",
     "kind": "tool",
     "lock": false,
-    "note": "the fork's after_repin command `python3 tools/core-pins.py --write` failed in /home/user/Moddy-Worlds/build/fork-branches/26.2: core-pins.py exit 1: branches: committed on neoforge-26.2 in /home/user/Moddy-Worlds/build/fork-branches/26.2; nothing pushed: git push origin neoforge-26.2 | $ /usr/local/bin/python3 tools/core-pins.py --write | core-pins: arena: the workflow pins com.moddingfromamod:moddingfromamod:1.0.9-mc26.2 from release moddingfromamod-1.0.23-mc26.2, which is not the core 1.0.9-mc26.2 for Minecraft 26.2 (shared/level.gradle reads the version from the tag) | core-pins: arena: the pinned core 1.0.9-mc26.2 is outside its core_version_range [1.0.12,) (arena/gradle.properties) | core-pins: isle: the workflow pins com.moddingfromamod:moddingfromamod:1.0.9-mc26.2 from release moddingfromamod-1.0.23-mc26.2, which is not the core 1.0.9-mc26.2 for Minecraft 26.2 (shared/level.gradle reads the version from the tag) | core-pins: isle: the pinned core 1.0.9-mc26.2 is outside its core_version_range [1.0.12,) (isle/gradle.properties)",
+    "note": "fixed by Moddy-Worlds@26.2_repin+fix; runs again",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.2_repin.log"
     },
     "started": "2026-12-05T08:38:51Z",
-    "status": "running",
+    "status": "pending",
     "step": "repin",
     "version": "26.2"
    },
@@ -6283,16 +6282,19 @@
     "finished": "2026-12-05T08:40:09Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.3:mergeup",
     "kind": "tool",
     "lock": false,
     "note": "fixed by Moddy-Worlds@26.3_mergeup+fix; runs again",
     "phase": "upstream",
+    "pid": 22182,
+    "pstart": "1999148",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.3_mergeup.log"
     },
-    "started": "2026-12-05T08:40:11Z",
-    "status": "pending",
+    "started": "2026-12-05T08:47:56Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -6633,5 +6635,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T08:47:54Z"
+ "updated_at": "2026-12-05T08:48:16Z"
 }
