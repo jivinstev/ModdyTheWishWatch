@@ -1,3 +1,20 @@
 {
- "conflicts": []
+ "conflicts": [
+  {
+   "overlay": "src/main/java/com/moddingfromamod/wish/CrafterGameTest.java",
+   "digest": "54d5e9b99b63a88c49ff410d1c6b8d66303b117bdb2fb1d878f591882a995947",
+   "reason": "a conflict with 1.21.10's own change: kept as 1.21.10 had it, a default decision",
+   "since": "019acd151a0e..96f5e227a4be",
+   "from": "019acd151a0e16caf9dbfd96434dd71ddf092c54",
+   "to": "96f5e227a4be401e893e70e94e414a1507d8839e",
+   "diff": "diff --git a/src/main/java/com/moddingfromamod/wish/CrafterGameTest.java b/src/main/java/com/moddingfromamod/wish/CrafterGameTest.java\nindex 41c89a2d..a28f5ec5 100644\n--- a/src/main/java/com/moddingfromamod/wish/CrafterGameTest.java\n+++ b/src/main/java/com/moddingfromamod/wish/CrafterGameTest.java\n@@ -1,5 +1,6 @@\n package com.moddingfromamod.wish;\n \n+import com.moddingfromamod.testing.TestIds;\n import net.minecraft.network.chat.Component;\n import com.moddingfromamod.ModdingFromAModMod;\n import com.moddingfromamod.agent.WishQueue;\n@@ -36,7 +37,7 @@ public class CrafterGameTest {\n         WishService.forget(p);\n         CrafterService.forgetForTest(p.getUUID());\n         SafetyGrader.transportForTest((prompt, text, schema, timeout) -> null);\n-        String run = Long.toString(System.nanoTime(), 36);\n+        String run = TestIds.id(\"t\");\n         try {\n             System.setProperty(WorldCrafters.OPEN_PROPERTY, \"false\");\n             Crafters.Role shut = CrafterService.role(p);\n@@ -103,7 +104,7 @@ public class CrafterGameTest {\n         } finally {\n             list.getWhiteList().remove(p.getGameProfile());\n             System.clearProperty(WorldCrafters.OPEN_PROPERTY);\n-            SafetyGrader.transportForTest(null);\n+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()\n             for (Wish w : WishBook.get(p.getServer()).recent(40)) {\n                 if (w.text().contains(run) || w.playerId() != null && w.playerId().equals(p.getUUID())) {\n                     try {\n",
+   "id": "c7f6e985284d",
+   "class": "authors-fix",
+   "escalate": false,
+   "default": "take the authors' change through the rows, our change re-applied around it",
+   "choice": "patch",
+   "reasoning": "their fix, adapted through the rows (the authors' design intent)",
+   "source": "authors"
+  }
+ ]
 }

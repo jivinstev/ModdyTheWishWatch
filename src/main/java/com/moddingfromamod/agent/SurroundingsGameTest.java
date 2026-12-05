@@ -1,5 +1,6 @@
 package com.moddingfromamod.agent;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntitySpawnReason;
 import java.util.concurrent.atomic.AtomicReference;
@@ -80,7 +81,7 @@ public class SurroundingsGameTest {
     @GameTest(template = "empty_test", timeoutTicks = 200)
     public static void anEventLeftBehindIsListedWithHowToPutItBack(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        String id = "surroundings_crater_" + level.getGameTime();
+        String id = TestIds.id("surroundings_crater_");
         com.moddingfromamod.event.EventDirector.start(level, id, "", com.moddingfromamod.event.EventScale.LITTLE,
                 com.moddingfromamod.event.EventGuard.Policy.TERRAIN, false, (w, age) -> true);
         String report = Surroundings.describe(level, helper.absoluteVec(new net.minecraft.world.phys.Vec3(2, 2, 2)));
@@ -178,7 +179,7 @@ public class SurroundingsGameTest {
      */
     @GameTest(template = "empty_test", timeoutTicks = 200)
     public static void heldItemsAreListedWithTheNumbersInsideThem(GameTestHelper helper) {
-        String id = "sur_frazzlepop_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("sur_frazzlepop_");
         com.google.gson.JsonObject params = JsonParser.parseString(
                 "{\"freeze\":{\"SECONDS\":\"30\"},\"ignite\":{\"SECONDS\":\"6\"}}")
                 .getAsJsonObject();
@@ -220,7 +221,7 @@ public class SurroundingsGameTest {
      */
     @GameTest(template = "empty_test", timeoutTicks = 200)
     public static void runningRulesAreListedWithTheirSizeAndHowToChangeOne(GameTestHelper helper) {
-        String id = "sur_rule_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("sur_rule_");
         try {
             java.nio.file.Path dir = com.moddingfromamod.datapack.DatapackStore.featureDir(id);
             java.nio.file.Files.createDirectories(dir);

@@ -321,7 +321,7 @@ public final class BriefLooks {
             return null;
         }
         String model = System.getProperty(MODEL_PROPERTY, com.moddingfromamod.safety.ChildSafetyConfig.HAIKU_55);
-        ProcessBuilder pb = new ProcessBuilder(haikuArgv(cli, model, effort(HAIKU_EFFORT)));
+        ProcessBuilder pb = new ProcessBuilder(com.moddingfromamod.agent.WindowsArgs.forProcess(haikuArgv(cli, model, effort(HAIKU_EFFORT))));
         if (!com.moddingfromamod.config.HelperRoute.claudeEnv(step, pb.environment())) {
             return null;                         // a key step with no key: the route's next step
         }

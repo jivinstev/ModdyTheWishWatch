@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -118,7 +119,7 @@ public class ItemEditGameTest {
             helper.succeed();            // a one-entry catalogue cannot express this at all
             return;
         }
-        String id = "gt_edit_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_edit_");
         ToolResult made = new MakeItemTool().call(call(id, first, paramsFor(first), null));
         helper.assertTrue(!made.isError(), Component.literal("could not make the item at all: " + made.text()));
 
@@ -145,7 +146,7 @@ public class ItemEditGameTest {
             helper.succeed();
             return;
         }
-        String id = "gt_keep_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_keep_");
         ToolResult made = new MakeItemTool().call(call(id, first, paramsFor(first), null));
         helper.assertTrue(!made.isError(), Component.literal("could not make the item at all: " + made.text()));
         ToolResult edited = new MakeItemTool().call(
@@ -174,7 +175,7 @@ public class ItemEditGameTest {
             helper.succeed();
             return;
         }
-        String id = "gt_photo_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_photo_");
         ToolResult made = new MakeItemTool().call(call(id, first, paramsFor(first), null));
         helper.assertTrue(!made.isError(), Component.literal("could not make the item at all: " + made.text()));
 
@@ -185,7 +186,7 @@ public class ItemEditGameTest {
         // ON A WORKER THREAD, because AgentBridge.onServer refuses to be called FROM the server
         // thread — it would wait for itself — and a GameTest body IS the server thread. succeedWhen
         // keeps ticking the server so the work the thread schedules actually runs.
-        String missing = "gt_not_a_thing_" + helper.getLevel().getGameTime();
+        String missing = TestIds.id("gt_not_a_thing_");
         java.util.concurrent.atomic.AtomicReference<String> real = new java.util.concurrent.atomic.AtomicReference<>();
         java.util.concurrent.atomic.AtomicReference<String> notAnItem = new java.util.concurrent.atomic.AtomicReference<>();
         Thread t = new Thread(() -> {
@@ -238,7 +239,7 @@ public class ItemEditGameTest {
     @GameTest(template = "empty_test", timeoutTicks = 400)
     public static void anEditKeepsOneItem(GameTestHelper helper) {
         String first = anEffect(0);
-        String id = "gt_one_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_one_");
         ToolResult made = new MakeItemTool().call(call(id, first, paramsFor(first), null));
         helper.assertTrue(!made.isError(), Component.literal("could not make the item at all: " + made.text()));
         int after = ownDesigns(id);   // its own, never the store's total (a batch sibling makes items too)
@@ -278,7 +279,7 @@ public class ItemEditGameTest {
     @GameTest(template = "empty_test", timeoutTicks = 400)
     public static void asNewLeavesHimWithBothItems(GameTestHelper helper) {
         String first = anEffect(0);
-        String id = "gt_two_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_two_");
         ToolResult made = new MakeItemTool().call(call(id, first, paramsFor(first), null));
         helper.assertTrue(!made.isError(), Component.literal("could not make the first item: " + made.text()));
         // ITS OWN designs, never the store's total: a test beside it in the batch makes items too,
@@ -353,7 +354,7 @@ public class ItemEditGameTest {
     @GameTest(template = "empty_test", timeoutTicks = 400)
     public static void aCopyOntoItsOwnBaseIsRefused(GameTestHelper helper) {
         String first = anEffect(0);
-        String id = "gt_selfcopy_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_selfcopy_");
         ToolResult made = new MakeItemTool().call(call(id, first, paramsFor(first), null));
         helper.assertTrue(!made.isError(), Component.literal("could not make the first item: " + made.text()));
         int after = ownDesigns(id);
@@ -386,7 +387,7 @@ public class ItemEditGameTest {
             return;
         }
         var player = com.moddingfromamod.testing.MockPlayerNetwork.inLevel(helper);
-        String id = "gt_icon_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_icon_");
         JsonObject args = call(id, first, paramsFor(first), null);
         args.addProperty("colour", "#2266DD");
         ToolResult made = new MakeItemTool().call(args);

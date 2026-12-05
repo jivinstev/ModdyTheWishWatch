@@ -764,12 +764,12 @@ public final class SafetyGrader {
                     cmd.add("--effort");
                     cmd.add(effort);
                 }
-                ProcessBuilder pb = new ProcessBuilder(cmd);
+                ProcessBuilder pb = new ProcessBuilder(com.moddingfromamod.agent.WindowsArgs.forProcess(cmd));
                 if (!com.moddingfromamod.config.HelperRoute.claudeEnv(step, pb.environment())) {
                     return null;                 // a key step with no key: the route's next step
                 }
                 pb.redirectErrorStream(true);
-                pb.redirectInput(new File("/dev/null"));
+                pb.redirectInput(com.moddingfromamod.agent.WindowsArgs.nullFile());
                 // A CLEAN WORKING DIRECTORY. Started in the game's directory the CLI reads whatever
                 // CLAUDE.md is lying around and invents a mission from it -- which for a grader
                 // would mean a repo's own documentation silently editing the safety policy.

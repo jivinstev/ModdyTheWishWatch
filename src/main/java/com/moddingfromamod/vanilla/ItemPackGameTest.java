@@ -238,7 +238,7 @@ public final class ItemPackGameTest {
                         Component.literal("resource-pack pushes the host received"));
             });
         } finally {
-            ItemPackService.hostForTest(null);
+            ItemPackService.hostForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         }
         helper.succeed();
     }

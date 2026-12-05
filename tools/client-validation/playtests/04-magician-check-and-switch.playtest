@@ -5,6 +5,16 @@
 # to the Apprentice, then back to the Magician, so the switch to it is seen.
 @intent With the Magician on, the watch shows it, and the wish box switches wishes between the Apprentice and the Magician
 
+@step a clear stage
+# the world finishes loading here: a key pressed while it is still loading reaches nothing
+gamemode creative
+time set noon
+weather clear
+gamerule doDaylightCycle false
+gamerule doMobSpawning false
+execute if entity @e[type=!minecraft:player] run kill @e[type=!minecraft:player]
+tp @s ~ ~ ~ 0 10
+
 @step the watch shows the Magician is on
 @key key.use
 @expect screen /make a wish/ within 10s

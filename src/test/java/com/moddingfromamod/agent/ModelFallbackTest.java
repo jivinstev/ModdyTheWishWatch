@@ -28,6 +28,15 @@ class ModelFallbackTest {
     static final Function<ModelFallback.Entry, Optional<String>> ALL_HERE = x -> Optional.empty();
     static final Function<ModelFallback.Entry, Long> NO_STAMP = x -> 0L;
 
+    @Test
+    void aClaudePrintWorkerRefusedItsKeyIsASignInFailure() {
+        // what a `claude -p` worker (#353) prints on a rejected ANTHROPIC_API_KEY, Claude Code 2.1.337; a --bg worker
+        // said "Not logged in". Either way its chain entry is skipped and the replacement tries the next.
+        assertEquals(ModelFallback.Failure.LOGIN,
+                ModelFallback.classify("Invalid API key · Fix external API key").failure());
+        assertEquals(ModelFallback.Failure.LOGIN, ModelFallback.classify("Not logged in · Please run /login").failure());
+    }
+
     static ModelFallback.Entry e(String s) {
         return ModelFallback.entry(s, s.startsWith("muse-ember") || s.startsWith("haiku")
                 ? SupportedModels.Role.CHEAP : SupportedModels.Role.MAIN).orElseThrow(() -> new AssertionError(s));

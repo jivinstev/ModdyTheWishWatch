@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.UUID;
@@ -453,8 +454,8 @@ public final class WishSpotGameTest {
         WishRun run = Marshal.global().run(wishId);
         run.defaultAnchor(new Spot(level.dimension().location().toString(), aimed.getX(), aimed.getY(), aimed.getZ()));
         // Unique per run: the registry outlives a run, and a known id is an EDIT, rebuilt where it stood.
-        String ground = "gt_offset_ground_" + level.getGameTime();
-        String sky = "gt_offset_sky_" + level.getGameTime();
+        String ground = TestIds.id("gt_offset_ground_");
+        String sky = TestIds.id("gt_offset_sky_");
         String hut = ",\"note\":\"gt\",\"as_new\":true,\"shapes\":["
                 + "{\"kind\":\"box\",\"dx\":0,\"dy\":0,\"dz\":0,\"width\":3,\"height\":1,\"depth\":3,"
                 + "\"block\":\"minecraft:oak_planks\",\"name\":\"floor\"}]}";

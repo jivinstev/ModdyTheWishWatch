@@ -21,6 +21,15 @@ import org.slf4j.LoggerFactory;
  *
  * <p>JaCoCo is reached by reflection: it is a tool on the mapping run's command line, never a
  * dependency of the mod. A normal Gate B run never loads it and keeps its real batches.
+ *
+ * <p><b>The names this class writes are a file format, read by parsers outside it</b>: the {@code __segment__} dump
+ * names ({@link #BOOT}, {@link #IDLE}, {@link #SHUTDOWN}, {@link #SWEEP}), the batch names ({@link #batchName},
+ * {@link #settleBatch}, {@link #IDLE_BATCH}), the Bedrock harness markers and the {@code gt-covmap: unit … ran … s}
+ * log line. {@code tools/gate/covmap.py} parses them here, and downstream projects that build their own map parse
+ * them too. Adding or renaming one changes the format: change {@code tools/gate/covmap.py} in the same pull request,
+ * and say in the pull request that the format changed, with the new name, so a downstream parser is updated before
+ * its next mapping run rather than after it fails. A new harness segment keeps the {@code __name__} shape, which
+ * parsers treat as the harness's and never as a test.
  */
 public final class CoverageMap {
     private static final Logger LOG = LoggerFactory.getLogger("gt-covmap");

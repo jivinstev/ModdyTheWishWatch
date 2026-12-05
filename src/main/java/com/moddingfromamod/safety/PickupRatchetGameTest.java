@@ -37,9 +37,6 @@ import com.moddingfromamod.wish.WishStatus;
 import net.minecraft.core.BlockPos;
 import com.moddingfromamod.testing.gt.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerPlayer;
 import com.moddingfromamod.testing.gt.GameTestHolder;
@@ -216,6 +213,7 @@ public class PickupRatchetGameTest {
                 Thread.currentThread().interrupt();
             }
         });
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(MODE, "on");
         RuntimeConfig.invalidate();
         MockPlayerNetwork.clearStaleMocks(helper);
@@ -243,30 +241,11 @@ public class PickupRatchetGameTest {
     }
 
     private static void tidyWhenTheTestEnds(GameTestHelper helper, Wishing w) {
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override
-            public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override
-            public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end(w);
-            }
-
-            @Override
-            public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end(w);
-            }
-
-            @Override
-            public void testAddedForRerun(GameTestInfo before, GameTestInfo after, GameTestRunner runner) {
-                end(w);
-            }
-        });
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> end(w));
     }
 
     private static void end(Wishing w) {
-        SafetyGrader.transportForTest(null);
+        SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         SafetyGrader.forTest(null);
         System.clearProperty(MODE);
         System.clearProperty(UNAVAILABLE);
@@ -446,6 +425,7 @@ public class PickupRatchetGameTest {
     @GameTest(template = "empty_test", batch = "pickup_ratchet_closed", timeoutTicks = TICKS)
     public static void aGradeThatNeverLandsFailsClosed(GameTestHelper helper) {
         Wishing w = begin(helper, "never-graded");
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(UNAVAILABLE, "closed");
         System.setProperty(BUDGET, "1000");
         RuntimeConfig.invalidate();

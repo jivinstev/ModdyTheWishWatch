@@ -25,9 +25,6 @@ import com.moddingfromamod.wish.WishStatus;
 import net.minecraft.core.BlockPos;
 import com.moddingfromamod.testing.gt.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerPlayer;
 import com.moddingfromamod.testing.gt.GameTestHolder;
@@ -97,22 +94,7 @@ public class WorldRulesPickupGameTest {
         }
         WorldRulesLog.fileForTest(log);
         Wishing w = new Wishing(p, wish, queue, new StringBuilder(), log);
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end(w);
-            }
-
-            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end(w);
-            }
-
-            @Override public void testAddedForRerun(GameTestInfo a, GameTestInfo b, GameTestRunner r) {
-                end(w);
-            }
-        });
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> end(w));
         return w;
     }
 
@@ -120,7 +102,7 @@ public class WorldRulesPickupGameTest {
         SafetyGrader.forTest(null);
         WorldRulesGrader.forTest(null);
         WorldRulesService.forTest(null);
-        WorldRulesLog.fileForTest(null);
+        WorldRulesLog.fileForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         try {
             Marshal.global().cancel(w.wish().id(), com.moddingfromamod.marshal.CancelMode.STOP, "", "");
         } catch (RuntimeException ignored) {
@@ -273,26 +255,9 @@ public class WorldRulesPickupGameTest {
                 + WorldRulesService.current()));
         Wishing first = begin(helper, "day first", null,
                 verdict(WorldRulesVerdict.Kind.WORLD_WIDE, "", WorldEffect.TIME));
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                restore();
-            }
-
-            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                restore();
-            }
-
-            @Override public void testAddedForRerun(GameTestInfo a, GameTestInfo b, GameTestRunner r) {
-                restore();
-            }
-
-            private void restore() {
-                WorldRulesService.start(WorldRulesService.defaultFile(), WorldModuleHost.worldId(),
-                        WorldRules.ALLOW_ALL);
-            }
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            WorldRulesService.start(WorldRulesService.defaultFile(), WorldModuleHost.worldId(),
+                    WorldRules.ALLOW_ALL);
         });
         AtomicReference<Throwable> blew = new AtomicReference<>();
         AtomicReference<ToolResult> out1 = await(first.queue(), blew);
@@ -374,22 +339,7 @@ public class WorldRulesPickupGameTest {
             }
             com.moddingfromamod.safety.SafetyLexicon.reload();
         };
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                restore.run();
-            }
-
-            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                restore.run();
-            }
-
-            @Override public void testAddedForRerun(GameTestInfo a, GameTestInfo b, GameTestRunner r) {
-                restore.run();
-            }
-        });
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> restore.run());
         Wishing w = begin(helper, "daytime forever", parsed.rules(),
                 verdict(WorldRulesVerdict.Kind.WORLD_WIDE, "", WorldEffect.TIME));
         AtomicReference<Throwable> blew = new AtomicReference<>();

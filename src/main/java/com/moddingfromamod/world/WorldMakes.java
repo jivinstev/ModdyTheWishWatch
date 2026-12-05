@@ -50,8 +50,8 @@ public interface WorldMakes {
      * to its new most on a lower, and he is told once for the change. The core never polls {@link #limits}: call this
      * whenever what it answers for {@code player} changes. Server thread; with no server running it does nothing.
      */
-    static void limitsChanged(UUID player) {
-        com.moddingfromamod.wish.LiveFit.refit(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), player);
+    static com.moddingfromamod.wish.LiveFit.Refit limitsChanged(UUID player) {
+        return com.moddingfromamod.wish.LiveFit.refit(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), player);
     }
 
     /**
