@@ -2,13 +2,11 @@
   "schema": 1,
   "tag": "moddingfromamod-1.0.24-mc1.21.8",
   "mc": "1.21.8",
-  "run": "https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/47503828046",
-  "at": "2026-12-05T09:27:39Z",
-  "green": false,
+  "run": "https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/47504417591",
+  "at": "2026-12-05T09:35:49Z",
+  "green": true,
   "missing": [],
-  "failed": [
-    "real-wish/04m-magician-check-and-switch"
-  ],
+  "failed": [],
   "legs": {
     "companions": {
       "1": {
@@ -48,17 +46,17 @@
                 }
               ],
               "frames": {
-                "01-step-1-end.png": "6886de64538a211714c6068217f1b6dfddcf1a312a3c13177626ac8228bdd6ba",
-                "02-find-box.png": "f9ac8b8f3e799f0e3504c2466c2719e525421cc5c072466accbd9971027f6a9b",
-                "03-found.png": "c51b949ab148f28bd0644b0a91a03fdd8d5d5bb8273f4391033611961630bd28",
-                "04-step-2-end.png": "46682fd87a39ea9d92098dd48e95549bf92534c77342fae030a9b48e4133d324",
-                "05-after-pick.png": "90d8cb86bc47f4f005fa399804e89e3e0c14f7f27bdb5895d769c9bf651cbbbe",
-                "06-got-the-sword.png": "4858adbdb2d91f13d2e0d0bf9556a94e3ef0475115c1efc3b55be60e60ca5a9f",
-                "07-step-3-end.png": "d1f660621617d960f7bef0e4938c4ec07e0cd85ae9c1d3fd67ead3c22d18b97d",
-                "08-the-warden.png": "98c80003188d02dde8cc81c3d2a27b02b5475a7d91c832297717d44a7cfbf31f",
-                "09-step-4-end.png": "a2f77040b5ba274b93ef5d6c98fe74fd0c5180cc2726b85be3392b7127af1b16",
-                "10-warden-defeated.png": "e604a7ab5b39e7568a3a6533650f18516257030e285bec8b47b0a701a3ef81d0",
-                "11-step-5-end.png": "686db265b46b88a5f9d83f2ce3cfec522056a7e55cb74243ac25bfba94223d11"
+                "01-step-1-end.png": "632b69742dd867b490db93a060712f291d469107dace2a67234d74218d0f25ad",
+                "02-find-box.png": "9b682303e5eb97bb21c22ad40e2478c5c4854250d33fb5e476d8cf61a013ea13",
+                "03-found.png": "f41ae32f06999ef4f6d94a31e9f3fe33e01d485ec200bbec97d97b8ae3c596ea",
+                "04-step-2-end.png": "adfb03ef30a49cf38ca2a971751899a60c78dea7730e693323dd7b94cfaa9031",
+                "05-after-pick.png": "f2647fd9d45e1577de4a9afadfc748c444d14430ab982ee97b0b1b13a66733ee",
+                "06-got-the-sword.png": "72867383f434b454d6537d6509de2b25fd7b8d73ea9e36c78e260931c5907370",
+                "07-step-3-end.png": "85cd71177b3b4498a013cae2b962347586cd1c6bd69bea57094329dab497708e",
+                "08-the-warden.png": "bd307d78c5e8da68ab18e4e60b3f2528dd4d889d015a8182438f10fe55db1e87",
+                "09-step-4-end.png": "d8cea78977de2c3d21f6d278ed9bad87fd5f09f9e715bcad1c00a6a380d4c7b5",
+                "10-warden-defeated.png": "09aed5aef9d43f58f8a7e337dc1b3c1087ebb241eb66c825d2f838b3d969534a",
+                "11-step-5-end.png": "1c1bba779fafca19bb3e51a3ee54030b17f9dd23b81dd847341d6d23f5d38334"
               },
               "video": "playtest-1.21.8.mp4"
             }
@@ -109,16 +107,16 @@
                 }
               ],
               "frames": {
-                "01-step-1-end.png": "d9d788261db6c3ff8a818113bbaca5e64ceae7674e7090bd7ff6ba4a8fafa51b",
-                "02-what-shall-we-make.png": "03ac1b5181c26a6cf62b3ebdabc7bd2fb0a8b72a006fc969076908babd769d98",
-                "03-step-2-end.png": "c08af9721b29b19c61d5282db24d35820a6756954e1ad2afd1b79412bb2ae705",
-                "04-parts.png": "537d2c706f7d887d9ab9eeb26c4cf0ccba4be639a656ceda9c50af14ee1a01eb",
-                "05-step-3-end.png": "981e5f9d680b7039edeb0fca820bd345b5151fce13bfa164f98d2375c527dce5",
-                "06-tune-dialog.png": "6e3a3d77c3c1b3db1ab7f5e8efeae58f3537470ebb5743ac56dd839a1adf0015",
-                "07-step-4-end.png": "0b33611c5a347afd635e27f26a48353f5743704e4d815a037c06340fdfb319eb",
-                "08-the-wish-made.png": "46509971389a94d9029b9a259ec86b35c30434be764c5f0f985c5daec2f0e672",
-                "09-step-5-end.png": "5343ee48df2b147c9f157463e2493db8894d00876efdb65477490e8e558c5143",
-                "10-step-6-end.png": "6a5910410182dc63c50f7b74ef6cfe130202cfe38252b134ac985b6958d7258e"
+                "01-step-1-end.png": "767dd97feaa87ea511989805c9573889f01d69702425488fc026b6cb14f77777",
+                "02-what-shall-we-make.png": "5c0a4708036c6181e2eb5c85d50daef8564d87fcbcb4053fea1753db735f00d4",
+                "03-step-2-end.png": "90c37e092a657a68670a2ee25cabb0f7858d3e9f0a9af9a8b8acbb47f8637997",
+                "04-parts.png": "c56f5554af67abb75f30f25fd79a895ca7ec2ea56a8a2042289fccac983f522d",
+                "05-step-3-end.png": "fa28838c98b33ab1dcacca7de38d9cca79985be4285957f0f60ae199c6680c3e",
+                "06-tune-dialog.png": "d46193effbedf415786d11fa9aa03088bad8f0e78d22d5a7018757bb807e6ea9",
+                "07-step-4-end.png": "2591301987a520fe3a71037f2443a01dfc94e5bc661ddce9a49993a406acc43a",
+                "08-the-wish-made.png": "ac3d92bbc7fdff4b3c351dfd9e97a8c62dc42a04d7cf8518c09e2c6d215620a8",
+                "09-step-5-end.png": "ea7680364171e6a28dd6dbec0e110452610c26850f18c609954d4798fd77ab41",
+                "10-step-6-end.png": "cbafcb365ad45f26c3437c4142dcb72e9dcee482eae8d482e1707c2f79af1adc"
               },
               "video": "playtest-1.21.8.mp4"
             }
@@ -155,12 +153,12 @@
                 }
               ],
               "frames": {
-                "01-step-1-end.png": "21ddcd67a4fb90a812fc02445f3b7f833680119ff8373b65dd50e811536d8d4b",
-                "02-the-apprentice-offers.png": "977e368377edba99d25f9e86f78c8a61c68868ada6045c7c8c2a48336db7ffcc",
-                "03-step-2-end.png": "d45995533cfc1e5ecf6f3fc90443e73bcddea7e97ba3b3dc1756ab28b25a6e85",
-                "04-the-wish-made.png": "239cf3db20475113290237cc9e3ad3f4f1259c4e25c8f64ac769ef304f28c44c",
-                "05-step-3-end.png": "4973d88157d1c682cb06e63ff337b16f5db21de5f1e068ffcb23112ee00aa044",
-                "06-step-4-end.png": "0709b990752cc75f79c318d1d8ca255588821d31b6a6984bcacb5f9808d49bb8"
+                "01-step-1-end.png": "e374a047e32f6cd7818e0d4c5c77161621b06a2905d3ac56c8a933c20efe99ea",
+                "02-the-apprentice-offers.png": "4842410bff220239a6b93ebe050f013ee5a658a8113dfb2b01014ec9ac60e5ce",
+                "03-step-2-end.png": "525ebe7c2d5cd4efe7aee3d5e007348e57f251bc0def61f56153600c198d6a01",
+                "04-the-wish-made.png": "57b8ca547e7028231444dfd5097fd6d9645557f14109cccbf595df29ed31171d",
+                "05-step-3-end.png": "c2cfc39d70986eb46510a99098403c0420db245fae484d046a627b19cfaee6f8",
+                "06-step-4-end.png": "91d3954ea5fc7c5accaf0b637ffb493eae47373d028e61a097a60c0693f0b5d2"
               },
               "video": "playtest-1.21.8.mp4"
             }
@@ -206,16 +204,16 @@
                 }
               ],
               "frames": {
-                "01-step-1-end.png": "8fea3d537acf59e90714f3823a3b3897fa5d472b5a29b0e3a64091c13fb2e84c",
-                "02-watch-magician-off.png": "f250b50ebe585d32859660523d4c86df8f57ae85d7fc480f4f2cdc9f5fde4b1d",
-                "03-step-2-end.png": "b866411edd61f16c0b48371418919dba3fb7fa2d8dd76050584eea78b015c472",
-                "04-magician-setup.png": "55b5dc58e2bc869a354914bb085e5c4701c50adcc33328597cd31aee31206d39",
-                "05-step-3-end.png": "0d22b5e621b287595085cefc6554091fe933cf1dba0f99e25c6d97a097c4b5a1",
-                "06-checking-claude-code.png": "a8672024db61aa87799e7054bca270a65edd1478a8aa99486e120584e64ae9dd",
-                "07-magician-check-running.png": "1a5e7ecd16358bf34dddcc6394d530434137d6901ad45c8b2a43c4a88f9298aa",
-                "08-step-4-end.png": "ac1d5d85313358eb7402d98bbdbf90f8bc2a8710c370a0b97c9d6bd2224b47d4",
-                "09-magician-on.png": "4eec372ac18fcb2c2d2d9987712a80c596d7f6c77d497fbdde247222e5bf056a",
-                "10-step-5-end.png": "f33fb77ef9b419ef41345a0700b9ad669b14e63430bbc499a0eef03df43c4a62"
+                "01-step-1-end.png": "6cff0e307eeababc18397d30dde11a71734e79bd5362b0cc281e0b75648f5fd8",
+                "02-watch-magician-off.png": "6147eec95c9ba307652565cadcdb0ba3dc59c567484a2d9d9b7a96cd5d6a9cbe",
+                "03-step-2-end.png": "f797786fc7229c505e168e0af8148772fc6c9e1700a9a183b1dde8459779f9d8",
+                "04-magician-setup.png": "e2241756fa9af6b34e9a4d619be9a0ebdd47ae2387bdc0a8254843d4b8c311b1",
+                "05-step-3-end.png": "f284eb5620b0b2722b7f8edc6d73c9b9cb81447dd40a50d8b7fc58371ff6b0af",
+                "06-checking-claude-code.png": "53686e575b254416d994b5475d591e6c28958df9f5b348c0f08c0ecd2e278801",
+                "07-magician-check-running.png": "b6b9278180038a97368ff71ba0a62288a85d31139cc55dbc914835b3859cc397",
+                "08-step-4-end.png": "3f3fd4ff4fe5ad11c0d691148edd440ead7d81b5fd334aa8ada8caf75ee7aa56",
+                "09-magician-on.png": "bdcd46103c7df42261f0eaabf8a8e69402dc319884b07ae5d2fa0b61dd051229",
+                "10-step-5-end.png": "f3402074c17097ca672b9ec4a9e15c7880cbe08145b544e7b9fec5b9eebb6bf0"
               },
               "video": "playtest-1.21.8.mp4"
             }
@@ -223,32 +221,43 @@
         },
         "04m-magician-check-and-switch": {
           "script": "repo\\tools\\client-validation\\playtests\\04m-magician-check-and-switch.playtest",
-          "verdict": "FAIL",
+          "verdict": "PASS",
           "versions": [
             {
               "mc": "1.21.8",
-              "verdict": "FAIL",
-              "detail": "0/3 steps; result D:\\a\\_temp\\out\\04m-magician-check-and-switch\\1.21.8\\frames\\playtest-result.json",
+              "verdict": "PASS",
+              "detail": "4/4 steps; result D:\\a\\_temp\\out\\04m-magician-check-and-switch\\1.21.8\\frames\\playtest-result.json",
               "steps": [
                 {
                   "n": 1,
-                  "name": "the watch shows the Magician is on",
-                  "verdict": "FAIL"
+                  "name": "a clear stage",
+                  "verdict": "PASS"
                 },
                 {
                   "n": 2,
-                  "name": "switch the wish box to the Apprentice",
-                  "verdict": "SKIPPED"
+                  "name": "the watch shows the Magician is on",
+                  "verdict": "PASS"
                 },
                 {
                   "n": 3,
+                  "name": "switch the wish box to the Apprentice",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 4,
                   "name": "and back to the Magician",
-                  "verdict": "SKIPPED"
+                  "verdict": "PASS"
                 }
               ],
               "frames": {
-                "01-step-1-fail.png": "e843d7c3fb3745662a898ed4648cac88692680facb418ba2692c1f0a9c29af7b",
-                "02-step-1-end.png": "e843d7c3fb3745662a898ed4648cac88692680facb418ba2692c1f0a9c29af7b"
+                "01-step-1-end.png": "badddbb7ead40689867d9a8108e29e64eae0479329b677b61a18db2953e581a9",
+                "02-watch-magician-on.png": "1fbd17f266c1b0fcd9c152ee5ff6773f70aa9a3aebb4e289f8172e33928f57f1",
+                "03-magician-setup-on.png": "b9549ff5352346d2eca5ca36966b627430fc0f1913c89c4b34284fe3526545f7",
+                "04-step-2-end.png": "ad73016f132823337cfbaa0177b1dd4bc6f7782ad2bc36769097e7b939a3553c",
+                "05-wishes-to-apprentice.png": "438a703b53af72e9e1ca18edebc444c41ac65c245abadec3c490be3ca98e4f5d",
+                "06-step-3-end.png": "1bd124d313b77092ba97fb412248a100a15a1d7fc62235b002af98ee79dbe245",
+                "07-wishes-to-magician.png": "1dc69d986939150c9adeac2210c0bf7e68640389a70a4044bdde0d2e88ddec25",
+                "08-step-4-end.png": "5167221e0ca066852cb1eeaae4c9dfc0274ddf5a2d8fee3f766c9a0887588863"
               },
               "video": "playtest-1.21.8.mp4"
             }
@@ -285,13 +294,13 @@
                 }
               ],
               "frames": {
-                "01-step-1-end.png": "f4c74514a8a5c8f63422a39d698a4fcd718900f4135f0d8a34003bbbb6b44292",
-                "02-the-wish-typed.png": "11deb82792716909ebe80d895f0a56ded4431c738ce7c890e63d7cb77c15b401",
-                "03-the-magician-at-work.png": "5d5e95d72a0838d67fb9e3ed9036782f2db1de409d86a63c06ea09904c0a9470",
-                "04-step-2-end.png": "82b251df18d65ab5875902c2bb7a46fecae8609f3ceee02ce41a4818b4ee2c45",
-                "05-the-wish-made.png": "973e6950133ac19d696f91b9d5c320439a42e41f936b59a03139d991be481ecc",
-                "06-step-3-end.png": "e0556ee840f68cfbe29b6efe9102d588109cc395853269f76c76d44480e44610",
-                "07-step-4-end.png": "a19dfec8f909dc67b14fc8fd91aa1487a3f623e8986e47df27331c0040b98f58"
+                "01-step-1-end.png": "bf70183417778094021be0c5a6950e389d3311ff3cb0a0e0c37e2b1507a1dfa3",
+                "02-the-wish-typed.png": "b1b5fc1137dfe7510e5412dc486054dddda7f23fd73137e3dc2f424baa8bcc1c",
+                "03-the-magician-at-work.png": "b46a219b122d1911b4afad1d9673006bb9d519bf1c05d312eaa1b5f87cd5c49d",
+                "04-step-2-end.png": "ca85a882de5fa9e74f624d0c4a450b4d876f9ceaa1b98ca051fd55be9adaa7c7",
+                "05-the-wish-made.png": "a4703858c0d2a8f625e4208c0f9e195f579dbaf8ef8c3dd9c523a5f8bf7bb7b1",
+                "06-step-3-end.png": "b003def3b84a674e52876ce82f60e7cf1ee346fbb029a673d245b59502a57dd0",
+                "07-step-4-end.png": "61699686856e1b5e48bd19c1ae0c838f97f58532a690162c303b8ce7ef464ccd"
               },
               "video": "playtest-1.21.8.mp4"
             }
