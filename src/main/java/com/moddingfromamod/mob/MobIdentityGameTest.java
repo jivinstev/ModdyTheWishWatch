@@ -321,7 +321,10 @@ public class MobIdentityGameTest {
         marshal.submit(wishId, PlotChild.childId(helper), "make the turtle bigger");
         marshal.assign("mobid-turtle-w1", wishId);
         AtomicReference<Ladder> out = new AtomicReference<>();
-        ladder(out, l -> l.rung(2, "turtle", "\"scale\":2.0", "mobid-turtle-w1"));
+        ladder(out, l -> {
+            l.strictReplies = true;
+            l.rung(2, "turtle", "\"scale\":2.0", "mobid-turtle-w1");
+        });
 
         helper.succeedWhen(() -> {
             Ladder l = waitFor(helper, out);
@@ -1036,9 +1039,15 @@ public class MobIdentityGameTest {
             return finished;
         }
 
-        /** The ladder threw, or a rung's reply was a tool error (it used to read as a pass: nothing was changed). */
+        /**
+         * Opt-in: a tool-error reply fails the ladder. Off by default because some ladders EXPECT an error reply
+         * (twoOfTheSameKindAlreadyChangedMeansAskHim wants "Which one?"); a ladder whose every rung must change
+         * something (the turtle's) turns it on, so an error reply can no longer read as a pass.
+         */
+        volatile boolean strictReplies;
+
         boolean failed() {
-            return finished && (blewUp != null || !errors.isEmpty());
+            return finished && (blewUp != null || (strictReplies && !errors.isEmpty()));
         }
 
         final List<String> errors = new java.util.concurrent.CopyOnWriteArrayList<>();
