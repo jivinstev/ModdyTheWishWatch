@@ -5947,11 +5947,14 @@
     "finished": "2026-12-05T13:21:47Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.1.2:release",
     "kind": "tool",
     "lock": false,
     "note": "Moddy-Worlds@26.1.2_release+fix: re-run of the identical tree",
     "phase": "overhead",
+    "pid": 213,
+    "pstart": "2957",
     "rerun_after_fail": "the release run on neoforge-26.1.2 (port-ci-arena.yml): Port CI arena (NeoForge 26.1.2.130 (Minecraft 26.1.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47524117391",
     "result": {
      "after_merge:arena": [],
@@ -5959,8 +5962,8 @@
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_release.log",
      "released_sha:arena": "94417d2fba64e0c3789c8737ef1523cc2290ebda"
     },
-    "started": "2026-12-05T13:21:49Z",
-    "status": "pending",
+    "started": "2026-12-05T13:29:19Z",
+    "status": "running",
     "step": "release",
     "version": "26.1.2"
    },
@@ -6646,17 +6649,19 @@
     "id": "Moddy-Worlds@26.3:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
+    "note": "runs again: code committed after the gated commit cb8c6d964bf2 (.port/26.1.2/branch.properties): the gates run again before the push",
     "phase": "overhead",
     "result": {
      "ci_record": true,
      "gated_at": 1796474511.6825202,
      "gated_head": "cb8c6d964bf2bf7fcbb86361ec99488e5fb11799",
      "head_after": "cb8c6d964bf2bf7fcbb86361ec99488e5fb11799",
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_gates.log"
+     "log": "/home/user/round/logs/Moddy-Worlds@26.3_gates.log",
+     "regated_for": "fc607aa7e6b7c868311539337964cc3181a9e5fc",
+     "regated_from": "cb8c6d964bf2bf7fcbb86361ec99488e5fb11799"
     },
     "started": "2026-12-05T12:41:51Z",
-    "status": "ok",
+    "status": "pending",
     "step": "gates",
     "version": "26.3"
    },
@@ -6728,13 +6733,19 @@
      "jivinstev/Moddy-Worlds#26.3"
     ],
     "extra": {},
+    "finished": "2026-12-05T13:29:20Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:pr",
     "kind": "tool",
     "lock": false,
+    "note": "code committed after the gated commit cb8c6d964bf2 (.port/26.1.2/branch.properties): the gates run again before the push",
     "phase": "overhead",
-    "result": {},
+    "resets": 1,
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@26.3_pr.log"
+    },
+    "started": "2026-12-05T13:29:19Z",
     "status": "pending",
     "step": "pr",
     "version": "26.3"
@@ -6873,5 +6884,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:29:19Z"
+ "updated_at": "2026-12-05T13:29:20Z"
 }
