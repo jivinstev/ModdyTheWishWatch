@@ -6402,10 +6402,15 @@
     "pstart": "2957",
     "result": {
      "after_merge:arena": [],
+     "after_merge:isle": [],
      "dispatched_at:arena": "2026-12-05T13:27:59Z",
+     "dispatched_at:isle": "2026-12-05T13:37:10Z",
      "dispatching_at:arena": "2026-12-05T13:27:59Z",
+     "dispatching_at:isle": "2026-12-05T13:37:10Z",
      "from_run:arena": null,
-     "released_sha:arena": "6a808a835ab1092e8149fff15ff73bdf4b5f4a11"
+     "from_run:isle": null,
+     "released_sha:arena": "6a808a835ab1092e8149fff15ff73bdf4b5f4a11",
+     "released_sha:isle": "6a808a835ab1092e8149fff15ff73bdf4b5f4a11"
     },
     "started": "2026-12-05T13:27:57Z",
     "status": "running",
@@ -6772,14 +6777,20 @@
      "jivinstev/Moddy-Worlds#26.3"
     ],
     "extra": {},
+    "finished": "2026-12-05T13:39:34Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:ci",
     "kind": "tool",
     "lock": false,
+    "note": "PR #86 CI green",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@26.3_ci.log",
+     "run_id": null
+    },
+    "started": "2026-12-05T13:29:30Z",
+    "status": "ok",
     "step": "ci",
     "version": "26.3"
    },
@@ -6897,5 +6908,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T13:29:28Z"
+ "updated_at": "2026-12-05T13:39:34Z"
 }
