@@ -2795,12 +2795,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:ci",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 190,
+    "pstart": "1562",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T04:11:42Z",
+    "status": "running",
     "step": "ci",
     "version": "26.1.2"
    },
@@ -4340,18 +4344,19 @@
      "from": "neoforge-1.21.8",
      "head_cascade": true
     },
+    "finished": "2026-12-05T04:15:15Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
+    "note": "fork-branches.py exit 1: | version | result | detail | | |---|---|---| | | 1.21.10 | merged, RED (fork-port exit 10) | .port/1.21.10/RESIDUE.md | | fork-branches: cascade plan: /home/user/Moddy-Worlds/build/fork-branches/plan/CASCADE-PLAN.json (6 decision(s), 1 escalated; the owner's issue body: /home/user/Moddy-Worlds/build/fork-branches/plan/ISSUE.md) | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-1.21.10:keep-current/<date>-1.21.10, then open its PR into neoforge-1.21.10; never git push origin neoforge-1.21.10 | fork-branches: --apply-decisions: the cascade --apply stopped; no decision applied",
     "phase": "upstream",
-    "pid": 190,
-    "pstart": "1562",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_mergeup.log"
+    },
     "started": "2026-12-05T04:02:31Z",
-    "status": "running",
+    "status": "failed",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -6015,5 +6020,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T04:11:40Z"
+ "updated_at": "2026-12-05T04:15:15Z"
 }
