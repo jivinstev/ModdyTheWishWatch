@@ -83,6 +83,12 @@ class BuiltInRules(unittest.TestCase):
         for benign in ("127.0.0.1", "10.0.0.4", "192.168.1.20", "1.2.3.4", "198.51.100.3", "100.64.0.1",
                        "neoforge 21.8.57", "version 1.21.8.0.1"):
             self.assertEqual(self.cats(benign), [], benign)
+        v4 = ".".join(["26", "1", "2", "130"])   # a NeoForge 26.x version: four parts, built so this file is no hit
+        for version in ("Port CI isle (NeoForge " + v4 + " (Minecraft 26.1.2))", "net.neoforged:neoforge:" + v4,
+                        "neoforge_version=" + v4, "Version: " + v4):
+            self.assertEqual(self.cats(version), [], version)
+        self.assertEqual(self.cats("the house at " + IP + ", NeoForge " + v4), ["ip"])   # only the version is spared
+        self.assertEqual(self.cats("seen at " + v4), ["ip"])                            # unnamed, it is an address
 
     def test_a_neoforge_version_of_a_built_minecraft_is_not_an_ip(self):
         mc = sorted(LS["_MC_VERSIONS"])

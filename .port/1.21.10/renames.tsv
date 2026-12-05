@@ -9,3 +9,6 @@ player.getGameProfile().getName()	player.getGameProfile().name()
 sp.getServer()	sp.level().getServer()
 e.getServer() != null	e.level().getServer() != null
 ActingChild.person(e.getServer())	ActingChild.person(e.level().getServer())
+holder.getGameProfile().getName()	holder.getGameProfile().name()
+WishBagService.add(holder.getServer(),	WishBagService.add(holder.level().getServer(),
+java.getServer().getCommands()	java.level().getServer().getCommands()

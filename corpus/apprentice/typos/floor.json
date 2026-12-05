@@ -3,53 +3,53 @@
  "all": {
   "ALL": {
    "cases": 33676,
-   "clean_right": 31130,
-   "kept": 27207,
-   "right": 25153,
+   "clean_right": 31174,
+   "kept": 27229,
+   "right": 25205,
    "sens": 33676,
    "sure_setting": 50,
-   "sure_wrong": 136
+   "sure_wrong": 132
   },
   "first_letter": {
    "cases": 1940,
-   "clean_right": 1803,
-   "kept": 1924,
-   "right": 1789,
+   "clean_right": 1806,
+   "kept": 1928,
+   "right": 1794,
    "sens": 1940,
    "sure_setting": 0,
-   "sure_wrong": 1
+   "sure_wrong": 0
   },
   "joiner": {
    "cases": 2791,
-   "clean_right": 2586,
+   "clean_right": 2589,
    "kept": 2741,
-   "right": 2536,
+   "right": 2539,
    "sens": 2791,
    "sure_setting": 0,
    "sure_wrong": 0
   },
   "long": {
    "cases": 3717,
-   "clean_right": 3436,
-   "kept": 3595,
-   "right": 3325,
+   "clean_right": 3441,
+   "kept": 3606,
+   "right": 3338,
    "sens": 3717,
    "sure_setting": 0,
-   "sure_wrong": 3
+   "sure_wrong": 2
   },
   "merge": {
    "cases": 3704,
-   "clean_right": 3412,
+   "clean_right": 3417,
    "kept": 3217,
-   "right": 2967,
+   "right": 2972,
    "sens": 3704,
    "sure_setting": 11,
    "sure_wrong": 16
   },
   "real_word": {
    "cases": 3782,
-   "clean_right": 3497,
-   "kept": 661,
+   "clean_right": 3502,
+   "kept": 660,
    "right": 605,
    "sens": 3782,
    "sure_setting": 26,
@@ -57,45 +57,45 @@
   },
   "short": {
    "cases": 3152,
-   "clean_right": 2913,
-   "kept": 2513,
-   "right": 2338,
+   "clean_right": 2916,
+   "kept": 2516,
+   "right": 2342,
    "sens": 3152,
    "sure_setting": 1,
-   "sure_wrong": 14
+   "sure_wrong": 13
   },
   "sound": {
    "cases": 3797,
-   "clean_right": 3507,
-   "kept": 3118,
-   "right": 2880,
+   "clean_right": 3512,
+   "kept": 3120,
+   "right": 2886,
    "sens": 3797,
    "sure_setting": 0,
    "sure_wrong": 13
   },
   "split": {
    "cases": 3333,
-   "clean_right": 3081,
-   "kept": 3073,
-   "right": 2837,
+   "clean_right": 3086,
+   "kept": 3074,
+   "right": 2841,
    "sens": 3333,
    "sure_setting": 0,
-   "sure_wrong": 3
+   "sure_wrong": 2
   },
   "stretch": {
    "cases": 3851,
-   "clean_right": 3559,
+   "clean_right": 3564,
    "kept": 3832,
-   "right": 3540,
+   "right": 3545,
    "sens": 3851,
    "sure_setting": 0,
    "sure_wrong": 0
   },
   "two_edits": {
    "cases": 3609,
-   "clean_right": 3336,
-   "kept": 2533,
-   "right": 2336,
+   "clean_right": 3341,
+   "kept": 2535,
+   "right": 2343,
    "sens": 3609,
    "sure_setting": 12,
    "sure_wrong": 40

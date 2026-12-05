@@ -173,6 +173,31 @@ public final class WishBagService {
     }
 
     /**
+     * Change entries in place, keeping their places: each entry {@code change} answers with a different stack is
+     * replaced by it (a rule's lamp switched lit or dark, #203 step 4). How many changed; none on a refused file.
+     */
+    public static int restyle(MinecraftServer server, UUID player, java.util.function.UnaryOperator<ItemStack> change) {
+        Bag b = bag(server, player);
+        if (!b.store.usable()) {
+            return 0;
+        }
+        int n = 0;
+        for (int i = 0; i < b.entries.size(); i++) {
+            ItemStack was = b.entries.get(i);
+            ItemStack now = change.apply(was);
+            if (now != null && now != was && !now.isEmpty()) {
+                b.entries.set(i, now);
+                n++;
+            }
+        }
+        if (n > 0) {
+            b.dirty = true;
+            reshow(server, player);
+        }
+        return n;
+    }
+
+    /**
      * An open bag shows the list it was laid from; a delivery or an undo while it is open moves
      * every entry along one, so the page is re-laid at once — or his next click would be read
      * against the wrong cells.
