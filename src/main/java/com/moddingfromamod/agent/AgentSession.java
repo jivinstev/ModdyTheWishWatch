@@ -1504,8 +1504,8 @@ public final class AgentSession {
     /**
      * <b>Why a worker's first turn waits for its tool list</b>. The CLI fixes the tools of a turn
      * when the prompt is submitted, and with every wish tool up front ({@code ENABLE_TOOL_SEARCH=false})
-     * there is no ToolSearch to wait for a server that is still listing. A {@code --bg} worker's
-     * prompt is submitted ~0.3 s after it starts connecting; our tool list is ~205 KB, and while a freshly
+     * there is no ToolSearch to wait for a server that is still listing. A worker's prompt was
+     * submitted ~0.3 s after it started connecting (measured under {@code --bg}, before #353); our tool list is ~205 KB, and while a freshly
      * booted server is busy the list lands after that — measured: worker 1's tools 23 ms late on a fresh
      * machine, then in a stub with our real tool list, every time on a cold CLI daemon. Such a worker says
      * "no tools are available", ends its only turn, and never speaks again; the issue's first wish went
@@ -1517,7 +1517,8 @@ public final class AgentSession {
      * touches when it sends THAT worker its tool list ({@link #toolsListed}), then half a second for the
      * CLI to read it — at most {@value #TOOLS_WAIT_DECISECONDS} tenths of a second, so a hook can never
      * hold a worker for long. It prints nothing: a {@code UserPromptSubmit} hook's output would be added
-     * to the prompt.
+     * to the prompt. It fires the same for a {@code claude -p} worker whose prompt arrives on stdin (#353; Claude
+     * Code 2.1.337, measured), so it was kept through the switch from {@code --bg}.
      */
     static final int TOOLS_WAIT_DECISECONDS = 100;
 
