@@ -2931,17 +2931,25 @@
      "upstream_branch": "main",
      "upstream_commit": "79d0e9c100635aeb72cbdd36855ebc13342cbfd7"
     },
+    "finished": "2026-12-05T22:01:04Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:authors",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "upstream",
-    "pstart": "23551",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "2669f08",
+      "97aaf2b"
+     ],
+     "fixed": [],
+     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.8_authors.md"
+    },
     "started": "2026-12-05T21:49:01Z",
-    "status": "running",
+    "status": "ok",
     "step": "authors",
     "version": "1.21.8"
    },
@@ -4876,5 +4884,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T21:49:21Z"
+ "updated_at": "2026-12-05T22:01:04Z"
 }
