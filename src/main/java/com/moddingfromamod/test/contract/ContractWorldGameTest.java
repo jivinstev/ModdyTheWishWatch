@@ -548,13 +548,17 @@ public final class ContractWorldGameTest {
         });
     }
 
-    /** The bodies near {@code p} that {@link com.moddingfromamod.world.Wished} says a wish made, by entity id. */
+    /**
+     * The bodies THIS test's plot holds that {@link com.moddingfromamod.world.Wished} says a wish made, by entity id.
+     * By the plot, never by a radius round the player: the plots of ~20 earlier tests stand within 48 blocks and are
+     * never cleared, so their wished leftovers, loading or walking in late, were counted as "the Builder's cat"
+     * (2026-11-30 17 of them, 2026-12-03 three).
+     */
     private static Set<java.util.UUID> wishedNear(GameTestHelper helper, ServerPlayer p) {
         Set<java.util.UUID> out = new java.util.HashSet<>();
-        for (var e : helper.getLevel().getAllEntities()) {
-            if (e.distanceTo(p) < 48 && com.moddingfromamod.world.Wished.isWished(e)) {
-                out.add(e.getUUID());
-            }
+        for (var e : helper.getLevel().getEntities((net.minecraft.world.entity.Entity) null,
+                helper.getBounds().inflate(2), com.moddingfromamod.world.Wished::isWished)) {
+            out.add(e.getUUID());
         }
         return out;
     }
@@ -597,6 +601,10 @@ public final class ContractWorldGameTest {
         AtomicReference<Set<java.util.UUID>> replay = new AtomicReference<>();
         AtomicReference<Set<java.util.UUID>> apprentice = new AtomicReference<>();
         Set<java.util.UUID> beforeBuilder = wishedNear(helper, p);
+        // PERMANENT CONTROL: a stranger's wished body 30 blocks off, as a leftover of an earlier test is, appearing
+        // after the snapshot. It is not this test's cat, so no count below may include it.
+        com.moddingfromamod.mob.SpawnScope.during(wish + "-stranger", com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, () ->
+                com.moddingfromamod.wish.WishExecutor.runOne(server, level, at.add(30, 0, 0), null, "summon minecraft:pig ~ ~ ~ {NoAI:1b}"));
         Set<String> speciesHad = new java.util.HashSet<>();
         SpeciesRegistry.all().forEach(sp -> speciesHad.add(sp.id()));
         BuilderMake.make(p, one, BuilderAllowlist.REVIEWED).thenAcceptAsync(made::set);
