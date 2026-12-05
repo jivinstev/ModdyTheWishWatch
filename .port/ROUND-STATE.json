@@ -5025,10 +5025,15 @@
     "pstart": "1351460",
     "result": {
      "after_merge:arena": [],
+     "after_merge:isle": [],
      "dispatched_at:arena": "2026-12-05T07:22:06Z",
+     "dispatched_at:isle": "2026-12-05T07:28:15Z",
      "dispatching_at:arena": "2026-12-05T07:22:06Z",
+     "dispatching_at:isle": "2026-12-05T07:28:15Z",
      "from_run:arena": null,
-     "released_sha:arena": "1b5a75a6dd94b5559d11474ee53f86af3d11d360"
+     "from_run:isle": null,
+     "released_sha:arena": "1b5a75a6dd94b5559d11474ee53f86af3d11d360",
+     "released_sha:isle": "1b5a75a6dd94b5559d11474ee53f86af3d11d360"
     },
     "started": "2026-12-05T07:22:05Z",
     "status": "running",
@@ -5099,25 +5104,25 @@
      "jivinstev/Moddy-Worlds#1.21.11",
      "jivinstev/Moddy-Worlds!git"
     ],
-    "dispatched": "2026-12-05T07:10:20Z",
+    "dispatched": "2026-12-05T07:27:37Z",
     "extra": {
      "decisions_file": true,
      "from": "1.21.10",
      "head_cascade": false
     },
     "finished": "2026-12-05T07:27:35Z",
-    "fixes": 1,
+    "fixes": 2,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: fork-branches: --apply-decisions: merging the decisions up and re-planning (cascade --apply) |  | | version | result | detail | | |---|---|---| | | 1.21.11 | up to date | - | | fork-branches: cascade plan: /home/user/Moddy-Worlds/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated)",
+    "note": "fixed by Moddy-Worlds@1.21.11_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_mergeup.log"
     },
-    "started": "2026-12-05T07:23:47Z",
-    "status": "failed",
+    "started": "2026-12-05T07:27:37Z",
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -6469,5 +6474,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T07:27:35Z"
+ "updated_at": "2026-12-05T07:32:37Z"
 }
