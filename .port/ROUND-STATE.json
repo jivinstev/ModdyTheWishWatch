@@ -1292,14 +1292,21 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
+    "finished": "2026-12-05T00:45:50Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:merge",
     "kind": "tool",
     "lock": false,
+    "note": "#339 merged (8480d68955e0), push run green",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_merge.log",
+     "merge_sha": "8480d68955e0f6ad633a49c823a03528bb5b24fb",
+     "merged_at": "2026-12-05T00:32:40Z"
+    },
+    "started": "2026-12-05T00:32:36Z",
+    "status": "ok",
     "step": "merge",
     "version": "1.21.8"
    },
@@ -5583,5 +5590,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T00:32:33Z"
+ "updated_at": "2026-12-05T00:45:50Z"
 }
