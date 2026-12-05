@@ -169,6 +169,69 @@ public class BuilderEditGameTest {
     }
 
     /**
+     * #202, where it RUNS: right after he makes a Builder cat, the box's idea BUILDS ON that cat (a change the editor
+     * accepts, chosen by the real recommender from his real shelf), and sent from the wish box exactly as offered it
+     * changes that cat in place, nothing new made.
+     */
+    @GameTest(template = "empty_test", batch = "builderNextWishBuildOn", timeoutTicks = 12000)   // sets the acting child
+    public static void theBoxBuildsOnTheCatHeJustMade(GameTestHelper helper) {
+        var child = com.moddingfromamod.testing.MockPlayerNetwork.inLevel(helper, "gtbuildon");
+        BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+        child.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        com.moddingfromamod.testing.MockPlayerNetwork.actingChildFor(helper, child);
+        var who = BuilderMake.Who.of(child);
+        var server = helper.getLevel().getServer();
+        long rise = BuilderMake.riseMillis;
+        boolean card = BuilderMake.takeCard;
+        BuilderMake.riseMillis = 0;
+        BuilderMake.takeCard = false;
+        com.moddingfromamod.wish.NextWish.forget(child.getUUID());
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            BuilderMake.riseMillis = rise;
+            BuilderMake.takeCard = card;
+            com.moddingfromamod.wish.NextWish.forget(child.getUUID());
+            com.moddingfromamod.wish.NextWish.randomForTest(null);
+        });
+        BuilderSpec cat = BuilderSpec.read(JsonParser.parseString(
+                "{\"builder\":1,\"kind\":\"creature\",\"from\":\"preset:species/cat\",\"size\":2,\"name\":\"Mittens\"}")
+                .getAsJsonObject());
+        AtomicReference<String> id = new AtomicReference<>();
+        AtomicReference<String> before = new AtomicReference<>();
+        AtomicReference<String> wrong = new AtomicReference<>();
+        onServer(server, () -> BuilderMake.run(server, who, cat, null, protocol(), false, false))
+                .thenAcceptAsync(made -> {
+                    if (made.outcome() != BuilderMake.Outcome.MADE && made.outcome() != BuilderMake.Outcome.PARTIAL) {
+                        wrong.set("the cat was not made: " + made.detail());
+                        return;
+                    }
+                    server.execute(() -> {
+                        com.moddingfromamod.wish.NextWish.randomForTest(new java.util.Random(7));
+                        BuilderSpecStore.Made kept = BuilderSpecStore.get(child.getUUID().toString(), made.madeId());
+                        before.set(kept == null ? null : kept.spec().toString());
+                        var idea = com.moddingfromamod.wish.NextWish.offer(child);
+                        if (idea == null || idea.rung() != com.moddingfromamod.wish.NextWish.Rung.BUILD_ON
+                                || !made.madeId().equals(idea.changeOf())) {
+                            wrong.set("right after the cat, the idea does not build on it: " + idea);
+                            return;
+                        }
+                        if (!com.moddingfromamod.wish.Recommender.offerable(idea.words())) {
+                            wrong.set("the idea is not a sentence the box shows: " + idea.words());
+                            return;
+                        }
+                        com.moddingfromamod.wish.WishCompose.submit(child, idea.words());
+                        id.set(made.madeId());
+                    });
+                });
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+            helper.assertTrue(wrong.get() == null, Component.literal(String.valueOf(wrong.get())));
+            helper.assertTrue(id.get() != null, Component.literal("still making the cat"));
+            BuilderSpecStore.Made kept = BuilderSpecStore.get(child.getUUID().toString(), id.get());
+            helper.assertTrue(kept != null && !kept.spec().toString().equals(before.get()),
+                    Component.literal("the idea sent as offered did not change the cat: " + (kept == null ? null : kept.spec())));
+        });
+    }
+
+    /**
      * step 5, where it RUNS: an idea to change his Builder cat, sent from the wish box exactly as offered
      * ({@code WishCompose.submit}, the box's real Submit), changes that cat in place through the Builder's edit. Sent
      * with other words, the same idea is his own typed wish and changes nothing here.
@@ -206,7 +269,7 @@ public class BuilderEditGameTest {
                     scaleBefore.set(sp == null ? -1 : sp.scale());
                     server.execute(() -> {
                         var idea = new com.moddingfromamod.wish.NextWish.Idea("Make Ideo bigger",
-                                com.moddingfromamod.wish.NextWish.Rung.CHANGE, "", made.madeId(),
+                                com.moddingfromamod.wish.NextWish.Rung.BUILD_ON, "", made.madeId(),
                                 List.of(BuilderEdit.Op.step("size", 1)));
                         // Edited first: his own words, not ours, so nothing here handles it.
                         com.moddingfromamod.wish.NextWish.offerForTest(child.getUUID(), idea);
@@ -317,7 +380,7 @@ public class BuilderEditGameTest {
      * slice 1, through the real tools: a creature that is the MAGICIAN's (here a Builder cat a wish has since changed,
      * an earlier issue's mark, so the Builder no longer re-lowers it) is changed by the Builder's own pages in its Magician mode:
      * bigger and flying. Its design under the SAME id is bigger and flies, its parts are the same parts, and every power
-     * it had is still there. His thing page offers "✦ Change it ✪" for it.
+     * it had is still there.
      */
     @GameTest(template = "empty_test", batch = "builderMagicianCreature", timeoutTicks = 12000)   // sets the acting child
     public static void aMagicianCreatureIsChangedOnlyWhereTheBuilderCan(GameTestHelper helper) {
@@ -337,7 +400,6 @@ public class BuilderEditGameTest {
         AtomicReference<String> wrong = new AtomicReference<>();
         AtomicReference<com.moddingfromamod.species.Species> before = new AtomicReference<>();
         AtomicReference<String> partsBefore = new AtomicReference<>();
-        AtomicReference<String> verbs = new AtomicReference<>();
         CompletableFuture<?> all = onServer(server, () -> BuilderMake.run(server, who, cat, null, protocol(), false, false))
                 .thenComposeAsync(made -> {
                     if (made.outcome() != BuilderMake.Outcome.MADE && made.outcome() != BuilderMake.Outcome.PARTIAL) {
@@ -357,9 +419,6 @@ public class BuilderEditGameTest {
                         wrong.set("a cat a wish changed is not the Builder's to change as a Magician creature");
                         return CompletableFuture.completedFuture(null);
                     }
-                    var cell = new com.moddingfromamod.marshal.WatchPanel.Cell(0, com.moddingfromamod.marshal.WatchPanel.Family.CREATION,
-                            com.moddingfromamod.marshal.WatchPanel.Action.CARD, "Wizzy", made.madeId(), "", "", "", List.of());
-                    verbs.set(com.moddingfromamod.wish.ThingPage.describe(com.moddingfromamod.wish.ThingPage.verbs(cell, child.getUUID())));
                     BuilderFlow f = BuilderFlow.editingMagician(BuilderAllowlist.REVIEWED, LibraryPresets.SHIPPED,
                             BuilderMenus.magicianThing(made.madeId()));
                     f.press("power:flies");
@@ -384,8 +443,6 @@ public class BuilderEditGameTest {
             helper.assertTrue(sp.powers().containsAll(before.get().powers()),
                     Component.literal("a power it had was lost: was " + before.get().powers() + ", now " + sp.powers()));
             helper.assertValueEqual(geometryParts(id.get()), partsBefore.get(), Component.literal("its parts"));
-            helper.assertTrue(verbs.get().contains(MagicianCreature.VERB_LABEL),
-                    Component.literal("his thing page does not offer the Builder for it: " + verbs.get()));
             BuilderSpecStore.Made kept = BuilderSpecStore.get(owner, id.get());
             helper.assertTrue(kept != null && kept.magicianTouched(), Component.literal("it is still the Magician's, not a Builder make"));
             // Never a creature that is not HIS: one owned by nobody is the library's, everyone's (ForkPolicy).

@@ -105,6 +105,10 @@ public final class Apprentice {
             Map.entry(BuilderTurnInto.TO_SLOT, 24));   //: what things turn INTO is what the change is for   // a snack's power is what the machine is FOR: it outranks the stock machine
     static final int OTHER_WEIGHT = 12;
     static final int KIND_WORD = 15;
+    /** A make whose anchor is in the wish's opening phrase ("a guard dog at the front of my house"). */
+    static final int HEAD_BONUS = 12;
+    /** A crowd event that read nobody to crowd (it would be the default's chickens). */
+    static final int CROWD_NOBODY = 15;
     /** Exact, an edit away, the same sound: index 3, 2, 1. */
     static final int[] QUALITY = {0, 6, 7, 10};
     /** With no word naming the kind, some kinds are the likelier reading of a bare noun ("a castle" is a building). */
@@ -623,7 +627,8 @@ public final class Apprentice {
     /** a plural with no number is a handful, not one; "a", "one", "my" before the noun is one. */
     static final Map<String, Integer> HANDFUL = Map.of("count", 3, "amount", 16);
     static final Set<String> ONE_WORDS = Set.of("a", "an", "one", "my", "this", "that", "single", "another");
-    static final Set<String> MANY_WORDS = Set.of("lots", "lot", "loads", "tons", "heaps", "pile", "zillion");
+    static final Set<String> MANY_WORDS = Set.of("lots", "lot", "loads", "tons", "heaps", "pile", "zillion", "bunch", "bunches",
+            "group", "groups");
     static final Set<String> MOST_WORDS = Set.of("army", "herd", "swarm", "flock", "horde", "crowd");
 
     /** The words of how many with no number ("lots", "an army") that no other phrase reads: "lots of legs" is legs. */
@@ -1564,6 +1569,22 @@ public final class Apprentice {
             BuilderTree.Entry e = from == null ? null : from.entry(c.pick().first("from"));
             return e != null && "1".equals(e.facts().get("ridden"));
         });
+        // What he names first is what he wants; a later clause or a place ("at the front of my house") adds to it. Only
+        // when some reading anchors there and some does not (Python twin: apprentice_match.HEAD_BONUS).
+        int openingEnd = toks.size();
+        for (int i = 1; i < toks.size(); i++) {
+            if (OPENING_ENDS.contains(toks.get(i))) {
+                openingEnd = i;
+                break;
+            }
+        }
+        final int end = openingEnd;
+        java.util.function.Predicate<Candidate> isHead = c -> c.anchors().stream().anyMatch(s -> s[0] < end);
+        long heads = cands.stream().filter(isHead).count();
+        if (heads > 0 && heads < cands.size()) {
+            cands.replaceAll(c -> isHead.test(c) ? new Candidate(c.pick(), c.score() + HEAD_BONUS, c.order(), c.used(),
+                    c.spans(), c.anchors(), c.lost()) : c);
+        }
         cands.sort(Comparator.<Candidate>comparingInt(c -> -c.score())
                 .thenComparingInt(c -> KIND_ORDER.indexOf(c.pick().kind())).thenComparingInt(Candidate::order));
         List<Candidate> offers = new ArrayList<>();
@@ -2171,19 +2192,17 @@ public final class Apprentice {
     /** How many of a reader's answers are looked at. */
     public static final int LAYER_READS = 6;
 
-    /** Does this wish have a clause the layer would be asked about? Cheap: the caller decides whether to wait for a reader. */
+    /**
+     * Does this wish want the reader: a clause the layer would be asked about, or (#275) any word the keywords left
+     * unread, since the whole wish then reorders the page ({@link #reranked}). Cheap: the caller decides whether to
+     * wait for a reader. The Python twin is {@code apprentice_match.wants_reader}.
+     */
     public boolean wantsReader(String text) {
-        Keywords got = keywords(text);
-        if (got.offers().isEmpty() || got.unread().isEmpty()) {
-            return false;
-        }
-        int end = baseEnd(got);
-        for (int i : got.unread()) {
-            if (i >= end) {
-                return true;
-            }
-        }
-        return false;
+        return wantsReader(keywords(text));
+    }
+
+    private boolean wantsReader(Keywords got) {
+        return !got.offers().isEmpty() && !got.unread().isEmpty();
     }
 
     private static int baseEnd(Keywords got) {
@@ -2197,7 +2216,78 @@ public final class Apprentice {
     /** The keyword answer with the layer's picks added. {@code reader == null} is {@link #match(String)}. */
     public Answer match(String text, ClauseReader reader, double threshold) {
         Keywords got = keywords(text);
-        return withNumber(got, withFound(got, hybrid(got, reader, threshold)).answer());
+        Paged found = withFound(got, hybrid(got, reader, threshold));
+        Answer page = withNumber(got, found.answer());
+        return reader == null || found.first() ? page : reranked(text, page, reader);   // #275
+    }
+
+    /** How many of a page's first tiles the whole wish reorders, and the likeness a tile gives up per place down. */
+    static final int RERANK_TILES = 5;
+    static final double RERANK_PULL = 0.2;
+
+    /**
+     * #275: when the keywords left words unread, the page's order is the matcher's best guess from the words it did
+     * read. The sentence model compares the WHOLE wish with each of the first {@link #RERANK_TILES} tiles, as a person
+     * reads them ({@link #tileText}), and the page is reordered by that likeness less {@link #RERANK_PULL} per place
+     * down, so a tile moves up only when the wish is clearly more like it. A page whose every word was read, or that
+     * opens with one of his own things named, is never moved, and so neither is a sure page (sure needs every word
+     * read). The Python twin is {@code apprentice_match.reranked}.
+     */
+    Answer reranked(String text, Answer page, ClauseReader reader) {
+        if (page.offers().size() < 2 || page.unmatched().isEmpty()) {
+            return page;
+        }
+        int n = Math.min(RERANK_TILES, page.offers().size());
+        List<String> tiles = new ArrayList<>();
+        for (Pick p : page.offers().subList(0, n)) {
+            tiles.add(tileText(p));
+        }
+        double[] sims = reader.similar(text, tiles);
+        if (sims == null) {
+            return page;
+        }
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            order.add(i);
+        }
+        order.sort(java.util.Comparator.comparingDouble(i -> -(sims[i] - RERANK_PULL * i)));   //: stable, as Python's
+        boolean moved = false;
+        for (int i = 0; i < n; i++) {
+            moved |= order.get(i) != i;
+        }
+        if (!moved) {
+            return page;
+        }
+        List<Pick> offers = new ArrayList<>();
+        for (int i : order) {
+            offers.add(page.offers().get(i));
+        }
+        offers.addAll(page.offers().subList(n, page.offers().size()));
+        List<List<String>> layer = page.layer();
+        if (layer.size() == page.offers().size()) {   //: what the layer added goes with its tile
+            layer = new ArrayList<>();
+            for (int i : order) {
+                layer.add(page.layer().get(i));
+            }
+            layer.addAll(page.layer().subList(n, page.layer().size()));
+        }
+        return new Answer(offers, page.reach(), page.unmatched(), layer);
+    }
+
+    /** A tile as the sentence model reads it: the kind's label, then each pick's label in the form's slot order. */
+    String tileText(Pick pick) {
+        BuilderTree.Kind kind = tree.kind(pick.kind());
+        StringBuilder b = new StringBuilder(kind.label());
+        BuilderTree.Form form = kind.form(pick.form());
+        if (form != null) {
+            for (BuilderTree.Slot s : form.slots()) {
+                for (String v : pick.picks().getOrDefault(s.id(), List.of())) {
+                    BuilderTree.Entry e = s.entry(v);
+                    b.append(", ").append(e != null ? e.label() : v);
+                }
+            }
+        }
+        return b.toString();
     }
 
     private Answer hybrid(Keywords got, ClauseReader reader, double threshold) {
@@ -2665,6 +2755,10 @@ public final class Apprentice {
             used.addAll(kindHits.get(kind.id()));
         } else {
             score += KIND_PRIOR.getOrDefault(kind.id(), 0);
+        }
+        if (kind.id().equals("event") && picks.getOrDefault("motion", List.of()).contains("event:crowd")
+                && !bySlot.containsKey("what")) {
+            score -= CROWD_NOBODY;   // a crowd of nobody he named is the default's crowd (chickens)
         }
 
         List<int[]> spans = new ArrayList<>();

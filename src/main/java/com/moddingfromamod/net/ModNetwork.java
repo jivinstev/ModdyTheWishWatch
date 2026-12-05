@@ -64,6 +64,9 @@ public final class ModNetwork {
         if (optionalPayloads()) {
             registrar = registrar.optional();
         }
+        // the core's own one: does this client run this Moddy jar? (a LAN guest with Moddy draws its art from the
+        // jar, like the host, and is pushed no pack). Never sent; the channel is the message.
+        ModdyPresence.register(registrar);
         // the modded client's own channels and a proxy's (on our servers the private plug-in's:
         // the syncs, the camera, the watch list, the service-client challenge, the player's real version).
         // None in the public single-player mod, which has no client code (D17).

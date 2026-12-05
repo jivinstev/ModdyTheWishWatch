@@ -41,12 +41,14 @@ public final class WishBagPages {
     public static final int OLDER_SLOT = 45;
     public static final int LABEL_SLOT = 49;
     public static final int NEWER_SLOT = 53;
+    /** The bin: a wish dropped here is forgotten (off his watch and out of the bag). */
+    public static final int BIN_SLOT = 51;
 
     /** The chest's 54 cells: five rows of things and the trim row. */
     public static final int SLOTS = 54;
 
     /** What one cell of the bottom row shows. */
-    public enum Trim { OLDER, NEWER, COUNTER, GLASS }
+    public enum Trim { OLDER, NEWER, COUNTER, BIN, GLASS }
 
     private WishBagPages() {
     }
@@ -88,6 +90,8 @@ public final class WishBagPages {
                 row.add(Trim.NEWER);
             } else if (slot == LABEL_SLOT) {
                 row.add(Trim.COUNTER);
+            } else if (slot == BIN_SLOT) {
+                row.add(Trim.BIN);
             } else {
                 row.add(Trim.GLASS);
             }
