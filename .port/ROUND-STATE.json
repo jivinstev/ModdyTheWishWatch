@@ -5752,13 +5752,12 @@
     "extra": {},
     "finished": "2026-12-05T12:39:16Z",
     "fixes": 1,
-    "fixing": true,
     "flaky_retry": "--stacktrace option to get the stack trace. > Run with --info or --debug option to get more log output. | Residue: .port/26.1.2/RESIDUE.md | Choices (ask the person; do not pick one silently): |   - read build/mc26.1.2/fork-port/measure-arena.log; fix what keeps javac from attributing | fork-port: summary in /home/user/Moddy-Worlds/build/fork-branches/26.1.2/build/mc26.1.2/fork-port/fork-port.json",
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:gates",
     "kind": "tool",
     "lock": true,
-    "note": "fork-port.py exit 10:  ran. Blocking failure: > Configure project : FAILURE: Build failed with an exception. * What went wrong: A problem occurred evaluating script. > Uncaught exception while processing replacement of dependency net.neoforged:neoforge using handler net.neoforged.gradle.common.extensions.dependency.replacement.Handler_Decorated@c4b68a6: Failed to download the file from: https://piston-meta.mojang.com/mc/game/version_manifest.json to: /root/.gradle/caches/minecraft/./launcher_metadata.json > Run with --stacktrace option to get the stack trace. > Run with --info or --debug option to get more log output. | Residue: .port/26.1.2/RESIDUE.md | Choices (ask the person; do not pick one silently): |   - read build/mc26.1.2/fork-port/measure-arena.log; fix what keeps javac from attributing | fork-port: summary in /home/user/Moddy-Worlds/build/fork-branches/26.1.2/build/mc26.1.2/fork-port/fork-port.json",
+    "note": "fixed by Moddy-Worlds@26.1.2_gates+fix; runs again",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_gates.log"
@@ -5771,7 +5770,7 @@
      }
     ],
     "started": "2026-12-05T12:39:19Z",
-    "status": "running",
+    "status": "pending",
     "step": "gates",
     "version": "26.1.2"
    },
@@ -6530,12 +6529,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.3:gates",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
+    "pid": 213,
+    "pstart": "2957",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T12:41:51Z",
+    "status": "running",
     "step": "gates",
     "version": "26.3"
    },
@@ -6741,5 +6744,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T12:41:48Z"
+ "updated_at": "2026-12-05T12:45:11Z"
 }
