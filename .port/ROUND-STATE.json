@@ -3164,17 +3164,48 @@
     ],
     "dispatched": "2026-12-05T23:06:50Z",
     "extra": {},
+    "finished": "2026-12-05T23:08:12Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:recheck",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "pstart": "23551",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "findings": [
+      {
+       "failure": "functional",
+       "files": [
+        ".github/playtest-ci/install-muse.ps1"
+       ],
+       "lowest": "1.21.8",
+       "reach": "unusual",
+       "title": "Playtest CI installs Muse Code by piping an unpinned remote script (dev.meta.ai/install.ps1) into Invoke-Expression in the real-wishes job, whose installed program later runs with MUSE_API_KEY",
+       "visibility": "invisible",
+       "workaround": "yes"
+      },
+      {
+       "failure": "cosmetic",
+       "files": [
+        "CLAUDE.md",
+        "README.md"
+       ],
+       "lowest": "1.21.8",
+       "reach": "normal",
+       "title": "CLAUDE.md and README.md still say playtests never run in Actions, which .github/workflows/playtest-ci.yml now makes untrue",
+       "visibility": "invisible",
+       "workaround": "yes"
+      }
+     ],
+     "fixed": [],
+     "not_ok": 2,
+     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.8_recheck.md"
+    },
     "started": "2026-12-05T23:06:50Z",
-    "status": "running",
+    "status": "ok",
     "step": "recheck",
     "version": "1.21.8"
    },
@@ -4997,5 +5028,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T23:07:10Z"
+ "updated_at": "2026-12-05T23:08:12Z"
 }
