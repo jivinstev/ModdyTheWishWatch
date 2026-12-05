@@ -1,38 +1,6 @@
 {
  "conflicts": [
   {
-   "overlay": "src/main/resources/precompiled/manifest.json",
-   "digest": "2014c395aa194097a311a8bce78204334d761b6076563070c02eb35dcb26e1d5",
-   "reason": "a conflict with 1.21.11's own change: kept as 1.21.11 had it, a default decision",
-   "since": "2eb68ab24041..019acd151a0e",
-   "from": "2eb68ab240419d1f83169acfb99c53c5c8206f77",
-   "to": "019acd151a0e16caf9dbfd96434dd71ddf092c54",
-   "diff": "diff --git a/src/main/resources/precompiled/manifest.json b/src/main/resources/precompiled/manifest.json\nindex 59128001..c79512ff 100644\n--- a/src/main/resources/precompiled/manifest.json\n+++ b/src/main/resources/precompiled/manifest.json\n@@ -1,5 +1,5 @@\n {\n   \"_comment\": \"#2655: the ready-made packs compiled at build time, so no Builder or Apprentice power waits for a compile. Generated: do not edit. Regenerate with ./tools/precompile-ready-mades.sh (PrecompiledFingerprintTest fails Gate A when it is stale).\",\n   \"fingerprint\": \"29f1468a56087e1ebd726c2bb9f56064aacc87e38604d030998a6950251f2153\",\n-  \"entries\": 152\n+  \"entries\": 164\n }\n",
-   "id": "df95ad39ce42",
-   "class": "authors-fix",
-   "escalate": false,
-   "default": "take the authors' change through the rows, our change re-applied around it",
-   "choice": "patch",
-   "reasoning": "their fix, adapted through the rows (the authors' design intent)",
-   "source": "parent"
-  },
-  {
-   "overlay": "src/main/resources/precompiled/ready-mades.json.gz",
-   "digest": "515eb1ab852fedf7ec7745f961a4f66b62b81a5b79a95edb63354f7d1ef3e465",
-   "reason": "a conflict with 1.21.11's own change: kept as 1.21.11 had it, a default decision",
-   "since": "2eb68ab24041..019acd151a0e",
-   "from": "2eb68ab240419d1f83169acfb99c53c5c8206f77",
-   "to": "019acd151a0e16caf9dbfd96434dd71ddf092c54",
-   "diff": "diff --git a/src/main/resources/precompiled/ready-mades.json.gz b/src/main/resources/precompiled/ready-mades.json.gz\nindex 58f2ecce..2b2703f6 100644\nBinary files a/src/main/resources/precompiled/ready-mades.json.gz and b/src/main/resources/precompiled/ready-mades.json.gz differ\n",
-   "id": "cd1e8113a7c1",
-   "class": "authors-fix",
-   "escalate": false,
-   "default": "take the authors' change through the rows, our change re-applied around it",
-   "choice": "patch",
-   "reasoning": "their fix, adapted through the rows (the authors' design intent)",
-   "source": "parent"
-  },
-  {
    "overlay": "src/main/java/com/moddingfromamod/bag/WishBagMenu.java",
    "digest": "e7d86699df04d2e36a0d36a85ae8d386dd6b35c5fcc51d823ce1221a94bc2a8a",
    "reason": "the authors' change is not in 1.21.11's file (no merge brought it, or a merge kept 1.21.11's)",
