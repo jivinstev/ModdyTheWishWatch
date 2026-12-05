@@ -116,7 +116,8 @@ public final class GameTestAdapter {
                 Method m = f.method();
                 ResourceLocation testId = ResourceLocation.fromNamespaceAndPath(f.ns(), f.id());
                 h.register(testId, (Consumer<GameTestHelper>) helper -> {
-                    com.moddingfromamod.testing.GateBTimings.started(testId.toString());
+                    com.moddingfromamod.testing.GateBTimings.started(testId.toString(), batchOf(f),
+                            helper.absolutePos(net.minecraft.core.BlockPos.ZERO));
                     CoverageMap.enter(CoverageMap.unitOf(m));
                     Set<UUID> live = TestHygiene.before();   //: a wish this body puts in flight ends with it
                     try {

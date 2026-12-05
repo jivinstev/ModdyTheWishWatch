@@ -1,6 +1,5 @@
 package com.moddingfromamod.wish;
 
-import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -57,6 +56,9 @@ import net.minecraft.world.level.block.entity.CommandBlockEntity;
  */
 @GameTestHolder(ModdingFromAModMod.MODID)
 public final class CommandBlockGuardGameTest {
+    /** Names for the scoreboard objects a test makes: a counter, never the clock. */
+    private static final java.util.concurrent.atomic.AtomicInteger NAMES = new java.util.concurrent.atomic.AtomicInteger();
+
 
     private static final String BATCH = "commandblockguard";
     private static final int TIMEOUT = 2_000;
@@ -340,8 +342,28 @@ public final class CommandBlockGuardGameTest {
         AtomicReference<Boolean> done = new AtomicReference<>(false);
         Bases bases = baseAround(him);
         WorldRules rules = closedRules();
-        String obj = TestIds.id("gtcoins");
-        String team = TestIds.id("gtblue");
+        int n = NAMES.incrementAndGet();   // a fixed prefix and a counter: no name derived from the clock
+        String obj = "gtcoins" + n;
+        String team = "gtblue" + n;
+        // removed however the test ends (a timeout or a failed assertion used to leave them in the scoreboard)
+        MockPlayerNetwork.afterTest(helper, () -> {
+            var server = helper.getLevel().getServer();
+            var sb = server.getScoreboard();
+            var t = sb.getPlayerTeam(team);
+            if (t != null) {
+                sb.removePlayerTeam(t);
+            }
+            var o = sb.getObjective(obj);
+            if (o != null) {
+                sb.removeObjective(o);
+            }
+            var bar = server.getCustomBossEvents()
+                    .get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("moddingfromamod", obj));
+            if (bar != null) {
+                bar.removeAllPlayers();
+                server.getCustomBossEvents().remove(bar);
+            }
+        });
         inBackground(helper, () -> {
             Wish onClosed = wish(him, bases, rules);
             try {
@@ -381,17 +403,6 @@ public final class CommandBlockGuardGameTest {
             helper.assertTrue(sb.getPlayerTeam(team) != null, Component.literal("his creature team was not made"));
             helper.assertTrue(sb.getPlayersTeam(him.getScoreboardName()) != null,
                     Component.literal("the open world's team join @s did not run"));
-            sb.removePlayerTeam(sb.getPlayerTeam(team));
-            var o = sb.getObjective(obj);
-            if (o != null) {
-                sb.removeObjective(o);
-            }
-            var bar = helper.getLevel().getServer().getCustomBossEvents()
-                    .get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("moddingfromamod", obj));
-            if (bar != null) {
-                bar.removeAllPlayers();
-                helper.getLevel().getServer().getCustomBossEvents().remove(bar);
-            }
             MockPlayerNetwork.remove(him);
         });
     }

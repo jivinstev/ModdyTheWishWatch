@@ -42,6 +42,8 @@ def main(argv=None) -> int:
     r.add_argument("--exclude", help="Class.method tests to leave out")
     r.add_argument("--flake-register", help="leave out the register's tests (corpus/gate-flakes.json)")
     r.add_argument("--no-retry", dest="retry", action="store_false")
+    r.add_argument("--repeat", type=int, default=1, metavar="N",
+                   help="run the selection N times, one server each (no retry), and print k/N passes per test")
     r.add_argument("--timeout", type=float, default=80.0, help="minutes one server may take")
     r.add_argument("--kind", default="local")
     r.add_argument("--label", default="")
@@ -156,6 +158,8 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
     if a.cmd == "run":
         import run
+        if a.repeat > 1:
+            return run.repeat_job(a)
         return run.run_job(a)
     if a.cmd == "plan":
         import nightly
