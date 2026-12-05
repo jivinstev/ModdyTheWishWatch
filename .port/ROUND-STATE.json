@@ -581,7 +581,7 @@
   "week": "2026-12-04"
  },
  "host": "vm",
- "pid": 190,
+ "pid": 3758,
  "schema": 1,
  "state": {
   "allow": [
@@ -2529,15 +2529,19 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
+    "dispatched": "2026-12-05T03:16:30Z",
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:review",
     "kind": "agent",
     "lock": false,
     "phase": "review",
+    "pstart": "1562",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-05T03:16:30Z",
+    "status": "running",
     "step": "review",
     "version": "26.1.2"
    },
@@ -3953,7 +3957,16 @@
     "version": "1.21.8"
    },
    {
+    "answers": [
+     {
+      "at": "2026-12-05T03:16:56Z",
+      "job": "fix",
+      "step": "ci",
+      "why": "Owner merged Moddy-Worlds #80 (a world's core.lock is port-only on main); the round merged main into keep-current/2026-12-04 (7e581c5) so PR #79's release-line check re-runs; the re-pin commit stays as-is"
+     }
+    ],
     "arg": "",
+    "attempts": 0,
     "deps": [
      "Moddy-Worlds@1.21.8:pr"
     ],
@@ -3963,18 +3976,16 @@
     "dispatched": "2026-12-05T01:17:43Z",
     "extra": {},
     "finished": "2026-12-05T01:19:03Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:ci",
     "kind": "tool",
     "lock": false,
-    "note": "Moddy-Worlds@1.21.8_ci+fix: blocked: Owner question: land the worlds' core re-pin to moddingfromamod-1.0.23-mc1.21.8 on main first (its own PR on main:",
+    "note": "retried at 2026-12-05T03:16:56Z: see the owner's decision in the job",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ci.log"
-    },
+    "result": {},
     "started": "2026-12-05T01:17:43Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "ci",
     "version": "1.21.8"
    },
@@ -5845,25 +5856,11 @@
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "0 status update(s), no version merged, pushed; NOT merged this round: 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3; refused: 1 finding(s) not ledgered: the fork has no .port/KNOWN-ISSUES.json; they are in the jobs' summaries",
+    "note": "re-queued: Moddy-Worlds@1.21.8:ci was retried after the ledger ran",
     "phase": "overhead",
-    "result": {
-     "added": [],
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ledger.log",
-     "refused": [
-      "1 finding(s) not ledgered: the fork has no .port/KNOWN-ISSUES.json; they are in the jobs' summaries"
-     ],
-     "unmerged": [
-      "1.21.8",
-      "1.21.10",
-      "1.21.11",
-      "26.1.2",
-      "26.2",
-      "26.3"
-     ]
-    },
+    "result": {},
     "started": "2026-12-05T01:33:51Z",
-    "status": "ok",
+    "status": "pending",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5895,5 +5892,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T03:16:28Z"
+ "updated_at": "2026-12-05T03:16:56Z"
 }
