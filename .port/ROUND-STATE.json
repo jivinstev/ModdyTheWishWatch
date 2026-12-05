@@ -2834,7 +2834,9 @@
     "pstart": "711434",
     "result": {
      "dispatched_at:arena": "2026-12-05T04:37:28Z",
-     "dispatched_for:arena": 47477320446
+     "dispatched_at:isle": "2026-12-05T04:42:33Z",
+     "dispatched_for:arena": 47477320446,
+     "dispatched_for:isle": 47477320446
     },
     "started": "2026-12-05T04:37:26Z",
     "status": "running",
@@ -3355,19 +3357,19 @@
       }
      ]
     },
-    "finished": "2026-12-05T04:37:19Z",
+    "finished": "2026-12-05T04:42:41Z",
     "fixes": 2,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@26.3_mergeup+fix; runs again",
+    "note": "26.2 merged into neoforge-26.3, A/B green; post-merge: nothing to run (java-port-26.3 is still at 393b8070822b)",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_mergeup.log"
     },
-    "started": "2026-12-05T04:37:22Z",
-    "status": "pending",
+    "started": "2026-12-05T04:39:09Z",
+    "status": "ok",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -6040,5 +6042,5 @@
   "round_start": "2026-12-04T23:31:26Z",
   "schema": 1
  },
- "updated_at": "2026-12-05T04:39:06Z"
+ "updated_at": "2026-12-05T04:42:41Z"
 }
