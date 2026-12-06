@@ -5007,15 +5007,27 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
+    "dispatched": "2026-12-06T06:19:25Z",
     "extra": {},
+    "finished": "2026-12-06T06:21:25Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:review",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "blocking": [],
+     "commits": [
+      "3e098a4"
+     ],
+     "fixed": [],
+     "not_ok": 0,
+     "summary": "/home/user/round/summaries/Moddy-Worlds@26.1.2_review.md"
+    },
+    "started": "2026-12-06T06:19:25Z",
+    "status": "ok",
     "step": "review",
     "version": "26.1.2"
    },
@@ -5028,14 +5040,16 @@
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
     "extra": {},
+    "finished": "2026-12-06T06:21:25Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:fix",
     "kind": "agent",
     "lock": false,
+    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "pending",
+    "status": "skipped",
     "step": "fix",
     "version": "26.1.2"
    },
@@ -5048,14 +5062,16 @@
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
     "extra": {},
+    "finished": "2026-12-06T06:21:25Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:recheck",
     "kind": "agent",
     "lock": false,
+    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "pending",
+    "status": "skipped",
     "step": "recheck",
     "version": "26.1.2"
    },
@@ -5940,5 +5956,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T06:19:22Z"
+ "updated_at": "2026-12-06T06:21:25Z"
 }
