@@ -5676,24 +5676,22 @@
      "jivinstev/Moddy-Worlds#26.2"
     ],
     "extra": {},
+    "finished": "2026-12-06T06:54:53Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@26.2:release",
     "kind": "tool",
     "lock": false,
+    "note": "the release run on neoforge-26.2 (port-ci-arena.yml): Port CI arena (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47619850792",
     "phase": "overhead",
-    "pid": 31813,
-    "pstart": "2827048",
     "result": {
      "after_merge:arena": [],
-     "dispatched_at:arena": "2026-12-06T06:49:46Z",
-     "dispatching_at:arena": "2026-12-06T06:49:46Z",
      "from_run:arena": null,
+     "log": "/home/user/round/logs/Moddy-Worlds@26.2_release.log",
      "released_sha:arena": "51d97240fb9c0087f9a777a0b87fb6d1da6da48d"
     },
     "started": "2026-12-06T06:49:45Z",
-    "status": "running",
+    "status": "failed",
     "step": "release",
     "version": "26.2"
    },
@@ -5966,12 +5964,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.3:gates",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
+    "pid": 31813,
+    "pstart": "2827048",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-06T06:54:25Z",
+    "status": "running",
     "step": "gates",
     "version": "26.3"
    },
@@ -6150,5 +6152,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T06:54:22Z"
+ "updated_at": "2026-12-06T06:54:54Z"
 }
