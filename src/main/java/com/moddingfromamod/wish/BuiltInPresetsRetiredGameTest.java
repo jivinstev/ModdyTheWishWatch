@@ -109,7 +109,7 @@ public class BuiltInPresetsRetiredGameTest {
                 retire(helper, w);
             }
         } finally {
-            AgentSession.answerableForTest(null);
+            AgentSession.answerableForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             WishQueue.global().clear();
             kids.forEach(MockPlayerNetwork::remove);
         }
@@ -139,7 +139,7 @@ public class BuiltInPresetsRetiredGameTest {
                 retire(helper, w);
             }
         } finally {
-            AgentSession.answerableForTest(null);
+            AgentSession.answerableForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             WishQueue.global().clear();
             kids.forEach(MockPlayerNetwork::remove);
         }
@@ -173,7 +173,7 @@ public class BuiltInPresetsRetiredGameTest {
             outcome = WishService.submit(p, words, WishSource.TYPED);
             w = newest(helper, p, words);
         } finally {
-            AgentSession.answerableForTest(null);
+            AgentSession.answerableForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             WishQueue.global().clear();
         }
         helper.assertValueEqual(outcome, WishService.Outcome.FULFILLING,

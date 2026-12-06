@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -152,7 +153,7 @@ public final class LoadAndPourGameTest {
         p.snapTo(floorA.getX() + 0.5, floorA.getY() + 1, floorA.getZ() + 3.5, 180.0F, 0.0F);
         p.setYHeadRot(180.0F);
 
-        String name = "Pour Tester " + helper.getLevel().getGameTime();
+        String name = TestIds.id("Pour Tester ");
         JsonObject o = new JsonObject();
         o.addProperty("name", name);
         o.addProperty("icon", "orb");

@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.UUID;
 
@@ -34,7 +35,7 @@ public class WishOwnershipGameTest {
     @GameTest(template = "empty_test", batch = "wishOwnership")
     public static void finishingACreationLeavesTheThingOwnedByItsMaker(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
-        String artifact = "gt_owned_" + helper.getLevel().getGameTime();
+        String artifact = TestIds.id("gt_owned_");
         String worker = "gt-owner-w1";
         UUID player = UUID.nameUUIDFromBytes("gt-owner-child".getBytes());
 
@@ -107,7 +108,7 @@ public class WishOwnershipGameTest {
     @GameTest(template = "empty_test", batch = "wishOwnership")
     public static void aWishAboutAnUndoableNothingIsStillTheLastThingHeWorkedOn(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
-        String artifact = "gt_lastart_" + helper.getLevel().getGameTime();
+        String artifact = TestIds.id("gt_lastart_");
         String worker = "gt-lastart-w1";
         UUID player = UUID.nameUUIDFromBytes(("gt-lastart-" + artifact).getBytes());
 

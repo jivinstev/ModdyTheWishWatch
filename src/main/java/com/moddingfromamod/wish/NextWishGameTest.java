@@ -23,7 +23,7 @@ public class NextWishGameTest {
         NextWish.forget(p.getUUID());
         MockPlayerNetwork.afterTest(helper, () -> {
             NextWish.forget(p.getUUID());
-            NextWish.randomForTest(null);
+            NextWish.randomForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         });
         NextWish.randomForTest(new java.util.Random(3));
         NextWish.Idea first = NextWish.offer(p);
@@ -59,7 +59,7 @@ public class NextWishGameTest {
         ServerPlayer p = MockPlayerNetwork.inLevel(helper, "gtnextworld");
         NextWish.forget(p.getUUID());
         MockPlayerNetwork.afterTest(helper, () -> {
-            com.moddingfromamod.world.WorldModuleHost.moduleForTest(null);
+            com.moddingfromamod.world.WorldModuleHost.moduleForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             NextWish.forget(p.getUUID());
         });
         java.util.function.Supplier<java.util.Set<String>> starters = () -> {
