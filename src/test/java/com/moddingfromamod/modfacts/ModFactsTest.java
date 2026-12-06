@@ -2,6 +2,7 @@ package com.moddingfromamod.modfacts;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
@@ -138,6 +139,19 @@ class ModFactsTest {
         assertTrue(ModMentions.find("make a big storm chase me", all, Set.of("minecraft:storm")).isEmpty());
         String b = ModMentions.brief("take me to the burning arena", all, Set.of());
         assertTrue(b.contains("locate structure examplemod:burning_arena"), b);
+    }
+
+    @Test
+    void aCharacterNamedLikeAModCreatureIsTheModsOwn() {
+        JarFacts j = JarFacts.read(fixture(), "examplemod");
+        var f = new ModFacts(j, List.of(new ModFacts.Mob("examplemod:storm", "monster", 400, 3.5, "examplemod:storm_spawn_egg", true)),
+                List.of());
+        Map<String, ModFacts> all = Map.of("examplemod", f);
+        // the wish brief's character lookup asks this before looking a character up (WishBriefs MOD_MOB)
+        assertTrue(ModMentions.namesAMob("Storm", all, Set.of()));
+        assertFalse(ModMentions.namesAMob("Burning Arena", all, Set.of()), "a structure is not a creature");
+        assertFalse(ModMentions.namesAMob("Puffo", all, Set.of()));
+        assertFalse(ModMentions.namesAMob("Storm", all, Set.of("minecraft:storm")));
     }
 
     @Test
