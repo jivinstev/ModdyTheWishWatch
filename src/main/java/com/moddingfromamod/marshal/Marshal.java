@@ -280,6 +280,16 @@ public final class Marshal {
         }
         String worker = run.workerId();
         run.finish(clock.nowMs());
+        if (com.moddingfromamod.RunContext.isTestRun()) {
+            // who ended this wish: a GameTest that sees "is already FINISHED" for a wish it never finished
+            // (the CommandBlockGuard flake) can then name the caller
+            StringBuilder who = new StringBuilder("thread ").append(Thread.currentThread().getName());
+            StackTraceElement[] st = new Throwable().getStackTrace();
+            for (int i = 1; i < st.length && i <= 8; i++) {
+                who.append("\n    at ").append(st[i]);
+            }
+            run.finisher(who.toString());
+        }
         releaseLeasesOf(run);
         if (worker != null) {
             byWorker.remove(worker);

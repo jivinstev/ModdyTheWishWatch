@@ -1,5 +1,6 @@
 package com.moddingfromamod.datapack;
 
+import com.moddingfromamod.testing.TestIds;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -217,7 +218,7 @@ public final class QuarantineGameTest {
     @GameTest(template = "empty_test", batch = "quarantine_spike", timeoutTicks = 20_000)
     public static void aPackWithOneSpikyTickIsNotQuarantined(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
-        String ns = "gt_spike_" + helper.getLevel().getGameTime();
+        String ns = TestIds.id("gt_spike_");
         BlockPos o = helper.absolutePos(new BlockPos(0, 40, 0));
         StringBuilder once = new StringBuilder("scoreboard players set #done gt_spike 1\n");
         for (int i = 0; i < 8; i++) {   // one tick of eight 32k fills: over the slow line
@@ -516,9 +517,10 @@ public final class QuarantineGameTest {
     @GameTest(template = "empty_test", batch = "quarantine_recursion", timeoutTicks = 200_000)
     public static void aRecursiveFunctionIsStoppedInsideItsTickAndPaused(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
-        String ns = "gt_recurse_" + helper.getLevel().getGameTime();
+        String ns = TestIds.id("gt_recurse_");
         var rules = server.overworld().getGameRules();
         int before = rules.get(GameRules.MAX_COMMAND_SEQUENCE_LENGTH);
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         rules.set(GameRules.MAX_COMMAND_SEQUENCE_LENGTH, 1_000_000_000, server);
         try {
             install(server, ns, Map.of("tick", "function " + ns + ":loop\n",

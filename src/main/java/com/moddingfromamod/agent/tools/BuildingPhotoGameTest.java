@@ -1,5 +1,6 @@
 package com.moddingfromamod.agent.tools;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -52,7 +53,7 @@ public class BuildingPhotoGameTest {
      */
     @GameTest(template = "empty_test", timeoutTicks = 600)
     public static void somethingThatIsNotABuildingIsHandedOn(GameTestHelper helper) {
-        Attempt a = shoot("gt_no_such_building_" + helper.getLevel().getGameTime());
+        Attempt a = shoot(TestIds.id("gt_no_such_building_"));
         helper.succeedWhen(() -> {
             helper.assertTrue(a.done(), Component.literal("waiting for the tool"));
             helper.assertTrue(a.result.get() == null,
@@ -72,7 +73,7 @@ public class BuildingPhotoGameTest {
      */
     @GameTest(template = "empty_test", timeoutTicks = 600)
     public static void aDesignThatWasNeverBuiltHasNowhereToStand(GameTestHelper helper) {
-        String id = "gt_photo_unbuilt_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_photo_unbuilt_");
         BuildRegistry.put(helper.getLevel().getServer(), plan(id));
         Attempt a = shoot(id);
         helper.succeedWhen(() -> {
@@ -100,7 +101,7 @@ public class BuildingPhotoGameTest {
      */
     @GameTest(template = "empty_test", timeoutTicks = 600)
     public static void aBusyCameraIsWaitedForRatherThanGivenUpOn(GameTestHelper helper) {
-        String id = "gt_photo_busy_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_photo_busy_");
         BuildRegistry.put(helper.getLevel().getServer(), plan(id));
         BuildRegistry.rememberAnchor(id, helper.absolutePos(new BlockPos(1, 1, 1)).asLong(),
                 helper.getLevel().dimension());

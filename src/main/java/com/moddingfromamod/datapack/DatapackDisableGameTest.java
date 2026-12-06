@@ -1,5 +1,6 @@
 package com.moddingfromamod.datapack;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.moddingfromamod.ModdingFromAModMod;
 
@@ -29,8 +30,8 @@ public final class DatapackDisableGameTest {
 
     @GameTest(template = "empty_test", batch = "datapackDisable")
     public static void aSecondDisableDoesNotResurrectTheFirstPack(GameTestHelper helper) {
-        String a = "gt_disable_a_" + helper.getLevel().getGameTime();
-        String b = "gt_disable_b_" + helper.getLevel().getGameTime();
+        String a = TestIds.id("gt_disable_a_");
+        String b = TestIds.id("gt_disable_b_");
 
         DatapackReloader.rememberDisabled(DatapackReloader.packId(a));
         DatapackReloader.rememberDisabled(DatapackReloader.packId(b));

@@ -111,7 +111,9 @@ public final class CancelGate {
                 + "was said to him.\n"
                 + "A wish ends once. Do not re-plan, rebuild or re-announce it — if it needs "
                 + "changing, he will make a new wish, and that arrives through await_wish. Call "
-                + "await_wish now; it is the only tool that moves you on.";
+                + "await_wish now; it is the only tool that moves you on."
+                + (finished != null && finished.finisher() != null
+                        ? "\n[test run] it was finished by " + finished.finisher() : "");
     }
 
     /** The refusal text. Written for the agent, not for the child — it is a tool result. */

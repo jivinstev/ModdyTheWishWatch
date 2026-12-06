@@ -1,6 +1,7 @@
 package com.moddingfromamod.mob;
 
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +53,7 @@ public final class WishMobLimitGameTest {
         }
         int before = creepers(helper);
         int liveBefore = WishMobLimit.live(helper.getLevel().dimension(), SpawnBudget.Kind.EXPLOSIVE);
-        String wish = "gametest-1265-" + System.nanoTime();
+        String wish = TestIds.id("gametest-1265-");
         Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 1)));
         List<String> said = SpawnScope.during(wish, com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, () -> {
             WishExecutor.Result r = WishExecutor.runOne(helper.getLevel().getServer(), helper.getLevel(), at,
@@ -138,7 +139,7 @@ public final class WishMobLimitGameTest {
         int liveBefore = WishMobLimit.live(level.dimension(), SpawnBudget.Kind.EXPLOSIVE);
         BlockPos far = helper.absolutePos(new BlockPos(1, 2, 1)).offset(200_000, 0, 200_000);
         helper.assertFalse(level.hasChunkAt(far), Component.literal("the far chunk must not be loaded"));
-        String wish = "gametest-2399-far-" + System.nanoTime();
+        String wish = TestIds.id("gametest-2399-far-");
         Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 1)));
         SpawnScope.during(wish, com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, () -> {
             WishExecutor.Result r = WishExecutor.runOne(level.getServer(), level, at, null,
@@ -168,7 +169,7 @@ public final class WishMobLimitGameTest {
         var first = helper.spawn(EntityTypes.CREEPER, new BlockPos(1, 2, 1));   // nobody's wish: not counted
         first.setNoAi(true);
         int liveBefore = WishMobLimit.live(level.dimension(), SpawnBudget.Kind.EXPLOSIVE);
-        String wish = "gametest-2399-dup-" + System.nanoTime();
+        String wish = TestIds.id("gametest-2399-dup-");
         boolean added = SpawnScope.during(wish, com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, () -> {
             var copy = EntityTypes.CREEPER.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             copy.setUUID(first.getUUID());

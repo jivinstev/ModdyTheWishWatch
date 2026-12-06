@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 
@@ -32,7 +33,7 @@ public class ArtifactMemoryGameTest {
     /** A whole ladder is written, read back, and still whole. */
     @GameTest(template = "empty_test", batch = "artifactMemory")
     public static void aLadderOfTurnsSurvivesASaveAndLoad(GameTestHelper helper) {
-        String id = "gt_mem_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_mem_");
         for (int i = 1; i <= 6; i++) {
             ArtifactMemoryStore.append(id, "creature",
                     turn("w" + i, "wish " + i, "because reason " + i, "dead end " + i),
@@ -59,7 +60,7 @@ public class ArtifactMemoryGameTest {
     /** The same wish recorded twice is one turn — what makes two workers on one thing safe. */
     @GameTest(template = "empty_test", batch = "artifactMemory")
     public static void twoWorkersRecordingOneWishDoNotDoubleIt(GameTestHelper helper) {
-        String id = "gt_mem_dup_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_mem_dup_");
         ArtifactMemoryStore.append(id, "creature", turn("same-wish", "make it", "first"),
                 "", "", List.of(), List.of());
         ArtifactMemoryStore.append(id, "creature", turn("same-wish", "make it", "corrected"),
@@ -79,7 +80,7 @@ public class ArtifactMemoryGameTest {
      */
     @GameTest(template = "empty_test", batch = "artifactMemory")
     public static void anOldHandoverRecordIsMigratedNotLost(GameTestHelper helper) {
-        String id = "gt_mem_migrate_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_mem_migrate_");
         HandoverStore.write(new HandoverRecord(id, "contraption",
                 "a machine that grinds trees", List.of("the grinder"),
                 "switched the fill from replace to destroy so items really drop",
@@ -173,7 +174,7 @@ public class ArtifactMemoryGameTest {
     @GameTest(template = "empty_test", batch = "artifactMemory")
     public static void aFirstWishLeavesExactlyOneTurn(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
-        String id = "gt_mem_first_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_mem_first_");
         java.util.UUID player = java.util.UUID.nameUUIDFromBytes("gt-first-child".getBytes());
 
         Wish wish = WishBook.get(server).add(Wish.create(
@@ -276,8 +277,8 @@ public class ArtifactMemoryGameTest {
      */
     @GameTest(template = "empty_test", batch = "artifactMemory")
     public static void theTreatmentReallyHandsOverTheJournal(GameTestHelper helper) {
-        String id = "gt_treat_" + helper.getLevel().getGameTime();
-        String other = "gt_decoy_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_treat_");
+        String other = TestIds.id("gt_decoy_");
         for (String a : new String[] {id, other}) {
             for (int i = 1; i <= 3; i++) {
                 ArtifactMemoryStore.append(a, "creature",

@@ -853,7 +853,7 @@ public final class ActionLog {
      * <p>Written once, at the first FINAL status, from {@code WishBook.complete}: the one place a
      * status moves. It carries what only the engine knows — whose wish it was (a UUID, never a
      * name), how it ended, how long the child waited, and which model and effort were ASKED FOR.
-     * It carries no tokens: a {@code --bg} worker's usage is visible only in the CLI's transcript,
+     * It carries no tokens: a worker's usage is visible only in the CLI's transcript,
      * and {@code tools/wish-cost.py} stays the one place that counts it, because a Java copy of
      * that count would be a second definition of what a wish cost.
      *

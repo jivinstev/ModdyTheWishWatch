@@ -18,6 +18,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.phys.AABB;
+import com.moddingfromamod.runtime.Abilities;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 
 /**
@@ -46,11 +47,22 @@ public final class SculptAbilitiesOnRigGameTest {
      * is exactly what the moves must respect.
      */
     private static final BlockPos FAR = SpeciesOnRigGameTest.SPOT.offset(6, 0, 6);
+    /**
+     * Where a BLINKER stands: the plot's other corner, 9.9 blocks from {@link #FAR}. From {@code SPOT} the far
+     * husk is 8.485 off, 0.485 over the blink's 8-block minimum, and the hold lets the creature rest up to 1.0
+     * block off its spot before it puts it back: resting toward the husk put it inside the minimum, and it never
+     * blinked (2 in 97). A band's margin must exceed the hold's tolerance; from here it is 1.9.
+     */
+    private static final BlockPos BLINK_SPOT = new BlockPos(1, 2, 1);
 
     static String creature(GameTestHelper helper, String id, String abilities, String extra) {
+        return creatureAt(helper, SpeciesOnRigGameTest.SPOT, id, abilities, extra);
+    }
+
+    private static String creatureAt(GameTestHelper helper, BlockPos spot, String id, String abilities, String extra) {
         String made = SpeciesOnRigGameTest.plant(helper, id,
                 "{\"abilities\":[" + abilities + "],\"damage\":6," + extra + "}");
-        SpeciesOnRigGameTest.wish(helper, made);
+        SpeciesOnRigGameTest.wishAt(helper.getLevel(), helper.absolutePos(spot), made);
         return made;
     }
 
@@ -68,10 +80,15 @@ public final class SculptAbilitiesOnRigGameTest {
      */
     private static void holdUntil(GameTestHelper helper, String id, Runnable observe,
             java.util.function.BooleanSupplier done) {
+        holdUntil(helper, SpeciesOnRigGameTest.SPOT, id, observe, done);
+    }
+
+    private static void holdUntil(GameTestHelper helper, BlockPos spot, String id, Runnable observe,
+            java.util.function.BooleanSupplier done) {
         // ONE callback, observe first: the test's check must see an arrival before the hold can pull
         // the creature back. Two onEachTick registrations do NOT run in registration order (the
         // helper keys them in a hash map), so a separate hold undid a real blink 1 run in 5.
-        BlockPos at = helper.absolutePos(SpeciesOnRigGameTest.SPOT);
+        BlockPos at = helper.absolutePos(spot);
         helper.onEachTick(() -> {
             observe.run();
             Mob c = SpeciesOnRigGameTest.carrier(helper, id);
@@ -280,55 +297,77 @@ public final class SculptAbilitiesOnRigGameTest {
 
     @GameTest(template = "empty_test", batch = "ability_rig_teleport", timeoutTicks = 400)
     public static void aTeleportingCreatureBlinksToADistantMonster(GameTestHelper helper) {
-        String id = creature(helper, "ability_teleport_rig", "\"teleport\"", FRIENDLY);
-        Husk husk = husk(helper, FAR);
-        boolean[] blinked = {false};
-        // The blink itself, not where it ended up: 4+ blocks in one tick (a stroll, a charge or the
-        // hold's pull-back never moves it that far). "Within 3 blocks of the husk" missed a real
-        // blink 1 run in 2, once something nudged it off the spot before the check.
-        net.minecraft.world.phys.Vec3[] last = {null};
-        holdUntil(helper, id, () -> {
-            Mob c = SpeciesOnRigGameTest.carrier(helper, id);
-            if (c != null) {
-                if (last[0] != null && c.position().distanceTo(last[0]) >= 4.0) {
-                    blinked[0] = true;
-                }
-                last[0] = c.position();
-            }
-        }, () -> blinked[0]);
-        after(helper, id, 260, c -> {
-            if (!blinked[0]) {
-                helper.fail(Component.literal("a teleporting creature never blinked to the husk 8.5 blocks off (now "
-                        + String.format("%.1f", c.distanceTo(husk)) + " away)"));
-            }
-        });
+        String id = creatureAt(helper, BLINK_SPOT, "ability_teleport_rig", "\"teleport\"", FRIENDLY);
+        expectBlink(helper, id, husk(helper, FAR), "a teleporting creature");
     }
 
     @GameTest(template = "empty_test", batch = "ability_rig_teleport_crowded", timeoutTicks = 400)
     public static void aTeleporterWithAMonsterAtItsFeetStillBlinksToTheFarOne(GameTestHelper helper) {
         // The re-measure's miss: monsters at its feet, so the NEAREST was too close to blink to
         // and it never blinked (0 of 2). The far one is in sight and in the band.
-        String id = creature(helper, "ability_teleport_crowd", "\"teleport\"", FRIENDLY);
-        husk(helper, SpeciesOnRigGameTest.SPOT.east(2));
-        Husk far = husk(helper, FAR);
+        String id = creatureAt(helper, BLINK_SPOT, "ability_teleport_crowd", "\"teleport\"", FRIENDLY);
+        husk(helper, BLINK_SPOT.east(2));
+        expectBlink(helper, id, husk(helper, FAR), "a teleporter with a husk at its feet");
+    }
+
+    /** Ticks the creature may stand ready to blink (past its grace, the far husk in sight and in the band) without. */
+    static final int BLINK_READY_TICKS = 20;
+
+    /**
+     * The blink itself, not where it ended up: 4+ blocks in one tick (a stroll, a charge or the hold's pull-back never
+     * moves it that far). "Within 3 blocks of the husk" missed a real blink 1 run in 2, once something nudged it off
+     * the spot before the check.
+     *
+     * <p>Judged on the conditions the move needs, not on a tick count: the creature is READY when it is past its spawn
+     * grace, has its AI, and has {@code far} in sight inside the blink's band. Ready for {@link #BLINK_READY_TICKS}
+     * ticks in a row with no blink fails at once; never ready by the deadline fails with what it measured, so a miss
+     * says whether the move or the staging failed.
+     */
+    private static void expectBlink(GameTestHelper helper, String id, Husk far, String who) {
         boolean[] blinked = {false};
-        // The blink itself, not where it ended up: 4+ blocks in one tick (a stroll, a charge or the
-        // hold's pull-back never moves it that far). "Within 3 blocks of the husk" missed a real
-        // blink 1 run in 2, once something nudged it off the spot before the check.
+        boolean[] done = {false};
+        int[] ready = {0};
+        int[] everReady = {0};
+        double[] nearest = {Double.MAX_VALUE};
+        double[] farthest = {0};
         net.minecraft.world.phys.Vec3[] last = {null};
-        holdUntil(helper, id, () -> {
+        Abilities.Kind band = Abilities.Kind.TELEPORT;
+        holdUntil(helper, BLINK_SPOT, id, () -> {
             Mob c = SpeciesOnRigGameTest.carrier(helper, id);
-            if (c != null) {
-                if (last[0] != null && c.position().distanceTo(last[0]) >= 4.0) {
-                    blinked[0] = true;
-                }
-                last[0] = c.position();
+            if (c == null || done[0]) {
+                return;
+            }
+            if (last[0] != null && c.position().distanceTo(last[0]) >= 4.0) {
+                blinked[0] = true;
+                done[0] = true;
+                helper.succeed();
+                return;
+            }
+            last[0] = c.position();
+            double d = c.distanceTo(far);
+            nearest[0] = Math.min(nearest[0], d);
+            farthest[0] = Math.max(farthest[0], d);
+            boolean inBand = c.tickCount >= Abilities.SPAWN_GRACE_TICKS && !c.isNoAi() && band.inRange(d)
+                    && c.hasLineOfSight(far);
+            ready[0] = inBand ? ready[0] + 1 : 0;
+            everReady[0] += inBand ? 1 : 0;
+            if (ready[0] >= BLINK_READY_TICKS) {
+                done[0] = true;
+                helper.fail(Component.literal(who + " stood ready to blink for " + ready[0] + " ticks (the husk "
+                        + String.format("%.2f", d) + " off, in sight, in the " + band.minRange + "-" + band.maxRange
+                        + " band, past its grace) and never did"));
             }
         }, () -> blinked[0]);
-        after(helper, id, 260, c -> {
-            if (!blinked[0]) {
-                helper.fail(Component.literal("a teleporter with a husk at its feet never blinked to the one 8.5 blocks off"));
+        helper.runAfterDelay(260, () -> {
+            if (done[0]) {
+                return;
             }
+            done[0] = true;
+            Mob c = SpeciesOnRigGameTest.carrier(helper, id);
+            helper.fail(Component.literal(who + " never blinked in 260 ticks, and was never ready to: "
+                    + (c == null ? "no carrier" : String.format("the far husk %.2f to %.2f off (band %.1f-%.1f), "
+                    + "%d ticks ready in all, age %d, in sight now %s, noAI %s", nearest[0], farthest[0], band.minRange,
+                    band.maxRange, everReady[0], c.tickCount, c.hasLineOfSight(far), c.isNoAi()))));
         });
     }
 
@@ -686,13 +725,23 @@ public final class SculptAbilitiesOnRigGameTest {
                 return;
             }
             judged[0] = true;
+            // Every helper still there, with what decides whether it leaves (#22): is its rig being driven (it is the
+            // animator's tick that sends a helper away), does it have its AI, and when its tag says it is due.
+            long now = helper.getLevel().getGameTime();
+            java.util.List<String> left = new java.util.ArrayList<>();
             for (java.util.UUID u : seen) {
                 var e = helper.getLevel().getEntity(u);
                 if (e != null && e.isAlive()) {
-                    helper.fail(Component.literal("a helper was still there " + (helper.getLevel().getGameTime() - cutAt[0])
-                            + " ticks after its time was up"));
-                    return;
+                    long due = RigAbilities.expiresAt(e);
+                    left.add(e.getType().toShortString() + " (in LIVE " + VanillaRigAnimator.isDriving(e)
+                            + ", noAI " + (e instanceof Mob mob && mob.isNoAi()) + ", due "
+                            + (due == Long.MAX_VALUE ? "never (no time tag)" : (due - now) + " ticks from now") + ")");
                 }
+            }
+            if (!left.isEmpty()) {
+                helper.fail(Component.literal(left.size() + " of " + seen.size() + " helpers still there "
+                        + (now - cutAt[0]) + " ticks after their time was up: " + String.join("; ", left)));
+                return;
             }
             helper.succeed();
         });
