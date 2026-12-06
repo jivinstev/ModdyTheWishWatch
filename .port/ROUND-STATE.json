@@ -6203,17 +6203,30 @@
     ],
     "extra": {},
     "final": true,
-    "finished": "2026-12-06T07:05:23Z",
+    "finished": "2026-12-06T20:09:49Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "re-queued: Moddy-Worlds@1.21.11:release was retried after the ledger ran",
+    "note": "0 status update(s); 4 fix(es) for the default branch (the close lists them); refused: 5 finding(s) not ledgered: the fork has no .port/KNOWN-ISSUES.json; they are in the jobs' summaries",
     "phase": "overhead",
-    "result": {},
-    "started": "2026-12-06T07:05:10Z",
-    "status": "pending",
+    "result": {
+     "added": [],
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ledger.log",
+     "refused": [
+      "5 finding(s) not ledgered: the fork has no .port/KNOWN-ISSUES.json; they are in the jobs' summaries"
+     ],
+     "unmerged": [],
+     "upstream": [
+      "- 005abd3805 neoforge-1.21.10: behaviour inventory and its account (layer-inventory.py build, check) (1.21.10): version-specific (a file it touches differs on main), kept at its version",
+      "- fd4d3bf66a neoforge-1.21.10: REVIEW.md, re-check of the changed row at 005abd3 (keep-current round) (1.21.10): version-specific (a file it touches differs on main), kept at its version",
+      "- ef4801f77d isle 11-magician-on-the-isle: gamerule doDaylightCycle -> advance_time (1.21.11 id) (1.21.11): version-specific (a file it touches differs on main), kept at its version",
+      "- f914d072f8 1.21.11 review: re-check at ef4801f (keep-current round) (1.21.11): version-specific (a file it touches differs on main), kept at its version"
+     ]
+    },
+    "started": "2026-12-06T20:09:35Z",
+    "status": "ok",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -6245,5 +6258,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T20:09:34Z"
+ "updated_at": "2026-12-06T20:09:49Z"
 }
