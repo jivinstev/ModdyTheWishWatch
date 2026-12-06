@@ -108,9 +108,35 @@ class ModFactsTest {
         // a function id or a namespace the game does not know is never touched
         assertTrue(IdRespell.fix("function examplemod:burningarena", known, ns).clean());
         assertTrue(IdRespell.fix("summon othermod:thing", known, ns).clean());
+        // a capital in an id (a name filled back into one) is lowered; an NBT key that only looks like one is left alone
+        assertEquals("locate structure examplemod:burning_arena",
+                IdRespell.fix("locate structure examplemod:Burning_arena", known, ns).command());
+        assertTrue(IdRespell.fix("summon examplemod:ignis ~ ~ ~ {CustomName:Hello}", known, ns).clean());
         var tie = IdRespell.fix("summon examplemod:ender_guardiax", Set.of("examplemod:ender_guardian",
                 "examplemod:ender_guardiay"), Map.of("examplemod", List.of("examplemod:ender_guardian", "examplemod:ender_guardiay")));
         assertEquals(2, tie.ambiguous().get("examplemod:ender_guardiax").size());
         assertNull(ModCommandTiers.why("/examplemod revive <s:entity>", 0));
+    }
+
+    @Test
+    void namesAModThingTheWishMeansWithoutNamingTheMod() {
+        JarFacts j = JarFacts.read(fixture(), "examplemod");
+        var f = new ModFacts(j, List.of(new ModFacts.Mob("examplemod:storm", "monster", 400, 3.5, "examplemod:storm_spawn_egg", true)),
+                List.of());
+        Map<String, ModFacts> all = Map.of("examplemod", f);
+        assertEquals(List.of("examplemod:burning_arena"),
+                ModMentions.find("take me to the burning arenas", all, Set.of()).stream().map(ModMentions.Mention::id).toList());
+        assertEquals("examplemod:storm", ModMentions.find("make a big storm chase me", all, Set.of()).get(0).id());
+        assertTrue(ModMentions.find("make a big storm chase me", all, Set.of()).get(0).boss());
+        // one typo in a long word still counts
+        assertEquals("examplemod:burning_arena", ModMentions.find("go to the burnign arena", all, Set.of()).get(0).id());
+        // every word of the name must be there, and a short name alone never matches
+        assertTrue(ModMentions.find("take me to the arena", all, Set.of()).isEmpty());
+        assertTrue(ModMentions.find("give me a gem", all, Set.of()).isEmpty(), "a three-letter name is too common to match");
+        assertTrue(ModMentions.brief("build me a castle", all, Set.of()).isEmpty());
+        // a name vanilla also has is not a mention of the mod's thing
+        assertTrue(ModMentions.find("make a big storm chase me", all, Set.of("minecraft:storm")).isEmpty());
+        String b = ModMentions.brief("take me to the burning arena", all, Set.of());
+        assertTrue(b.contains("locate structure examplemod:burning_arena"), b);
     }
 }

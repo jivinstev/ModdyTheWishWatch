@@ -525,6 +525,14 @@ public final class AwaitWishTool implements McpTool {
             if (!mods.startsWith("No installed")) {
                 sb.append('\n').append(mods);
             }
+            // a wish that names a mod's thing without naming the mod ("a redstone monstrosity"): say so, or the
+            // agent builds its own (measured in real grants)
+            String named = com.moddingfromamod.modfacts.ModMentions.brief(wishText,
+                    com.moddingfromamod.modfacts.ModFactsStore.all(),
+                    com.moddingfromamod.modfacts.ModFactsStore.knownIds());
+            if (!named.isEmpty()) {
+                sb.append(named);
+            }
         }
 
         sb.append("\nDECIDE WHERE IT APPEARS FIRST: the wish is already anchored to the spot the "
