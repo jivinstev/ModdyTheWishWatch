@@ -3206,18 +3206,19 @@
     "extra": {
      "libraries": []
     },
+    "finished": "2026-12-06T05:39:49Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:freeze",
     "kind": "tool",
     "lock": false,
+    "note": "freeze moved, b33ebb1dbe3d",
     "phase": "overhead",
-    "pid": 31813,
-    "pstart": "2827048",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_freeze.log"
+    },
     "started": "2026-12-06T05:39:49Z",
-    "status": "running",
+    "status": "ok",
     "step": "freeze",
     "version": "26.3"
    },
