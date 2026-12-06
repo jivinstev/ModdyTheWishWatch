@@ -67,6 +67,11 @@ public final class ModMentions {
         return out.size() > MAX ? List.copyOf(out.subList(0, MAX)) : List.copyOf(out);
     }
 
+    /** Does this name (a character the wish names) name a creature an installed mod adds? */
+    public static boolean namesAMob(String name, Map<String, ModFacts> all, Set<String> knownIds) {
+        return name != null && find(name, all, knownIds).stream().anyMatch(m -> m.kind().equals("mob"));
+    }
+
     private static final List<String> KINDS = List.of("mob", "structure", "dimension", "item");
 
     /** The lines the agent reads with the wish, or "" when the wish names nothing a mod adds. */
