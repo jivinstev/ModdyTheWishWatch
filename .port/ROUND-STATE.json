@@ -3231,14 +3231,22 @@
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
     "extra": {},
+    "finished": "2026-12-06T05:39:59Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:pr",
     "kind": "tool",
     "lock": false,
+    "note": "#373 (keep-current/2026-12-05-26.3 -> neoforge-26.3)",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_pr.log",
+     "pr": 373,
+     "sha": "b33ebb1dbe3db17aff48e848749377e4b34e51b9",
+     "work": "keep-current/2026-12-05-26.3"
+    },
+    "started": "2026-12-06T05:39:52Z",
+    "status": "ok",
     "step": "pr",
     "version": "26.3"
    },
@@ -4023,15 +4031,19 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
+    "dispatched": "2026-12-06T05:39:52Z",
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.10:fix",
     "kind": "agent",
     "lock": false,
     "phase": "review",
+    "pstart": "2827048",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-06T05:39:52Z",
+    "status": "running",
     "step": "fix",
     "version": "1.21.10"
    },
@@ -5625,5 +5637,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T05:39:49Z"
+ "updated_at": "2026-12-06T05:39:59Z"
 }
