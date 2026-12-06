@@ -929,6 +929,7 @@ def _fill(tree, kind, form, found, kind_hits, toks=()):
                 del groups[key]
     _found_materials(slots, groups, toks)        # §4: "into honey blocks", "turns tuff"
     _found_creatures(tree, slots, groups, toks)  # : "make it rain slimes"
+    _found_whos(tree, slots, groups, toks)       # #377: "when a lunarian spawns it glows"
     ranked = sorted(_turn_groups(slots, list(groups.values()), toks),
                     key=lambda g: (g.get("yields", 0), -(g["b"] - g["a"]), -g["q"], g["a"], order[g["slot"]]))
     anchors = ANCHORS.get((kind["id"], form["id"]), ("from",))
@@ -1232,6 +1233,54 @@ def _found_creature(tree, toks, covered, at):
         for h in ix.named_hits(" ".join(toks[at:at + n]), ("MOB",), 6):
             if A.found_entry("event", "made_up", "what", "what:" + h["id"]) is not None:
                 return {"a": at, "b": at + n, "slot": "what", "q": 3, "entries": [("what:" + h["id"], 0, {}, 3)]}
+    return None
+
+
+def _found_whos(tree, slots, groups, toks):
+    """#377: the mob a rule is about, when it is not one the WHO page lists: any installed creature (never Moddy's own),
+    named exactly, in a rule whose words read a mob trigger ("when a lunarian spawns", "if a naga dies"). The first such
+    name in the wish; a longer name beats a listed mob inside it ("a sickened creeper" is not a creeper). Java:
+    Apprentice.foundWhos."""
+    if "who" not in slots or "when" not in slots:
+        return
+    mob_whens = set()
+    for e in slots["who"]["entries"]:
+        mob_whens |= set((e.get("only") or {}).get("when", []))
+    if not any(g["slot"] == "when" and any(e[0] in mob_whens for e in g["entries"]) for g in groups.values()):
+        return
+    covered = [False] * len(toks)
+    for g in groups.values():
+        if g["slot"] == "who":
+            continue                             # a listed mob inside a longer name is read anew
+        for i in range(g["a"], g["b"]):
+            covered[i] = True
+    listed = {e["id"] for e in slots["who"]["entries"]}
+    for at in range(len(toks)):
+        g = _found_who(toks, covered, at, listed)
+        if g is None:
+            continue
+        had = groups.get((g["a"], g["b"], g["slot"]))
+        if had is None:
+            groups[(g["a"], g["b"], g["slot"])] = g
+        elif g["entries"][0][0] not in [e[0] for e in had["entries"]]:
+            had["entries"].insert(0, g["entries"][0])
+        return
+
+
+def _found_who(toks, covered, at, listed):
+    if at >= len(toks) or covered[at] or toks[at] in STOP:
+        return None
+    most = 0
+    while most < 3 and at + most < len(toks) and toks[at + most] not in CONNECT and not covered[at + most]:
+        most += 1
+    ix = content_index()
+    for n in range(most, 0, -1):
+        for h in ix.named_hits(" ".join(toks[at:at + n]), ("MOB",), 6):
+            eid = "mob:" + h["id"]
+            if eid in listed:
+                return None                      # the page's own tile: the keywords read it
+            if A.found_entry("rule", "rule", "who", eid) is not None:
+                return {"a": at, "b": at + n, "slot": "who", "q": 3, "entries": [(eid, 0, {}, 3)]}
     return None
 
 
@@ -2101,6 +2150,14 @@ def is_found(tree, pick):
         and not any(e["id"] == v for e in tree.slot(pick["kind"], pick["form"], "from")["entries"])
 
 
+def _uses(pick, found_id):
+    """Does this tile name the found thing ("mob:<id>" or "item:<id>") in one of its slots, as an event's creature or a
+    rule's mob? Java: Apprentice.uses."""
+    cid = found_id.split(":", 1)[1]
+    return any(v in ("what:" + cid, "mob:" + cid) for vals in pick["picks"].values() for v in vals) \
+        and found_id not in (pick["picks"].get("from") or [])
+
+
 def with_found(tree, text, got, page):
     """The page with the found thing in it: first when it keeps more words than the top tile keeps exactly."""
     f = found(tree, text, got)
@@ -2127,6 +2184,11 @@ def with_found(tree, text, got, page):
         real = A.content_entries().get(("MOB" if fid.startswith("mob:") else "ITEM", fid.split(":", 1)[1]))
         if same and own and real and own["label"].lower() == real.lower():
             same = False
+        # #377: ...and a top tile that already USES the found thing ("rain star crawlers" is the event that drops them,
+        # "when a naga dies" the rule about one) keeps first place: the found tile is the bare thing, a later reading.
+        if _uses(top, fid):
+            m, same = -1, False
+
     key = A.pick_key(A.filled(tree, pick))
     offers = [o for o in page["offers"] if A.pick_key(A.filled(tree, o)) != key]
     layer = page.get("layer") or [[] for _ in page["offers"]]

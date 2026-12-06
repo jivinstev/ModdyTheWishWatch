@@ -53,7 +53,7 @@ public final class BuilderPaths {
         row("building/ready/scheme", true, true, "");
         row("building/ready/size", true, true, "");
         row("creature/animal/count", false, false, "how many to make is a new make, never a change of the ones he has");
-        row("creature/animal/from", false, false, "a real farm animal is a real mob: nothing of it is kept to change");
+        row("creature/animal/from", false, false, "a real creature (a farm animal, or any installed one found by name, #376) is a real mob: nothing of it is kept to change");
         row("creature/animal/mobsize", false, true, "a real farm animal is a real mob: nothing of it is kept to change");
         row("creature/animal/acts", false, false, "a real farm animal is a real mob: nothing of it is kept to change; how it acts is read when it is made");
         row("creature/ready/abilities", true, true, "");
