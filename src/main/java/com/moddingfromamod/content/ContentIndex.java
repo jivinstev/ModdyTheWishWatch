@@ -205,13 +205,34 @@ public final class ContentIndex {
         return hits.size() > limit ? List.copyOf(hits.subList(0, limit)) : List.copyOf(hits);
     }
 
+    private volatile List<String> namespaces;
+
+    /**
+     * #380: the namespaces of the installed things that are neither vanilla's nor Moddy's own, sorted: the mods a wish
+     * can name. tools/apprentice_match.py {@code _namespaces}.
+     */
+    public List<String> namespaces() {
+        List<String> have = namespaces;
+        if (have == null) {
+            java.util.TreeSet<String> out = new java.util.TreeSet<>();
+            for (Entry e : entries) {
+                out.add(namespace(e.id()));
+            }
+            out.remove("minecraft");
+            out.remove(Found.OWN.substring(0, Found.OWN.length() - 1));
+            have = List.copyOf(out);
+            namespaces = have;
+        }
+        return have;
+    }
+
     /** Does the index know this (stemmed) word? A known word is never respelt. */
     public boolean knows(String word) {
         return vocab.contains(word);
     }
 
     /** What a typed word may be: itself, and, when the index lacks it and it is no English word, its near spellings. */
-    Set<String> readings(String w) {
+    public Set<String> readings(String w) {
         Set<String> out = new LinkedHashSet<>();
         out.add(w);
         if (vocab.contains(w) || w.length() < 4 || english.contains(w)) {
@@ -241,12 +262,12 @@ public final class ContentIndex {
         return out;
     }
 
-    static String path(String id) {
+    public static String path(String id) {
         int c = id.indexOf(':');
         return c < 0 ? id : id.substring(c + 1);
     }
 
-    static String namespace(String id) {
+    public static String namespace(String id) {
         int c = id.indexOf(':');
         return c < 0 ? "minecraft" : id.substring(0, c);
     }
