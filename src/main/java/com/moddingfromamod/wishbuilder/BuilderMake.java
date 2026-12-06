@@ -632,7 +632,7 @@ public final class BuilderMake {
                         }
                         if (spec.kind() == BuilderSpec.Kind.RULE) {
                             // a rule is a lamp in his Wish Bag: use it to switch the rule off and on (#203 step 4)
-                            com.moddingfromamod.wish.RuleSwitch.pin(server, who, madeId, BuilderLowering.label(spec));
+                            com.moddingfromamod.wish.RuleSwitch.pin(server, who, madeId, ruleLabel(spec));
                         }
                     }
                     ASKED.remove(madeId);
@@ -894,6 +894,32 @@ public final class BuilderMake {
      * Does a new make of this kind go in his Wish Bag as a wish to use again? Everything kept, and a picture too (#203):
      * no world keeps one, but it is made again where he aims. A rule goes in as an on/off wish of its own.
      */
+    /**
+     * The words a rule's lamp reads: his name for it, else what it does ("Bounce up high when I jump"), never the
+     * Builder's "new rule", which every rule would share.
+     */
+    static String ruleLabel(BuilderSpec spec) {
+        if (!spec.name().isEmpty()) {
+            return spec.name();
+        }
+        String does = RuleEffects.describe(spec.opt("when"), spec.opt("does"), spec.opt("who"));
+        return does.isEmpty() ? BuilderLowering.label(spec) : does;
+    }
+
+    /**
+     * The words the rule {@code ruleId} that the Builder made for {@code who} reads ({@link #ruleLabel}), or blank when
+     * the Builder made no such rule. A lamp from before rules were described reads "new rule"; this is its own words.
+     */
+    public static String ruleLabelOf(UUID who, String ruleId) {
+        try {
+            BuilderSpecStore.Made kept = who == null || ruleId == null ? null : BuilderSpecStore.get(who.toString(), ruleId);
+            BuilderSpec spec = kept == null ? null : kept.read();
+            return spec == null || spec.kind() != BuilderSpec.Kind.RULE ? "" : ruleLabel(spec);
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
     static boolean pinsToBag(BuilderSpec spec) {
         return keepable(spec) || spec.kind() == BuilderSpec.Kind.PICTURE;
     }
