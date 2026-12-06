@@ -6237,17 +6237,22 @@
     "dirs": [],
     "dispatched": "2026-12-06T20:09:52Z",
     "extra": {},
+    "finished": "2026-12-06T20:14:21Z",
     "fixes": 0,
     "fork": "",
-    "host": "vm",
     "id": "round:close",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "overhead",
-    "pstart": "28397",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "fixed": [],
+     "summary": "/home/user/round/summaries/round_close.md"
+    },
     "started": "2026-12-06T20:10:18Z",
-    "status": "running",
+    "status": "ok",
     "step": "close",
     "version": ""
    }
@@ -6262,5 +6267,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T20:10:38Z"
+ "updated_at": "2026-12-06T20:14:21Z"
 }
