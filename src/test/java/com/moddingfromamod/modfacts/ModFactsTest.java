@@ -1,0 +1,116 @@
+package com.moddingfromamod.modfacts;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+import org.junit.jupiter.api.Test;
+
+/** The jar reader, the command rule and the id fixer, on a fixture mod written in this test (no real mod named). */
+class ModFactsTest {
+
+    static JarView fixture() {
+        Map<String, String> f = new TreeMap<>();
+        f.put("META-INF/neoforge.mods.toml", "modLoader=\"javafml\"\n[[mods]] #mandatory\nmodId=\"examplemod\"\n"
+                + "displayName=\"Example Mod\"\ndescription='''Adds a storm boss.'''\nversion=\"1.0\"\n");
+        f.put("assets/examplemod/lang/en_us.json", "{\"entity.examplemod.storm\":\"Storm\",\"item.examplemod.storm_spawn_egg\":"
+                + "\"Storm Spawn Egg\",\"item.examplemod.gem\":\"Gem\",\"block.examplemod.altar\":\"Altar\","
+                + "\"commands.examplemod.phase.success\":\"Set phase %s\",\"gui.examplemod.config.speed.description\":"
+                + "\"Evolution from phases 0 to 7\",\"item.examplemod.gem.tooltip\":\"Glows\","
+                + "\"advancements.examplemod.root.title\":\"Begin\",\"advancements.examplemod.root.description\":\"Start\","
+                + "\"advancements.examplemod.kill.title\":\"Win\",\"advancements.examplemod.kill.description\":\"Defeat it\"}");
+        f.put("data/examplemod/advancement/root.json", "{\"display\":{\"title\":{\"translate\":\"advancements.examplemod.root.title\"},"
+                + "\"description\":{\"translate\":\"advancements.examplemod.root.description\"}},\"criteria\":{\"a\":{\"trigger\":\"minecraft:tick\"}}}");
+        f.put("data/examplemod/advancement/kill.json", "// a comment line a lenient parser must skip\n{\"parent\":\"examplemod:root\","
+                + "\"display\":{\"title\":{\"translate\":\"advancements.examplemod.kill.title\"},"
+                + "\"description\":{\"translate\":\"advancements.examplemod.kill.description\"}},"
+                + "\"criteria\":{\"a\":{\"trigger\":\"minecraft:impossible\"}}}");
+        f.put("data/examplemod/worldgen/structure/burning_arena.json", "{}");
+        f.put("data/examplemod/dimension/sky.json", "{}");
+        f.put("data/examplemod/loot_table/entities/storm.json", "{\"pools\":[{\"entries\":[{\"type\":\"minecraft:item\","
+                + "\"name\":\"examplemod:gem\"}]}]}");
+        f.put("data/examplemod/neoforge/biome_modifier/spawns.json", "{\"type\":\"neoforge:add_spawns\",\"biomes\":\"#minecraft:is_forest\","
+                + "\"spawners\":{\"type\":\"examplemod:storm\",\"weight\":5}}");
+        return new JarView() {
+            @Override
+            public List<String> paths() {
+                return List.copyOf(f.keySet());
+            }
+
+            @Override
+            public byte[] read(String p) {
+                String s = f.get(p);
+                return s == null ? null : s.getBytes(StandardCharsets.UTF_8);
+            }
+        };
+    }
+
+    @Test
+    void readsWhatAJarSaysAboutItself() {
+        JarFacts j = JarFacts.read(fixture(), "examplemod");
+        assertEquals("Example Mod", j.displayName());
+        assertEquals("Adds a storm boss.", j.description());
+        assertEquals("Storm", j.mobs().get("examplemod:storm"));
+        assertEquals("Gem", j.items().get("examplemod:gem"));
+        assertEquals("Set phase %s", j.commandText().get("commands.examplemod.phase.success"));
+        assertEquals("Evolution from phases 0 to 7", j.settingsText().get("gui.examplemod.config.speed.description"));
+        assertEquals(List.of(List.of("examplemod:root", "examplemod:kill")), j.chains());
+        assertTrue(j.advancements().get("examplemod:kill").codeGranted());
+        assertEquals("Win", j.advancements().get("examplemod:kill").title());
+        assertEquals(List.of("examplemod:burning_arena"), j.structures());
+        assertEquals(List.of("examplemod:sky"), j.dimensions());
+        assertEquals(List.of("examplemod:gem"), j.drops().get("examplemod:storm"));
+        assertEquals("examplemod:storm", j.spawns().get(0).mob());
+    }
+
+    @Test
+    void rendersMobsStrongestFirstWithBossesAndCommandTiers() {
+        JarFacts j = JarFacts.read(fixture(), "examplemod");
+        var f = new ModFacts(j, List.of(new ModFacts.Mob("examplemod:storm", "monster", 400, 3.5, "examplemod:storm_spawn_egg", true)),
+                List.of(new ModFacts.Command("/examplemod phase set <storm:entity> <phase:double(0.0)>", 2,
+                        ModCommandTiers.tier("/examplemod phase set <storm:entity> <phase:double(0.0)>", 2))));
+        String r = f.render(20_000);
+        assertTrue(r.contains("examplemod:storm \"Storm\" monster hp=400 atk=3.50 BOSS egg"), r);
+        assertTrue(r.contains("[allow] /examplemod phase set"), r);
+        assertTrue(r.contains("phases 0 to 7"), r);
+        assertTrue(r.contains("examplemod:kill *: Win: Defeat it"), r);
+        assertTrue(f.oneLine().startsWith("examplemod (Example Mod): Adds a storm boss. — 1 mobs (1 bosses)"), f.oneLine());
+    }
+
+    @Test
+    void commandTiersDenyServerAndDevToolingOnly() {
+        assertEquals(ModCommandTiers.Tier.ALLOW, ModCommandTiers.tier("/examplemod phase evolve <s:entity> force", 2));
+        assertEquals(ModCommandTiers.Tier.ALLOW, ModCommandTiers.tier("/examplemod ultimateTarget chase stop <s:entity>", 2));
+        assertEquals(ModCommandTiers.Tier.DENY, ModCommandTiers.tier("/examplemod chunkLoader refresh", 2));
+        assertEquals(ModCommandTiers.Tier.DENY, ModCommandTiers.tier("/examplemod config server set <v:integer()>", 2));
+        assertEquals(ModCommandTiers.Tier.DENY, ModCommandTiers.tier("/examplemod shaderGenerator", 2));
+        assertEquals(ModCommandTiers.Tier.DENY, ModCommandTiers.tier("/examplemod give <who:entity>", 3));
+        // an ARGUMENT's name never decides: only the literal words do
+        assertEquals(ModCommandTiers.Tier.ALLOW, ModCommandTiers.tier("/examplemod boom <config:string()>", 2));
+    }
+
+    @Test
+    void respellsOneClearMatchAndLeavesTiesToTheAgent() {
+        Set<String> known = Set.of("examplemod:burning_arena", "examplemod:ignis", "examplemod:ender_golem",
+                "examplemod:ender_guardian");
+        Map<String, List<String>> ns = Map.of("examplemod", List.copyOf(known));
+        var r = IdRespell.fix("locate structure examplemod:burningarena", known, ns);
+        assertEquals("locate structure examplemod:burning_arena", r.command());
+        assertEquals(List.of("examplemod:burningarena → examplemod:burning_arena"), r.changed());
+        assertTrue(IdRespell.fix("summon examplemod:ignis ~ ~ ~", known, ns).clean());
+        assertTrue(IdRespell.fix("summon examplemod:dragon ~ ~ ~", known, ns).changed().isEmpty());
+        // a function id or a namespace the game does not know is never touched
+        assertTrue(IdRespell.fix("function examplemod:burningarena", known, ns).clean());
+        assertTrue(IdRespell.fix("summon othermod:thing", known, ns).clean());
+        var tie = IdRespell.fix("summon examplemod:ender_guardiax", Set.of("examplemod:ender_guardian",
+                "examplemod:ender_guardiay"), Map.of("examplemod", List.of("examplemod:ender_guardian", "examplemod:ender_guardiay")));
+        assertEquals(2, tie.ambiguous().get("examplemod:ender_guardiax").size());
+        assertNull(ModCommandTiers.why("/examplemod revive <s:entity>", 0));
+    }
+}

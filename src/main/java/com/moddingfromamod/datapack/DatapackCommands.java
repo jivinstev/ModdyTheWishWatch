@@ -89,6 +89,15 @@ public final class DatapackCommands {
             }
             if (!root.equals("execute")) {
                 CommandGuard.Rule r = CommandGuard.rule(root);
+                // a precompiled skeleton's placeholder (ReadyMadeSkeleton: zq…qz) is filled in later and checked then
+                if (r == null && !root.matches("zq[a-z0-9_]*qz")) {
+                    // a root no row knows: the same answer run_command gives (an installed mod's command judged from
+                    // the live command tree, anything else refused). It used to pass unjudged (core #381).
+                    String why = CommandGuard.whyModdedRefused(c);
+                    if (why != null) {
+                        return "This datapack runs `" + root + "`: " + why + " Nothing was saved. Grant the wish without it.";
+                    }
+                }
                 if (r != null && r.tier() == CommandGuard.Tier.DENY) {
                     return "This datapack runs `" + root + "`, which a wish never runs: " + r.why()
                             + ". Nothing was saved. Grant the wish without it.";

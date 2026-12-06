@@ -102,6 +102,8 @@ public class ModdingFromAModMod {
         // one line at boot saying what shape of server this is and who can join it.
         // A REPORT, deliberately not a switch -- see Deployment's javadoc and docs/DEPLOYMENTS.md.
         NeoForge.EVENT_BUS.register(com.moddingfromamod.net.Deployment.class);
+        // every installed mod's facts: read once per server start, cached per jar
+        NeoForge.EVENT_BUS.register(com.moddingfromamod.modfacts.ModFactsStore.class);
         // the dedicated server's settings, read from its file as it starts (D28).
         NeoForge.EVENT_BUS.register(com.moddingfromamod.config.ServerSettings.class);
         // A plug-in's own game-bus handlers, here where the first of them always went (a dedicated

@@ -49,6 +49,8 @@ public final class WishAgent {
                 .add(new AwaitWishTool())
                 .add(new ListWishesTool())
                 .add(new FindContentTool())
+                // right after find_content: a mod's own ids, commands and story
+                .add(new com.moddingfromamod.agent.tools.ModFactsTool())
                 .add(new LookAroundTool())
                 // NAVIGATION, not creation — and it sits HERE, with the orientation verbs
                 // and ahead of every building verb, because routing is emergent from the order the

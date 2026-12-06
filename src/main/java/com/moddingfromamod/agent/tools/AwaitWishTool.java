@@ -518,6 +518,15 @@ public final class AwaitWishTool implements McpTool {
             }
         }
 
+        // installed mods that add content, one line each: counts the game reported and each mod's own
+        // one-line description, capped, as data
+        if (com.moddingfromamod.modfacts.ModFactsStore.ready()) {
+            String mods = ModFactsTool.overview(com.moddingfromamod.modfacts.ModFactsStore.all());
+            if (!mods.startsWith("No installed")) {
+                sb.append('\n').append(mods);
+            }
+        }
+
         sb.append("\nDECIDE WHERE IT APPEARS FIRST: the wish is already anchored to the spot the "
           + "child was pointing the watch at, and that's where the sparkles are gathering. Call "
           + "conjure_at right away to LOCK that spot (or move it — e.g. up into the sky for "
