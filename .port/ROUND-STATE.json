@@ -3261,12 +3261,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:ci",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 31813,
+    "pstart": "2827048",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-06T05:40:01Z",
+    "status": "running",
     "step": "ci",
     "version": "26.3"
    },
@@ -4616,20 +4620,23 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-06T04:27:06Z",
+    "finished": "2026-12-06T05:40:51Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@26.1.2:repin",
     "kind": "tool",
     "lock": false,
-    "note": "retried at 2026-12-06T05:37:18Z: see the owner's decision in the job",
+    "note": "re-pinned jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc26.1.2",
     "phase": "overhead",
-    "pid": 31813,
-    "pstart": "2827048",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_repin.log",
+     "pins": [
+      "jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc26.1.2"
+     ],
+     "superseded_bumps": []
+    },
     "started": "2026-12-06T05:38:01Z",
-    "status": "running",
+    "status": "ok",
     "step": "repin",
     "version": "26.1.2"
    },
@@ -5637,5 +5644,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T05:39:59Z"
+ "updated_at": "2026-12-06T05:40:51Z"
 }
