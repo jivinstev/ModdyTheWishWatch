@@ -325,7 +325,7 @@
   "week": "2026-12-05"
  },
  "host": "vm",
- "pid": 286,
+ "pid": 319,
  "schema": 1,
  "state": {
   "allow": [
@@ -4801,17 +4801,36 @@
     ],
     "dispatched": "2026-12-06T06:24:26Z",
     "extra": {},
-    "finished": "2026-12-06T06:25:36Z",
+    "finished": "2026-12-06T20:09:12Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:release",
     "kind": "tool",
     "lock": false,
-    "note": "retried at 2026-12-06T20:08:47Z: see the owner's decision in the job",
+    "note": "pre-release arena-0.1.10-mc1.21.11, isle-0.1.9-mc1.21.11 (adopted arena-0.1.10-mc1.21.11: released at 101195a47c7a by run 47616892029, verified to contain the merge; adopted isle-0.1.9-mc1.21.11: released at 101195a47c7a by run 47617319017, verified to contain the merge)",
     "phase": "overhead",
-    "result": {},
-    "started": "2026-12-06T06:24:26Z",
-    "status": "pending",
+    "result": {
+     "adopted:arena": {
+      "commit": "101195a47c7a95e7f97587adbd883d638d4f32f4",
+      "run": 47616892029,
+      "tag": "arena-0.1.10-mc1.21.11"
+     },
+     "adopted:isle": {
+      "commit": "101195a47c7a95e7f97587adbd883d638d4f32f4",
+      "run": 47617319017,
+      "tag": "isle-0.1.9-mc1.21.11"
+     },
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_release.log",
+     "released_sha:arena": "101195a47c7a95e7f97587adbd883d638d4f32f4",
+     "released_sha:isle": "101195a47c7a95e7f97587adbd883d638d4f32f4",
+     "tag": "arena-0.1.10-mc1.21.11",
+     "tags": {
+      "arena": "arena-0.1.10-mc1.21.11",
+      "isle": "isle-0.1.9-mc1.21.11"
+     }
+    },
+    "started": "2026-12-06T20:09:03Z",
+    "status": "ok",
     "step": "release",
     "version": "1.21.11"
    },
@@ -6221,5 +6240,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T20:08:47Z"
+ "updated_at": "2026-12-06T20:09:12Z"
 }
