@@ -25,7 +25,8 @@ public final class IdRespell {
         }
     }
 
-    private static final Pattern ID = Pattern.compile("(?<![#\\w.:/-])([a-z0-9_.-]+):([a-z0-9_./-]+)");
+    // letters of either case: an id is always lower case, so a capital in one is a misspelling like any other
+    private static final Pattern ID = Pattern.compile("(?<![#\\w.:/-])([A-Za-z0-9_.-]+):([A-Za-z0-9_./-]+)");
     /** Words after which an id names a function, a tag or another file a datapack carries: never respelt. */
     private static final Set<String> NOT_REGISTRY = Set.of("function", "advancement", "recipe", "loot", "schedule",
             "datapack", "reload", "data", "trigger", "storage");
@@ -45,13 +46,15 @@ public final class IdRespell {
         int last = 0;
         while (m.find()) {
             String id = m.group(1) + ":" + m.group(2);
+            String ns = m.group(1).toLowerCase(java.util.Locale.ROOT);
+            String path = m.group(2).toLowerCase(java.util.Locale.ROOT);
             String before = command.substring(0, m.start()).trim();
             String prevWord = before.isEmpty() ? "" : before.substring(before.lastIndexOf(' ') + 1).toLowerCase();
-            List<String> pool = byNamespace.get(m.group(1));
+            List<String> pool = byNamespace.get(ns);
             if (known.contains(id) || pool == null || NOT_REGISTRY.contains(prevWord)) {
                 continue;
             }
-            List<String> best = closest(m.group(2), pool);
+            List<String> best = known.contains(ns + ":" + path) ? List.of(ns + ":" + path) : closest(path, pool);
             if (best.size() == 1) {
                 out.append(command, last, m.start()).append(best.get(0));
                 last = m.end();
