@@ -42,7 +42,7 @@ public final class BagStarters {
                 seed(sp);
             } catch (RuntimeException e) {
                 // a join is never refused for this; the next join tries again
-                LOGGER.warn("could not put the built-in wishes in {}'s Wish Bag: {}", sp.getGameProfile().getName(),
+                LOGGER.warn("could not put the built-in wishes in {}'s Wish Bag: {}", sp.getGameProfile().name(),
                         e.toString());
             }
         }
@@ -86,7 +86,7 @@ public final class BagStarters {
         }
         List<String> in = WishBagService.seedStarters(sp.level().getServer(), sp.getUUID(), add, plan.record());
         if (!in.isEmpty()) {
-            LOGGER.info("put {} built-in wish(es) in {}'s Wish Bag: {}", in.size(), sp.getGameProfile().getName(), in);
+            LOGGER.info("put {} built-in wish(es) in {}'s Wish Bag: {}", in.size(), sp.getGameProfile().name(), in);
         }
         return in;
     }
