@@ -5679,13 +5679,13 @@
     "extra": {},
     "finished": "2026-12-06T06:54:53Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:release",
     "kind": "tool",
     "lock": false,
-    "note": "the release run on neoforge-26.2 (port-ci-arena.yml): Port CI arena (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47619850792",
+    "note": "Moddy-Worlds@26.2_release+fix: re-run of the identical tree",
     "phase": "overhead",
+    "rerun_after_fail": "the release run on neoforge-26.2 (port-ci-arena.yml): Port CI arena (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47619850792",
     "result": {
      "after_merge:arena": [],
      "from_run:arena": null,
@@ -5693,7 +5693,7 @@
      "released_sha:arena": "51d97240fb9c0087f9a777a0b87fb6d1da6da48d"
     },
     "started": "2026-12-06T06:54:56Z",
-    "status": "running",
+    "status": "pending",
     "step": "release",
     "version": "26.2"
    },
@@ -6052,12 +6052,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.3:ci",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 31813,
+    "pstart": "2827048",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-06T06:55:39Z",
+    "status": "running",
     "step": "ci",
     "version": "26.3"
    },
@@ -6172,5 +6176,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T06:55:36Z"
+ "updated_at": "2026-12-06T06:55:39Z"
 }
