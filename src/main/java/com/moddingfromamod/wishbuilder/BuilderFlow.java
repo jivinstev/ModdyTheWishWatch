@@ -2289,7 +2289,10 @@ public final class BuilderFlow {
     PickPage foundPage() {
         List<PickPage.Tile> tiles = new ArrayList<>();
         for (BuilderFind.Result r : found) {
-            tiles.add(new PickPage.Tile(BuilderFind.tileId(r), BuilderTurnInto.tile(r), r.name(), List.of(), false));
+            // #379: a boss's tile says so: an event (or a creature make) brings just one of it
+            String name = (step == Step.EVENT_WHAT || step == Step.FROM) && BuilderEvents.boss(r.id())
+                    ? r.name() + BuilderEvents.BOSS_MARK : r.name();
+            tiles.add(new PickPage.Tile(BuilderFind.tileId(r), BuilderTurnInto.tile(r), name, List.of(), false));
         }
         tiles.add(new PickPage.Tile(BuilderFind.AGAIN_ID, BuilderFind.AGAIN_ICON,
                 found.isEmpty() ? "Try other words" : BuilderFind.AGAIN_LABEL, List.of(), false));

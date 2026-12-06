@@ -1193,7 +1193,7 @@ CREATURE_SKIP = {"of", "down", "some", "lots", "loads", "with", "the", "a", "an"
 
 def _found_creatures(tree, slots, groups, toks):
     """: a creature an event that drops creatures does not list, named exactly right after its motion word ("rain
-    slimes"): any installed creature the Find would offer (never Moddy's own, never a boss). Java:
+    slimes"): any installed creature the Find would offer (never Moddy's own; a boss too, #379). Java:
     Apprentice.foundCreatures."""
     if "what" not in slots or "motion" not in slots:
         return

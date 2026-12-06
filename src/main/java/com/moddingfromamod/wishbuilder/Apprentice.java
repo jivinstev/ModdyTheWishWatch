@@ -3261,7 +3261,7 @@ public final class Apprentice {
 
     /**
      * a creature an event that drops creatures does not list, named exactly right after its motion word ("rain
-     * slimes", "a crowd of foxes"): any installed creature the 🔍 Find would offer (never Moddy's own, never a boss).
+     * slimes", "a crowd of foxes"): any installed creature the 🔍 Find would offer (never Moddy's own; a boss too, #379).
      * tools/apprentice_match.py {@code _found_creatures}.
      */
     private static void foundCreatures(BuilderTree.Form form, Map<String, Group> groups, List<String> toks) {
