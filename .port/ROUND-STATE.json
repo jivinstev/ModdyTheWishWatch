@@ -3353,12 +3353,22 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:release",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 31813,
+    "pstart": "2827048",
+    "result": {
+     "after_merge": [],
+     "dispatched_at": "2026-12-06T06:05:34Z",
+     "dispatching_at": "2026-12-06T06:05:34Z",
+     "from_run": 47614161103,
+     "released_sha": "67b94ff20bbdfbbe53ca38a549ecbda9e63d2d2c"
+    },
+    "started": "2026-12-06T06:05:31Z",
+    "status": "running",
     "step": "release",
     "version": "26.3"
    },
@@ -4633,18 +4643,23 @@
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-06T06:07:37Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.11:gates",
     "kind": "tool",
     "lock": true,
+    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
     "phase": "overhead",
-    "pid": 31813,
-    "pstart": "2827048",
-    "result": {},
+    "result": {
+     "ci_record": true,
+     "gated_at": 1796537061.4151688,
+     "gated_head": "f914d072f8965a6fb6e27ed2069d01c4c952bc20",
+     "head_after": "f914d072f8965a6fb6e27ed2069d01c4c952bc20",
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_gates.log"
+    },
     "started": "2026-12-06T06:04:21Z",
-    "status": "running",
+    "status": "ok",
     "step": "gates",
     "version": "1.21.11"
    },
@@ -5866,5 +5881,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T06:05:28Z"
+ "updated_at": "2026-12-06T06:07:37Z"
 }
