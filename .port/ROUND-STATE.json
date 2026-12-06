@@ -4787,14 +4787,19 @@
      "from": "26.2",
      "head_cascade": false
     },
+    "finished": "2026-12-06T00:54:59Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:mergeup",
     "kind": "tool",
     "lock": false,
+    "note": "26.2 merged into neoforge-26.3, A/B green",
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@26.3_mergeup.log"
+    },
+    "started": "2026-12-06T00:50:06Z",
+    "status": "ok",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -5153,5 +5158,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T00:50:03Z"
+ "updated_at": "2026-12-06T00:54:59Z"
 }
