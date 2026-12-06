@@ -5239,7 +5239,13 @@
     "phase": "overhead",
     "pid": 31813,
     "pstart": "2827048",
-    "result": {},
+    "result": {
+     "after_merge:arena": [],
+     "dispatched_at:arena": "2026-12-06T06:35:35Z",
+     "dispatching_at:arena": "2026-12-06T06:35:35Z",
+     "from_run:arena": null,
+     "released_sha:arena": "a65ab02040c826afd9b6a7a48f6a9e413c1a11fc"
+    },
     "started": "2026-12-06T06:35:34Z",
     "status": "running",
     "step": "release",
@@ -5353,12 +5359,14 @@
      "jivinstev/Moddy-Worlds#26.2",
      "jivinstev/Moddy-Worlds!git"
     ],
+    "dispatched": "2026-12-06T06:35:38Z",
     "extra": {
      "before": "nochange",
      "from": "neoforge-26.1.2"
     },
     "finished": "2026-12-06T06:35:35Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:resync",
     "kind": "tool",
@@ -5368,8 +5376,8 @@
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.2_resync.log"
     },
-    "started": "2026-12-06T06:35:34Z",
-    "status": "failed",
+    "started": "2026-12-06T06:35:38Z",
+    "status": "running",
     "step": "resync",
     "version": "26.2"
    },
@@ -5678,18 +5686,17 @@
     },
     "finished": "2026-12-06T06:30:49Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:repin",
     "kind": "tool",
     "lock": false,
-    "note": "the fork's after_repin command `python3 tools/core-pins.py --write` failed in /home/user/Moddy-Worlds/build/fork-branches/26.3: core-pins.py exit 1: ush origin neoforge-26.3 | $ /usr/local/bin/python3 tools/core-pins.py --write | core-pins: wrote arena/core.lock | core-pins: note: arena: port-ci-arena.yml's --dep-jar pins moddingfromamod-1.0.26-mc26.3/moddingfromamod-1.0.26+mc26.3.jar e56497b504a4a9a838a47885546a0eefa2e95fb3b0dc9b8b227e4501ac0b2049 (com.moddingfromamod:moddingfromamod:1.0.23-mc26.3), not .port/26.3/branch.properties's moddingfromamod-1.0.26-mc26.3/moddingfromamod-1.0.26%2Bmc26.3.jar e56497b504a4a9a838a47885546a0eefa2e95fb3b0dc9b8b227e4501ac0b2049 (com.moddingfromamod:moddingfromamod:1.0.23-mc26.3): run MMVU's fork-branches.py ci --target 26.3 --run | core-pins: arena: the workflow pins com.moddingfromamod:moddingfromamod:1.0.23-mc26.3 from release moddingfromamod-1.0.26-mc26.3, which is not the core 1.0.23-mc26.3 for Minecraft 26.3 (shared/level.gradle reads the version from the tag) | core-pins: wrote isle/core.lock",
+    "note": "fixed by Moddy-Worlds@26.3_repin+fix; runs again",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.3_repin.log"
     },
     "started": "2026-12-06T06:30:52Z",
-    "status": "running",
+    "status": "pending",
     "step": "repin",
     "version": "26.3"
    },
@@ -6014,5 +6021,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T06:35:35Z"
+ "updated_at": "2026-12-06T06:36:58Z"
 }
