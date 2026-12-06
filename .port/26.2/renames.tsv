@@ -476,5 +476,3 @@ re:\bItems\.BLACK_BUNDLE\b	Items.DYED_BUNDLE.black()
 re:\bItems\.BLACK_WOOL\b	Items.WOOL.black()
 re:\bItems\.BLACK_BED\b	Items.BED.black()
 re:\bItems\.BLACK_DYE\b	Items.DYE.black()
-# authlib's GameProfile is a record (26.x): getName() is name(). The branch keeps getGameProfile() elsewhere.
-re:\.getGameProfile\(\)\.getName\(\)	.getGameProfile().name()
