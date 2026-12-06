@@ -53,8 +53,13 @@ public final class WishCompose {
     public static final String KEY = "wish";
     /** Said when an empty box is submitted; the box then opens again. */
     public static final String BLANK = "Type what you wish for first!";
-    /** How tall the box is, in lines. A height, not a limit ({@link TuneDialog.Words}). */
-    static final int LINES = 4;
+    /**
+     * How tall the box is, in lines. A height, not a limit ({@link TuneDialog.Words}): longer words scroll inside it.
+     * 26.3: two, not four. 26.3's dialog screen sets its contents about 8 GUI pixels lower than 1.21.8's, and at the
+     * default window (854x480, GUI scale 2) that put "Make my wish" below the dialog's visible area, where a click
+     * missed (playtest 05m on the 1.0.26 pre-release). Two lines win back 18 pixels.
+     */
+    static final int LINES = 2;
 
     // ── WHICH MAGIC, said and chosen where the wish is typed ──
     /** The dropdown's input key, and the literal its choice rides behind: {@code moddy wishbox magic <id> <words>}. */
