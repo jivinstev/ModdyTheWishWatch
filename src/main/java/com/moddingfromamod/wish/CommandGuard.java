@@ -462,6 +462,14 @@ public final class CommandGuard {
     }
 
     /**
+     * The one answer for a command root with no row: the table is an allowlist, so an unlisted root is refused on every
+     * path that runs a command for a wish ({@code run_command}, a compiled datapack), in these words.
+     */
+    public static String unlisted(String root) {
+        return "`" + root + "` is not a command a wish can run.";
+    }
+
+    /**
      * Why this command is refused, in one line for the agent, or null when it is allowed. Names the
      * row's reason, so a refusal is never "not on a list" with nothing to go on.
      */
@@ -474,7 +482,7 @@ public final class CommandGuard {
         for (int depth = 0; depth < MAX_DEPTH; depth++) {
             Rule r = rule(root(tail));
             if (r == null) {
-                return "`" + root(tail) + "` is not a command a wish can run.";
+                return unlisted(root(tail));
             }
             if (r.tier() == Tier.DENY) {
                 return "`" + r.root() + "` is never run for a wish: " + r.why() + ".";
