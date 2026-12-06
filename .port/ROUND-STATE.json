@@ -325,7 +325,7 @@
   "week": "2026-12-05"
  },
  "host": "vm",
- "pid": 8651,
+ "pid": 8675,
  "schema": 1,
  "state": {
   "allow": [
@@ -4532,7 +4532,16 @@
     "version": "26.1.2"
    },
    {
+    "answers": [
+     {
+      "at": "2026-12-06T05:37:18Z",
+      "job": "fix",
+      "step": "repin",
+      "why": "owner on plan issue #364 (comment 7452412741): retry the worlds re-pins now that mc-mod-version-upgrade #394 (main 83f0d63) makes port-ci.py exit 0 on an unchanged workflow"
+     }
+    ],
     "arg": "",
+    "attempts": 0,
     "deps": [
      "Moddy-Worlds@26.1.2:mergeup",
      "ModdyTheWishWatch@26.1.2:release"
@@ -4556,18 +4565,16 @@
      ]
     },
     "finished": "2026-12-06T04:27:06Z",
-    "fixes": 2,
+    "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:repin",
     "kind": "tool",
     "lock": false,
-    "note": "Moddy-Worlds@26.1.2_repin+fix: blocked: blocking: none -- a question for the owner, not a graded defect of the fork: the repin step cannot pass again as written, because of an MMVU tool behaviour",
+    "note": "retried at 2026-12-06T05:37:18Z: see the owner's decision in the job",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_repin.log"
-    },
+    "result": {},
     "started": "2026-12-06T04:25:46Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "repin",
     "version": "26.1.2"
    },
@@ -5575,5 +5582,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T05:37:15Z"
+ "updated_at": "2026-12-06T05:37:18Z"
 }
