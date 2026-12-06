@@ -2853,24 +2853,25 @@
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
     "extra": {},
+    "finished": "2026-12-06T05:24:35Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:release",
     "kind": "tool",
     "lock": false,
+    "note": "pre-release moddingfromamod-1.0.26-mc26.2",
     "phase": "overhead",
-    "pid": 26990,
-    "pstart": "2163918",
     "result": {
      "after_merge": [],
      "dispatched_at": "2026-12-06T04:59:07Z",
      "dispatching_at": "2026-12-06T04:59:07Z",
      "from_run": 47608460665,
-     "released_sha": "08adefe329bc6bb7cd70e913db67309c0217ea63"
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_release.log",
+     "released_sha": "08adefe329bc6bb7cd70e913db67309c0217ea63",
+     "tag": "moddingfromamod-1.0.26-mc26.2"
     },
     "started": "2026-12-06T04:59:04Z",
-    "status": "running",
+    "status": "ok",
     "step": "release",
     "version": "26.2"
    },
@@ -3080,15 +3081,19 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
+    "dispatched": "2026-12-06T05:03:12Z",
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:review",
     "kind": "agent",
     "lock": false,
     "phase": "review",
+    "pstart": "2163918",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-06T05:03:12Z",
+    "status": "running",
     "step": "review",
     "version": "26.3"
    },
@@ -5524,5 +5529,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T05:03:09Z"
+ "updated_at": "2026-12-06T05:24:35Z"
 }
