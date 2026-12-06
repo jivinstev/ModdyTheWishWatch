@@ -3297,12 +3297,19 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 31813,
+    "pstart": "2827048",
+    "result": {
+     "dispatched_at:arena": "2026-12-06T06:01:17Z",
+     "dispatched_for:arena": 47614161103
+    },
+    "started": "2026-12-06T06:01:15Z",
+    "status": "running",
     "step": "depgate",
     "version": "26.3"
    },
@@ -4479,17 +4486,44 @@
     ],
     "dispatched": "2026-12-06T05:59:30Z",
     "extra": {},
+    "finished": "2026-12-06T06:01:36Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.11:review",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "pstart": "2827048",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "c12b3f2"
+     ],
+     "findings": [
+      {
+       "failure": "functional",
+       "files": [
+        "isle/playtests/11-magician-on-the-isle.playtest"
+       ],
+       "lowest": "1.21.11",
+       "reach": "latent",
+       "title": "Isle playtest 11 still sets the camelCase game rule doDaylightCycle, renamed advance_time in 1.21.11",
+       "visibility": "invisible",
+       "workaround": "yes"
+      }
+     ],
+     "fixed": [],
+     "lowest": [
+      [
+       "isle-playtest-11-gamerule",
+       "1.21.11"
+      ]
+     ],
+     "not_ok": 1,
+     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.11_review.md"
+    },
     "started": "2026-12-06T05:59:30Z",
-    "status": "running",
+    "status": "ok",
     "step": "review",
     "version": "1.21.11"
    },
@@ -5771,5 +5805,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T06:01:13Z"
+ "updated_at": "2026-12-06T06:01:36Z"
 }
