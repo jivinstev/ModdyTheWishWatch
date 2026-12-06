@@ -4784,12 +4784,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.11:release",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 31813,
+    "pstart": "2827048",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-06T06:14:05Z",
+    "status": "running",
     "step": "release",
     "version": "1.21.11"
    },
@@ -4914,14 +4918,19 @@
      "before": "nochange",
      "from": "neoforge-1.21.11"
     },
+    "finished": "2026-12-06T06:14:08Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:resync",
     "kind": "tool",
     "lock": false,
+    "note": "fork-branches.py exit 1: fork-branches: cascade: 26.1.2: .github/workflows/port-ci-isle.yml: 26.1.2's own kept (regenerate it on neoforge-26.1.2 with tools/fork-branches.py ci if neoforge-1.21.11 changed it on purpose) | fork-branches: cascade STOPPED at 26.1.2: neoforge-1.21.11 does not merge into neoforge-26.1.2 by itself -- arena/core.lock, isle/core.lock. Merge it by hand (git checkout neoforge-26.1.2 && git merge neoforge-1.21.11), resolve, commit, put the merged data in 26.1.2's forms (python3 tools/port-sync.py --repo <its checkout> --data-forms), then: python3 tools/fork-branches.py cascade --repo /home/user/Moddy-Worlds 26.1.2..26.1.2 (or plan the whole chain first: cascade --plan, then --apply) |  | | version | result | detail | | |---|---|---| | | 26.1.2 | STOPPED: conflict | arena/core.lock, isle/core.lock |",
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_resync.log"
+    },
+    "started": "2026-12-06T06:14:05Z",
+    "status": "failed",
     "step": "resync",
     "version": "26.1.2"
    },
@@ -5907,5 +5916,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T06:14:02Z"
+ "updated_at": "2026-12-06T06:14:08Z"
 }
