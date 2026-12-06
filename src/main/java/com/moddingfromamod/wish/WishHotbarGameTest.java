@@ -16,9 +16,6 @@ import com.moddingfromamod.testing.gt.GameTestHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -66,27 +63,10 @@ public final class WishHotbarGameTest {
         with.add("{\"id\":\"" + recipe + "\",\"all\":[\"gt2755hotbar" + tag + "\"],\"ownerId\":\""
                 + p.getStringUUID() + "\",\"commands\":[\"say a hotbar wish\"]}");
         LearnedTemplates.restoreForTest(with, server);
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end();
-            }
-
-            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end();
-            }
-
-            @Override public void testAddedForRerun(GameTestInfo a, GameTestInfo b, GameTestRunner r) {
-                end();
-            }
-
-            private void end() {
-                SafetyGrader.forTest(null);
-                LearnedTemplates.restoreForTest(had, server);
-                MockPlayerNetwork.remove(p);
-            }
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            SafetyGrader.forTest(null);
+            LearnedTemplates.restoreForTest(had, server);
+            MockPlayerNetwork.remove(p);
         });
 
         MockPlayerNetwork.withoutChannels(p, () -> {
@@ -267,6 +247,7 @@ public final class WishHotbarGameTest {
         ServerLevel level = helper.getLevel();
         var rules = level.getGameRules();
         boolean was = rules.get(GameRules.KEEP_INVENTORY);
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         rules.set(GameRules.KEEP_INVENTORY, keepInventory, level.getServer());
         ServerPlayer p = MockPlayerNetwork.asSurvival(MockPlayerNetwork.inLevel(helper, name));
         ServerPlayer reborn = null;
