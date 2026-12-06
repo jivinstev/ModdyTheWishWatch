@@ -2855,12 +2855,22 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:release",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 26990,
+    "pstart": "2163918",
+    "result": {
+     "after_merge": [],
+     "dispatched_at": "2026-12-06T04:59:07Z",
+     "dispatching_at": "2026-12-06T04:59:07Z",
+     "from_run": 47608460665,
+     "released_sha": "08adefe329bc6bb7cd70e913db67309c0217ea63"
+    },
+    "started": "2026-12-06T04:59:04Z",
+    "status": "running",
     "step": "release",
     "version": "26.2"
    },
@@ -2993,14 +3003,20 @@
       }
      ]
     },
+    "finished": "2026-12-06T04:59:10Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:resync",
     "kind": "tool",
     "lock": false,
+    "note": "neoforge-26.2 brought up again: nothing shipped changed; post-merge: nothing to run (java-port-26.3 is still at 393b8070822b)",
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_resync.log",
+     "moved": []
+    },
+    "started": "2026-12-06T04:59:05Z",
+    "status": "ok",
     "step": "resync",
     "version": "26.3"
    },
@@ -5497,5 +5513,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T04:59:02Z"
+ "updated_at": "2026-12-06T04:59:10Z"
 }
