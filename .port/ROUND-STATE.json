@@ -1625,14 +1625,19 @@
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-06T01:50:52Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:reviewref",
     "kind": "tool",
     "lock": false,
+    "note": "a fresh review: REVIEW.md 244 file(s) changed since 19c6c4dd, e.g. gradle.properties: re-review and name the new commit",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_reviewref.log"
+    },
+    "started": "2026-12-06T01:49:19Z",
+    "status": "ok",
     "step": "reviewref",
     "version": "1.21.11"
    },
@@ -5231,5 +5236,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T01:49:17Z"
+ "updated_at": "2026-12-06T01:50:52Z"
 }
