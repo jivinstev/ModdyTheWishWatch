@@ -4066,15 +4066,41 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
+    "dispatched": "2026-12-06T05:40:59Z",
     "extra": {},
+    "finished": "2026-12-06T05:42:19Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:recheck",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "blocking": [],
+     "commits": [
+      "fd4d3bf"
+     ],
+     "findings": [
+      {
+       "failure": "functional",
+       "files": [
+        ".port/INVENTORY.json",
+        ".port/1.21.10/INVENTORY-CHECK.json"
+       ],
+       "lowest": "1.21.10",
+       "reach": "normal",
+       "title": "Behaviour inventory is empty: layer-inventory.py scans only a root src/, so the per-world hooks (arena/src, isle/src, shared/src) are unaccounted",
+       "visibility": "invisible",
+       "workaround": "yes"
+      }
+     ],
+     "fixed": [],
+     "not_ok": 1,
+     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.10_recheck.md"
+    },
+    "started": "2026-12-06T05:40:59Z",
+    "status": "ok",
     "step": "recheck",
     "version": "1.21.10"
    },
@@ -4978,16 +5004,19 @@
     "finished": "2026-12-06T05:31:45Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.2:repin",
     "kind": "tool",
     "lock": false,
     "note": "fixed by Moddy-Worlds@26.2_repin+fix; runs again",
     "phase": "overhead",
+    "pid": 31813,
+    "pstart": "2827048",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.2_repin.log"
     },
-    "started": "2026-12-06T05:31:48Z",
-    "status": "pending",
+    "started": "2026-12-06T05:40:59Z",
+    "status": "running",
     "step": "repin",
     "version": "26.2"
    },
@@ -5650,5 +5679,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T05:40:57Z"
+ "updated_at": "2026-12-06T05:42:19Z"
 }
