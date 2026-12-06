@@ -2091,6 +2091,23 @@ public final class Apprentice {
         return s != null && s.isFound(pick.first("from"));
     }
 
+    /**
+     * Does this tile name the found thing ({@code mob:<id>}, {@code item:<id>}) in one of its slots, as an event's
+     * creature or a rule's mob, without being the found tile itself? tools/apprentice_match.py {@code _uses}.
+     */
+    static boolean uses(Pick pick, String foundId) {
+        String cid = foundId.substring(foundId.indexOf(':') + 1);
+        if (pick.picks().getOrDefault("from", List.of()).contains(foundId)) {
+            return false;
+        }
+        for (List<String> vals : pick.picks().values()) {
+            if (vals.contains("what:" + cid) || vals.contains("mob:" + cid)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The page with the found thing in it: first when it keeps more words than the top tile keeps exactly. */
     private Paged withFound(Keywords got, Answer page) {
         FoundThing f = found(got, null);
@@ -2139,6 +2156,13 @@ public final class Apprentice {
                     ? com.moddingfromamod.content.ContentIndex.Kind.MOB : com.moddingfromamod.content.ContentIndex.Kind.ITEM,
                     fid.substring(fid.indexOf(':') + 1));
             if (same && own != null && real != null && own.label().toLowerCase(Locale.ROOT).equals(real.toLowerCase(Locale.ROOT))) {
+                same = false;
+            }
+            // #377: ...and a top tile that already USES the found thing ("rain star crawlers" is the event that drops
+            // them, "when a naga dies" the rule about one) keeps first place: the found tile is the bare thing, a later
+            // reading.
+            if (uses(top, fid)) {
+                m = -1;
                 same = false;
             }
         }
@@ -2521,6 +2545,7 @@ public final class Apprentice {
         });
         foundMaterials(form, groups, toks);   // §4: "into honey blocks", "turns tuff"
         foundCreatures(form, groups, toks);   //: "make it rain slimes"
+        foundWhos(form, groups, toks);        // #377: "when a lunarian spawns it glows"
         List<Group> ranked = turnGroups(form, new ArrayList<>(groups.values()), toks);
         ranked.sort(Comparator.<Group>comparingInt(g -> g.yields).thenComparingInt(g -> -(g.b - g.a)).thenComparingInt(g -> -g.q)
                 .thenComparingInt(g -> g.a).thenComparingInt(g -> order.get(g.slot)));
@@ -3021,6 +3046,82 @@ public final class Apprentice {
                 had.entries.add(0, g.entries.get(0));   // the creature first: after "rain" it is what falls
             }
         }
+    }
+
+    /**
+     * #377: the mob a rule is about, when it is not one the WHO page lists: any installed creature (never Moddy's own),
+     * named exactly, in a rule whose words read a mob trigger ("when a lunarian spawns", "if a naga dies"). The first such
+     * name in the wish; a longer name beats a listed mob inside it ("a sickened creeper" is not a creeper).
+     * tools/apprentice_match.py {@code _found_whos}.
+     */
+    private static void foundWhos(BuilderTree.Form form, Map<String, Group> groups, List<String> toks) {
+        BuilderTree.Slot who = form.slot("who");
+        if (who == null || form.slot("when") == null) {
+            return;
+        }
+        Set<String> mobWhens = new HashSet<>();
+        Set<String> listed = new HashSet<>();
+        for (BuilderTree.Entry e : who.entries()) {
+            mobWhens.addAll(e.only().getOrDefault("when", List.of()));
+            listed.add(e.id());
+        }
+        boolean mobTrigger = false;
+        for (Group g : groups.values()) {
+            if (g.slot.equals("when") && g.entries.stream().anyMatch(h -> mobWhens.contains(h.entry()))) {
+                mobTrigger = true;
+            }
+        }
+        if (!mobTrigger) {
+            return;
+        }
+        boolean[] covered = new boolean[toks.size()];
+        for (Group g : groups.values()) {
+            if (g.slot.equals("who")) {
+                continue;   // a listed mob inside a longer name is read anew
+            }
+            for (int i = g.a; i < g.b; i++) {
+                covered[i] = true;
+            }
+        }
+        for (int at = 0; at < toks.size(); at++) {
+            Group g = foundWho(who, toks, covered, at, listed);
+            if (g == null) {
+                continue;
+            }
+            Group had = groups.get(g.a + ":" + g.b + ":" + g.slot);
+            if (had == null) {
+                groups.put(g.a + ":" + g.b + ":" + g.slot, g);
+            } else if (had.entries.stream().noneMatch(h -> h.entry().equals(g.entries.get(0).entry()))) {
+                had.entries.add(0, g.entries.get(0));
+            }
+            return;
+        }
+    }
+
+    private static Group foundWho(BuilderTree.Slot who, List<String> toks, boolean[] covered, int at, Set<String> listed) {
+        if (at >= toks.size() || covered[at] || STOP.contains(toks.get(at))) {
+            return null;
+        }
+        int most = 0;
+        while (most < 3 && at + most < toks.size() && !CONNECT.contains(toks.get(at + most)) && !covered[at + most]) {
+            most++;
+        }
+        com.moddingfromamod.content.ContentIndex ix = com.moddingfromamod.content.Found.index();
+        for (int n = most; n >= 1; n--) {
+            String words = String.join(" ", toks.subList(at, at + n));
+            for (var h : ix.named(words, Set.of(com.moddingfromamod.content.ContentIndex.Kind.MOB), 6)) {
+                String id = "mob:" + h.entry().id();
+                if (listed.contains(id)) {
+                    return null;   // the page's own tile: the keywords read it
+                }
+                if (who.entry(id) != null) {
+                    Group g = new Group(at, at + n, "who", 3);
+                    g.entries.add(new Hit(id, 0, Map.of(), 3));
+                    return g;
+                }
+            }
+        }
+        return null;
     }
 
     /** The words between a motion and the creature it drops: "rain OF slimes", "raining DOWN pigs". */

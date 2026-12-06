@@ -40,7 +40,8 @@ HOLDOUT = os.path.join(os.path.dirname(DATA), "holdout")           # held-out no
 # creature ("mob:<id>") and Supplies any installed item ("item:<id>"), as content/ContentIndex finds them (the same
 # search the Magician's find_content uses). The entry is made up from the index: its label is the thing's English name.
 # The Java twin is BuilderTree.found.
-FOUND = {("creature", "animal", "from"): ("mob:", "MOB"), ("supplies", "ready", "from"): ("item:", "ITEM")}
+FOUND = {("creature", "animal", "from"): ("mob:", "MOB"), ("supplies", "ready", "from"): ("item:", "ITEM"),
+         ("rule", "rule", "who"): ("mob:", "MOB")}     # #377: a rule may be about any installed creature
 OWN = "moddingfromamod:"                 # never Moddy's own things (his watch, a wish carrier): those are made, not found
 _CONTENT = None
 
@@ -142,6 +143,14 @@ def _bosses():
     return set((t.data.get("counts") or {}).get("members", {}).get("boss", []))
 
 
+def _mob_whens():
+    """The triggers a rule's mob follows (the WHO page's own tiles say: "when:mob_spawns", "when:mob_dies")."""
+    out = []
+    for e in load_tree().slot("rule", "rule", "who")["entries"]:
+        out += [w for w in (e.get("only") or {}).get("when", []) if w not in out]
+    return out
+
+
 def found_entry(kind, form, slot, eid):
     if kind == "event" and slot == "what" and eid and eid.startswith("what:"):   # : "it rains slimes"
         cid = eid[len("what:"):]
@@ -164,6 +173,8 @@ def found_entry(kind, form, slot, eid):
     name = content_entries().get((rule[1], cid))
     if name is None:
         return None
+    if (kind, form, slot) == ("rule", "rule", "who"):     # #377: as the listed mobs are, after a mob trigger only
+        return {"id": eid, "label": name, "words": [], "only": {"when": _mob_whens()}}
     import english                       # : "3 real foxes" (Java: Found.facts through English.plural)
     facts = {"found": "1", "one": name.lower(), "many": english.plural(name, rule[1] == "MOB").lower(), "usual": "1",
              "most": "64"}

@@ -1306,18 +1306,42 @@ public final class BuilderFlow {
 
     /**
      * (any creature in the game, vanilla and mods): any
-     * installed creature found by name ({@code content/Found}, the Magician's own search), on a world that offers real
-     * animals at all.
+     * installed creature found by name ({@code content/Found}, the Magician's own search), bosses included, on a world
+     * that offers real mobs at all ({@link BuilderAllowlist#offersFoundMobs}).
      */
     boolean foundMob(String id) {
-        return kind == BuilderSpec.Kind.CREATURE && !animalIds().isEmpty() && Catalogue.prefix(id).equals("mob")
-                && !id.substring(4).startsWith(com.moddingfromamod.content.Found.OWN)
-                && com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB, id.substring(4)) != null;
+        return kind == BuilderSpec.Kind.CREATURE && allow.foundMobOk(id);   // #376: not only where farm animals are
+    }
+
+    /** #377: any installed creature found by name as the mob a rule is about (the WHO page's 🔍 Find, the Apprentice). */
+    boolean foundWho(String id) {
+        return kind == BuilderSpec.Kind.RULE && mobTrigger() && allow.foundMobOk(id);
+    }
+
+    /**
+     * A real mob's tile icon: its spawn egg. A vanilla mob's egg is named for it; a mod's creature with no egg item
+     * installed under that name (a boss, often) is paper (#377).
+     */
+    static String mobIcon(String mob) {
+        String id = mob.contains(":") ? mob : "minecraft:" + mob;
+        String egg = id + "_spawn_egg";
+        if (id.startsWith("minecraft:")
+                || com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.ITEM, egg) != null) {
+            return egg;
+        }
+        return "minecraft:paper";
     }
 
     /** "Real cows", the tile's words. */
     static String animalLabel(String mobId) {
         String m = mobId.substring(mobId.lastIndexOf(':') + 1);
+        String ns = mobId.startsWith("mob:") ? Catalogue.bare(mobId) : mobId;
+        if (ns.contains(":") && !ns.startsWith("minecraft:")) {   // #376: a mod's creature by its English name
+            String name = com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB, ns);
+            if (name != null) {
+                return "Real " + English.plural(name, true);
+            }
+        }
         return "Real " + animalWord(m, 2);
     }
 
@@ -1333,8 +1357,7 @@ public final class BuilderFlow {
 
     String iconFor(String preset) {
         if (Catalogue.prefix(preset).equals("mob")) {   //: a real animal is its own spawn egg (paper if none)
-            String mob = Catalogue.bare(preset);
-            return (mob.contains(":") ? mob : "minecraft:" + mob) + "_spawn_egg";
+            return mobIcon(Catalogue.bare(preset));
         }
         String id = preset.substring(preset.indexOf('/') + 1);
         if (preset.startsWith("species/")) {
@@ -1548,11 +1571,21 @@ public final class BuilderFlow {
     List<PickPage.Tile> whoTiles() {
         List<PickPage.Tile> out = new ArrayList<>();
         for (String id : whoIds()) {
-            String m = id.substring("mob:minecraft:".length());
-            out.add(PickPage.Tile.of(id, "minecraft:" + m + "_spawn_egg",
-                    Character.toUpperCase(m.charAt(0)) + m.substring(1) + "s"));
+            out.add(PickPage.Tile.of(id, mobIcon(Catalogue.bare(id)), whoLabel(id)));
         }
         return out;
+    }
+
+    /** "Cows" for {@code mob:minecraft:cow}; a found creature by its English name, made plural (#377). */
+    static String whoLabel(String id) {
+        String mob = Catalogue.bare(id);
+        String name = mob.startsWith("minecraft:") ? null
+                : com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB, mob);
+        if (name != null) {
+            return English.plural(name, true);
+        }
+        String m = mob.substring(mob.indexOf(':') + 1);
+        return Character.toUpperCase(m.charAt(0)) + m.substring(1) + "s";
     }
 
     boolean mobTrigger() {
@@ -2112,7 +2145,7 @@ public final class BuilderFlow {
                 }
             }
             case WHO -> {
-                if (!whoIds().contains(id)) {
+                if (!whoIds().contains(id) && !foundWho(id)) {
                     return refused("That isn't on this world's Builder.");
                 }
                 who = id;
@@ -2150,7 +2183,10 @@ public final class BuilderFlow {
 
     // ------------------------------------------------------------------: the 🔍 Find
 
-    /** Does this page have a 🔍 Find? The Turn-into pages, the Supplies page, and the item pages (#239). */
+    /**
+     * Does this page have a 🔍 Find? The Turn-into pages, the Supplies page, the item pages (#239), a creature's FROM
+     * (#376) and a rule's WHO (#377).
+     */
     public boolean findable() {
         return switch (step) {
             case SHAPE -> !shapeTiles().isEmpty();
@@ -2158,6 +2194,8 @@ public final class BuilderFlow {
             case TURN_FROM, TURN_TO -> BuilderItemPowers.stock(itemShape) != null;
             case SUPPLY_CATEGORY -> true;
             case EVENT_WHAT -> dropsCreatures();   //: "it rains slimes"
+            case FROM -> kind == BuilderSpec.Kind.CREATURE && allow.offersFoundMobs();   // #376: any creature, a mod's too
+            case WHO -> allow.offersFoundMobs();                                         // #377: a rule about any mob
             default -> false;
         };
     }
@@ -2198,7 +2236,8 @@ public final class BuilderFlow {
             return new Outcome(step, false, "");
         }
         findWords = words.length() > BuilderFind.MAX_TYPED ? words.substring(0, BuilderFind.MAX_TYPED) : words;
-        found = step == Step.EVENT_WHAT ? BuilderFind.searchCreatures(findWords, this::findFits)
+        found = step == Step.EVENT_WHAT || step == Step.FROM || step == Step.WHO
+                ? BuilderFind.searchCreatures(findWords, this::findFits)
                 : BuilderFind.search(findWords, this::findFits);
         return new Outcome(step, false, "");
     }
@@ -2224,6 +2263,8 @@ public final class BuilderFlow {
             }
             case SUPPLY_CATEGORY -> r.item() && allow.offers(BuilderSupplies.supply(BuilderSupplies.FOUND_PREFIX + r.id()));
             case EVENT_WHAT -> dropsCreatures() && BuilderEvents.found(r.id()) != null;   //
+            case FROM -> foundMob("mob:" + r.id());   // #376: any installed creature, bosses included
+            case WHO -> foundWho("mob:" + r.id());    // #377
             // #239: an item this world offers, a stock one (by the real item it is) or any other Minecraft item
             case SHAPE, ITEM_ANY_GROUP -> r.item() && (stockFor(r.id()) != null
                     || (step == Step.ITEM_ANY_GROUP || !anyGroupTiles().isEmpty())
@@ -2283,6 +2324,7 @@ public final class BuilderFlow {
             case TURN_TO -> press(BuilderTurnInto.TO_PREFIX + BuilderTurnInto.FOUND + r.id());
             case SUPPLY_CATEGORY -> press(BuilderSupplies.FOUND_PREFIX + r.id());
             case EVENT_WHAT -> press("what:" + r.id());   //
+            case FROM, WHO -> press("mob:" + r.id());     // #376, #377: the press a real mob's tile is
             case SHAPE, ITEM_ANY_GROUP -> {
                 // the same press a tile of the item's own page is, so Back and an edit walk the way a pick does
                 String stock = stockFor(r.id());

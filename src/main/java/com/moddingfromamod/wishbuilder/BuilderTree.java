@@ -71,7 +71,8 @@ public final class BuilderTree {
 
         /**
          *: besides the picks it lists, a real animal's From takes any installed creature
-         * ({@code mob:<id>}) and a Supplies' From any installed item ({@code item:<id>}), as
+         * ({@code mob:<id>}), a rule's Who any installed creature (#377) and a Supplies' From any installed item
+         * ({@code item:<id>}), as
          * {@link com.moddingfromamod.content.Found} finds them. The entry is made up: its label is the thing's
          * English name. tools/apprentice_lib.py {@code found_entry} is the twin.
          */
@@ -82,6 +83,12 @@ public final class BuilderTree {
             if (id != null && this.id.equals("what") && id.startsWith("what:")) {   //: "it rains slimes"
                 BuilderEvents.What w = BuilderEvents.found(id.substring("what:".length()));
                 return w == null ? null : new Entry(id, w.label(), w.words(), Map.of("motion", BuilderEvents.dropMotions()), Map.of());
+            }
+            if (id != null && this.id.equals("who") && id.startsWith("mob:") && !entries.isEmpty()) {
+                // #377: a rule may be about any installed creature, after a mob trigger as the listed mobs are
+                String name = com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB,
+                        id.substring("mob:".length()));
+                return name == null ? null : new Entry(id, name, List.of(), entries.get(0).only(), Map.of());
             }
             if (!this.id.equals("from") || id == null) {
                 return null;
