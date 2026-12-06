@@ -109,12 +109,15 @@ public final class DatapackCommands {
                     return null;   // a skeleton's placeholder for lines filled in later (and checked then)
                 }
                 if (r == null) {
-                    // #381: the table is an allowlist on every path. A root with no row (another mod's command,
-                    // or one a new Minecraft added) is refused here exactly as run_command refuses it.
-                    return "This datapack runs a command that is refused: " + CommandGuard.unlisted(root)
-                            + " Nothing was saved. Grant the wish without it.";
+                    // #381: the table is an allowlist on every path. A root with no row is answered as run_command
+                    // answers it: an installed mod's command judged from the live command tree, anything else refused.
+                    String why = CommandGuard.whyModdedRefused(c);
+                    if (why != null) {
+                        return "This datapack runs a command that is refused: " + why
+                                + " Nothing was saved. Grant the wish without it.";
+                    }
                 }
-                if (r.tier() == CommandGuard.Tier.DENY) {
+                if (r != null && r.tier() == CommandGuard.Tier.DENY) {
                     return "This datapack runs `" + root + "`, which a wish never runs: " + r.why()
                             + ". Nothing was saved. Grant the wish without it.";
                 }
