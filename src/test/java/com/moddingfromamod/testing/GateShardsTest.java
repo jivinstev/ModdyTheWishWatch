@@ -73,7 +73,8 @@ class GateShardsTest {
             "AgentSessionGameTest",        // the agent pool starts, counts and stops
             "ChildSafetyEnforceGameTest",  // the enforcement point a child's words cross
             "McpGameTest",                 // the MCP protocol the whole agent speaks
-            "ConcurrentWishGameTest");     // two wishes at once -- where a green suite lies most easily
+            "ConcurrentWishGameTest",      // two wishes at once -- where a green suite lies most easily
+            "JoinCompatGameTest");         // a friend on another Moddy release can still join (registries, channels)
 
     /**
      * A cap.

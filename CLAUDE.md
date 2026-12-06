@@ -183,6 +183,11 @@ or internal-seam row in `docs/EXTENDING.md` in the same change, and so does a ne
   `ui/MenuKit`.** `MenuMappingTest` fails a dialog or a clickable chest built any other way.
 - **The typed-wish tier is the Magician.** Player-facing text says Apprentice and Magician, never "Wish Wizard"
   (`MagicianNameTest`). A wizard a player wishes for is content and keeps its name.
+- **A friend on another Moddy release must still be able to join.** Each player keeps his own copy, so never add, remove
+  or change a synced registry entry, a block's properties, our entities' synced data, or a channel's version or
+  direction, and never make a channel required: `JoinCompatGameTest` (ci shard) fails it against
+  `testing/JoinCompat.COMMITTED`, and that list changes only with the owner's decision
+  ([`docs/RELEASING.md`](docs/RELEASING.md), "Join compatibility").
 - **A Builder or Apprentice make is local only: no model and no web call.** Every make, the Apprentice's reading of
   typed words and the re-wish reader run inside `marshal/LocalOnly`, which refuses and records any such call (only
   the hand-off to the Magician steps outside); `BuilderMakeGameTest` and `ApprenticeGameTest` require none. Code that opens an HTTP connection, starts a process or calls a model asks `LocalOnly.refuse(…)` first or
