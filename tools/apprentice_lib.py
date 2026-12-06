@@ -138,10 +138,6 @@ def drop_motions(tree=None):
     return _DROPS
 
 
-def _bosses():
-    t = load_tree()
-    return set((t.data.get("counts") or {}).get("members", {}).get("boss", []))
-
 
 def _mob_whens():
     """The triggers a rule's mob follows (the WHO page's own tiles say: "when:mob_spawns", "when:mob_dies")."""
@@ -157,7 +153,7 @@ def found_entry(kind, form, slot, eid):
         if cid.startswith(OWN) or ":" not in cid:
             return None
         name = content_entries().get(("MOB", cid))
-        if name is None or (cid.startswith("minecraft:") and cid.split(":", 1)[1] in _bosses()):
+        if name is None:                 # #379: a boss too (the event brings one: SpawnBudget)
             return None
         import english
         many = english.plural(name, True)
