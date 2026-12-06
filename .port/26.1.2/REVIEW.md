@@ -13,9 +13,9 @@ reviewer may add `missing` (a file that should exist) and `shared` (a shared hel
 the reviewing agent, distinct from the fixer; `commit` is the commit reviewed (`git rev-parse --short HEAD`).
 tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never changes a verdict.
 
-- reviewer: fresh agent (job ModdyTheWishWatch@26.1.2_review, a fresh-context worker of round session session_01Cvm3m5znDbzA2cZywmhugK), not the fixer (6b68f6d0, 77ec4dcf, cc8321b4 were other jobs'); the six new rows reviewed against neoforge-1.21.11 at merge-base 963403d7, and every earlier `changed` row whose diff against the parent moved since 8c7a103c re-read (SavedDataTypes, ModdingFromAModMod, ItemBaseRegistry, leak-scan.py, test-leak-scan.py; the rest unchanged by patch-id); earlier rows by the earlier reviewers
-- date: 2026-12-05
-- commit: cc8321b4
+- reviewer: fresh agent (job ModdyTheWishWatch@26.1.2_review, a fresh-context worker of round session session_01Cvm3m4KS56N1qWAJ4Yvbw7), not the fixer (2e974791, 78a7d64a, add2e505 were other jobs'); the change since cc8321b4 is the cascade of neoforge-1.21.11 (merge-base now fe8bbf5a, was 963403d7): every row's diff against the parent compared by patch-id at both merge-bases; six moved (SavedDataPathGameTest, EventWhenGameTest, MagicBlockGameTest, StrongerWhenGameTest, BuilderRuleGameTest, BuilderWorkingBuildsGameTest) and were re-read, SavedDataPathGameTest (26.1.2's own test, no row) only gained a clock-id: ok marker whose reason holds (a reused world keeps the 26.1-path store, so the nanoTime name stays); one file is new to the diff (bag/BagStartersGameTest.java: ClickType->ContainerInput only, a renames.tsv row, so no row), the rest unchanged; earlier rows by the earlier reviewers
+- date: 2026-12-06
+- commit: 0494c913
 
 | kind | file | verdict | note |
 |---|---|---|---|
@@ -55,7 +55,7 @@ tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never c
 | changed | src/main/java/com/moddingfromamod/event/catching/Effects.java | ok | only 26.1 API renames: level.random->getRandom(). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/event/design/EventDesigns.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/event/design/EventToolGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
-| changed | src/main/java/com/moddingfromamod/event/design/EventWhenGameTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/event/design/EventWhenGameTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. Re-check at 0494c913: the port lines are unchanged; only their context moved with the authors' new line (cascade decision 36ee8dfa/e98da29a). |
 | changed | src/main/java/com/moddingfromamod/event/motion/VortexMotion.java | ok | only 26.1 API renames: #dirt->#substrate_overworld (same ten blocks); Transformation record accessors. Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/gatec/ClientHarness.java | ok | getToUpload() gone in 26.1 (commented; compile queue is the remaining idle signal); LevelSettings takes DifficultySettings and no GameRules - the old ClientWorlds.rules() was the defaults anyway, so nothing lost (rules() is now unused, a harmless test-harness leftover). |
 | changed | src/main/java/com/moddingfromamod/gatec/ItemModelProbe.java | ok | pickParticleIcon->pickParticleMaterial().sprite(); same sprite name. |
@@ -78,7 +78,7 @@ tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never c
 | changed | src/main/java/com/moddingfromamod/item/Grapple.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/item/Locate.java | ok | generateStructures read from getWorldGenSettings().options() (moved off WorldData); same flag. |
 | changed | src/main/java/com/moddingfromamod/item/LocateGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
-| changed | src/main/java/com/moddingfromamod/item/MagicBlockGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/MagicBlockGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. Re-check at 0494c913: the authors' new markers()/anchorsLeft() lambdas take the same getTags()->entityTags() rename (2e974791); nothing else differs. |
 | changed | src/main/java/com/moddingfromamod/item/MineArea.java | ok | re-check at dd8f5a7: aa58862 removed the unused BlockEvent import; nothing else in the file names BlockEvent (onBreak takes the fully named BreakBlockEvent), hook unchanged. |
 | changed | src/main/java/com/moddingfromamod/item/ModItems.java | ok | registerItem takes a Properties supplier in NeoForge 26.1; same properties. |
 | changed | src/main/java/com/moddingfromamod/item/OffhandClickMatrixGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
@@ -90,7 +90,7 @@ tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never c
 | changed | src/main/java/com/moddingfromamod/item/Reveal.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/item/RevealGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/item/StrongerWhen.java | ok | day time via mv.DayTime; rain/thunder from getWeatherData() (moved off LevelData). Reads p.level() where the local l is the same level - style only. |
-| changed | src/main/java/com/moddingfromamod/item/StrongerWhenGameTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/item/StrongerWhenGameTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. Re-check at 0494c913: the authors' TestIds.id name and flake-hygiene markers are carried (2e974791, add2e505); the port lines are still only mv.DayTime. One cosmetic leftover: the TestIds import sits after MockPlayerNetwork where the parent has it first (a merge side kept), behaviour-neutral. |
 | changed | src/main/java/com/moddingfromamod/item/Tidy.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/item/Trail.java | ok | only 26.1 API renames: level.random->getRandom(). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/item/VanillaCarrierAbilityGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(); interactOn through mv.Interact (26.1 hit-location argument, box centre). Behaviour kept. |
@@ -198,9 +198,9 @@ tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never c
 | changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderEditGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderEventGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderMaxProbe.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
-| changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderRuleGameTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderRuleGameTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. Re-check at 0494c913: the port lines are unchanged; only their context moved with the authors' new line (cascade decisions 78a7d64a). |
 | changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderSpikesGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
-| changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderWorkingBuildsGameTest.java | ok | only 26.1 API renames: #dirt->#substrate_overworld (same ten blocks); level.random->getRandom(); FarmBlock->FarmlandBlock. Behaviour kept. |
+| changed | src/main/java/com/moddingfromamod/wishbuilder/BuilderWorkingBuildsGameTest.java | ok | only 26.1 API renames: #dirt->#substrate_overworld (same ten blocks); level.random->getRandom(); FarmBlock->FarmlandBlock. Behaviour kept. Re-check at 0494c913: the same +/- lines, only their position moved with the authors' change. |
 | changed | src/main/java/com/moddingfromamod/world/ClampRuleGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/world/GoalGuide.java | ok | advancement icon is an ItemStackTemplate: item().value(), same id. |
 | changed | src/main/java/com/moddingfromamod/world/ReplayWorldRulesGameTest.java | ok | only 26.1 API renames: day time/weather through mv.DayTime (26.1 world clock, server weather). Behaviour kept. |

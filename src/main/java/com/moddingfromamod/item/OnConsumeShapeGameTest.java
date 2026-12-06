@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -101,7 +102,7 @@ public final class OnConsumeShapeGameTest {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper);
         p.setGameMode(GameType.SURVIVAL);
-        ItemStack stack = made(helper, p, name + " " + helper.getLevel().getGameTime(), "on_consume", base, count);
+        ItemStack stack = made(helper, p, name + TestIds.id(" "), "on_consume", base, count);
         if (stack.isEmpty()) {
             MockPlayerNetwork.remove(p);
             return;
@@ -142,7 +143,7 @@ public final class OnConsumeShapeGameTest {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper);
         p.setGameMode(GameType.SURVIVAL);
-        ItemStack stack = made(helper, p, "Heal Cookie " + helper.getLevel().getGameTime(), "on_consume",
+        ItemStack stack = made(helper, p, TestIds.id("Heal Cookie "), "on_consume",
                 "minecraft:cookie", 2);
         if (stack.isEmpty()) {
             MockPlayerNetwork.remove(p);
@@ -192,7 +193,7 @@ public final class OnConsumeShapeGameTest {
             return;
         }
         JsonObject o = new JsonObject();
-        o.addProperty("name", "Ride Cookie " + helper.getLevel().getGameTime());
+        o.addProperty("name", TestIds.id("Ride Cookie "));
         o.addProperty("icon", "wand");
         o.addProperty("colour", "#FFAA00");
         o.addProperty("shape", "held");

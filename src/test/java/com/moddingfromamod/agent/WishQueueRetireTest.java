@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * <b>A worker the pool stops while it is parked can never take a wish</b>.
  *
- * <p>{@code claude stop} ends the CLI, not the MCP handler thread blocked in its {@code await_wish}.
+ * <p>Stopping a worker ends its CLI process, not the MCP handler thread blocked in its {@code await_wish}.
  * Without the retire, that thread would take the next wish and hand it to a process that no longer
  * exists — a wish the child waits on forever, with every count saying a worker has it.
  */

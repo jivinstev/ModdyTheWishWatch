@@ -1,5 +1,6 @@
 package com.moddingfromamod.vanilla;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import static com.moddingfromamod.vanilla.SpeciesOnRigGameTest.SPOT;
 import static com.moddingfromamod.vanilla.SpeciesOnRigGameTest.carrier;
@@ -123,7 +124,7 @@ public final class RigPowersGameTest {
         java.util.UUID wishId = java.util.UUID.randomUUID();
         // A LIVE wish: the shimmer ends itself for any wish that is not (WishShimmer.onServerTick).
         com.moddingfromamod.marshal.Marshal.global().submit(wishId, kid.getUUID(), "make me a boss");
-        com.moddingfromamod.marshal.Marshal.global().assign("gt-boss-wished-" + helper.getLevel().getGameTime(), wishId);
+        com.moddingfromamod.marshal.Marshal.global().assign(TestIds.id("gt-boss-wished-"), wishId);
         WishShimmer.begin(wishId, java.util.List.of(id), helper.getLevel().getGameTime());
         wish(helper, id);
         java.util.concurrent.atomic.AtomicInteger quietTicks = new java.util.concurrent.atomic.AtomicInteger();
@@ -164,7 +165,7 @@ public final class RigPowersGameTest {
                 helper.assertTrue(RigPowers.barOf(c) != null, Component.literal("his boss has no bar before the wish"));
                 com.moddingfromamod.marshal.Marshal.global().submit(wishId, kid.getUUID(), "make my boss bigger");
                 var r = com.moddingfromamod.marshal.Marshal.global().assign(
-                        "gt-boss-edited-" + helper.getLevel().getGameTime(), wishId);
+                        TestIds.id("gt-boss-edited-"), wishId);
                 r.about(id);   // what plan_wish's 'about' records
                 run.set(r);
                 helper.fail(Component.literal("the wish just planned"));
@@ -323,9 +324,14 @@ public final class RigPowersGameTest {
         // The drawn yaw read here was decided by the animator at the END of the last tick, on the last tick's look
         // (HeldTurnMeter): a turn after a sideways glance is not the overhead child's doing.
         HeldTurnMeter meter = new HeldTurnMeter();
+        // The animator's OWN decision for the drawn yaw read now (made at the end of the last tick): on a HOLD the
+        // drawn body must not move at all. The test's stillness above is its guess; this is what was decided.
+        int[] holds = {0};
+        float[] lastDrawn = {Float.NaN};
+        boolean[] over = {false};
         helper.onEachTick(() -> {
             Mob c = carrier(helper, id);
-            if (c == null) {
+            if (c == null || over[0]) {
                 return;
             }
             t[0]++;
@@ -341,14 +347,36 @@ public final class RigPowersGameTest {
             }
             var v = c.getDeltaMovement();
             still[0] = c.getNavigation().isDone() && v.x * v.x + v.z * v.z < 1.0e-4 ? still[0] + 1 : 0;
-            meter.tick(still[0] > 25 && sinceSteep[0] <= 2, SculptAbilitiesOnRigGameTest.drawnYaw(c), c.yBodyRot);
+            float drawn = SculptAbilitiesOnRigGameTest.drawnYaw(c);
+            meter.tick(still[0] > 25 && sinceSteep[0] <= 2, drawn, c.yBodyRot);
+            // The turn's own drawn yaw, not the display's: the decision and what it drew, from the same tick.
+            RigTurn.Decision decided = VanillaRigAnimator.turnDecisionOf(c);
+            float turned = VanillaRigAnimator.drawnYawOf(c);
+            if (decided == RigTurn.Decision.HOLD && !Float.isNaN(lastDrawn[0])) {
+                holds[0]++;
+                float moved = SculptAbilitiesOnRigGameTest.apart(turned, lastDrawn[0]);
+                if (moved > 0.01f) {
+                    over[0] = true;
+                    helper.fail(Component.literal(String.format("the animator decided HOLD and the drawn body still "
+                            + "turned %.1f degrees (tick %d)", moved, t[0])));
+                    return;
+                }
+            }
+            lastDrawn[0] = turned;
+            // Fail FAST: a verdict polled to the timeout shows only its last tick.
+            if (meter.total() > 20f) {
+                over[0] = true;
+                helper.fail(Component.literal(String.format("child overhead: standing and looking up at him, the "
+                        + "drawn body turned %.0f degrees in all, %.1f at most in one tick, by tick %d (the animator's "
+                        + "last decision %s; %d HOLD ticks)", meter.total(), meter.worst(), t[0], decided, holds[0])));
+            }
         });
         helper.succeedWhen(() -> {
-            String got = String.format("child overhead: over %d ticks standing and looking up at him, the drawn "
-                    + "body turned %.0f degrees in all, %.1f at most in one tick (its carrier's own body: %.0f)",
-                    meter.counted(), meter.total(), meter.worst(), meter.raw());
-            // The scene must have happened: the carrier's own body has to have been dragged round.
-            helper.assertTrue(meter.counted() >= 100 && meter.raw() >= 120f, Component.literal(got));
+            String got = String.format("child overhead: over %d ticks standing and looking up at him (%d the animator "
+                    + "held), the drawn body turned %.0f degrees in all, %.1f at most in one tick (its carrier's own "
+                    + "body: %.0f)", meter.counted(), holds[0], meter.total(), meter.worst(), meter.raw());
+            // The scene must have happened: the carrier's own body has to have been dragged round, and held.
+            helper.assertTrue(meter.counted() >= 100 && holds[0] >= 100 && meter.raw() >= 120f, Component.literal(got));
             helper.assertTrue(meter.total() <= 20f, Component.literal(got));
             System.out.println("RIGTURN overhead: " + got);
         });

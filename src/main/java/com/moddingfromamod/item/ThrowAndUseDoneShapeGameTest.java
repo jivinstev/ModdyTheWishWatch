@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -107,7 +108,7 @@ public final class ThrowAndUseDoneShapeGameTest {
         }
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = player(helper, feet);
-        ItemStack stack = made(helper, p, what + " " + helper.getLevel().getGameTime(), "on_throw_land", base, 4);
+        ItemStack stack = made(helper, p, what + TestIds.id(" "), "on_throw_land", base, 4);
         if (stack.isEmpty()) {
             MockPlayerNetwork.remove(p);
             return;
@@ -117,32 +118,66 @@ public final class ThrowAndUseDoneShapeGameTest {
         p.setItemInHand(InteractionHand.MAIN_HAND, stack);
         p.snapTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0.0F, 0.0F);
         AABB around = new AABB(feet).inflate(12);
-        int before = helper.getLevel().getEntitiesOfClass(kind, around).size();
-        p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
-        int thrown = helper.getLevel().getEntitiesOfClass(kind, around).size() - before;
-        helper.assertTrue(thrown == 1, Component.literal("the wished " + base + " must be thrown ONCE, as itself — thrown " + thrown));
-        helper.assertTrue(p.getMainHandItem().getCount() == 3,
-                Component.literal("one fewer " + base + " in his hand, as vanilla does — left " + p.getMainHandItem().getCount()));
-        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
-            if (!glowstoneNear(helper, wall.north(), 1)) {
-                throw GameTestCompat.assertion("the " + base + " landed and the wish never came");
-            }
-            MockPlayerNetwork.remove(p);
-        });
+        var server = helper.getLevel().getServer();
+        String fn = WishItem.landFunction(stack);
+        helper.assertTrue(!fn.isEmpty(), Component.literal("the wished " + base + " carries no landing wish"));
+        net.minecraft.resources.Identifier landFn = net.minecraft.resources.Identifier.parse(fn);
+        String pack = com.moddingfromamod.datapack.DatapackReloader.packId(landFn.getNamespace());
+        int[] before = new int[1];
+        long[] thrownAt = new long[1];
+        // A landing is a ONE-SHOT: thrown before its pack is live, the wish is lost for good. So it
+        // is thrown once the landing function is loaded — what a child's throw seconds after the
+        // make sees — and every wait below says which half was missing.
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    if (server.getFunctions().get(landFn).isEmpty()) {
+                        com.moddingfromamod.test.RealTime.pace();
+                        throw GameTestCompat.assertion("the " + base + "'s landing function " + landFn
+                                + " never loaded (pack " + pack + " selected: "
+                                + server.getPackRepository().getSelectedIds().contains(pack) + ")");
+                    }
+                })
+                .thenExecute(() -> {
+                    before[0] = helper.getLevel().getEntitiesOfClass(kind, around).size();
+                    thrownAt[0] = helper.getLevel().getGameTime();
+                    p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
+                    int thrown = helper.getLevel().getEntitiesOfClass(kind, around).size() - before[0];
+                    helper.assertTrue(thrown == 1, Component.literal("the wished " + base
+                            + " must be thrown ONCE, as itself — thrown " + thrown));
+                    boolean armed = helper.getLevel().getEntitiesOfClass(kind, around).stream()
+                            .anyMatch(e -> fn.equals(e.getPersistentData().getStringOr(WishThrowImpact.HIT_FN, "")));
+                    helper.assertTrue(armed, Component.literal("the thrown " + base + " is not armed with " + fn));
+                    helper.assertTrue(p.getMainHandItem().getCount() == 3, Component.literal(
+                            "one fewer " + base + " in his hand, as vanilla does — left " + p.getMainHandItem().getCount()));
+                })
+                .thenWaitUntil(() -> {
+                    if (!glowstoneNear(helper, wall.north(), 1)) {
+                        com.moddingfromamod.test.RealTime.pace();
+                        var hit = WishThrowImpact.lastLanding(p.getUUID(), helper.getLevel().getGameTime(),
+                                helper.getLevel().getGameTime() - thrownAt[0] + 1);
+                        throw GameTestCompat.assertion("the " + base + " landed and the wish never came ("
+                                + (hit == null ? "no armed landing recorded" : "it hit at " + hit)
+                                + "; function " + landFn + " present: " + server.getFunctions().get(landFn).isPresent()
+                                + "; pack " + pack + " selected: "
+                                + server.getPackRepository().getSelectedIds().contains(pack) + ")");
+                    }
+                })
+                .thenExecute(() -> MockPlayerNetwork.remove(p))
+                .thenSucceed();
     }
 
-    @GameTest(template = "empty_test", batch = "throwland_snowball", timeoutTicks = 4000)
+    @GameTest(template = "empty_test", batch = "throwland_snowball", timeoutTicks = 900)
     public static void aWishedSnowballIsThrownAsItselfAndTheWishIsWhereItLands(GameTestHelper helper) {
         throwIt(helper, "minecraft:snowball", net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball.class, "Glow Snowball");
     }
 
-    @GameTest(template = "empty_test", batch = "throwland_pearl", timeoutTicks = 4000)
+    @GameTest(template = "empty_test", batch = "throwland_pearl", timeoutTicks = 900)
     public static void aWishedPearlIsThrownAsItselfAndTheWishIsWhereItLands(GameTestHelper helper) {
         throwIt(helper, "minecraft:ender_pearl", net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl.class,
                 "Glow Pearl");
     }
 
-    @GameTest(template = "empty_test", batch = "throwland_wind", timeoutTicks = 4000)
+    @GameTest(template = "empty_test", batch = "throwland_wind", timeoutTicks = 900)
     public static void aWishedWindChargeIsThrownAsItselfAndTheWishIsWhereItLands(GameTestHelper helper) {
         // A wind charge carries no item of its own once thrown, so the wish is matched to the
         // click that threw it (WishShapeEvents).
@@ -151,7 +186,7 @@ public final class ThrowAndUseDoneShapeGameTest {
     }
 
     /** A horn is blown the way it always is, and the wish happens when he lets go. */
-    @GameTest(template = "empty_test", batch = "usedone_horn", timeoutTicks = 4000)
+    @GameTest(template = "empty_test", batch = "usedone_horn", timeoutTicks = 900)
     public static void aWishedHornIsBlownAndTheWishHappensWhenItIsDone(GameTestHelper helper) {
         if (!CbScriptCompiler.available()) {
             helper.succeed();
@@ -159,7 +194,7 @@ public final class ThrowAndUseDoneShapeGameTest {
         }
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = player(helper, feet);
-        ItemStack horn = made(helper, p, "Glow Horn " + helper.getLevel().getGameTime(), "on_use_done",
+        ItemStack horn = made(helper, p, TestIds.id("Glow Horn "), "on_use_done",
                 "minecraft:goat_horn", 1);
         if (horn.isEmpty()) {
             MockPlayerNetwork.remove(p);
@@ -186,14 +221,14 @@ public final class ThrowAndUseDoneShapeGameTest {
     }
 
     /** make_item moves a click-taking shape on a throwable onto the landing, and says so. */
-    @GameTest(template = "empty_test", batch = "throwland_redirect", timeoutTicks = 4000)
+    @GameTest(template = "empty_test", batch = "throwland_redirect", timeoutTicks = 900)
     public static void aThrownSnowballIsBuiltToLand(GameTestHelper helper) {
         if (!CbScriptCompiler.available()) {
             helper.succeed();
             return;
         }
         JsonObject o = new JsonObject();
-        o.addProperty("name", "Ride Snowball " + helper.getLevel().getGameTime());
+        o.addProperty("name", TestIds.id("Ride Snowball "));
         o.addProperty("icon", "orb");
         o.addProperty("colour", "#40C0FF");
         o.addProperty("shape", "thrown");

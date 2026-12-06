@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
  * ({@code WishQueue.parked} + {@code PoolPlan.deafCount}); this is the other half.
  *
  * <p>A prompt test rather than a live one on purpose: the deafness reproduces only in the real
- * {@code --bg} path (the stub harness parks 8/8), so a gate here cannot prove a worker parks. What
+ * worker path (the stub harness parks 8/8), so a gate here cannot prove a worker parks. What
  * it CAN prove is that the instruction which makes parking possible is still present — and a
  * prompt trim silently removing it is exactly how this regresses, with every other test green.
  */

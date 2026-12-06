@@ -946,7 +946,8 @@ public final class VanillaRigAnimator {
             live.course.reset(base.getX(), base.getZ(), carrierYaw);
         } else {
             var dv = base.getDeltaMovement();
-            boolean moving = dv.x * dv.x + dv.z * dv.z > 0.03 * 0.03 || !base.getNavigation().isDone();
+            // What it DOES, not what it was told: a pending path is not travel (RigTurn.moving).
+            boolean moving = RigTurn.moving(dv.x, dv.z, jx, jz);
             if (RigPowers.flies(base)) {
                 // A flier's own yaw is its bat's flapping; it heads the way it has travelled.
                 float course = live.course.at(base.getX(), base.getZ(), carrierYaw);
@@ -1117,6 +1118,12 @@ public final class VanillaRigAnimator {
             live.steepSeen = base.tickCount;
         }
         return live.steep && base.tickCount - live.steepSeen <= 6;
+    }
+
+    /** What the animator decided about a driven creature's body on its last draw, or null. A test seam. */
+    public static RigTurn.Decision turnDecisionOf(Entity carrier) {
+        Live live = carrier == null ? null : LIVE.get(carrier.getUUID());
+        return live == null ? null : live.turn.last();
     }
 
     /** The body yaw a driven creature was last drawn at, or NaN. */

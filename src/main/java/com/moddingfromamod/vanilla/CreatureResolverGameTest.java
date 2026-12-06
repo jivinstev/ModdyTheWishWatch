@@ -319,7 +319,7 @@ public class CreatureResolverGameTest {
         // the next test stood (world spawn then), and the next one listed two of the same mob (2026-11-15 release smoke).
         com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> tidy(helper));
         // No conversation left over from an earlier test: a named batch runs alone.
-        EntityHandles.global().clear();
+        EntityHandles.global().clearTable();
         tidy(helper);
         clearOtherCreatures(level, here);
         clearOtherBuildings(here);

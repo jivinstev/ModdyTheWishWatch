@@ -693,7 +693,68 @@ class SourceRuleSweepTest {
                     text -> java.util.regex.Pattern.compile(
                             "new\\s+ClientboundAddEntityPacket\\([^;]*?\\.blockPosition\\(\\)")
                             .matcher(text).find(),
-                    "p.connection.send(new ClientboundAddEntityPacket(e, 0, e.blockPosition()));\n"));
+                    "p.connection.send(new ClientboundAddEntityPacket(e, 0, e.blockPosition()));\n"),
+            new Rule("a decision never reads WatchSnapshot.creationsFor, the display list",
+                    """
+                    creationsFor is what his watch lays out: capped at 64 and holding every OWNERLESS \
+                    thing in the world beside his. On a long server (the Gate B one) 64 strangers' \
+                    things pushed the crown he had just made off the list, so the re-wish reader \
+                    could not resolve "my crown" and escalated (RewishItemsGameTest). A decision \
+                    ("his newest", "which of his things") asks creationsMadeBy. Display code says so \
+                    with a creations-display: ok comment on the line.""",
+                    p -> isJavaSource(p) && !name(p).equals("WatchMenu.java")
+                            && !name(p).equals("WatchSnapshot.java") && !name(p).endsWith("GameTest.java"),
+                    text -> text.lines().anyMatch(l -> l.contains("creationsFor(")
+                            && !l.contains("creations-display: ok")),
+                    "for (String row : WatchSnapshot.creationsFor(me)) {\n"),
+            new Rule("a GameTest never builds an id or name from a clock",
+                    """
+                    A name made from getGameTime(), getDayTime(), nanoTime() or currentTimeMillis() \
+                    differs on every run, collides across tests that share a batch, and cannot be \
+                    searched for in a log. CommandBlockGuard's nanoTime() % 100000 names failed \
+                    one run in a hundred thousand and left nothing to reproduce. Use a fixed prefix \
+                    and a counter (an AtomicInteger). A clock read for a duration is not an id and \
+                    is not flagged. A line that is deliberate says so with a clock-id: ok <why> \
+                    comment on the line or the line above.""",
+                    SourceRuleSweepTest::isGameTestSource,
+                    text -> !clockIdLines(text).isEmpty(),
+                    "String wish = \"gt-contract-gift-\" + System.nanoTime();\n"),
+            new Rule("a GameTest listener is a static nested class, not an anonymous one",
+                    """
+                    `new GameTestListener() {` captures the enclosing method's locals, among them \
+                    the mock player and its connection, and GameTestInfo keeps its listeners for the \
+                    whole run. Ten such listeners once held enough mock players to grow the heap \
+                    until an OOM looked like a hang. Use a static nested class that nulls its \
+                    references in testFinished(). A deliberate one carries a listener-capture: ok \
+                    <why> comment on the line.""",
+                    SourceRuleSweepTest::isGameTestSource,
+                    text -> text.lines().anyMatch(l -> l.contains("new GameTestListener()")
+                            && !l.contains("listener-capture: ok")),
+                    "helper.testInfo.addListener(new GameTestListener() {\n"),
+            new Rule("a reset is never ForTest(null)",
+                    """
+                    `xForTest(null)` hands the seam the default by ACCIDENT: the next reader cannot \
+                    tell "restore the default" from "switch it off", and the one that means the \
+                    second hides behind the first. Give the seam a named reset (resetForTest()) that \
+                    restores the default. A line that is deliberate says flake-hygiene: ok <why>; \
+                    one not yet converted says flake-hygiene: ok TODO(flake-hygiene) <why>.""",
+                    SourceRuleSweepTest::isJavaSource,
+                    text -> text.lines().anyMatch(l -> l.matches(".*\\w+ForTest\\(null\\).*")
+                            && !l.contains("flake-hygiene: ok")),
+                    "SafetyGrader.transportForTest(null);\n"),
+            new Rule("a GameTest that changes shared state registers its cleanup",
+                    """
+                    A scoreboard objective or team, a game rule, the day time, the weather or a \
+                    system property outlives the test that set it and changes every test after it \
+                    in the same server. Cleanup written after the last assert runs only when the \
+                    test succeeded, so the failing test is the one that poisons the next. Register \
+                    it up front with MockPlayerNetwork.afterTest(helper, () -> restore), which runs \
+                    whatever the outcome. A method that is deliberate says flake-hygiene: ok <why> \
+                    anywhere in its body; one not yet converted says flake-hygiene: ok \
+                    TODO(flake-hygiene) <why>.""",
+                    SourceRuleSweepTest::isGameTestSource,
+                    SourceRuleSweepTest::changesSharedStateWithoutCleanup,
+                    "class A {\n    public static void a(GameTestHelper helper) {\n        helper.getLevel().setDayTime(0);\n    }\n}\n"));
 
     // ──────────────────────────── the same idea, for the shell tooling ────────────────────────────
 
@@ -1259,6 +1320,54 @@ class SourceRuleSweepTest {
 
     private static boolean isJavaSource(Path p) {
         return Files.isRegularFile(p) && p.toString().endsWith(".java");
+    }
+
+    /** A GameTest source: a {@code *GameTest.java} file or anything under a {@code test/} package. */
+    private static boolean isGameTestSource(Path p) {
+        return isJavaSource(p) && (name(p).endsWith("GameTest.java")
+                || p.toString().replace('\\', '/').contains("/moddingfromamod/test/"));
+    }
+
+    private static final Pattern CLOCK = Pattern.compile(
+            "\\b(?:getGameTime|getDayTime|nanoTime|currentTimeMillis)\\(\\)");
+    private static final Pattern CLOCK_BUILT_STRING = Pattern.compile(
+            "\"\\s*\\+[^;,]*" + CLOCK.pattern() + "|(?:valueOf|toString)\\(\\s*[^;,]*?" + CLOCK.pattern());
+    private static final Pattern ID_OR_NAME_ASSIGNED = Pattern.compile(
+            "\\b(?:id|name|\\w*Id|\\w*Name|\\w*_id|\\w*_name)\\s*=[^=][^;]*" + CLOCK.pattern());
+
+    /** 1-based lines that build an id or name from a clock and carry no {@code clock-id: ok}. */
+    static List<Integer> clockIdLines(String text) {
+        List<Integer> hits = new ArrayList<>();
+        String[] lines = text.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            String line = stripFullLineComment(lines[i]);
+            boolean allowed = lines[i].contains("clock-id: ok") || (i > 0 && lines[i - 1].contains("clock-id: ok"));
+            if (allowed || !CLOCK.matcher(line).find()) {
+                continue;
+            }
+            if (CLOCK_BUILT_STRING.matcher(line).find() || ID_OR_NAME_ASSIGNED.matcher(line).find()) {
+                hits.add(i + 1);
+            }
+        }
+        return hits;
+    }
+
+    private static final Pattern SHARED_STATE_CHANGE = Pattern.compile(
+            "getScoreboard\\(\\)\\s*\\.(?:addObjective|addPlayerTeam)\\(|getRule\\([^;]*\\)\\s*\\.set\\(|"
+                    + "\\brule\\.set\\(|\\bsetDayTime\\(|\\bsetWeatherParameters\\(|System\\.setProperty\\(");
+
+    /** True when a method changes shared state and neither registers cleanup nor says why not. */
+    static boolean changesSharedStateWithoutCleanup(String text) {
+        String[] methods = text.split(
+                "\\n\\s{0,12}(?:public|private|protected|static)[^\\n]*\\([^\\n]*\\)[^\\n;]*\\{");
+        for (int i = 1; i < methods.length; i++) {
+            String m = methods[i];
+            if (SHARED_STATE_CHANGE.matcher(m).find() && !m.contains("MockPlayerNetwork.afterTest(")
+                    && !m.contains("flake-hygiene: ok")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String name(Path p) {

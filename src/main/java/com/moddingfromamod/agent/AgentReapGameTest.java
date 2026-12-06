@@ -34,7 +34,7 @@ import com.moddingfromamod.testing.gt.GameTestHolder;
  * <h2>What a gate cannot reach, said out loud</h2>
  *
  * <p>A gate must never start a real agent ({@code AgentSessionGameTest} exists to guarantee it), so
- * the pool is always empty here and the {@code claude stop} half of the reap cannot be exercised.
+ * the pool is always empty here and the process-stop half of the reap cannot be exercised.
  * That is why the decision was split out of the action: this proves everything up to the moment of
  * stopping, and {@link AgentSession#stop()} — the thing it then calls — is already driven by
  * {@code AgentSessionGameTest.stoppingIsSafeWithAPoolOfAnySize}.

@@ -32,11 +32,15 @@ public final class RuntimeConfig {
     /**
      * {@code ~/.moddingfromamod} — the mod's runtime home, shared with the agent token. Overridable
      * via the {@code moddingfromamod.home} system property so tests never touch the real home.
+     *
+     * <p>Always absolute: a relative override is resolved against the game's working directory here, once. The wish
+     * workers run in their own directories, so a relative path handed to one (its prompt file, its settings) was read
+     * from the wrong place and every worker exited at once.
      */
     public static Path home() {
         String override = System.getProperty(ModdingFromAModMod.MODID + ".home");
         if (override != null && !override.isBlank()) {
-            return Path.of(expand(override));
+            return Path.of(expand(override)).toAbsolutePath();
         }
         return Path.of(System.getProperty("user.home"), "." + ModdingFromAModMod.MODID);
     }

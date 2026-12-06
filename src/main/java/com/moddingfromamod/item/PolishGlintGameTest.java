@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.UUID;
 
@@ -66,7 +67,7 @@ public final class PolishGlintGameTest {
             helper.fail(Component.literal("the catalogue has no effect without parameters to build a wand from"));
         }
         ServerPlayer p = MockPlayerNetwork.inLevel(helper);
-        String name = "Glint Wand " + Long.toString(System.nanoTime() % 1_000_000_000L, 36);
+        String name = "Glint Wand " + TestIds.id("t");
         ToolResult made = new MakeItemTool().call(wand(name, "purple", null));
         helper.assertTrue(!made.isError(), Component.literal("could not make the wand: " + made.text()));
         var spec = ItemSpecStore.all().stream().filter(s -> name.equals(s.name())).findFirst().orElse(null);

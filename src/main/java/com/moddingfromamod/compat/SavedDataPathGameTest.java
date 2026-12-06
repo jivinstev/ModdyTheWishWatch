@@ -90,6 +90,7 @@ public final class SavedDataPathGameTest {
     @GameTest(template = "empty_test", batch = "savedDataPath")
     public static void aWorldMadeBefore261KeepsTheModsSavedData(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
+        // clock-id: ok a reused world keeps the store a run saved at the 26.1 path, so a counter alone repeats and reads it instead of the 1.21.x file
         String name = ModdingFromAModMod.MODID + "_legacy_probe_" + Long.toHexString(System.nanoTime());
         Path legacy = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(name + ".dat");
         CompoundTag inner = new CompoundTag();

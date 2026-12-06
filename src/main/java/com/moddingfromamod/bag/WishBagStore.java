@@ -22,8 +22,15 @@ import org.slf4j.LoggerFactory;
  *
  * <pre>
  * {"store":"wish-bag","v":1,"world":"main","ownerId":"…",
- *  "items":[{"stack":{…ItemStack.CODEC…}}, …]}          ← newest first
+ *  "items":[{"stack":{…ItemStack.CODEC…}}, …],          ← newest first
+ *  "starters":{"v":1,"seeded":["starter_…", …]}}        ← the built-in wishes already put in (#360)
  * </pre>
+ *
+ * <p><b>{@code starters} is a field with its own version</b> ({@link #STARTERS_SCHEMA}), so the file's schema stays 1
+ * and a Moddy from before it still reads the bag (it ignores the field). It lists every built-in wish this bag has been
+ * given once ({@link BagStarterSeed}), so one he bins is never put back. A {@code starters} written by a newer Moddy
+ * (a higher {@code v}, or a shape this one cannot read) is kept exactly as it is and written back, and nothing is
+ * seeded while it is there: a list this Moddy cannot read is never written over with a guess.
  *
  * <p><b>On his SHELF, one file per WORLD</b> (one bag per world — one world's things do
  * not reach another). The shelf is where his things live ({@code docs/WISH_STORES.md} §9),
@@ -44,6 +51,8 @@ public final class WishBagStore {
     public static final int SCHEMA = 1;
     /** The folder on his shelf. */
     public static final String DIR = "wish-bag";
+    /** The version of the {@code starters} field (#360). */
+    public static final int STARTERS_SCHEMA = 1;
 
     private final Path file;
     private final String world;
@@ -51,6 +60,10 @@ public final class WishBagStore {
     private final WishStoreFile.Guard guard = new WishStoreFile.Guard();
     /** Entries that would not decode, kept verbatim and written back. */
     private final List<JsonElement> undecodable = new ArrayList<>();
+    /** The built-in wishes this bag has been given, in the order they were given. */
+    private final java.util.LinkedHashSet<String> seeded = new java.util.LinkedHashSet<>();
+    /** A {@code starters} field this Moddy cannot read, kept verbatim; null when it read (or was absent). */
+    private JsonElement startersUnread;
 
     public WishBagStore(Path playersDir, String owner, String world) {
         this.owner = owner;
@@ -75,6 +88,8 @@ public final class WishBagStore {
     public List<ItemStack> load(HolderLookup.Provider registries) {
         List<ItemStack> out = new ArrayList<>();
         undecodable.clear();
+        seeded.clear();
+        startersUnread = null;
         guard.reset();
         var read = guard.observe(WishStoreFile.readFile(file, STORE, SCHEMA));
         if (read instanceof WishStoreFile.Read.Refused r) {
@@ -83,6 +98,7 @@ public final class WishBagStore {
             return out;
         }
         JsonObject root = WishStoreFile.rootOf(read);
+        readStarters(root == null ? null : root.get("starters"));
         JsonElement arr = root == null ? null : root.get("items");
         if (arr == null || !arr.isJsonArray()) {
             return out;
@@ -132,12 +148,61 @@ public final class WishBagStore {
         payload.addProperty("world", world);
         payload.addProperty("ownerId", owner);
         payload.add("items", items);
+        if (startersUnread != null) {
+            payload.add("starters", startersUnread);
+        } else if (!seeded.isEmpty()) {
+            JsonObject st = new JsonObject();
+            st.addProperty("v", STARTERS_SCHEMA);
+            JsonArray ids = new JsonArray();
+            seeded.forEach(ids::add);
+            st.add("seeded", ids);
+            payload.add("starters", st);
+        }
         try {
             WishStoreFile.writeFile(file, STORE, SCHEMA, payload);
             return true;
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("could not save {}'s Wish Bag to {}: {}", owner, file, e.toString());
             return false;
+        }
+    }
+
+    /** The built-in wishes this bag has been given (#360), in order; a copy. */
+    public java.util.Set<String> seeded() {
+        return new java.util.LinkedHashSet<>(seeded);
+    }
+
+    /** True while the {@code starters} field may be written: it read, or there was none. */
+    public boolean seedable() {
+        return startersUnread == null;
+    }
+
+    /** Record built-in wishes as given. False (nothing recorded) while the field is one this Moddy cannot read. */
+    public boolean markSeeded(java.util.Collection<String> ids) {
+        if (startersUnread != null) {
+            return false;
+        }
+        seeded.addAll(ids);
+        return true;
+    }
+
+    private void readStarters(JsonElement el) {
+        if (el == null || el.isJsonNull()) {
+            return;
+        }
+        if (!el.isJsonObject() || !el.getAsJsonObject().has("v") || !el.getAsJsonObject().get("v").isJsonPrimitive()
+                || !el.getAsJsonObject().get("v").getAsJsonPrimitive().isNumber()
+                || el.getAsJsonObject().get("v").getAsInt() != STARTERS_SCHEMA
+                || !(el.getAsJsonObject().get("seeded") instanceof JsonArray ids)) {
+            startersUnread = el.deepCopy();
+            LOGGER.warn("{}'s Wish Bag on {} records its built-in wishes in a shape this Moddy cannot read ({}); kept "
+                    + "as it is, and no built-in wish is added", owner, world, el);
+            return;
+        }
+        for (JsonElement id : ids) {
+            if (id.isJsonPrimitive()) {
+                seeded.add(id.getAsString());
+            }
         }
     }
 }
