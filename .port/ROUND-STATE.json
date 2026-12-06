@@ -5245,10 +5245,15 @@
     "pstart": "2827048",
     "result": {
      "after_merge:arena": [],
+     "after_merge:isle": [],
      "dispatched_at:arena": "2026-12-06T06:35:35Z",
+     "dispatched_at:isle": "2026-12-06T06:40:43Z",
      "dispatching_at:arena": "2026-12-06T06:35:35Z",
+     "dispatching_at:isle": "2026-12-06T06:40:43Z",
      "from_run:arena": null,
-     "released_sha:arena": "a65ab02040c826afd9b6a7a48f6a9e413c1a11fc"
+     "from_run:isle": null,
+     "released_sha:arena": "a65ab02040c826afd9b6a7a48f6a9e413c1a11fc",
+     "released_sha:isle": "a65ab02040c826afd9b6a7a48f6a9e413c1a11fc"
     },
     "started": "2026-12-06T06:35:34Z",
     "status": "running",
@@ -5687,22 +5692,23 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-06T06:30:49Z",
+    "finished": "2026-12-06T06:41:09Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@26.3:repin",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by Moddy-Worlds@26.3_repin+fix; runs again",
+    "note": "re-pinned jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc26.3, e71e0171572d",
     "phase": "overhead",
-    "pid": 31813,
-    "pstart": "2827048",
     "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_repin.log"
+     "log": "/home/user/round/logs/Moddy-Worlds@26.3_repin.log",
+     "pins": [
+      "jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc26.3"
+     ],
+     "superseded_bumps": []
     },
     "started": "2026-12-06T06:37:00Z",
-    "status": "running",
+    "status": "ok",
     "step": "repin",
     "version": "26.3"
    },
@@ -6027,5 +6033,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T06:40:28Z"
+ "updated_at": "2026-12-06T06:41:09Z"
 }
