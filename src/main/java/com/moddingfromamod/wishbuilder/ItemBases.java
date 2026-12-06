@@ -23,9 +23,9 @@ import com.moddingfromamod.wish.ForbiddenBlocks;
  *       ride (a bucket, a fishing rod, a spawn egg, a boat) is not offered: a power would take its click away;</li>
  *   <li><b>a weapon or a tool</b> rides its use, read off its name the way the trigger table reads armour: a
  *       {@code _sword} or {@code _axe} when it hits, a {@code _pickaxe}, {@code _shovel} or {@code _hoe} when it mines;</li>
- *   <li><b>never</b> an item a wish may not hand over ({@link ForbiddenBlocks}), and only the {@code minecraft:}
- *       namespace: the trigger table knows vanilla's actions, not another mod's, and a stock client draws only
- *       vanilla's items;</li>
+ *   <li><b>never</b> an item a wish may not hand over ({@link ForbiddenBlocks}), nor Moddy's own. Another mod's item
+ *       (#378) is offered when it places no block entity, with the trigger its own components say (a weapon, a tool,
+ *       armour, food), else the one its name says, else held and tapped ({@link #setRegistry(Map, Map)});</li>
  *   <li><b>rare things are allowed</b>: a wish is magic. A world that wants fewer says so with its item tier
  *       ({@link #offeredAt}).</li>
  * </ul>
@@ -60,11 +60,25 @@ public final class ItemBases {
 
     /** Hand over the game's items (id → rarity name). Replaces whatever was there. */
     public static synchronized void setRegistry(Map<String, String> itemsToRarity) {
+        setRegistry(itemsToRarity, Map.of());
+    }
+
+    /**
+     * #378: the same, with the other mods' items that may carry a power ({@code modItems}: id → the trigger its own data
+     * says, {@code ""} when it says none). {@link ItemBaseRegistry} hands over only a mod's item that places no block
+     * entity, never Moddy's own; the trigger comes from the item's components (a weapon is hit with, a tool mines, armour
+     * is worn, food is eaten), else from its name the way vanilla's is read, else it is held and tapped: an item whose own
+     * action is unknown is never dropped for it.
+     */
+    public static synchronized void setRegistry(Map<String, String> itemsToRarity, Map<String, String> modItems) {
         Map<String, String> copy = new LinkedHashMap<>();
         itemsToRarity.forEach((k, v) -> copy.put(k, v == null ? COMMON : v.toLowerCase(Locale.ROOT)));
         registry = Collections.unmodifiableMap(copy);
-        derived = derive(registry);
+        mods = Map.copyOf(modItems);
+        derived = derive(registry, mods);
     }
+
+    private static volatile Map<String, String> mods = Map.of();
 
     /** Every item this registry offers, beyond the stock items, in the registry's order. */
     public static List<BuilderItemPowers.Stock> all() {
@@ -116,7 +130,7 @@ public final class ItemBases {
         return ItemTriggers.check(id, shape).ok() ? shape : null;
     }
 
-    /** "minecraft:goat_horn" → "Goat Horn". */
+    /** "minecraft:goat_horn" → "Goat Horn" (a mod's item takes its English name instead, when the index has it). */
     public static String label(String id) {
         String bare = id.substring(id.indexOf(':') + 1);
         StringBuilder b = new StringBuilder();
@@ -177,6 +191,10 @@ public final class ItemBases {
     }
 
     static Map<String, BuilderItemPowers.Stock> derive(Map<String, String> reg) {
+        return derive(reg, Map.of());
+    }
+
+    static Map<String, BuilderItemPowers.Stock> derive(Map<String, String> reg, Map<String, String> modItems) {
         // an item that IS a stock item (its tile or the real item it is built on) is that stock item, once
         java.util.Set<String> stockItems = new java.util.HashSet<>();
         for (BuilderItemPowers.Stock s : BuilderItemPowers.STOCK) {
@@ -192,10 +210,13 @@ public final class ItemBases {
         }
         Map<String, String> shapes = new LinkedHashMap<>();
         for (String id : reg.keySet()) {
-            if (!id.startsWith("minecraft:") || stockItems.contains(id) || ForbiddenBlocks.isForbiddenId(id)) {
+            boolean mod = !id.startsWith("minecraft:");
+            if ((mod && (!modItems.containsKey(id) || id.startsWith(com.moddingfromamod.content.Found.OWN)))
+                    || stockItems.contains(id) || ForbiddenBlocks.isForbiddenId(id)) {
                 continue;
             }
-            String shape = triggerFor(id);
+            String said = mod ? modItems.get(id) : "";
+            String shape = said != null && !said.isEmpty() ? said : triggerFor(id);
             if (shape != null) {
                 shapes.put(id, shape);
             }
@@ -214,7 +235,10 @@ public final class ItemBases {
         }
         Map<String, BuilderItemPowers.Stock> out = new LinkedHashMap<>();
         shapes.forEach((id, shape) -> {
-            String label = label(id);
+            // a mod's item by its English name (its id can say something else: "sculptor_staff" is a Geomancer Staff)
+            String named = id.startsWith("minecraft:") ? null
+                    : com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.ITEM, id);
+            String label = named != null ? named : label(id);
             List<String> words = new ArrayList<>();
             words.add(label.toLowerCase(Locale.ROOT));
             String head = head(id);
