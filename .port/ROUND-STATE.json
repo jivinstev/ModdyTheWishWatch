@@ -5399,14 +5399,20 @@
      "jivinstev/Moddy-Worlds#26.2"
     ],
     "extra": {},
+    "finished": "2026-12-06T06:41:12Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:nochange",
     "kind": "tool",
     "lock": false,
+    "note": "shipped code changed (16 file(s): .port/26.2/branch.properties, arena/core.lock, arena/gradle.properties, arena/playtests/12-wishes-per-wave.playtest): the full cycle",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@26.2_nochange.log",
+     "pre_push": "6a808a835ab1092e8149fff15ff73bdf4b5f4a11"
+    },
+    "started": "2026-12-06T06:41:12Z",
+    "status": "ok",
     "step": "nochange",
     "version": "26.2"
    },
