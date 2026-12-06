@@ -5096,7 +5096,7 @@
     "id": "Moddy-Worlds@26.1.2:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
+    "note": "runs again: Moddy-Worlds@26.1.2_ci+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "ci_record": true,
@@ -5106,7 +5106,7 @@
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_gates.log"
     },
     "started": "2026-12-06T06:21:28Z",
-    "status": "ok",
+    "status": "pending",
     "step": "gates",
     "version": "26.1.2"
    },
@@ -5129,13 +5129,13 @@
     "id": "Moddy-Worlds@26.1.2:freeze",
     "kind": "tool",
     "lock": false,
-    "note": "freeze moved, ff1cf8e6f2ea; 17 reviewed change(s) recorded",
+    "note": "runs again: Moddy-Worlds@26.1.2_ci+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_freeze.log"
     },
     "started": "2026-12-06T06:24:46Z",
-    "status": "ok",
+    "status": "pending",
     "step": "freeze",
     "version": "26.1.2"
    },
@@ -5154,7 +5154,7 @@
     "id": "Moddy-Worlds@26.1.2:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#95 (keep-current/2026-12-05-26.1.2 -> neoforge-26.1.2)",
+    "note": "runs again: Moddy-Worlds@26.1.2_ci+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_pr.log",
@@ -5163,7 +5163,7 @@
      "work": "keep-current/2026-12-05-26.1.2"
     },
     "started": "2026-12-06T06:24:49Z",
-    "status": "ok",
+    "status": "pending",
     "step": "pr",
     "version": "26.1.2"
    },
@@ -5179,18 +5179,17 @@
     "extra": {},
     "finished": "2026-12-06T06:29:59Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #95 CI: CI pull_request failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47617790402; Port CI arena (NeoForge 26.1.2.130 (Minecraft 26.1.2)) pull_request success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47617790359; Port CI isle (NeoForge 26.1.2.130 (Minecraft 26.1.2)) pull_request success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47617790348",
+    "note": "runs again: Moddy-Worlds@26.1.2_ci+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_ci.log"
     },
     "started": "2026-12-06T06:30:02Z",
-    "status": "running",
+    "status": "pending",
     "step": "ci",
     "version": "26.1.2"
    },
@@ -5646,6 +5645,7 @@
      "jivinstev/Moddy-Worlds#26.3",
      "jivinstev/Moddy-Worlds!git"
     ],
+    "dispatched": "2026-12-06T06:30:52Z",
     "extra": {
      "after_repin": [
       [
@@ -5660,7 +5660,8 @@
      ]
     },
     "finished": "2026-12-06T06:30:49Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:repin",
     "kind": "tool",
@@ -5670,8 +5671,8 @@
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.3_repin.log"
     },
-    "started": "2026-12-06T06:26:56Z",
-    "status": "failed",
+    "started": "2026-12-06T06:30:52Z",
+    "status": "running",
     "step": "repin",
     "version": "26.3"
    },
@@ -5996,5 +5997,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T06:30:49Z"
+ "updated_at": "2026-12-06T06:30:52Z"
 }
