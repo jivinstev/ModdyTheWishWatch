@@ -2699,16 +2699,19 @@
     "finished": "2026-12-06T01:57:49Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:mergeup",
     "kind": "tool",
     "lock": false,
     "note": "fixed by ModdyTheWishWatch@26.3_mergeup+fix; runs again",
     "phase": "upstream",
+    "pid": 23121,
+    "pstart": "1410706",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_mergeup.log"
     },
-    "started": "2026-12-06T01:57:51Z",
-    "status": "pending",
+    "started": "2026-12-06T02:00:14Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -3589,6 +3592,7 @@
      "jivinstev/Moddy-Worlds#1.21.10",
      "jivinstev/Moddy-Worlds!git"
     ],
+    "dispatched": "2026-12-06T02:00:14Z",
     "extra": {
      "after_repin": [
       [
@@ -3603,18 +3607,18 @@
      ]
     },
     "finished": "2026-12-06T02:00:12Z",
-    "fixes": 0,
+    "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:repin",
     "kind": "tool",
     "lock": false,
-    "note": "the fork's after_repin command `python3 tools/core-pins.py --write` failed in /home/user/Moddy-Worlds/build/fork-branches/1.21.10: core-pins.py exit 1: 21.10 for Minecraft 1.21.10 (shared/level.gradle reads the version from the tag) | core-pins: wrote isle/core.lock | core-pins: note: isle: port-ci-isle.yml's --dep-jar pins moddingfromamod-1.0.26-mc1.21.10/moddingfromamod-1.0.26+mc1.21.10.jar 1a6330a759224fcd6a38d23f5a68081cbccb880fdc1c4939bb9619cace527230 (com.moddingfromamod:moddingfromamod:1.0.23-mc1.21.10), not .port/1.21.10/branch.properties's moddingfromamod-1.0.26-mc1.21.10/moddingfromamod-1.0.26%2Bmc1.21.10.jar 1a6330a759224fcd6a38d23f5a68081cbccb880fdc1c4939bb9619cace527230 (com.moddingfromamod:moddingfromamod:1.0.23-mc1.21.10): run MMVU's fork-branches.py ci --target 1.21.10 --run | core-pins: isle: the workflow pins com.moddingfromamod:moddingfromamod:1.0.23-mc1.21.10 from release moddingfromamod-1.0.26-mc1.21.10, which is not the core 1.0.23-mc1.21.10 for Minecraft 1.21.10 (shared/level.gradle reads the version from the tag)",
+    "note": "fixed by Moddy-Worlds@1.21.10_repin+fix; runs again",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_repin.log"
     },
-    "started": "2026-12-06T01:59:35Z",
-    "status": "failed",
+    "started": "2026-12-06T02:00:14Z",
+    "status": "pending",
     "step": "repin",
     "version": "1.21.10"
    },
@@ -5265,5 +5269,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T02:00:12Z"
+ "updated_at": "2026-12-06T02:03:15Z"
 }
