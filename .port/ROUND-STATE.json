@@ -4270,10 +4270,15 @@
     "pstart": "2827048",
     "result": {
      "after_merge:arena": [],
+     "after_merge:isle": [],
      "dispatched_at:arena": "2026-12-06T05:52:30Z",
+     "dispatched_at:isle": "2026-12-06T05:58:39Z",
      "dispatching_at:arena": "2026-12-06T05:52:30Z",
+     "dispatching_at:isle": "2026-12-06T05:58:39Z",
      "from_run:arena": null,
-     "released_sha:arena": "50af0a4bfc50452d1fcdc62dcabc26cc324b360b"
+     "from_run:isle": null,
+     "released_sha:arena": "50af0a4bfc50452d1fcdc62dcabc26cc324b360b",
+     "released_sha:isle": "50af0a4bfc50452d1fcdc62dcabc26cc324b360b"
     },
     "started": "2026-12-06T05:52:28Z",
     "status": "running",
@@ -4388,23 +4393,24 @@
      "jivinstev/Moddy-Worlds#1.21.11",
      "jivinstev/Moddy-Worlds!git"
     ],
+    "dispatched": "2026-12-06T05:54:34Z",
     "extra": {
      "before": "nochange",
      "from": "neoforge-1.21.10"
     },
     "finished": "2026-12-06T05:54:33Z",
-    "fixes": 0,
+    "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:resync",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: fork-branches: cascade: 1.21.11: .github/workflows/port-ci-isle.yml: 1.21.11's own kept (regenerate it on neoforge-1.21.11 with tools/fork-branches.py ci if neoforge-1.21.10 changed it on purpose) | fork-branches: cascade STOPPED at 1.21.11: neoforge-1.21.10 does not merge into neoforge-1.21.11 by itself -- arena/core.lock, isle/core.lock. Merge it by hand (git checkout neoforge-1.21.11 && git merge neoforge-1.21.10), resolve, commit, put the merged data in 1.21.11's forms (python3 tools/port-sync.py --repo <its checkout> --data-forms), then: python3 tools/fork-branches.py cascade --repo /home/user/Moddy-Worlds 1.21.11..1.21.11 (or plan the whole chain first: cascade --plan, then --apply) |  | | version | result | detail | | |---|---|---| | | 1.21.11 | STOPPED: conflict | arena/core.lock, isle/core.lock |",
+    "note": "fixed by Moddy-Worlds@1.21.11_resync+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_resync.log"
     },
-    "started": "2026-12-06T05:54:31Z",
-    "status": "failed",
+    "started": "2026-12-06T05:54:34Z",
+    "status": "pending",
     "step": "resync",
     "version": "1.21.11"
    },
@@ -5747,5 +5753,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T05:54:33Z"
+ "updated_at": "2026-12-06T05:59:17Z"
 }
