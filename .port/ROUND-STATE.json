@@ -1447,19 +1447,19 @@
       }
      ]
     },
-    "finished": "2026-12-06T00:04:15Z",
+    "finished": "2026-12-06T00:32:14Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@1.21.11_mergeup+fix; runs again",
+    "note": "fork-branches.py exit 1: fork-branches: --apply-decisions: merging the decisions up and re-planning (cascade --apply) |  | | version | result | detail | | |---|---|---| | | 1.21.11 | up to date | - | | fork-branches: cascade plan: /home/user/ModdyTheWishWatch/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated)",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_mergeup.log"
     },
-    "started": "2026-12-06T00:04:18Z",
-    "status": "pending",
+    "started": "2026-12-06T00:23:31Z",
+    "status": "failed",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -5136,5 +5136,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T00:23:28Z"
+ "updated_at": "2026-12-06T00:32:14Z"
 }
