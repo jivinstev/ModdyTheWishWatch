@@ -1852,7 +1852,9 @@
     "pstart": "1410706",
     "result": {
      "dispatched_at:arena": "2026-12-06T02:29:02Z",
-     "dispatched_for:arena": 47596505358
+     "dispatched_at:isle": "2026-12-06T02:37:11Z",
+     "dispatched_for:arena": 47596505358,
+     "dispatched_for:isle": 47596505358
     },
     "started": "2026-12-06T02:29:01Z",
     "status": "running",
@@ -3637,18 +3639,17 @@
     },
     "finished": "2026-12-06T02:07:06Z",
     "fixes": 2,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:repin",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: -kit-version 107 | fork-branches: neoforge-1.21.10 (arena): python3 tools/port-ci.py --repo <its checkout> --modid moddyarena --mod-dir arena --also-path shared --also-path gradle --also-path gradlew --dep-jar jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc1.21.10/moddingfromamod-1.0.26+mc1.21.10.jar=com.moddingfromamod:moddingfromamod:1.0.26-mc1.21.10 --gatec launch,spawn --kit-version 107 --branch neoforge-1.21.10 | fork-branches: neoforge-1.21.10 (isle): python3 tools/port-ci.py --repo <its checkout> --modid moddyisle --mod-dir isle --also-path shared --also-path gradle --also-path gradlew --dep-jar jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc1.21.10/moddingfromamod-1.0.26+mc1.21.10.jar=com.moddingfromamod:moddingfromamod:1.0.26-mc1.21.10 --gatec launch,spawn --kit-version 107 --branch neoforge-1.21.10 | On branch neoforge-1.21.10 | nothing to commit, working tree clean",
+    "note": "fixed by Moddy-Worlds@1.21.10_repin+fix; runs again",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_repin.log"
     },
     "started": "2026-12-06T02:07:08Z",
-    "status": "running",
+    "status": "pending",
     "step": "repin",
     "version": "1.21.10"
    },
@@ -5299,5 +5300,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T02:31:50Z"
+ "updated_at": "2026-12-06T02:38:33Z"
 }
