@@ -2,12 +2,68 @@
   "schema": 1,
   "tag": "moddingfromamod-1.0.26-mc1.21.11",
   "mc": "1.21.11",
-  "run": "https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/47603221610",
-  "at": "2026-12-06T03:29:25Z",
+  "run": "https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/47683599427",
+  "at": "2026-12-06T18:14:12Z",
   "green": true,
   "missing": [],
   "failed": [],
   "legs": {
+    "companions": {
+      "1": {
+        "06-builder-last-sword": {
+          "script": "repo\\tools\\client-validation\\playtests\\06-builder-last-sword.playtest",
+          "verdict": "PASS",
+          "versions": [
+            {
+              "mc": "1.21.11",
+              "verdict": "PASS",
+              "detail": "5/5 steps; result D:\\a\\_temp\\out\\06-builder-last-sword\\1.21.11\\frames\\playtest-result.json",
+              "steps": [
+                {
+                  "n": 1,
+                  "name": "a clear stage",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 2,
+                  "name": "find The Last Sword in the Builder's supplies",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 3,
+                  "name": "the Builder makes it",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 4,
+                  "name": "a Warden to fight",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 5,
+                  "name": "the sword kills it",
+                  "verdict": "PASS"
+                }
+              ],
+              "frames": {
+                "01-step-1-end.png": "6617af78a2144433aba7e5c7a913526036656fabaeb2359888ab208ca73b352f",
+                "02-find-box.png": "82d3ace74f62e204449bb9e3bdf8c1405a3d6c94613687ed458bb87610852d39",
+                "03-found.png": "34b3e0e685e948175da953c42c74f0090f15c5fa0414b3a0652d003dbd8af641",
+                "04-step-2-end.png": "238c9bdd992331ad9a2e2aad7df15f136241a5330c381f1416114b709270c300",
+                "05-after-pick.png": "796315c880a1687863a77d8cd2134fcc66cb0b197e0fddad949aef744e066aef",
+                "06-got-the-sword.png": "2d9ef5174735aa1b0affd0a725ef39afcc685c0e15c25e5738b23ad8347944fb",
+                "07-step-3-end.png": "3a140b6514c459bff21572ef051da6a680816261a879685cdea355b8880b80f1",
+                "08-the-warden.png": "b57cdbc39b1b707e47ff724f55eba1e061ec3ff29472a5c7e6b27dd97a3b999a",
+                "09-step-4-end.png": "ceb7005a78d78d6e94abffaf536a0f750a572417541b940f30b2e400c31655f1",
+                "10-warden-defeated.png": "23faded30b8a4b34997f494805d2750c77659585362f42cff11dab64c9f29e9a",
+                "11-step-5-end.png": "ab331c6b012670ecbf954e34aac3f99d79a6aec1bdbecba2b69075142d0f1fea"
+              },
+              "video": "playtest-1.21.11.mp4"
+            }
+          ]
+        }
+      }
+    },
     "model-free": {
       "1": {
         "01-builder-wish": {
@@ -51,16 +107,16 @@
                 }
               ],
               "frames": {
-                "01-step-1-end.png": "d06ca24404039eae9a35a88b7834419c6b9865382145ebe0584ba0d5a709a0e7",
-                "02-what-shall-we-make.png": "ad2dce35eecb259ac2a541a77c6b85693bb25d19130e3c58631a8b05378611b9",
-                "03-step-2-end.png": "ac10ea27f689c7114173b33753d226544445ebad8bb69eea17f7925d90ce5b5a",
-                "04-parts.png": "0bcfaf385b7b297947cf110322d9d65f69b4b4448fbc70c70f7734891a4fa27b",
-                "05-step-3-end.png": "3a0a0dde6f237a4f6e415e9b02f9a60d11483b4cf29e7b02275827db0d7f5deb",
-                "06-tune-dialog.png": "9f5b95d7e3b327cdaf904209d67250ef9a1f4ee8c56ab14b580f8525da0be0b8",
-                "07-step-4-end.png": "9e38af83b555a610c2b293efa703a7b8d883e8b18ab6f68ae652992e52e6b853",
-                "08-the-wish-made.png": "cb12d51cf1981f5326e0938e7f44c92e3d3264297f5aa991a69c6d7a9e6abb7b",
-                "09-step-5-end.png": "d6f23b9af85c9d6a88fdd2fe98a4c9f097733b712e1a428141e9c585b78b57e4",
-                "10-step-6-end.png": "cfa5e2349067edee392685287088c75295396e9ae3bcd3cb5d2b7fcf83ee233a"
+                "01-step-1-end.png": "f8eecc3eaf2aecaf9343afc916d770cb0f17dae657a30251d04ac9d095e7490a",
+                "02-what-shall-we-make.png": "1434ad7578556e14d590c8669b02220b6af65072f678f37b3ac440ede002f859",
+                "03-step-2-end.png": "fba948516b3894befa0456dc8ad8bd0be58a11302f3ccda35d1e28688084147e",
+                "04-parts.png": "fd138a5527d19066cc55b282e26d78b067bc3a403d7b3b92897115c3832f8ce1",
+                "05-step-3-end.png": "d6ac3111c8ade2534c33dd9a704dbae1f43dc77c67869bf797773ab202ea37df",
+                "06-tune-dialog.png": "f50b7c042b7ba9b5bb641503b6f4aca2f0178e0569d52b8c2dc80ffde5549cde",
+                "07-step-4-end.png": "39b434d19400069559442a47e4920ecba14bcda4f9f640f8429fc55fdf0dd7d5",
+                "08-the-wish-made.png": "d2e5cee26cbef1a528a38d5882235b2260fb9a7eb9d2676ac3a3cfb0cb7c605f",
+                "09-step-5-end.png": "40f96c87b4077120c7319965d6a2765a21b4245b6806389672dd6ff8f62fd11f",
+                "10-step-6-end.png": "0f87a6930d51d117bf14f15aea930a5159427745758363569dffc8edf4465371"
               },
               "video": "playtest-1.21.11.mp4"
             }
@@ -97,12 +153,12 @@
                 }
               ],
               "frames": {
-                "01-step-1-end.png": "12acbd44cf5af8869979621d16220eb7e0372dd0cc76cb70efc6ccf821130c5b",
-                "02-the-apprentice-offers.png": "43403188ba76de72d9a19e4ffd1d79d253435449702600113adfbf92adf29411",
-                "03-step-2-end.png": "cbf1a0f20f77a1f99806cb61f7795b3cf823a975b6e4a834a52d6ff936cf3537",
-                "04-the-wish-made.png": "65bbfeafbe60e39b4e797531a79b4769d187dc3cfbe3325d58edff894ba00a46",
-                "05-step-3-end.png": "3fd9f60d881654de25f375dd53f5275d03cb14f62da974ecb01017c2f4d382fc",
-                "06-step-4-end.png": "1f0ac9a944d15f5cc1ad59c0ce26a0a0e18fcdc301921db015f9b9d1dbbde747"
+                "01-step-1-end.png": "870ac7ca1ec67c13aea91d7c16f47b57b86e33805aed97662405ebfb9bebdd49",
+                "02-the-apprentice-offers.png": "ac4704f629ccc33bc08aae20e0dec993e1163f0d13b3e54f52eeed9b854c34f2",
+                "03-step-2-end.png": "40682b60c150e75799aefa8ca8e91585681d6be74450694f1e6457a22f261e67",
+                "04-the-wish-made.png": "0a80e869a542cfae03d4084108435c948a72f5196ac624907d4be99930fd41bd",
+                "05-step-3-end.png": "745ff2490dccb46dce07033f1b6f50348356c29dcb0e79d38e62ab27d47caa10",
+                "06-step-4-end.png": "174c6e1af3064b39f3e4e8a446b6acd7ae79f61cf38de679d4a99047fc4f8607"
               },
               "video": "playtest-1.21.11.mp4"
             }
