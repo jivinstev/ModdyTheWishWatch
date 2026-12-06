@@ -119,7 +119,7 @@ public final class MagicBlockGameTest {
 
     private static int markers(GameTestHelper helper, String id, BlockPos near, String suffix) {
         return helper.getLevel().getEntitiesOfClass(ArmorStand.class, new AABB(near).inflate(3),
-                a -> a.getTags().contains(id + suffix)).size();
+                a -> a.entityTags().contains(id + suffix)).size();
     }
 
     /**

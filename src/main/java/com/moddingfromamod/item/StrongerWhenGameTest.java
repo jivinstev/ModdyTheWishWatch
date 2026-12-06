@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.datapack.ItemProperties;
 import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.core.component.DataComponents;
 import com.moddingfromamod.testing.gt.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -143,7 +144,7 @@ public final class StrongerWhenGameTest {
         long was = com.moddingfromamod.mv.DayTime.get(level);
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper);
-        String name = "Moon Blade " + level.getGameTime();
+        String name = TestIds.id("Moon Blade ");
         JsonObject sw = new JsonObject();
         sw.addProperty("when", "night");
         sw.addProperty("stat", "attack_damage");
