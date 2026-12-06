@@ -27,7 +27,7 @@ import com.moddingfromamod.testing.gt.GameTestHolder;
  *
  * <p>Everything is a PRIVATE instance (roster, queue, marshal), never the globals: GameTests in a
  * batch run concurrently and share every static, and a thread parked on the global queue would
- * steal a neighbour's wish. A gate never launches a real worker, so the {@code claude stop} half is
+ * steal a neighbour's wish. A gate never launches a real worker, so the process-stop half is
  * not reached here; it is the same {@code stopOne} the deaf-worker path has always used.
  */
 @GameTestHolder(ModdingFromAModMod.MODID)

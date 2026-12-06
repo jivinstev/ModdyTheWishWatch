@@ -239,7 +239,7 @@ public class ModifyMobReachesTheRigGameTest {
         // changed is still "the one this conversation is about", and a bare type query is then a
         // refusal by design. This test is about a creature it plants itself, so it starts from no
         // conversation. Safe here because a named batch runs alone: nothing else is mid-wish.
-        com.moddingfromamod.mob.EntityHandles.global().clear();
+        com.moddingfromamod.mob.EntityHandles.global().clearTable();
         Vec3 at = child.add(4, 0, 0);
         for (LivingEntity stale : overworld.getEntitiesOfClass(LivingEntity.class,
                 new AABB(at, at).inflate(64),

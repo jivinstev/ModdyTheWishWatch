@@ -53,14 +53,12 @@ class WorkerArgvTest {
         assertTrue(s.has("remoteControlAtStartup") && !s.get("remoteControlAtStartup").getAsBoolean(),
                 "the worker's settings must turn remoteControlAtStartup OFF: " + cmd.get(i + 1));
         assertFalse(cmd.contains("--remote-control"), "a worker must never ask for Remote Control: " + cmd);
-        // And it must not land between --bg and its positional prompt (see build()'s javadoc).
-        assertEquals("p", cmd.get(cmd.indexOf("-n") + 2), "the prompt must stay right after the session name");
     }
 
     @Test
     void theDenyAllModeIsNotOptional() {
-        // Without it, a tool call needing approval parks a detached session with stdin on
-        // /dev/null FOREVER — the agent never returns to await_wish and every later wish sits
+        // Without it, a tool call needing approval parks an unattended worker
+        // FOREVER — the agent never returns to await_wish and every later wish sits
         // PENDING while the child watches a ticker run on. Measured on CLI 2.1.220.
         List<String> cmd = WorkerArgv.build("claude", "w1", "p", "/mcp.json",
                 "mcp__wishwatch__await_wish", "", "", List.of());
@@ -101,19 +99,21 @@ class WorkerArgvTest {
         assertFalse(v.contains(" ") || v.contains(","), "one tool, one token: '" + v + "'");
         assertTrue(i + 2 >= cmd.size() || cmd.get(i + 2).startsWith("--"),
                 "the argument after --tools' value must be a flag, not a bare word: " + cmd);
-        assertTrue(i > 4, "--tools must never sit between -n <name> and the positional prompt: " + cmd);
+        assertTrue(i > 5, "--tools must never sit among -p, -n <name> and --session-id <id>: " + cmd);
     }
 
     @Test
-    void thePromptStaysPositionalRightAfterTheSessionName() {
-        // --bg takes its prompt POSITIONALLY. Anything inserted between -n <name> and the prompt
-        // silently changes what the agent is asked to do.
-        List<String> cmd = WorkerArgv.build("claude", "w1", "THE-PROMPT", "/mcp.json",
+    void aWorkerIsAPrintChildWithItsOwnSessionIdAndNoPromptOnTheCommandLine() {
+        // #353: never `--bg`, an interactive session that ignores ANTHROPIC_API_KEY and detaches. A `-p` child
+        // with the id the launcher chose, its prompt on stdin (no Windows command-line limit).
+        List<String> cmd = WorkerArgv.build("claude", "w1", "SID", "/mcp.json",
                 "mcp__wishwatch__await_wish", "", "", List.of("--cache"));
-        assertEquals("--bg", cmd.get(1));
-        assertEquals("-n", cmd.get(2));
-        assertEquals("w1", cmd.get(3));
-        assertEquals("THE-PROMPT", cmd.get(4));
+        assertEquals(List.of("claude", "-p", "-n", "w1", "--session-id", "SID"), cmd.subList(0, 6));
+        assertFalse(cmd.contains("--bg"), "a worker is never a background session: " + cmd);
+        for (String a : cmd.subList(6, cmd.size())) {
+            assertTrue(a.startsWith("--") || cmd.get(cmd.indexOf(a) - 1).startsWith("--"),
+                    "no positional argument (a prompt) after the id: " + a + " in " + cmd);
+        }
         assertEquals("--cache", cmd.get(cmd.size() - 1), "cache flags go LAST");
     }
 

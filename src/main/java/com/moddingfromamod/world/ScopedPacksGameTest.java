@@ -1,5 +1,6 @@
 package com.moddingfromamod.world;
 
+import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -356,7 +357,7 @@ public final class ScopedPacksGameTest {
             return;
         }
         ServerPlayer him = MockPlayerNetwork.inLevel(helper, "mfam-scoped-w");
-        String id = "gt_scope_w_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_scope_w_");
         AtomicReference<String[]> r = new AtomicReference<>();
         AtomicReference<Throwable> err = new AtomicReference<>();
         AtomicReference<Boolean> done = new AtomicReference<>(false);

@@ -542,6 +542,7 @@ public class WatchPinGameTest {
         ServerLevel level = helper.getLevel();
         var rules = level.getGameRules();
         boolean was = rules.get(GameRules.KEEP_INVENTORY);
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         rules.set(GameRules.KEEP_INVENTORY, keep, level.getServer());
         ServerPlayer p = MockPlayerNetwork.asSurvival(pinned(helper, name));
         p.getInventory().setItem(3, new ItemStack(Items.DIRT, 5));

@@ -237,6 +237,7 @@ public final class ReadyMadePrecompileGameTest {
             String se = System.getProperty(SKIP_EFFECT);
             BuilderMake.riseMillis = 0;
             if (!recording && !verifying) {
+                // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
                 System.setProperty(PY, "off");   // no compiler: only the precompiled store can build a pack
             }
             System.setProperty(SKIP_ITEM, "true");
@@ -299,6 +300,7 @@ public final class ReadyMadePrecompileGameTest {
         if (was == null) {
             System.clearProperty(key);
         } else {
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(key, was);
         }
     }

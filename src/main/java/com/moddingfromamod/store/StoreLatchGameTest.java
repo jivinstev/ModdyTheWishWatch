@@ -1,5 +1,6 @@
 package com.moddingfromamod.store;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -50,7 +51,7 @@ public class StoreLatchGameTest {
             try {
                 write(f, staged);
                 PaintRegistry.load(server);
-                PaintRegistry.put(server, new PaintRecord("latch_" + System.nanoTime(),
+                PaintRegistry.put(server, new PaintRecord(TestIds.id("latch_"),
                         "minecraft:overworld", 0, 64, 0, "latch", false, "", PaintRecipe.blank(),
                         0, 0));
                 String after = read(f);
@@ -65,7 +66,7 @@ public class StoreLatchGameTest {
             }
         }
         // And the latch is per LOAD: with the file put back, an ordinary save stamps it.
-        PaintRegistry.put(server, new PaintRecord("latch_ok_" + System.nanoTime(),
+        PaintRegistry.put(server, new PaintRecord(TestIds.id("latch_ok_"),
                 "minecraft:overworld", 0, 64, 0, "latch", false, "", PaintRecipe.blank(), 0, 0));
         helper.assertTrue(read(f).contains("\"store\":\"paintings\""),
                 Component.literal("after a clean reload the store writes again, stamped: " + clip(read(f))));

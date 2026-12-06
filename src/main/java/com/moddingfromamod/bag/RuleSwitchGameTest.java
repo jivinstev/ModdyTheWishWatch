@@ -1,5 +1,6 @@
 package com.moddingfromamod.bag;
 
+import com.moddingfromamod.testing.TestIds;
 import com.google.gson.JsonParser;
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.rules.WorldRule;
@@ -49,7 +50,7 @@ public class RuleSwitchGameTest {
         ServerPlayer other = WishBagGameTest.child(helper, "mfam-rule-other", true);
         NextWish.quietForTest(p.getUUID());
         var server = p.level().getServer();
-        String rule = "gt_lamp_" + Long.toHexString(System.nanoTime() & 0xFFFFF);
+        String rule = TestIds.id("gt_lamp_");
         String recipe = RuleSwitchPlan.recipe(rule);
         int bin = WishBagPages.BIN_SLOT;
         try {

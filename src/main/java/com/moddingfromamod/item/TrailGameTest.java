@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -90,7 +91,7 @@ public final class TrailGameTest {
         JsonObject props = new JsonObject();
         props.addProperty(ItemProperties.TRAIL_KEY, "fire");
         JsonObject o = new JsonObject();
-        o.addProperty("name", "Blaze Blade " + helper.getLevel().getGameTime());
+        o.addProperty("name", TestIds.id("Blaze Blade "));
         o.addProperty("icon", "sword");
         o.addProperty("colour", "#E04010");
         o.addProperty("shape", "plain");
@@ -100,7 +101,7 @@ public final class TrailGameTest {
         var r = new com.moddingfromamod.agent.tools.MakeItemTool().call(o);
         helper.assertTrue(!r.isError(), Component.literal("make_item refused a fire trail on a real sword: " + r.text()));
         JsonObject ice = o.deepCopy();
-        ice.addProperty("name", "Ice Walkers " + helper.getLevel().getGameTime());
+        ice.addProperty("name", TestIds.id("Ice Walkers "));
         ice.getAsJsonObject("properties").addProperty(ItemProperties.TRAIL_KEY, "ice");
         var no = new com.moddingfromamod.agent.tools.MakeItemTool().call(ice);
         helper.assertTrue(no.isError() && no.text().contains("frost_walker"), Component.literal("an ice trail was not sent to frost_walker: " + no.text()));

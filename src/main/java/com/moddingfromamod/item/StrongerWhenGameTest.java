@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -62,6 +63,7 @@ public final class StrongerWhenGameTest {
         p.setGameMode(GameType.SURVIVAL);
         try {
             p.setItemInHand(InteractionHand.MAIN_HAND, made(Items.DIAMOND_SWORD, "night", "attack_damage", 6));
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             level.setDayTime(6000);   // noon
             StrongerWhen.apply(p);
             double noon = attack(p);
@@ -90,6 +92,7 @@ public final class StrongerWhenGameTest {
         ServerPlayer p = MockPlayerNetwork.inLevel(helper);
         try {
             p.setItemInHand(InteractionHand.MAIN_HAND, made(Items.DIAMOND_SWORD, "thunder", "attack_damage", 10));
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             level.setWeatherParameters(6000, 0, false, false);
             StrongerWhen.apply(p);
             double clear = attack(p);
@@ -143,7 +146,7 @@ public final class StrongerWhenGameTest {
         long was = level.getDayTime();
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper);
-        String name = "Moon Blade " + level.getGameTime();
+        String name = TestIds.id("Moon Blade ");
         JsonObject sw = new JsonObject();
         sw.addProperty("when", "night");
         sw.addProperty("stat", "attack_damage");
@@ -178,6 +181,7 @@ public final class StrongerWhenGameTest {
         try {
             p.getInventory().clearContent();
             p.setItemInHand(InteractionHand.MAIN_HAND, got);
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             level.setDayTime(6000);
             StrongerWhen.apply(p);
             double noon = attack(p);

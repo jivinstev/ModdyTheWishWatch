@@ -56,7 +56,7 @@ public class WishBagGameTest {
     }
 
     /** A thing he wished for: a made item's mark in custom_data. */
-    static ItemStack wished(String name) {
+    public static ItemStack wished(String name) {
         ItemStack s = new ItemStack(Items.LEATHER_HORSE_ARMOR);
         CompoundTag tag = new CompoundTag();
         tag.putString(WishItem.WISH_FEATURE, name.toLowerCase(java.util.Locale.ROOT).replace(' ', '_'));
