@@ -325,7 +325,7 @@
   "week": "2026-12-05"
  },
  "host": "vm",
- "pid": 31813,
+ "pid": 8651,
  "schema": 1,
  "state": {
   "allow": [
@@ -3869,7 +3869,16 @@
     "version": "1.21.10"
    },
    {
+    "answers": [
+     {
+      "at": "2026-12-06T05:37:15Z",
+      "job": "fix",
+      "step": "repin",
+      "why": "owner on plan issue #364 (comment 7452412741): retry the worlds re-pins now that mc-mod-version-upgrade #394 (main 83f0d63) makes port-ci.py exit 0 on an unchanged workflow"
+     }
+    ],
     "arg": "",
+    "attempts": 0,
     "deps": [
      "Moddy-Worlds@1.21.10:mergeup",
      "ModdyTheWishWatch@1.21.10:release"
@@ -3893,18 +3902,16 @@
      ]
     },
     "finished": "2026-12-06T02:39:09Z",
-    "fixes": 2,
+    "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:repin",
     "kind": "tool",
     "lock": false,
-    "note": "failed again after 2 fixer(s): fork-branches.py exit 1: -kit-version 107 | fork-branches: neoforge-1.21.10 (arena): python3 tools/port-ci.py --repo <its checkout> --modid moddyarena --mod-dir arena --also-path shared --also-path gradle --also-path gradlew --dep-jar jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc1.21.10/moddingfromamod-1.0.26+mc1.21.10.jar=com.moddingfromamod:moddingfromamod:1.0.26-mc1.21.10 --gatec launch,spawn --kit-version 107 --branch neoforge-1.21.10 | fork-branches: neoforge-1.21.10 (isle): python3 tools/port-ci.py --repo <its checkout> --modid moddyisle --mod-dir isle --also-path shared --also-path gradle --also-path gradlew --dep-jar jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc1.21.10/moddingfromamod-1.0.26+mc1.21.10.jar=com.moddingfromamod:moddingfromamod:1.0.26-mc1.21.10 --gatec launch,spawn --kit-version 107 --branch neoforge-1.21.10 | On branch neoforge-1.21.10 | nothing to commit, working tree clean",
+    "note": "retried at 2026-12-06T05:37:15Z: see the owner's decision in the job",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_repin.log"
-    },
+    "result": {},
     "started": "2026-12-06T02:38:36Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "repin",
     "version": "1.21.10"
    },
@@ -4878,6 +4885,7 @@
      "jivinstev/Moddy-Worlds#26.2",
      "jivinstev/Moddy-Worlds!git"
     ],
+    "dispatched": "2026-12-06T05:31:48Z",
     "extra": {
      "after_repin": [
       [
@@ -4892,7 +4900,8 @@
      ]
     },
     "finished": "2026-12-06T05:31:45Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:repin",
     "kind": "tool",
@@ -4902,8 +4911,8 @@
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.2_repin.log"
     },
-    "started": "2026-12-06T05:24:46Z",
-    "status": "failed",
+    "started": "2026-12-06T05:31:48Z",
+    "status": "running",
     "step": "repin",
     "version": "26.2"
    },
@@ -5566,5 +5575,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T05:31:45Z"
+ "updated_at": "2026-12-06T05:37:15Z"
 }
