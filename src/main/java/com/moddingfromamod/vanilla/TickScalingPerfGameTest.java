@@ -1,5 +1,6 @@
 package com.moddingfromamod.vanilla;
 
+import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -76,7 +77,7 @@ public final class TickScalingPerfGameTest {
         }
         // ── P2's load: the marshal's history ────────────────────────────────────────────────────
         for (int i = 0; i < 600; i++) {
-            UUID w = UUID.nameUUIDFromBytes(("perf-hist-" + i + "-" + System.nanoTime()).getBytes());
+            UUID w = UUID.nameUUIDFromBytes(("perf-hist-" + i + TestIds.id("-")).getBytes());
             Marshal.global().submit(w, UUID.randomUUID(), "perf history " + i);
             Marshal.global().finish(w);
         }

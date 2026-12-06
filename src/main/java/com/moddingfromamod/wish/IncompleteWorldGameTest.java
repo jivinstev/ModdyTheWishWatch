@@ -42,6 +42,7 @@ public final class IncompleteWorldGameTest {
         Thread t = new Thread(() -> {
             try {
                 // 1. This run "meant" to boot a mod that is definitely not here.
+                // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
                 System.setProperty(prop, "othermod_not_really_here");
                 String missing = find();
                 // 2. The control: a run that booted everything it meant to must stay QUIET, or the

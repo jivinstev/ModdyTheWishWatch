@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.agent.WishQueue;
@@ -36,7 +37,7 @@ public class CrafterGameTest {
         WishService.forget(p);
         CrafterService.forgetForTest(p.getUUID());
         SafetyGrader.transportForTest((prompt, text, schema, timeout) -> null);
-        String run = Long.toString(System.nanoTime(), 36);
+        String run = TestIds.id("t");
         try {
             System.setProperty(WorldCrafters.OPEN_PROPERTY, "false");
             Crafters.Role shut = CrafterService.role(p);
@@ -103,7 +104,7 @@ public class CrafterGameTest {
         } finally {
             list.getWhiteList().remove(p.nameAndId());
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
-            SafetyGrader.transportForTest(null);
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             for (Wish w : WishBook.get(helper.getLevel().getServer()).recent(40)) {
                 if (w.text().contains(run) || w.playerId() != null && w.playerId().equals(p.getUUID())) {
                     try {

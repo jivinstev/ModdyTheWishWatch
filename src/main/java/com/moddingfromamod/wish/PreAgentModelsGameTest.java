@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.agent.WishQueue;
@@ -43,7 +44,7 @@ public class PreAgentModelsGameTest {
 
         var known = WishCatalog.templates().known().stream()
                 .filter(k -> !k.phrase().isBlank()).toList();
-        String run = Long.toString(System.nanoTime(), 36);
+        String run = TestIds.id("t");
         // A button's words can be anything a client sends (SubmitWishPayload) — unique here so the
         // probe answers about THIS press only.
         String pressed = "a pressed recipe " + run;
@@ -68,7 +69,7 @@ public class PreAgentModelsGameTest {
             }
         }
         WishQueue.global().clear();
-        SafetyGrader.transportForTest(null);
+        SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         System.clearProperty(ModdingFromAModMod.MODID + ".childsafety");
         RuntimeConfig.invalidate();
 

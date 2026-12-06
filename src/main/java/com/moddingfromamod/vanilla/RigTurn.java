@@ -52,8 +52,40 @@ public final class RigTurn {
     static final boolean ON = !"off".equalsIgnoreCase(
             System.getProperty(com.moddingfromamod.ModdingFromAModMod.MODID + ".rigturn", "on"));
 
+    /** What the last call decided: the seam a GameTest judges the animator by, not its own guess at the scene. */
+    public enum Decision {
+        /** Drawn where it was: standing, looking steeply up or down. */
+        HOLD,
+        /** Turned (or not) at the standing pace. */
+        STEP_REST,
+        /** Turned (or not) at the moving pace. */
+        STEP_MOVING,
+        /** Put straight onto the wanted yaw: aimed, ridden, put somewhere else, or its first draw. */
+        SNAP
+    }
+
+    /** Below this many blocks a tick, horizontally, a creature is not travelling. */
+    public static final double MOVING_SPEED = 0.03;
+
+    /**
+     * Is the creature MOVING, for the turn's pace: its velocity or how far it actually went since the last draw
+     * ({@code tx, tz}, NaN for none), never a path it has merely been given. A path started and finished in one
+     * tick (a pet behaviour's {@code walkTo} to where it already stood) counted as moving, and a creature standing
+     * under a child looking up jerked {@link #MAX_MOVING} degrees in that tick (nightly, 24.0 in one tick).
+     */
+    public static boolean moving(double vx, double vz, double tx, double tz) {
+        double min = MOVING_SPEED * MOVING_SPEED;
+        return vx * vx + vz * vz > min || (tx * tx + tz * tz > min);   // NaN compares false: no last draw, no travel
+    }
+
     private float drawn = Float.NaN;
     private boolean turning;
+    private Decision last;
+
+    /** What the last {@link #snap}, {@link #hold} or {@link #step} decided, or null before the first. */
+    public Decision last() {
+        return last;
+    }
 
     /** The yaw last drawn, or NaN before the first. */
     public float drawn() {
@@ -64,6 +96,7 @@ public final class RigTurn {
     public float snap(float yaw) {
         drawn = RigHeadYaw.wrap(yaw);
         turning = false;
+        last = Decision.SNAP;
         return drawn;
     }
 
@@ -73,6 +106,7 @@ public final class RigTurn {
             return snap(fallback);
         }
         turning = false;
+        last = Decision.HOLD;
         return drawn;
     }
 
@@ -84,8 +118,13 @@ public final class RigTurn {
      */
     public float step(float wanted, boolean moving) {
         if (Float.isNaN(drawn) || Float.isNaN(wanted)) {
-            return Float.isNaN(wanted) ? drawn : snap(wanted);
+            if (Float.isNaN(wanted)) {
+                last = moving ? Decision.STEP_MOVING : Decision.STEP_REST;
+                return drawn;
+            }
+            return snap(wanted);
         }
+        last = moving ? Decision.STEP_MOVING : Decision.STEP_REST;
         float left = RigHeadYaw.wrap(wanted - drawn);
         float off = Math.abs(left);
         if (!turning && off < (moving ? START_MOVING : START)) {

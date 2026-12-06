@@ -88,6 +88,11 @@ public final class EventCatchGameTest {
         ItemEntity inPath = item(level, o.getX() + 20.5, g + 1, o.getZ() + 0.5);
         Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
         cow.snapTo(o.getX() + 25.5, g + 1, o.getZ() + 2.5, 0, 0);
+        // No goals: a cow with its own legs walked 8.69 blocks WEST over a long run and read as "the wave never carried
+        // it". NOT NoAI: a NoAI mob does not travel at all on 1.21.8, so the wave's push never moved it (measured:
+        // furthest east 0.00). With its AI on and no goal but swimming, it moves only as it is pushed.
+        cow.goalSelector.removeAllGoals(goal -> !(goal instanceof net.minecraft.world.entity.ai.goal.FloatGoal));   // it still swims
+        cow.setPersistenceRequired();
         level.addFreshEntity(cow);
         // The control: well off to the side of a 16-wide wave.
         ItemEntity aside = item(level, o.getX() + 20.5, g + 1, o.getZ() + 30.5);
@@ -100,20 +105,39 @@ public final class EventCatchGameTest {
         EventDirector.start(level, id, "", EventScale.LITTLE, EventGuard.Policy.INTO_OPEN, true, m);
         com.moddingfromamod.testing.EventsForTest.endsWithTheTest(helper, id);
 
-        helper.succeedWhen(() -> {
-            helper.assertTrue(EventDirector.get(level.getServer(), id) == null, Component.literal("the wave has gone"));
-            helper.assertTrue(m.caught() > 0, Component.literal("the wave caught something"));
-            helper.assertTrue(inPath.getX() - itemX > 12,
-                    Component.literal("the diamond in its path was carried east: moved " + (inPath.getX() - itemX)));
-            helper.assertTrue(cow.isAlive() && cow.getX() - cowX > 8,
-                    Component.literal("the cow was carried east: moved " + (cow.getX() - cowX)));
-            helper.assertTrue(cow.getHealth() == cow.getMaxHealth(),
-                    Component.literal("and set down unhurt: " + cow.getHealth()));
-            helper.assertTrue(aside.position().distanceTo(asideAt) < 0.5,
-                    Component.literal("the diamond off to the side never moved: " + aside.position().distanceTo(asideAt)));
+        // ONE verdict, on the first tick the wave is gone, with every clause's value: a succeedWhen polled to the
+        // timeout showed only the last tick's state. While the wave runs, the cow's furthest push east and its lowest
+        // health are kept, so a cow carried and then moved, or hurt and then healed, is still seen.
+        double[] cowEast = {Double.NEGATIVE_INFINITY};
+        float[] cowLowest = {cow.getHealth()};
+        boolean[] judged = {false};
+        helper.onEachTick(() -> {
+            if (judged[0]) {
+                return;
+            }
+            if (cow.isAlive()) {
+                cowEast[0] = Math.max(cowEast[0], cow.getX() - cowX);
+            }
+            cowLowest[0] = Math.min(cowLowest[0], cow.isAlive() ? cow.getHealth() : 0f);
+            if (EventDirector.get(level.getServer(), id) != null) {
+                return;
+            }
+            judged[0] = true;
+            double item = inPath.getX() - itemX;
+            double asideMoved = aside.position().distanceTo(asideAt);
+            String got = String.format("caught %d; diamond in path moved %.2f east (want > 12); cow alive %s, "
+                    + "furthest east %.2f, now %.2f (want both > 8), lowest health %.1f of %.1f; diamond aside moved %.2f "
+                    + "(want < 0.5)", m.caught(), item, cow.isAlive(), cowEast[0], cow.getX() - cowX, cowLowest[0],
+                    cow.getMaxHealth(), asideMoved);
             inPath.discard();
             aside.discard();
             cow.discard();
+            if (m.caught() > 0 && item > 12 && cowEast[0] > 8 && cow.getX() - cowX > 8 && cowLowest[0] >= cow.getMaxHealth()
+                    && asideMoved < 0.5) {
+                helper.succeed();
+            } else {
+                helper.fail(Component.literal("the wave carried what it caught and left the rest alone: " + got));
+            }
         });
     }
 

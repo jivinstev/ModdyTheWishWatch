@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.Witness;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -52,42 +53,6 @@ public final class BuilderAbilityGameTest {
 
     /** What a use step works with. */
     record Ctx(GameTestHelper helper, ServerPlayer p, ItemStack item, BlockPos floor, Witness w) {
-    }
-
-    /**
-     * what a case must SEE happen, looked for on EVERY server tick and remembered, not only when the poller
-     * looks. A bolt lives a few ticks and the fire it starts 160; a GameTest server ticks as fast as it can between
-     * the make's reloads, so 160 ticks can be over in a fraction of a second while the poller (a wall-clock loop on a
-     * thread a loaded box may not schedule for a while) looks every 100 ms or worse. By day the zombie's own sunburn
-     * kept the evidence alive; by night the strike was over before anyone looked, and a Lightning Bow that had
-     * struck read "nothing struck or burned it". The test's {@code onEachTick} drives {@link #tick}.
-     */
-    static final class Witness {
-        private volatile java.util.function.BooleanSupplier watch;
-        private volatile boolean seen;
-
-        /** From now on, look for {@code happened} every tick (server thread). */
-        void watch(java.util.function.BooleanSupplier happened) {
-            seen = false;
-            watch = happened;
-        }
-
-        void stop() {
-            watch = null;
-            seen = false;
-        }
-
-        /** Did what it watches for hold on any tick since {@link #watch}? */
-        boolean seen() {
-            return seen;
-        }
-
-        void tick() {
-            var w = watch;
-            if (w != null && !seen && w.getAsBoolean()) {
-                seen = true;
-            }
-        }
     }
 
     @GameTest(template = "empty_test", batch = "builderAbility", timeoutTicks = 120000)

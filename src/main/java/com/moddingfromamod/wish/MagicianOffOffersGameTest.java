@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import com.google.gson.JsonParser;
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.config.Magician;
@@ -72,7 +73,7 @@ public final class MagicianOffOffersGameTest {
         ApprenticeService.forget(p.getUUID());
         SafetyGrader.transportForTest((prompt, text, schema, timeout) -> null);
         com.moddingfromamod.apprentice.LayerHost.useForTest(null, 0);   // the keyword page, answered at once
-        String tag = Long.toString(System.nanoTime(), 36);
+        String tag = TestIds.id("t");
         Plugins.shared().hideForTest(SettingsOverride.class, true);
         try {
             System.setProperty(WorldCrafters.OPEN_PROPERTY, "false");   // the door shut: a Wish Magician by role
@@ -140,7 +141,7 @@ public final class MagicianOffOffersGameTest {
                 helper.assertTrue(compose != null && compose.lore().equals(Crafters.COMPOSE_LORE),
                         Component.literal(who + ": the compose tile says the Apprentice answers: " + compose));
             }
-            SettingsCommand.hostForTest(null);
+            SettingsCommand.hostForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
 
             // ── a Crafter (the door open): never offered the Magician, as before (his sign-up lines are not an offer) ──
             System.setProperty(WorldCrafters.OPEN_PROPERTY, "true");
@@ -154,11 +155,11 @@ public final class MagicianOffOffersGameTest {
                     Component.literal("a Crafter's page ends in ✦ Browse: " + crafterTiles));
             p.closeContainer();
         } finally {
-            SettingsCommand.hostForTest(null);
+            SettingsCommand.hostForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             Plugins.shared().hideForTest(SettingsOverride.class, false);
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
-            SafetyGrader.transportForTest(null);
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             p.closeContainer();
             ApprenticeService.forget(p.getUUID());
             CrafterService.forgetForTest(p.getUUID());
@@ -191,7 +192,7 @@ public final class MagicianOffOffersGameTest {
         MockPlayerNetwork.afterTest(helper, () -> {
             BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
-            Rewish.onForTest(null);
+            Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             Plugins.shared().hideForTest(SettingsOverride.class, false);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);

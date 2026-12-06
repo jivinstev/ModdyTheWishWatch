@@ -69,7 +69,7 @@ public class AgentSessionGameTest {
         helper.succeed();
     }
 
-    /** Stopping must walk EVERY worker, or a raised pool strands a daemon per slot. */
+    /** Stopping must walk EVERY worker, or a raised pool strands a worker process per slot. */
     @GameTest(template = "empty_test")
     public static void stoppingIsSafeWithAPoolOfAnySize(GameTestHelper helper) {
         for (int slots : new int[]{1, 2, 4}) {
@@ -78,7 +78,7 @@ public class AgentSessionGameTest {
                 AgentSession.stop();
                 helper.assertTrue(AgentSession.sessionIds().isEmpty(),
                         Component.literal("at " + slots + " slots, stop() must leave nothing behind — a stray "
-                                + "daemon per worker is what this whole mechanism prevents"));
+                                + "worker process per slot is what this whole mechanism prevents"));
             } finally {
                 com.moddingfromamod.marshal.WishSlots.override(null);
             }

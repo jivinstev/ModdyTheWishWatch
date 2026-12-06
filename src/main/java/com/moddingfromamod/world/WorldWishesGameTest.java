@@ -1,5 +1,6 @@
 package com.moddingfromamod.world;
 
+import com.moddingfromamod.testing.TestIds;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
@@ -51,7 +52,7 @@ public final class WorldWishesGameTest {
 
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
     public static void aBuilderHuskArrivesAtTheBuildersNumbersHeldAtTheCeiling(GameTestHelper helper) {
-        String module = "gt_world_" + helper.getLevel().getGameTime();
+        String module = TestIds.id("gt_world_");
         Vec3 at = helper.absoluteVec(new Vec3(1.5, 1, 1.5));
         AtomicReference<LivingEntity> got = new AtomicReference<>();
         AtomicReference<LivingEntity> boss = new AtomicReference<>();
@@ -112,7 +113,7 @@ public final class WorldWishesGameTest {
      */
     @GameTest(template = "empty_test", batch = "worldwishes_held", timeoutTicks = 8000)
     public static void aWishHeldToTheWorldsLimitsIsHeldWhereItStandsAndItsGearCounts(GameTestHelper helper) {
-        String module = "gt_world_held_" + helper.getLevel().getGameTime();
+        String module = TestIds.id("gt_world_held_");
         final class World implements WorldMakes {
             volatile Map<String, Double> limits = Map.of(MakeFacts.HEALTH_HALF_HEARTS, 30.0,
                     MakeFacts.ATTACK_DAMAGE_HALF_HEARTS, 4.0);
@@ -190,7 +191,7 @@ public final class WorldWishesGameTest {
 
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
     public static void theQueueStandsUpNoMorePillarsPerTickThanItsCaps(GameTestHelper helper) {
-        String module = "gt_caps_" + helper.getLevel().getGameTime();
+        String module = TestIds.id("gt_caps_");
         BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
         int before = WorldWishes.rising();
         for (int i = 0; i < 10; i++) {
@@ -221,7 +222,7 @@ public final class WorldWishesGameTest {
      */
     @GameTest(template = "empty_test", batch = "worldwishes_perf", timeoutTicks = 20000)
     public static void everyChampionBodyIsMadeWellInsideTheCountdown(GameTestHelper helper) {
-        String module = "gt_perf_" + helper.getLevel().getGameTime();
+        String module = TestIds.id("gt_perf_");
         var server = helper.getLevel().getServer();
         com.moddingfromamod.testing.MockPlayerNetwork.clearStaleMocks(helper);
         net.minecraft.server.level.ServerPlayer child =
@@ -286,7 +287,7 @@ public final class WorldWishesGameTest {
 
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 12000)
     public static void aWorldMakesAShadowGolemDesignAndWishesACopy(GameTestHelper helper) {
-        String module = "gt_design_" + helper.getLevel().getGameTime();
+        String module = TestIds.id("gt_design_");
         var server = helper.getLevel().getServer();
         BuilderSpec golem = new BuilderSpec(BuilderSpec.CURRENT, BuilderSpec.Kind.CREATURE, "preset:bodies/rock_golem",
                 "", 2, List.of("power:hostile", "power:leaps", "power:glowing"), "", 1, "", "Shadow Golem",

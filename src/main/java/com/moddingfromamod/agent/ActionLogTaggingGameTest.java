@@ -1,5 +1,6 @@
 package com.moddingfromamod.agent;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -33,7 +34,7 @@ public class ActionLogTaggingGameTest {
         helper.assertTrue(RunContext.isTestRun(),
                 Component.literal("a GameTest must be recognised as a test run, or its traffic pollutes the report"));
 
-        String marker = "gametest-tagging-marker-" + helper.getLevel().getGameTime();
+        String marker = TestIds.id("gametest-tagging-marker-");
         ActionLog.wish(marker, "PENDING_ESCALATION", "COMMAND");
 
         JsonObject written = lastRecordMentioning(helper, marker);
@@ -48,7 +49,7 @@ public class ActionLogTaggingGameTest {
     /** Tool calls are the noisy half — they must carry the tag too. */
     @GameTest(template = "empty_test")
     public static void toolCallsAreTaggedToo(GameTestHelper helper) {
-        String marker = "tool-tagging-marker-" + helper.getLevel().getGameTime();
+        String marker = TestIds.id("tool-tagging-marker-");
         ActionLog.toolCall(marker, new JsonObject(), ToolResult.ok("fine"), 1L);
 
         JsonObject written = lastRecordMentioning(helper, marker);
@@ -74,7 +75,7 @@ public class ActionLogTaggingGameTest {
      */
     @GameTest(template = "empty_test")
     public static void everyRecordSaysWhichWorldAndWhichSitting(GameTestHelper helper) {
-        String marker = "lineage-marker-" + helper.getLevel().getGameTime();
+        String marker = TestIds.id("lineage-marker-");
         ActionLog.toolCall(marker, new JsonObject(), ToolResult.ok("fine"), 1L);
 
         JsonObject written = lastRecordMentioning(helper, marker);

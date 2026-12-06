@@ -109,6 +109,7 @@ public final class HeldIconsClientTest {
 
     /** One make per kind, one after another, as a child presses Make three times. */
     private static void makeAll(ServerPlayer sp) {
+        WishBagService.clearForTest(sp.level().getServer(), sp.getUUID());   // the built-in wishes (#360) are not this test's
         CompletableFuture<?> chain = CompletableFuture.completedFuture(null);
         for (BuilderSpec.Kind kind : KINDS) {
             BuilderSpec spec = specOf(kind);

@@ -26,6 +26,12 @@ tests are `python3 tools/gate/test_gate.py`, which Gate A's CI job runs.
   workflow passes, the game runs with `python` and `python3` on its PATH replaced by stubs that record being started
   and fail, and a job whose game started one is red. The driver itself is Python; only the game is denied it.
 
+- **A silently dropped rig is red.** `VanillaRigAnimator` drops a rig that throws and logs `rig animator failed for ...`;
+  its creature then stops moving and the test fails as an "AI miss" with no stack. A job whose log has that line is
+  red, and the problem names the line and the batch's tests that were running (`run.rig_drops`).
+- **`--repeat N`** runs the selection on N fresh servers (each in `<out>/attempt-<i>`, no retry) and prints `k/N` passes
+  per test, to measure a flake's rate with one command. Never loop the whole tier with it.
+
 The job writes `job.json` (the result above, with the commit and the gate tree) next to the server's logs.
 
 ```bash
@@ -99,6 +105,19 @@ and never as full-tier evidence.
 A record holds the commit, the gate tree, the run's URL, each job's counts, and every test: its `Class.method` name,
 seconds, batch, outcome (`passed`, `flaky`, `failed`, `known-flaky`, `skipped`), error, and its retry if it had one.
 
+- **The error keeps the whole message**, up to about 2 KB, each newline written as a backslash and `n`
+  (`testing/FailureText`); it used to keep the first line, which lost every `rungs:` trace. The one-line summary still
+  shows the first line, and a failed test's console group prints the whole message.
+- **Where each test ran.** The harness logs `[gt-batch] #<n> <batch> origin (x,y,z) tests=[...]` for a batch's first
+  test and `[gt-batch] #<n> member <test> origin (x,y,z)` for each other, and the record keeps `batchIndex` and `origin`
+  per test (`testing/BatchLog`). The index is inferred: a test that starts while none is running begins a new batch.
+  A failure's console group prints the `[gt-batch]` lines of its batch and the 10 before, so a neighbour that ran
+  beside it, and where its plot was, can be named from the console alone.
+- **One record per run.** A pull request run was once stored under two names (`...-pr<N>` and `...-run<id>`, same run
+  URL and start). Reading dedupes on (run URL, start time), and `record --harvest` does not store a run already stored.
+  The trend ignores a `failed` row at a tree where the test never passed (a deterministic red in a pull request is not
+  the test "failing more").
+
 Read it from any checkout of the branch:
 
 ```bash
@@ -131,6 +150,8 @@ The report answers three questions without re-running anything:
 - **Add a row only** after `gate.py report` shows the test passed AND failed at one gate tree (a clean commit, nothing
   changed between the two results), and with an issue for it in this repository.
 - **Remove the row** in the pull request that fixes the test.
+- **Fixing one:** [`docs/TESTING.md`](TESTING.md), part 2, is the one-pass playbook (evidence, signatures, a test
+  that is red without the fix, and why a longer timeout or an own batch is a last resort).
 - A release run leaves the register's tests out (`gate.py run --flake-register corpus/gate-flakes.json`) and its record
   names them (`excluded`), so its green says exactly what it covered. The nightly still runs them, and reports a
   failure of one as `known-flaky` rather than red: that is how a fix is seen to hold.
