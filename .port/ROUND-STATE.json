@@ -2694,14 +2694,19 @@
       }
      ]
     },
+    "finished": "2026-12-06T01:57:49Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:mergeup",
     "kind": "tool",
     "lock": false,
+    "note": "fork-branches.py exit 1: $ /usr/local/bin/python3 /home/user/mmvu/tools/fork-branches.py cascade --repo /home/user/ModdyTheWishWatch --apply-decisions /home/user/round/decisions/jivinstev__ModdyTheWishWatch.decisions.json --to 26.3 --gates ab --untaken-ok /home/user/round/frozen.json | fork-branches: fast-forwarded the local neoforge-1.21.8 4 commit(s) to origin/neoforge-1.21.8 (a959d350dca3) | fork-branches: --apply-decisions: 8 answer(s) with no REMERGE.json entry yet (no earlier --apply): running cascade --apply first | fork-branches: cascade INTERRUPTED at 26.3 (SystemExit) during its merge: the merge was aborted, neoforge-26.3 is at d77fb1746f3b as before | /tmp/tmpl8zquwgg/t.tsv:1072: duplicate rule 're:\\\\.getGameProfile\\\\(\\\\)\\\\.getName\\\\(\\\\)' (first at line 481, same replacement) -- delete one. A duplicate is invisible to the dead-rule check, because its twin's hit marks it live.",
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_mergeup.log"
+    },
+    "started": "2026-12-06T01:57:46Z",
+    "status": "failed",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -5253,5 +5258,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T01:57:44Z"
+ "updated_at": "2026-12-06T01:57:49Z"
 }
