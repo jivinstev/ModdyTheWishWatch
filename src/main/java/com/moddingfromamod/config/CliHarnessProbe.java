@@ -122,7 +122,7 @@ public final class CliHarnessProbe implements HarnessProbe {
         Process p = null;
         try {
             dir = Files.createTempDirectory("moddy-probe-");
-            ProcessBuilder pb = new ProcessBuilder(new ArrayList<>(argv));
+            ProcessBuilder pb = new ProcessBuilder(com.moddingfromamod.agent.WindowsArgs.forProcess(new ArrayList<>(argv)));
             pb.directory(dir.toFile());
             pb.redirectErrorStream(true);
             if (envEdit != null) {

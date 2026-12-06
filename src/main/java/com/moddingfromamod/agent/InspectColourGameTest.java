@@ -1,5 +1,6 @@
 package com.moddingfromamod.agent;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 
@@ -60,7 +61,7 @@ public class InspectColourGameTest {
 
     @GameTest(template = "empty_test", batch = "inspectColour")
     public static void inspectCreatureSaysWhatColourItIs(GameTestHelper helper) throws Exception {
-        String key = "gt_colour_" + helper.getLevel().getGameTime();
+        String key = TestIds.id("gt_colour_");
         CreatureFiles.write(key, parts(), spec());
         ModelRepository.clearCache();
         com.moddingfromamod.testing.SpeciesForTest.put(helper, Species.fromJson(

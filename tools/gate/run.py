@@ -10,6 +10,7 @@ The rules it keeps (CLAUDE.md, Gate B):
 """
 from __future__ import annotations
 
+import argparse
 import glob
 import os
 import re
@@ -234,6 +235,31 @@ def check_attempt(a: dict, expect: List[str], known: List[str]) -> List[str]:
     return problems
 
 
+def repeat_tally(results: List[dict]) -> List[str]:
+    """`k/N` passes per test over N job results, the tests that did not always pass first."""
+    n = len(results)
+    per: Dict[str, int] = {}
+    for res in results:
+        for r in res.get("tests", []):
+            per[r["name"]] = per.get(r["name"], 0) + (1 if r["outcome"] == "passed" else 0)
+    return ["  %d/%d  %s" % (k, n, name) for name, k in sorted(per.items(), key=lambda kv: (kv[1], kv[0]))]
+
+
+def repeat_job(args) -> int:
+    """`--repeat N`: the same selection on N fresh servers (each in `<out>/attempt-<i>`, no retry), then k/N per test.
+    For measuring a flake's rate with one command; the exit code is 1 if any attempt was red."""
+    args.retry = False
+    results, worst = [], 0
+    for i in range(args.repeat):
+        sub = argparse.Namespace(**vars(args))
+        sub.out = os.path.join(args.out, "attempt-%d" % (i + 1))
+        worst = max(worst, run_job(sub))
+        results.append(g.read_json(os.path.join(sub.out, "job.json")))
+    print("gate: --repeat %d, passes per test:" % args.repeat)
+    print("\n".join(repeat_tally(results)))
+    return worst
+
+
 def run_job(args) -> int:
     tier_all = g.scan_tier()
     tier = g.tier_classes(tier_all, args.shard)
@@ -274,9 +300,10 @@ def run_job(args) -> int:
         if not g.ours(t["name"]):
             continue
         rows.append({"name": g.short_name(t["name"], known), "id": t["name"], "seconds": t.get("seconds"),
-                     "batch": t.get("batch"), "required": t.get("required", True),
+                     "batch": t.get("batch"), "batchIndex": t.get("batchIndex"),
+                     "origin": t.get("origin"), "required": t.get("required", True),
                      "outcome": "skipped" if t.get("skipped") else ("passed" if t.get("passed") else "failed"),
-                     "error": t.get("error")})
+                     "error": t.get("error"), "leakedLiveWish": bool(t.get("leakedLiveWish"))})
     failed = [r for r in rows if r["outcome"] == "failed" and r["required"]]
     retries = []
     if failed and args.retry:
@@ -300,6 +327,10 @@ def run_job(args) -> int:
                 if t.get("passed"):
                     r["outcome"] = "flaky"
     download_retries = [dict(a["downloadRetry"], attempt=n) for n, a in attempts if a.get("downloadRetry")]
+    for n, a in attempts:
+        lp = os.path.join(out_dir, a.get("logFile") or "")
+        if a.get("logFile") and os.path.exists(lp):
+            problems += rig_drops(g.read_text(lp), n)
     started = python_started(out_dir) if NO_PYTHON else []
     if started:
         problems.append("the game started Python (a player's game never does): %s" % "; ".join(started[:3]))
@@ -366,6 +397,52 @@ def failure_excerpt(log_text: str, test_id: str, before: int = EXCERPT_BEFORE, a
     return "\n".join(lines[max(0, at - before):at + after + 1])
 
 
+# VanillaRigAnimator drops a rig that throws and logs this; the creature then stops moving and its test fails as an
+# "AI miss" with no stack. A run that logged it is red, naming the line and the batch it happened in.
+RIG_DROP = re.compile(r"rig animator failed for")
+BATCH_TAG = "[gt-batch]"
+
+
+def rig_drops(log_text: str, attempt_name: str = "run") -> List[str]:
+    out = []
+    lines = log_text.splitlines()
+    for i, ln in enumerate(lines):
+        if not RIG_DROP.search(ln):
+            continue
+        batch = next((b for b in reversed(lines[:i]) if BATCH_TAG in b and " member " not in b), None)
+        members = []
+        if batch is not None:
+            at = lines.index(batch)
+            members = [m.split(BATCH_TAG, 1)[1].strip() for m in lines[at:i] if BATCH_TAG in m][:6]
+        out.append("%s: a rig was dropped after it threw (the animator logged `%s`)%s" % (
+            attempt_name, ln.strip()[-160:], ("; running then: " + " | ".join(members)) if members else ""))
+    return out[:3]
+
+
+def first_line(err: Optional[str]) -> str:
+    """The record keeps a failure's whole message with each newline written as a backslash-n; one line of summary is
+    what comes before the first (docs/GATE_B.md, "The run record")."""
+    return (err or "").split("\\n", 1)[0]
+
+
+def batch_context(log_text: str, test_id: str, before: int = 10) -> str:
+    """The `[gt-batch]` lines of the batch `test_id` ran in (its start line and every member) and the `before` lines
+    before that batch: a neighbour that ran beside a failing test can be named from the console alone. "" when the log
+    has none (a run from before the harness wrote them)."""
+    tagged = [ln for ln in log_text.splitlines() if BATCH_TAG in ln]
+    pat = re.compile(re.escape(test_id) + r"[\s\]]|" + re.escape(test_id) + "$", re.I)
+    at = next((i for i, ln in enumerate(tagged) if pat.search(ln) and "origin" in ln), None)
+    if at is None:
+        return ""
+    m = re.search(r"#(\d+) ", tagged[at])
+    if not m:
+        return ""
+    num = m.group(1)
+    mine = [i for i, ln in enumerate(tagged) if (BATCH_TAG + " #" + num + " ") in ln]
+    prev = [ln for ln in tagged[:mine[0]] if " member " not in ln][-before:]
+    return "\n".join(prev + [tagged[i] for i in mine])
+
+
 def print_failure_logs(result: dict, out_dir: str) -> None:
     """For each failed or flaky test, print its server-log excerpt from the attempt it failed in (and from its retry
     when that failed too), each in a collapsed GitHub log group."""
@@ -389,6 +466,13 @@ def print_failure_logs(result: dict, out_dir: str) -> None:
             excerpt = failure_excerpt(text, r["id"])
             print("::group::gate: the server log where %s failed (%s, %s)" % (r["name"], which, os.path.basename(path)))
             print(excerpt if excerpt else "(no failure line for %s in %s)" % (r["id"], os.path.basename(path) or "-"))
+            ctx = batch_context(text, r["id"])
+            if ctx:
+                print("-- the [gt-batch] lines of its batch and the 10 before (who ran beside it, and where):")
+                print(ctx)
+            if r.get("error") and "\\n" in r["error"]:
+                print("-- its whole message:")
+                print(r["error"].replace("\\n", "\n"))
             print("::endgroup::")
         shown += 1
 
@@ -414,7 +498,11 @@ def summary(result: dict) -> str:
             d["why"]))
     for r in rows:
         if r["outcome"] in ("failed", "flaky", "skipped"):
-            lines.append("  %-7s %s%s" % (r["outcome"], r["name"], ("  -- " + r["error"]) if r.get("error") else ""))
+            lines.append("  %-7s %s%s" % (r["outcome"], r["name"], ("  -- " + first_line(r["error"])) if r.get("error") else ""))
+    # a warning, never a failure: the harness finished the wish, but the test that left it is named
+    for r in rows:
+        if r.get("leakedLiveWish"):
+            lines.append("  leaked a live wish: %s" % r["name"])
     for p in result["problems"]:
         lines.append("  PROBLEM %s" % p)
     return "\n".join(lines)

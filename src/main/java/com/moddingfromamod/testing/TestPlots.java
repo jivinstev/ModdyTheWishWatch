@@ -265,8 +265,11 @@ public final class TestPlots {
     /** open ground, so "did it follow him" is not answered by a plot's walls. */
     public static final Region INSTINCTS = new Region("InstinctGameTest", 39);
 
+    /** open sky for the respawn guard's lava home, away from every plot and its neighbours' leftovers. */
+    public static final Region RESPAWN_GUARD = new Region("RespawnGuardGameTest", 40);
+
     public static List<Region> all() {
-        return List.of(CLEAR_VIEW, STARTER_REPLAY, INSTINCTS);
+        return List.of(CLEAR_VIEW, STARTER_REPLAY, INSTINCTS, RESPAWN_GUARD);
     }
 
     /** Two classes sharing a lane would reach each other. Empty is the only acceptable answer. */

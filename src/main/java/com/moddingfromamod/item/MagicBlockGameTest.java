@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -106,9 +107,37 @@ public final class MagicBlockGameTest {
         helper.assertTrue(!it.isEmpty(), Component.literal("the real give handed over nothing named " + name));
         p.getInventory().clearContent();
         p.setItemInHand(InteractionHand.MAIN_HAND, it);
-        p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
+        var placed = p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false));
-        return tool.lastMadeId();
+        String id = tool.lastMadeId();
+        helper.assertTrue(placed.consumesAction(), Component.literal("putting the block down did nothing ("
+                + placed + "); " + liveness(helper, id, floor.above())));
+        helper.assertTrue(markers(helper, id, floor.above(), "_new") + markers(helper, id, floor.above(), "_built") > 0,
+                Component.literal("the block was put down and left no marker; " + liveness(helper, id, floor.above())));
+        return id;
+    }
+
+    private static int markers(GameTestHelper helper, String id, BlockPos near, String suffix) {
+        return helper.getLevel().getEntitiesOfClass(ArmorStand.class, new AABB(near).inflate(3),
+                a -> a.getTags().contains(id + suffix)).size();
+    }
+
+    /**
+     * Why a body is not there: is the pack on, is its build function loaded, and is the marker the
+     * tick builds from waiting or used. Said in every "no body" failure, so a pack that never went
+     * live is not mistaken for a slow one (#244).
+     */
+    private static String liveness(GameTestHelper helper, String id, BlockPos near) {
+        var server = helper.getLevel().getServer();
+        String pack = com.moddingfromamod.datapack.DatapackReloader.packId(id);
+        return "pack " + pack + " selected: " + server.getPackRepository().getSelectedIds().contains(pack)
+                + ", " + id + ":build_new loaded: " + buildLoaded(helper, id)
+                + ", markers waiting/built: " + markers(helper, id, near, "_new") + "/" + markers(helper, id, near, "_built");
+    }
+
+    private static boolean buildLoaded(GameTestHelper helper, String id) {
+        return helper.getLevel().getServer().getFunctions()
+                .get(net.minecraft.resources.Identifier.fromNamespaceAndPath(id, "build_new")).isPresent();
     }
 
     private static ServerPlayer player(GameTestHelper helper, BlockPos floor, double awayZ) {
@@ -143,7 +172,7 @@ public final class MagicBlockGameTest {
      * WOULD take Motion, which is how a pad that left every real child standing on it passed here.
      * Found by filming a real client (EffectBlockFilmClientTest).
      */
-    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 4000)
+    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 600)
     public static void aLaunchPadLiftsAPlayerNotJustAMob(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
@@ -151,14 +180,15 @@ public final class MagicBlockGameTest {
         BlockPos floor = helper.absolutePos(new BlockPos(4, 1, 4));
         helper.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         ServerPlayer p = player(helper, floor, 2);
-        makeAndPlace(helper, p, spec("Pad Test " + helper.getLevel().getGameTime(), "launch",
+        String id = makeAndPlace(helper, p, spec(TestIds.id("Pad Test "), "launch",
                 obj("POWER", "launch"),
                 obj("when", "stepped_on", "who", "everyone", "look", "minecraft:slime_block")), floor);
         BlockPos body = floor.above();
         helper.startSequence()
                 .thenWaitUntil(paced(() -> {
                     if (!helper.getLevel().getBlockState(body).is(Blocks.SLIME_BLOCK)) {
-                        throw GameTestCompat.assertion("the pad was put down and no body appeared");
+                        throw GameTestCompat.assertion("the pad was put down and no body appeared; "
+                                + liveness(helper, id, body));
                     }
                 }))
                 .thenExecute(() -> p.teleportTo(body.getX() + 0.5, body.getY() + 1, body.getZ() + 0.5))
@@ -171,7 +201,7 @@ public final class MagicBlockGameTest {
                 .thenSucceed();
     }
 
-    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 4000)
+    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 600)
     public static void aPullReachesInsideItsRadiusAndNeverOutsideIt(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
@@ -179,7 +209,7 @@ public final class MagicBlockGameTest {
         BlockPos floor = helper.absolutePos(new BlockPos(4, 1, 4));
         helper.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         ServerPlayer p = player(helper, floor, 6);
-        makeAndPlace(helper, p, spec("Pull Test " + helper.getLevel().getGameTime(), "pull",
+        makeAndPlace(helper, p, spec(TestIds.id("Pull Test "), "pull",
                 obj("STRENGTH", "strong", "REACH", "3"),
                 obj("when", "every", "seconds", "0.25", "who", "everyone", "radius", "3")), floor);
         Vec3 centre = Vec3.atBottomCenterOf(floor.above());
@@ -203,7 +233,7 @@ public final class MagicBlockGameTest {
         });
     }
 
-    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 4000)
+    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 600)
     public static void aStormBlockHitsTheMonsterAndNotTheCow(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
@@ -212,7 +242,7 @@ public final class MagicBlockGameTest {
         helper.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         ServerPlayer p = player(helper, floor, 7);
         // NO `who`: anything that hurts reaches hostile mobs unless the wish said otherwise.
-        makeAndPlace(helper, p, spec("Storm Test " + helper.getLevel().getGameTime(), "lightning",
+        makeAndPlace(helper, p, spec(TestIds.id("Storm Test "), "lightning",
                 obj("STRIKES", "1"),
                 obj("seconds", "0.5", "where", "on_each", "radius", "5")), floor);
         LivingEntity monster = still(helper, EntityType.HUSK, floor.above().east(3));
@@ -231,7 +261,7 @@ public final class MagicBlockGameTest {
         });
     }
 
-    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 4000)
+    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 800)
     public static void aFillSkipsTheChestAndIsTakenBackOnUndo(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
@@ -244,7 +274,7 @@ public final class MagicBlockGameTest {
             c.setItem(0, new ItemStack(Items.DIAMOND, 5));
         }
         ServerPlayer p = player(helper, floor, 6);
-        String id = makeAndPlace(helper, p, spec("Fill Test " + helper.getLevel().getGameTime(),
+        String id = makeAndPlace(helper, p, spec(TestIds.id("Fill Test "),
                 "fill_blocks", obj("BLOCK", "minecraft:glass", "RADIUS", "1"),
                 obj("seconds", "0.5")), floor);
         BlockPos above = floor.above().above();
@@ -310,7 +340,7 @@ public final class MagicBlockGameTest {
         helper.succeed();
     }
 
-    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 4000)
+    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 600)
     public static void aBlockThatGoesOffWhenBrokenGivesASurpriseAndNotItself(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
@@ -318,7 +348,7 @@ public final class MagicBlockGameTest {
         BlockPos floor = helper.absolutePos(new BlockPos(4, 1, 4));
         helper.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         ServerPlayer p = player(helper, floor, 4);
-        String id = makeAndPlace(helper, p, spec("Surprise Test " + helper.getLevel().getGameTime(),
+        String id = makeAndPlace(helper, p, spec(TestIds.id("Surprise Test "),
                 "outcome_table",
                 obj("PRESENTS", "minecraft:diamond*2", "SURPRISES", "minecraft:chicken", "BOOM", "no"),
                 obj("when", "broken", "look", "minecraft:gold_block")), floor);
@@ -326,8 +356,14 @@ public final class MagicBlockGameTest {
         AABB round = new AABB(body).inflate(3);
         helper.startSequence()
                 .thenWaitUntil(paced(() -> {
+                    if (!buildLoaded(helper, id)) {
+                        throw GameTestCompat.assertion("the block's pack never went live; " + liveness(helper, id, body));
+                    }
+                }))
+                .thenWaitUntil(paced(() -> {
                     if (!helper.getLevel().getBlockState(body).is(Blocks.GOLD_BLOCK)) {
-                        throw GameTestCompat.assertion("the block was put down and no body appeared");
+                        throw GameTestCompat.assertion("the block was put down and no body appeared; "
+                                + liveness(helper, id, body));
                     }
                 }))
                 .thenExecute(() -> helper.getLevel().destroyBlock(body, true))
@@ -358,7 +394,7 @@ public final class MagicBlockGameTest {
      * back as a keepsake he could not place, because make_item demanded an effect. It is a body he
      * puts down and breaks, and breaking it hands it back.
      */
-    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 4000)
+    @GameTest(template = "empty_test", batch = "magic_block", timeoutTicks = 600)
     public static void aBlockWithNoPowerIsStillABlockHePlacesAndGetsBack(GameTestHelper helper) {
         if (skipped(helper)) {
             return;
@@ -366,7 +402,7 @@ public final class MagicBlockGameTest {
         BlockPos floor = helper.absolutePos(new BlockPos(4, 1, 4));
         helper.getLevel().setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
         ServerPlayer p = player(helper, floor, 4);
-        String name = "Plain Block Test " + helper.getLevel().getGameTime();
+        String name = TestIds.id("Plain Block Test ");
         JsonObject call = new JsonObject();
         call.addProperty("name", name);
         call.addProperty("icon", "block");
@@ -380,7 +416,8 @@ public final class MagicBlockGameTest {
         helper.startSequence()
                 .thenWaitUntil(paced(() -> {
                     if (!helper.getLevel().getBlockState(body).is(Blocks.PRISMARINE_BRICKS)) {
-                        throw GameTestCompat.assertion("the block was put down and no body appeared");
+                        throw GameTestCompat.assertion("the block was put down and no body appeared; "
+                                + liveness(helper, id, body));
                     }
                 }))
                 .thenExecute(() -> helper.getLevel().destroyBlock(body, true))
@@ -412,7 +449,7 @@ public final class MagicBlockGameTest {
             return;
         }
         MakeItemTool tool = new MakeItemTool();
-        ToolResult r = tool.call(spec("Ghost Test " + helper.getLevel().getGameTime(), "outcome_table",
+        ToolResult r = tool.call(spec(TestIds.id("Ghost Test "), "outcome_table",
                 obj("PRESENTS", "minecraft:not_a_real_item", "SURPRISES", "none", "BOOM", "no"),
                 obj("when", "broken")));
         helper.assertTrue(r.isError(), Component.literal("a present that is not a real item was accepted: " + r.text()));

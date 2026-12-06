@@ -1,5 +1,6 @@
 package com.moddingfromamod.world;
 
+import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -141,7 +142,7 @@ public final class ClampRuleGameTest {
     public static void onTheClosedWorldWhatAWishHandsHimIsClampedAndTheRestRunsUnchanged(GameTestHelper helper) {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer him = MockPlayerNetwork.inLevel(helper, "mfam-clamprule");
-        String pet = "gt_clamp_pet_" + helper.getLevel().getGameTime();
+        String pet = TestIds.id("gt_clamp_pet_");
         Map<String, ToolResult> out = new LinkedHashMap<>();
         AtomicReference<Throwable> err = new AtomicReference<>();
         AtomicReference<Boolean> done = new AtomicReference<>(false);

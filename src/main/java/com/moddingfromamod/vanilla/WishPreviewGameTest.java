@@ -1,5 +1,6 @@
 package com.moddingfromamod.vanilla;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,7 +60,7 @@ public final class WishPreviewGameTest {
     public static void anEditOfHisCreatureStandsNoPreviewAndKeepsItsBirth(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         var server = level.getServer();
-        String id = SpeciesOnRigGameTest.plant(helper, "gt_preview_edit_" + level.getGameTime(),
+        String id = SpeciesOnRigGameTest.plant(helper, TestIds.id("gt_preview_edit_"),
                 "{\"powers\":[]}");
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer child = MockPlayerNetwork.inLevel(helper);
@@ -75,7 +76,7 @@ public final class WishPreviewGameTest {
         }
         UUID wish = UUID.randomUUID();
         Marshal.global().submit(wish, child.getUUID(), "make my " + id + " bigger");
-        WishRun run = Marshal.global().assign("gt-preview-edit-" + level.getGameTime(), wish);
+        WishRun run = Marshal.global().assign(TestIds.id("gt-preview-edit-"), wish);
         // As sculpt_creature records it, so the creature is this wish's even with other wishes live.
         run.made(com.moddingfromamod.marshal.MadeKind.CREATURE, id);
 
@@ -141,7 +142,7 @@ public final class WishPreviewGameTest {
     @GameTest(template = "empty_test", batch = "wish_preview_await", timeoutTicks = 200)
     public static void whatStoodBeforeTheWishWasHandedOverIsNotItsReveal(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        String id = SpeciesOnRigGameTest.plant(helper, "gt_preview_await_" + level.getGameTime(),
+        String id = SpeciesOnRigGameTest.plant(helper, TestIds.id("gt_preview_await_"),
                 "{\"powers\":[]}");
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer child = MockPlayerNetwork.inLevel(helper);
@@ -156,7 +157,7 @@ public final class WishPreviewGameTest {
         }
         UUID wish = UUID.randomUUID();
         Marshal.global().submit(wish, child.getUUID(), "make my " + id + " bigger");
-        WishRun run = Marshal.global().assign("gt-preview-await-" + level.getGameTime(), wish);
+        WishRun run = Marshal.global().assign(TestIds.id("gt-preview-await-"), wish);
         run.made(com.moddingfromamod.marshal.MadeKind.CREATURE, id);
         // Off the server thread, as McpProtocol calls it.
         java.util.concurrent.atomic.AtomicBoolean returned = new java.util.concurrent.atomic.AtomicBoolean();
@@ -242,12 +243,12 @@ public final class WishPreviewGameTest {
     private static void drive(GameTestHelper helper, String base, boolean spawnReal) {
         ServerLevel level = helper.getLevel();
         var server = level.getServer();
-        String id = SpeciesOnRigGameTest.plant(helper, base + "_" + level.getGameTime(), "{\"powers\":[]}");
+        String id = SpeciesOnRigGameTest.plant(helper, base + TestIds.id("_"), "{\"powers\":[]}");
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer child = MockPlayerNetwork.inLevel(helper);
         UUID wish = UUID.randomUUID();
         Marshal.global().submit(wish, child.getUUID(), "make me a " + id);
-        WishRun run = Marshal.global().assign("gt-preview-" + level.getGameTime(), wish);
+        WishRun run = Marshal.global().assign(TestIds.id("gt-preview-"), wish);
 
         // What McpProtocol does after a sculpt_creature that spawned nothing: off the server thread.
         AtomicReference<Throwable> died = new AtomicReference<>();

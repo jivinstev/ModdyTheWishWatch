@@ -144,11 +144,11 @@ public class VanillaCarrierAbilityGameTest {
     }
 
     /** Right-click the top face of a block, through the real server path. */
-    private static void rightClickBlock(ServerPlayer p, ItemStack stack, BlockPos target) {
+    private static net.minecraft.world.InteractionResult rightClickBlock(ServerPlayer p, ItemStack stack, BlockPos target) {
         p.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockHitResult hit = new BlockHitResult(
                 Vec3.atCenterOf(target).add(0, 0.5, 0), Direction.UP, target, false);
-        p.gameMode.useItemOn(p, p.level(), p.getItemInHand(InteractionHand.MAIN_HAND),
+        return p.gameMode.useItemOn(p, p.level(), p.getItemInHand(InteractionHand.MAIN_HAND),
                 InteractionHand.MAIN_HAND, hit);
     }
 
@@ -411,7 +411,7 @@ public class VanillaCarrierAbilityGameTest {
      */
     @GameTest(template = "empty_test", batch = BATCH)
     public static void anOrdinaryCarrierItemIsNotAWishedThing(GameTestHelper helper) {
-        BlockPos at = helper.absolutePos(new BlockPos(3, 2, 12));
+        BlockPos at = helper.absolutePos(new BlockPos(3, 2, 4));
         ServerPlayer p = player(helper, at);
 
         with(true, () -> {
@@ -446,7 +446,7 @@ public class VanillaCarrierAbilityGameTest {
      */
     @GameTest(template = "empty_test", batch = BATCH)
     public static void theChosenCarrierHasNoVanillaBehaviourToSuppress(GameTestHelper helper) {
-        ServerPlayer p = player(helper, helper.absolutePos(new BlockPos(5, 2, 12)));
+        ServerPlayer p = player(helper, helper.absolutePos(new BlockPos(5, 2, 4)));
         ItemStack bare = new ItemStack(Items.LEATHER_HORSE_ARMOR);
         helper.assertTrue(bare.getUseDuration(p) == 0,
                 Component.literal("the carrier gained a use duration — a child right-clicking a wished cup would "
@@ -495,7 +495,7 @@ public class VanillaCarrierAbilityGameTest {
      */
     @GameTest(template = "empty_test", batch = BATCH)
     public static void theProductionGiveLineProducesAWorkingWishedThing(GameTestHelper helper) {
-        BlockPos at = helper.absolutePos(new BlockPos(7, 2, 12));
+        BlockPos at = helper.absolutePos(new BlockPos(7, 2, 4));
         ServerPlayer p = player(helper, at);
 
         with(true, () -> {
@@ -565,7 +565,7 @@ public class VanillaCarrierAbilityGameTest {
      */
     @GameTest(template = "empty_test", batch = BATCH)
     public static void aWishedThingCannotBePutOnAHorse(GameTestHelper helper) {
-        BlockPos at = helper.absolutePos(new BlockPos(3, 2, 14));
+        BlockPos at = helper.absolutePos(new BlockPos(3, 2, 6));
         ServerPlayer p = player(helper, at);
 
         with(true, () -> {
@@ -603,7 +603,7 @@ public class VanillaCarrierAbilityGameTest {
             String arg = com.moddingfromamod.agent.tools.MakeItemTool.itemArg(
                     new com.moddingfromamod.agent.tools.MakeItemTool.Variant("Hot Coffee", 0xC0FFEE),
                     3, "Drink it!", null, null, "WishItem:\"hot_coffee\"");
-            ServerPlayer p = player(helper, helper.absolutePos(new BlockPos(5, 2, 14)));
+            ServerPlayer p = player(helper, helper.absolutePos(new BlockPos(5, 2, 6)));
             var server = helper.getLevel().getServer();
             server.getCommands().performPrefixedCommand(
                     p.createCommandSourceStack().withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER).withSuppressedOutput(),
@@ -693,7 +693,9 @@ public class VanillaCarrierAbilityGameTest {
     @GameTest(template = "empty_test", batch = BATCH)
     public static void aPlainItemPlacesAnUntaggedAnchorOnArmAOnly(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos floorRel = new BlockPos(2, 1, 10);
+        // INSIDE the 9x9x9 plot (it was (2,1,10)): a cell outside the structure can sit in a chunk whose entities are not
+        // loaded, so an anchor added there is hidden from getEntities and from the "cell is empty" guard (1 in ~1,750).
+        BlockPos floorRel = new BlockPos(2, 1, 5);
         helper.setBlock(floorRel, Blocks.STONE);
         BlockPos floor = helper.absolutePos(floorRel);
         Supplier<List<ArmorStand>> anchors = () -> level.getEntities(EntityType.ARMOR_STAND,
@@ -719,7 +721,13 @@ public class VanillaCarrierAbilityGameTest {
             helper.assertTrue(blockers.isEmpty(),
                     Component.literal("the anchor's cell is not empty, so useOn would refuse: " + blockers));
 
-            rightClickBlock(p, modItem(), floor);
+            // The click itself must have been taken: a refused click (FAIL, PASS) is a staging problem, said as one,
+            // never read as "the shipped path stopped placing an anchor".
+            var clicked = rightClickBlock(p, modItem(), floor);
+            helper.assertTrue(clicked instanceof net.minecraft.world.InteractionResult.Success,
+                    Component.literal("arm A's right-click on the floor at " + floor.toShortString()
+                            + " was not taken (" + clicked + "), so no anchor could be placed; entities in the cell: "
+                            + level.getEntities((net.minecraft.world.entity.Entity) null, cell, e -> true).size()));
             helper.assertTrue(anchors.get().size() == 1,
                     Component.literal("arm A stopped placing an untagged anchor for a plain item (found "
                             + anchors.get().size() + "). That is probably "
@@ -798,6 +806,7 @@ public class VanillaCarrierAbilityGameTest {
         // guessing which tick we started on.
         helper.runAfterDelay(onTheSecond + 60L, () -> {
             try {
+                // clock-id: ok a diagnostic message, not an id
                 String seen = " [gameTime=" + level.getGameTime()
                         + " inList=" + (level.getServer() != null
                                 && level.getServer().getPlayerList().getPlayer(p.getUUID()) != null)
@@ -848,7 +857,7 @@ public class VanillaCarrierAbilityGameTest {
     @GameTest(template = "empty_test", batch = "vanillacarriermark")
     public static void aWishBuiltOnHorseArmourIsNotOurCarrier(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos floorRel = new BlockPos(9, 1, 9);
+        BlockPos floorRel = new BlockPos(6, 1, 4);
         helper.setBlock(floorRel, Blocks.STONE);
         BlockPos floor = helper.absolutePos(floorRel);
 
@@ -910,7 +919,7 @@ public class VanillaCarrierAbilityGameTest {
     @GameTest(template = "empty_test", batch = "vanillacarrierbroadcast")
     public static void theGuardedBroadcastSurvivesAClientThatCannotReceive(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerPlayer p = player(helper, helper.absolutePos(new BlockPos(11, 2, 11)));
+        ServerPlayer p = player(helper, helper.absolutePos(new BlockPos(6, 2, 6)));
         var payload = com.moddingfromamod.net.ModdedClient.wishItems();
         if (payload == null) {   // no modded-client plug-in: no channel, so nothing is ever sent to guard
             com.moddingfromamod.testing.MockPlayerNetwork.remove(p);
