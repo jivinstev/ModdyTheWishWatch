@@ -12,7 +12,38 @@ import java.util.regex.Pattern;
  * game says (its mobs' real strength, its commands with their permission and the mod that registered them). Pure: the
  * Minecraft side only fills {@link Mob} and {@link Command}. {@link #render} is the text the Magician reads.
  */
-public record ModFacts(JarFacts jar, List<Mob> mobs, List<Command> commands) {
+public record ModFacts(JarFacts jar, List<Mob> mobs, List<Command> commands, Map<String, List<String>> where) {
+
+    /** Facts with no world-generation answers yet ({@link #where} empty: every structure reads as unknown). */
+    public ModFacts(JarFacts jar, List<Mob> mobs, List<Command> commands) {
+        this(jar, mobs, commands, Map.of());
+    }
+
+    /**
+     * Where a structure of this mod generates, in words the agent acts on: "generates in the End" (one dimension or
+     * several), "is not placed by world generation" (no dimension's generator lists it: the mod's own code, or another
+     * structure, places it), or null when the live game was not asked (a test, or a structure the registry lacks).
+     */
+    public String whereWords(String structureId) {
+        List<String> dims = where.get(structureId);
+        if (dims == null) {
+            return null;
+        }
+        if (dims.isEmpty()) {
+            return "is not placed by world generation (the mod's own code or another structure places it)";
+        }
+        return "generates in " + String.join(", ", dims.stream().map(ModFacts::dimensionName).toList());
+    }
+
+    /** "the Overworld", "the Nether", "the End", or a modded dimension's id. */
+    public static String dimensionName(String dim) {
+        return switch (dim) {
+            case "minecraft:overworld" -> "the Overworld";
+            case "minecraft:the_nether" -> "the Nether";
+            case "minecraft:the_end" -> "the End";
+            default -> dim;
+        };
+    }
 
     /** A mob as the live game has it. {@code egg} may be null. */
     public record Mob(String id, String category, double health, double attack, String egg, boolean living) {
@@ -88,7 +119,15 @@ public record ModFacts(JarFacts jar, List<Mob> mobs, List<Command> commands) {
             jar.spawns().forEach(s -> l.add("  " + s.mob() + " in " + s.biomes() + " weight=" + s.weight()));
         }
         if (!jar.structures().isEmpty()) {
-            l.add("STRUCTURES: " + String.join(", ", jar.structures()));
+            if (where.isEmpty()) {
+                l.add("STRUCTURES: " + String.join(", ", jar.structures()));
+            } else {
+                l.add("STRUCTURES (locate structure <id> finds one; where world generation places each):");
+                for (String st : jar.structures()) {
+                    String w = whereWords(st);
+                    l.add("  " + st + (w == null ? "" : " — " + w));
+                }
+            }
         }
         if (!jar.dimensions().isEmpty()) {
             l.add("DIMENSIONS: " + String.join(", ", jar.dimensions()));
