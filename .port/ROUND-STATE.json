@@ -4977,18 +4977,17 @@
     },
     "finished": "2026-12-06T05:31:45Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:repin",
     "kind": "tool",
     "lock": false,
-    "note": "the fork's after_repin command `python3 tools/core-pins.py --write` failed in /home/user/Moddy-Worlds/build/fork-branches/26.2: core-pins.py exit 1: -mc26.2, which is not the core 1.0.23-mc26.2 for Minecraft 26.2 (shared/level.gradle reads the version from the tag) | core-pins: wrote isle/core.lock | core-pins: note: isle: port-ci-isle.yml's --dep-jar pins moddingfromamod-1.0.26-mc26.2/moddingfromamod-1.0.26+mc26.2.jar 4fe3ec76e00023216d0b6671fe63ea37a973e72b8b7260a3cf9a1436840bd90e (com.moddingfromamod:moddingfromamod:1.0.23-mc26.2), not .port/26.2/branch.properties's moddingfromamod-1.0.26-mc26.2/moddingfromamod-1.0.26%2Bmc26.2.jar 4fe3ec76e00023216d0b6671fe63ea37a973e72b8b7260a3cf9a1436840bd90e (com.moddingfromamod:moddingfromamod:1.0.23-mc26.2): run MMVU's fork-branches.py ci --target 26.2 --run | core-pins: isle: the workflow pins com.moddingfromamod:moddingfromamod:1.0.23-mc26.2 from release moddingfromamod-1.0.26-mc26.2, which is not the core 1.0.23-mc26.2 for Minecraft 26.2 (shared/level.gradle reads the version from the tag)",
+    "note": "fixed by Moddy-Worlds@26.2_repin+fix; runs again",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/Moddy-Worlds@26.2_repin.log"
     },
     "started": "2026-12-06T05:31:48Z",
-    "status": "running",
+    "status": "pending",
     "step": "repin",
     "version": "26.2"
    },
@@ -5651,5 +5650,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T05:40:54Z"
+ "updated_at": "2026-12-06T05:40:57Z"
 }
