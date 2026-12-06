@@ -120,6 +120,8 @@ public final class ModFactsStore {
         Map<String, String> owner = classOwners();
         Map<String, List<ModFacts.Command>> commands = commands(server, owner);
         Map<String, List<ModFacts.Mob>> mobs = mobs();
+        Map<String, List<String>> placed = structureWhere(server);
+        where = placed;
         int cached = 0;
         int read = 0;
         for (IModFileInfo file : ModList.get().getModFiles()) {
@@ -157,7 +159,14 @@ public final class ModFactsStore {
                 for (String ns : jar.namespaces()) {
                     m.addAll(mobs.getOrDefault(ns, List.of()));
                 }
-                FACTS.put(id, new ModFacts(jar, List.copyOf(m), List.copyOf(commands.getOrDefault(id, List.of()))));
+                Map<String, List<String>> w = new HashMap<>();
+                for (String st : jar.structures()) {
+                    if (known.contains(st)) {      // a structure this world's registry has: answered, maybe "nowhere"
+                        w.put(st, placed.getOrDefault(st, List.of()));
+                    }
+                }
+                FACTS.put(id, new ModFacts(jar, List.copyOf(m), List.copyOf(commands.getOrDefault(id, List.of())),
+                        Map.copyOf(w)));
             }
         }
         ready = true;
@@ -178,6 +187,49 @@ public final class ModFactsStore {
         LOG.info("mod facts: {} mods ({} read, {} cached) in {} ms", FACTS.size(), read, cached,
                 (System.nanoTime() - t0) / 1_000_000);
     }
+
+    private static volatile Map<String, List<String>> where = Map.of();
+
+    /**
+     * The dimensions whose world generation can place this structure (any mod's, or vanilla's), overworld first; empty
+     * when none can; null before the server started or for an id the registry lacks.
+     */
+    public static List<String> whereOf(String structureId) {
+        List<String> w = where.get(structureId);
+        return w != null ? w : (ready && known.contains(structureId) ? List.of() : null);
+    }
+
+    /**
+     * Each structure's dimensions, read the way the game decides it: a level's generator lists the structure sets it
+     * can place (sets with a biome it has), and a structure in such a set counts only if one of its own biomes is
+     * there too. Read once at server start, with the world's datapacks loaded.
+     */
+    static Map<String, List<String>> structureWhere(MinecraftServer server) {
+        Map<String, java.util.TreeSet<String>> out = new HashMap<>();
+        for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+            String dim = level.dimension().identifier().toString();
+            var chunks = level.getChunkSource();
+            var biomes = chunks.getGenerator().getBiomeSource().possibleBiomes();
+            for (var set : chunks.getGeneratorState().possibleStructureSets()) {
+                for (var entry : set.value().structures()) {
+                    var structure = entry.structure();
+                    if (structure.value().biomes().stream().anyMatch(biomes::contains)) {
+                        structure.unwrapKey().ifPresent(k -> out.computeIfAbsent(k.identifier().toString(),
+                                x -> new java.util.TreeSet<>(DIM_ORDER)).add(dim));
+                    }
+                }
+            }
+        }
+        Map<String, List<String>> done = new HashMap<>();
+        out.forEach((k, v) -> done.put(k, List.copyOf(v)));
+        return Map.copyOf(done);
+    }
+
+    /** The Overworld, the Nether and the End first, then the rest by id. */
+    static final java.util.Comparator<String> DIM_ORDER = java.util.Comparator.comparingInt((String d) -> {
+        int i = List.of("minecraft:overworld", "minecraft:the_nether", "minecraft:the_end").indexOf(d);
+        return i < 0 ? 3 : i;
+    }).thenComparing(d -> d);
 
     private static void knownIds(MinecraftServer server) {
         Set<String> ids = new java.util.HashSet<>();

@@ -24,7 +24,8 @@ import com.moddingfromamod.wishbuilder.Apprentice;
 public final class ModMentions {
 
     /** A mod thing the wish names. {@code kind} is mob, structure, dimension or item. */
-    public record Mention(String id, String name, String kind, boolean boss, String modId, int words) {
+    public record Mention(String id, String name, String kind, boolean boss, String modId, int words,
+            List<String> dims) {
     }
 
     static final int MAX = 6;
@@ -43,18 +44,18 @@ public final class ModMentions {
             String mod = f.jar().modId();
             for (ModFacts.Mob m : f.mobs()) {
                 if (m.living()) {
-                    offer(found, words, knownIds, m.id(), f.nameOf(m.id()), "mob", m.boss(), mod);
+                    offer(found, words, knownIds, m.id(), f.nameOf(m.id()), "mob", m.boss(), mod, null);
                 }
             }
             for (String s : f.jar().structures()) {
-                offer(found, words, knownIds, s, pathName(s), "structure", false, mod);
+                offer(found, words, knownIds, s, pathName(s), "structure", false, mod, f.where().get(s));
             }
             for (String d : f.jar().dimensions()) {
-                offer(found, words, knownIds, d, pathName(d), "dimension", false, mod);
+                offer(found, words, knownIds, d, pathName(d), "dimension", false, mod, null);
             }
             for (Map.Entry<String, String> it : f.jar().items().entrySet()) {
                 if (!it.getKey().endsWith("_spawn_egg")) {
-                    offer(found, words, knownIds, it.getKey(), it.getValue(), "item", false, mod);
+                    offer(found, words, knownIds, it.getKey(), it.getValue(), "item", false, mod, null);
                 }
             }
         }
@@ -83,7 +84,7 @@ public final class ModMentions {
             }
             switch (m.kind()) {
                 case "mob" -> sb.append(" — summon ").append(m.id());
-                case "structure" -> sb.append(" — locate structure ").append(m.id()).append(", then take him there");
+                case "structure" -> sb.append(structureAction(m.id(), m.dims()));
                 case "dimension" -> sb.append(" — execute in ").append(m.id()).append(" run tp …");
                 default -> sb.append(" — give_items ").append(m.id());
             }
@@ -93,7 +94,7 @@ public final class ModMentions {
     }
 
     private static void offer(Map<String, Mention> found, List<String> wish, Set<String> knownIds, String id,
-            String name, String kind, boolean boss, String mod) {
+            String name, String kind, boolean boss, String mod, List<String> dims) {
         if (found.containsKey(id) || name == null) {
             return;
         }
@@ -111,7 +112,25 @@ public final class ModMentions {
                 return;
             }
         }
-        found.put(id, new Mention(id, name, kind, boss, mod, nameWords.size()));
+        found.put(id, new Mention(id, name, kind, boss, mod, nameWords.size(), dims));
+    }
+
+    /**
+     * What to do for a structure, by where world generation places it: in the Overworld (or unknown), locate it and
+     * take him there; only elsewhere, locate it (the search goes to that dimension) and tp with {@code execute in}; in
+     * no dimension, {@code place structure} makes one.
+     */
+    static String structureAction(String id, List<String> dims) {
+        if (dims == null || dims.contains("minecraft:overworld")) {
+            return " — locate structure " + id + ", then take him there";
+        }
+        if (dims.isEmpty()) {
+            return " — world generation never places it: place structure " + id + " makes one where he stands";
+        }
+        String dim = dims.get(0);
+        return " — generates only in " + String.join(", ", dims.stream().map(ModFacts::dimensionName).toList())
+                + ": send locate structure " + id + " bare, never inside execute (it searches " + ModFacts.dimensionName(dim)
+                + " by itself), then execute in " + dim + " run tp him there";
     }
 
     static boolean same(String typed, String name) {

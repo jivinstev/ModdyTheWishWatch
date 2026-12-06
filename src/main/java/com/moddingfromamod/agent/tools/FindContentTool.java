@@ -191,7 +191,8 @@ public final class FindContentTool implements McpTool {
         for (var f : com.moddingfromamod.modfacts.ModFactsStore.all().values()) {
             for (String sId : f.jar().structures()) {
                 if (out.size() < limit && matchesAll(query, sId)) {
-                    out.add(sId + " — structure (" + f.jar().displayName() + ")");
+                    String w = f.whereWords(sId);
+                    out.add(sId + " — structure (" + f.jar().displayName() + ")" + (w == null ? "" : ", " + w));
                 }
             }
             for (String d : f.jar().dimensions()) {

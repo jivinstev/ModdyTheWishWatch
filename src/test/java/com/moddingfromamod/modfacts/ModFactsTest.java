@@ -139,4 +139,34 @@ class ModFactsTest {
         String b = ModMentions.brief("take me to the burning arena", all, Set.of());
         assertTrue(b.contains("locate structure examplemod:burning_arena"), b);
     }
+
+    @Test
+    void saysWhereEachStructureGenerates() {
+        JarFacts j = JarFacts.read(fixture(), "examplemod");
+        var mobs = List.of(new ModFacts.Mob("examplemod:storm", "monster", 400, 3.5, null, true));
+        // the End only: the mention sends the search there and the tp through execute in
+        var end = new ModFacts(j, mobs, List.of(), Map.of("examplemod:burning_arena", List.of("minecraft:the_end")));
+        assertEquals("generates in the End", end.whereWords("examplemod:burning_arena"));
+        assertTrue(end.render(100_000).contains("  examplemod:burning_arena — generates in the End"), end.render(100_000));
+        String b = ModMentions.brief("take me to the burning arena", Map.of("examplemod", end), Set.of());
+        assertTrue(b.contains("generates only in the End: send locate structure examplemod:burning_arena bare, never inside "
+                + "execute (it searches the End by itself), then execute in minecraft:the_end run tp him there"), b);
+        // the Overworld among others: the plain line, his own dimension is searched
+        var both = new ModFacts(j, mobs, List.of(), Map.of("examplemod:burning_arena",
+                List.of("minecraft:overworld", "minecraft:the_nether")));
+        assertEquals("generates in the Overworld, the Nether", both.whereWords("examplemod:burning_arena"));
+        assertTrue(ModMentions.brief("take me to the burning arena", Map.of("examplemod", both), Set.of())
+                .contains("locate structure examplemod:burning_arena, then take him there"));
+        // no dimension places it: place structure makes one
+        var none = new ModFacts(j, mobs, List.of(), Map.of("examplemod:burning_arena", List.of()));
+        assertTrue(none.whereWords("examplemod:burning_arena").startsWith("is not placed by world generation"));
+        assertTrue(ModMentions.brief("take me to the burning arena", Map.of("examplemod", none), Set.of())
+                .contains("place structure examplemod:burning_arena"));
+        // not asked (no live game): no claim either way, and the old one-line form
+        var unknown = new ModFacts(j, mobs, List.of());
+        assertNull(unknown.whereWords("examplemod:burning_arena"));
+        assertTrue(unknown.render(100_000).contains("STRUCTURES: examplemod:burning_arena"));
+        assertEquals("the Overworld", ModFacts.dimensionName("minecraft:overworld"));
+        assertEquals("examplemod:sky", ModFacts.dimensionName("examplemod:sky"));
+    }
 }
