@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 
@@ -32,7 +33,7 @@ public class WishVisitGameTest {
     public static void theButtonFindsTheBuildWhereItIsNow(GameTestHelper helper) {
         ServerPlayer child = MockPlayerNetwork.inLevel(helper, "mfam-visit");
         var server = helper.getLevel().getServer();
-        String id = "gt_visit_castle_" + Long.toHexString(System.nanoTime());
+        String id = TestIds.id("gt_visit_castle_");
         BuildRegistry.putInMemoryForProbe(new BuildPlan(id, "Visit Castle", List.of(
                 new BuildShape(BuildShape.Kind.BOX, 0, 0, 0, 1, 1, 1, "minecraft:stone", false))));
         BlockPos start = child.blockPosition();

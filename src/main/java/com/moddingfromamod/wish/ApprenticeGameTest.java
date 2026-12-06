@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.agent.WishQueue;
 import com.moddingfromamod.marshal.CancelMode;
@@ -104,7 +105,7 @@ public final class ApprenticeGameTest {
         ApprenticeService.forget(p.getUUID());
         SafetyGrader.transportForTest((prompt, text, schema, timeout) -> null);
         com.moddingfromamod.apprentice.LayerHost.useForTest(null, 0);   // this test is the keyword page; the layer's has its own batch
-        String tag = Long.toString(System.nanoTime(), 36);
+        String tag = TestIds.id("t");
         try {
             System.setProperty(WorldCrafters.OPEN_PROPERTY, "true");
             System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
@@ -245,7 +246,7 @@ public final class ApprenticeGameTest {
             list.getWhiteList().remove(p.nameAndId());
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
-            SafetyGrader.transportForTest(null);
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             for (Wish w : WishBook.get(p.level().getServer()).recent(40)) {
                 if (w.text().contains(tag) || w.playerId() != null && w.playerId().equals(p.getUUID())) {
                     try {
@@ -318,7 +319,7 @@ public final class ApprenticeGameTest {
         ApprenticeService.forget(p.getUUID());
         SafetyGrader.transportForTest((prompt, text, schema, timeout) -> null);
         com.moddingfromamod.apprentice.LayerHost.useForTest(null, 0);
-        String tag = Long.toString(System.nanoTime(), 36);
+        String tag = TestIds.id("t");
         try {
             System.setProperty(WorldCrafters.OPEN_PROPERTY, "true");
             System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
@@ -418,7 +419,7 @@ public final class ApprenticeGameTest {
             list.getWhiteList().remove(p.nameAndId());
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
-            SafetyGrader.transportForTest(null);
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             for (Wish w : WishBook.get(p.level().getServer()).recent(40)) {
                 if (w.text().contains(tag) || w.playerId() != null && w.playerId().equals(p.getUUID())) {
                     try {
@@ -478,7 +479,7 @@ public final class ApprenticeGameTest {
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             System.clearProperty(BuilderSettings.LAYER_PROPERTY);
-            SafetyGrader.transportForTest(null);
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             ApprenticeService.forget(p.getUUID());
             p.closeContainer();
         };

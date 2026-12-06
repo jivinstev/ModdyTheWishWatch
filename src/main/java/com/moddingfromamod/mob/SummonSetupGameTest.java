@@ -1,5 +1,6 @@
 package com.moddingfromamod.mob;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 
@@ -43,7 +44,7 @@ public final class SummonSetupGameTest {
 
     @GameTest(template = "empty_test", batch = "summonsetup", timeoutTicks = 400)
     public static void aTaggedWardenStaysAndItsWishMayRetry(GameTestHelper helper) {
-        String wish = "gametest-summonsetup-" + System.nanoTime();
+        String wish = TestIds.id("gametest-summonsetup-");
         String cmd = "summon minecraft:warden ~ ~ ~ {Tags:[\"summonsetup_test\"],PersistenceRequired:1b}";
         WishExecutor.Result r = summon(helper, wish, cmd);
         helper.assertTrue(r.success(), Component.literal("the summon must run: " + r.joined()));
@@ -73,7 +74,7 @@ public final class SummonSetupGameTest {
 
     @GameTest(template = "empty_test", batch = "summonsetup", timeoutTicks = 100)
     public static void aTaggedPhantomCirclesWhereItWasMade(GameTestHelper helper) {
-        WishExecutor.Result r = summon(helper, "gametest-summonsetup-p-" + System.nanoTime(),
+        WishExecutor.Result r = summon(helper, TestIds.id("gametest-summonsetup-p-"),
                 "summon minecraft:phantom ~ ~3 ~ {Tags:[\"summonsetup_test\"]}");
         helper.assertTrue(r.success(), Component.literal("the summon must run: " + r.joined()));
         var phantoms = helper.getEntities(EntityTypes.PHANTOM);

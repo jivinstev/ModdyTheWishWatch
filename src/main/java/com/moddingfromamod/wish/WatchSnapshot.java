@@ -127,6 +127,9 @@ public final class WatchSnapshot {
     /**
      * <b>His things, by his id</b> — what his watch lays out, whether or not he is online
      * (2026-10-12: the account page is sent the same tiles, {@code WatchMenu.planFor(String, int)}).
+     * <p><b>Display only.</b> It holds every ownerless thing in the world beside his and is capped at
+     * {@code ModdedClient.MAX_WATCH_CREATIONS}, so on a long server his own make can fall off it. A decision
+     * ("his newest", "which of his things") asks {@link #creationsMadeBy}, never this.
      */
     public static List<String> creationsFor(String me) {
         // ONE COPY OF HIS RECIPES PER REFRESH (2026-10-31). Each card asked for the whole sorted

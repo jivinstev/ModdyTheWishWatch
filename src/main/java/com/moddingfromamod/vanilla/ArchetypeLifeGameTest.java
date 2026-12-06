@@ -47,8 +47,17 @@ public final class ArchetypeLifeGameTest {
     /** Plant the creature living {@code a} (and {@code base}, when not null), spawned at {@code rel}. */
     private static void plant(GameTestHelper helper, String id, Archetype a, Species.Base base, BlockPos rel) {
         // The vehicle test's is a FLYING vehicle (a plane), so it rides a flying carrier and has to come down.
-        RideFitProbeGameTest.plant(helper, id, "starter:pet_dragon", a.flies() || a == Archetype.VEHICLE ? "flies" : "");
-        Species sp = SpeciesRegistry.get(id).withBehaves(a);
+        // The FINAL species, put once: a put and then an edit moved the registry's revision twice, and a rig built
+        // between them was rebuilt (on a new carrier, when the carrier had to change) under a test still watching
+        // the first one.
+        Species sp;
+        try {
+            sp = RideFitProbeGameTest.species(id, "starter:pet_dragon",
+                    a.flies() || a == Archetype.VEHICLE ? "flies" : "").withBehaves(a);
+        } catch (java.io.IOException e) {
+            helper.fail(Component.literal("could not plant " + id + ": " + e));
+            return;
+        }
         sp = sp.withBehaviour(base == null ? Species.Base.WILD : base, Set.of(), Set.of());
         if (base == Species.Base.GUARDIAN) {
             // The starter dragon is a gentle pet with 0 attack damage: a fighter here needs teeth.
@@ -95,7 +104,16 @@ public final class ArchetypeLifeGameTest {
         seq.thenExecute(() -> got[0] = RideFitProbeGameTest.carrier(helper, id));
         seq.thenExecuteAfter(40, () -> { });   // its first decision
         for (int i = 0; i < samples; i++) {
-            seq.thenExecuteAfter(5, () -> each.accept(got[0]));
+            // The creature's CURRENT carrier, every sample: a rebuild (a species edit, a revision bump) can move the
+            // creature onto a new one, and the old object, sampled on, said "0 samples hunting" for a creature that
+            // hunted (1 in 97). A sample with no carrier (mid-transformation) is skipped.
+            seq.thenExecuteAfter(5, () -> {
+                Mob now = RideFitProbeGameTest.carrier(helper, id);
+                if (now != null) {
+                    got[0] = now;
+                    each.accept(now);
+                }
+            });
         }
         return seq;
     }
@@ -293,7 +311,17 @@ public final class ArchetypeLifeGameTest {
             }
         }, c).thenExecute(() -> {
             forceAround(helper, PetBehaviours.leashHome(c[0]), false);
-            helper.assertTrue(n[0] > 5, Component.literal("the archer never took the zombie on: " + n[0] + " samples hunting"));
+            if (n[0] <= 5) {
+                Mob m = c[0];
+                Mob current = RideFitProbeGameTest.carrier(helper, id);
+                var built = m == null ? null : VanillaRigAnimator.builtFrom(m.getUUID());
+                helper.fail(Component.literal("the archer never took the zombie on: " + n[0] + " samples hunting ("
+                        + (m == null ? "no carrier" : "carrier removed " + m.isRemoved() + ", still the carrier "
+                        + (current == m) + ", noAI " + m.isNoAi() + ", rig in LIVE " + VanillaRigAnimator.isDriving(m)
+                        + ", built from " + (built == null ? "nothing" : built.id() + " behaves " + built.behaves()))
+                        + "; zombie " + zombie.getHealth() + "/" + zombie.getMaxHealth()
+                        + (zombie.isAlive() ? "" : " dead") + ")"));
+            }
             helper.assertTrue(farthest[0] >= 6, Component.literal(String.format("an archer backs off out of reach: it got no further than %.1f", farthest[0])));
             helper.assertTrue(!zombie.isAlive() || zombie.getHealth() < zombie.getMaxHealth(),
                     Component.literal("it kept its distance but never hurt the zombie: " + zombie.getHealth()));

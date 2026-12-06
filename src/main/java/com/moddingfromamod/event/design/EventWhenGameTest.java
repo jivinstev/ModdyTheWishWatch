@@ -180,6 +180,7 @@ public final class EventWhenGameTest {
         try {
             store.reloadForTest(level.registryAccess()); // as after a load: the first look only re-bases
             long t0 = 100_000L;
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             com.moddingfromamod.mv.DayTime.set(level, t0);
             EventDesigns.tickSchedules(server);
             com.moddingfromamod.mv.DayTime.set(level, t0 + 12_000);

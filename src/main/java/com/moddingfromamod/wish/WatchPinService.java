@@ -104,6 +104,12 @@ public final class WatchPinService {
         BAG_MOCKS.add(mock.getUUID());
     }
 
+    /** For a GameTest: pin the Wish Bag (and the watch) on the mock that will join with this id, before it joins. */
+    public static void pinBagMockForTest(UUID mock) {
+        PINNED_MOCKS.add(mock);
+        BAG_MOCKS.add(mock);
+    }
+
     /** Does the bag's pin apply to this player? A pinned child; a mock only when opted in. */
     public static boolean bagApplies(ServerPlayer p) {
         return applies(p) && (!com.moddingfromamod.seam.MockPlayers.is(p)

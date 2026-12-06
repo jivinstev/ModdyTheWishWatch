@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -125,7 +126,7 @@ public final class CustomCatchGameTest {
         JsonObject props = new JsonObject();
         props.add(ItemProperties.CATCHES_KEY, c);
         JsonObject o = new JsonObject();
-        o.addProperty("name", "Lucky Rod " + helper.getLevel().getGameTime());
+        o.addProperty("name", TestIds.id("Lucky Rod "));
         o.addProperty("icon", "wand");
         o.addProperty("colour", "#2080C0");
         o.addProperty("shape", "plain");
@@ -135,7 +136,7 @@ public final class CustomCatchGameTest {
         var r = new com.moddingfromamod.agent.tools.MakeItemTool().call(o);
         helper.assertTrue(!r.isError(), Component.literal("make_item refused a lucky rod: " + r.text()));
         JsonObject fake = o.deepCopy();
-        fake.addProperty("name", "Fake Rod " + helper.getLevel().getGameTime());
+        fake.addProperty("name", TestIds.id("Fake Rod "));
         fake.getAsJsonObject("properties").getAsJsonObject(ItemProperties.CATCHES_KEY)
                 .addProperty("what", "minecraft:unicorn_horn");
         var no = new com.moddingfromamod.agent.tools.MakeItemTool().call(fake);

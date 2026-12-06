@@ -50,23 +50,14 @@ public final class WorkerMain {
             .connectTimeout(Duration.ofSeconds(5)).build();
 
     /**
-     * The CLI's own id for each background session — <b>not</b> a {@link Process}.
+     * Each running worker: this process's own child ({@code claude -p}, see {@link WorkerArgv#build}), so it is counted
+     * by its {@link Process}, stopped by destroying its process tree, and a worker that exits on its own (its turn
+     * ended, an error, a refused sign-in) is dropped and replaced on the next poll.
      *
-     * <p>⚠ FOUND BY RUNNING IT, and it is the failure this chunk is about. {@code claude --bg}
-     * <b>detaches</b>: the process we launch prints {@code backgrounded · <id> · <name>} and exits
-     * <b>rc=0 within a second</b>, so a runner that counts Process handles sees zero workers
-     * immediately, decides it is short, and starts another — every poll, forever. Measured: one
-     * session started, `a worker exited on its own (rc=0)`, another started, and no wish was ever
-     * claimed because the runner never believed it had a worker. That is the ~$6.40/h runaway
-     * `ModdyWorkersNotConverging` exists to catch, arriving through the door marked "convergence".
-     *
-     * <p>{@code AgentSession} has known this since it was written (its {@code sessionIds} javadoc
-     * says {@code destroy()} kills nothing) — the server tracks ids and stops them with
-     * {@code claude stop <id>}. This does the same, for the same reason.
+     * <p>Until #353 these were {@code claude --bg} sessions, which detach: the launcher printed an id and exited, so
+     * the runner had to scrape the id and stop each session through {@code claude stop <id>}.
      */
-    private final List<String> sessions = new ArrayList<>();
-
-    private String claudeCli = "claude";
+    private final List<Process> sessions = new ArrayList<>();
 
     private WorkerMain() {
     }
@@ -115,7 +106,6 @@ public final class WorkerMain {
                 + " effort=" + (effort.isEmpty() ? "<cli default>" : effort));
 
         WorkerMain runner = new WorkerMain();
-        runner.claudeCli = claudeCli;
         Runtime.getRuntime().addShutdownHook(new Thread(() -> runner.stopAll("shutdown")));
         runner.loop(metricsUrl, claudeCli, mcpConfig, allowedTools, model, effort);
     }
@@ -139,6 +129,14 @@ public final class WorkerMain {
 
     private void converge(int desired, String claudeCli, Path mcpConfig,
                           String allowedTools, String model, String effort) {
+        // one that ended on its own is no longer a worker: the shortfall below replaces it.
+        sessions.removeIf(p -> {
+            if (!p.isAlive()) {
+                say("a worker exited on its own (rc=" + p.exitValue() + ")");
+                return true;
+            }
+            return false;
+        });
         while (sessions.size() > desired) {
             stopOne("the pool wants " + desired);
         }
@@ -161,7 +159,8 @@ public final class WorkerMain {
         } catch (java.io.IOException e) {
             say("could not record the working directory as trusted for the CLI: " + e);
         }
-        List<String> cmd = WorkerArgv.build(claudeCli, name, WorkerPrompt.text(),
+        String id = java.util.UUID.randomUUID().toString();
+        List<String> cmd = WorkerArgv.build(claudeCli, name, id,
                 mcpConfig.toString(), allowedTools, model, effort, List.of());
         try {
             ProcessBuilder pb = new ProcessBuilder(cmd);
@@ -170,18 +169,16 @@ public final class WorkerMain {
             // Every wish tool up front, on every model.
             ToolExposure.applyTo(pb.environment());
             pb.redirectErrorStream(true);
+            pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);   // its words in the container's log
             Process p = pb.start();
-            // ⚠ READ THE ID OUT OF ITS OUTPUT BEFORE IT EXITS. The launcher is gone in about a
-            // second and takes the only handle on the real agent with it; without the id this
-            // process could neither count the worker nor ever stop it, and the agent would
-            // outlive the container — the stray daemon AgentSession's own javadoc warns about.
-            String id = readSessionId(p);
-            if (id == null) {
-                say("started " + name + " but the CLI never printed a session id — refusing to "
-                        + "count a worker this process could not stop");
-                return false;
+            // the prompt on stdin, then stdin closed: `-p` reads it to the end and starts.
+            try (var in = p.getOutputStream()) {
+                in.write(WorkerPrompt.text().getBytes(StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                destroyTree(p);
+                throw e;
             }
-            sessions.add(id);
+            sessions.add(p);
             say("started " + name + " as session " + id + " (" + sessions.size() + " running)");
             return true;
         } catch (IOException e) {
@@ -190,52 +187,29 @@ public final class WorkerMain {
         }
     }
 
-    /** Parse {@code backgrounded · <id> · <name>} — the same shape AgentSession parses. */
-    private static String readSessionId(Process p) {
-        Pattern pat = Pattern.compile("backgrounded\\s*\\W\\s*(\\w{6,})");
-        try (var r = new java.io.BufferedReader(new java.io.InputStreamReader(
-                p.getInputStream(), StandardCharsets.UTF_8))) {
-            long deadline = System.currentTimeMillis() + 30_000L;
-            String line;
-            while (System.currentTimeMillis() < deadline && (line = r.readLine()) != null) {
-                Matcher m = pat.matcher(line);
-                if (m.find()) {
-                    return m.group(1);
-                }
-            }
-        } catch (IOException e) {
-            say("could not read the CLI's output: " + e);
-        }
-        return null;
+    private void stopOne(String why) {
+        Process p = sessions.remove(sessions.size() - 1);
+        destroyTree(p);
+        say("stopped a worker — " + why + " (" + sessions.size() + " running)");
     }
 
-    private void stopOne(String why) {
-        String id = sessions.remove(sessions.size() - 1);
-        // `claude stop <id>` — the same call AgentSession makes, and the only thing that reaches
-        // a detached session. destroy() on the launcher kills nothing: it exited long ago.
-        try {
-            Process stop = new ProcessBuilder(claudeCli, "stop", id)
-                    .redirectErrorStream(true)
-                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                    .start();
-            // ⚠ stdin is CLOSED rather than redirected to the null device, which is what all
-            // eleven older sites do and what PlatformParityTest ratchets DOWN: a child's Windows
-            // machine has no such path, so each of those is a process that cannot start there.
-            // Closing the default pipe gives the child an immediate EOF — the same thing an empty
-            // stdin means — and costs nothing on any platform. (Redirect.DISCARD is a WRITE
-            // redirect and cannot be used for input, so it is not the alternative here.)
-            // NB that sweep is a text sweep over source: writing the constructor form in a
-            // COMMENT counts as a site, which is how this comment came to be phrased this way.
-            stop.getOutputStream().close();
-            if (!stop.waitFor(10, java.util.concurrent.TimeUnit.SECONDS)) {
-                stop.destroyForcibly();
+    /** The worker and everything it started: {@code destroy()}, then forcibly whatever is alive after 2 s. */
+    private static void destroyTree(Process p) {
+        List<ProcessHandle> all = new ArrayList<>(p.toHandle().descendants().toList());
+        all.add(p.toHandle());
+        all.forEach(ProcessHandle::destroy);
+        long until = System.currentTimeMillis() + 2_000L;
+        for (ProcessHandle h : all) {
+            try {
+                h.onExit().get(Math.max(1, until - System.currentTimeMillis()),
+                        java.util.concurrent.TimeUnit.MILLISECONDS);
+            } catch (Exception ignored) {
+                // forced below
             }
-        } catch (IOException e) {
-            say("could not stop session " + id + " (" + e + ") — it may still be running");
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            if (h.isAlive()) {
+                h.destroyForcibly();
+            }
         }
-        say("stopped session " + id + " — " + why + " (" + sessions.size() + " running)");
     }
 
     private void stopAll(String why) {
