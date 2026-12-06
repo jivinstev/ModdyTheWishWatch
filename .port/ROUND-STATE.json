@@ -5177,19 +5177,20 @@
     ],
     "dispatched": "2026-12-06T06:30:02Z",
     "extra": {},
-    "finished": "2026-12-06T06:29:59Z",
+    "finished": "2026-12-06T06:35:25Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:ci",
     "kind": "tool",
     "lock": false,
-    "note": "runs again: Moddy-Worlds@26.1.2_ci+fix may have changed the code it gated",
+    "note": "PR #95 CI green",
     "phase": "overhead",
     "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_ci.log"
+     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_ci.log",
+     "run_id": null
     },
-    "started": "2026-12-06T06:30:02Z",
-    "status": "pending",
+    "started": "2026-12-06T06:35:24Z",
+    "status": "ok",
     "step": "ci",
     "version": "26.1.2"
    },
@@ -5997,5 +5998,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T06:35:22Z"
+ "updated_at": "2026-12-06T06:35:25Z"
 }
