@@ -1,5 +1,6 @@
 package com.moddingfromamod.library;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -86,7 +87,7 @@ public class PerChildForkGameTest {
      * rather than careful.
      */
     public static Path libraryWith(String key) throws Exception {
-        Path dir = Path.of("gametest-hd7-" + key + "-" + System.nanoTime()).toAbsolutePath();
+        Path dir = Path.of("gametest-hd7-" + key + TestIds.id("-")).toAbsolutePath();
         Path species = dir.resolve("species").resolve(key);
         Files.createDirectories(species);
         // The marker LibrarySnapshot proves a species directory by. Minimal but real: a fork copies

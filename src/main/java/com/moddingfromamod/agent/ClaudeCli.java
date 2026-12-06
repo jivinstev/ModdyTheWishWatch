@@ -29,11 +29,12 @@ import com.moddingfromamod.ModdingFromAModMod;
  * path carries its <b>version number</b> and changes on every update, so a symlink or a pinned path
  * silently rots the next time the extension upgrades. We pick the newest by modification time.
  *
- * <p><b>Windows is deliberately not covered here.</b> Resolving {@code claude.exe} would be the
- * smallest part of it — the agent cannot run on Windows at all until the {@code /dev/null} sites in
- * {@link AgentSession} are gone (S0's Windows half in {@code docs/INSTALLER.md}). A half-fix that
- * finds the binary and then fails to launch it is worse than not looking: it moves the error later
- * and makes it harder to read.
+ * <p><b>Windows</b> (2026-12-05): the native installer ({@code irm https://claude.ai/install.ps1 | iex}) puts
+ * {@code claude.exe} in {@code %USERPROFILE%\.local\bin}, and a {@code PATH} entry holds {@code claude.exe}, never a
+ * bare {@code claude}; both are looked for. A {@code claude.cmd} (npm's shim) is never taken: a {@code .cmd} runs
+ * through {@code cmd.exe}, which re-reads every argument, so a wish's words holding {@code &}, {@code |} or {@code %}
+ * could break the call or run something. The launch itself is made Windows-safe by {@link WindowsArgs} (quoting and
+ * {@code NUL} for stdin) at every site that starts the CLI.
  */
 public final class ClaudeCli {
 
@@ -84,7 +85,7 @@ public final class ClaudeCli {
         if (onPath != null) {
             return onPath;
         }
-        String wellKnown = fromWellKnown(Path.of(System.getProperty("user.home", "")));
+        String wellKnown = fromWellKnown(Path.of(System.getProperty("user.home", "")), WindowsArgs.onWindows());
         if (wellKnown != null) {
             return wellKnown;
         }
@@ -100,15 +101,23 @@ public final class ClaudeCli {
     }
 
     private static String fromPath() {
-        String path = System.getenv("PATH");
+        return fromPath(System.getenv("PATH"), WindowsArgs.onWindows());
+    }
+
+    /** The program's file name: {@code claude.exe} on Windows (never the npm {@code .cmd}), else {@code claude}. */
+    static String programName(boolean windows) {
+        return windows ? "claude.exe" : "claude";
+    }
+
+    static String fromPath(String path, boolean windows) {
         if (path == null) {
             return null;
         }
-        for (String dir : path.split(File.pathSeparator)) {
+        for (String dir : path.split(windows ? ";" : File.pathSeparator)) {
             if (dir.isBlank()) {
                 continue;
             }
-            File candidate = new File(dir, "claude");
+            File candidate = new File(dir.strip(), programName(windows));
             if (candidate.isFile() && candidate.canExecute()) {
                 return candidate.getAbsolutePath();
             }
@@ -130,7 +139,21 @@ public final class ClaudeCli {
      * the assertion.
      */
     static String fromWellKnown(Path home) {
+        return fromWellKnown(home, false);
+    }
+
+    static String fromWellKnown(Path home, boolean windows) {
         if (home == null || home.toString().isBlank()) {
+            return null;
+        }
+        if (windows) {
+            // the native installer's target, and the older local installer's; no Homebrew, no npm .cmd shims
+            for (String rel : new String[] {".local/bin/claude.exe", ".claude/local/claude.exe"}) {
+                Path candidate = home.resolve(rel);
+                if (usable(candidate.toString())) {
+                    return candidate.toString();
+                }
+            }
             return null;
         }
         String[] relative = {
@@ -169,7 +192,8 @@ public final class ClaudeCli {
                     .sorted(Comparator.comparingLong((Path p) -> p.toFile().lastModified()).reversed())
                     .toList();
             for (Path dir : candidates) {
-                Path bin = dir.resolve("resources").resolve("native-binary").resolve("claude");
+                Path bin = dir.resolve("resources").resolve("native-binary")
+                        .resolve(programName(WindowsArgs.onWindows()));
                 if (Files.isRegularFile(bin) && Files.isExecutable(bin)) {
                     return bin.toString();
                 }

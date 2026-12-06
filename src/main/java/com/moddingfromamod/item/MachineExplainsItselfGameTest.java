@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -95,7 +96,7 @@ public final class MachineExplainsItselfGameTest {
         p.snapTo(floor.getX() + 0.5, floor.getY() + 1, floor.getZ() + 3.5, 180.0F, 0.0F);
         p.setYHeadRot(180.0F);
 
-        String name = "Explain Grinder " + helper.getLevel().getGameTime();
+        String name = TestIds.id("Explain Grinder ");
         JsonObject o = new JsonObject();
         o.addProperty("name", name);
         o.addProperty("icon", "orb");

@@ -1,5 +1,6 @@
 package com.moddingfromamod.vanilla;
 
+import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -53,12 +54,12 @@ public final class ShimmerHerdGameTest {
     private static void drive(GameTestHelper helper, String prefix, boolean herd) {
         ServerLevel level = helper.getLevel();
         var server = level.getServer();
-        String id = SpeciesOnRigGameTest.plant(helper, prefix + "_" + level.getGameTime(), "{\"powers\":[]}");
+        String id = SpeciesOnRigGameTest.plant(helper, prefix + TestIds.id("_"), "{\"powers\":[]}");
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer child = MockPlayerNetwork.inLevel(helper);
         UUID wish = UUID.randomUUID();
         Marshal.global().submit(wish, child.getUUID(), "three of my " + id);
-        String worker = prefix + "-" + level.getGameTime();
+        String worker = prefix + TestIds.id("-");
         WishRun run = Marshal.global().assign(worker, wish);
         run.made(com.moddingfromamod.marshal.MadeKind.CREATURE, id);
 

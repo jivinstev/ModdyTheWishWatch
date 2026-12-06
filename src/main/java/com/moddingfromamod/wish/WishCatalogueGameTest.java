@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 
@@ -45,7 +46,7 @@ public class WishCatalogueGameTest {
     @GameTest(template = "empty_test", batch = "wishCatalogue")
     public static void theAgentIsHandedThingsThatAreNowhereNearHim(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
-        String id = "gt_cat_far_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_cat_far_");
         BuildRegistry.put(server, new BuildPlan(id, id, List.of(
                 new BuildShape(BuildShape.Kind.BOX, 0, 0, 0, 2, 2, 2, "minecraft:stone", false))));
         BlockPos far = new BlockPos(5000, 64, 5000);
@@ -81,7 +82,7 @@ public class WishCatalogueGameTest {
     @GameTest(template = "empty_test", batch = "wishCatalogue")
     public static void theWorldRidesAlongEvenWhenTheLocalSideHadNothingToSay(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
-        String id = "gt_cat_any_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_cat_any_");
         BuildRegistry.put(server, new BuildPlan(id, id, List.of(
                 new BuildShape(BuildShape.Kind.BOX, 0, 0, 0, 2, 2, 2, "minecraft:stone", false))));
 

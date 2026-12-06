@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import java.util.List;
@@ -54,7 +55,7 @@ public class OneEndingGameTest {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer child = MockPlayerNetwork.inLevel(helper);
         var server = helper.getLevel().getServer();
-        String worker = "gt-one-ending-" + helper.getLevel().getGameTime();
+        String worker = TestIds.id("gt-one-ending-");
 
         Wish wish = WishBook.get(server).add(Wish.create(
                 "make it daytime forever", WishSource.TYPED, System.currentTimeMillis(),
@@ -85,7 +86,7 @@ public class OneEndingGameTest {
                     // ── CYCLE ONE: plan, RE-plan, build, finish ─────────────────────────────
                     new PlanWishTool().call(plan("Making it stay daytime forever"));
                     new PlanWishTool().call(plan("Making daytime last forever"));
-                    String label = "gt_one_ending_" + System.nanoTime();
+                    String label = TestIds.id("gt_one_ending_");
                     answerTheCamera(label);
                     JsonObject reveal = say(SAY);
                     reveal.addProperty("label", label);
@@ -102,7 +103,7 @@ public class OneEndingGameTest {
                     // Answered too: this second call went on to photograph, and a
                     // camera nobody answers would turn the RED run into a timeout instead of the
                     // counted lines it is supposed to report.
-                    String again = "gt_one_ending_again_" + System.nanoTime();
+                    String again = TestIds.id("gt_one_ending_again_");
                     answerTheCamera(again);
                     JsonObject stale = say("It's daytime FOREVER! Go play in endless sunshine!");
                     stale.addProperty("label", again);

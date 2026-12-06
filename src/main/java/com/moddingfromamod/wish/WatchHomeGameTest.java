@@ -28,11 +28,11 @@ public class WatchHomeGameTest {
     public static void theTextFirstWatchOpensTheBoxAndTheBag(GameTestHelper helper) {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer java = MockPlayerNetwork.inLevel(helper, "home_java");
-        MockPlayerNetwork.afterTest(helper, () -> WatchHome.onForTest(null));
+        MockPlayerNetwork.afterTest(helper, () -> WatchHome.onForTest(null)); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         try {
             // ON BY DEFAULT since 2026-11-16. OFF (`watch.textFirst off`, a server's way back):
             // the watch is the old chest, with its Wish-for-something-new tile.
-            WatchHome.onForTest(null);
+            WatchHome.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             helper.assertTrue(WatchHome.on(), Component.literal("the text-first watch is the default"));
             WatchHome.onForTest(false);
             WatchHome.openWatch(java);
@@ -80,7 +80,7 @@ public class WatchHomeGameTest {
 
             helper.succeed();
         } finally {
-            WatchHome.onForTest(null);
+            WatchHome.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -141,7 +142,7 @@ public final class RealItemKeepsItsUseGameTest {
     @GameTest(template = "empty_test", batch = "realitemuse", timeoutTicks = 900)
     public static void makeItemRidesTheRealItemsOwnUse(GameTestHelper helper) {
         MakeItemTool bowTool = new MakeItemTool();
-        ToolResult bow = bowTool.call(wish("Ride Bow " + helper.getLevel().getGameTime(), "held",
+        ToolResult bow = bowTool.call(wish(TestIds.id("Ride Bow "), "held",
                 "minecraft:bow"));
         helper.assertFalse(bow.isError(), Component.literal("a held bow wish was refused rather than redirected: " + bow.text()));
         helper.assertTrue(bow.text().contains("Built as `arrow`, not `held`"),

@@ -158,7 +158,7 @@ public final class PoolPlan {
      * @param idleSinceMs when it last stopped holding a wish, or its boot if it never held one
      * @param parked      sitting in {@code await_wish} right now — the only state it may be stopped in
      * @param busy        holding a wish (working, or winding one down)
-     * @param stoppable   the pool can name it to {@code claude stop} and to the queue (it has both a
+     * @param stoppable   the pool can stop it by id and name it to the queue (it has both a
      *                    CLI session id and an MCP session id); a worker that cannot be stopped by id
      *                    must not be retired from the queue either, or it would listen and never hear
      */

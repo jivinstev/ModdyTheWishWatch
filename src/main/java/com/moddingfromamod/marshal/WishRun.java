@@ -609,6 +609,19 @@ public final class WishRun {
         finishedMs = nowMs;
     }
 
+    private String finisher;
+
+    /** Test runs only: the thread and short stack that finished this run, so "already FINISHED" can say who. */
+    synchronized void finisher(String who) {
+        if (finisher == null) {
+            finisher = who;
+        }
+    }
+
+    public synchronized String finisher() {
+        return finisher;
+    }
+
     synchronized void stop(CancelMode mode, String note, String newTarget, long nowMs) {
         if (state == RunState.STOPPED) {
             return;   // double-cancel is idempotent, not an error
