@@ -1,22 +1,6 @@
 {
  "conflicts": [
   {
-   "overlay": "src/main/java/com/moddingfromamod/event/design/EventWhenGameTest.java",
-   "digest": "4469440a091caf0d848f1ae1cef5ad62f995a6c180aa96283037f9fbb50ece7c",
-   "reason": "a conflict with 26.1.2's own change: kept as 26.1.2 had it, a default decision",
-   "since": "019acd151a0e..39ea301d2f7a",
-   "from": "019acd151a0e16caf9dbfd96434dd71ddf092c54",
-   "to": "39ea301d2f7a8328f099c295926790630fb652a9",
-   "diff": "diff --git a/src/main/java/com/moddingfromamod/event/design/EventWhenGameTest.java b/src/main/java/com/moddingfromamod/event/design/EventWhenGameTest.java\nindex f17a847b..4ee9f492 100644\n--- a/src/main/java/com/moddingfromamod/event/design/EventWhenGameTest.java\n+++ b/src/main/java/com/moddingfromamod/event/design/EventWhenGameTest.java\n@@ -179,6 +179,7 @@ public final class EventWhenGameTest {\n         try {\n             store.reloadForTest(level.registryAccess()); // as after a load: the first look only re-bases\n             long t0 = 100_000L;\n+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change\n             level.setDayTime(t0);\n             EventDesigns.tickSchedules(server);\n             level.setDayTime(t0 + 12_000);\n",
-   "id": "36ee8dfa62d7",
-   "class": "authors-fix",
-   "escalate": false,
-   "default": "take the authors' change through the rows, our change re-applied around it",
-   "choice": "patch",
-   "reasoning": "their fix, adapted through the rows (the authors' design intent)",
-   "source": "authors"
-  },
-  {
    "overlay": "src/main/java/com/moddingfromamod/item/StrongerWhenGameTest.java",
    "digest": "7ad35a75a2928250306636017cd4761c7c15b80526854bbb98ea107e479212dd",
    "reason": "a conflict with 26.1.2's own change: kept as 26.1.2 had it, a default decision",
@@ -25,22 +9,6 @@
    "to": "39ea301d2f7a8328f099c295926790630fb652a9",
    "diff": "diff --git a/src/main/java/com/moddingfromamod/item/StrongerWhenGameTest.java b/src/main/java/com/moddingfromamod/item/StrongerWhenGameTest.java\nindex 5b8649fb..4810ffa5 100644\n--- a/src/main/java/com/moddingfromamod/item/StrongerWhenGameTest.java\n+++ b/src/main/java/com/moddingfromamod/item/StrongerWhenGameTest.java\n@@ -1,5 +1,6 @@\n package com.moddingfromamod.item;\n \n+import com.moddingfromamod.testing.TestIds;\n import net.minecraft.network.chat.Component;\n import com.google.gson.JsonObject;\n import com.moddingfromamod.ModdingFromAModMod;\n@@ -62,6 +63,7 @@ public final class StrongerWhenGameTest {\n         p.setGameMode(GameType.SURVIVAL);\n         try {\n             p.setItemInHand(InteractionHand.MAIN_HAND, made(Items.DIAMOND_SWORD, \"night\", \"attack_damage\", 6));\n+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change\n             level.setDayTime(6000);   // noon\n             StrongerWhen.apply(p);\n             double noon = attack(p);\n@@ -90,6 +92,7 @@ public final class StrongerWhenGameTest {\n         ServerPlayer p = MockPlayerNetwork.inLevel(helper);\n         try {\n             p.setItemInHand(InteractionHand.MAIN_HAND, made(Items.DIAMOND_SWORD, \"thunder\", \"attack_damage\", 10));\n+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change\n             level.setWeatherParameters(6000, 0, false, false);\n             StrongerWhen.apply(p);\n             double clear = attack(p);\n@@ -143,7 +146,7 @@ public final class StrongerWhenGameTest {\n         long was = level.getDayTime();\n         MockPlayerNetwork.clearStaleMocks(helper);\n         ServerPlayer p = MockPlayerNetwork.inLevel(helper);\n-        String name = \"Moon Blade \" + level.getGameTime();\n+        String name = TestIds.id(\"Moon Blade \");\n         JsonObject sw = new JsonObject();\n         sw.addProperty(\"when\", \"night\");\n         sw.addProperty(\"stat\", \"attack_damage\");\n@@ -178,6 +181,7 @@ public final class StrongerWhenGameTest {\n         try {\n             p.getInventory().clearContent();\n             p.setItemInHand(InteractionHand.MAIN_HAND, got);\n+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change\n             level.setDayTime(6000);\n             StrongerWhen.apply(p);\n             double noon = attack(p);\n",
    "id": "954c496cf201",
-   "class": "authors-fix",
-   "escalate": false,
-   "default": "take the authors' change through the rows, our change re-applied around it",
-   "choice": "patch",
-   "reasoning": "their fix, adapted through the rows (the authors' design intent)",
-   "source": "authors"
-  },
-  {
-   "overlay": "src/main/java/com/moddingfromamod/wishbuilder/BuilderRuleGameTest.java",
-   "digest": "95b2f8f4e06bbbf81859a5f06bc7b740135aaa91f2af0ace8cc5ad19410a962c",
-   "reason": "a conflict with 26.1.2's own change: kept as 26.1.2 had it, a default decision",
-   "since": "019acd151a0e..39ea301d2f7a",
-   "from": "019acd151a0e16caf9dbfd96434dd71ddf092c54",
-   "to": "39ea301d2f7a8328f099c295926790630fb652a9",
-   "diff": "diff --git a/src/main/java/com/moddingfromamod/wishbuilder/BuilderRuleGameTest.java b/src/main/java/com/moddingfromamod/wishbuilder/BuilderRuleGameTest.java\nindex dbe000b6..cf31219c 100644\n--- a/src/main/java/com/moddingfromamod/wishbuilder/BuilderRuleGameTest.java\n+++ b/src/main/java/com/moddingfromamod/wishbuilder/BuilderRuleGameTest.java\n@@ -112,6 +112,7 @@ public final class BuilderRuleGameTest {\n             }\n             switch (when) {\n                 case \"jumps\" -> BuilderAbilityGameTest.invoke(p, \"jumpFromGround\");\n+                // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change\n                 case \"rain_stops\" -> server.overworld().setWeatherParameters(0, 6000, true, false);\n                 default -> { }\n             }\n",
-   "id": "e98da29aba57",
    "class": "authors-fix",
    "escalate": false,
    "default": "take the authors' change through the rows, our change re-applied around it",
