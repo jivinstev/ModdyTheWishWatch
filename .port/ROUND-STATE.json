@@ -325,7 +325,7 @@
   "week": "2026-12-05"
  },
  "host": "vm",
- "pid": 31813,
+ "pid": 20736,
  "schema": 1,
  "state": {
   "allow": [
@@ -1891,7 +1891,16 @@
     "version": "1.21.11"
    },
    {
+    "answers": [
+     {
+      "at": "2026-12-06T05:48:22Z",
+      "job": "fix",
+      "step": "release",
+      "why": "owner on plan issue #364 (comment 7452293591): rerun 1.21.11 -- gate-c of Port CI run 47599672441 re-run on the same tree passed on attempt 2 (flaky)"
+     }
+    ],
     "arg": "",
+    "attempts": 0,
     "deps": [
      "ModdyTheWishWatch@1.21.11:merge"
     ],
@@ -1901,23 +1910,19 @@
     "dispatched": "2026-12-06T03:10:58Z",
     "extra": {},
     "finished": "2026-12-06T03:15:37Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:release",
     "kind": "tool",
     "lock": false,
-    "note": "ModdyTheWishWatch@1.21.11_release+fix: blocked: Needs the owner: the release's push run failed inside a gate body, so step 6's rule does not allow a re-run. Ask the owner whether to re-run the gate-c job of run 47599672441 (same tree; a pass would count as flaky) or to hold the 1.21.11 p",
+    "note": "retried at 2026-12-06T05:48:22Z: see the owner's decision in the job",
     "phase": "overhead",
     "result": {
-     "after_merge": [],
      "dispatched_at": "2026-12-06T02:43:30Z",
-     "dispatching_at": "2026-12-06T02:43:30Z",
-     "from_run": 47596505358,
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_release.log",
-     "released_sha": "fe8bbf5a631fe5eeb9e207397b1788b443a3461b"
+     "dispatching_at": "2026-12-06T02:43:30Z"
     },
     "started": "2026-12-06T03:10:58Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "release",
     "version": "1.21.11"
    },
@@ -5706,5 +5711,5 @@
   "round_start": "2026-12-05T21:36:58Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T05:47:29Z"
+ "updated_at": "2026-12-06T05:48:23Z"
 }
