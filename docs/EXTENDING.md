@@ -715,7 +715,7 @@ Three kinds of server, and how each is set up with what exists (there is no sett
 
 ### A world's Builder, and its Browse switch
 *`com.moddingfromamod.wishbuilder.BuilderSettings`*, read from the same manifest's `crafters.builder` block (absent: the
-Builder on, with the reviewed menu). Its keys are `enabled`, `ruleScope`, `kinds`, `temperaments`, `maxCount`,
+Builder on, with the reviewed menu). Its keys are `enabled`, `kinds`, `temperaments`, `maxCount`,
 `supplies`, `ids`, `apprenticeLayer` and **`browse`**:
 
 - `browse` (default `true`): the watch shows the Builder as one tile, **✦ Browse Moddy's Parts**, and an Apprentice

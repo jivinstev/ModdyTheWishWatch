@@ -82,7 +82,7 @@ public final class BuilderRulesHideGameTest {
                 String name = com.moddingfromamod.builder.BuildRegistry.get(made.madeId()).name();
                 String said = ApprenticeVisit.target("take me to my " + name.toLowerCase(java.util.Locale.ROOT));
                 boolean opened = BuilderAbilityGameTest.onServer(server, () -> BuilderMenus.openMine(p,
-                        new BuilderSettings(true, allow, "world"), said)).get(10, TimeUnit.SECONDS);
+                        new BuilderSettings(true, allow), said)).get(10, TimeUnit.SECONDS);
                 BuilderFlow typed = BuilderMenus.flowOf(p);
                 if (!opened || typed == null || typed.step() != BuilderFlow.Step.GO_MINE
                         || typed.page().tiles().stream().noneMatch(x -> x.id().equals(BuilderGoTo.OWN + made.madeId()))) {
