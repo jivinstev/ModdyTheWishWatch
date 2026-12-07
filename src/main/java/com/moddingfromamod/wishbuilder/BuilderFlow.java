@@ -1395,8 +1395,17 @@ public final class BuilderFlow {
      * A real mob's tile icon: its spawn egg. A vanilla mob's egg is named for it; a mod's creature with no egg item
      * installed under that name (a boss, often) is paper (#377).
      */
+    /** A found creature's tile icon (for a GameTest in another package). */
+    public static String mobIconOf(String mob) {
+        return mobIcon(mob);
+    }
+
     static String mobIcon(String mob) {
         String id = mob.contains(":") ? mob : "minecraft:" + mob;
+        var facts = com.moddingfromamod.content.Found.contentFacts().mob(id);   // #399: the egg the game pairs with it
+        if (facts != null && facts.egg() != null) {
+            return facts.egg();
+        }
         String egg = id + "_spawn_egg";
         if (id.startsWith("minecraft:")
                 || com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.ITEM, egg) != null) {

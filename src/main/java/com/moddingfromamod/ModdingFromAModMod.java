@@ -60,7 +60,8 @@ public class ModdingFromAModMod {
         // daily (a server's settings override may turn it off when it prunes them another way).
         com.moddingfromamod.runtime.LogRetention.start();
         // ── Registration (mod bus) ────────────────────────────────────────────
-        com.moddingfromamod.content.Found.use(com.moddingfromamod.content.ContentIndexes::live);   //
+        com.moddingfromamod.content.Found.use(com.moddingfromamod.content.ContentIndexes::live);
+        com.moddingfromamod.content.Found.useFacts(com.moddingfromamod.content.ContentIndexes::facts);   // #399
         com.moddingfromamod.mob.SpawnBudget.useGameBoss(com.moddingfromamod.mob.GameBosses::isBoss);   // #379: a mod's boss is one
         ModItems.register(modEventBus);
         // The GameTest harness (GameTests, per-test timings, the behaviour exercise) when this build carries it; a shipped
