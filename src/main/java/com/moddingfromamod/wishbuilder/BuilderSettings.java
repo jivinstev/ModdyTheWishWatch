@@ -26,7 +26,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p><b>{@code ruleScope: own_island} takes RULES off the menu</b>, in code rather than by
  * remembering to leave them out: {@code set_rule} has no way to scope a rule to one island, so a rule
- * made there would change every child's island. Absent = the Builder is ON with the reviewed menu ({@link #DEFAULT}); {@code "enabled": false} is the only way to turn it off; a manifest that does not parse = OFF.
+ * made there would change every child's island. A world whose rules file denies a rule for the whole world needs
+ * neither this nor a kinds list: its rules take every make that would break them off its menus
+ * ({@code world/RuleMakes}, #3043 A7). It stays read for a manifest that sets it. Absent = the Builder is ON with the reviewed menu ({@link #DEFAULT}); {@code "enabled": false} is the only way to turn it off; a manifest that does not parse = OFF.
  * {@code -Dmoddingfromamod.builder.enabled=true|false} overrides {@code enabled} (a GameTest, a client
  * test). Pure apart from {@link #current}; {@code BuilderSettingsTest} is the Gate A surface.
  */

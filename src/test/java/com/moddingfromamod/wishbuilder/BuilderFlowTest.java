@@ -59,6 +59,9 @@ class BuilderFlowTest {
                     f.press(ids(f.page()).get(0));
                     f.press(com.moddingfromamod.ui.PickPage.NEXT_ID);
                 }
+                if (f.step() == BuilderFlow.Step.GO_MINE) {   //: "My things", then one of them (the stand-in, walked)
+                    f.press(ids(f.page()).get(0));
+                }
                 if (f.step() == BuilderFlow.Step.SUPPLY_WHAT) {   //: a category, then the supply
                     f.press(ids(f.page()).get(0));
                 }

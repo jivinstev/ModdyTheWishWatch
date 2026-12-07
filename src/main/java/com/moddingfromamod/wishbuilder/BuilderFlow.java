@@ -28,7 +28,7 @@ import java.util.UUID;
  *             a simple one, from parts: BUILD_TYPE ─▶ BUILD_ROOF ─▶ BUILD_WINDOWS ─▶ BUILD_OUTSIDE ─▶ TUNE (floors, door)
  *   picture:  PICT_SUBJECT ─▶ PICT_BACKGROUND (nothing to ask for one that fills its canvas) ─▶ TUNE (frame, colours)
  *   supplies: SUPPLY_CATEGORY ─▶ SUPPLY_WHAT (none to ask for a category of one) ─▶ TUNE (how many)
- *   go to:    GO_WHERE ─▶ TUNE (nothing to tune: a confirm)
+ *   go to:    GO_WHERE ─▶ TUNE (nothing to tune: a confirm); "My things" ─▶ GO_MINE ─▶ TUNE
  *   item:     SHAPE ─▶ ITEM_POWER ─▶ TUNE; "Turn things into…" ─▶ TURN_FROM (several) ─▶ TURN_TO ─▶ TUNE
  * </pre>
  * Everything is PICKED from the world's allowlist ({@link BuilderSettings}); the tune dialog adds only
@@ -39,7 +39,8 @@ public final class BuilderFlow {
 
     public enum Step { KIND, FROM, SHAPE, ITEM_POWER, EVENT_MOTION, EVENT_WHAT, SNACK_LOOK, SNACK_POWER, SNACK_INGREDIENT,
         BLOCK_LOOK, BLOCK_WHEN, BLOCK_DOES, BUILD_TYPE, BUILD_ROOF, BUILD_WINDOWS, BUILD_OUTSIDE, PICT_SUBJECT, PICT_BACKGROUND, PARTS, POWERS, ABILITIES, WHEN, WHO, DOES, SUPPLY_CATEGORY, SUPPLY_WHAT, GO_WHERE,
-        TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, ITEM_ANY_GROUP, ITEM_ANY, TUNE }
+        TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, ITEM_ANY_GROUP, ITEM_ANY, TUNE, GO_MINE
+    }
 
     /** What a press did. {@code say} is a line for the child when the press was refused. */
     public record Outcome(Step step, boolean close, String say) {
@@ -92,6 +93,8 @@ public final class BuilderFlow {
     private BuilderSuggest.Seen seen;
     /** §1: his last To targets, newest first (null: not read yet). */
     private List<String> recentTo;
+    /** A7: his own standing buildings, {id, name}, for the "My things" page; null until the menus hand them in. */
+    private List<String[]> mine;
     /** a made-up event's motion and what it is made of ({@link BuilderEvents} ids); empty for a ready-made. */
     private String eventMotion = "";
     private String eventWhat = "";
@@ -424,7 +427,8 @@ public final class BuilderFlow {
             case WHEN -> when.isEmpty() ? null : when;
             case WHO -> who.isEmpty() ? null : who;
             case DOES -> does.isEmpty() ? null : does;
-            case GO_WHERE -> from.isEmpty() ? null : from;
+            case GO_WHERE -> from.isEmpty() || BuilderGoTo.own(from) != null ? null : from;
+            case GO_MINE -> BuilderGoTo.own(from) != null ? from : null;
             default -> null;
         };
     }
@@ -568,7 +572,8 @@ public final class BuilderFlow {
             case DOES -> PickPage.of("What happens?", doesTiles(), true);
             case SUPPLY_CATEGORY -> PickPage.of("What do you need?", withFind(supplyCategoryTiles()), true);
             case SUPPLY_WHAT -> PickPage.of("Which one?", supplyTiles(), true);
-            case GO_WHERE -> PickPage.of("Where to?", goToTiles(), true);
+            case GO_WHERE -> PickPage.of("Where to?", goWhereTiles(), true);
+            case GO_MINE -> PickPage.of("My things", mineTiles(), true);
             case TURN_FROM -> multi(BuilderTurnInto.FROM_TITLE, withFind(turnFromTiles()), null);   //
             case TURN_TO -> PickPage.of(BuilderTurnInto.TO_TITLE, withFind(turnToTiles()), true);
             case TUNE -> throw new IllegalStateException("the tune step is a dialog, not a page");
@@ -718,7 +723,7 @@ public final class BuilderFlow {
                 case PICTURE -> !subjectIds().isEmpty();             //: and a picture
                 case EVENT -> !eventMotionTiles().isEmpty();         //: and an event
                 case SUPPLIES -> !supplyCategoryTiles().isEmpty();   //
-                case GO_TO -> !goToTiles().isEmpty();
+                case GO_TO -> true;   // A7: "My things" is always there, whatever places this world lists
                 default -> !fromIds(k).isEmpty();
             };
             if (allow.kinds().contains(k) && any) {
@@ -991,6 +996,57 @@ public final class BuilderFlow {
             }
         }
         return out;
+    }
+
+    /** A7: the Where to? page: "My things" first, then the places. */
+    List<PickPage.Tile> goWhereTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        out.add(new PickPage.Tile(BuilderGoTo.MINE_ID, BuilderGoTo.icon(BuilderGoTo.MINE_ID), "My things",
+                List.of("Go to something you built"), false));
+        out.addAll(goToTiles());
+        return out;
+    }
+
+    /**
+     * A7: the "My things" page: his standing buildings, as the menus handed them in ({@link #mineTo}). Before they have
+     * (the menus walked with no player), one stand-in pick, so what lies ahead of Go somewhere is known to be a harmless
+     * trip on his own base. None built yet: one tile saying so, which makes nothing.
+     */
+    List<PickPage.Tile> mineTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        if (mine == null) {
+            out.add(PickPage.Tile.of(BuilderGoTo.ANY_OWN, BuilderGoTo.icon(BuilderGoTo.ANY_OWN), "My things"));
+            return out;
+        }
+        for (String[] t : mine) {
+            out.add(PickPage.Tile.of(BuilderGoTo.OWN + t[0], BuilderGoTo.icon(BuilderGoTo.OWN + t[0]), "My " + t[1]));
+        }
+        if (out.isEmpty()) {
+            out.add(new PickPage.Tile(NOTHING_BUILT_ID, PickPage.BLOCKED_ITEM, "Nothing built yet",
+                    List.of("Build something, then come back here"), false));
+        }
+        return out;
+    }
+
+    /** The "nothing built yet" tile's id: it makes nothing. */
+    static final String NOTHING_BUILT_ID = "own:nothing";
+
+    /** A7: does this flow want his own things handed in (it is on a Go-to page and has none yet)? */
+    public boolean wantsMine() {
+        return mine == null && (step == Step.GO_WHERE || step == Step.GO_MINE);
+    }
+
+    /** A7: his own standing buildings, each {id, name}, newest first; the "My things" page lists them. */
+    public void mineTo(List<String[]> things) {
+        List<String[]> out = new ArrayList<>();
+        if (things != null) {
+            for (String[] t : things) {
+                if (t != null && t.length >= 2 && t[0] != null && !t[0].isBlank()) {
+                    out.add(new String[] {t[0], t[1] == null || t[1].isBlank() ? "building" : t[1].strip()});
+                }
+            }
+        }
+        mine = out;
     }
 
     /** A7: the places this world lets a Go-to make take him ({@link BuilderGoTo}), as {@code place:jungle}. */
@@ -1690,6 +1746,7 @@ public final class BuilderFlow {
                 case SUPPLY_CATEGORY -> Step.KIND;   //
                 case SUPPLY_WHAT -> Step.SUPPLY_CATEGORY;
                 case GO_WHERE -> Step.KIND;   // A7
+                case GO_MINE -> Step.GO_WHERE;
                 case WHO -> Step.WHEN;
                 case DOES -> mobTrigger() ? Step.WHO : Step.WHEN;
                 default -> step;
@@ -2017,8 +2074,19 @@ public final class BuilderFlow {
                 step = Step.TUNE;
             }
             case GO_WHERE -> {   // A7
+                if (BuilderGoTo.MINE_ID.equals(id)) {
+                    step = Step.GO_MINE;   // "My things": his own list
+                    break;
+                }
                 if (goToTiles().stream().noneMatch(t -> t.id().equals(id))) {
                     return refused("That isn't on this world's Builder.");
+                }
+                from = id;
+                step = Step.TUNE;
+            }
+            case GO_MINE -> {
+                if (NOTHING_BUILT_ID.equals(id) || mineTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("Build something first, then you can go back to it.");
                 }
                 from = id;
                 step = Step.TUNE;

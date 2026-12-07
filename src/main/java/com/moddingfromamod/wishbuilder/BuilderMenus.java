@@ -3,6 +3,8 @@ package com.moddingfromamod.wishbuilder;
 import com.moddingfromamod.ui.MenuKit;
 import com.moddingfromamod.ui.PickPage;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -113,6 +115,41 @@ public final class BuilderMenus {
             return false;
         }
         BuilderFlow flow = new BuilderFlow(settings.allow(), LibraryPresets.SHIPPED);
+        FLOWS.put(p.getUUID(), flow);
+        show(p, flow);
+        return true;
+    }
+
+    /**
+     * A7: "take me to my castle" typed: his "My things" page, narrowed to the things {@code said} names
+     * ({@link ApprenticeVisit#names}); none named, every one of them, said so; none at all, said so. False (and nothing
+     * said) when this world's Builder makes no Go-to trips, so the words go on to the Apprentice as any others do.
+     */
+    public static boolean openMine(ServerPlayer p, BuilderSettings settings, String said) {
+        if (!settings.enabled() || !settings.allow().kinds().contains(BuilderSpec.Kind.GO_TO)) {
+            return false;
+        }
+        List<String[]> all = mineOf(p.getUUID().toString());
+        if (all.isEmpty()) {
+            p.sendSystemMessage(Component.literal(ApprenticeWords.NOTHING_BUILT).withStyle(net.minecraft.ChatFormatting.AQUA));
+            return true;
+        }
+        List<String[]> named = new ArrayList<>();
+        for (String[] t : all) {
+            if (ApprenticeVisit.names(said, t[1])) {
+                named.add(t);
+            }
+        }
+        if (named.isEmpty()) {
+            p.sendSystemMessage(Component.literal(ApprenticeWords.notFoundMine(said)).withStyle(net.minecraft.ChatFormatting.AQUA));
+        }
+        BuilderFlow flow = new BuilderFlow(settings.allow(), LibraryPresets.SHIPPED);
+        flow.press(BuilderSpec.Kind.GO_TO.id());
+        flow.mineTo(named.isEmpty() ? all : named);
+        flow.press(BuilderGoTo.MINE_ID);
+        if (flow.step() != BuilderFlow.Step.GO_MINE) {
+            return false;
+        }
         FLOWS.put(p.getUUID(), flow);
         show(p, flow);
         return true;
@@ -417,6 +454,9 @@ public final class BuilderMenus {
         if (flow.wantsRecent()) {
             flow.recentTo(recentTo(p.getUUID().toString()));
         }
+        if (flow.wantsMine()) {
+            flow.mineTo(mineOf(p.getUUID().toString()));   // A7: his own standing buildings, for "My things"
+        }
         LOGGER.info("builder page {} {}", flow.step().name().toLowerCase(java.util.Locale.ROOT), p.getGameProfile().getName());
         PickPage page = flow.page();
         if (com.moddingfromamod.wish.MakeGate.anyWorld()) {
@@ -437,6 +477,24 @@ public final class BuilderMenus {
             }
         }
         MenuKit.pick(p, "builder", page, (sp, id) -> press(sp, id));
+    }
+
+    /**
+     * A7: his own standing buildings, {id, name}, newest first (a building nobody owns, as a singleplayer world's are,
+     * counts as his). Where each stands and whether he may go there is {@code take_me_to}'s to check when he goes.
+     */
+    public static List<String[]> mineOf(String uuid) {
+        List<String[]> out = new ArrayList<>();
+        List<String> ids = new ArrayList<>(com.moddingfromamod.builder.BuildRegistry.standingIds());
+        java.util.Collections.reverse(ids);
+        for (String id : ids) {
+            String owner = com.moddingfromamod.builder.BuildRegistry.ownerOf(id);
+            var plan = com.moddingfromamod.builder.BuildRegistry.get(id);
+            if (plan != null && (owner.isEmpty() || owner.equals(uuid))) {
+                out.add(new String[] {id, plan.name()});
+            }
+        }
+        return out;
     }
 
     /** What this world is asked about a make on {@code p}'s Builder pages: a Builder make, his. */

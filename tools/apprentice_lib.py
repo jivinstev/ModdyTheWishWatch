@@ -99,6 +99,36 @@ def asks_next(words):
     return bool(c) and _G_ASKS.fullmatch(c) is not None
 
 
+# #3043 A7: "take me to my castle", the thing he names. The twin of wishbuilder/ApprenticeVisit (same spellings, same
+# pattern; both held to src/test/resources/apprentice/visit-asks.json).
+VISIT_SPELT = {"tak": "take", "taek": "take", "tkae": "take", "brng": "bring", "telaport": "teleport", "teliport": "teleport",
+               "teleprt": "teleport", "telport": "teleport", "wanna": "want to", "plz": "please", "pls": "please",
+               "mi": "me", "bak": "back", "mah": "my"}
+_V_FILL = "(?:moddy|please|ok|okay|so|um|hey|now|again|right now|quick|quickly)"
+_V_ASKS = re.compile("(?:" + _V_FILL + " )*"
+                     "(?:(?:can you|could you|will you|i want to|i would like to|let me|i need to) )?"
+                     "(?:(?:take|bring|send|teleport|tp|warp|zap|get) (?:me )?|(?:go|travel|fly|warp|teleport|tp|get|head) )"
+                     "(?:back |home |right |straight )?(?:to |into |inside |over to )?my (.+?)(?: " + _V_FILL + ")*")
+
+
+def visit_canon(words):
+    out = []
+    for t in re.split(r"[^a-z0-9']+", (words or "").lower().replace("\u2019", "'")):
+        t = t.replace("'", "")
+        if t:
+            out.append(VISIT_SPELT.get(t, t))
+    return " ".join(out)
+
+
+def visit_target(words):
+    """The thing the WHOLE wish asks to go to ("castle"), or None (ApprenticeVisit.target)."""
+    m = _V_ASKS.fullmatch(visit_canon(words))
+    if not m:
+        return None
+    x = re.sub(r"^(?:own |very own )", "", m.group(1)).strip()
+    return None if not x or len(x.split(" ")) > 4 else x
+
+
 REFUSED_WORDS = {"portal", "spawner", "bedrock", "chest", "barrel", "hopper", "dispenser", "dropper", "shulker", "command",
                  "structure", "jigsaw", "barrier", "debug", "spawn", "vault", "beacon"}   # 2401: not "egg"; not "void"
 REFUSED_IDS = {"water", "lava", "fire", "soul_fire", "bubble_column", "end_portal_frame", "reinforced_deepslate",

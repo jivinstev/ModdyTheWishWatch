@@ -107,6 +107,8 @@ test world below does, with a toy formula of its own).
   - `harmless`: none of `fights`, `hostile`, `boss`, `changes_blocks`, `summons`, `world_rule`;
   - `vehicle`: a creature that is a vehicle (a car, a boat, a plane: its life is the vehicle's). It never fights,
     whatever else it carries, so a world can leave vehicles out of a fight.
+  - `travels`: takes him off his own base (a Go-to trip to a place found by search, or to a dimension);
+  - `other_dimension`: takes him to another dimension.
 - **`numbers`**, measured, in real game units, the unit in the name (`MakeFacts.NUMBERS`). Read one with
   `facts.number(name)`, an `OptionalDouble`: a number is there only where the make really carries it, and **absent
   means not known, never 0**. The names are a stable vocabulary: additive only, never renamed or given another unit
@@ -301,6 +303,11 @@ charge is told, and decided by the world alone: the core rates nothing and compa
 the limits the world gave.
 
 - **Default (nothing registered):** every make is allowed and nothing is fitted: the game exactly as before.
+- **The world's rules come first** (`world/RuleMakes`): before any `WorldMakes` is asked, a make whose tags say it does
+  something the world's rules file denies is hidden, everywhere a make is offered or started: `world_rule` where a
+  rule for the whole world is denied, `travels` where a wish must stay on his own base, `other_dimension` where other
+  dimensions are. So a world never lists the kinds it leaves out: it states its rules. Your `WorldMakes` can lock or
+  fit what the rules leave, never bring back what they hide.
 - **Which one is asked:** the running world module's own, when `WorldModule.makes()` returns one, else the first
   registered `WorldMakes`, else the default (as with `WishCharge`).
 - **The answer** is a `MakeView` (a record, so a later answer is a new state or field, never a new signature):

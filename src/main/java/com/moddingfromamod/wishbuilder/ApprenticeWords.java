@@ -163,6 +163,14 @@ public final class ApprenticeWords {
                 : "✪ Your typed wishes now use Magician magic: Moddy makes anything you can imagine.";
     }
 
+    /** A7: "take me to my castle" from a player who has built nothing yet. */
+    public static final String NOTHING_BUILT = "🏠 You haven't built anything yet, so there's nowhere of yours to go. Build something first!";
+
+    /** A7: "take me to my castle" when none of his things is called that: his whole list opens. */
+    public static String notFoundMine(String said) {
+        return "🏠 I couldn't find your " + said + ". Here's everything you've built:";
+    }
+
     /**
      * #3043 A7(b): what Moddy says when a typed wish asks what to do next. {@code tree} is false where the world has no
      * goal list; {@code title} is null when every goal on it is done.

@@ -46,7 +46,7 @@ public final class Catalogue {
     }
 
     public static final List<String> PREFIXES =
-            List.of("power", "ability", "effect", "shape", "icon", "motion", "when", "preset", "mob", "scheme", "rule", "kit", "look", "ingredient", "supply", "item", "place", "dimension");
+            List.of("power", "ability", "effect", "shape", "icon", "motion", "when", "preset", "mob", "scheme", "rule", "kit", "look", "ingredient", "supply", "item", "place", "dimension", "own");
 
     /** Null when {@code id} names something its catalogue really has; otherwise what is wrong. */
     public static String problem(String id) {
@@ -79,6 +79,7 @@ public final class Catalogue {
             case "item" -> BuilderSupplies.found(id) ? null : "no installed item '" + rest + "'";
             case "place" -> BuilderGoTo.word(id) != null ? null : "no place to go called '" + rest + "'";   // A7
             case "dimension" -> BuilderGoTo.dimension(id) != null ? null : "no dimension to go to called '" + rest + "'";
+            case "own" -> BuilderGoTo.own(id) != null ? null : "no thing of his called '" + rest + "'";
             default -> "unknown catalogue '" + prefix + "'";
         };
     }

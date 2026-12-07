@@ -208,6 +208,9 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
         if ((creature || rule) && Catalogue.prefix(id).equals("mob")) {
             return foundMobOk(id);
         }
+        if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.own(id) != null) {
+            return true;   // A7: one of his own things (that it is his and where it stands is take_me_to's to check)
+        }
         return spec.kind() == BuilderSpec.Kind.SUPPLIES && id.equals(spec.from()) && BuilderSupplies.found(id)
                 && supplies.offers(BuilderSupplies.supply(id));
     }
