@@ -368,6 +368,7 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
             }
             case RULE -> a.tags.add(WORLD_RULE);
             case SUPPLIES -> a.tags.add(GIVES_ITEMS);
+            case GO_TO -> a.tags.add(HARMLESS);   // A7: he goes somewhere; nothing is made or changed
             default -> {
             }
         }
@@ -450,7 +451,7 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
      * {@code Catalogue.PREFIXES} entry: a new catalogue fails {@code MakeFactsTest} by name until it is in one.
      */
     static final List<String> SAYS_NOTHING = List.of("shape", "icon", "when", "preset", "mob", "scheme", "kit", "look",
-            "ingredient");
+            "ingredient", "place");
 
     /** Null when the rules here can rate {@code id}; otherwise why not (for the test that rates every entry). */
     static String problem(String id) {
@@ -942,6 +943,7 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
             case "event" -> new MakeFacts(k, Map.of(), Set.of(FIGHTS, CHANGES_BLOCKS), false);
             case "rule" -> new MakeFacts(k, Map.of(), Set.of(WORLD_RULE), false);
             case "supplies" -> new MakeFacts(k, Map.of(), Set.of(GIVES_ITEMS, HARMLESS), false);
+            case "go_to" -> new MakeFacts(k, Map.of(), Set.of(HARMLESS), false);   // A7: he goes somewhere
             case "building" -> new MakeFacts(k, Map.of(), Set.of(BUILDS, HARMLESS), false);
             case "picture" -> new MakeFacts(k, Map.of(), Set.of(BUILDS, DECORATIVE, HARMLESS), false);
             default -> new MakeFacts(OTHER, Map.of(), Set.of(FIGHTS, HOSTILE, CHANGES_BLOCKS, SUMMONS, GIVES_ITEMS), false);

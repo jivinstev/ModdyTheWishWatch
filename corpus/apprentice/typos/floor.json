@@ -4,11 +4,11 @@
   "ALL": {
    "cases": 33676,
    "clean_right": 31174,
-   "kept": 27229,
-   "right": 25205,
+   "kept": 27219,
+   "right": 25195,
    "sens": 33676,
    "sure_setting": 50,
-   "sure_wrong": 132
+   "sure_wrong": 133
   },
   "first_letter": {
    "cases": 1940,
@@ -31,8 +31,8 @@
   "long": {
    "cases": 3717,
    "clean_right": 3441,
-   "kept": 3606,
-   "right": 3338,
+   "kept": 3605,
+   "right": 3337,
    "sens": 3717,
    "sure_setting": 0,
    "sure_wrong": 2
@@ -40,8 +40,8 @@
   "merge": {
    "cases": 3704,
    "clean_right": 3417,
-   "kept": 3217,
-   "right": 2972,
+   "kept": 3214,
+   "right": 2969,
    "sens": 3704,
    "sure_setting": 11,
    "sure_wrong": 16
@@ -49,11 +49,11 @@
   "real_word": {
    "cases": 3782,
    "clean_right": 3502,
-   "kept": 660,
-   "right": 605,
+   "kept": 657,
+   "right": 602,
    "sens": 3782,
    "sure_setting": 26,
-   "sure_wrong": 46
+   "sure_wrong": 48
   },
   "short": {
    "cases": 3152,
@@ -67,8 +67,8 @@
   "sound": {
    "cases": 3797,
    "clean_right": 3512,
-   "kept": 3120,
-   "right": 2886,
+   "kept": 3117,
+   "right": 2883,
    "sens": 3797,
    "sure_setting": 0,
    "sure_wrong": 13
@@ -98,8 +98,8 @@
    "right": 2343,
    "sens": 3609,
    "sure_setting": 12,
-   "sure_wrong": 40
+   "sure_wrong": 39
   }
  },
- "tree": "d3b8826044db"
+ "tree": "aef7befeeed0"
 }

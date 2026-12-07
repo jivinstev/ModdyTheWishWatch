@@ -112,11 +112,13 @@ public final class Apprentice {
     /** Exact, an edit away, the same sound: index 3, 2, 1. */
     static final int[] QUALITY = {0, 6, 7, 10};
     /** With no word naming the kind, some kinds are the likelier reading of a bare noun ("a castle" is a building). */
-    static final Map<String, Integer> KIND_PRIOR = Map.of("creature", 0, "ride", -2, "building", 0, "item", 0, "machine", -3,
-            "event", -4, "rule", -4, "magic_block", -6, "picture", -25, "supplies", 0);
+    static final Map<String, Integer> KIND_PRIOR = Map.ofEntries(Map.entry("creature", 0),
+            Map.entry("ride", -2), Map.entry("building", 0), Map.entry("item", 0), Map.entry("machine", -3), Map.entry("event", -4),
+            Map.entry("rule", -4), Map.entry("magic_block", -6), Map.entry("picture", -25), Map.entry("supplies", 0),
+            Map.entry("go_to", -6));
     /** supplies before item, so a bare "sticks" (a supply and the wand's word) is the plain vanilla sticks. */
     static final List<String> KIND_ORDER = List.of("creature", "ride", "supplies", "item", "machine", "magic_block", "building",
-            "picture", "event", "rule");
+            "picture", "event", "rule", "go_to");
     static final int MOST_OFFERS = 5;
 
     private record Ref(boolean kindWord, String kind, String form, String slot, String entry, int order,

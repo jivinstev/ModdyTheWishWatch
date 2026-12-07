@@ -239,6 +239,7 @@ public final class BuilderTree {
                     case BUILDING -> simpleBuilding(allow, presets);   //: built from parts
                     case EVENT -> madeUpEvent(allow, presets);
                     case SUPPLIES -> supplies(allow, presets);   //
+                    case GO_TO -> goTo(allow, presets);          // A7: go somewhere
                     case CREATURE -> animals(allow, presets);   //: real farm animals
                     default -> null;
                 };
@@ -843,6 +844,22 @@ public final class BuilderTree {
      * group them: each entry says its category in {@code facts}), then the tune dialog's how many. Its form is "ready",
      * so its anchor is the supply itself, as a ready-made's was.
      */
+    /**
+     * A7: going somewhere, its own form ("place"): one "from" slot of the places this world lets a make take him
+     * ({@link BuilderGoTo}, the finding compass's), each with its own words ({@link BuilderVocab#PLACES}). Nothing to tune.
+     */
+    private static Form goTo(BuilderAllowlist allow, LibraryPresets presets) {
+        BuilderFlow f = at(allow, presets, BuilderSpec.Kind.GO_TO);
+        List<Entry> from = new ArrayList<>();
+        for (PickPage.Tile t : f.goToTiles()) {
+            from.add(new Entry(t.id(), t.label(), words(BuilderVocab.PLACES, BuilderGoTo.word(t.id())), Map.of(), Map.of()));
+        }
+        if (from.isEmpty()) {
+            return null;
+        }
+        return new Form("place", List.of(new Slot("from", "Where to?", 1, true, from.get(0).id(), false, from, List.of())));
+    }
+
     private static Form supplies(BuilderAllowlist allow, LibraryPresets presets) {
         BuilderFlow f = at(allow, presets, BuilderSpec.Kind.SUPPLIES);
         List<Entry> from = new ArrayList<>();

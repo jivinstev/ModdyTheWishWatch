@@ -163,6 +163,20 @@ public final class ApprenticeWords {
                 : "✪ Your typed wishes now use Magician magic: Moddy makes anything you can imagine.";
     }
 
+    /**
+     * #3043 A7(b): what Moddy says when a typed wish asks what to do next. {@code tree} is false where the world has no
+     * goal list; {@code title} is null when every goal on it is done.
+     */
+    public static String guideSaid(boolean tree, String title, String hint) {
+        if (!tree) {
+            return "📖 This world has no goal list: make anything you like! Here are some ideas.";
+        }
+        if (title == null) {
+            return "📖 You've done every goal on this world's list. Amazing!";
+        }
+        return "📖 Your next goal: " + title + (hint == null || hint.isBlank() ? "" : ". " + hint);
+    }
+
     /** One offer as a tile's words: "Forest T-Rex to ride", "A sword: lightning". At most {@link #LABEL_MAX}. */
     public static String label(BuilderTree tree, Apprentice.Pick pick) {
         Apprentice.Pick full = Apprentice.filled(tree, pick);
@@ -239,6 +253,8 @@ public final class ApprenticeWords {
             String what = look.isEmpty() ? labelOf(form, "shape", full.first("shape")).replaceFirst(" \\(.*\\)$", "")
                     : labelOf(form, BuilderLooks.SLOT, look) + lookUse(look);   //
             out = many + scheme + what + ": " + low(labelOf(form, "power", full.first("power")));
+        } else if (pick.kind().equals("go_to")) {   //: "Go to a jungle"
+            out = "Go to " + low(BuilderGoTo.label(full.first("from")));
         } else if (pick.kind().equals("building")) {   //: "A house: a dome, lots of windows, 2 floors"
             String floors = full.first("floors");
             out = many + scheme + labelOf(form, "from", full.first("from")) + ": " + low(labelOf(form, "roof", full.first("roof")))

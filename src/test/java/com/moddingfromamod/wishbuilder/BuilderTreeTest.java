@@ -45,7 +45,7 @@ class BuilderTreeTest {
         assertEquals(json, again, "two walks of the same menus must export the same tree");
         Files.createDirectories(EXPORT.getParent());
         Files.writeString(EXPORT, json, StandardCharsets.UTF_8);
-        assertEquals(10, TREE.kinds().size(), "the reviewed Builder offers all ten kinds (#2182: supplies)");
+        assertEquals(11, TREE.kinds().size(), "the reviewed Builder offers all eleven kinds (#2182: supplies; go_to)");
     }
 
     @Test
@@ -303,6 +303,17 @@ class BuilderTreeTest {
                 Set<String> inTree = new TreeSet<>();
                 k.form("ready").slot("from").entries().forEach(e -> inTree.add(e.id()));
                 assertEquals(shown, inTree, "supplies: the supplies its pages show");
+                continue;
+            }
+            if (k.id().equals("go_to")) {
+                // the go-to kind opens on where to go, the place form's "from" slot.
+                assertEquals(BuilderFlow.Step.GO_WHERE, f.step());
+                Set<String> places = new TreeSet<>();
+                f.page().tiles().forEach(t -> places.add(t.id()));
+                Set<String> inTree = new TreeSet<>();
+                k.form("place").slot("from").entries().forEach(e -> inTree.add(e.id()));
+                assertEquals(places, inTree, "go_to: the places its page shows");
+                assertNull(k.form("ready"), "go_to: no ready-mades");
                 continue;
             }
             if (k.id().equals("magic_block")) {

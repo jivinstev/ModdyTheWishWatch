@@ -115,6 +115,7 @@ public final class ApprenticeMake {
                 }
                 press(f, pick.first("ingredient"));
             }
+            case "place" -> press(f, pick.first("from"));   //: "go to a jungle": where, then go
             case "rule" -> {
                 press(f, pick.first("when"));
                 if (f.step() == BuilderFlow.Step.WHO) {
