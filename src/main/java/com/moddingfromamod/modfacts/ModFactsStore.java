@@ -25,7 +25,7 @@ import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.runtime.RuntimeConfig;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -207,14 +207,14 @@ public final class ModFactsStore {
     static Map<String, List<String>> structureWhere(MinecraftServer server) {
         Map<String, java.util.TreeSet<String>> out = new HashMap<>();
         for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
-            String dim = level.dimension().identifier().toString();
+            String dim = level.dimension().location().toString();
             var chunks = level.getChunkSource();
             var biomes = chunks.getGenerator().getBiomeSource().possibleBiomes();
             for (var set : chunks.getGeneratorState().possibleStructureSets()) {
                 for (var entry : set.value().structures()) {
                     var structure = entry.structure();
                     if (structure.value().biomes().stream().anyMatch(biomes::contains)) {
-                        structure.unwrapKey().ifPresent(k -> out.computeIfAbsent(k.identifier().toString(),
+                        structure.unwrapKey().ifPresent(k -> out.computeIfAbsent(k.location().toString(),
                                 x -> new java.util.TreeSet<>(DIM_ORDER)).add(dim));
                     }
                 }
@@ -238,9 +238,9 @@ public final class ModFactsStore {
         BuiltInRegistries.ENTITY_TYPE.keySet().forEach(k -> ids.add(k.toString()));
         var access = server.registryAccess();
         for (var key : List.of(net.minecraft.core.registries.Registries.STRUCTURE, net.minecraft.core.registries.Registries.BIOME)) {
-            access.lookup(key).ifPresent(r -> r.listElementIds().forEach(e -> ids.add(e.identifier().toString())));
+            access.lookup(key).ifPresent(r -> r.listElementIds().forEach(e -> ids.add(e.location().toString())));
         }
-        server.levelKeys().forEach(k -> ids.add(k.identifier().toString()));
+        server.levelKeys().forEach(k -> ids.add(k.location().toString()));
         Map<String, List<String>> by = new HashMap<>();
         for (String id : ids) {
             by.computeIfAbsent(id.substring(0, id.indexOf(':')), k -> new ArrayList<>()).add(id);
@@ -394,7 +394,7 @@ public final class ModFactsStore {
     static Map<String, List<ModFacts.Mob>> mobs() {
         Map<String, List<ModFacts.Mob>> out = new HashMap<>();
         for (EntityType<?> t : BuiltInRegistries.ENTITY_TYPE) {
-            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(t);
+            ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(t);
             if (id.getNamespace().equals("minecraft")) {
                 continue;
             }
@@ -409,7 +409,7 @@ public final class ModFactsStore {
             }
             String egg = null;
             for (String suffix : List.of("_spawn_egg", "_egg")) {
-                Identifier e = Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + suffix);
+                ResourceLocation e = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), id.getPath() + suffix);
                 if (BuiltInRegistries.ITEM.containsKey(e)) {
                     egg = e.toString();
                     break;
@@ -421,17 +421,11 @@ public final class ModFactsStore {
         return out;
     }
 
-    /** A console source at a permission level. The one line that differs per Minecraft version (1.21.8: {@code withPermission(int)}). */
+    /** A console source at a permission level. The one line that differs per Minecraft version (26.x: a {@code PermissionSet}). */
     static final class Levels {
-        private static final net.minecraft.server.permissions.PermissionSet[] AT = {
-                net.minecraft.server.permissions.LevelBasedPermissionSet.ALL,
-                net.minecraft.server.permissions.LevelBasedPermissionSet.MODERATOR,
-                net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER,
-                net.minecraft.server.permissions.LevelBasedPermissionSet.ADMIN,
-                net.minecraft.server.permissions.LevelBasedPermissionSet.OWNER};
 
         static CommandSourceStack at(CommandSourceStack base, int level) {
-            return base.withPermission(AT[level]);
+            return base.withPermission(level);
         }
     }
 }
