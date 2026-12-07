@@ -308,11 +308,11 @@ class BuilderFlowTest {
     }
 
     @Test
-    void ownIslandTakesRulesOffEvenWhenAWorldListsThem() {
+    void aWorldsKindsAreItsOwnAndTheRetiredRuleScopeIsNotRead() {
+        // #404: what a world leaves off is its rules file's to say (RuleMakes); an old ruleScope key changes nothing
         BuilderSettings s = BuilderSettings.parse("{\"crafters\":{\"builder\":{\"enabled\":true,\"ruleScope\":\"own_island\","
                 + "\"kinds\":[\"rule\",\"creature\"]}}}");
-        assertEquals(java.util.Set.of(BuilderSpec.Kind.CREATURE), s.allow().kinds());
-        assertNull(null);
+        assertEquals(java.util.Set.of(BuilderSpec.Kind.RULE, BuilderSpec.Kind.CREATURE), s.allow().kinds());
         assertTrue(BuilderSettings.parse("{}").enabled(), "no block = on (the Builder is always on)");
         assertFalse(BuilderSettings.parse("{\"crafters\":{\"builder\":{\"enabled\":false}}}").enabled(),
                 "only enabled:false turns it off");

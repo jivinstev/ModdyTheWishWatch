@@ -4,9 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.moddingfromamod.world.WorldFacts;
-import java.util.LinkedHashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -18,31 +16,27 @@ import java.util.concurrent.ConcurrentHashMap;
  *       "enabled": true,
  *       "apprenticeLayer": true,          (the Apprentice's trained layer; absent = on)
  *       "browse": true,                   (the watch's ✦ Browse tile, #203; absent = on)
- *       "ruleScope": "own_island" | "world",
  *       "kinds": ["creature", …], "temperaments": ["friendly", …], "maxCount": 3,
  *       "supplies": {"categories": ["wood", …], "most": 64},   (absent = every category, 64)
  *       "ids": [ …reviewed catalogue ids; absent = BuilderAllowlist.REVIEWED… ] } }
  * </pre>
  *
- * <p><b>{@code ruleScope: own_island} takes RULES off the menu</b>, in code rather than by
- * remembering to leave them out: {@code set_rule} has no way to scope a rule to one island, so a rule
- * made there would change every child's island. A world whose rules file denies a rule for the whole world needs
- * neither this nor a kinds list: its rules take every make that would break them off its menus
- * ({@code world/RuleMakes}, #3043 A7). It stays read for a manifest that sets it. Absent = the Builder is ON with the reviewed menu ({@link #DEFAULT}); {@code "enabled": false} is the only way to turn it off; a manifest that does not parse = OFF.
+ * <p><b>What a world leaves off its Builder is its RULES file's to say</b> ({@code world/RuleMakes}, #404): a world whose
+ * rules deny a rule for the whole world, or a trip off a player's base, hides those makes, with no list to keep in step.
+ * The old {@code ruleScope} key, which did that for rules alone, is no longer read. Absent = the Builder is ON with the reviewed menu ({@link #DEFAULT}); {@code "enabled": false} is the only way to turn it off; a manifest that does not parse = OFF.
  * {@code -Dmoddingfromamod.builder.enabled=true|false} overrides {@code enabled} (a GameTest, a client
  * test). Pure apart from {@link #current}; {@code BuilderSettingsTest} is the Gate A surface.
  */
-public record BuilderSettings(boolean enabled, BuilderAllowlist allow, String ruleScope, boolean apprenticeLayer,
-                              boolean browse) {
+public record BuilderSettings(boolean enabled, BuilderAllowlist allow, boolean apprenticeLayer, boolean browse) {
 
     /** The Apprentice's trained layer is on unless a world says otherwise. */
-    public BuilderSettings(boolean enabled, BuilderAllowlist allow, String ruleScope) {
-        this(enabled, allow, ruleScope, true, true);
+    public BuilderSettings(boolean enabled, BuilderAllowlist allow) {
+        this(enabled, allow, true, true);
     }
 
     /** Browse is shown unless a world says otherwise. */
-    public BuilderSettings(boolean enabled, BuilderAllowlist allow, String ruleScope, boolean apprenticeLayer) {
-        this(enabled, allow, ruleScope, apprenticeLayer, true);
+    public BuilderSettings(boolean enabled, BuilderAllowlist allow, boolean apprenticeLayer) {
+        this(enabled, allow, apprenticeLayer, true);
     }
 
     /**
@@ -54,14 +48,14 @@ public record BuilderSettings(boolean enabled, BuilderAllowlist allow, String ru
         return enabled && browse;
     }
 
-    public static final BuilderSettings OFF = new BuilderSettings(false, BuilderAllowlist.REVIEWED, "world");
+    public static final BuilderSettings OFF = new BuilderSettings(false, BuilderAllowlist.REVIEWED);
     /**
      * A world that says nothing about its Builder (no manifest, or no {@code crafters.builder} block): ON, with the
      * reviewed menu and world-wide rules: the Builder is always on, not just part
      * of a custom build. Singleplayer, a dev run and a local install get it; only {@code "enabled": false} turns a
      * world's Builder off.
      */
-    public static final BuilderSettings DEFAULT = new BuilderSettings(true, BuilderAllowlist.REVIEWED, "world");
+    public static final BuilderSettings DEFAULT = new BuilderSettings(true, BuilderAllowlist.REVIEWED);
 
     public static final String ENABLED_PROPERTY = "moddingfromamod.builder.enabled";
     /** {@code true|false} overrides the manifest's {@code apprenticeLayer} (a GameTest, an A/B). */
@@ -83,7 +77,7 @@ public record BuilderSettings(boolean enabled, BuilderAllowlist allow, String ru
         String b = System.getProperty(BROWSE_PROPERTY);
         boolean browse = "true".equals(b) || (!"false".equals(b) && base.browse());
         return enabled == base.enabled() && layer == base.apprenticeLayer() && browse == base.browse() ? base
-                : new BuilderSettings(enabled, base.allow(), base.ruleScope(), layer, browse);
+                : new BuilderSettings(enabled, base.allow(), layer, browse);
     }
 
     /**
@@ -93,7 +87,7 @@ public record BuilderSettings(boolean enabled, BuilderAllowlist allow, String ru
     public static BuilderSettings forPlayer(java.util.UUID player) {
         BuilderSettings s = current();
         return s.enabled() || !com.moddingfromamod.seam.PlayerSeams.hasBuilderOn(player) ? s
-                : new BuilderSettings(true, s.allow(), s.ruleScope(), s.apprenticeLayer(), s.browse());
+                : new BuilderSettings(true, s.allow(), s.apprenticeLayer(), s.browse());
     }
 
     private static BuilderSettings load(String id) {
@@ -113,18 +107,9 @@ public record BuilderSettings(boolean enabled, BuilderAllowlist allow, String ru
             return DEFAULT;
         }
         boolean enabled = !b.has("enabled") || !b.get("enabled").isJsonPrimitive() || b.get("enabled").getAsBoolean();
-        String scope = b.has("ruleScope") ? b.get("ruleScope").getAsString() : "world";
-        if (!scope.equals("world") && !scope.equals("own_island")) {
-            throw new IllegalArgumentException("crafters.builder.ruleScope is world or own_island, not '" + scope + "'");
-        }
         BuilderAllowlist allow = BuilderAllowlist.fromJson(b, BuilderAllowlist.REVIEWED);
-        if (scope.equals("own_island") && allow.kinds().contains(BuilderSpec.Kind.RULE)) {
-            Set<BuilderSpec.Kind> kinds = new LinkedHashSet<>(allow.kinds());
-            kinds.remove(BuilderSpec.Kind.RULE);
-            allow = new BuilderAllowlist(kinds, allow.ids(), allow.tempers(), allow.maxCount(), allow.itemTier(), allow.supplies());
-        }
         boolean layer = !b.has("apprenticeLayer") || !b.get("apprenticeLayer").isJsonPrimitive() || b.get("apprenticeLayer").getAsBoolean();
         boolean browse = !b.has("browse") || !b.get("browse").isJsonPrimitive() || b.get("browse").getAsBoolean();
-        return new BuilderSettings(enabled, allow, scope, layer, browse);
+        return new BuilderSettings(enabled, allow, layer, browse);
     }
 }
