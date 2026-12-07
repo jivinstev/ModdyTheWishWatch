@@ -1,0 +1,19 @@
+{
+  "_": "#3043 A7: typed words that ask to go to one of his own things, with the thing they name (asks), and words that do not (not). Held by ApprenticeVisitTest (Java) and tools/test-apprentice-visit.py (its Python twin, apprentice_lib.visit_target). Designed, never a player's words.",
+  "asks": {
+    "take me to my castle": "castle",
+    "Take me to my castle!": "castle",
+    "teleport me back to my house": "house",
+    "go to my big tower": "big tower",
+    "bring me to my secret hideout": "secret hideout",
+    "i want to go to my farm": "farm",
+    "tak me to my castel": "castel",
+    "tp to my rocket pls": "rocket",
+    "moddy take me back to my own treehouse": "treehouse",
+    "can you take me home to my castle please": "castle",
+    "go back to my mansion": "mansion",
+    "warp me to my igloo now": "igloo"
+  },
+  "not": ["make me a castle", "my castle needs a tower", "take me to a castle", "build my house bigger",
+          "take me to the nether", "what do i do now", "go to my", "take me to my really really big old stone castle", ""]
+}

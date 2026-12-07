@@ -299,6 +299,10 @@ public final class WishAgent {
         // later — the item half of what SpeciesRegistry does for creatures.
         com.moddingfromamod.item.WishItemCatalogue.load(event.getServer());
         com.moddingfromamod.builder.BuildRegistry.load(event.getServer());
+        com.moddingfromamod.wishbuilder.BuilderGoTo.ownNames(id -> {   // A7: "My castle" on a Go-to tile and in its words
+            var plan = com.moddingfromamod.builder.BuildRegistry.get(id);
+            return plan == null ? null : plan.name();
+        });
         // The names of the animals he has wished on. Without this, "make him even bigger"
         // after lunch is back to growing whichever mob happens to be nearest.
         com.moddingfromamod.mob.MobHandleStore.load(event.getServer());

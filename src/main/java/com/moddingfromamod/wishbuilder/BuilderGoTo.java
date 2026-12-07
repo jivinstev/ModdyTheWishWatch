@@ -29,6 +29,35 @@ public final class BuilderGoTo {
     }
 
     public static final String PREFIX = "place:";
+    /**
+     * One of his own standing buildings: {@code own:<build id>}. Not a catalogue pick: the "My things" page lists his,
+     * worked out when the page opens ({@code BuilderFlow.mineTo}); the lowering is {@code take_me_to} with {@code what}.
+     */
+    public static final String OWN = "own:";
+    /** The "My things" tile on the Where to? page: a page control (it opens his list), never a make. */
+    public static final String MINE_ID = "place:mine";
+    /** Stands for "one of his things" while the menus are walked with no player ({@code BuilderPageFacts}). */
+    public static final String ANY_OWN = OWN + "*";
+
+    /** A building's name by its id ({@code BuildRegistry}, handed in by the server); null when unknown. */
+    private static volatile java.util.function.Function<String, String> ownNames = id -> null;
+
+    /** The server hands its building names in; a unit test leaves none. */
+    public static void ownNames(java.util.function.Function<String, String> names) {
+        ownNames = names == null ? id -> null : names;
+    }
+
+    /** The building a pick names ({@code own:b_12} -> {@code b_12}), or null when it is not one of his things. */
+    public static String own(String id) {
+        return id != null && id.startsWith(OWN) && id.length() > OWN.length() ? id.substring(OWN.length()) : null;
+    }
+
+    private static String ownName(String id) {
+        String b = own(id);
+        String n = b == null || id.equals(ANY_OWN) ? null : ownNames.apply(b);
+        return n == null || n.isBlank() ? null : n.strip();
+    }
+
     /** A whole dimension: {@code dimension:minecraft:the_end}. */
     public static final String DIM = "dimension:";
 
@@ -95,7 +124,7 @@ public final class BuilderGoTo {
 
     /** True when {@code id} is somewhere a Go-to make can take him. */
     public static boolean offered(String id) {
-        return word(id) != null || dimension(id) != null;
+        return word(id) != null || dimension(id) != null || own(id) != null;
     }
 
     /** The key of a pick's words in {@link BuilderVocab#PLACES}: the compass's word, or the dimension's path. */
@@ -105,6 +134,10 @@ public final class BuilderGoTo {
 
     /** The tile's words: "A jungle", "Trial chambers", "The Nether". */
     public static String label(String id) {
+        if (own(id) != null) {
+            String n = ownName(id);
+            return n == null ? "My things" : "My " + n;
+        }
         if (dimension(id) != null) {
             String said = DIMS.get(id)[1];
             return Character.toUpperCase(said.charAt(0)) + said.substring(1);
@@ -119,6 +152,12 @@ public final class BuilderGoTo {
 
     /** The tile's icon. */
     public static String icon(String id) {
+        if (MINE_ID.equals(id)) {
+            return "minecraft:red_bed";
+        }
+        if (own(id) != null) {
+            return "minecraft:oak_door";
+        }
         if (dimension(id) != null) {
             return DIMS.get(id)[2];
         }
@@ -129,6 +168,10 @@ public final class BuilderGoTo {
     /** The take_me_to arguments for a pick: {@code {"place": "<word>"}} or {@code {"dimension": "<id>"}}. */
     public static Map<String, String> args(String id) {
         Map<String, String> out = new LinkedHashMap<>();
+        if (own(id) != null) {
+            out.put("what", own(id));
+            return out;
+        }
         if (dimension(id) != null) {
             out.put("dimension", dimension(id));
             return out;
@@ -139,6 +182,10 @@ public final class BuilderGoTo {
 
     /** "the jungle" for the words he reads ("Going to a jungle…"). */
     public static String said(String id) {
+        if (own(id) != null) {
+            String n = ownName(id);
+            return n == null ? "your things" : "your " + n;
+        }
         if (dimension(id) != null) {
             return DIMS.get(id)[1];
         }
