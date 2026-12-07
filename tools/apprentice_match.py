@@ -1741,6 +1741,8 @@ def _found_uncached(tree, got, want):
     # #380: the mod's own name as a qualifier ("a dungeons mobs wraith", "the mutant mobs mod ender dragon"): the thing
     # is looked for in that mod alone, by the words beside the name. Java: Apprentice.qualified.
     q = _qualified(ix, toks, usable, keep)
+    if q == "NOTHING":
+        return None                              # #400: a quality no creature of that mod has: no answer, not a wrong one
     if q:
         return _found_pick(tree, toks, q[0], q[1], q[2], q[3])
     # Every exact name first, the longest first; a misspelt name of the same length after it ("a sickend zombie" is a
@@ -1821,14 +1823,65 @@ def _spells_mod(words, ns):
     return k >= 2 and any(parts[i:i + k] == list(words) for i in range(len(parts) - k + 1))
 
 
+def _mod_slug(name):
+    """#399: a mod's display name as a namespace is spelt ("Mowzie's Mobs" -> mowzies_mobs). Java: Apprentice.modSlug."""
+    s = re.sub(r"[^a-z0-9]+", "_", name.lower().replace("'", "").replace("\u2019", "")).strip("_")
+    return s or None
+
+
+def _spells_mod_named(ix, words, ns):
+    """The typed words spell this mod's namespace or (#399) its display name."""
+    if _spells_mod(words, ns):
+        return True
+    slug = _mod_slug(getattr(ix, "mods", {}).get(ns) or "")
+    return bool(slug) and slug != ns and _spells_mod(words, slug)
+
+
+def _mod_words(ix, mods):
+    out = set()
+    for m in mods:
+        out |= {stem(p) for p in m.split("_")}
+        slug = _mod_slug(getattr(ix, "mods", {}).get(m) or "")
+        if slug:
+            out |= {stem(p) for p in slug.split("_")}
+    return out
+
+
+def _by_quality(ix, toks, i, length, mods, keep):
+    """#400: the words right after the mod's name, else right before it, are quality words alone ("a boss", "a friendly
+    one", "a pet"): its creatures with every quality, in the index's order; "NOTHING" when none has it; None when the
+    words are no quality. Java: Apprentice.byQuality."""
+    import content_search
+    for a, b in ((i + length, i + length + 3), (i - 3, i)):
+        a, b = max(a, 0), min(b, len(toks))
+        for n in range(b - a, 0, -1):
+            s, e = (a, a + n) if a >= i + length else (b - n, b)
+            words = toks[s:e]
+            qs = content_search.qualities(words)
+            if not qs:
+                continue
+            look = [{"id": eid, "kind": "MOB", "name": name, "tier": "ALL_WORDS"}
+                    for eid, kind, name in ix.entries
+                    if kind == "MOB" and eid.split(":", 1)[0] in mods
+                    and all(content_search.has_quality(ix.mobs.get(eid), q) for q in qs)]
+            hits = keep(look)
+            if not hits:
+                return "NOTHING"
+            h = hits[0]
+            return h, set(range(i, i + length)) | set(range(s, e)), [" ".join(words), h["name"]], _others(None, hits, h)
+    return None
+
+
 def _qualified(ix, toks, usable, keep):
     """(hit, kept, said) for the thing a mod's name narrows the wish to, or None. The name is one to four words
-    together; the thing is named by up to three words right after it, else right before it."""
+    together; the thing is named by up to three words right after it, else right before it. Failing a name, quality
+    words beside it ("a gt mobs boss") pick by the creatures' facts (#400); "NOTHING" when no creature has them."""
     for length in (4, 3, 2, 1):
         for i in range(len(toks) - length + 1):
-            mods = [ns for ns in _namespaces(ix) if _spells_mod(toks[i:i + length], ns)]
+            mods = [ns for ns in _namespaces(ix) if _spells_mod_named(ix, toks[i:i + length], ns)]
             if not mods:
                 continue
+            mod_words = _mod_words(ix, mods)
             for a, b in ((i + length, i + length + 3), (i - 3, i)):
                 a, b = max(a, 0), min(b, len(toks))
                 for n in range(b - a, 0, -1):
@@ -1836,7 +1889,7 @@ def _qualified(ix, toks, usable, keep):
                     words = toks[s:e]
                     if not words or not usable(words):
                         continue
-                    if all(any(stem(w) in {stem(p) for p in m.split("_")} for m in mods) for w in words):
+                    if all(stem(w) in mod_words for w in words):
                         continue                 # only the mod's own name again: every thing of it has those words
                     lo, hi = min(s, i), max(e, i + length)
                     if ix.named_hits(" ".join(toks[lo:hi]), ("MOB", "ITEM"), 1):
@@ -1851,6 +1904,9 @@ def _qualified(ix, toks, usable, keep):
                         said = None if h["tier"] == "NAME" else [" ".join(words), h["name"]]
                         best = [x for x in hits if x["tier"] == h["tier"]]
                         return h, set(range(i, i + length)) | set(range(s, e)), said, _others(None, best, h)
+            q = _by_quality(ix, toks, i, length, mods, keep)
+            if q is not None:
+                return q
     return None
 
 

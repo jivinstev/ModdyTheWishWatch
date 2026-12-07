@@ -20,6 +20,14 @@ import com.moddingfromamod.item.LocateTargets;
  * {@code take_me_to} with {@code dimension}, which lands him on safe ground there (the End on its obsidian platform, the
  * Nether at his own spot scaled down, the Overworld at the world's spawn).
  *
+ * <p>An installed mod's places (#401): its structures, {@code structure:<id>}, wherever its world generation can place
+ * them (the lowering is {@code take_me_to} with {@code structure}, searched in the dimension it stands in), and its
+ * dimensions, {@code dimension:<id>}. They are not catalogue picks: the server hands in what is installed
+ * ({@link #installed}), on a page of their own ({@link #MODS_ID}), offered where a world offers the game's own places.
+ *
+ * <p>His creatures (#401): {@code own:creature:<uuid>} on "My things", where one of his is standing now; the lowering is
+ * {@code take_me_to} with {@code creature}.
+ *
  * <p>Left out: another player (that is the compass's, behind the world's {@code player_reach}), and the places a search
  * of the overworld can never find (a nether fortress, a bastion: another dimension). Pure: no Minecraft type.
  */
@@ -56,6 +64,60 @@ public final class BuilderGoTo {
         String b = own(id);
         String n = b == null || id.equals(ANY_OWN) ? null : ownNames.apply(b);
         return n == null || n.isBlank() ? null : n.strip();
+    }
+
+    /** One of his creatures on "My things": {@code own:creature:<its uuid>} (#401). */
+    public static final String CREATURE = "creature:";
+
+    /** The creature a pick names ({@code own:creature:<uuid>} -> the uuid), or null. */
+    public static String creature(String id) {
+        String o = own(id);
+        return o != null && o.startsWith(CREATURE) && o.length() > CREATURE.length() ? o.substring(CREATURE.length()) : null;
+    }
+
+    /** An installed mod's structure: {@code structure:<id>} (#401). */
+    public static final String STRUCTURE = "structure:";
+    /** The "Places from mods" tile on the Where to? page: a page control, never a make. */
+    public static final String MODS_ID = "place:mods";
+
+    /**
+     * An installed mod's place: a structure ({@code structure:<id>}) or a dimension ({@code dimension:<id>}), its
+     * words ("Sky temple"), and the dimension it is in ({@code minecraft:overworld}; a dimension's own id).
+     */
+    public record Place(String id, String label, String dimension) {
+    }
+
+    private static volatile java.util.function.Supplier<List<Place>> installed = List::of;
+
+    /** The server hands in its installed mods' places; a unit test hands in its own, or none. */
+    public static void installed(java.util.function.Supplier<List<Place>> places) {
+        installed = places == null ? List::of : places;
+    }
+
+    /** Every installed mod's place, structures then dimensions, in the order the server handed them in. */
+    public static List<Place> installed() {
+        List<Place> p = installed.get();
+        return p == null ? List.of() : p;
+    }
+
+    /** The installed place a pick names, or null. */
+    public static Place modPlace(String id) {
+        if (id == null || !(id.startsWith(STRUCTURE) || id.startsWith(DIM)) || DIMS.containsKey(id)) {
+            return null;
+        }
+        for (Place p : installed()) {
+            if (p.id().equals(id)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /** "Ancient sky temple" for {@code somemod:ancient_sky_temple}: the words of an id's path. Pure. */
+    public static String readable(String id) {
+        String path = id.substring(id.lastIndexOf(':') + 1);
+        path = path.substring(path.lastIndexOf('/') + 1).replace('_', ' ').strip();
+        return path.isEmpty() ? id : Character.toUpperCase(path.charAt(0)) + path.substring(1);
     }
 
     /** A whole dimension: {@code dimension:minecraft:the_end}. */
@@ -119,17 +181,35 @@ public final class BuilderGoTo {
 
     /** The dimension a pick names ({@code dimension:minecraft:the_end} -> {@code minecraft:the_end}), or null. */
     public static String dimension(String id) {
-        return id != null && DIMS.containsKey(id) ? id.substring(DIM.length()) : null;
+        if (id != null && DIMS.containsKey(id)) {
+            return id.substring(DIM.length());
+        }
+        Place p = modPlace(id);
+        return p != null && id.startsWith(DIM) ? p.dimension() : null;
+    }
+
+    /** The structure a pick names ({@code structure:somemod:sky_temple} -> its id), or null when it is not installed. */
+    public static String structure(String id) {
+        return id != null && id.startsWith(STRUCTURE) && modPlace(id) != null ? id.substring(STRUCTURE.length()) : null;
+    }
+
+    /** True when a make to {@code id} leaves the Overworld: a dimension, or a mod's structure that stands elsewhere. */
+    public static boolean otherDimension(String id) {
+        if (dimension(id) != null) {
+            return true;
+        }
+        Place p = structure(id) == null ? null : modPlace(id);
+        return p != null && !"minecraft:overworld".equals(p.dimension());
     }
 
     /** True when {@code id} is somewhere a Go-to make can take him. */
     public static boolean offered(String id) {
-        return word(id) != null || dimension(id) != null || own(id) != null;
+        return word(id) != null || dimension(id) != null || own(id) != null || structure(id) != null;
     }
 
     /** The key of a pick's words in {@link BuilderVocab#PLACES}: the compass's word, or the dimension's path. */
     public static String key(String id) {
-        return dimension(id) != null ? DIMS.get(id)[0] : word(id);
+        return DIMS.containsKey(id) ? DIMS.get(id)[0] : word(id);
     }
 
     /** The tile's words: "A jungle", "Trial chambers", "The Nether". */
@@ -138,9 +218,12 @@ public final class BuilderGoTo {
             String n = ownName(id);
             return n == null ? "My things" : "My " + n;
         }
-        if (dimension(id) != null) {
+        if (DIMS.containsKey(id)) {
             String said = DIMS.get(id)[1];
             return Character.toUpperCase(said.charAt(0)) + said.substring(1);
+        }
+        if (modPlace(id) != null) {
+            return modPlace(id).label();
         }
         String w = word(id);
         if (w == null) {
@@ -155,11 +238,20 @@ public final class BuilderGoTo {
         if (MINE_ID.equals(id)) {
             return "minecraft:red_bed";
         }
+        if (MODS_ID.equals(id)) {
+            return "minecraft:filled_map";
+        }
+        if (creature(id) != null) {
+            return "minecraft:lead";
+        }
         if (own(id) != null) {
             return "minecraft:oak_door";
         }
-        if (dimension(id) != null) {
+        if (DIMS.containsKey(id)) {
             return DIMS.get(id)[2];
+        }
+        if (modPlace(id) != null) {
+            return id.startsWith(DIM) ? "minecraft:end_portal_frame" : "minecraft:filled_map";
         }
         String w = word(id);
         return w == null ? "minecraft:compass" : ICONS.getOrDefault(w, "minecraft:compass");
@@ -168,8 +260,16 @@ public final class BuilderGoTo {
     /** The take_me_to arguments for a pick: {@code {"place": "<word>"}} or {@code {"dimension": "<id>"}}. */
     public static Map<String, String> args(String id) {
         Map<String, String> out = new LinkedHashMap<>();
+        if (creature(id) != null) {
+            out.put("creature", creature(id));
+            return out;
+        }
         if (own(id) != null) {
             out.put("what", own(id));
+            return out;
+        }
+        if (structure(id) != null) {
+            out.put("structure", structure(id));
             return out;
         }
         if (dimension(id) != null) {
@@ -186,8 +286,11 @@ public final class BuilderGoTo {
             String n = ownName(id);
             return n == null ? "your things" : "your " + n;
         }
-        if (dimension(id) != null) {
+        if (DIMS.containsKey(id)) {
             return DIMS.get(id)[1];
+        }
+        if (modPlace(id) != null) {
+            return modPlace(id).label().toLowerCase(Locale.ROOT);
         }
         String w = word(id);
         return w == null ? "somewhere" : LocateTargets.of(w).said().toLowerCase(Locale.ROOT);

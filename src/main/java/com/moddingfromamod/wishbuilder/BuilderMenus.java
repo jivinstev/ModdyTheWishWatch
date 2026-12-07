@@ -155,6 +155,36 @@ public final class BuilderMenus {
         return true;
     }
 
+    /**
+     * #401: "take me to the sky temple" typed into the wish box, where the words name an installed mod's place this
+     * world offers: the "Places from mods" page narrowed to the ones they name, where he picks it and goes. False when
+     * they name none (then the words are read as any other wish: "take me to a jungle" is the game's own place).
+     */
+    public static boolean openModPlaces(ServerPlayer p, BuilderSettings settings, String said) {
+        if (!settings.enabled() || !settings.allow().kinds().contains(BuilderSpec.Kind.GO_TO)) {
+            return false;
+        }
+        List<String> named = new ArrayList<>();
+        for (BuilderGoTo.Place place : BuilderGoTo.installed()) {
+            if (settings.allow().offersModPlace(place.id()) && ApprenticeVisit.names(said, place.label())) {
+                named.add(place.id());
+            }
+        }
+        if (named.isEmpty()) {
+            return false;
+        }
+        BuilderFlow flow = new BuilderFlow(settings.allow(), LibraryPresets.SHIPPED);
+        flow.press(BuilderSpec.Kind.GO_TO.id());
+        flow.modsOnly(named);
+        flow.press(BuilderGoTo.MODS_ID);
+        if (flow.step() != BuilderFlow.Step.GO_MODS) {
+            return false;
+        }
+        FLOWS.put(p.getUUID(), flow);
+        show(p, flow);
+        return true;
+    }
+
     /** "Change one thing": reopen the make {@code p} keeps as {@code id}. False when there is none. */
     public static boolean edit(ServerPlayer p, String id) {
         return edit(p, id, BuilderSettings.forPlayer(p.getUUID()));
@@ -494,6 +524,8 @@ public final class BuilderMenus {
                 out.add(new String[] {id, plan.name()});
             }
         }
+        // #401: his creatures, where one is standing now
+        out.addAll(GoToServer.creaturesOf(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), uuid));
         return out;
     }
 

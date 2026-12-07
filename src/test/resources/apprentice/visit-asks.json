@@ -14,6 +14,34 @@
     "go back to my mansion": "mansion",
     "warp me to my igloo now": "igloo"
   },
-  "not": ["make me a castle", "my castle needs a tower", "take me to a castle", "build my house bigger",
-          "take me to the nether", "what do i do now", "go to my", "take me to my really really big old stone castle", ""]
+  "not": [
+    "make me a castle",
+    "my castle needs a tower",
+    "take me to a castle",
+    "build my house bigger",
+    "take me to the nether",
+    "what do i do now",
+    "go to my",
+    "take me to my really really big old stone castle",
+    ""
+  ],
+  "places": {
+    "asks": {
+      "take me to the sky temple": "sky temple",
+      "go to a dreamland": "dreamland",
+      "can you teleport me to an ember keep please": "ember keep",
+      "tak me to the forgotten tower": "forgotten tower",
+      "i want to go to the nether": "nether",
+      "travel to some ruins": "ruins"
+    },
+    "not": [
+      "take me to my castle",
+      "a sky temple",
+      "build a temple to go to",
+      "take me home",
+      "go to my sky temple",
+      "teleport me",
+      "take the sky temple to the end of the world now please ok"
+    ]
+  }
 }

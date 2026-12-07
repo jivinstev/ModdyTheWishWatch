@@ -300,9 +300,16 @@ public final class WishAgent {
         com.moddingfromamod.item.WishItemCatalogue.load(event.getServer());
         com.moddingfromamod.builder.BuildRegistry.load(event.getServer());
         com.moddingfromamod.wishbuilder.BuilderGoTo.ownNames(id -> {   // A7: "My castle" on a Go-to tile and in its words
+            if (id.startsWith(com.moddingfromamod.wishbuilder.BuilderGoTo.CREATURE)) {   // #401: one of his creatures
+                var m = com.moddingfromamod.wishbuilder.GoToServer.creature(event.getServer(),
+                        id.substring(com.moddingfromamod.wishbuilder.BuilderGoTo.CREATURE.length()));
+                return m == null ? null : com.moddingfromamod.wishbuilder.GoToServer.name(m);
+            }
             var plan = com.moddingfromamod.builder.BuildRegistry.get(id);
             return plan == null ? null : plan.name();
         });
+        com.moddingfromamod.wishbuilder.GoToServer.forget();   // #401: this server's mods' places
+        com.moddingfromamod.wishbuilder.BuilderGoTo.installed(com.moddingfromamod.wishbuilder.GoToServer::places);
         // The names of the animals he has wished on. Without this, "make him even bigger"
         // after lunch is back to growing whichever mob happens to be nearest.
         com.moddingfromamod.mob.MobHandleStore.load(event.getServer());

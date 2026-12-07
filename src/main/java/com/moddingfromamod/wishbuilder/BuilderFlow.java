@@ -28,7 +28,8 @@ import java.util.UUID;
  *             a simple one, from parts: BUILD_TYPE ─▶ BUILD_ROOF ─▶ BUILD_WINDOWS ─▶ BUILD_OUTSIDE ─▶ TUNE (floors, door)
  *   picture:  PICT_SUBJECT ─▶ PICT_BACKGROUND (nothing to ask for one that fills its canvas) ─▶ TUNE (frame, colours)
  *   supplies: SUPPLY_CATEGORY ─▶ SUPPLY_WHAT (none to ask for a category of one) ─▶ TUNE (how many)
- *   go to:    GO_WHERE ─▶ TUNE (nothing to tune: a confirm); "My things" ─▶ GO_MINE ─▶ TUNE
+ *   go to:    GO_WHERE ─▶ TUNE (nothing to tune: a confirm); "My things" ─▶ GO_MINE ─▶ TUNE;
+ *             "Places from mods" ─▶ GO_MODS ─▶ TUNE (#401)
  *   item:     SHAPE ─▶ ITEM_POWER ─▶ TUNE; "Turn things into…" ─▶ TURN_FROM (several) ─▶ TURN_TO ─▶ TUNE
  * </pre>
  * Everything is PICKED from the world's allowlist ({@link BuilderSettings}); the tune dialog adds only
@@ -39,7 +40,7 @@ public final class BuilderFlow {
 
     public enum Step { KIND, FROM, SHAPE, ITEM_POWER, EVENT_MOTION, EVENT_WHAT, SNACK_LOOK, SNACK_POWER, SNACK_INGREDIENT,
         BLOCK_LOOK, BLOCK_WHEN, BLOCK_DOES, BUILD_TYPE, BUILD_ROOF, BUILD_WINDOWS, BUILD_OUTSIDE, PICT_SUBJECT, PICT_BACKGROUND, PARTS, POWERS, ABILITIES, WHEN, WHO, DOES, SUPPLY_CATEGORY, SUPPLY_WHAT, GO_WHERE,
-        TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, ITEM_ANY_GROUP, ITEM_ANY, TUNE, GO_MINE
+        TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, ITEM_ANY_GROUP, ITEM_ANY, TUNE, GO_MINE, GO_MODS
     }
 
     /** What a press did. {@code say} is a line for the child when the press was refused. */
@@ -429,6 +430,7 @@ public final class BuilderFlow {
             case DOES -> does.isEmpty() ? null : does;
             case GO_WHERE -> from.isEmpty() || BuilderGoTo.own(from) != null ? null : from;
             case GO_MINE -> BuilderGoTo.own(from) != null ? from : null;
+            case GO_MODS -> BuilderGoTo.modPlace(from) != null ? from : null;
             default -> null;
         };
     }
@@ -574,6 +576,7 @@ public final class BuilderFlow {
             case SUPPLY_WHAT -> PickPage.of("Which one?", supplyTiles(), true);
             case GO_WHERE -> PickPage.of("Where to?", goWhereTiles(), true);
             case GO_MINE -> PickPage.of("My things", mineTiles(), true);
+            case GO_MODS -> PickPage.of("Places from mods", modsTiles(), true);
             case TURN_FROM -> multi(BuilderTurnInto.FROM_TITLE, withFind(turnFromTiles()), null);   //
             case TURN_TO -> PickPage.of(BuilderTurnInto.TO_TITLE, withFind(turnToTiles()), true);
             case TUNE -> throw new IllegalStateException("the tune step is a dialog, not a page");
@@ -1003,8 +1006,31 @@ public final class BuilderFlow {
         List<PickPage.Tile> out = new ArrayList<>();
         out.add(new PickPage.Tile(BuilderGoTo.MINE_ID, BuilderGoTo.icon(BuilderGoTo.MINE_ID), "My things",
                 List.of("Go to something you built"), false));
+        if (!modsTiles().isEmpty()) {
+            out.add(new PickPage.Tile(BuilderGoTo.MODS_ID, BuilderGoTo.icon(BuilderGoTo.MODS_ID), "Places from mods",
+                    List.of("Somewhere a mod added"), false));
+        }
         out.addAll(goToTiles());
         return out;
+    }
+
+    /** #401: an installed mod's places this world offers ({@link BuilderGoTo#installed}), at most a page of them. */
+    List<PickPage.Tile> modsTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        for (BuilderGoTo.Place p : BuilderGoTo.installed()) {
+            if (out.size() < PickPage.MAX_TILES && allow.offersModPlace(p.id())
+                    && (modsOnly == null || modsOnly.contains(p.id()))) {
+                out.add(PickPage.Tile.of(p.id(), BuilderGoTo.icon(p.id()), p.label()));
+            }
+        }
+        return out;
+    }
+
+    /** #401: the "Places from mods" page narrowed to these ({@code BuilderMenus.openModPlaces}); null for all. */
+    private List<String> modsOnly;
+
+    public void modsOnly(List<String> ids) {
+        modsOnly = ids == null ? null : List.copyOf(ids);
     }
 
     /**
@@ -1395,8 +1421,17 @@ public final class BuilderFlow {
      * A real mob's tile icon: its spawn egg. A vanilla mob's egg is named for it; a mod's creature with no egg item
      * installed under that name (a boss, often) is paper (#377).
      */
+    /** A found creature's tile icon (for a GameTest in another package). */
+    public static String mobIconOf(String mob) {
+        return mobIcon(mob);
+    }
+
     static String mobIcon(String mob) {
         String id = mob.contains(":") ? mob : "minecraft:" + mob;
+        var facts = com.moddingfromamod.content.Found.contentFacts().mob(id);   // #399: the egg the game pairs with it
+        if (facts != null && facts.egg() != null) {
+            return facts.egg();
+        }
         String egg = id + "_spawn_egg";
         if (id.startsWith("minecraft:")
                 || com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.ITEM, egg) != null) {
@@ -1746,7 +1781,7 @@ public final class BuilderFlow {
                 case SUPPLY_CATEGORY -> Step.KIND;   //
                 case SUPPLY_WHAT -> Step.SUPPLY_CATEGORY;
                 case GO_WHERE -> Step.KIND;   // A7
-                case GO_MINE -> Step.GO_WHERE;
+                case GO_MINE, GO_MODS -> Step.GO_WHERE;
                 case WHO -> Step.WHEN;
                 case DOES -> mobTrigger() ? Step.WHO : Step.WHEN;
                 default -> step;
@@ -2078,7 +2113,18 @@ public final class BuilderFlow {
                     step = Step.GO_MINE;   // "My things": his own list
                     break;
                 }
+                if (BuilderGoTo.MODS_ID.equals(id) && !modsTiles().isEmpty()) {
+                    step = Step.GO_MODS;   // #401: the places mods added
+                    break;
+                }
                 if (goToTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("That isn't on this world's Builder.");
+                }
+                from = id;
+                step = Step.TUNE;
+            }
+            case GO_MODS -> {   // #401
+                if (modsTiles().stream().noneMatch(t -> t.id().equals(id))) {
                     return refused("That isn't on this world's Builder.");
                 }
                 from = id;

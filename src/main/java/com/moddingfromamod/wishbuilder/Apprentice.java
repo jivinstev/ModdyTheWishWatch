@@ -1987,6 +1987,9 @@ public final class Apprentice {
         // #380: the mod's own name as a qualifier ("a dungeons mobs wraith", "the mutant mobs mod ender dragon"): the
         // thing is looked for in that mod alone, by the words beside the name.
         FoundThing q = qualified(toks, ix, want);
+        if (q == NOTHING) {
+            return null;   // #400: a quality no creature of that mod has: no answer, not a wrong one
+        }
         if (q != null) {
             return q;
         }
@@ -2180,9 +2183,10 @@ public final class Apprentice {
         for (int length = 4; length >= 1; length--) {
             for (int i = 0; i + length <= toks.size(); i++) {
                 List<String> name = toks.subList(i, i + length);
+                com.moddingfromamod.content.ContentFacts facts = com.moddingfromamod.content.Found.contentFacts();
                 List<String> mods = new ArrayList<>();
                 for (String ns : ix.namespaces()) {
-                    if (spellsMod(name, ns)) {
+                    if (spellsMod(name, ns) || spellsModName(name, ns, facts)) {
                         mods.add(ns);
                     }
                 }
@@ -2193,6 +2197,12 @@ public final class Apprentice {
                 for (String m : mods) {
                     for (String p : m.split("_")) {
                         modWords.add(stem(p));
+                    }
+                    String slug = modSlug(facts.modName(m));
+                    if (slug != null) {
+                        for (String p : slug.split("_")) {
+                            modWords.add(stem(p));
+                        }
                     }
                 }
                 int[][] sides = {{i + length, i + length + 3}, {i - 3, i}};
@@ -2244,9 +2254,77 @@ public final class Apprentice {
                         return foundPick(toks, h.entry(), kept, said, others(best, h, false));
                     }
                 }
+                FoundThing byQ = byQuality(toks, ix, facts, i, length, mods, want);
+                if (byQ != null) {
+                    return byQ;
+                }
             }
         }
         return null;
+    }
+
+    /** {@link #qualified}'s answer when quality words name a quality none of the mod's creatures has (#400). */
+    private static final FoundThing NOTHING = new FoundThing(null, Set.of(), List.of(), List.of());
+
+    /**
+     * #400: the words right after the mod's name, else right before it, are quality words alone ("a boss", "a friendly
+     * one", "a pet"): the mod's creatures with every quality, in the index's order, the first found and the next ones
+     * tiles after it; {@link #NOTHING} when none has it; null when the words are no quality. A quality narrows which
+     * creature is meant and never changes what it is. tools/apprentice_match.py {@code _by_quality}.
+     */
+    private FoundThing byQuality(List<String> toks, com.moddingfromamod.content.ContentIndex ix,
+                                 com.moddingfromamod.content.ContentFacts facts, int i, int length, List<String> mods,
+                                 String want) {
+        int[][] sides = {{i + length, i + length + 3}, {i - 3, i}};
+        for (int[] side : sides) {
+            int a = Math.max(side[0], 0);
+            int b = Math.min(side[1], toks.size());
+            for (int n = b - a; n >= 1; n--) {
+                int s = a >= i + length ? a : b - n;
+                int e = a >= i + length ? a + n : b;
+                List<String> words = toks.subList(s, e);
+                Set<com.moddingfromamod.content.ContentFacts.Quality> qs = com.moddingfromamod.content.ContentFacts.qualities(words);
+                if (qs == null) {
+                    continue;
+                }
+                List<com.moddingfromamod.content.ContentIndex.Hit> look = new ArrayList<>();
+                for (var en : ix.entries()) {
+                    if (en.kind() != com.moddingfromamod.content.ContentIndex.Kind.MOB
+                            || !mods.contains(com.moddingfromamod.content.ContentIndex.namespace(en.id()))) {
+                        continue;
+                    }
+                    var m = facts.mob(en.id());
+                    if (qs.stream().allMatch(q -> q.of(m))) {
+                        look.add(new com.moddingfromamod.content.ContentIndex.Hit(en, com.moddingfromamod.content.ContentIndex.Tier.ALL_WORDS));
+                    }
+                }
+                List<com.moddingfromamod.content.ContentIndex.Hit> hits = keep(look, want);
+                if (hits.isEmpty()) {
+                    return NOTHING;
+                }
+                var h = hits.get(0);
+                Set<Integer> kept = span(i, i + length);
+                kept.addAll(span(s, e));
+                return foundPick(toks, h.entry(), kept, List.of(String.join(" ", words), h.entry().name()), others(hits, h, false));
+            }
+        }
+        return null;
+    }
+
+    /** #399: a mod's display name as a namespace is spelt ("Mowzie's Mobs" is mowzies_mobs); null for none. Python {@code _mod_slug}. */
+    static String modSlug(String name) {
+        if (name == null) {
+            return null;
+        }
+        String s = name.toLowerCase(Locale.ROOT).replace("'", "").replace("\u2019", "")
+                .replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
+        return s.isEmpty() ? null : s;
+    }
+
+    /** #399: the typed words spell this mod's display name. Python {@code _spells_mod_named}. */
+    static boolean spellsModName(List<String> words, String ns, com.moddingfromamod.content.ContentFacts facts) {
+        String slug = modSlug(facts.modName(ns));
+        return slug != null && !slug.equals(ns) && spellsMod(words, slug);
     }
 
     /**

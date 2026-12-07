@@ -254,6 +254,10 @@ public final class ApprenticeService {
         if (visit != null && com.moddingfromamod.wishbuilder.BuilderMenus.openMine(p, settings, visit)) {
             return false;   // #3043 A7: "take me to my castle": his own things, where he picks it and goes
         }
+        String place = com.moddingfromamod.wishbuilder.ApprenticeVisit.placeTarget(words);
+        if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openModPlaces(p, settings, place)) {
+            return false;   // #401: "take me to the sky temple": a mod's place, where he picks it and goes
+        }
         Apprentice matcher = matcher(settings.allow());
         // "a pet wolf called sir fluffy" — the name comes out of the words before they are read, so "fluffy" is
         // never read as a pick. A Magician's make takes it (after the checks, BuilderMenus.makeApprentice); a Crafter's
