@@ -61,7 +61,8 @@ public final class BuilderFind {
      */
     static final Set<String> REFUSED_WORDS = Set.of("portal", "spawner", "bedrock", "chest", "barrel", "hopper",
             "dispenser", "dropper", "shulker", "command", "structure", "jigsaw", "barrier", "debug", "spawn",
-            "void", "vault", "beacon");   //: not "egg": a spawn egg is "spawn", and "lots of eggs" are eggs
+            "vault", "beacon");   //: not "egg": a spawn egg is "spawn", and "lots of eggs" are eggs; not "void" (the
+            // structure void is a "structure" and out of the index, and a mod's "Void Shard" is a thing like any other)
     static final Set<String> REFUSED_IDS = Set.of("water", "lava", "fire", "soul_fire", "bubble_column",
             "end_portal_frame", "reinforced_deepslate", "furnace", "blast_furnace", "smoker", "brewing_stand",
             "crafter", "lectern", "chiseled_bookshelf", "decorated_pot", "light", "knowledge_book", "test_block",

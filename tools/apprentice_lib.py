@@ -64,7 +64,7 @@ def content_entries():
 # names those). The Java twins are BuilderTree.foundTurn, BuilderTurnInto.facts and Apprentice.foundMaterial.
 TURN_FOUND = {"turn_from": "turnfrom:found:", "turn_to": "turnto:found:"}
 REFUSED_WORDS = {"portal", "spawner", "bedrock", "chest", "barrel", "hopper", "dispenser", "dropper", "shulker", "command",
-                 "structure", "jigsaw", "barrier", "debug", "spawn", "void", "vault", "beacon"}   # 2401: not "egg"
+                 "structure", "jigsaw", "barrier", "debug", "spawn", "vault", "beacon"}   # 2401: not "egg"; not "void"
 REFUSED_IDS = {"water", "lava", "fire", "soul_fire", "bubble_column", "end_portal_frame", "reinforced_deepslate",
                "furnace", "blast_furnace", "smoker", "brewing_stand", "crafter", "lectern", "chiseled_bookshelf",
                "decorated_pot", "light", "knowledge_book", "test_block", "test_instance_block", "moving_piston",
