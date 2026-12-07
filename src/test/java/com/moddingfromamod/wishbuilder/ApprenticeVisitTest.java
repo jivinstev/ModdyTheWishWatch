@@ -34,6 +34,18 @@ class ApprenticeVisitTest {
                 wrong.add("not: " + w.getAsString() + " -> " + ApprenticeVisit.target(w.getAsString()));
             }
         });
+        JsonObject places = cases.getAsJsonObject("places");   // #401: a place that is not his
+        places.getAsJsonObject("asks").entrySet().forEach(e -> {
+            String got = ApprenticeVisit.placeTarget(e.getKey());
+            if (!Objects.equals(got, e.getValue().getAsString())) {
+                wrong.add("places asks: " + e.getKey() + " -> " + got);
+            }
+        });
+        places.getAsJsonArray("not").forEach(w -> {
+            if (ApprenticeVisit.placeTarget(w.getAsString()) != null) {
+                wrong.add("places not: " + w.getAsString() + " -> " + ApprenticeVisit.placeTarget(w.getAsString()));
+            }
+        });
         assertTrue(wrong.isEmpty(), String.join("\n", wrong));
     }
 

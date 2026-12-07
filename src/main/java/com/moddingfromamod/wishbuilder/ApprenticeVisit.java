@@ -36,6 +36,29 @@ public final class ApprenticeVisit {
             + "(?:(?:take|bring|send|teleport|tp|warp|zap|get) (?:me )?|(?:go|travel|fly|warp|teleport|tp|get|head) )"
             + "(?:back |home |right |straight )?(?:to |into |inside |over to )?my (.+?)(?: " + FILL + ")*");
 
+    /** #401: the same going words to a place that is not his ("take me to the sky temple", "go to a dreamland"). */
+    private static final Pattern PLACE = Pattern.compile("(?:" + FILL + " )*"
+            + "(?:(?:can you|could you|will you|i want to|i would like to|let me|i need to) )?"
+            + "(?:(?:take|bring|send|teleport|tp|warp|zap|get) (?:me )?|(?:go|travel|fly|warp|teleport|tp|get|head) )"
+            + "(?:right |straight )?(?:to |into |inside |over to )(?:a |an |the |some )?(.+?)(?: " + FILL + ")*");
+
+    /**
+     * #401: the place the whole wish asks to go to when it is not one of his things ("sky temple" in "take me to the sky
+     * temple"), or null. Python {@code visit_place_target}; the shared cases are {@code visit-asks.json}'s {@code places}.
+     */
+    public static String placeTarget(String words) {
+        String c = canon(words);
+        if (target(words) != null) {
+            return null;
+        }
+        Matcher m = PLACE.matcher(c);
+        if (!m.matches()) {
+            return null;
+        }
+        String x = m.group(1).strip();
+        return x.isEmpty() || x.startsWith("my ") || x.split(" ").length > 4 ? null : x;
+    }
+
     /** The words as the pattern reads them: lower case, punctuation gone, a child's spellings read. */
     static String canon(String words) {
         String s = words == null ? "" : words.toLowerCase(Locale.ROOT).replace('’', '\'');

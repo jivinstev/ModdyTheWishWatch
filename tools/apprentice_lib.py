@@ -120,6 +120,24 @@ def visit_canon(words):
     return " ".join(out)
 
 
+_V_PLACE = re.compile("(?:" + _V_FILL + " )*"
+                      "(?:(?:can you|could you|will you|i want to|i would like to|let me|i need to) )?"
+                      "(?:(?:take|bring|send|teleport|tp|warp|zap|get) (?:me )?|(?:go|travel|fly|warp|teleport|tp|get|head) )"
+                      "(?:right |straight )?(?:to |into |inside |over to )(?:a |an |the |some )?(.+?)(?: " + _V_FILL + ")*")
+
+
+def visit_place_target(words):
+    """#401: the place the WHOLE wish asks to go to when it is not his ("sky temple"), or None
+    (ApprenticeVisit.placeTarget)."""
+    if visit_target(words) is not None:
+        return None
+    m = _V_PLACE.fullmatch(visit_canon(words))
+    if not m:
+        return None
+    x = m.group(1).strip()
+    return None if not x or x.startswith("my ") or len(x.split(" ")) > 4 else x
+
+
 def visit_target(words):
     """The thing the WHOLE wish asks to go to ("castle"), or None (ApprenticeVisit.target)."""
     m = _V_ASKS.fullmatch(visit_canon(words))

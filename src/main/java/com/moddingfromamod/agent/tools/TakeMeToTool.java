@@ -58,7 +58,8 @@ public final class TakeMeToTool implements McpTool {
                 + "going somewhere changes nothing in the world. "
                 + "To go to a KIND of place instead (\"take me to a jungle\", \"a village\"), pass `place`: "
                 + "the nearest one is found and he is taken there. To go to another dimension (\"take me to "
-                + "the Nether\"), pass `dimension`.";
+                + "the Nether\"), pass `dimension`. To go to a mod's structure, pass `structure` (its id); to one of his "
+                + "creatures, pass `creature` (its uuid, from his \"My things\").";
     }
 
     @Override
@@ -70,6 +71,10 @@ public final class TakeMeToTool implements McpTool {
                 + String.join(", ", placeWords()) + ". The nearest one is found and he is taken there.");
         Schemas.prop(s, "dimension", "string", "Instead of `what`: a dimension, one of " + String.join(", ", dimensions())
                 + ". He lands on safe ground there.");
+        Schemas.prop(s, "structure", "string", "Instead of `what`: an installed mod's structure id (like somemod:sky_temple). "
+                + "The nearest one is found, in the dimension it stands in, and he is put on the ground there.");
+        Schemas.prop(s, "creature", "string", "Instead of `what`: the uuid of one of HIS creatures; he is taken to where it "
+                + "is standing now.");
         return s;
     }
 
@@ -90,11 +95,27 @@ public final class TakeMeToTool implements McpTool {
                 out.add(com.moddingfromamod.wishbuilder.BuilderGoTo.dimension(id));
             }
         }
+        for (var p : com.moddingfromamod.wishbuilder.BuilderGoTo.installed()) {   // #401: a mod's dimensions
+            if (p.id().startsWith(com.moddingfromamod.wishbuilder.BuilderGoTo.DIM)) {
+                out.add(p.dimension());
+            }
+        }
         return out;
+    }
+
+    private static String arg(JsonObject args, String key) {
+        return args.has(key) && !args.get(key).isJsonNull() && !args.get(key).getAsString().isBlank()
+                ? args.get(key).getAsString().strip() : null;
     }
 
     @Override
     public ToolResult call(JsonObject args) {
+        if (arg(args, "structure") != null) {
+            return toStructure(arg(args, "structure"));   // #401: a mod's structure, in the dimension it stands in
+        }
+        if (arg(args, "creature") != null) {
+            return toCreature(arg(args, "creature"));   // #401: one of his creatures, where it stands now
+        }
         if (args.has("dimension") && !args.get("dimension").isJsonNull() && !args.get("dimension").getAsString().isBlank()) {
             return toDimension(args.get("dimension").getAsString().strip());   // A7: another dimension
         }
@@ -275,6 +296,128 @@ public final class TakeMeToTool implements McpTool {
         }
     }
 
+    /**
+     * #401: take him to the nearest of an installed mod's structure, searched in the dimension its world generation
+     * places it in (from his spot scaled as a portal scales it), and put him on the ground there: the same search and
+     * ground {@code locate} answers with ({@link WishLocate}). The world's base reach refuses it.
+     */
+    private ToolResult toStructure(String id) {
+        String sid = id.toLowerCase(java.util.Locale.ROOT);
+        String pick = com.moddingfromamod.wishbuilder.BuilderGoTo.STRUCTURE + sid;
+        String said = com.moddingfromamod.wishbuilder.BuilderGoTo.modPlace(pick) != null
+                ? com.moddingfromamod.wishbuilder.BuilderGoTo.said(pick) : com.moddingfromamod.wishbuilder.BuilderGoTo.readable(sid);
+        if (net.minecraft.resources.ResourceLocation.tryParse(sid) == null) {
+            return ToolResult.error("'" + id + "' is not a structure id: write it like somemod:sky_temple.");
+        }
+        try {
+            return AgentBridge.onServer(() -> {
+                var server = AgentBridge.serverOrNull();
+                if (server == null) {
+                    return ToolResult.error("The world is not running.");
+                }
+                ServerPlayer p = com.moddingfromamod.agent.ActingChild.person(server);
+                if (p == null) {
+                    return ToolResult.noPlayerOnline(com.moddingfromamod.agent.ActingChild.whyNobody(server, name(),
+                            "Nobody is in the world to take anywhere."));
+                }
+                var rules = com.moddingfromamod.world.WorldRulesService.current();
+                if (rules.baseReach()) {
+                    var bases = com.moddingfromamod.world.WorldModuleHost.liveBases();
+                    return ToolResult.error("REFUSED — on this world a wish only takes him around his own "
+                            + (bases == null ? "base" : bases.noun()) + ", and a " + said
+                            + " is somewhere off it. He was not moved. Tell him so.");
+                }
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE,
+                        net.minecraft.resources.ResourceLocation.parse(sid));
+                if (server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(key).isEmpty()) {
+                    return ToolResult.error("There is no structure called '" + sid + "' in this world.");
+                }
+                ServerLevel level = p.level();
+                BlockPos from = p.blockPosition();
+                List<String> where = com.moddingfromamod.modfacts.ModFactsStore.whereOf(sid);
+                var place = com.moddingfromamod.wishbuilder.BuilderGoTo.modPlace(pick);
+                if ((where == null || where.isEmpty()) && place != null) {
+                    where = List.of(place.dimension());   // the dimension the Builder's pick says it stands in
+                }
+                String dim = WishLocate.searchDimension(level.dimension().location().toString(), where);
+                for (ServerLevel other : server.getAllLevels()) {
+                    if (other != level && other.dimension().location().toString().equals(dim)) {
+                        double k = level.dimensionType().coordinateScale() / other.dimensionType().coordinateScale();
+                        from = BlockPos.containing(from.getX() * k, from.getY(), from.getZ() * k);
+                        level = other;
+                        break;
+                    }
+                }
+                var t = new com.moddingfromamod.item.LocateTargets.Target(sid,
+                        com.moddingfromamod.item.LocateTargets.Kind.STRUCTURE, List.of(sid), said);
+                var found = structureSearch.find(level, from, t);
+                if (found.isEmpty()) {
+                    LOGGER.info("take_me_to structure {}: none found in {} from {}", sid, level.dimension().location(),
+                            from.toShortString());
+                    return ToolResult.ok("There is no " + said + " anywhere near. He was not moved; tell him so.");
+                }
+                BlockPos at = found.get();
+                Integer ground = WishLocate.groundAt(level, at.getX(), at.getZ());
+                if (ground == null) {
+                    return ToolResult.ok("The nearest " + said + " has no open ground to stand on (rock or lava all the "
+                            + "way down). He was not moved; tell him so.");
+                }
+                BlockPos land = safeSpotAbove(level, new BlockPos(at.getX(), ground, at.getZ()));
+                BlockPos was = p.blockPosition();
+                String fromWorld = p.level().dimension().location().toString();
+                com.moddingfromamod.compat.Teleports.player(p, level, land.getX() + 0.5, land.getY(), land.getZ() + 0.5,
+                        p.getYRot(), p.getXRot());
+                LOGGER.info("took {} to {} at {} in {} (from {} in {})", p.getScoreboardName(), sid, land.toShortString(),
+                        level.dimension().location(), was.toShortString(), fromWorld);
+                return ToolResult.ok("Took him to a " + said + ". He is standing at " + land.toShortString() + " in "
+                        + level.dimension().location() + ". He came from " + was.toShortString() + " in " + fromWorld + ".");
+            }, 120_000L);
+        } catch (AgentBridge.Unavailable e) {
+            return ToolResult.error(e.getMessage());
+        }
+    }
+
+    /** The structure search: vanilla's ({@code Locate.find}). A GameTest's world generates no structures, so it hands in one. */
+    public interface StructureSearch {
+        java.util.Optional<BlockPos> find(ServerLevel level, BlockPos from, com.moddingfromamod.item.LocateTargets.Target t);
+    }
+
+    public static volatile StructureSearch structureSearch = com.moddingfromamod.item.Locate::find;
+
+    /** #401: take him to one of HIS creatures, where it is standing now; the reach rule is {@link #take}'s. */
+    private ToolResult toCreature(String uuid) {
+        try {
+            return AgentBridge.onServer(() -> {
+                var server = AgentBridge.serverOrNull();
+                if (server == null) {
+                    return ToolResult.error("The world is not running.");
+                }
+                ServerPlayer p = com.moddingfromamod.agent.ActingChild.person(server);
+                if (p == null) {
+                    return ToolResult.noPlayerOnline(com.moddingfromamod.agent.ActingChild.whyNobody(server, name(),
+                            "Nobody is in the world to take anywhere."));
+                }
+                var m = com.moddingfromamod.wishbuilder.GoToServer.creature(server, uuid);
+                if (m == null || !p.getStringUUID().equals(
+                        m.getPersistentData().getStringOr(com.moddingfromamod.mob.PetBehaviours.OWNER, ""))) {
+                    return ToolResult.ok("That creature of his is not anywhere I can find now (it may be far off, or "
+                            + "gone). He was not moved; tell him so.");
+                }
+                String n = com.moddingfromamod.wishbuilder.GoToServer.name(m);
+                BlockPos at = m.blockPosition();
+                Went w = take(server, p, new Artifact("creature", uuid, n, at.getX(), at.getY(), at.getZ(),
+                        m.level().dimension().location().toString()));
+                if (w.refused() != null) {
+                    return ToolResult.error(w.refused());
+                }
+                return ToolResult.ok("Took him to his " + n + ". He is standing at " + w.at() + ". He came from "
+                        + w.from() + "; if he asks to go back, that is the spot.");
+            }, 15_000L);
+        } catch (AgentBridge.Unavailable e) {
+            return ToolResult.error(e.getMessage());
+        }
+    }
+
     /** Where he arrives in {@code level} (see {@link #toDimension}). Server thread. */
     static BlockPos arrival(ServerLevel level, ServerPlayer p) {
         if (level.dimension() == net.minecraft.world.level.Level.END) {
@@ -291,21 +434,35 @@ public final class TakeMeToTool implements McpTool {
                 return safe;
             }
             // nowhere safe near: a 3x3 obsidian ledge with air above it, as a portal's arrival makes
-            BlockPos ledge = new BlockPos(centre.getX(), 70, centre.getZ());
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    level.setBlockAndUpdate(ledge.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState());
-                    for (int dy = 0; dy < 3; dy++) {
-                        level.setBlockAndUpdate(ledge.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                    }
-                }
+            return ledge(level, new BlockPos(centre.getX(), 70, centre.getZ()));
+        }
+        if (!level.dimension().location().getNamespace().equals("minecraft")) {   // #401: a mod's dimension
+            double scale = net.minecraft.world.level.dimension.DimensionType.getTeleportationScale(
+                    p.level().dimensionType(), level.dimensionType());
+            BlockPos centre = level.getWorldBorder().clampToBounds(p.getX() * scale, 64, p.getZ() * scale);
+            Integer ground = WishLocate.groundAt(level, centre.getX(), centre.getZ());
+            if (ground != null && ground > level.getMinY() + 1) {
+                return safeSpotAbove(level, new BlockPos(centre.getX(), ground, centre.getZ()));
             }
-            return ledge;
+            return ledge(level, new BlockPos(centre.getX(), Math.max(level.getMinY() + 8, 70), centre.getZ()));
         }
         BlockPos spawn = level.getSharedSpawnPos();
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 spawn.getX(), spawn.getZ());
         return safeSpotAbove(level, new BlockPos(spawn.getX(), y, spawn.getZ()));
+    }
+
+    /** A 3x3 obsidian ledge with air above it, as a portal's arrival makes; where he stands on it. */
+    static BlockPos ledge(ServerLevel level, BlockPos ledge) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                level.setBlockAndUpdate(ledge.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState());
+                for (int dy = 0; dy < 3; dy++) {
+                    level.setBlockAndUpdate(ledge.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+        return ledge;
     }
 
     /** The nearest Nether spot within 16 blocks with solid, not burning ground and two blocks of air, or null. */

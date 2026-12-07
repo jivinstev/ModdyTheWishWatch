@@ -211,8 +211,20 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
         if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.own(id) != null) {
             return true;   // A7: one of his own things (that it is his and where it stands is take_me_to's to check)
         }
+        if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.modPlace(id) != null) {
+            return offersModPlace(id);   // #401: an installed mod's place, where this world offers the game's own
+        }
         return spec.kind() == BuilderSpec.Kind.SUPPLIES && id.equals(spec.from()) && BuilderSupplies.found(id)
                 && supplies.offers(BuilderSupplies.supply(id));
+    }
+
+    /**
+     * #401: does this world offer an installed mod's place? A mod's structure where it lists any of the game's own
+     * places; a mod's dimension where it lists any of the game's dimensions.
+     */
+    public boolean offersModPlace(String id) {
+        return BuilderGoTo.modPlace(id) != null && ids.stream().anyMatch(i -> id.startsWith(BuilderGoTo.DIM)
+                ? i.startsWith(BuilderGoTo.DIM) : i.startsWith(BuilderGoTo.PREFIX) && !i.equals(BuilderGoTo.MINE_ID));
     }
 
     /**

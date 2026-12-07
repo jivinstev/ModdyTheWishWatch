@@ -118,7 +118,7 @@ final class WishLocate {
                     : "The nearest " + id + " is about " + blocks + " blocks away,")
                     + " at x=" + at.getX() + " z=" + at.getZ() + " (" + dim + "). The ground there is at y="
                     + ground + ", so `" + (w.elsewhere() ? "execute in " + dim + " run " + tp : tp)
-                    + "` stands him on it." + (structure && at.getY() < ground - 4
+                    + "` stands him on it." + (structure && at.getY() != 0 && at.getY() < ground - 4
                     ? " The structure itself starts lower, at y=" + at.getY() + "." : ""));
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage());
@@ -132,7 +132,7 @@ final class WishLocate {
      * roof (the Nether) is scanned down from under the roof, since its heightmap is the roof; one without takes the
      * heightmap. Server thread only.
      */
-    private static Integer groundAt(ServerLevel level, int x, int z) {
+    static Integer groundAt(ServerLevel level, int x, int z) {
         level.getChunk(x >> 4, z >> 4);
         if (!level.dimensionType().hasCeiling()) {
             return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
