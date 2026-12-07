@@ -1,6 +1,6 @@
 {
   "_comment": "The Builder tree the Apprentice was last refreshed against (#2046). WRITTEN by ./tools/apprentice-refresh.sh as its last step; never by hand. ApprenticeTreeFingerprintTest fails Gate A when the tree no longer matches, naming what changed. docs/APPRENTICE.md, \"When the Builder's tree changes\".",
-  "hash": "550fb3f3a090442aca664062edaae5b181e581864b211aee4063395bea99c65e",
+  "hash": "1102515dad1db56846fc5b0ed51591c62dcdca11ec17989ae15b39ffded63c69",
   "kinds": {
     "building": "0fe0231058c8",
     "creature": "b6db3ab9c889",
@@ -443,6 +443,9 @@
     "event/made_up/wreck/builds": "615a871d917d",
     "event/made_up/wreck/creatures": "79c8be0c4f04",
     "event/made_up/wreck/nothing": "3d363ae99234",
+    "go_to/place/from/dimension:minecraft:overworld": "8caeba7d71d8",
+    "go_to/place/from/dimension:minecraft:the_end": "16b550301c37",
+    "go_to/place/from/dimension:minecraft:the_nether": "a8877f64a7d6",
     "go_to/place/from/place:ancient_city": "b94c523ca0e0",
     "go_to/place/from/place:badlands": "0243969edc69",
     "go_to/place/from/place:buried_treasure": "65672c65456b",

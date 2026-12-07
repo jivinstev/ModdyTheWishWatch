@@ -16,6 +16,10 @@ import com.moddingfromamod.item.LocateTargets;
  * {@code take_me_to} call with {@code place}, which searches, refuses where a world keeps a wish on his own base, and
  * moves him. Nothing is built and nothing is kept: going somewhere is not a thing on his shelf.
  *
+ * <p>And the game's own worlds, {@code dimension:<id>} ({@code dimension:minecraft:the_nether}): the lowering is
+ * {@code take_me_to} with {@code dimension}, which lands him on safe ground there (the End on its obsidian platform, the
+ * Nether at his own spot scaled down, the Overworld at the world's spawn).
+ *
  * <p>Left out: another player (that is the compass's, behind the world's {@code player_reach}), and the places a search
  * of the overworld can never find (a nether fortress, a bastion: another dimension). Pure: no Minecraft type.
  */
@@ -25,6 +29,17 @@ public final class BuilderGoTo {
     }
 
     public static final String PREFIX = "place:";
+    /** A whole dimension: {@code dimension:minecraft:the_end}. */
+    public static final String DIM = "dimension:";
+
+    /** The game's own dimensions he may be taken to: id -> {key, what he reads, icon}. */
+    static final Map<String, String[]> DIMS = new LinkedHashMap<>();
+
+    static {
+        DIMS.put(DIM + "minecraft:the_nether", new String[] {"the_nether", "the Nether", "minecraft:netherrack"});
+        DIMS.put(DIM + "minecraft:the_end", new String[] {"the_end", "the End", "minecraft:end_stone"});
+        DIMS.put(DIM + "minecraft:overworld", new String[] {"overworld", "the Overworld", "minecraft:grass_block"});
+    }
 
     /** Places no overworld search finds, or that are not a place to go: never offered. */
     static final Set<String> LEFT_OUT = Set.of(LocateTargets.PLAYER, "nether_fortress", "bastion");
@@ -55,6 +70,7 @@ public final class BuilderGoTo {
                 out.add(PREFIX + w);
             }
         }
+        out.addAll(DIMS.keySet());
         return out;
     }
 
@@ -72,8 +88,27 @@ public final class BuilderGoTo {
         return LocateTargets.of(w) != null && !LEFT_OUT.contains(w) ? w : null;
     }
 
-    /** The tile's words: "A jungle", "Trial chambers". */
+    /** The dimension a pick names ({@code dimension:minecraft:the_end} -> {@code minecraft:the_end}), or null. */
+    public static String dimension(String id) {
+        return id != null && DIMS.containsKey(id) ? id.substring(DIM.length()) : null;
+    }
+
+    /** True when {@code id} is somewhere a Go-to make can take him. */
+    public static boolean offered(String id) {
+        return word(id) != null || dimension(id) != null;
+    }
+
+    /** The key of a pick's words in {@link BuilderVocab#PLACES}: the compass's word, or the dimension's path. */
+    public static String key(String id) {
+        return dimension(id) != null ? DIMS.get(id)[0] : word(id);
+    }
+
+    /** The tile's words: "A jungle", "Trial chambers", "The Nether". */
     public static String label(String id) {
+        if (dimension(id) != null) {
+            String said = DIMS.get(id)[1];
+            return Character.toUpperCase(said.charAt(0)) + said.substring(1);
+        }
         String w = word(id);
         if (w == null) {
             return "Somewhere";
@@ -84,19 +119,29 @@ public final class BuilderGoTo {
 
     /** The tile's icon. */
     public static String icon(String id) {
+        if (dimension(id) != null) {
+            return DIMS.get(id)[2];
+        }
         String w = word(id);
         return w == null ? "minecraft:compass" : ICONS.getOrDefault(w, "minecraft:compass");
     }
 
-    /** The take_me_to arguments for a pick: {@code {"place": "<word>"}}. */
+    /** The take_me_to arguments for a pick: {@code {"place": "<word>"}} or {@code {"dimension": "<id>"}}. */
     public static Map<String, String> args(String id) {
         Map<String, String> out = new LinkedHashMap<>();
+        if (dimension(id) != null) {
+            out.put("dimension", dimension(id));
+            return out;
+        }
         out.put("place", word(id));
         return out;
     }
 
     /** "the jungle" for the words he reads ("Going to a jungle…"). */
     public static String said(String id) {
+        if (dimension(id) != null) {
+            return DIMS.get(id)[1];
+        }
         String w = word(id);
         return w == null ? "somewhere" : LocateTargets.of(w).said().toLowerCase(Locale.ROOT);
     }

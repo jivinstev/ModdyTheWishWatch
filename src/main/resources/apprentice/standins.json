@@ -1228,6 +1228,34 @@
     "wizards tower"
    ]
   },
+  "from|dimension:minecraft:overworld": {
+   "near": [],
+   "words": [
+    "normal world",
+    "overworld",
+    "regular world",
+    "the overworld"
+   ]
+  },
+  "from|dimension:minecraft:the_end": {
+   "near": [],
+   "words": [
+    "end dimension",
+    "end world",
+    "ender dragon island",
+    "the end",
+    "the end dimension"
+   ]
+  },
+  "from|dimension:minecraft:the_nether": {
+   "near": [],
+   "words": [
+    "nether",
+    "nether world",
+    "the nether",
+    "the nether world"
+   ]
+  },
   "from|mob:minecraft:chicken": {
    "near": [],
    "words": [

@@ -57,7 +57,8 @@ public final class TakeMeToTool implements McpTool {
                 + "here, that is a normal build wish, not this. It needs no plan_wish first: "
                 + "going somewhere changes nothing in the world. "
                 + "To go to a KIND of place instead (\"take me to a jungle\", \"a village\"), pass `place`: "
-                + "the nearest one is found and he is taken there.";
+                + "the nearest one is found and he is taken there. To go to another dimension (\"take me to "
+                + "the Nether\"), pass `dimension`.";
     }
 
     @Override
@@ -66,14 +67,37 @@ public final class TakeMeToTool implements McpTool {
         Schemas.prop(s, "what", "string", "What he called it — a name or an id, in his own words "
                 + "(\"my castle\", \"the big tower\"). Leave it out only if he has made just one thing.");
         Schemas.prop(s, "place", "string", "Instead of `what`: a kind of place the finding compass knows, one of "
-                + String.join(", ", com.moddingfromamod.wishbuilder.BuilderGoTo.ids()).replace(
-                        com.moddingfromamod.wishbuilder.BuilderGoTo.PREFIX, "")
-                + ". The nearest one is found and he is taken there.");
+                + String.join(", ", placeWords()) + ". The nearest one is found and he is taken there.");
+        Schemas.prop(s, "dimension", "string", "Instead of `what`: a dimension, one of " + String.join(", ", dimensions())
+                + ". He lands on safe ground there.");
         return s;
+    }
+
+    private static List<String> placeWords() {
+        List<String> out = new ArrayList<>();
+        for (String id : com.moddingfromamod.wishbuilder.BuilderGoTo.ids()) {
+            if (com.moddingfromamod.wishbuilder.BuilderGoTo.word(id) != null) {
+                out.add(com.moddingfromamod.wishbuilder.BuilderGoTo.word(id));
+            }
+        }
+        return out;
+    }
+
+    private static List<String> dimensions() {
+        List<String> out = new ArrayList<>();
+        for (String id : com.moddingfromamod.wishbuilder.BuilderGoTo.ids()) {
+            if (com.moddingfromamod.wishbuilder.BuilderGoTo.dimension(id) != null) {
+                out.add(com.moddingfromamod.wishbuilder.BuilderGoTo.dimension(id));
+            }
+        }
+        return out;
     }
 
     @Override
     public ToolResult call(JsonObject args) {
+        if (args.has("dimension") && !args.get("dimension").isJsonNull() && !args.get("dimension").getAsString().isBlank()) {
+            return toDimension(args.get("dimension").getAsString().strip());   // A7: another dimension
+        }
         if (args.has("place") && !args.get("place").isJsonNull() && !args.get("place").getAsString().isBlank()) {
             return toPlace(args.get("place").getAsString().strip());   // A7: a kind of place, not a thing he made
         }
@@ -156,8 +180,7 @@ public final class TakeMeToTool implements McpTool {
         com.moddingfromamod.item.LocateTargets.Target t = word == null ? null : com.moddingfromamod.item.LocateTargets.of(word);
         if (t == null) {
             return ToolResult.error("'" + place + "' is not a place I can take him: one of "
-                    + String.join(", ", com.moddingfromamod.wishbuilder.BuilderGoTo.ids())
-                    .replace(com.moddingfromamod.wishbuilder.BuilderGoTo.PREFIX, "") + ".");
+                    + String.join(", ", placeWords()) + ".");
         }
         try {
             return AgentBridge.onServer(() -> {
@@ -195,6 +218,118 @@ public final class TakeMeToTool implements McpTool {
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage());
         }
+    }
+
+    /**
+     * A7: take him to another dimension. The End: its obsidian platform, made as the game makes it for anyone arriving.
+     * The Nether: his own spot scaled down (as a portal would), on the nearest safe ground, or a small obsidian ledge in
+     * the air where none is near. The Overworld: the world's spawn, on the ground. The world's base reach refuses it.
+     */
+    private ToolResult toDimension(String dimension) {
+        String d = dimension.toLowerCase(java.util.Locale.ROOT).replace(' ', '_');
+        String id = com.moddingfromamod.wishbuilder.BuilderGoTo.DIM + (d.contains(":") ? d : "minecraft:" + d);
+        if (com.moddingfromamod.wishbuilder.BuilderGoTo.dimension(id) == null) {
+            return ToolResult.error("'" + dimension + "' is not a dimension I can take him to: one of "
+                    + String.join(", ", dimensions()) + ".");
+        }
+        String said = com.moddingfromamod.wishbuilder.BuilderGoTo.said(id);
+        try {
+            return AgentBridge.onServer(() -> {
+                var server = AgentBridge.serverOrNull();
+                if (server == null) {
+                    return ToolResult.error("The world is not running.");
+                }
+                ServerPlayer p = com.moddingfromamod.agent.ActingChild.person(server);
+                if (p == null) {
+                    return ToolResult.noPlayerOnline(com.moddingfromamod.agent.ActingChild.whyNobody(server, name(),
+                            "Nobody is in the world to take anywhere."));
+                }
+                var rules = com.moddingfromamod.world.WorldRulesService.current();
+                if (rules.baseReach()) {
+                    var bases = com.moddingfromamod.world.WorldModuleHost.liveBases();
+                    return ToolResult.error("REFUSED — on this world a wish only takes him around his own "
+                            + (bases == null ? "base" : bases.noun()) + ", and " + said
+                            + " is somewhere off it. He was not moved. Tell him so.");
+                }
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+                        net.minecraft.resources.ResourceLocation.parse(com.moddingfromamod.wishbuilder.BuilderGoTo.dimension(id)));
+                ServerLevel level = server.getLevel(key);
+                if (level == null) {
+                    return ToolResult.ok("This world has no " + said + ". He was not moved; tell him so.");
+                }
+                if (p.level() == level) {
+                    return ToolResult.ok("He is already in " + said + ". He was not moved; tell him so.");
+                }
+                BlockPos at = arrival(level, p);
+                BlockPos from = p.blockPosition();
+                String fromWorld = p.level().dimension().location().toString();
+                com.moddingfromamod.compat.Teleports.player(p, level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5,
+                        p.getYRot(), p.getXRot());
+                LOGGER.info("took {} to {} at {} (from {} in {})", p.getScoreboardName(), level.dimension().location(),
+                        at.toShortString(), from.toShortString(), fromWorld);
+                return ToolResult.ok("Took him to " + said + ". He is standing at " + at.toShortString() + ". He came from "
+                        + from.toShortString() + " in " + fromWorld + "; to go back, take him to that dimension.");
+            }, 15_000L);
+        } catch (AgentBridge.Unavailable e) {
+            return ToolResult.error(e.getMessage());
+        }
+    }
+
+    /** Where he arrives in {@code level} (see {@link #toDimension}). Server thread. */
+    static BlockPos arrival(ServerLevel level, ServerPlayer p) {
+        if (level.dimension() == net.minecraft.world.level.Level.END) {
+            BlockPos spawn = ServerLevel.END_SPAWN_POINT;
+            net.minecraft.world.level.levelgen.feature.EndPlatformFeature.createEndPlatform(level, spawn.below(), true);
+            return spawn;
+        }
+        if (level.dimension() == net.minecraft.world.level.Level.NETHER) {
+            double scale = net.minecraft.world.level.dimension.DimensionType.getTeleportationScale(
+                    p.level().dimensionType(), level.dimensionType());
+            BlockPos centre = level.getWorldBorder().clampToBounds(p.getX() * scale, 64, p.getZ() * scale);
+            BlockPos safe = netherGround(level, centre);
+            if (safe != null) {
+                return safe;
+            }
+            // nowhere safe near: a 3x3 obsidian ledge with air above it, as a portal's arrival makes
+            BlockPos ledge = new BlockPos(centre.getX(), 70, centre.getZ());
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    level.setBlockAndUpdate(ledge.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState());
+                    for (int dy = 0; dy < 3; dy++) {
+                        level.setBlockAndUpdate(ledge.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                }
+            }
+            return ledge;
+        }
+        BlockPos spawn = level.getSharedSpawnPos();
+        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                spawn.getX(), spawn.getZ());
+        return safeSpotAbove(level, new BlockPos(spawn.getX(), y, spawn.getZ()));
+    }
+
+    /** The nearest Nether spot within 16 blocks with solid, not burning ground and two blocks of air, or null. */
+    static BlockPos netherGround(ServerLevel level, BlockPos centre) {
+        for (int r = 0; r <= 16; r += 2) {
+            for (int dx = -r; dx <= r; dx += 2) {
+                for (int dz = -r; dz <= r; dz += 2) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                        continue;
+                    }
+                    for (int y = 32; y <= 110; y++) {
+                        BlockPos at = new BlockPos(centre.getX() + dx, y, centre.getZ() + dz);
+                        var below = level.getBlockState(at.below());
+                        if (below.isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)
+                                && !below.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
+                                && level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()
+                                && level.getFluidState(at.below()).isEmpty()) {
+                            return at;
+                        }
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /**

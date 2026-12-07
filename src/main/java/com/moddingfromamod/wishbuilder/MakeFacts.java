@@ -368,7 +368,9 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
             }
             case RULE -> a.tags.add(WORLD_RULE);
             case SUPPLIES -> a.tags.add(GIVES_ITEMS);
-            case GO_TO -> a.tags.add(HARMLESS);   // A7: he goes somewhere; nothing is made or changed
+            // A7: he goes somewhere; nothing is made or changed, but arriving in the End or a Nether with no ground near
+            // lays a small obsidian platform under him, as the game does for anyone arriving
+            case GO_TO -> a.tags.add(BuilderGoTo.dimension(spec.from()) != null ? CHANGES_BLOCKS : HARMLESS);
             default -> {
             }
         }
@@ -451,7 +453,7 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
      * {@code Catalogue.PREFIXES} entry: a new catalogue fails {@code MakeFactsTest} by name until it is in one.
      */
     static final List<String> SAYS_NOTHING = List.of("shape", "icon", "when", "preset", "mob", "scheme", "kit", "look",
-            "ingredient", "place");
+            "ingredient", "place", "dimension");
 
     /** Null when the rules here can rate {@code id}; otherwise why not (for the test that rates every entry). */
     static String problem(String id) {
