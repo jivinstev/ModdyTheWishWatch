@@ -61,7 +61,7 @@ public final class FindContentTool implements McpTool {
                         + "category ('sword', 'potion', 'block') — every word must appear in an id, "
                         + "so a category noun matches everything and discriminates nothing. Empty = "
                         + "list installed mods.");
-        Schemas.prop(s, "type", "string", "Filter: mob | item | block | all (default all).");
+        Schemas.prop(s, "type", "string", "Filter: mob | item | block | place | command | all (default all).");
         Schemas.prop(s, "limit", "integer", "Max results per category (default 40).");
         Schemas.prop(s, "around", "boolean", "true = only the blocks in his view and the things in his bag WHEN HE "
                 + "WISHED (\"In view when he wished\"), ranked by how much of each — \"which stone does he have\". With a "
@@ -121,6 +121,14 @@ public final class FindContentTool implements McpTool {
                     section(sb, "BLOCKS (setblock/fill with these)",
                             search(query, java.util.EnumSet.of(com.moddingfromamod.content.ContentIndex.Kind.BLOCK), max));
                 }
+                // a mod's places and verbs: structures, dimensions and command paths whose words match
+                if (all || type.startsWith("place") || type.startsWith("struct") || type.startsWith("dim")) {
+                    section(sb, "PLACES (structures: locate structure / take_me_to; dimensions: execute in <id> run tp)",
+                            modPlaces(query, max));
+                }
+                if (all || type.startsWith("command")) {
+                    section(sb, "MOD COMMANDS (run_command; mod_facts <mod> for what each does)", modCommands(query, max));
+                }
                 if (sb.length() == 0) {
                     // RECORDED, so a substitute cannot later be scored as a grant. Asked
                     // for a machine making a fluid from a mod that was not installed, the agent
@@ -163,6 +171,47 @@ public final class FindContentTool implements McpTool {
         List<String> out = new ArrayList<>();
         for (var h : com.moddingfromamod.content.ContentIndexes.live().search(query, kinds, limit)) {
             out.add(h.entry().id() + " — " + h.entry().name());
+        }
+        return out;
+    }
+
+    /** Do all the query's words appear in this id or path (underscores and slashes read as spaces)? */
+    static boolean matchesAll(String query, String text) {
+        String t = " " + text.toLowerCase(Locale.ROOT).replaceAll("[_:/<>()\\[\\]]", " ") + " ";
+        for (String w : query.toLowerCase(Locale.ROOT).split("[^a-z0-9]+")) {
+            if (!w.isEmpty() && !t.contains(w)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static List<String> modPlaces(String query, int limit) {
+        List<String> out = new ArrayList<>();
+        for (var f : com.moddingfromamod.modfacts.ModFactsStore.all().values()) {
+            for (String sId : f.jar().structures()) {
+                if (out.size() < limit && matchesAll(query, sId)) {
+                    String w = f.whereWords(sId);
+                    out.add(sId + " — structure (" + f.jar().displayName() + ")" + (w == null ? "" : ", " + w));
+                }
+            }
+            for (String d : f.jar().dimensions()) {
+                if (out.size() < limit && matchesAll(query, d)) {
+                    out.add(d + " — dimension (" + f.jar().displayName() + ")");
+                }
+            }
+        }
+        return out;
+    }
+
+    private static List<String> modCommands(String query, int limit) {
+        List<String> out = new ArrayList<>();
+        for (var f : com.moddingfromamod.modfacts.ModFactsStore.all().values()) {
+            for (var c : f.commands()) {
+                if (out.size() < limit && matchesAll(query, c.path())) {
+                    out.add("[" + c.tier().name().toLowerCase(Locale.ROOT) + "] " + c.path());
+                }
+            }
         }
         return out;
     }
