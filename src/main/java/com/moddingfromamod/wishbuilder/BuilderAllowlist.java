@@ -190,6 +190,7 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
         }
         // every supply (a world's supplies knob limits them: categories, the most per make, lava).
         ids.addAll(BuilderSupplies.catalogueIds());
+        ids.addAll(BuilderGoTo.catalogueIds());   // A7: the places a Go-to make takes him
         for (String m : RuleEffects.RULE_MOBS) {
             ids.add("mob:minecraft:" + m);   // what a rule may be about, and a real mob to summon
         }

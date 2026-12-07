@@ -55,7 +55,9 @@ public final class TakeMeToTool implements McpTool {
                 + "the one he means, possibly thousands of blocks away, and a fresh copy is a "
                 + "different thing that merely fits the words. If he asks you to build another one "
                 + "here, that is a normal build wish, not this. It needs no plan_wish first: "
-                + "going somewhere changes nothing in the world.";
+                + "going somewhere changes nothing in the world. "
+                + "To go to a KIND of place instead (\"take me to a jungle\", \"a village\"), pass `place`: "
+                + "the nearest one is found and he is taken there.";
     }
 
     @Override
@@ -63,11 +65,18 @@ public final class TakeMeToTool implements McpTool {
         JsonObject s = Schemas.object();
         Schemas.prop(s, "what", "string", "What he called it — a name or an id, in his own words "
                 + "(\"my castle\", \"the big tower\"). Leave it out only if he has made just one thing.");
+        Schemas.prop(s, "place", "string", "Instead of `what`: a kind of place the finding compass knows, one of "
+                + String.join(", ", com.moddingfromamod.wishbuilder.BuilderGoTo.ids()).replace(
+                        com.moddingfromamod.wishbuilder.BuilderGoTo.PREFIX, "")
+                + ". The nearest one is found and he is taken there.");
         return s;
     }
 
     @Override
     public ToolResult call(JsonObject args) {
+        if (args.has("place") && !args.get("place").isJsonNull() && !args.get("place").getAsString().isBlank()) {
+            return toPlace(args.get("place").getAsString().strip());   // A7: a kind of place, not a thing he made
+        }
         String what = args.has("what") && !args.get("what").isJsonNull()
                 ? args.get("what").getAsString() : "";
         final com.moddingfromamod.marshal.WishRun run = com.moddingfromamod.agent.AgentContext.currentRun();
@@ -133,6 +142,72 @@ public final class TakeMeToTool implements McpTool {
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage());
         }
+    }
+
+    /**
+     * A7: take him to the nearest place of a kind (a biome, a structure), found by the finding compass's own search
+     * ({@code item/Locate.find}). Refused, unsearched, where a world keeps a wish on his own base (as {@code WishLocate}
+     * answers {@code locate}): every place a search finds is off it.
+     */
+    private ToolResult toPlace(String place) {
+        String word = com.moddingfromamod.wishbuilder.BuilderGoTo.word(
+                com.moddingfromamod.wishbuilder.BuilderGoTo.PREFIX + place.toLowerCase(java.util.Locale.ROOT)
+                        .replace(' ', '_').replace("minecraft:", ""));
+        com.moddingfromamod.item.LocateTargets.Target t = word == null ? null : com.moddingfromamod.item.LocateTargets.of(word);
+        if (t == null) {
+            return ToolResult.error("'" + place + "' is not a place I can take him: one of "
+                    + String.join(", ", com.moddingfromamod.wishbuilder.BuilderGoTo.ids())
+                    .replace(com.moddingfromamod.wishbuilder.BuilderGoTo.PREFIX, "") + ".");
+        }
+        try {
+            return AgentBridge.onServer(() -> {
+                var server = AgentBridge.serverOrNull();
+                if (server == null) {
+                    return ToolResult.error("The world is not running.");
+                }
+                ServerPlayer p = com.moddingfromamod.agent.ActingChild.person(server);
+                if (p == null) {
+                    return ToolResult.noPlayerOnline(com.moddingfromamod.agent.ActingChild.whyNobody(server, name(),
+                            "Nobody is in the world to take anywhere."));
+                }
+                var rules = com.moddingfromamod.world.WorldRulesService.current();
+                if (rules.baseReach()) {
+                    var bases = com.moddingfromamod.world.WorldModuleHost.liveBases();
+                    return ToolResult.error("REFUSED — on this world a wish only takes him around his own "
+                            + (bases == null ? "base" : bases.noun()) + ", and " + t.said()
+                            + " is somewhere off it. He was not moved. Tell him so.");
+                }
+                ServerLevel level = p.level();
+                var found = com.moddingfromamod.item.Locate.find(level, p.blockPosition(), t);
+                if (found.isEmpty()) {
+                    return ToolResult.ok(com.moddingfromamod.item.LocateTargets.notFound(t)
+                            + " He was not moved; tell him so.");
+                }
+                BlockPos at = landing(level, found.get(), t);
+                BlockPos from = p.blockPosition();
+                com.moddingfromamod.compat.Teleports.player(p, level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5,
+                        p.getYRot(), p.getXRot());
+                LOGGER.info("took {} to {} at {} (from {})", p.getScoreboardName(), t.word(), at.toShortString(),
+                        from.toShortString());
+                return ToolResult.ok("Took him to " + t.said() + ". He is standing at " + at.toShortString()
+                        + ". He came from " + from.toShortString() + "; if he asks to go back, that is the spot.");
+            }, 15_000L);
+        } catch (AgentBridge.Unavailable e) {
+            return ToolResult.error(e.getMessage());
+        }
+    }
+
+    /**
+     * Where he lands at a found place: on the ground above it. A cave is found in three dimensions and he lands in its
+     * air; anywhere else he lands on the surface, never underground where a 3D search or a structure's corner was.
+     */
+    static BlockPos landing(ServerLevel level, BlockPos found, com.moddingfromamod.item.LocateTargets.Target t) {
+        if (t.word().contains("cave")) {
+            return safeSpotAbove(level, found);
+        }
+        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                found.getX(), found.getZ());
+        return safeSpotAbove(level, new BlockPos(found.getX(), y, found.getZ()));
     }
 
     /**

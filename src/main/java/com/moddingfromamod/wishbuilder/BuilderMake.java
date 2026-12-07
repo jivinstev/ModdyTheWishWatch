@@ -877,7 +877,8 @@ public final class BuilderMake {
                 FreeEdit.stood(who, wishId, thing);
             }
         } else if (apprentice) {
-            if (ok && !Catalogue.prefix(spec.from()).equals("mob") && !BuilderSupplies.is(spec)) {   //: nothing kept to change
+            if (ok && !Catalogue.prefix(spec.from()).equals("mob") && !BuilderSupplies.is(spec)
+                    && spec.kind() != BuilderSpec.Kind.GO_TO) {   //: nothing kept to change
                 FreeEdit.stood(who, wishId, thing);
             } else {
                 FreeEdit.failed(who, wishId);
@@ -987,7 +988,8 @@ public final class BuilderMake {
      * written.
      */
     private static void keep(UUID who, String id, String ref, BuilderSpec spec, UUID wishId) {
-        if (Catalogue.prefix(spec.from()).equals("mob") || BuilderSupplies.is(spec)) {   //: supplies are used up
+        if (Catalogue.prefix(spec.from()).equals("mob") || BuilderSupplies.is(spec)
+                || spec.kind() == BuilderSpec.Kind.GO_TO) {   //: supplies are used up; a trip is not a thing
             return;
         }
         try {

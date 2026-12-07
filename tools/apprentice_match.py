@@ -57,8 +57,8 @@ ANCHORS = {("item", "made_up"): ("shape", "power"), ("event", "made_up"): ("moti
            ("machine", "composed"): ("look",), ("magic_block", "made_up"): ("power", "trigger")}
 # With no word naming the kind, some kinds are the likelier reading of a bare noun ("a castle" is a building).
 KIND_PRIOR = {"creature": 0, "ride": -2, "building": 0, "item": 0, "machine": -3, "event": -4, "rule": -4,
-              "magic_block": -6, "picture": -25, "supplies": 0}
-KIND_ORDER = ["creature", "ride", "supplies", "item", "machine", "magic_block", "building", "picture", "event", "rule"]
+              "magic_block": -6, "picture": -25, "supplies": 0, "go_to": -6}
+KIND_ORDER = ["creature", "ride", "supplies", "item", "machine", "magic_block", "building", "picture", "event", "rule", "go_to"]
 
 
 def stem(w):

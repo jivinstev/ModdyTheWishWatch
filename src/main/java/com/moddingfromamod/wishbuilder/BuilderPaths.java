@@ -108,5 +108,6 @@ public final class BuilderPaths {
         row("rule/rule/who", true, false, "not read by a typed change yet: #283");
         row("supplies/ready/amount", false, false, "supplies are given, not kept: nothing to change");
         row("supplies/ready/from", false, false, "supplies are given, not kept: nothing to change");
+        row("go_to/place/from", false, false, "a trip is taken, not kept: nothing to change");
     }
 }
