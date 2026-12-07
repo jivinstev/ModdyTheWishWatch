@@ -8,6 +8,7 @@
   "forks": [
     {
       "automerge": true,
+      "gates": "ci",
       "head": "neoforge-1.21.8",
       "ledger_issues": [],
       "post_merge": [
@@ -58,16 +59,14 @@
       },
       "repo": "jivinstev/ModdyTheWishWatch",
       "role": "library",
-      "upstream": "https://github.com/jivinstev/ModdyTheWishWatch.git",
-      "upstream_branch": "main",
-      "upstream_source": "own repository (owned)",
       "standing_answers": {
         "flaky_on_retry": true,
         "records_only_authorship": true,
         "s2_at_version": true,
         "tooling_gap": true
       },
-      "gates": "ci"
+      "upstream": "https://github.com/jivinstev/ModdyTheWishWatch.git",
+      "upstream_branch": "main"
     },
     {
       "after_repin": [
@@ -80,6 +79,9 @@
       "automerge": true,
       "depends_on": [
         "jivinstev/ModdyTheWishWatch"
+      ],
+      "gate_hosts": [
+        "cdn.modrinth.com"
       ],
       "head": "neoforge-1.21.8",
       "ledger_issues": [],
@@ -95,22 +97,20 @@
       ],
       "repo": "jivinstev/Moddy-Worlds",
       "role": "dependent",
-      "upstream": "https://github.com/jivinstev/Moddy-Worlds",
-      "upstream_branch": "main",
       "standing_answers": {
         "flaky_on_retry": true,
         "records_only_authorship": true,
         "s2_at_version": true,
         "tooling_gap": true
       },
-      "gate_hosts": [
-        "cdn.modrinth.com"
-      ]
+      "upstream": "https://github.com/jivinstev/Moddy-Worlds",
+      "upstream_branch": "main"
     }
   ],
   "migrator_repo": "jivinstev/mc-mod-version-upgrade",
   "migrator_sha": "d17ed7fa3226d127b4c89a3a0187c025be0861e6",
   "plan_owner": "jivinstev",
+  "playtest_gate": true,
   "round": {
     "cron": "CRON_TZ=America/Los_Angeles 21 8 * * 3",
     "name": "keep-current weekly round: jivinstev/ModdyTheWishWatch, jivinstev/Moddy-Worlds",
