@@ -64,14 +64,14 @@ public final class ContentIndexes {
             if (item == Items.AIR || REFUSED.contains(id) || item instanceof SpawnEggItem) {
                 continue;
             }
-            out.add(new ContentIndex.Entry(id, ContentIndex.Kind.ITEM, new ItemStack(item).getHoverName().getString()));
+            out.add(new ContentIndex.Entry(id, ContentIndex.Kind.ITEM, ContentIndex.readableName(new ItemStack(item).getHoverName().getString(), id)));
         }
         for (Block block : BuiltInRegistries.BLOCK) {
             String id = BuiltInRegistries.BLOCK.getKey(block).toString();
             if (block == Blocks.AIR || REFUSED.contains(id)) {
                 continue;
             }
-            out.add(new ContentIndex.Entry(id, ContentIndex.Kind.BLOCK, block.getName().getString()));
+            out.add(new ContentIndex.Entry(id, ContentIndex.Kind.BLOCK, ContentIndex.readableName(block.getName().getString(), id)));
         }
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
             ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
@@ -82,7 +82,7 @@ public final class ContentIndexes {
             @SuppressWarnings("unchecked")
             boolean living = DefaultAttributes.hasSupplier((EntityType<? extends net.minecraft.world.entity.LivingEntity>) type);
             out.add(new ContentIndex.Entry(id, living ? ContentIndex.Kind.MOB : ContentIndex.Kind.ENTITY,
-                    type.getDescription().getString()));
+                    ContentIndex.readableName(type.getDescription().getString(), id)));
         }
         return out;
     }

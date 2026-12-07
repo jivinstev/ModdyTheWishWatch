@@ -36,6 +36,30 @@ import java.util.TreeMap;
  */
 public final class ContentIndex {
 
+    /** A translation key standing where a name should be ("item.somemod.creeper_minion_tracker"). */
+    private static final java.util.regex.Pattern KEY = java.util.regex.Pattern.compile("[a-z0-9_]+(\\.[a-z0-9_\\-/]+){2,}");
+
+    /**
+     * The name a child reads for {@code id}: the game's own name, or, where the game has none to give (a dedicated server
+     * with no language entry for a mod's thing shows its raw key, or nothing), the id's path in words
+     * ("creeper_minion_tracker" -> "Creeper Minion Tracker"). Pure.
+     */
+    public static String readableName(String shown, String id) {
+        String s = shown == null ? "" : shown.strip();
+        if (!s.isEmpty() && !KEY.matcher(s).matches()) {
+            return s;
+        }
+        String path = id == null ? "" : id.substring(id.indexOf(':') + 1);
+        path = path.substring(path.lastIndexOf('/') + 1);
+        StringBuilder b = new StringBuilder();
+        for (String w : path.split("[_\\-.]+")) {
+            if (!w.isEmpty()) {
+                b.append(b.length() > 0 ? " " : "").append(Character.toUpperCase(w.charAt(0))).append(w.substring(1));
+            }
+        }
+        return b.length() > 0 ? b.toString() : s;
+    }
+
     /** MOB is a living creature (what the Builder may summon); ENTITY is everything else that can be summoned. */
     public enum Kind { ITEM, BLOCK, MOB, ENTITY }
 

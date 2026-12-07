@@ -238,11 +238,15 @@ public final class ItemBases {
             // a mod's item by its English name (its id can say something else: "sculptor_staff" is a Geomancer Staff)
             String named = id.startsWith("minecraft:") ? null
                     : com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.ITEM, id);
-            String label = named != null ? named : label(id);
+            String label = named != null ? com.moddingfromamod.content.ContentIndex.readableName(named, id) : label(id);
             List<String> words = new ArrayList<>();
-            words.add(label.toLowerCase(Locale.ROOT));
+            String said = BuilderTree.normal(label);   // a word is letters, digits and spaces: "Geomancer's Staff" -> "geomancer s staff"
+            if (!said.isEmpty()) {
+                words.add(said);
+            }
             String head = head(id);
-            if (!head.equals(words.get(0)) && heads.getOrDefault(singular(head), 0) == 1) {
+            if (!head.isEmpty() && head.matches("[a-z0-9]+") && !words.contains(head)
+                    && heads.getOrDefault(singular(head), 0) == 1) {
                 words.add(head);
             }
             out.put(id, new BuilderItemPowers.Stock(id, label, id, shape, id, iconFor.getOrDefault(shape, "wand"),

@@ -292,4 +292,48 @@ class ItemBasesTest {
         assertEquals(false, ItemBases.offeredAt(ItemBases.of("othermod:frost_blade"), BuilderItemPowers.TIER_BASIC),
                 "a rare item is not offered at the basic tier");
     }
+
+    /**
+     * A dedicated server with no language entry for a mod's item names it by its raw key, and a mod's names carry
+     * apostrophes: neither may stop the Apprentice's matcher from building (it did: one key cost every typed wish).
+     */
+    @Test
+    void aModItemNamedByItsRawKeyOrWithSymbolsStillBuildsTheMatcher() {
+        java.util.List<com.moddingfromamod.content.ContentIndex.Entry> entries = new java.util.ArrayList<>();
+        com.moddingfromamod.content.Found.use(null);
+        entries.addAll(com.moddingfromamod.content.Found.index().entries());
+        entries.add(new com.moddingfromamod.content.ContentIndex.Entry("othermod:creeper_minion_tracker",
+                com.moddingfromamod.content.ContentIndex.Kind.ITEM, "item.othermod.creeper_minion_tracker"));
+        entries.add(new com.moddingfromamod.content.ContentIndex.Entry("othermod:sculptor_staff",
+                com.moddingfromamod.content.ContentIndex.Kind.ITEM, "Geomancer's Staff"));
+        var ix = new com.moddingfromamod.content.ContentIndex(entries, Apprentice.english());
+        com.moddingfromamod.content.Found.use(() -> ix);
+        try {
+            Map<String, String> reg = new LinkedHashMap<>(REGISTRY);
+            reg.put("othermod:creeper_minion_tracker", "common");
+            reg.put("othermod:sculptor_staff", "common");
+            Map<String, String> mods = new LinkedHashMap<>();
+            mods.put("othermod:creeper_minion_tracker", "");
+            mods.put("othermod:sculptor_staff", "");
+            ItemBases.setRegistry(reg, mods);
+            assertEquals("Creeper Minion Tracker", ItemBases.of("othermod:creeper_minion_tracker").label(), "named from its id");
+            assertEquals("Geomancer's Staff", ItemBases.of("othermod:sculptor_staff").label(), "its own name, shown as it is");
+            BuilderTree tree = BuilderTree.of(BuilderAllowlist.REVIEWED, LibraryPresets.SHIPPED);
+            Apprentice a = new Apprentice(tree, Apprentice.english());   // threw on the raw key
+            assertTrue(a.match("a creeper minion tracker that glows").offers().stream()
+                    .anyMatch(o -> o.picks().getOrDefault("shape", List.of()).stream().anyMatch(v -> v.endsWith("creeper_minion_tracker"))),
+                    "and it is read by its words: " + a.match("a creeper minion tracker that glows").offers());
+        } finally {
+            com.moddingfromamod.content.Found.use(null);
+        }
+    }
+
+    @Test
+    void aRawKeyIsNamedFromItsId() {
+        assertEquals("Creeper Minion Tracker", com.moddingfromamod.content.ContentIndex.readableName(
+                "item.mutantmonsters.creeper_minion_tracker", "mutantmonsters:creeper_minion_tracker"));
+        assertEquals("Frost Wraith", com.moddingfromamod.content.ContentIndex.readableName("", "gtmod:frost_wraith"));
+        assertEquals("Mr. Wobbles", com.moddingfromamod.content.ContentIndex.readableName("Mr. Wobbles", "gtmod:wobbles"));
+        assertEquals("Geomancer's Staff", com.moddingfromamod.content.ContentIndex.readableName("Geomancer's Staff", "x:y"));
+    }
 }

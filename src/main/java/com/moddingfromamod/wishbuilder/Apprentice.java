@@ -179,6 +179,19 @@ public final class Apprentice {
     private final List<String> slips;
     private final Map<String, List<Reading>> readings = new ConcurrentHashMap<>();
 
+    /**
+     * An entry's word, or null for one that is not a word (a thing the game named with a raw key or symbols): that one
+     * entry is not read by that word, and the matcher still builds. Every hand-written word is held to the rule by the
+     * tree's own tests; a word from the game's registry is not, and one bad name must never cost every typed wish.
+     */
+    static BuilderTree.Term term(String w) {
+        try {
+            return BuilderTree.Term.parse(w);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
     public Apprentice(BuilderTree tree, Set<String> english) {
         this.tree = tree;
         this.english = english;
@@ -194,8 +207,8 @@ public final class Apprentice {
                         Set<String> seen = new HashSet<>();
                         List<String[]> own = new ArrayList<>();
                         for (String w : e.words()) {
-                            BuilderTree.Term t = BuilderTree.Term.parse(w);
-                            if (seen.add(t.phrase())) {
+                            BuilderTree.Term t = term(w);
+                            if (t != null && seen.add(t.phrase())) {
                                 Map<String, List<String>> also = new LinkedHashMap<>();
                                 t.also().forEach((slot, entry) -> also.put(slot, List.of(entry)));
                                 add(t.phrase(), new Ref(false, k.id(), f.id(), s.id(), e.id(), si * 1000 + ei, also));
