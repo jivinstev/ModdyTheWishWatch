@@ -1528,6 +1528,266 @@
     "wolf"
    ]
   },
+  "from|place:ancient_city": {
+   "near": [],
+   "words": [
+    "ancient city",
+    "deep dark city",
+    "warden city"
+   ]
+  },
+  "from|place:badlands": {
+   "near": [],
+   "words": [
+    "badlands",
+    "mesa",
+    "red desert"
+   ]
+  },
+  "from|place:buried_treasure": {
+   "near": [],
+   "words": [
+    "buried treasure",
+    "treasure",
+    "treasure chest"
+   ]
+  },
+  "from|place:cave": {
+   "near": [],
+   "words": [
+    "cave",
+    "caves",
+    "underground"
+   ]
+  },
+  "from|place:cherry_grove": {
+   "near": [],
+   "words": [
+    "cherry blossom",
+    "cherry grove",
+    "cherry trees",
+    "pink forest"
+   ]
+  },
+  "from|place:desert": {
+   "near": [],
+   "words": [
+    "desert",
+    "deserts",
+    "sandy place"
+   ]
+  },
+  "from|place:desert_temple": {
+   "near": [],
+   "words": [
+    "desert pyramid",
+    "desert temple",
+    "sand temple"
+   ]
+  },
+  "from|place:forest": {
+   "near": [],
+   "words": [
+    "forest",
+    "the woods",
+    "woods"
+   ]
+  },
+  "from|place:igloo": {
+   "near": [],
+   "words": [
+    "ice house",
+    "igloo",
+    "snow house"
+   ]
+  },
+  "from|place:jungle": {
+   "near": [],
+   "words": [
+    "jungle",
+    "jungles",
+    "rainforest"
+   ]
+  },
+  "from|place:jungle_temple": {
+   "near": [],
+   "words": [
+    "jungle pyramid",
+    "jungle temple",
+    "temple in the jungle"
+   ]
+  },
+  "from|place:lush_cave": {
+   "near": [],
+   "words": [
+    "glow berry cave",
+    "lush cave",
+    "lush caves"
+   ]
+  },
+  "from|place:mineshaft": {
+   "near": [],
+   "words": [
+    "abandoned mine",
+    "mine shaft",
+    "mineshaft",
+    "old mine"
+   ]
+  },
+  "from|place:mountain": {
+   "near": [],
+   "words": [
+    "mountain",
+    "mountain top",
+    "mountains",
+    "peaks"
+   ]
+  },
+  "from|place:mushroom_island": {
+   "near": [],
+   "words": [
+    "mooshroom island",
+    "mushroom fields",
+    "mushroom island",
+    "mushroom land"
+   ]
+  },
+  "from|place:ocean": {
+   "near": [],
+   "words": [
+    "ocean",
+    "sea",
+    "the ocean"
+   ]
+  },
+  "from|place:ocean_monument": {
+   "near": [],
+   "words": [
+    "monument",
+    "ocean monument",
+    "underwater temple",
+    "water temple"
+   ]
+  },
+  "from|place:pillager_outpost": {
+   "near": [],
+   "words": [
+    "outpost",
+    "pillager outpost",
+    "pillager tower"
+   ]
+  },
+  "from|place:plains": {
+   "near": [
+    "meadow"
+   ],
+   "words": [
+    "grassland",
+    "grassy field",
+    "meadow",
+    "plains"
+   ]
+  },
+  "from|place:ruined_portal": {
+   "near": [],
+   "words": [
+    "broken portal",
+    "old portal",
+    "ruined portal"
+   ]
+  },
+  "from|place:savanna": {
+   "near": [],
+   "words": [
+    "safari",
+    "savanna",
+    "savannah"
+   ]
+  },
+  "from|place:shipwreck": {
+   "near": [
+    "pirate ship"
+   ],
+   "words": [
+    "pirate ship",
+    "ship wreck",
+    "shipwreck",
+    "sunken ship"
+   ]
+  },
+  "from|place:snow": {
+   "near": [],
+   "words": [
+    "frozen land",
+    "ice land",
+    "snow",
+    "snowy",
+    "snowy place",
+    "winter land"
+   ]
+  },
+  "from|place:stronghold": {
+   "near": [
+    "end portal"
+   ],
+   "words": [
+    "end portal",
+    "strong hold",
+    "stronghold"
+   ]
+  },
+  "from|place:swamp": {
+   "near": [],
+   "words": [
+    "bog",
+    "marsh",
+    "swamp",
+    "swamps"
+   ]
+  },
+  "from|place:taiga": {
+   "near": [],
+   "words": [
+    "pine forest",
+    "spruce forest",
+    "taiga"
+   ]
+  },
+  "from|place:temple": {
+   "near": [],
+   "words": [
+    "pyramid",
+    "temple",
+    "temples"
+   ]
+  },
+  "from|place:trial_chambers": {
+   "near": [],
+   "words": [
+    "trial chamber",
+    "trial chambers",
+    "trial spawner place"
+   ]
+  },
+  "from|place:village": {
+   "near": [
+    "villagers"
+   ],
+   "words": [
+    "town",
+    "village",
+    "villagers",
+    "villages"
+   ]
+  },
+  "from|place:woodland_mansion": {
+   "near": [],
+   "words": [
+    "big spooky house",
+    "mansion",
+    "woodland mansion"
+   ]
+  },
   "from|simple:barn": {
    "near": [
     "shed",

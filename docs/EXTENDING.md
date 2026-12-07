@@ -90,7 +90,7 @@ make, and never combines its facts into one figure. A world that wants a rating 
 test world below does, with a toy formula of its own).
 
 - **`kind`**: `creature`, `ride`, `item`, `machine`, `magic_block`, `building`, `picture`, `event`, `rule`,
-  `supplies` (the Builder's kinds), or `other` (a command or datapack the core cannot place).
+  `supplies`, `go_to` (the Builder's kinds), or `other` (a command or datapack the core cannot place).
 - **`tags`**, a closed vocabulary (`MakeFacts.TAGS`), every one derived from fields the entries already carry (a
   creature's powers and temperament, an item effect's `applies_to` and parameters in the item catalogue, a creature
   ability's parameters in the effects catalogue, an event's motion and what it leaves, the kind). Nothing is hand-rated,

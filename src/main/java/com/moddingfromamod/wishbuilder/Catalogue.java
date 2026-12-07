@@ -46,7 +46,7 @@ public final class Catalogue {
     }
 
     public static final List<String> PREFIXES =
-            List.of("power", "ability", "effect", "shape", "icon", "motion", "when", "preset", "mob", "scheme", "rule", "kit", "look", "ingredient", "supply", "item");
+            List.of("power", "ability", "effect", "shape", "icon", "motion", "when", "preset", "mob", "scheme", "rule", "kit", "look", "ingredient", "supply", "item", "place");
 
     /** Null when {@code id} names something its catalogue really has; otherwise what is wrong. */
     public static String problem(String id) {
@@ -77,6 +77,7 @@ public final class Catalogue {
             case "supply" -> BuilderSupplies.supply(rest) != null ? null : "no supply '" + rest + "'";
             //: any installed item, found by name (content/Found), handed over as a supply
             case "item" -> BuilderSupplies.found(id) ? null : "no installed item '" + rest + "'";
+            case "place" -> BuilderGoTo.word(id) != null ? null : "no place to go called '" + rest + "'";   // A7
             default -> "unknown catalogue '" + prefix + "'";
         };
     }

@@ -28,6 +28,7 @@ import java.util.UUID;
  *             a simple one, from parts: BUILD_TYPE ─▶ BUILD_ROOF ─▶ BUILD_WINDOWS ─▶ BUILD_OUTSIDE ─▶ TUNE (floors, door)
  *   picture:  PICT_SUBJECT ─▶ PICT_BACKGROUND (nothing to ask for one that fills its canvas) ─▶ TUNE (frame, colours)
  *   supplies: SUPPLY_CATEGORY ─▶ SUPPLY_WHAT (none to ask for a category of one) ─▶ TUNE (how many)
+ *   go to:    GO_WHERE ─▶ TUNE (nothing to tune: a confirm)
  *   item:     SHAPE ─▶ ITEM_POWER ─▶ TUNE; "Turn things into…" ─▶ TURN_FROM (several) ─▶ TURN_TO ─▶ TUNE
  * </pre>
  * Everything is PICKED from the world's allowlist ({@link BuilderSettings}); the tune dialog adds only
@@ -37,7 +38,7 @@ import java.util.UUID;
 public final class BuilderFlow {
 
     public enum Step { KIND, FROM, SHAPE, ITEM_POWER, EVENT_MOTION, EVENT_WHAT, SNACK_LOOK, SNACK_POWER, SNACK_INGREDIENT,
-        BLOCK_LOOK, BLOCK_WHEN, BLOCK_DOES, BUILD_TYPE, BUILD_ROOF, BUILD_WINDOWS, BUILD_OUTSIDE, PICT_SUBJECT, PICT_BACKGROUND, PARTS, POWERS, ABILITIES, WHEN, WHO, DOES, SUPPLY_CATEGORY, SUPPLY_WHAT,
+        BLOCK_LOOK, BLOCK_WHEN, BLOCK_DOES, BUILD_TYPE, BUILD_ROOF, BUILD_WINDOWS, BUILD_OUTSIDE, PICT_SUBJECT, PICT_BACKGROUND, PARTS, POWERS, ABILITIES, WHEN, WHO, DOES, SUPPLY_CATEGORY, SUPPLY_WHAT, GO_WHERE,
         TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, ITEM_ANY_GROUP, ITEM_ANY, TUNE }
 
     /** What a press did. {@code say} is a line for the child when the press was refused. */
@@ -379,6 +380,7 @@ public final class BuilderFlow {
             case BUILDING -> buildType.isEmpty() ? Step.TUNE : Step.BUILD_TYPE;
             case PICTURE -> pictSubject.isEmpty() ? Step.TUNE : Step.PICT_SUBJECT;
             case EVENT -> eventMotion.isEmpty() ? Step.TUNE : Step.EVENT_MOTION;
+            case GO_TO -> Step.GO_WHERE;
             default -> Step.TUNE;
         };
     }
@@ -422,6 +424,7 @@ public final class BuilderFlow {
             case WHEN -> when.isEmpty() ? null : when;
             case WHO -> who.isEmpty() ? null : who;
             case DOES -> does.isEmpty() ? null : does;
+            case GO_WHERE -> from.isEmpty() ? null : from;
             default -> null;
         };
     }
@@ -480,6 +483,7 @@ public final class BuilderFlow {
         KIND_TILES.put(BuilderSpec.Kind.RULE, new String[] {"A new world rule", "minecraft:writable_book"});
         // last, so no older kind's tile moves
         KIND_TILES.put(BuilderSpec.Kind.SUPPLIES, new String[] {"Supplies", "minecraft:chest"});
+        KIND_TILES.put(BuilderSpec.Kind.GO_TO, new String[] {"Go somewhere", "minecraft:compass"});   // A7, last
     }
 
     static final Map<String, String> POWER_WORDS = Map.of(
@@ -564,6 +568,7 @@ public final class BuilderFlow {
             case DOES -> PickPage.of("What happens?", doesTiles(), true);
             case SUPPLY_CATEGORY -> PickPage.of("What do you need?", withFind(supplyCategoryTiles()), true);
             case SUPPLY_WHAT -> PickPage.of("Which one?", supplyTiles(), true);
+            case GO_WHERE -> PickPage.of("Where to?", goToTiles(), true);
             case TURN_FROM -> multi(BuilderTurnInto.FROM_TITLE, withFind(turnFromTiles()), null);   //
             case TURN_TO -> PickPage.of(BuilderTurnInto.TO_TITLE, withFind(turnToTiles()), true);
             case TUNE -> throw new IllegalStateException("the tune step is a dialog, not a page");
@@ -713,6 +718,7 @@ public final class BuilderFlow {
                 case PICTURE -> !subjectIds().isEmpty();             //: and a picture
                 case EVENT -> !eventMotionTiles().isEmpty();         //: and an event
                 case SUPPLIES -> !supplyCategoryTiles().isEmpty();   //
+                case GO_TO -> !goToTiles().isEmpty();
                 default -> !fromIds(k).isEmpty();
             };
             if (allow.kinds().contains(k) && any) {
@@ -730,7 +736,7 @@ public final class BuilderFlow {
             case BUILDING -> "buildings/";
             case PICTURE -> "pictures/";
             case EVENT -> "events/";
-            case RULE, SUPPLIES -> "";
+            case RULE, SUPPLIES, GO_TO -> "";
         };
         List<String> out = new ArrayList<>();
         if (dir.isEmpty()) {
@@ -982,6 +988,17 @@ public final class BuilderFlow {
         for (BuilderSupplies.Supply s : BuilderSupplies.in(category)) {
             if (allow.offers(s)) {
                 out.add(PickPage.Tile.of(s.catalogueId(), s.item(), s.label()));
+            }
+        }
+        return out;
+    }
+
+    /** A7: the places this world lets a Go-to make take him ({@link BuilderGoTo}), as {@code place:jungle}. */
+    List<PickPage.Tile> goToTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        for (String id : BuilderGoTo.ids()) {
+            if (allow.ids().contains(id)) {
+                out.add(PickPage.Tile.of(id, BuilderGoTo.icon(id), BuilderGoTo.label(id)));
             }
         }
         return out;
@@ -1356,6 +1373,9 @@ public final class BuilderFlow {
     }
 
     String iconFor(String preset) {
+        if (preset.startsWith(BuilderGoTo.PREFIX)) {   //: a place to go is its own icon (a compass if none)
+            return BuilderGoTo.icon(preset);
+        }
         if (Catalogue.prefix(preset).equals("mob")) {   //: a real animal is its own spawn egg (paper if none)
             return mobIcon(Catalogue.bare(preset));
         }
@@ -1669,6 +1689,7 @@ public final class BuilderFlow {
                 case PICT_BACKGROUND -> Step.PICT_SUBJECT;
                 case SUPPLY_CATEGORY -> Step.KIND;   //
                 case SUPPLY_WHAT -> Step.SUPPLY_CATEGORY;
+                case GO_WHERE -> Step.KIND;   // A7
                 case WHO -> Step.WHEN;
                 case DOES -> mobTrigger() ? Step.WHO : Step.WHEN;
                 default -> step;
@@ -1710,6 +1731,7 @@ public final class BuilderFlow {
                     case PICTURE -> Step.PICT_SUBJECT;      //
                     case EVENT -> Step.EVENT_MOTION;         //
                     case SUPPLIES -> Step.SUPPLY_CATEGORY;   //
+                    case GO_TO -> Step.GO_WHERE;             // A7
                     default -> Step.FROM;
                 };
             }
@@ -1989,6 +2011,13 @@ public final class BuilderFlow {
             }
             case SUPPLY_WHAT -> {
                 if (supplyTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("That isn't on this world's Builder.");
+                }
+                from = id;
+                step = Step.TUNE;
+            }
+            case GO_WHERE -> {   // A7
+                if (goToTiles().stream().noneMatch(t -> t.id().equals(id))) {
                     return refused("That isn't on this world's Builder.");
                 }
                 from = id;
@@ -2372,6 +2401,9 @@ public final class BuilderFlow {
         if (eventMadeUp()) {
             return BuilderEvents.title(eventMotion, eventWhat);
         }
+        if (kind == BuilderSpec.Kind.GO_TO) {
+            return BuilderGoTo.label(from);   // A7: "A jungle"
+        }
         if (supply() != null) {
             return supply().label();   //: "Oak logs"
         }
@@ -2451,7 +2483,7 @@ public final class BuilderFlow {
                 && !realAnimal()   //: a real cow is the game's own size
                 && kind != BuilderSpec.Kind.ITEM
                 && kind != BuilderSpec.Kind.MACHINE && kind != BuilderSpec.Kind.MAGIC_BLOCK
-                && kind != BuilderSpec.Kind.SUPPLIES;
+                && kind != BuilderSpec.Kind.SUPPLIES && kind != BuilderSpec.Kind.GO_TO;
         // a ready-made building is offered only the sizes measured to work (BuilderSizes); one size, no slider.
         List<Integer> sizes = sizes();
         int lo = sizes.get(0);
@@ -2570,6 +2602,7 @@ public final class BuilderFlow {
         in.removeIf(java.util.Objects::isNull);
         String title = editOf != null ? "Change your " + (prior.name().isEmpty() ? pickedLabel() : prior.name())
                 : kind == BuilderSpec.Kind.RULE ? "Your new rule"
+                : kind == BuilderSpec.Kind.GO_TO ? "Go to " + BuilderGoTo.said(from)
                 : supply != null || realAnimal() ? "Your " + pickedLabel().toLowerCase(Locale.ROOT) : "Tune your " + pickedLabel();
         List<TuneDialog.Line> lines = readyType() == null ? List.of()
                 : BuilderSizes.lines(readyType()).stream().map(TuneDialog.Line::new).toList();

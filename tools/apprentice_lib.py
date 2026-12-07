@@ -63,6 +63,42 @@ def content_entries():
 # never a refused one (BuilderFind.refused) nor a material whose block and item differ (TurnInto.MATERIALS: the To page
 # names those). The Java twins are BuilderTree.foundTurn, BuilderTurnInto.facts and Apprentice.foundMaterial.
 TURN_FOUND = {"turn_from": "turnfrom:found:", "turn_to": "turnto:found:"}
+# #3043 A7(b): "what do I do now?" typed into the wish box, answered from his goal list. The twin of
+# wishbuilder/ApprenticeGuide (same spellings, same pattern; both held to src/test/resources/apprentice/guide-asks.json).
+GUIDE_SPELT = {"wat": "what", "wut": "what", "wht": "what", "whta": "what", "waht": "what", "whatt": "what",
+               "whats": "what is", "wats": "what is", "wuts": "what is", "im": "i am", "nxt": "next", "nex": "next",
+               "nexxt": "next", "nxet": "next", "stuk": "stuck", "stcuk": "stuck", "shud": "should", "shoud": "should",
+               "shold": "should", "sposed": "supposed", "suposed": "supposed", "supossed": "supposed", "sopposed": "supposed",
+               "supposd": "supposed", "du": "do", "dew": "do", "noe": "now", "nw": "now", "i'm": "i am", "what's": "what is"}
+_G_FILL = "(?:moddy|please|pls|plz|ok|okay|so|um|umm|hey|help|help me|now|then|here|again)"
+_G_WHEN = "(?: now| next| then| here| after this| after that)?"
+_G_CORE = ("(?:what (?:do|should|can|shall|must) i do" + _G_WHEN
+           + "|what (?:do|should) i do (?:now|next) moddy"
+           + "|what (?:is|comes) next"
+           + "|what now|what next"
+           + "|what (?:am|was) i supposed to do" + _G_WHEN
+           + "|what (?:do|should) i (?:have|need|got) to do" + _G_WHEN
+           + "|what is my (?:next )?goal"
+           + "|where (?:do|should) i go" + _G_WHEN
+           + "|i am stuck(?: what (?:do|should) i do" + _G_WHEN + ")?)")
+_G_ASKS = re.compile("(?:" + _G_FILL + " )*" + _G_CORE + "(?: " + _G_FILL + ")*")
+
+
+def guide_canon(words):
+    out = []
+    for t in re.split(r"[^a-z']+", (words or "").lower().replace("\u2019", "'")):
+        t = t.strip("'")
+        if t:
+            out.append(GUIDE_SPELT.get(t, t.replace("'", "")))
+    return " ".join(out)
+
+
+def asks_next(words):
+    """True when the WHOLE wish asks what to do next (ApprenticeGuide.asks)."""
+    c = guide_canon(words)
+    return bool(c) and _G_ASKS.fullmatch(c) is not None
+
+
 REFUSED_WORDS = {"portal", "spawner", "bedrock", "chest", "barrel", "hopper", "dispenser", "dropper", "shulker", "command",
                  "structure", "jigsaw", "barrier", "debug", "spawn", "vault", "beacon"}   # 2401: not "egg"; not "void"
 REFUSED_IDS = {"water", "lava", "fire", "soul_fire", "bubble_column", "end_portal_frame", "reinforced_deepslate",
@@ -580,6 +616,8 @@ def tile(tree, pick):
         if bits:
             s += ": " + ", ".join(bits)
         return s + (f" ({temper})" if temper and temper != "friendly" else "")
+    if k == "go_to":   # "Go to a jungle" (ApprenticeWords)
+        return f"Go to {low(lab('from')[0])}"
     if k == "supplies":   # 2182: "16 oak logs" (ApprenticeWords/BuilderSupplies.words own the real wording)
         e = tree.entry(k, f, "from", (full.get("from") or [""])[0]) or {}
         facts = e.get("facts", {})
