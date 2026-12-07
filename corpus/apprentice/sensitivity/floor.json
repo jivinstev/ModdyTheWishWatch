@@ -25,7 +25,7 @@
   "why": "maintainers, 2026-11-25: accepted; 1 of 3634 own-words cases changed (s07272), toward the wanted pick (material blocklook:ice added to the top tile); a new corpus case from the rebuilt tree, not the new strength picks"
  },
  "samePicks": {
-  "against": "main at dedafbdb7",
+  "against": "main at 6533fa794",
   "hybrid own.top1": 0.9813,
   "hybrid varied.top1": 0.7102,
   "own.top1": 0.9813

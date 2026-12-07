@@ -852,7 +852,7 @@ public final class BuilderTree {
         BuilderFlow f = at(allow, presets, BuilderSpec.Kind.GO_TO);
         List<Entry> from = new ArrayList<>();
         for (PickPage.Tile t : f.goToTiles()) {
-            from.add(new Entry(t.id(), t.label(), words(BuilderVocab.PLACES, BuilderGoTo.word(t.id())), Map.of(), Map.of()));
+            from.add(new Entry(t.id(), t.label(), words(BuilderVocab.PLACES, BuilderGoTo.key(t.id())), Map.of(), Map.of()));
         }
         if (from.isEmpty()) {
             return null;

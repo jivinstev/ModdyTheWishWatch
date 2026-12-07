@@ -693,6 +693,10 @@ public final class BuilderMakeGameTest {
             };
             // A7: he stands in the kind of place he asked to go to (a biome: the biome under his feet is one of its).
             case GO_TO -> () -> {
+                if (BuilderGoTo.dimension(spec.from()) != null) {   // a dimension: he is in it
+                    String in = child.level().dimension().location().toString();
+                    return in.equals(BuilderGoTo.dimension(spec.from())) ? null : "he is in " + in;
+                }
                 var t = com.moddingfromamod.item.LocateTargets.of(BuilderGoTo.word(spec.from()));
                 var here = child.level().getBiome(child.blockPosition());
                 for (String id : t.ids()) {

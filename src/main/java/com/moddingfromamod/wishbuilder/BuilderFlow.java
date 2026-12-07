@@ -1373,7 +1373,7 @@ public final class BuilderFlow {
     }
 
     String iconFor(String preset) {
-        if (preset.startsWith(BuilderGoTo.PREFIX)) {   //: a place to go is its own icon (a compass if none)
+        if (preset.startsWith(BuilderGoTo.PREFIX) || preset.startsWith(BuilderGoTo.DIM)) {   //: a place to go is its own icon (a compass if none)
             return BuilderGoTo.icon(preset);
         }
         if (Catalogue.prefix(preset).equals("mob")) {   //: a real animal is its own spawn egg (paper if none)

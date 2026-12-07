@@ -76,6 +76,10 @@ public final class BuilderVocab {
             Map.entry("badlands", List.of("badlands", "mesa", "red desert")),
             Map.entry("swamp", List.of("swamp", "swamps", "marsh", "bog")),
             Map.entry("snow", List.of("snowy place", "snow", "snowy", "ice land", "winter land", "frozen land")),
+            // the game's own dimensions (BuilderGoTo.DIMS), keyed by their path
+            Map.entry("the_nether", List.of("the nether", "nether", "nether world", "the nether world")),
+            Map.entry("the_end", List.of("the end", "end dimension", "the end dimension", "end world", "ender dragon island")),
+            Map.entry("overworld", List.of("the overworld", "overworld", "normal world", "regular world")),
             Map.entry("mushroom_island", List.of("mushroom island", "mushroom fields", "mooshroom island", "mushroom land")),
             Map.entry("cherry_grove", List.of("cherry grove", "cherry blossom", "cherry trees", "pink forest")),
             Map.entry("cave", List.of("cave", "caves", "underground")),
