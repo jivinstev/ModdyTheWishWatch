@@ -5931,24 +5931,28 @@
    },
    {
     "arg": "",
+    "attempts": 1,
     "deps": [],
     "dirs": [],
     "dispatched": "2026-12-08T20:23:04Z",
     "extra": {},
-    "finished": "2026-12-08T08:36:33Z",
+    "finished": "2026-12-08T22:24:24Z",
     "fixes": 0,
     "fork": "",
-    "host": "vm",
     "id": "round:review",
     "kind": "agent",
     "lock": false,
-    "note": "re-queued: ModdyTheWishWatch@1.21.10:release was retried after the review ran",
+    "note": "failed: Stopped at step 1: `promotion-notify.py build` never finished. Steps 2 and 3 (publish the page, post the comment) were not run. No comment was posted on jivinstev/ModdyTheWishWatch#413.",
     "phase": "overhead",
-    "pstart": "2324",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "fixed": [],
+     "summary": "/home/user/round/summaries/round_review.md"
+    },
     "review": true,
     "started": "2026-12-08T20:23:04Z",
-    "status": "running",
+    "status": "pending",
     "step": "promote-review",
     "version": ""
    },
@@ -5980,5 +5984,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T22:23:21Z"
+ "updated_at": "2026-12-08T22:24:24Z"
 }
