@@ -2849,20 +2849,23 @@
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-08T21:07:48Z",
+    "finished": "2026-12-08T22:05:26Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:pr",
     "kind": "tool",
     "lock": false,
-    "note": "code committed after the gated commit 6ae2e1832f39 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
+    "note": "#423 (keep-current/2026-12-08-26.2 -> neoforge-26.2)",
     "phase": "overhead",
     "resets": 1,
     "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_pr.log"
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_pr.log",
+     "pr": 423,
+     "sha": "19a4965db3cc7863934ae72efa240fa371cba8b4",
+     "work": "keep-current/2026-12-08-26.2"
     },
-    "started": "2026-12-08T21:07:47Z",
-    "status": "pending",
+    "started": "2026-12-08T22:05:20Z",
+    "status": "ok",
     "step": "pr",
     "version": "26.2"
    },
@@ -5956,5 +5959,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T22:05:16Z"
+ "updated_at": "2026-12-08T22:05:26Z"
 }
