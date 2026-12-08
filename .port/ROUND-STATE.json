@@ -1588,14 +1588,19 @@
     "extra": {
      "libraries": []
     },
+    "finished": "2026-12-08T08:46:31Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:freeze",
     "kind": "tool",
     "lock": false,
+    "note": "freeze moved, 62dafaf031a5; 32 reviewed change(s) recorded",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_freeze.log"
+    },
+    "started": "2026-12-08T08:46:30Z",
+    "status": "ok",
     "step": "freeze",
     "version": "1.21.11"
    },
@@ -5227,5 +5232,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T08:46:26Z"
+ "updated_at": "2026-12-08T08:46:31Z"
 }
