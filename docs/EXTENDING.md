@@ -109,6 +109,7 @@ test world below does, with a toy formula of its own).
     whatever else it carries, so a world can leave vehicles out of a fight.
   - `travels`: takes him off his own base (a Go-to trip to a place found by search, or to a dimension);
   - `other_dimension`: takes him to another dimension.
+  - `visits_player`: takes him to another player.
 - **`numbers`**, measured, in real game units, the unit in the name (`MakeFacts.NUMBERS`). Read one with
   `facts.number(name)`, an `OptionalDouble`: a number is there only where the make really carries it, and **absent
   means not known, never 0**. The names are a stable vocabulary: additive only, never renamed or given another unit
@@ -306,7 +307,8 @@ the limits the world gave.
 - **The world's rules come first** (`world/RuleMakes`): before any `WorldMakes` is asked, a make whose tags say it does
   something the world's rules file denies is hidden, everywhere a make is offered or started: `world_rule` where a
   rule for the whole world is denied, `travels` where a wish must stay on his own base, `other_dimension` where other
-  dimensions are. So a world never lists the kinds it leaves out: it states its rules. Your `WorldMakes` can lock or
+  dimensions are, `visits_player` where its `player_reach` is not open (a world that says nothing is open, unless it
+  keeps a wish on his own base). So a world never lists the kinds it leaves out: it states its rules. Your `WorldMakes` can lock or
   fit what the rules leave, never bring back what they hide.
 - **Which one is asked:** the running world module's own, when `WorldModule.makes()` returns one, else the first
   registered `WorldMakes`, else the default (as with `WishCharge`).

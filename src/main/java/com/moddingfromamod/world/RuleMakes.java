@@ -17,7 +17,9 @@ import com.moddingfromamod.wishbuilder.MakeFacts;
  * <ul>
  *   <li>{@link MakeFacts#WORLD_RULE} (a Builder rule, which holds for every player) ← a rule for the whole world;</li>
  *   <li>{@link MakeFacts#TRAVELS} (a trip off his base) ← outside his own base;</li>
- *   <li>{@link MakeFacts#OTHER_DIMENSION} ← the Nether and the End.</li>
+ *   <li>{@link MakeFacts#OTHER_DIMENSION} ← the Nether and the End;</li>
+ *   <li>{@link MakeFacts#VISITS_PLAYER} ← a {@code player_reach} that is not open (the same rule a {@code tp} to him
+ *       answers to).</li>
  * </ul>
  * A world module's own answer ({@code WorldMakes}) comes after this one: it can lock or fit what the rules leave, never
  * bring back what they hide. Pure.
@@ -45,7 +47,7 @@ public final class RuleMakes {
 
     /** The tags of {@code facts} that {@code rules} take off the menus (empty: none). */
     public static List<String> hiddenBy(WorldRules rules, MakeFacts facts) {
-        if (rules == null || facts == null || !rules.deniesAnything()) {
+        if (rules == null || facts == null) {
             return List.of();
         }
         return facts.tags().stream().filter(t -> hides(rules, t)).toList();
@@ -53,10 +55,13 @@ public final class RuleMakes {
 
     /** Do these rules take anything off the menus at all? (A world that denies none of the table's effects: no.) */
     public static boolean hidesAny(WorldRules rules) {
-        return rules != null && HIDES.keySet().stream().anyMatch(t -> hides(rules, t));
+        return rules != null && (HIDES.keySet().stream().anyMatch(t -> hides(rules, t)) || hides(rules, MakeFacts.VISITS_PLAYER));
     }
 
     private static boolean hides(WorldRules rules, String tag) {
+        if (MakeFacts.VISITS_PLAYER.equals(tag)) {   // another player: the world's player_reach rule
+            return rules.playerReach() != com.moddingfromamod.agent.PlayerReach.Mode.OPEN;
+        }
         Set<WorldEffect> by = HIDES.get(tag);
         return by != null && by.stream().anyMatch(rules::denies);
     }

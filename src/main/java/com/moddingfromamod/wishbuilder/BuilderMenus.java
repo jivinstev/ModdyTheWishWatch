@@ -155,6 +155,48 @@ public final class BuilderMenus {
         return true;
     }
 
+    /** The other players online now, by name: a camera or any service client is never one. */
+    public static List<String> othersOf(ServerPlayer p) {
+        List<String> out = new ArrayList<>();
+        for (ServerPlayer o : p.getServer().getPlayerList().getPlayers()) {
+            if (!o.getUUID().equals(p.getUUID()) && com.moddingfromamod.marshal.PlayerKind.isChild(o.getUUID())) {
+                out.add(o.getScoreboardName());
+            }
+        }
+        out.sort(String.CASE_INSENSITIVE_ORDER);
+        return out;
+    }
+
+    /**
+     * "take me to Sam" typed into the wish box, where Sam is playing here now: the "Players" page narrowed to the
+     * players those words name, where he picks one and goes (whether he may is the world's {@code player_reach}, which
+     * also takes the page off where it is not open). False when the words name nobody online.
+     */
+    public static boolean openPlayers(ServerPlayer p, BuilderSettings settings, String said) {
+        if (!settings.enabled() || !settings.allow().kinds().contains(BuilderSpec.Kind.GO_TO) || said == null) {
+            return false;
+        }
+        List<String> named = new ArrayList<>();
+        for (String n : othersOf(p)) {
+            if (n.equalsIgnoreCase(said.replace(" ", "")) || ApprenticeVisit.names(said, n)) {
+                named.add(n);
+            }
+        }
+        if (named.isEmpty()) {
+            return false;
+        }
+        BuilderFlow flow = new BuilderFlow(settings.allow(), LibraryPresets.SHIPPED);
+        flow.press(BuilderSpec.Kind.GO_TO.id());
+        flow.playersTo(named);
+        flow.press(BuilderGoTo.PLAYERS_ID);
+        if (flow.step() != BuilderFlow.Step.GO_PLAYERS) {
+            return false;
+        }
+        FLOWS.put(p.getUUID(), flow);
+        show(p, flow);
+        return true;
+    }
+
     /**
      * #401: "take me to the sky temple" typed into the wish box, where the words name an installed mod's place this
      * world offers: the "Places from mods" page narrowed to the ones they name, where he picks it and goes. False when
@@ -486,6 +528,9 @@ public final class BuilderMenus {
         }
         if (flow.wantsMine()) {
             flow.mineTo(mineOf(p.getUUID().toString()));   // A7: his own standing buildings, for "My things"
+        }
+        if (flow.wantsPlayers()) {
+            flow.playersTo(othersOf(p));   // the other players online, for "Players"
         }
         LOGGER.info("builder page {} {}", flow.step().name().toLowerCase(java.util.Locale.ROOT), p.getGameProfile().getName());
         PickPage page = flow.page();

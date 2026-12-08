@@ -255,6 +255,9 @@ public final class ApprenticeService {
             return false;   // #3043 A7: "take me to my castle": his own things, where he picks it and goes
         }
         String place = com.moddingfromamod.wishbuilder.ApprenticeVisit.placeTarget(words);
+        if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openPlayers(p, settings, place)) {
+            return false;   // "take me to Sam": another player playing here, where he picks and goes
+        }
         if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openModPlaces(p, settings, place)) {
             return false;   // #401: "take me to the sky temple": a mod's place, where he picks it and goes
         }

@@ -28,7 +28,11 @@ import com.moddingfromamod.item.LocateTargets;
  * <p>His creatures (#401): {@code own:creature:<uuid>} on "My things", where one of his is standing now; the lowering is
  * {@code take_me_to} with {@code creature}.
  *
- * <p>Left out: another player (that is the compass's, behind the world's {@code player_reach}), and the places a search
+ * <p>Another player (core #401 follow-up): {@code player:<name>} on the "Players" page, the players online now; the
+ * lowering is {@code take_me_to} with {@code player}, which the world's {@code player_reach} rule allows or refuses,
+ * as it does a {@code tp} to him.
+ *
+ * <p>Left out, before that: another player (that is the compass's, behind the world's {@code player_reach}), and the places a search
  * of the overworld can never find (a nether fortress, a bastion: another dimension). Pure: no Minecraft type.
  */
 public final class BuilderGoTo {
@@ -64,6 +68,18 @@ public final class BuilderGoTo {
         String b = own(id);
         String n = b == null || id.equals(ANY_OWN) ? null : ownNames.apply(b);
         return n == null || n.isBlank() ? null : n.strip();
+    }
+
+    /** Another player: {@code player:<name>}. Not a catalogue pick: the "Players" page lists who is online. */
+    public static final String PLAYER = "player:";
+    /** The "Players" tile on the Where to? page: a page control, never a make. */
+    public static final String PLAYERS_ID = "place:players";
+    /** Stands for "another player" while the menus are walked with no player ({@code BuilderPageFacts}). */
+    public static final String ANY_PLAYER = PLAYER + "*";
+
+    /** The player a pick names ({@code player:Sam} -> {@code Sam}), or null. */
+    public static String player(String id) {
+        return id != null && id.startsWith(PLAYER) && id.length() > PLAYER.length() ? id.substring(PLAYER.length()) : null;
     }
 
     /** One of his creatures on "My things": {@code own:creature:<its uuid>} (#401). */
@@ -204,7 +220,7 @@ public final class BuilderGoTo {
 
     /** True when {@code id} is somewhere a Go-to make can take him. */
     public static boolean offered(String id) {
-        return word(id) != null || dimension(id) != null || own(id) != null || structure(id) != null;
+        return word(id) != null || dimension(id) != null || own(id) != null || structure(id) != null || player(id) != null;
     }
 
     /** The key of a pick's words in {@link BuilderVocab#PLACES}: the compass's word, or the dimension's path. */
@@ -217,6 +233,9 @@ public final class BuilderGoTo {
         if (own(id) != null) {
             String n = ownName(id);
             return n == null ? "My things" : "My " + n;
+        }
+        if (player(id) != null) {
+            return ANY_PLAYER.equals(id) ? "Another player" : player(id);
         }
         if (DIMS.containsKey(id)) {
             String said = DIMS.get(id)[1];
@@ -241,6 +260,9 @@ public final class BuilderGoTo {
         if (MODS_ID.equals(id)) {
             return "minecraft:filled_map";
         }
+        if (PLAYERS_ID.equals(id) || player(id) != null) {
+            return "minecraft:player_head";
+        }
         if (creature(id) != null) {
             return "minecraft:lead";
         }
@@ -262,6 +284,10 @@ public final class BuilderGoTo {
         Map<String, String> out = new LinkedHashMap<>();
         if (creature(id) != null) {
             out.put("creature", creature(id));
+            return out;
+        }
+        if (player(id) != null) {
+            out.put("player", player(id));
             return out;
         }
         if (own(id) != null) {
@@ -288,6 +314,9 @@ public final class BuilderGoTo {
         }
         if (DIMS.containsKey(id)) {
             return DIMS.get(id)[1];
+        }
+        if (player(id) != null) {
+            return ANY_PLAYER.equals(id) ? "another player" : player(id);
         }
         if (modPlace(id) != null) {
             return modPlace(id).label().toLowerCase(Locale.ROOT);

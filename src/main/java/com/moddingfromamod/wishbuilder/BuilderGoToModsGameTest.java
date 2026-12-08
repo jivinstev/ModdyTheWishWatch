@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
  * tools. A structure a mod adds is searched in the dimension it stands in (this server has no mod with structures, so a
  * Nether fortress stands in for one, handed in as an installed place; and it generates no structures, so the search
  * itself answers a spot): he lands in the Nether, on ground, where it was found. And
- * one of his creatures, forty blocks off, on "My things": he lands beside it.
+ * one of his creatures, with him forty blocks off, on "My things": he lands beside it.
  *
  * <p>Was: #3043 A7: a Go-to make to another dimension, made through the Builder's own menus and {@link BuilderMake#run} with
  * the real tools. "The Nether" lands him in the Nether on ground he can stand on (not in lava, not in a wall), and "the
@@ -53,12 +53,19 @@ public final class BuilderGoToModsGameTest {
                 pet[0] = BuilderAbilityGameTest.onServer(server, () -> {
                     var cow = net.minecraft.world.entity.EntityType.COW.create(helper.getLevel(),
                             net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-                    cow.setPos(at.getX() + 40.5, at.getY(), at.getZ() + 0.5);
+                    cow.setPos(at.getX() + 2.5, at.getY(), at.getZ() + 2.5);   // in the test's own, loaded, area
                     cow.setNoAi(true);
-                    helper.getLevel().addFreshEntity(cow);
+                    if (!helper.getLevel().addFreshEntity(cow)) {
+                        return null;
+                    }
                     com.moddingfromamod.mob.PetBehaviours.claim(cow, p.getUUID());
+                    p.teleportTo(at.getX() + 40.5, at.getY() + 10, at.getZ() + 0.5);   // and he is forty blocks off
                     return (net.minecraft.world.entity.Mob) cow;
                 }).get(10, TimeUnit.SECONDS);
+                if (pet[0] == null) {
+                    wrong.add("the cow could not be put in the world");
+                    return;
+                }
                 BuilderFlow mine = new BuilderFlow(allow, LibraryPresets.SHIPPED);
                 mine.press("go_to");
                 mine.mineTo(BuilderAbilityGameTest.onServer(server, () -> BuilderMenus.mineOf(p.getUUID().toString()))

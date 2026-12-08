@@ -309,8 +309,9 @@ class BuilderTreeTest {
                 // the go-to kind opens on where to go, the place form's "from" slot.
                 assertEquals(BuilderFlow.Step.GO_WHERE, f.step());
                 Set<String> places = new TreeSet<>();
-                // "My things" is the page's own control (his buildings, worked out when it opens), no place
-                f.page().tiles().stream().filter(t -> !t.id().equals(BuilderGoTo.MINE_ID)).forEach(t -> places.add(t.id()));
+                // "My things" and "Players" are the page's own controls (worked out when it opens), no place
+                f.page().tiles().stream().filter(t -> !t.id().equals(BuilderGoTo.MINE_ID) && !t.id().equals(BuilderGoTo.PLAYERS_ID))
+                        .forEach(t -> places.add(t.id()));
                 Set<String> inTree = new TreeSet<>();
                 k.form("place").slot("from").entries().forEach(e -> inTree.add(e.id()));
                 assertEquals(places, inTree, "go_to: the places its page shows");
