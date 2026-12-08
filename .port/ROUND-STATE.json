@@ -4441,17 +4441,19 @@
     "id": "Moddy-Worlds@1.21.11:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
+    "note": "runs again: code committed after the gated commit 9c35a718744e (.port/1.21.10/INVENTORY-CHECK.json, .port/1.21.10/branch.properties, .port/INVENTORY.json): the gates run again before the push",
     "phase": "overhead",
     "result": {
      "ci_record": true,
      "gated_at": 1796758810.5207255,
      "gated_head": "9c35a718744eb8bd83883ff4ce3cac3c8d97f0f2",
      "head_after": "9c35a718744eb8bd83883ff4ce3cac3c8d97f0f2",
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_gates.log"
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_gates.log",
+     "regated_for": "8a2f7485540cefe24fedc29d60b800bf7adcdcdb",
+     "regated_from": "9c35a718744eb8bd83883ff4ce3cac3c8d97f0f2"
     },
     "started": "2026-12-08T19:40:10Z",
-    "status": "ok",
+    "status": "pending",
     "step": "gates",
     "version": "1.21.11"
    },
@@ -4525,13 +4527,19 @@
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-08T19:58:44Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:pr",
     "kind": "tool",
     "lock": false,
+    "note": "code committed after the gated commit 9c35a718744e (.port/1.21.10/INVENTORY-CHECK.json, .port/1.21.10/branch.properties, .port/INVENTORY.json): the gates run again before the push",
     "phase": "overhead",
-    "result": {},
+    "resets": 1,
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_pr.log"
+    },
+    "started": "2026-12-08T19:58:44Z",
     "status": "pending",
     "step": "pr",
     "version": "1.21.11"
@@ -5738,5 +5746,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T19:58:41Z"
+ "updated_at": "2026-12-08T19:58:44Z"
 }
