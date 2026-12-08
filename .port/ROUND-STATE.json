@@ -1537,21 +1537,46 @@
     ],
     "dispatched": "2026-12-08T14:01:37Z",
     "extra": {},
-    "finished": "2026-12-08T08:37:59Z",
+    "finished": "2026-12-08T14:19:20Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:fix",
     "kind": "agent",
     "lock": false,
-    "note": "runs (standing answer: S2 at the version being worked)",
+    "note": "ok",
     "phase": "review",
-    "pstart": "2625",
     "regressions": [
      "review-1.21.11 S2 corpus/apprentice/content-index.json's mobs section lacks 1.21.11's four new creatures, so ContentIndexGameTest fails the release's full tier (as 0d76440e fixed on 1.21.10)"
     ],
+    "result": {
+     "blocking": [],
+     "commits": [
+      "08ce15be"
+     ],
+     "findings": [
+      {
+       "failure": "build",
+       "files": [
+        "corpus/apprentice/content-index.json"
+       ],
+       "fixed": "08ce15be",
+       "lowest": "1.21.11",
+       "reach": "normal",
+       "title": "content-index snapshot's mobs section is 1.21.10's on 1.21.11 (lacks camel_husk, nautilus, parched, zombie_nautilus; zombie_horse not hostile)",
+       "visibility": "always",
+       "workaround": "no"
+      }
+     ],
+     "fixed": [
+      [
+       "review-1.21.11",
+       "08ce15be"
+      ]
+     ],
+     "summary": "/home/user/round/summaries/ModdyTheWishWatch@1.21.11_fix.md"
+    },
     "started": "2026-12-08T14:01:37Z",
-    "status": "running",
+    "status": "ok",
     "step": "fix",
     "version": "1.21.11"
    },
@@ -2680,16 +2705,19 @@
     "finished": "2026-12-08T14:17:28Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:sync",
     "kind": "tool",
     "lock": false,
     "note": "fixed by ModdyTheWishWatch@26.3_sync+fix; runs again",
     "phase": "upstream",
+    "pid": 189,
+    "pstart": "2625",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_sync.log"
     },
-    "started": "2026-12-08T14:17:30Z",
-    "status": "pending",
+    "started": "2026-12-08T14:19:00Z",
+    "status": "running",
     "step": "sync",
     "version": "26.3"
    },
@@ -5342,5 +5370,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T14:18:56Z"
+ "updated_at": "2026-12-08T14:19:20Z"
 }
