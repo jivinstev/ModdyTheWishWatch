@@ -5152,18 +5152,24 @@
     "dirs": [],
     "dispatched": "2026-12-08T06:40:18Z",
     "extra": {},
+    "finished": "2026-12-08T08:36:33Z",
     "fixes": 0,
     "fork": "",
-    "host": "vm",
     "id": "round:review",
     "kind": "agent",
     "lock": false,
+    "note": "blocked: Comment: https://github.com/jivinstev/ModdyTheWishWatch/issues/413#issuecomment-7511114054",
     "phase": "overhead",
-    "pstart": "701967",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "fixed": [],
+     "not_ok": 3,
+     "summary": "/home/user/round/summaries/round_review.md"
+    },
     "review": true,
     "started": "2026-12-08T06:40:18Z",
-    "status": "running",
+    "status": "blocked",
     "step": "promote-review",
     "version": ""
    },
@@ -5195,5 +5201,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T08:32:48Z"
+ "updated_at": "2026-12-08T08:36:33Z"
 }
