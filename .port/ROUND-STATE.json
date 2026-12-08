@@ -2568,13 +2568,13 @@
     "id": "ModdyTheWishWatch@26.2:reviewref",
     "kind": "tool",
     "lock": false,
-    "note": "the version has its own work this round: a fresh review",
+    "note": "runs again: code committed after the gated commit 6ae2e1832f39 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_reviewref.log"
     },
     "started": "2026-12-08T14:17:26Z",
-    "status": "ok",
+    "status": "pending",
     "step": "reviewref",
     "version": "26.2"
    },
@@ -2594,7 +2594,7 @@
     "id": "ModdyTheWishWatch@26.2:review",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
+    "note": "runs again: code committed after the gated commit 6ae2e1832f39 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "review",
     "result": {
      "blocking": [],
@@ -2606,7 +2606,7 @@
      "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.2_review.md"
     },
     "started": "2026-12-08T14:17:30Z",
-    "status": "ok",
+    "status": "pending",
     "step": "review",
     "version": "26.2"
    },
@@ -2625,10 +2625,10 @@
     "id": "ModdyTheWishWatch@26.2:fix",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
+    "note": "runs again: code committed after the gated commit 6ae2e1832f39 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "fix",
     "version": "26.2"
    },
@@ -2647,10 +2647,10 @@
     "id": "ModdyTheWishWatch@26.2:recheck",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
+    "note": "runs again: code committed after the gated commit 6ae2e1832f39 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "recheck",
     "version": "26.2"
    },
@@ -2669,7 +2669,7 @@
     "id": "ModdyTheWishWatch@26.2:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 6ae2e1832f39 before, records 389e1be8a67a",
+    "note": "runs again: code committed after the gated commit 6ae2e1832f39 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "overhead",
     "result": {
      "ci_record": true,
@@ -2677,10 +2677,12 @@
      "gated_at": 1796740622.623161,
      "gated_head": "6ae2e1832f3927011a8c9f7b503c7cdd57d18fa1",
      "head_after": "389e1be8a67a8206281d7dc1364219d05255399d",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_gates.log"
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_gates.log",
+     "regated_for": "b363997b3d9761c7cac5facd07590c76a2687db8",
+     "regated_from": "6ae2e1832f3927011a8c9f7b503c7cdd57d18fa1"
     },
     "started": "2026-12-08T14:37:02Z",
-    "status": "ok",
+    "status": "pending",
     "step": "gates",
     "version": "26.2"
    },
@@ -2795,13 +2797,19 @@
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
     "extra": {},
+    "finished": "2026-12-08T21:07:48Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:pr",
     "kind": "tool",
     "lock": false,
+    "note": "code committed after the gated commit 6ae2e1832f39 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "overhead",
-    "result": {},
+    "resets": 1,
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_pr.log"
+    },
+    "started": "2026-12-08T21:07:47Z",
     "status": "pending",
     "step": "pr",
     "version": "26.2"
@@ -2843,6 +2851,7 @@
     "id": "ModdyTheWishWatch@26.2:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
+    "note": "runs again: code committed after the gated commit 6ae2e1832f39 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "overhead",
     "result": {},
     "status": "pending",
@@ -5895,5 +5904,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T21:07:43Z"
+ "updated_at": "2026-12-08T21:07:48Z"
 }
