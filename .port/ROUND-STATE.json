@@ -3085,14 +3085,19 @@
     "extra": {
      "libraries": []
     },
+    "finished": "2026-12-08T15:54:00Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:freeze",
     "kind": "tool",
     "lock": false,
+    "note": "freeze moved, 1e4e6884e823",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_freeze.log"
+    },
+    "started": "2026-12-08T15:54:00Z",
+    "status": "ok",
     "step": "freeze",
     "version": "26.3"
    },
@@ -5679,5 +5684,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T15:53:56Z"
+ "updated_at": "2026-12-08T15:54:00Z"
 }
