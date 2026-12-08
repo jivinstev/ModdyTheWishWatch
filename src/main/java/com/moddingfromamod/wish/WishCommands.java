@@ -267,6 +267,11 @@ public final class WishCommands {
         for (ChildBranch b : plugins.all(ChildBranch.class)) {
             moddy.then(b.branch());
         }
+        // #412: "Moddy can't find me" — anyone, for themselves, on this world
+        moddy.then(Commands.literal(ChildCommands.FINDME)
+                .executes(ctx -> findme(ctx.getSource(), null))
+                .then(Commands.literal("off").executes(ctx -> findme(ctx.getSource(), true)))
+                .then(Commands.literal("on").executes(ctx -> findme(ctx.getSource(), false))));
                 // WHO MADE THIS: the SkyBlock packs' credit, shown only where they run.
         moddy.then(Commands.literal(ChildCommands.CREDITS).executes(ctx -> {
             for (String line : Credits.lines(ctx.getSource().getServer().getPackRepository().getSelectedIds())) {
@@ -275,6 +280,20 @@ public final class WishCommands {
             return 1;
         }));
         return moddy;
+    }
+
+    /** {@code /moddy findme [on|off]}: set (or say) whether other players can find and visit him here. */
+    static int findme(net.minecraft.commands.CommandSourceStack src, Boolean hide) {
+        ServerPlayer p = src.getPlayer();
+        if (p == null) {
+            return 0;
+        }
+        if (hide != null) {
+            com.moddingfromamod.world.Findable.hide(p, hide);
+        }
+        boolean now = com.moddingfromamod.world.Findable.hidden(p);
+        src.sendSuccess(() -> Component.literal(com.moddingfromamod.world.Findable.said(now)), false);
+        return 1;
     }
 
     /**

@@ -97,4 +97,19 @@ class BuilderGoToModsTest {
         f.press("own:creature:1234");
         assertTrue(BuilderAllowlist.REVIEWED.problems(f.spec(Map.of())).isEmpty());
     }
+
+    @Test
+    void myThingsIsOnePageNewestFirst() {
+        BuilderFlow f = new BuilderFlow(BuilderAllowlist.REVIEWED, LibraryPresets.SHIPPED);
+        f.press("go_to");
+        java.util.List<String[]> many = new java.util.ArrayList<>();
+        for (int i = 0; i < 60; i++) {
+            many.add(new String[] {"b_" + i, "Hut " + i});
+        }
+        f.mineTo(many);
+        f.press(BuilderGoTo.MINE_ID);
+        var tiles = f.page().tiles();   // a page of more than MAX_TILES throws
+        assertEquals(com.moddingfromamod.ui.PickPage.MAX_TILES, tiles.size());
+        assertEquals("My Hut 0", tiles.get(0).label());
+    }
 }

@@ -152,7 +152,7 @@ public final class Locate {
         double best = Double.MAX_VALUE;
         for (ServerPlayer o : p.getServer().getPlayerList().getPlayers()) {
             if (o == p || !com.moddingfromamod.marshal.PlayerKind.isChild(o.getUUID())
-                    || o.level() != p.level()) {
+                    || o.level() != p.level() || com.moddingfromamod.world.Findable.hidden(o)) {   // #412
                 continue;
             }
             if (name != null && !o.getScoreboardName().equalsIgnoreCase(name)) {
