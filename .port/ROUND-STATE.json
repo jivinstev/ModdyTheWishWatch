@@ -3216,14 +3216,20 @@
       ".port/1.21.10/shared-renames.tsv"
      ]
     },
+    "finished": "2026-12-08T05:19:19Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:sync",
     "kind": "tool",
     "lock": false,
+    "note": "sync-shared committed 74a8032410cc on neoforge-1.21.10",
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "commit": "74a8032410cc6f753ded6d89f97a765589574d54",
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_sync.log"
+    },
+    "started": "2026-12-08T05:19:18Z",
+    "status": "ok",
     "step": "sync",
     "version": "1.21.10"
    },
@@ -4979,5 +4985,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T05:19:17Z"
+ "updated_at": "2026-12-08T05:19:19Z"
 }
