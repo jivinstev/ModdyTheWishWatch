@@ -5775,17 +5775,32 @@
     ],
     "extra": {},
     "final": true,
-    "finished": "2026-12-08T06:40:52Z",
+    "finished": "2026-12-08T20:49:47Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "re-queued: ModdyTheWishWatch@1.21.10:release was retried after the ledger ran",
+    "note": "0 status update(s), pushed; 2 fix(es) for the default branch (the close lists them); NOT merged this round: 26.1.2, 26.2, 26.3; refused: 2 finding(s) not ledgered: the fork has no .port/KNOWN-ISSUES.json; they are in the jobs' summaries",
     "phase": "overhead",
-    "result": {},
-    "started": "2026-12-08T06:40:18Z",
-    "status": "pending",
+    "result": {
+     "added": [],
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ledger.log",
+     "refused": [
+      "2 finding(s) not ledgered: the fork has no .port/KNOWN-ISSUES.json; they are in the jobs' summaries"
+     ],
+     "unmerged": [
+      "26.1.2",
+      "26.2",
+      "26.3"
+     ],
+     "upstream": [
+      "- f248a6904c 1.21.10: rebuild the behaviour inventory per world (arena/src, isle/src: 11 hooks, all accounted) (1.21.10): version-specific (a file it touches differs on main), kept at its version",
+      "- 81aa7706ec 1.21.10: re-check the INVENTORY row at f248a69 (keep-current round 2026-12-07) (1.21.10): version-specific (a file it touches differs on main), kept at its version"
+     ]
+    },
+    "started": "2026-12-08T20:49:23Z",
+    "status": "ok",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5840,5 +5855,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T20:49:20Z"
+ "updated_at": "2026-12-08T20:49:47Z"
 }
