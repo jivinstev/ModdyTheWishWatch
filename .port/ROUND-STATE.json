@@ -223,7 +223,7 @@
   "week": "2026-12-07"
  },
  "host": "vm",
- "pid": 186,
+ "pid": 26573,
  "schema": 1,
  "state": {
   "allow": [
@@ -2303,7 +2303,16 @@
     "version": "26.1.2"
    },
    {
+    "answers": [
+     {
+      "at": "2026-12-08T20:27:51Z",
+      "job": "fix",
+      "step": "ci",
+      "why": "the owner asked: vanillastage is a known flaky Gate C film; its failed gate-c job was re-run once (run 48147642736 attempt 2) and the run is now green"
+     }
+    ],
     "arg": "",
+    "attempts": 0,
     "deps": [
      "ModdyTheWishWatch@26.1.2:pr"
     ],
@@ -2313,18 +2322,16 @@
     "dispatched": "2026-12-08T20:12:09Z",
     "extra": {},
     "finished": "2026-12-08T20:17:49Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:ci",
     "kind": "tool",
     "lock": false,
-    "note": "ModdyTheWishWatch@26.1.2_ci+fix: blocked: What failed: PR #420 Port CI run 48147642736, job gate-c, step \"Build and the fork's own Gate C\".",
+    "note": "retried at 2026-12-08T20:27:51Z: see the owner's decision in the job",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_ci.log"
-    },
+    "result": {},
     "started": "2026-12-08T20:12:09Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "ci",
     "version": "26.1.2"
    },
@@ -5743,20 +5750,22 @@
     "arg": "",
     "deps": [],
     "dirs": [],
-    "dispatched": "2026-12-08T06:40:18Z",
+    "dispatched": "2026-12-08T20:23:04Z",
     "extra": {},
     "finished": "2026-12-08T08:36:33Z",
     "fixes": 0,
     "fork": "",
+    "host": "vm",
     "id": "round:review",
     "kind": "agent",
     "lock": false,
     "note": "re-queued: ModdyTheWishWatch@1.21.10:release was retried after the review ran",
     "phase": "overhead",
+    "pstart": "2324",
     "result": {},
     "review": true,
-    "started": "2026-12-08T06:40:18Z",
-    "status": "pending",
+    "started": "2026-12-08T20:23:04Z",
+    "status": "running",
     "step": "promote-review",
     "version": ""
    },
@@ -5788,5 +5797,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T20:23:00Z"
+ "updated_at": "2026-12-08T20:27:51Z"
 }
