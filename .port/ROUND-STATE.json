@@ -2904,11 +2904,13 @@
      "jivinstev/ModdyTheWishWatch#26.2",
      "jivinstev/Moddy-Worlds#26.2"
     ],
+    "dispatched": "2026-12-08T22:23:01Z",
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
     "finished": "2026-12-08T22:22:58Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "flaky_retry": "jivinstev/Moddy-Worlds 26.2 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48172493524) is NOT green (Port CI arena (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48174796342): a blocking finding on the library version, which does not merge",
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:depgate:jivinstev/Moddy-Worlds",
@@ -2927,8 +2929,8 @@
       "what": "ModdyTheWishWatch@26.2:depgate:jivinstev/Moddy-Worlds failed (ena (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48174796342): a blocking finding on the library version, which does not merge): run once more, no fixer"
      }
     ],
-    "started": "2026-12-08T22:20:52Z",
-    "status": "failed",
+    "started": "2026-12-08T22:23:01Z",
+    "status": "running",
     "step": "depgate",
     "version": "26.2"
    },
@@ -5978,5 +5980,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T22:22:58Z"
+ "updated_at": "2026-12-08T22:23:21Z"
 }
