@@ -23,9 +23,19 @@ class RuleSwitchPlanTest {
     }
 
     @Test
+    void aLampIsARulesOrAPowers() {
+        assertTrue(RuleSwitchPlan.isLamp(RuleSwitchPlan.recipe("cookie_cloud")));
+        assertTrue(RuleSwitchPlan.isLamp(PowerSwitchPlan.recipe("no_fall_damage")));
+        assertFalse(RuleSwitchPlan.is(PowerSwitchPlan.recipe("no_fall_damage")), "a power's lamp switches no rule");
+        assertFalse(RuleSwitchPlan.isLamp("starter_jump_boots"));
+        assertFalse(RuleSwitchPlan.isLamp("power:"));
+        assertFalse(RuleSwitchPlan.isLamp(null));
+    }
+
+    @Test
     void itsNameAndPictureFollowTheSwitch() {
-        assertEquals("💡 Cookie cloud: on", RuleSwitchPlan.name("cookie_cloud", true));
-        assertEquals("💡 Cookie cloud: off", RuleSwitchPlan.name("cookie_cloud", false));
+        assertEquals("💡 Rule: Cookie cloud (on)", RuleSwitchPlan.name("cookie_cloud", true));
+        assertEquals("💡 Rule: Cookie cloud (off)", RuleSwitchPlan.name("cookie_cloud", false));
         assertEquals("Rain of frogs", RuleSwitchPlan.title("rain-of__frogs"));
         assertEquals("Your rule", RuleSwitchPlan.title("  "));
         assertEquals(RuleSwitchPlan.ICON_ON, RuleSwitchPlan.icon(true));

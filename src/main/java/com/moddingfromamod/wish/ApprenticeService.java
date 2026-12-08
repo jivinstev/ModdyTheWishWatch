@@ -224,7 +224,21 @@ public final class ApprenticeService {
         return com.moddingfromamod.marshal.LocalOnly.during(() -> offerLocally(p, words, source));
     }
 
+    /** The next goal on this world's list, said in chat, and the watch opened on its 📖 page. Server thread. */
+    static void guide(ServerPlayer p) {
+        var answer = com.moddingfromamod.world.GoalGuide.next(p, com.moddingfromamod.world.WorldFacts.current().guide());
+        p.sendSystemMessage(Component.literal(com.moddingfromamod.wishbuilder.ApprenticeWords.guideSaid(answer.tree(),
+                answer.goal() == null ? null : answer.goal().title(), answer.goal() == null ? null : answer.goal().hint()))
+                .withStyle(ChatFormatting.AQUA));
+        WatchMenu.openGuide(p);
+    }
+
     private static boolean offerLocally(ServerPlayer p, String words, WishSource source) {
+        if (com.moddingfromamod.wishbuilder.ApprenticeGuide.asks(words)) {
+            // #3043 A7(b): "what do I do now?" is answered from his own goal list, as the watch's 📖 page does.
+            guide(p);
+            return false;
+        }
         boolean crafter = CrafterService.isCrafter(p);
         if (crafter && WishIntent.isQuestion(words)) {
             // A question is not a make: the same answer a Crafter's question always had.
@@ -235,6 +249,17 @@ public final class ApprenticeService {
         if (!settings.enabled()) {
             p.sendSystemMessage(Component.literal(ApprenticeWords.BUILDER_OFF).withStyle(ChatFormatting.AQUA));
             return false;
+        }
+        String visit = com.moddingfromamod.wishbuilder.ApprenticeVisit.target(words);
+        if (visit != null && com.moddingfromamod.wishbuilder.BuilderMenus.openMine(p, settings, visit)) {
+            return false;   // #3043 A7: "take me to my castle": his own things, where he picks it and goes
+        }
+        String place = com.moddingfromamod.wishbuilder.ApprenticeVisit.placeTarget(words);
+        if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openPlayers(p, settings, place)) {
+            return false;   // "take me to Sam": another player playing here, where he picks and goes
+        }
+        if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openModPlaces(p, settings, place)) {
+            return false;   // #401: "take me to the sky temple": a mod's place, where he picks it and goes
         }
         Apprentice matcher = matcher(settings.allow());
         // "a pet wolf called sir fluffy" — the name comes out of the words before they are read, so "fluffy" is

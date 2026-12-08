@@ -204,9 +204,9 @@ public final class WorldRules {
     }
 
     /**
-     * May another player be a place to go or point at here? {@code off} unless the file
-     * declares a {@code player_reach} rule — so a world that says nothing, and both fallbacks, keep
-     * today's behaviour.
+     * May another player be a place to go or point at here? What the file's {@code player_reach} rule says; a world
+     * that says nothing is {@code open} (anyone's own server lets its players visit each other), unless it keeps a wish
+     * on his own base ({@code base_reach}): another player is off his base, so there it is {@code off}.
      */
     public com.moddingfromamod.agent.PlayerReach.Mode playerReach() {
         for (WorldRule r : rules) {
@@ -217,7 +217,7 @@ public final class WorldRules {
                 return mode == null ? com.moddingfromamod.agent.PlayerReach.Mode.OFF : mode;
             }
         }
-        return com.moddingfromamod.agent.PlayerReach.Mode.OFF;
+        return baseReach() ? com.moddingfromamod.agent.PlayerReach.Mode.OFF : com.moddingfromamod.agent.PlayerReach.Mode.OPEN;
     }
 
     /** May this world-wide command head run here? */

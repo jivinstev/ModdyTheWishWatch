@@ -180,6 +180,9 @@ jobs:
           python3 tools/apprentice-standins.py check
           bash tools/test-apprentice-refresh.sh
           python3 tools/test-rewish-reader.py
+          python3 tools/test-apprentice-guide.py
+          python3 tools/test-apprentice-visit.py
+          python3 tools/test-apprentice-modfacts.py
       - name: The gate tools' own rules (tools/gate/test_gate.py, docs/GATE_B.md)
         run: python3 tools/gate/test_gate.py
       - name: The rig films' rules (which films, when; the part-drift check can still go red)

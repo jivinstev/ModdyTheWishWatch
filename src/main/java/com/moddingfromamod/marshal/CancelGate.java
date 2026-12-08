@@ -44,7 +44,7 @@ public final class CancelGate {
      * would only buy a confused agent.
      */
     private static final Set<String> ALLOWED_AFTER_FINISH = Set.of(
-            "await_wish", "find_content", "cbscript_help", "look_up_character");
+            "await_wish", "find_content", "mod_facts", "cbscript_help", "look_up_character");
 
     private static final java.util.List<String> READ_ONLY_PREFIXES =
             java.util.List.of("list_", "inspect_");

@@ -64,14 +64,14 @@ public final class ContentIndexes {
             if (item == Items.AIR || REFUSED.contains(id) || item instanceof SpawnEggItem) {
                 continue;
             }
-            out.add(new ContentIndex.Entry(id, ContentIndex.Kind.ITEM, new ItemStack(item).getHoverName().getString()));
+            out.add(new ContentIndex.Entry(id, ContentIndex.Kind.ITEM, ContentIndex.readableName(new ItemStack(item).getHoverName().getString(), id)));
         }
         for (Block block : BuiltInRegistries.BLOCK) {
             String id = BuiltInRegistries.BLOCK.getKey(block).toString();
             if (block == Blocks.AIR || REFUSED.contains(id)) {
                 continue;
             }
-            out.add(new ContentIndex.Entry(id, ContentIndex.Kind.BLOCK, block.getName().getString()));
+            out.add(new ContentIndex.Entry(id, ContentIndex.Kind.BLOCK, ContentIndex.readableName(block.getName().getString(), id)));
         }
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
             Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
@@ -82,8 +82,87 @@ public final class ContentIndexes {
             @SuppressWarnings("unchecked")
             boolean living = DefaultAttributes.hasSupplier((EntityType<? extends net.minecraft.world.entity.LivingEntity>) type);
             out.add(new ContentIndex.Entry(id, living ? ContentIndex.Kind.MOB : ContentIndex.Kind.ENTITY,
-                    type.getDescription().getString()));
+                    ContentIndex.readableName(type.getDescription().getString(), id)));
         }
         return out;
+    }
+
+    private static volatile ContentFacts facts;
+
+    /**
+     * #399, #400: each living creature's facts (its spawn egg, boss, hostile, tameable) and each namespace's mod display
+     * name, read from the registries; built once a server runs (tameable needs a level to make one in and look at).
+     * Null before then.
+     */
+    public static ContentFacts facts() {
+        ContentFacts c = facts;
+        if (c == null) {
+            synchronized (ContentIndexes.class) {
+                if (facts == null) {
+                    net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+                    if (server == null || server.overworld() == null) {
+                        return null;
+                    }
+                    facts = build(server.overworld());
+                }
+                c = facts;
+            }
+        }
+        return c;
+    }
+
+    @SuppressWarnings("unchecked")
+    static ContentFacts build(net.minecraft.server.level.ServerLevel level) {
+        java.util.Map<String, ContentFacts.Mob> mobs = new java.util.TreeMap<>();
+        java.util.Map<String, String> mods = new java.util.TreeMap<>();
+        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
+            Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            String id = key.toString();
+            if (REFUSED.contains(id)
+                    || !DefaultAttributes.hasSupplier((EntityType<? extends net.minecraft.world.entity.LivingEntity>) type)) {
+                continue;
+            }
+            mods.computeIfAbsent(key.getNamespace(), ContentIndexes::modName);
+            mobs.put(id, new ContentFacts.Mob(egg(type, key), com.moddingfromamod.mob.GameBosses.isBoss(id),
+                    type.getCategory() == net.minecraft.world.entity.MobCategory.MONSTER, tame(type, level)));
+        }
+        return new ContentFacts(mobs, mods);
+    }
+
+    /** Its spawn egg: the one the game pairs with it, else {@code <id>_spawn_egg} or {@code <id>_egg} when registered. */
+    private static String egg(EntityType<?> type, Identifier key) {
+        java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.item.Item>> egg = SpawnEggItem.byId(type);
+        if (egg.isPresent()) {
+            return BuiltInRegistries.ITEM.getKey(egg.get().value()).toString();
+        }
+        for (String suffix : List.of("_spawn_egg", "_egg")) {
+            Identifier e = Identifier.fromNamespaceAndPath(key.getNamespace(), key.getPath() + suffix);
+            if (BuiltInRegistries.ITEM.containsKey(e)) {
+                return e.toString();
+            }
+        }
+        return null;
+    }
+
+    /** Can a player own one? One is made (never added to the world) and asked; a mod whose creature will not be made says no. */
+    private static boolean tame(EntityType<?> type, net.minecraft.server.level.ServerLevel level) {
+        try {
+            net.minecraft.world.entity.Entity e = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
+            if (e == null) {
+                return false;
+            }
+            boolean owned = e instanceof net.minecraft.world.entity.OwnableEntity;
+            e.discard();
+            return owned;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static String modName(String ns) {
+        if (ns.equals("minecraft")) {
+            return "Minecraft";
+        }
+        return net.neoforged.fml.ModList.get().getModContainerById(ns).map(c -> c.getModInfo().getDisplayName()).orElse(ns);
     }
 }
