@@ -2426,24 +2426,22 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
+    "finished": "2026-12-08T21:18:32Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:release",
     "kind": "tool",
     "lock": false,
+    "note": "the release run on neoforge-26.1.2: Port CI (NeoForge 26.1.2.130 (Minecraft 26.1.2)) workflow_dispatch failure https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/48159404314",
     "phase": "overhead",
-    "pid": 186,
-    "pstart": "2324",
     "result": {
      "after_merge": [],
-     "dispatched_at": "2026-12-08T20:56:02Z",
-     "dispatching_at": "2026-12-08T20:56:02Z",
      "from_run": 48147642736,
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_release.log",
      "released_sha": "15fb6848074f7f2113d88fb0a6b190aef323f0ba"
     },
     "started": "2026-12-08T20:55:59Z",
-    "status": "running",
+    "status": "failed",
     "step": "release",
     "version": "26.1.2"
    },
@@ -2586,16 +2584,18 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
-    "dispatched": "2026-12-08T14:17:30Z",
+    "dispatched": "2026-12-08T21:07:55Z",
     "extra": {},
     "finished": "2026-12-08T14:35:26Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:review",
     "kind": "agent",
     "lock": false,
     "note": "runs again: code committed after the gated commit 6ae2e1832f39 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "review",
+    "pstart": "2324",
     "result": {
      "blocking": [],
      "commits": [
@@ -2605,8 +2605,8 @@
      "not_ok": 0,
      "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.2_review.md"
     },
-    "started": "2026-12-08T14:17:30Z",
-    "status": "pending",
+    "started": "2026-12-08T21:07:55Z",
+    "status": "running",
     "step": "review",
     "version": "26.2"
    },
@@ -5904,5 +5904,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T21:07:51Z"
+ "updated_at": "2026-12-08T21:18:32Z"
 }
