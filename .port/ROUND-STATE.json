@@ -2975,15 +2975,19 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
+    "dispatched": "2026-12-08T15:25:30Z",
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:fix",
     "kind": "agent",
     "lock": false,
     "phase": "review",
+    "pstart": "2625",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-08T15:25:30Z",
+    "status": "running",
     "step": "fix",
     "version": "26.3"
    },
@@ -3872,17 +3876,39 @@
     ],
     "dispatched": "2026-12-08T15:24:06Z",
     "extra": {},
+    "finished": "2026-12-08T15:25:30Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.10:fix",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "pstart": "2625",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "f248a69"
+     ],
+     "findings": [
+      {
+       "failure": "functional",
+       "files": [
+        ".port/INVENTORY.json",
+        ".port/1.21.10/INVENTORY-CHECK.json"
+       ],
+       "lowest": "1.21.10",
+       "reach": "latent",
+       "title": "Behaviour inventory misses shared/src hooks (shared has no Gradle file, so layer-inventory.py does not read it as a module)",
+       "visibility": "invisible",
+       "workaround": "yes"
+      }
+     ],
+     "fixed": [],
+     "not_ok": 1,
+     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.10_fix.md"
+    },
     "started": "2026-12-08T15:24:06Z",
-    "status": "running",
+    "status": "ok",
     "step": "fix",
     "version": "1.21.10"
    },
@@ -5521,5 +5547,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T15:25:26Z"
+ "updated_at": "2026-12-08T15:25:30Z"
 }
