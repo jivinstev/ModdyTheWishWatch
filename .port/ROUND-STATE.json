@@ -1814,14 +1814,27 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
+    "finished": "2026-12-08T14:57:35Z",
     "fixes": 0,
+    "flaky_retry": "jivinstev/Moddy-Worlds 1.21.11 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48083559511) is NOT green (Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48086613251): a blocking finding on the library version, which does not merge",
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
-    "note": "runs again: code committed after the gated commit f4d19c65aa3f (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
+    "note": "runs once more (standing answer: flaky on retry): jivinstev/Moddy-Worlds 1.21.11 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48083559511) is NOT green (Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48086613251): a blocking finding on the library version, which does not merge",
     "phase": "overhead",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_depgate_jivinstev_Moddy-Worlds.log",
+     "route": "ci"
+    },
+    "standing_calls": [
+     {
+      "answer": "flaky_on_retry",
+      "at": "2026-12-08T14:57:35Z",
+      "what": "ModdyTheWishWatch@1.21.11:depgate:jivinstev/Moddy-Worlds failed (a (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48086613251): a blocking finding on the library version, which does not merge): run once more, no fixer"
+     }
+    ],
+    "started": "2026-12-08T14:52:25Z",
     "status": "pending",
     "step": "depgate",
     "version": "1.21.11"
@@ -5422,5 +5435,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T14:52:22Z"
+ "updated_at": "2026-12-08T14:57:35Z"
 }
