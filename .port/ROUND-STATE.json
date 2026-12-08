@@ -223,7 +223,7 @@
   "week": "2026-12-07"
  },
  "host": "vm",
- "pid": 1881,
+ "pid": 27944,
  "schema": 1,
  "state": {
   "allow": [
@@ -3142,14 +3142,21 @@
      "jivinstev/Moddy-Worlds"
     ],
     "extra": {},
+    "finished": "2026-12-08T05:03:51Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:merge",
     "kind": "tool",
     "lock": false,
+    "note": "#106 merged (e5740503db07), push run green",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_merge.log",
+     "merge_sha": "e5740503db07861022b5c6a7a88fef8bf9a1987a",
+     "merged_at": "2026-12-08T04:56:45Z"
+    },
+    "started": "2026-12-08T04:56:40Z",
+    "status": "ok",
     "step": "merge",
     "version": "1.21.8"
    },
@@ -4950,5 +4957,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T04:56:23Z"
+ "updated_at": "2026-12-08T05:03:51Z"
 }
