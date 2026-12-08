@@ -112,11 +112,13 @@ public final class Apprentice {
     /** Exact, an edit away, the same sound: index 3, 2, 1. */
     static final int[] QUALITY = {0, 6, 7, 10};
     /** With no word naming the kind, some kinds are the likelier reading of a bare noun ("a castle" is a building). */
-    static final Map<String, Integer> KIND_PRIOR = Map.of("creature", 0, "ride", -2, "building", 0, "item", 0, "machine", -3,
-            "event", -4, "rule", -4, "magic_block", -6, "picture", -25, "supplies", 0);
+    static final Map<String, Integer> KIND_PRIOR = Map.ofEntries(Map.entry("creature", 0),
+            Map.entry("ride", -2), Map.entry("building", 0), Map.entry("item", 0), Map.entry("machine", -3), Map.entry("event", -4),
+            Map.entry("rule", -4), Map.entry("magic_block", -6), Map.entry("picture", -25), Map.entry("supplies", 0),
+            Map.entry("go_to", -6));
     /** supplies before item, so a bare "sticks" (a supply and the wand's word) is the plain vanilla sticks. */
     static final List<String> KIND_ORDER = List.of("creature", "ride", "supplies", "item", "machine", "magic_block", "building",
-            "picture", "event", "rule");
+            "picture", "event", "rule", "go_to");
     static final int MOST_OFFERS = 5;
 
     private record Ref(boolean kindWord, String kind, String form, String slot, String entry, int order,
@@ -177,6 +179,19 @@ public final class Apprentice {
     private final List<String> slips;
     private final Map<String, List<Reading>> readings = new ConcurrentHashMap<>();
 
+    /**
+     * An entry's word, or null for one that is not a word (a thing the game named with a raw key or symbols): that one
+     * entry is not read by that word, and the matcher still builds. Every hand-written word is held to the rule by the
+     * tree's own tests; a word from the game's registry is not, and one bad name must never cost every typed wish.
+     */
+    static BuilderTree.Term term(String w) {
+        try {
+            return BuilderTree.Term.parse(w);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
     public Apprentice(BuilderTree tree, Set<String> english) {
         this.tree = tree;
         this.english = english;
@@ -192,8 +207,8 @@ public final class Apprentice {
                         Set<String> seen = new HashSet<>();
                         List<String[]> own = new ArrayList<>();
                         for (String w : e.words()) {
-                            BuilderTree.Term t = BuilderTree.Term.parse(w);
-                            if (seen.add(t.phrase())) {
+                            BuilderTree.Term t = term(w);
+                            if (t != null && seen.add(t.phrase())) {
                                 Map<String, List<String>> also = new LinkedHashMap<>();
                                 t.also().forEach((slot, entry) -> also.put(slot, List.of(entry)));
                                 add(t.phrase(), new Ref(false, k.id(), f.id(), s.id(), e.id(), si * 1000 + ei, also));
@@ -1875,7 +1890,7 @@ public final class Apprentice {
      * {@code said}: null for an exact name, else [the words as typed, the thing's name], a misspelt name put right
      *, which {@link #notes} names as a stand-in, so a page that rests on it is never sure.
      */
-    private record FoundThing(Pick pick, Set<Integer> kept, List<String> said) {
+    private record FoundThing(Pick pick, Set<Integer> kept, List<String> said, List<String> others) {
     }
 
     private record Paged(Answer answer, boolean first) {
@@ -1949,12 +1964,12 @@ public final class Apprentice {
 
     private final Map<String, java.util.Optional<FoundThing>> foundCache = new ConcurrentHashMap<>();
 
+    private static final Set<com.moddingfromamod.content.ContentIndex.Kind> FOUND_KINDS = Set.of(
+            com.moddingfromamod.content.ContentIndex.Kind.MOB, com.moddingfromamod.content.ContentIndex.Kind.ITEM);
+
     private FoundThing findThing(Keywords got, String want) {
         List<String> toks = got.toks();
-        Set<String> steps = stepWords();
         com.moddingfromamod.content.ContentIndex ix = com.moddingfromamod.content.Found.index();
-        Set<com.moddingfromamod.content.ContentIndex.Kind> kinds = Set.of(com.moddingfromamod.content.ContentIndex.Kind.MOB,
-                com.moddingfromamod.content.ContentIndex.Kind.ITEM);
         // The words the Builder's keywords read EXACTLY as typed; any other word (unread, or read only through a typo
         // repair or a stand-in) may be put right as an installed thing's name.
         Set<Integer> exactRead = new HashSet<>();
@@ -1969,15 +1984,22 @@ public final class Apprentice {
                 }
             }
         }
-        for (boolean respell : new boolean[] {false, true}) {   // every exact name first, anywhere; then a misspelt one
+        // #380: the mod's own name as a qualifier ("a dungeons mobs wraith", "the mutant mobs mod ender dragon"): the
+        // thing is looked for in that mod alone, by the words beside the name.
+        FoundThing q = qualified(toks, ix, want);
+        if (q == NOTHING) {
+            return null;   // #400: a quality no creature of that mod has: no answer, not a wrong one
+        }
+        if (q != null) {
+            return q;
+        }
+        // Every exact name first, the longest first; a misspelt name of the same length after it ("a sickend zombie" is
+        // a Sickened Zombie, not a zombie: #380), then a shorter one.
         for (int length = 4; length >= 1; length--) {
+        for (boolean respell : new boolean[] {false, true}) {
             for (int i = 0; i + length <= toks.size(); i++) {
                 List<String> words = toks.subList(i, i + length);
-                boolean skip = false;
-                for (String w : words) {
-                    skip |= STOP.contains(w) || digits(w) || steps.contains(w) || CONNECT.contains(w);
-                }
-                if (skip) {
+                if (!usable(words)) {
                     continue;
                 }
                 if (respell) {
@@ -1993,60 +2015,363 @@ public final class Apprentice {
                         continue;
                     }
                 }
-                List<com.moddingfromamod.content.ContentIndex.Hit> hits = new ArrayList<>();
-                for (var h : respell ? ix.respelt(String.join(" ", words), kinds, 6)
-                        : ix.named(String.join(" ", words), kinds, 6)) {   // named = search's top 6, Tier NAME
-                    String id = (h.entry().kind() == com.moddingfromamod.content.ContentIndex.Kind.MOB ? "mob:" : "item:")
-                            + h.entry().id();
-                    boolean here = h.entry().kind() == com.moddingfromamod.content.ContentIndex.Kind.MOB
-                            ? hasFrom("creature", "animal") : hasFrom("supplies", "ready");   // this world's tree has it
-                    if (here && !h.entry().id().startsWith(com.moddingfromamod.content.Found.OWN)
-                            // never an item the Builder's own Find refuses ("Uncraftable Potion")
-                            && !(h.entry().kind() == com.moddingfromamod.content.ContentIndex.Kind.ITEM
-                                 && BuilderFind.refused(h.entry().id()))
-                            && (want == null || want.equals(id))) {
-                        hits.add(h);
-                    }
-                }
+                List<com.moddingfromamod.content.ContentIndex.Hit> hits = keep(respell
+                        ? ix.respelt(String.join(" ", words), FOUND_KINDS, 6)
+                        : ix.named(String.join(" ", words), FOUND_KINDS, 6), want);   // named = search's top 6, Tier NAME
                 if (hits.isEmpty()) {
                     continue;
                 }
-                var h = hits.stream().filter(x -> x.entry().kind() == com.moddingfromamod.content.ContentIndex.Kind.MOB)
-                        .findFirst().orElse(hits.get(0));
+                var h = firstMob(hits);
                 if (listed(h.entry())) {
                     continue;   // the menu's own pick ("a chicken", "some sticks") is the keywords' to read
                 }
-                Set<Integer> kept = new HashSet<>();
-                for (int j = i; j < i + length; j++) {
-                    kept.add(j);
-                }
-                boolean mob = h.entry().kind() == com.moddingfromamod.content.ContentIndex.Kind.MOB;
-                String kind = mob ? "creature" : "supplies";
-                String form = mob ? "animal" : "ready";
-                String countSlot = mob ? "count" : "amount";
-                Map<String, List<String>> picks = new LinkedHashMap<>();
-                picks.put("from", List.of((mob ? "mob:" : "item:") + h.entry().id()));
-                String[] n = foundCount(toks, kind, form, countSlot);
-                if (n != null && !n[0].isEmpty()) {
-                    picks.put(countSlot, List.of(n[0]));
-                    kept.add(Integer.parseInt(n[1]));
-                }
-                // "a giant skeleton" is a skeleton at Giant; "wolves that are my friends" are friendly
-                for (String slot : mob ? List.of("mobsize", BuilderActs.SLOT) : List.<String>of()) {
-                    Found size = foundSize(toks, slot);
-                    if (size != null) {
-                        picks.put(slot, List.of(size.ref().entry()));
-                        for (int j = size.a(); j < size.b(); j++) {
-                            kept.add(j);
-                        }
-                    }
-                }
-                return new FoundThing(new Pick(kind, form, picks), kept,
-                        respell ? List.of(String.join(" ", words), h.entry().name()) : null);
+                return foundPick(toks, h.entry(), span(i, i + length),
+                        respell ? List.of(String.join(" ", words), h.entry().name()) : null, others(hits, h, true));
             }
         }
         }
+        // #380: a part of one thing's name ("a wroughtnaut" is the Ferrous Wroughtnaut): every word in the name of at
+        // most four installed creatures or items (a pick of them), at least one word the Builder's keywords did not read,
+        // and one that is no English word ("charged" names nothing by itself; an invented name does).
+        for (int length = 3; length >= 1; length--) {
+            for (int i = 0; i + length <= toks.size(); i++) {
+                List<String> words = toks.subList(i, i + length);
+                if (!usable(words)) {
+                    continue;
+                }
+                boolean allExact = true;
+                boolean shortWord = false;
+                boolean allEnglish = true;
+                for (int j = i; j < i + length; j++) {
+                    String w = toks.get(j);
+                    allExact &= exactRead.contains(j);
+                    shortWord |= w.length() < 4;
+                    allEnglish &= english.contains(w) || english.contains(stem(w));
+                }
+                if (allExact || shortWord || allEnglish) {
+                    continue;
+                }
+                List<com.moddingfromamod.content.ContentIndex.Hit> look = new ArrayList<>();
+                for (var h : ix.search(String.join(" ", words), FOUND_KINDS, 9)) {
+                    if (h.tier() == com.moddingfromamod.content.ContentIndex.Tier.ALL_WORDS) {
+                        look.add(h);
+                    }
+                }
+                List<com.moddingfromamod.content.ContentIndex.Hit> hits = keep(look, want);
+                Set<String> ids = new LinkedHashSet<>();
+                hits.forEach(h -> ids.add(h.entry().id()));
+                if (ids.isEmpty() || ids.size() > 4) {
+                    continue;
+                }
+                var h = firstMob(hits);
+                if (listed(h.entry())) {
+                    continue;
+                }
+                return foundPick(toks, h.entry(), span(i, i + length), List.of(String.join(" ", words), h.entry().name()),
+                        others(hits, h, true));
+            }
+        }
         return null;
+    }
+
+    /** No stop, number, size or joining word: words that may name a thing. */
+    private boolean usable(List<String> words) {
+        Set<String> steps = stepWords();
+        for (String w : words) {
+            if (STOP.contains(w) || digits(w) || steps.contains(w) || CONNECT.contains(w)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static Set<Integer> span(int a, int b) {
+        Set<Integer> out = new HashSet<>();
+        for (int j = a; j < b; j++) {
+            out.add(j);
+        }
+        return out;
+    }
+
+    /** The hits this world's tree can make (never Moddy's own, never an item the Find refuses), {@code want} only. */
+    private List<com.moddingfromamod.content.ContentIndex.Hit> keep(List<com.moddingfromamod.content.ContentIndex.Hit> look,
+                                                                  String want) {
+        List<com.moddingfromamod.content.ContentIndex.Hit> hits = new ArrayList<>();
+        for (var h : look) {
+            boolean mob = h.entry().kind() == com.moddingfromamod.content.ContentIndex.Kind.MOB;
+            String id = (mob ? "mob:" : "item:") + h.entry().id();
+            boolean here = mob ? hasFrom("creature", "animal") : hasFrom("supplies", "ready");   // this world's tree has it
+            if (here && !h.entry().id().startsWith(com.moddingfromamod.content.Found.OWN)
+                    // never an item the Builder's own Find refuses ("Uncraftable Potion")
+                    && !(!mob && BuilderFind.refused(h.entry().id()))
+                    && (want == null || want.equals(id))) {
+                hits.add(h);
+            }
+        }
+        return hits;
+    }
+
+    private static com.moddingfromamod.content.ContentIndex.Hit firstMob(List<com.moddingfromamod.content.ContentIndex.Hit> hits) {
+        return hits.stream().filter(x -> x.entry().kind() == com.moddingfromamod.content.ContentIndex.Kind.MOB)
+                .findFirst().orElse(hits.get(0));
+    }
+
+    /**
+     * #380: the OTHER things the same words name as well as the found one (two mods' "Geomancer Staff", a mob and an item
+     * both called "Void Blossom", three "Umvuthana"): each a tile of its own, so the page is a pick of them, never a
+     * silent first match. Mobs first, then items; at most three. tools/apprentice_match.py {@code _others}.
+     */
+    private List<String> others(List<com.moddingfromamod.content.ContentIndex.Hit> hits,
+                                com.moddingfromamod.content.ContentIndex.Hit h, boolean skipListed) {
+        List<com.moddingfromamod.content.ContentIndex.Hit> sorted = new ArrayList<>(hits);
+        sorted.sort(Comparator.comparingInt(x -> x.entry().kind() == com.moddingfromamod.content.ContentIndex.Kind.MOB ? 0 : 1));
+        Set<String> seen = new HashSet<>();
+        seen.add(h.entry().kind() + "|" + h.entry().id());
+        List<String> out = new ArrayList<>();
+        for (var x : sorted) {
+            if (seen.add(x.entry().kind() + "|" + x.entry().id()) && !(skipListed && listed(x.entry()))) {
+                out.add((x.entry().kind() == com.moddingfromamod.content.ContentIndex.Kind.MOB ? "mob:" : "item:")
+                        + x.entry().id());
+            }
+        }
+        return out.size() > 3 ? List.copyOf(out.subList(0, 3)) : out;
+    }
+
+    /**
+     * #380: do these typed words spell this mod's namespace ("dungeons mobs", "mutant mobs mod" for themutantmobsmod,
+     * "mowzie" for mowziesmobs, "mass destruction" for bosses_of_mass_destruction)? Their letters are the whole of it, or
+     * it without a leading "the" or a trailing "mod", or the start of it, five letters and half of it at least; or two or
+     * more of its own words, in order. tools/apprentice_match.py {@code _spells_mod}.
+     */
+    static boolean spellsMod(List<String> words, String ns) {
+        String word = String.join("", words);
+        String n = ns.replace("_", "");
+        Set<String> forms = new LinkedHashSet<>();
+        forms.add(n);
+        if (n.startsWith("the")) {
+            forms.add(n.substring(3));
+        }
+        for (String f : List.copyOf(forms)) {
+            if (f.endsWith("mod")) {
+                forms.add(f.substring(0, f.length() - 3));
+            }
+        }
+        for (String f : forms) {
+            if (word.equals(f) || word.length() >= 5 && 2 * word.length() >= f.length() && f.startsWith(word)) {
+                return true;
+            }
+        }
+        List<String> parts = List.of(ns.split("_"));
+        int k = words.size();
+        if (k >= 2) {
+            for (int i = 0; i + k <= parts.size(); i++) {
+                if (parts.subList(i, i + k).equals(words)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * #380: the thing a mod's name narrows the wish to, or null. The name is one to four words together; the thing is
+     * named by up to three words right after it, else right before it, by its own name or id (never by the mod's name
+     * again), and never when the words together are a thing's own name ("a wither storm"). tools/apprentice_match.py
+     * {@code _qualified}.
+     */
+    private FoundThing qualified(List<String> toks, com.moddingfromamod.content.ContentIndex ix, String want) {
+        for (int length = 4; length >= 1; length--) {
+            for (int i = 0; i + length <= toks.size(); i++) {
+                List<String> name = toks.subList(i, i + length);
+                com.moddingfromamod.content.ContentFacts facts = com.moddingfromamod.content.Found.contentFacts();
+                List<String> mods = new ArrayList<>();
+                for (String ns : ix.namespaces()) {
+                    if (spellsMod(name, ns) || spellsModName(name, ns, facts)) {
+                        mods.add(ns);
+                    }
+                }
+                if (mods.isEmpty()) {
+                    continue;
+                }
+                Set<String> modWords = new HashSet<>();
+                for (String m : mods) {
+                    for (String p : m.split("_")) {
+                        modWords.add(stem(p));
+                    }
+                    String slug = modSlug(facts.modName(m));
+                    if (slug != null) {
+                        for (String p : slug.split("_")) {
+                            modWords.add(stem(p));
+                        }
+                    }
+                }
+                int[][] sides = {{i + length, i + length + 3}, {i - 3, i}};
+                for (int[] side : sides) {
+                    int a = Math.max(side[0], 0);
+                    int b = Math.min(side[1], toks.size());
+                    for (int n = b - a; n >= 1; n--) {
+                        int s = a >= i + length ? a : b - n;
+                        int e = a >= i + length ? a + n : b;
+                        List<String> words = toks.subList(s, e);
+                        if (!usable(words)) {
+                            continue;
+                        }
+                        boolean onlyMod = true;
+                        for (String w : words) {
+                            onlyMod &= modWords.contains(stem(w));
+                        }
+                        if (onlyMod) {
+                            continue;   // only the mod's own name again: every thing of it has those words
+                        }
+                        int lo = Math.min(s, i);
+                        int hi = Math.max(e, i + length);
+                        if (!ix.named(String.join(" ", toks.subList(lo, hi)), FOUND_KINDS, 1).isEmpty()) {
+                            continue;   // the words together are a thing's own name ("a wither storm")
+                        }
+                        List<com.moddingfromamod.content.ContentIndex.Hit> look = new ArrayList<>();
+                        for (var h : ix.search(String.join(" ", words), FOUND_KINDS, 400)) {
+                            if (mods.contains(com.moddingfromamod.content.ContentIndex.namespace(h.entry().id()))
+                                    && h.tier() != com.moddingfromamod.content.ContentIndex.Tier.FIRST_WORD
+                                    && names(ix, h.entry(), words)) {
+                                look.add(h);
+                            }
+                        }
+                        List<com.moddingfromamod.content.ContentIndex.Hit> hits = keep(look, want);
+                        if (hits.isEmpty()) {
+                            continue;
+                        }
+                        var h = firstMob(hits);
+                        List<String> said = h.tier() == com.moddingfromamod.content.ContentIndex.Tier.NAME ? null
+                                : List.of(String.join(" ", words), h.entry().name());
+                        List<com.moddingfromamod.content.ContentIndex.Hit> best = new ArrayList<>();
+                        for (var x : hits) {
+                            if (x.tier() == h.tier()) {
+                                best.add(x);
+                            }
+                        }
+                        Set<Integer> kept = span(i, i + length);
+                        kept.addAll(span(s, e));
+                        return foundPick(toks, h.entry(), kept, said, others(best, h, false));
+                    }
+                }
+                FoundThing byQ = byQuality(toks, ix, facts, i, length, mods, want);
+                if (byQ != null) {
+                    return byQ;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** {@link #qualified}'s answer when quality words name a quality none of the mod's creatures has (#400). */
+    private static final FoundThing NOTHING = new FoundThing(null, Set.of(), List.of(), List.of());
+
+    /**
+     * #400: the words right after the mod's name, else right before it, are quality words alone ("a boss", "a friendly
+     * one", "a pet"): the mod's creatures with every quality, in the index's order, the first found and the next ones
+     * tiles after it; {@link #NOTHING} when none has it; null when the words are no quality. A quality narrows which
+     * creature is meant and never changes what it is. tools/apprentice_match.py {@code _by_quality}.
+     */
+    private FoundThing byQuality(List<String> toks, com.moddingfromamod.content.ContentIndex ix,
+                                 com.moddingfromamod.content.ContentFacts facts, int i, int length, List<String> mods,
+                                 String want) {
+        int[][] sides = {{i + length, i + length + 3}, {i - 3, i}};
+        for (int[] side : sides) {
+            int a = Math.max(side[0], 0);
+            int b = Math.min(side[1], toks.size());
+            for (int n = b - a; n >= 1; n--) {
+                int s = a >= i + length ? a : b - n;
+                int e = a >= i + length ? a + n : b;
+                List<String> words = toks.subList(s, e);
+                Set<com.moddingfromamod.content.ContentFacts.Quality> qs = com.moddingfromamod.content.ContentFacts.qualities(words);
+                if (qs == null) {
+                    continue;
+                }
+                List<com.moddingfromamod.content.ContentIndex.Hit> look = new ArrayList<>();
+                for (var en : ix.entries()) {
+                    if (en.kind() != com.moddingfromamod.content.ContentIndex.Kind.MOB
+                            || !mods.contains(com.moddingfromamod.content.ContentIndex.namespace(en.id()))) {
+                        continue;
+                    }
+                    var m = facts.mob(en.id());
+                    if (qs.stream().allMatch(q -> q.of(m))) {
+                        look.add(new com.moddingfromamod.content.ContentIndex.Hit(en, com.moddingfromamod.content.ContentIndex.Tier.ALL_WORDS));
+                    }
+                }
+                List<com.moddingfromamod.content.ContentIndex.Hit> hits = keep(look, want);
+                if (hits.isEmpty()) {
+                    return NOTHING;
+                }
+                var h = hits.get(0);
+                Set<Integer> kept = span(i, i + length);
+                kept.addAll(span(s, e));
+                return foundPick(toks, h.entry(), kept, List.of(String.join(" ", words), h.entry().name()), others(hits, h, false));
+            }
+        }
+        return null;
+    }
+
+    /** #399: a mod's display name as a namespace is spelt ("Mowzie's Mobs" is mowzies_mobs); null for none. Python {@code _mod_slug}. */
+    static String modSlug(String name) {
+        if (name == null) {
+            return null;
+        }
+        String s = name.toLowerCase(Locale.ROOT).replace("'", "").replace("\u2019", "")
+                .replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
+        return s.isEmpty() ? null : s;
+    }
+
+    /** #399: the typed words spell this mod's display name. Python {@code _spells_mod_named}. */
+    static boolean spellsModName(List<String> words, String ns, com.moddingfromamod.content.ContentFacts facts) {
+        String slug = modSlug(facts.modName(ns));
+        return slug != null && !slug.equals(ns) && spellsMod(words, slug);
+    }
+
+    /**
+     * Do these words name this thing by its own name or id path (never by its mod's name), each word as typed or put
+     * right? tools/apprentice_match.py {@code _names}.
+     */
+    private static boolean names(com.moddingfromamod.content.ContentIndex ix, com.moddingfromamod.content.ContentIndex.Entry e,
+                                 List<String> words) {
+        Set<String> own = new HashSet<>(com.moddingfromamod.content.ContentIndex.stems(e.name()));
+        own.addAll(com.moddingfromamod.content.ContentIndex.stems(com.moddingfromamod.content.ContentIndex.path(e.id())));
+        for (String w : words) {
+            boolean any = false;
+            for (String r : ix.readings(stem(w))) {
+                any |= own.contains(r);
+            }
+            if (!any) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** The make a found thing is: a real creature or Supplies of it, with the count and size the words say. */
+    private FoundThing foundPick(List<String> toks, com.moddingfromamod.content.ContentIndex.Entry e, Set<Integer> kept,
+                                 List<String> said, List<String> others) {
+        boolean mob = e.kind() == com.moddingfromamod.content.ContentIndex.Kind.MOB;
+        String kind = mob ? "creature" : "supplies";
+        String form = mob ? "animal" : "ready";
+        String countSlot = mob ? "count" : "amount";
+        Map<String, List<String>> picks = new LinkedHashMap<>();
+        picks.put("from", List.of((mob ? "mob:" : "item:") + e.id()));
+        String[] n = foundCount(toks, kind, form, countSlot);
+        if (n != null && !n[0].isEmpty()) {
+            picks.put(countSlot, List.of(n[0]));
+            kept.add(Integer.parseInt(n[1]));
+        }
+        // "a giant skeleton" is a skeleton at Giant; "wolves that are my friends" are friendly
+        for (String slot : mob ? List.of("mobsize", BuilderActs.SLOT) : List.<String>of()) {
+            Found size = foundSize(toks, slot);
+            if (size != null) {
+                picks.put(slot, List.of(size.ref().entry()));
+                for (int j = size.a(); j < size.b(); j++) {
+                    kept.add(j);
+                }
+            }
+        }
+        return new FoundThing(new Pick(kind, form, picks), kept, said, others);
     }
 
     /** A real creature's named size in the words, or null: the first by position, then the longest, then the entry id. */
@@ -2089,6 +2414,23 @@ public final class Apprentice {
         BuilderTree.Form f = k == null ? null : k.form(pick.form());
         BuilderTree.Slot s = f == null ? null : f.slot("from");
         return s != null && s.isFound(pick.first("from"));
+    }
+
+    /**
+     * Does this tile name the found thing ({@code mob:<id>}, {@code item:<id>}) in one of its slots, as an event's
+     * creature or a rule's mob, without being the found tile itself? tools/apprentice_match.py {@code _uses}.
+     */
+    static boolean uses(Pick pick, String foundId) {
+        String cid = foundId.substring(foundId.indexOf(':') + 1);
+        if (pick.picks().getOrDefault("from", List.of()).contains(foundId)) {
+            return false;
+        }
+        for (List<String> vals : pick.picks().values()) {
+            if (vals.contains("what:" + cid) || vals.contains("mob:" + cid)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The page with the found thing in it: first when it keeps more words than the top tile keeps exactly. */
@@ -2141,12 +2483,29 @@ public final class Apprentice {
             if (same && own != null && real != null && own.label().toLowerCase(Locale.ROOT).equals(real.toLowerCase(Locale.ROOT))) {
                 same = false;
             }
+            // #377: ...and a top tile that already USES the found thing ("rain star crawlers" is the event that drops
+            // them, "when a naga dies" the rule about one) keeps first place: the found tile is the bare thing, a later
+            // reading.
+            if (uses(top, fid)) {
+                m = -1;
+                same = false;
+            }
         }
-        String key = key(filled(tree, f.pick()));
+        // #380: the other things the same words name, each a tile right after the found one
+        List<Pick> others = new ArrayList<>();
+        for (String o : f.others() == null ? List.<String>of() : f.others()) {
+            others.add(o.startsWith("mob:") ? new Pick("creature", "animal", Map.of("from", List.of(o)))
+                    : new Pick("supplies", "ready", Map.of("from", List.of(o))));
+        }
+        Set<String> drop = new HashSet<>();
+        drop.add(key(filled(tree, f.pick())));
+        for (Pick o : others) {
+            drop.add(key(filled(tree, o)));
+        }
         List<Pick> offers = new ArrayList<>();
         List<List<String>> layer = new ArrayList<>();
         for (int i = 0; i < page.offers().size(); i++) {
-            if (!key(filled(tree, page.offers().get(i))).equals(key)) {
+            if (!drop.contains(key(filled(tree, page.offers().get(i))))) {
                 offers.add(page.offers().get(i));
                 layer.add(i < page.layer().size() ? page.layer().get(i) : List.of());
             }
@@ -2159,19 +2518,31 @@ public final class Apprentice {
                 }
             }
             List<Pick> out = new ArrayList<>(List.of(f.pick()));
-            out.addAll(offers.subList(0, Math.min(MOST_OFFERS - 1, offers.size())));
             List<List<String>> outLayer = new ArrayList<>(List.of(List.of()));
-            outLayer.addAll(layer.subList(0, Math.min(MOST_OFFERS - 1, layer.size())));
-            return new Paged(new Answer(out, left.isEmpty() ? Reach.IN : Reach.PART, left, outLayer), true);
+            for (Pick o : others) {
+                out.add(o);
+                outLayer.add(List.of());
+            }
+            out.addAll(offers);
+            outLayer.addAll(layer);
+            return new Paged(new Answer(cap(out), left.isEmpty() ? Reach.IN : Reach.PART, left, cap(outLayer)), true);
         }
         if (offers.size() < MOST_OFFERS && offers.size() == page.offers().size()) {
             List<Pick> out = new ArrayList<>(offers);
             out.add(f.pick());
+            out.addAll(others);
             List<List<String>> outLayer = new ArrayList<>(layer);
             outLayer.add(List.of());
-            return new Paged(new Answer(out, page.reach(), page.unmatched(), outLayer), false);
+            for (int i = 0; i < others.size(); i++) {
+                outLayer.add(List.of());
+            }
+            return new Paged(new Answer(cap(out), page.reach(), page.unmatched(), cap(outLayer)), false);
         }
         return new Paged(page, false);
+    }
+
+    private static <T> List<T> cap(List<T> l) {
+        return l.size() > MOST_OFFERS ? new ArrayList<>(l.subList(0, MOST_OFFERS)) : l;
     }
 
     // ------------------------------------------------------------------ the trained layer
@@ -2521,6 +2892,7 @@ public final class Apprentice {
         });
         foundMaterials(form, groups, toks);   // §4: "into honey blocks", "turns tuff"
         foundCreatures(form, groups, toks);   //: "make it rain slimes"
+        foundWhos(form, groups, toks);        // #377: "when a lunarian spawns it glows"
         List<Group> ranked = turnGroups(form, new ArrayList<>(groups.values()), toks);
         ranked.sort(Comparator.<Group>comparingInt(g -> g.yields).thenComparingInt(g -> -(g.b - g.a)).thenComparingInt(g -> -g.q)
                 .thenComparingInt(g -> g.a).thenComparingInt(g -> order.get(g.slot)));
@@ -2982,7 +3354,7 @@ public final class Apprentice {
 
     /**
      * a creature an event that drops creatures does not list, named exactly right after its motion word ("rain
-     * slimes", "a crowd of foxes"): any installed creature the 🔍 Find would offer (never Moddy's own, never a boss).
+     * slimes", "a crowd of foxes"): any installed creature the 🔍 Find would offer (never Moddy's own; a boss too, #379).
      * tools/apprentice_match.py {@code _found_creatures}.
      */
     private static void foundCreatures(BuilderTree.Form form, Map<String, Group> groups, List<String> toks) {
@@ -3021,6 +3393,82 @@ public final class Apprentice {
                 had.entries.add(0, g.entries.get(0));   // the creature first: after "rain" it is what falls
             }
         }
+    }
+
+    /**
+     * #377: the mob a rule is about, when it is not one the WHO page lists: any installed creature (never Moddy's own),
+     * named exactly, in a rule whose words read a mob trigger ("when a lunarian spawns", "if a naga dies"). The first such
+     * name in the wish; a longer name beats a listed mob inside it ("a sickened creeper" is not a creeper).
+     * tools/apprentice_match.py {@code _found_whos}.
+     */
+    private static void foundWhos(BuilderTree.Form form, Map<String, Group> groups, List<String> toks) {
+        BuilderTree.Slot who = form.slot("who");
+        if (who == null || form.slot("when") == null) {
+            return;
+        }
+        Set<String> mobWhens = new HashSet<>();
+        Set<String> listed = new HashSet<>();
+        for (BuilderTree.Entry e : who.entries()) {
+            mobWhens.addAll(e.only().getOrDefault("when", List.of()));
+            listed.add(e.id());
+        }
+        boolean mobTrigger = false;
+        for (Group g : groups.values()) {
+            if (g.slot.equals("when") && g.entries.stream().anyMatch(h -> mobWhens.contains(h.entry()))) {
+                mobTrigger = true;
+            }
+        }
+        if (!mobTrigger) {
+            return;
+        }
+        boolean[] covered = new boolean[toks.size()];
+        for (Group g : groups.values()) {
+            if (g.slot.equals("who")) {
+                continue;   // a listed mob inside a longer name is read anew
+            }
+            for (int i = g.a; i < g.b; i++) {
+                covered[i] = true;
+            }
+        }
+        for (int at = 0; at < toks.size(); at++) {
+            Group g = foundWho(who, toks, covered, at, listed);
+            if (g == null) {
+                continue;
+            }
+            Group had = groups.get(g.a + ":" + g.b + ":" + g.slot);
+            if (had == null) {
+                groups.put(g.a + ":" + g.b + ":" + g.slot, g);
+            } else if (had.entries.stream().noneMatch(h -> h.entry().equals(g.entries.get(0).entry()))) {
+                had.entries.add(0, g.entries.get(0));
+            }
+            return;
+        }
+    }
+
+    private static Group foundWho(BuilderTree.Slot who, List<String> toks, boolean[] covered, int at, Set<String> listed) {
+        if (at >= toks.size() || covered[at] || STOP.contains(toks.get(at))) {
+            return null;
+        }
+        int most = 0;
+        while (most < 3 && at + most < toks.size() && !CONNECT.contains(toks.get(at + most)) && !covered[at + most]) {
+            most++;
+        }
+        com.moddingfromamod.content.ContentIndex ix = com.moddingfromamod.content.Found.index();
+        for (int n = most; n >= 1; n--) {
+            String words = String.join(" ", toks.subList(at, at + n));
+            for (var h : ix.named(words, Set.of(com.moddingfromamod.content.ContentIndex.Kind.MOB), 6)) {
+                String id = "mob:" + h.entry().id();
+                if (listed.contains(id)) {
+                    return null;   // the page's own tile: the keywords read it
+                }
+                if (who.entry(id) != null) {
+                    Group g = new Group(at, at + n, "who", 3);
+                    g.entries.add(new Hit(id, 0, Map.of(), 3));
+                    return g;
+                }
+            }
+        }
+        return null;
     }
 
     /** The words between a motion and the creature it drops: "rain OF slimes", "raining DOWN pigs". */

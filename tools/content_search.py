@@ -52,8 +52,10 @@ def whole_word(p, w):
 
 
 class Index:
-    def __init__(self, entries):
+    def __init__(self, entries, mobs=None, mods=None):
         self.entries = entries
+        self.mobs = mobs or {}
+        self.mods = mods or {}
         self.words, self.phrases, self.idphrases, self.vocab = [], [], [], set()
         for i, _kind, name in entries:
             idw = stems(path(i))
@@ -156,7 +158,43 @@ def contains_all(hay, raw):
 
 def load(p=SNAPSHOT):
     with open(p) as f:
-        return Index([tuple(e) for e in json.load(f)["entries"]])
+        d = json.load(f)
+    ix = Index([tuple(e) for e in d["entries"]])
+    ix.mobs = {k: tuple(v) for k, v in d.get("mobs", {}).items()}
+    ix.mods = dict(d.get("mods", {}))
+    return ix
+
+
+# #399, #400: what the index knows about a creature beyond its name, [egg, boss, hostile, tame] by id (Index.mobs), and
+# each namespace's mod display name (Index.mods); the words a child uses for a quality. Java: content/ContentFacts.
+QUALITY_WORDS = {
+    "boss": "BOSS", "bosses": "BOSS",
+    "hostile": "HOSTILE", "monster": "HOSTILE", "monsters": "HOSTILE", "scary": "HOSTILE", "mean": "HOSTILE",
+    "evil": "HOSTILE", "enemy": "HOSTILE", "enemies": "HOSTILE",
+    "friendly": "FRIENDLY", "nice": "FRIENDLY", "peaceful": "FRIENDLY", "passive": "FRIENDLY", "gentle": "FRIENDLY",
+    "pet": "PET", "pets": "PET", "tame": "PET", "tameable": "PET", "tamable": "PET"}
+FILLER = {"a", "an", "the", "some", "one", "ones", "from", "of", "in", "mob", "mobs", "creature", "creatures", "thing",
+          "things", "that", "is", "which", "i", "can", "keep", "really", "very", "big", "mod", "s"}
+
+
+def qualities(words):
+    """The qualities these words name, or None when they are not quality words alone (filler allowed)."""
+    out = set()
+    for w in words:
+        w = w.lower()
+        if w in QUALITY_WORDS:
+            out.add(QUALITY_WORDS[w])
+        elif w not in FILLER:
+            return None
+    return out or None
+
+
+def has_quality(facts, q):
+    """facts: [egg, boss, hostile, tame]. A friendly boss is still a boss."""
+    if facts is None:
+        return False
+    _egg, boss, hostile, tame = facts
+    return {"BOSS": boss, "HOSTILE": hostile, "FRIENDLY": not hostile, "PET": tame}[q]
 
 
 def main():

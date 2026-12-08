@@ -103,6 +103,34 @@ public final class RuleEffects {
                 List.of(words));
     }
 
+    /**
+     * What a Builder rule does, in his words, from its picks: "Bounce up high when I jump", "Drops a cake when a cow is
+     * defeated". What his rule's lamp is called, so two rules in his bag never read the same. Blank when the effect is
+     * not one of ours.
+     */
+    public static String describe(String when, String does, String who) {
+        Effect effect = byId(does);
+        if (effect == null) {
+            return "";
+        }
+        String what = effect.label().replaceAll("!+$", "").strip();
+        String trigger = bare(when).toLowerCase(java.util.Locale.ROOT);
+        String words = BuilderFlow.RULE_TRIGGER_WORDS.get(trigger);
+        if (words == null) {
+            return what;
+        }
+        String mob = bare(who).replace('_', ' ').strip();
+        if (MOB_TRIGGERS.contains(trigger) && !mob.isEmpty()) {
+            words = words.replace(" one ", " " + ("aeiou".indexOf(mob.charAt(0)) >= 0 ? "an " : "a ") + mob + " ");
+        }
+        return what + " " + words.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + words.substring(1);
+    }
+
+    /** "when:jumps" → "jumps", "mob:minecraft:cow" → "cow": a pick's id without its prefixes. */
+    private static String bare(String id) {
+        return id == null ? "" : id.substring(id.lastIndexOf(':') + 1);
+    }
+
     public static Effect byId(String id) {
         String w = id != null && id.startsWith("rule:") ? id.substring(5) : id;
         for (Effect e : ALL) {

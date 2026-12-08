@@ -41,7 +41,8 @@ class BuilderEditTest {
         List<String> wrong = new ArrayList<>();
         for (String example : BuilderExamples.ONE_PER_KIND) {
             BuilderSpec prior = BuilderSpec.read(j(example)).withName("Renamed");
-            if (Catalogue.prefix(prior.from()).equals("mob") || prior.kind() == BuilderSpec.Kind.SUPPLIES) {
+            if (Catalogue.prefix(prior.from()).equals("mob") || prior.kind() == BuilderSpec.Kind.SUPPLIES
+                    || prior.kind() == BuilderSpec.Kind.GO_TO) {
                 continue;   // nothing kept to change (BuilderLowering refuses an edit of these too)
             }
             BuilderEdit.Result r = BuilderEdit.apply(ALLOW, LibraryPresets.SHIPPED, "x_1", BuilderSpec.read(j(example)),
@@ -128,7 +129,7 @@ class BuilderEditTest {
         for (String example : BuilderExamples.ONE_PER_KIND) {
             BuilderSpec prior = BuilderSpec.read(j(example));
             if (Catalogue.prefix(prior.from()).equals("mob") || prior.kind() == BuilderSpec.Kind.SUPPLIES
-                    || prior.kind() == BuilderSpec.Kind.CREATURE || prior.kind() == BuilderSpec.Kind.RIDE
+                    || prior.kind() == BuilderSpec.Kind.GO_TO || prior.kind() == BuilderSpec.Kind.CREATURE || prior.kind() == BuilderSpec.Kind.RIDE
                     || prior.kind() == BuilderSpec.Kind.RULE) {
                 continue;   // creatures, rides and rules already reopened on their pages; nothing kept of the rest
             }

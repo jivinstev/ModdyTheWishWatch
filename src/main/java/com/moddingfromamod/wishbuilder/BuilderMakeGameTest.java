@@ -691,6 +691,26 @@ public final class BuilderMakeGameTest {
                 return have >= BuilderSupplies.amount(spec) ? null
                         : have + " " + s.item() + " in his hotbar and bag, not " + BuilderSupplies.amount(spec);
             };
+            // A7: he stands in the kind of place he asked to go to (a biome: the biome under his feet is one of its).
+            case GO_TO -> () -> {
+                if (BuilderGoTo.dimension(spec.from()) != null) {   // a dimension: he is in it
+                    String in = child.level().dimension().location().toString();
+                    return in.equals(BuilderGoTo.dimension(spec.from())) ? null : "he is in " + in;
+                }
+                var t = com.moddingfromamod.item.LocateTargets.of(BuilderGoTo.word(spec.from()));
+                var here = child.level().getBiome(child.blockPosition());
+                for (String id : t.ids()) {
+                    boolean is = id.startsWith("#")
+                            ? here.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME,
+                                    net.minecraft.resources.ResourceLocation.parse(id.substring(1))))
+                            : here.is(net.minecraft.resources.ResourceLocation.parse(id));
+                    if (is) {
+                        return null;
+                    }
+                }
+                return t.kind() == com.moddingfromamod.item.LocateTargets.Kind.BIOME
+                        ? "he is not in " + t.said() + " (" + here.getRegisteredName() + ")" : null;
+            };
         };
     }
 
