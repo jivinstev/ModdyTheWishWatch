@@ -214,7 +214,7 @@ public final class ModFactsStore {
                 for (var entry : set.value().structures()) {
                     var structure = entry.structure();
                     if (structure.value().biomes().stream().anyMatch(biomes::contains)) {
-                        structure.unwrapKey().ifPresent(k -> out.computeIfAbsent(k.location().toString(),
+                        structure.unwrapKey().ifPresent(k -> out.computeIfAbsent(k.identifier().toString(),
                                 x -> new java.util.TreeSet<>(DIM_ORDER)).add(dim));
                     }
                 }
@@ -238,9 +238,9 @@ public final class ModFactsStore {
         BuiltInRegistries.ENTITY_TYPE.keySet().forEach(k -> ids.add(k.toString()));
         var access = server.registryAccess();
         for (var key : List.of(net.minecraft.core.registries.Registries.STRUCTURE, net.minecraft.core.registries.Registries.BIOME)) {
-            access.lookup(key).ifPresent(r -> r.listElementIds().forEach(e -> ids.add(e.location().toString())));
+            access.lookup(key).ifPresent(r -> r.listElementIds().forEach(e -> ids.add(e.identifier().toString())));
         }
-        server.levelKeys().forEach(k -> ids.add(k.location().toString()));
+        server.levelKeys().forEach(k -> ids.add(k.identifier().toString()));
         Map<String, List<String>> by = new HashMap<>();
         for (String id : ids) {
             by.computeIfAbsent(id.substring(0, id.indexOf(':')), k -> new ArrayList<>()).add(id);
@@ -425,7 +425,7 @@ public final class ModFactsStore {
     static final class Levels {
 
         static CommandSourceStack at(CommandSourceStack base, int level) {
-            return base.withPermission(level);
+            return base.withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.forLevel(net.minecraft.server.permissions.PermissionLevel.byId(level)));
         }
     }
 }

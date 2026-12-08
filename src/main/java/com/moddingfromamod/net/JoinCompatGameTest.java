@@ -230,12 +230,12 @@ public final class JoinCompatGameTest {
         });
         RegistryManager.getDataMaps().forEach((reg, maps) -> maps.forEach((id, type) -> {
             if (NS.equals(id.getNamespace())) {
-                out.add("datamap " + reg.location() + " " + id + " " + (type.mandatorySync() ? "mandatory" : "optional"));
+                out.add("datamap " + reg.identifier() + " " + id + " " + (type.mandatorySync() ? "mandatory" : "optional"));
             }
         }));
         DataPackRegistriesHooks.getSyncedCustomRegistries().forEach(key -> {
-            if (NS.equals(key.location().getNamespace())) {
-                out.add("datapackregistry " + key.location());
+            if (NS.equals(key.identifier().getNamespace())) {
+                out.add("datapackregistry " + key.identifier());
             }
         });
     }
