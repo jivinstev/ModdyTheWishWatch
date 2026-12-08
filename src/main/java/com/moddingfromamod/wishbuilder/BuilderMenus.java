@@ -159,7 +159,8 @@ public final class BuilderMenus {
     public static List<String> othersOf(ServerPlayer p) {
         List<String> out = new ArrayList<>();
         for (ServerPlayer o : p.getServer().getPlayerList().getPlayers()) {
-            if (!o.getUUID().equals(p.getUUID()) && com.moddingfromamod.marshal.PlayerKind.isChild(o.getUUID())) {
+            if (!o.getUUID().equals(p.getUUID()) && com.moddingfromamod.marshal.PlayerKind.isChild(o.getUUID())
+                    && !com.moddingfromamod.world.Findable.hidden(o)) {   // #412: never listed
                 out.add(o.getScoreboardName());
             }
         }

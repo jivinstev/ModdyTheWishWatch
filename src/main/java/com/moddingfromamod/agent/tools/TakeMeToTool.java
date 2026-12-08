@@ -417,7 +417,8 @@ public final class TakeMeToTool implements McpTool {
                 ServerPlayer host = null;
                 for (ServerPlayer o : server.getPlayerList().getPlayers()) {
                     if (o != p && o.getScoreboardName().equalsIgnoreCase(name.strip())
-                            && com.moddingfromamod.marshal.PlayerKind.isChild(o.getUUID())) {
+                            && com.moddingfromamod.marshal.PlayerKind.isChild(o.getUUID())
+                            && !com.moddingfromamod.world.Findable.hidden(o)) {   // #412: as if not here
                         host = o;
                     }
                 }
@@ -525,23 +526,33 @@ public final class TakeMeToTool implements McpTool {
         return ledge;
     }
 
-    /** The nearest Nether spot within 16 blocks with solid, not burning ground and two blocks of air, or null. */
+    /**
+     * The nearest Nether spot within 16 blocks with solid, not burning ground and two blocks of air, or null. One column
+     * scan for take_me_to and locate (#403): {@link WishLocate#standY}, the highest such spot from y 110 down to 32 in
+     * each column, with this tool's own rule on top (never magma, never a fluid underfoot); the ledge is the caller's.
+     */
     static BlockPos netherGround(ServerLevel level, BlockPos centre) {
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int r = 0; r <= 16; r += 2) {
             for (int dx = -r; dx <= r; dx += 2) {
                 for (int dz = -r; dz <= r; dz += 2) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
                         continue;
                     }
-                    for (int y = 32; y <= 110; y++) {
-                        BlockPos at = new BlockPos(centre.getX() + dx, y, centre.getZ() + dz);
-                        var below = level.getBlockState(at.below());
-                        if (below.isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)
+                    int x = centre.getX() + dx;
+                    int z = centre.getZ() + dz;
+                    int y = WishLocate.standY(110, 31, yy -> {
+                        at.set(x, yy, z);
+                        var below = level.getBlockState(at);
+                        return below.isFaceSturdy(level, at, net.minecraft.core.Direction.UP)
                                 && !below.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)
-                                && level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()
-                                && level.getFluidState(at.below()).isEmpty()) {
-                            return at;
-                        }
+                                && level.getFluidState(at).isEmpty();
+                    }, yy -> {
+                        at.set(x, yy, z);
+                        return level.getBlockState(at).isAir();
+                    });
+                    if (y != Integer.MIN_VALUE) {
+                        return new BlockPos(x, y, z);
                     }
                 }
             }

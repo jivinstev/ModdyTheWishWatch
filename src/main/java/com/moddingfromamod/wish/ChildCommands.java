@@ -78,6 +78,8 @@ public final class ChildCommands {
      * It does nothing to that player by itself ({@code chat/PlayerReport}).
      */
     public static final String REPORT = "report";
+    /** {@code /moddy findme on|off} (#412): whether other players can find and visit him on this world. */
+    public static final String FINDME = "findme";
     /**
      * {@code /moddy rescue}: to a safe spot by his home, fireproof for a few seconds — the link a
      * child dying in a loop on his own base is offered, since chat works when the watch cannot be reached.

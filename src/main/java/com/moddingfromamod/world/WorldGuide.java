@@ -73,6 +73,9 @@ public record WorldGuide(Book book, Goals goals) {
      */
     public record Help(String hint, String wish) {
 
+        /** No hint and no wish of the world's own: the advancement's own words (an installed mod's tree, #402). */
+        public static final Help NONE = new Help("", "");
+
         public Help {
             hint = hint == null ? "" : hint.strip();
             wish = wish == null ? "" : wish.strip();
