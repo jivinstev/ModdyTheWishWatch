@@ -1096,6 +1096,9 @@ public final class BuilderFlow {
             return out;
         }
         for (String[] t : mine) {
+            if (out.size() == PickPage.MAX_TILES) {
+                break;   // one page: the newest first (a page holds at most PickPage.MAX_TILES)
+            }
             out.add(PickPage.Tile.of(BuilderGoTo.OWN + t[0], BuilderGoTo.icon(BuilderGoTo.OWN + t[0]), "My " + t[1]));
         }
         if (out.isEmpty()) {
