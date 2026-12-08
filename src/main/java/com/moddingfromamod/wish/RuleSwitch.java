@@ -40,6 +40,9 @@ public final class RuleSwitch {
     /** Where a lamp keeps the words he reads for its rule (a Builder rule's name is an id, never words). */
     static final String LABEL = "mfam_rule_label";
 
+    /** The words every Builder rule's lamp was given before rules were named by what they do. */
+    static final String SHARED_LABEL = "new rule";
+
     /**
      * The lamp for this rule, in this state, owned by {@code owner}: a hotbar proxy with the lamp's name and words.
      * {@code label} is what he reads for it; blank reads the rule's own name.
@@ -82,6 +85,11 @@ public final class RuleSwitch {
         CustomData had = was.get(DataComponents.CUSTOM_DATA);
         String label = relabel != null && !relabel.isBlank() ? relabel
                 : had == null ? "" : had.copyTag().getStringOr(LABEL, "");
+        if (SHARED_LABEL.equals(label)) {
+            // a lamp from before a Builder rule was named by what it does: every one read "new rule"
+            String own = com.moddingfromamod.wishbuilder.BuilderMake.ruleLabelOf(owner, rule);
+            label = own.isBlank() ? label : own;
+        }
         ItemStack s = stack(rule, label, on, owner);
         if (WishHotbar.fromLibrary(was)) {
             CustomData data = s.get(DataComponents.CUSTOM_DATA);

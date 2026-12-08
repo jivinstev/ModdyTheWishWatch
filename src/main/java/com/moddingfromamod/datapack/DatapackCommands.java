@@ -23,7 +23,8 @@ import com.moddingfromamod.wish.CommandGuard;
  * difficulty while {@code run_command} refused all of them (live, 2026-09-24: a refused
  * {@code gamerule} was re-done as a datapack). This reads the COMPILED functions — what will really
  * run, after CBScript expanded its own statements — and refuses the compile if any line's command
- * (followed through {@code execute … run}) is a DENY row.
+ * (followed through {@code execute … run}) is a DENY row, or has no row at all (#381: the table is an allowlist, and
+ * a root {@code run_command} refuses for having no row is refused here in the same words, {@link CommandGuard#unlisted}).
  *
  * <p><b>Only the DENY rows, on purpose.</b> Measured over every datapack children have wished (178,
  *): the DENY rows hit 0 of them, while {@code run_command}'s LIMITED rows would refuse 33
@@ -42,6 +43,15 @@ public final class DatapackCommands {
 
     /** The refusal for the first DENY-row command in this compiled pack, or null when there is none. */
     public static String refusal(Path zip) {
+        return refusal(zip, false);
+    }
+
+    /**
+     * The same, for a ready-made SKELETON when {@code skeleton} is true ({@link ReadyMadeSkeleton}): a sentinel line
+     * ({@code zqline1qz}) stands for lines a player's make fills in later, and the filled pack is checked again before
+     * anyone gets it, so a sentinel root is let through here and only here.
+     */
+    public static String refusal(Path zip, boolean skeleton) {
         if (zip == null || !Files.isRegularFile(zip)) {
             return null;
         }
@@ -53,7 +63,7 @@ public final class DatapackCommands {
                 }
                 String text = new String(z.readAllBytes(), StandardCharsets.UTF_8);
                 for (String line : text.split("\n")) {
-                    String why = refusalForLine(line);
+                    String why = refusalForLine(line, skeleton);
                     if (why != null) {
                         return why;
                     }
@@ -67,6 +77,12 @@ public final class DatapackCommands {
 
     /** One function line: the refusal if its command is a DENY row, else null. Pure. */
     static String refusalForLine(String raw) {
+        return refusalForLine(raw, false);
+    }
+
+    private static final Pattern SENTINEL = Pattern.compile("zq[a-z0-9_]*qz");
+
+    static String refusalForLine(String raw, boolean skeleton) {
         String c = raw == null ? "" : raw.strip();
         if (c.isEmpty() || c.startsWith("#")) {
             return null;
@@ -89,6 +105,18 @@ public final class DatapackCommands {
             }
             if (!root.equals("execute")) {
                 CommandGuard.Rule r = CommandGuard.rule(root);
+                if (r == null && skeleton && SENTINEL.matcher(root).matches()) {
+                    return null;   // a skeleton's placeholder for lines filled in later (and checked then)
+                }
+                if (r == null) {
+                    // #381: the table is an allowlist on every path. A root with no row is answered as run_command
+                    // answers it: an installed mod's command judged from the live command tree, anything else refused.
+                    String why = CommandGuard.whyModdedRefused(c);
+                    if (why != null) {
+                        return "This datapack runs a command that is refused: " + why
+                                + " Nothing was saved. Grant the wish without it.";
+                    }
+                }
                 if (r != null && r.tier() == CommandGuard.Tier.DENY) {
                     return "This datapack runs `" + root + "`, which a wish never runs: " + r.why()
                             + ". Nothing was saved. Grant the wish without it.";

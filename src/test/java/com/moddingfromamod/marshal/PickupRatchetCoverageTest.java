@@ -44,6 +44,7 @@ class PickupRatchetCoverageTest {
     private static final Set<String> FROZEN_READ_ONLY = Set.of(
             "await_wish",                        // takes the wish; the ratchet opens here
             "look_around", "find_content", "cbscript_help",
+            "mod_facts",                         // reads installed mods' jars and the live registries; nothing a child typed
             "find_ready_made", "describe_ready_made",   //: read the ready-made index; say nothing, change nothing
             "list_creatures", "list_builds", "list_items", "list_paintings", "list_events",
             "list_templates", "list_wishes", "list_datapacks",
