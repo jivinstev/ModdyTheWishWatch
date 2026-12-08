@@ -2682,17 +2682,21 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
+    "dispatched": "2026-12-08T21:39:26Z",
     "extra": {},
     "finished": "2026-12-08T14:35:26Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:recheck",
     "kind": "agent",
     "lock": false,
     "note": "runs again: code committed after the gated commit 6ae2e1832f39 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "review",
+    "pstart": "633941",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-08T21:39:26Z",
+    "status": "running",
     "step": "recheck",
     "version": "26.2"
    },
@@ -5946,5 +5950,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T21:39:23Z"
+ "updated_at": "2026-12-08T21:39:46Z"
 }
