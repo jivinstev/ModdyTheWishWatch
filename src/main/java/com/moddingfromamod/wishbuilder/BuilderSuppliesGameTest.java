@@ -73,7 +73,7 @@ public final class BuilderSuppliesGameTest {
      * no server manifests, so where the jar carries none this is the Builder the tests stand on.
      */
     static final String PUBLIC_BUILDER = """
-            {"crafters": {"builder": {"enabled": true, "ruleScope": "own_island",
+            {"crafters": {"builder": {"enabled": true,
               "kinds": ["creature", "ride", "item", "machine", "magic_block", "building", "picture", "event", "supplies"],
               "temperaments": ["friendly", "shy", "wild", "guard", "boss", "pet", "stays"],
               "supplies": {"categories": ["wood", "stone", "farming", "light", "metal", "food", "work"], "most": 64}}}}""";

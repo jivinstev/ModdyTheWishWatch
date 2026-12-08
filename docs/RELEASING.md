@@ -92,6 +92,28 @@ so a rung with no covering run waits about that long before its pre-release. A r
 pre-released. A test that is flaky on a rung goes on the flake register with its
 issue, like any other.
 
+## Join compatibility: a friend on another release still gets in
+
+Players keep their own copy of Moddy, so a host and a friend on different releases must still meet in one world. What
+NeoForge compares while a client joins, for Moddy's namespace, is pinned in `JoinCompat.COMMITTED`
+(`src/main/java/com/moddingfromamod/testing/JoinCompat.java`), and `JoinCompatGameTest` (the `ci` shard, so every pull
+request) reads it from the running game and fails on any difference, in both directions:
+
+- an entry in a registry NeoForge syncs by number (items, blocks, block entities, entity types, and any other): one
+  added refuses a friend on an older release, one removed refuses a friend on a newer one;
+- a property of one of our blocks: block-state numbers shift for every block after it, and the friend sees the wrong
+  blocks;
+- synced data on one of our entities;
+- a channel: a required one refuses every client without it, stock clients included; an optional one both sides have
+  must keep its version and direction (a new optional channel is safe, but still gets its line);
+- a custom feature flag, an extended enum, a mandatory data map or a synced datapack registry of ours: each refuses
+  a client that differs, and every stock client.
+
+A stock client is never sent the registry snapshot; what keeps it working is every channel optional and none of the
+last group, which the list holds at none. The list changes only by a deliberate edit, and every edit but an optional
+channel's needs the owner's decision first: after it, older copies of Moddy cannot join a world hosted on the new one,
+or the reverse. `JoinCompatTest` (Gate A) checks the comparison and its messages.
+
 ## Gate C on every version
 
 **Every rung declares its own Gate C: the targeted rig films.** `.port/<mc>/gate-c.json` (1.21.8, 1.21.10, 1.21.11,

@@ -93,7 +93,7 @@ public final class UndoContract {
     private static final Set<String> HARMLESS = Set.of(
             "await_wish",
             "cbscript_help",
-            "find_content",
+            "find_content", "mod_facts",
             "find_ready_made",          //: reads the ready-made index
             "describe_ready_made",
             "finish_building",

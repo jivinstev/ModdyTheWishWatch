@@ -183,6 +183,22 @@ or internal-seam row in `docs/EXTENDING.md` in the same change, and so does a ne
   `ui/MenuKit`.** `MenuMappingTest` fails a dialog or a clickable chest built any other way.
 - **The typed-wish tier is the Magician.** Player-facing text says Apprentice and Magician, never "Wish Wizard"
   (`MagicianNameTest`). A wizard a player wishes for is content and keeps its name.
+- **A friend on another Moddy release must still be able to join.** Each player keeps his own copy, so never add, remove
+  or change a synced registry entry, a block's properties, our entities' synced data, or a channel's version or
+  direction, and never make a channel required: `JoinCompatGameTest` (ci shard) fails it against
+  `testing/JoinCompat.COMMITTED`, and that list changes only with the owner's decision
+  ([`docs/RELEASING.md`](docs/RELEASING.md), "Join compatibility").
+- **The Builder and the Apprentice expose only what the wish tools expose.** A Builder make is a versioned spec that a pure
+  lowering (`wishbuilder/BuilderLowering`) turns into the same MCP tool calls the Magician's agent makes, run through the
+  same dispatch; the Apprentice only ranks Builder makes. So:
+  - a capability the Builder or Apprentice needs is built into the MCP tool FIRST (a new argument or tool, with its
+    schema), and the menus lower to it; never a Builder-only path that does something the tool cannot;
+  - every world rule and limit is enforced IN THE TOOL, so the Magician, the Builder, the Apprentice, a replay and a
+    hotbar fire all get the same answer; a menu may hide what the tool would refuse (`MakeGate`, `world/RuleMakes`), but
+    hiding is never the only guard.
+  Example: going to another player is `take_me_to`'s `player` argument, which applies the world's `player_reach` rule
+  (`PlayerVisits.decide`); the Builder's Players page lowers to it, and a `visits_player` make fact hides the page where
+  that rule is not open.
 - **A Builder or Apprentice make is local only: no model and no web call.** Every make, the Apprentice's reading of
   typed words and the re-wish reader run inside `marshal/LocalOnly`, which refuses and records any such call (only
   the hand-off to the Magician steps outside); `BuilderMakeGameTest` and `ApprenticeGameTest` require none. Code that opens an HTTP connection, starts a process or calls a model asks `LocalOnly.refuse(…)` first or
