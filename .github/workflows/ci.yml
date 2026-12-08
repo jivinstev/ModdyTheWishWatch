@@ -183,6 +183,15 @@ jobs:
           python3 tools/test-apprentice-guide.py
           python3 tools/test-apprentice-visit.py
           python3 tools/test-apprentice-modfacts.py
+      - name: The fleet's public jars for the modded bank (cached by its manifest)
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/moddy/fleet-public
+          key: modded-fleet-${{ hashFiles('corpus/modded-bank/fleet.json') }}
+      - name: Find and the Apprentice still reach other mods' things (tools/modded_bank.py, corpus/modded-bank)
+        run: |
+          python3 tools/modded_bank.py fetch
+          python3 tools/modded_bank.py check
       - name: The gate tools' own rules (tools/gate/test_gate.py, docs/GATE_B.md)
         run: python3 tools/gate/test_gate.py
       - name: The rig films' rules (which films, when; the part-drift check can still go red)
