@@ -224,7 +224,7 @@ public final class WorldModuleHost {
         WorldRulesService.start(WorldRulesService.defaultFile(), worldId(), fallback);
         // #14: a world that answers makes has its Builder pages' facts worked out now, in the background, so a page drawn
         // later is a comparison. A world that answers none starts nothing.
-        if (WorldMakes.get() != WorldMakes.NONE) {
+        if (com.moddingfromamod.wish.MakeGate.anyWorld()) {   // a world module that answers, or rules that hide makes
             com.moddingfromamod.wishbuilder.BuilderPageFacts.forWorld(
                     com.moddingfromamod.wishbuilder.BuilderSettings.current().allow());
         }

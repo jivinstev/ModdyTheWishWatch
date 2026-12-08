@@ -94,6 +94,16 @@ public final class AddTemplateTool implements McpTool {
         for (int i = 0; i < commands.size(); i++) {
             String cmd = commands.get(i).isJsonPrimitive() ? commands.get(i).getAsString() : "";
             String robust = rewriteDatapackFunction(cmd);
+            // a misspelt id is put right as run_command puts it right, so a button teaches the command that ran; two
+            // equally close are left for the trial below to refuse
+            if (com.moddingfromamod.modfacts.ModFactsStore.ready()) {
+                var fixed = com.moddingfromamod.modfacts.IdRespell.fix(robust,
+                        com.moddingfromamod.modfacts.ModFactsStore.knownIds(),
+                        com.moddingfromamod.modfacts.ModFactsStore.idsByNamespace());
+                if (fixed.ambiguous().isEmpty() && !fixed.changed().isEmpty()) {
+                    robust = fixed.command();
+                }
+            }
             if (!robust.equals(cmd)) {
                 commands.set(i, new com.google.gson.JsonPrimitive(robust));
             }

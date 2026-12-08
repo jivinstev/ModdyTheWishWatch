@@ -57,8 +57,8 @@ ANCHORS = {("item", "made_up"): ("shape", "power"), ("event", "made_up"): ("moti
            ("machine", "composed"): ("look",), ("magic_block", "made_up"): ("power", "trigger")}
 # With no word naming the kind, some kinds are the likelier reading of a bare noun ("a castle" is a building).
 KIND_PRIOR = {"creature": 0, "ride": -2, "building": 0, "item": 0, "machine": -3, "event": -4, "rule": -4,
-              "magic_block": -6, "picture": -25, "supplies": 0}
-KIND_ORDER = ["creature", "ride", "supplies", "item", "machine", "magic_block", "building", "picture", "event", "rule"]
+              "magic_block": -6, "picture": -25, "supplies": 0, "go_to": -6}
+KIND_ORDER = ["creature", "ride", "supplies", "item", "machine", "magic_block", "building", "picture", "event", "rule", "go_to"]
 
 
 def stem(w):
@@ -929,6 +929,7 @@ def _fill(tree, kind, form, found, kind_hits, toks=()):
                 del groups[key]
     _found_materials(slots, groups, toks)        # §4: "into honey blocks", "turns tuff"
     _found_creatures(tree, slots, groups, toks)  # : "make it rain slimes"
+    _found_whos(tree, slots, groups, toks)       # #377: "when a lunarian spawns it glows"
     ranked = sorted(_turn_groups(slots, list(groups.values()), toks),
                     key=lambda g: (g.get("yields", 0), -(g["b"] - g["a"]), -g["q"], g["a"], order[g["slot"]]))
     anchors = ANCHORS.get((kind["id"], form["id"]), ("from",))
@@ -1192,7 +1193,7 @@ CREATURE_SKIP = {"of", "down", "some", "lots", "loads", "with", "the", "a", "an"
 
 def _found_creatures(tree, slots, groups, toks):
     """: a creature an event that drops creatures does not list, named exactly right after its motion word ("rain
-    slimes"): any installed creature the Find would offer (never Moddy's own, never a boss). Java:
+    slimes"): any installed creature the Find would offer (never Moddy's own; a boss too, #379). Java:
     Apprentice.foundCreatures."""
     if "what" not in slots or "motion" not in slots:
         return
@@ -1232,6 +1233,54 @@ def _found_creature(tree, toks, covered, at):
         for h in ix.named_hits(" ".join(toks[at:at + n]), ("MOB",), 6):
             if A.found_entry("event", "made_up", "what", "what:" + h["id"]) is not None:
                 return {"a": at, "b": at + n, "slot": "what", "q": 3, "entries": [("what:" + h["id"], 0, {}, 3)]}
+    return None
+
+
+def _found_whos(tree, slots, groups, toks):
+    """#377: the mob a rule is about, when it is not one the WHO page lists: any installed creature (never Moddy's own),
+    named exactly, in a rule whose words read a mob trigger ("when a lunarian spawns", "if a naga dies"). The first such
+    name in the wish; a longer name beats a listed mob inside it ("a sickened creeper" is not a creeper). Java:
+    Apprentice.foundWhos."""
+    if "who" not in slots or "when" not in slots:
+        return
+    mob_whens = set()
+    for e in slots["who"]["entries"]:
+        mob_whens |= set((e.get("only") or {}).get("when", []))
+    if not any(g["slot"] == "when" and any(e[0] in mob_whens for e in g["entries"]) for g in groups.values()):
+        return
+    covered = [False] * len(toks)
+    for g in groups.values():
+        if g["slot"] == "who":
+            continue                             # a listed mob inside a longer name is read anew
+        for i in range(g["a"], g["b"]):
+            covered[i] = True
+    listed = {e["id"] for e in slots["who"]["entries"]}
+    for at in range(len(toks)):
+        g = _found_who(toks, covered, at, listed)
+        if g is None:
+            continue
+        had = groups.get((g["a"], g["b"], g["slot"]))
+        if had is None:
+            groups[(g["a"], g["b"], g["slot"])] = g
+        elif g["entries"][0][0] not in [e[0] for e in had["entries"]]:
+            had["entries"].insert(0, g["entries"][0])
+        return
+
+
+def _found_who(toks, covered, at, listed):
+    if at >= len(toks) or covered[at] or toks[at] in STOP:
+        return None
+    most = 0
+    while most < 3 and at + most < len(toks) and toks[at + most] not in CONNECT and not covered[at + most]:
+        most += 1
+    ix = content_index()
+    for n in range(most, 0, -1):
+        for h in ix.named_hits(" ".join(toks[at:at + n]), ("MOB",), 6):
+            eid = "mob:" + h["id"]
+            if eid in listed:
+                return None                      # the page's own tile: the keywords read it
+            if A.found_entry("rule", "rule", "who", eid) is not None:
+                return {"a": at, "b": at + n, "slot": "who", "q": 3, "entries": [(eid, 0, {}, 3)]}
     return None
 
 
@@ -1678,12 +1727,32 @@ def _found_uncached(tree, got, want):
     for a, b, st, _ref in _phrases(index_for(tree), toks):
         if " ".join(st) == " ".join(stem(t) for t in toks[a:b]):
             exact_read |= set(range(a, b))
-    for respell in (False, True):       # every exact name first, anywhere in the wish; then a misspelt one
-      for length in (4, 3, 2, 1):
+
+    def usable(words):
+        return not any(w in STOP or w.isdigit() or w in steps or w in CONNECT for w in words)
+
+    def keep(look):
+        return [h for h in look
+                if not h["id"].startswith(A.OWN)
+                and not (h["kind"] == "ITEM" and A.refused(h["id"]))   # 2304: never "Uncraftable Potion"
+                and tree.slot(*(("creature", "animal") if h["kind"] == "MOB" else ("supplies", "ready")), "from")
+                and (not want or ("mob:" if h["kind"] == "MOB" else "item:") + h["id"] == want)]
+
+    # #380: the mod's own name as a qualifier ("a dungeons mobs wraith", "the mutant mobs mod ender dragon"): the thing
+    # is looked for in that mod alone, by the words beside the name. Java: Apprentice.qualified.
+    q = _qualified(ix, toks, usable, keep)
+    if q == "NOTHING":
+        return None                              # #400: a quality no creature of that mod has: no answer, not a wrong one
+    if q:
+        return _found_pick(tree, toks, q[0], q[1], q[2], q[3])
+    # Every exact name first, the longest first; a misspelt name of the same length after it ("a sickend zombie" is a
+    # Sickened Zombie, not a zombie: #380), then a shorter one.
+    order = [(length, respell) for length in (4, 3, 2, 1) for respell in (False, True)]
+    for length, respell in order:
         for i in range(len(toks) - length + 1):
             span = list(range(i, i + length))
             words = [toks[j] for j in span]
-            if any(w in STOP or w.isdigit() or w in steps or w in CONNECT for w in words):
+            if not usable(words):
                 continue
             if respell:
                 # Only words the Builder's keywords did not read are put right, and at least one must be: "a carrot"
@@ -1693,39 +1762,197 @@ def _found_uncached(tree, got, want):
                 look = ix.respelt(" ".join(words), ("MOB", "ITEM"), 6)
             else:
                 look = ix.named_hits(" ".join(words), ("MOB", "ITEM"), 6)   # = search's top 6, Tier NAME
-            hits = [h for h in look
-                    if not h["id"].startswith(A.OWN)
-                    and not (h["kind"] == "ITEM" and A.refused(h["id"]))   # 2304: never "Uncraftable Potion"
-                    and tree.slot(*(("creature", "animal") if h["kind"] == "MOB" else ("supplies", "ready")), "from")]
-            if want:
-                hits = [h for h in hits if ("mob:" if h["kind"] == "MOB" else "item:") + h["id"] == want]
+            hits = keep(look)
             if not hits:
                 continue
             mobs = [h for h in hits if h["kind"] == "MOB"]
             h = (mobs or hits)[0]
             if _listed(tree, h):        # the menu's own pick ("a chicken", "some sticks") is the keywords' to read
                 continue
-            kept = set(span)
-            said = [" ".join(words), h["name"]] if respell else None
-            if h["kind"] == "MOB":
-                n, at = _found_count(tree, toks, "creature", "animal", "count")
-                pick = {"kind": "creature", "form": "animal", "picks": {"from": ["mob:" + h["id"]]}}
-                if n:
-                    pick["picks"]["count"] = [n]
-                    kept.add(at)
-                for slot in ("mobsize", "acts"):   # "a giant skeleton" "wolves that are my friends"
-                    got_ = _found_size(tree, toks, slot)
-                    if got_:
-                        pick["picks"][slot] = [got_[0]]
-                        kept |= set(range(got_[1], got_[2]))
-            else:
-                n, at = _found_count(tree, toks, "supplies", "ready", "amount")
-                pick = {"kind": "supplies", "form": "ready", "picks": {"from": ["item:" + h["id"]]}}
-                if n:
-                    pick["picks"]["amount"] = [n]
-                    kept.add(at)
-            return pick, kept, said
+            return _found_pick(tree, toks, h, set(span), [" ".join(words), h["name"]] if respell else None,
+                               _others(tree, hits, h))
+    # #380: a part of one thing's name ("a wroughtnaut" is the Ferrous Wroughtnaut): every word in the name of at most
+    # four installed creatures or items (a pick of them), at least one word the Builder's keywords did not read, and one
+    # that is no English word. Java: Apprentice.findThing.
+    for length in (3, 2, 1):
+        for i in range(len(toks) - length + 1):
+            span = list(range(i, i + length))
+            words = [toks[j] for j in span]
+            if not usable(words) or all(j in exact_read for j in span) or any(len(w) < 4 for w in words):
+                continue
+            if all(w in english() or stem(w) in english() for w in words):
+                continue                     # a word like "charged" names nothing by itself: an invented one does
+            look = [h for h in ix.search(" ".join(words), ("MOB", "ITEM"), 9) if h["tier"] == "ALL_WORDS"]
+            hits = keep(look)
+            ids = list(dict.fromkeys(h["id"] for h in hits))
+            if not ids or len(ids) > 4:
+                continue
+            mobs = [h for h in hits if h["kind"] == "MOB"]
+            h = (mobs or hits)[0]
+            if _listed(tree, h):
+                continue
+            return _found_pick(tree, toks, h, set(span), [" ".join(words), h["name"]], _others(tree, hits, h))
     return None
+
+
+def _namespaces(ix):
+    out = getattr(ix, "_ns", None)
+    if out is None:
+        out = sorted({i.split(":", 1)[0] for i, _k, _n in ix.entries} - {"minecraft", A.OWN[:-1]})
+        ix._ns = out
+    return out
+
+
+def _spells_mod(words, ns):
+    """Do these typed words spell this mod's namespace ("dungeons mobs", "mutant mobs mod" for themutantmobsmod,
+    "mowzie" for mowziesmobs, "mass destruction" for bosses_of_mass_destruction)? Their letters are the whole of it,
+    or it without a leading "the" or a trailing "mod", or the start of it, five letters and half of it at least; or
+    two or more of its own words, in order."""
+    word = "".join(words)
+    n = ns.replace("_", "")
+    forms = {n}
+    if n.startswith("the"):
+        forms.add(n[3:])
+    for f in list(forms):
+        if f.endswith("mod"):
+            forms.add(f[:-3])
+    if word in forms or any(len(word) >= 5 and 2 * len(word) >= len(f) and f.startswith(word) for f in forms):
+        return True
+    parts = ns.split("_")
+    k = len(words)
+    return k >= 2 and any(parts[i:i + k] == list(words) for i in range(len(parts) - k + 1))
+
+
+def _mod_slug(name):
+    """#399: a mod's display name as a namespace is spelt ("Mowzie's Mobs" -> mowzies_mobs). Java: Apprentice.modSlug."""
+    s = re.sub(r"[^a-z0-9]+", "_", name.lower().replace("'", "").replace("\u2019", "")).strip("_")
+    return s or None
+
+
+def _spells_mod_named(ix, words, ns):
+    """The typed words spell this mod's namespace or (#399) its display name."""
+    if _spells_mod(words, ns):
+        return True
+    slug = _mod_slug(getattr(ix, "mods", {}).get(ns) or "")
+    return bool(slug) and slug != ns and _spells_mod(words, slug)
+
+
+def _mod_words(ix, mods):
+    out = set()
+    for m in mods:
+        out |= {stem(p) for p in m.split("_")}
+        slug = _mod_slug(getattr(ix, "mods", {}).get(m) or "")
+        if slug:
+            out |= {stem(p) for p in slug.split("_")}
+    return out
+
+
+def _by_quality(ix, toks, i, length, mods, keep):
+    """#400: the words right after the mod's name, else right before it, are quality words alone ("a boss", "a friendly
+    one", "a pet"): its creatures with every quality, in the index's order; "NOTHING" when none has it; None when the
+    words are no quality. Java: Apprentice.byQuality."""
+    import content_search
+    for a, b in ((i + length, i + length + 3), (i - 3, i)):
+        a, b = max(a, 0), min(b, len(toks))
+        for n in range(b - a, 0, -1):
+            s, e = (a, a + n) if a >= i + length else (b - n, b)
+            words = toks[s:e]
+            qs = content_search.qualities(words)
+            if not qs:
+                continue
+            look = [{"id": eid, "kind": "MOB", "name": name, "tier": "ALL_WORDS"}
+                    for eid, kind, name in ix.entries
+                    if kind == "MOB" and eid.split(":", 1)[0] in mods
+                    and all(content_search.has_quality(ix.mobs.get(eid), q) for q in qs)]
+            hits = keep(look)
+            if not hits:
+                return "NOTHING"
+            h = hits[0]
+            return h, set(range(i, i + length)) | set(range(s, e)), [" ".join(words), h["name"]], _others(None, hits, h)
+    return None
+
+
+def _qualified(ix, toks, usable, keep):
+    """(hit, kept, said) for the thing a mod's name narrows the wish to, or None. The name is one to four words
+    together; the thing is named by up to three words right after it, else right before it. Failing a name, quality
+    words beside it ("a gt mobs boss") pick by the creatures' facts (#400); "NOTHING" when no creature has them."""
+    for length in (4, 3, 2, 1):
+        for i in range(len(toks) - length + 1):
+            mods = [ns for ns in _namespaces(ix) if _spells_mod_named(ix, toks[i:i + length], ns)]
+            if not mods:
+                continue
+            mod_words = _mod_words(ix, mods)
+            for a, b in ((i + length, i + length + 3), (i - 3, i)):
+                a, b = max(a, 0), min(b, len(toks))
+                for n in range(b - a, 0, -1):
+                    s, e = (a, a + n) if a >= i + length else (b - n, b)
+                    words = toks[s:e]
+                    if not words or not usable(words):
+                        continue
+                    if all(stem(w) in mod_words for w in words):
+                        continue                 # only the mod's own name again: every thing of it has those words
+                    lo, hi = min(s, i), max(e, i + length)
+                    if ix.named_hits(" ".join(toks[lo:hi]), ("MOB", "ITEM"), 1):
+                        continue                 # the words together are a thing's own name ("a wither storm")
+                    look = [h for h in ix.search(" ".join(words), ("MOB", "ITEM"), 400)
+                            if h["id"].split(":", 1)[0] in mods and h["tier"] != "FIRST_WORD"
+                            and _names(h, words)]
+                    hits = keep(look)
+                    if hits:
+                        mobs = [h for h in hits if h["kind"] == "MOB"]
+                        h = (mobs or hits)[0]
+                        said = None if h["tier"] == "NAME" else [" ".join(words), h["name"]]
+                        best = [x for x in hits if x["tier"] == h["tier"]]
+                        return h, set(range(i, i + length)) | set(range(s, e)), said, _others(None, best, h)
+            q = _by_quality(ix, toks, i, length, mods, keep)
+            if q is not None:
+                return q
+    return None
+
+
+def _names(h, words):
+    """Do these words name this thing by its own name or id path (never by its mod's name), each word as typed or
+    put right ("symbiont" names the Withered Symbiont; "storm" does not name the Tentacle of the Wither Storm Mod)?"""
+    import content_search
+    own = set(content_search.stems(h["name"])) | set(content_search.stems(content_search.path(h["id"])))
+    ix = content_index()
+    return all(any(r in own for r in ix.readings(stem(w))) for w in words)
+
+
+def _others(tree, hits, h):
+    """#380: the OTHER things the same words name as well as the found one (two mods' "Geomancer Staff", a mob and an
+    item both called "Void Blossom", three "Monstrosity"s): each a tile of its own, so the page is a pick of them, never
+    a silent first match. Mobs first, then items, as the found thing is chosen; at most three. Java:
+    Apprentice.others."""
+    out, seen = [], {(h["kind"], h["id"])}
+    for x in sorted(hits, key=lambda x: x["kind"] != "MOB"):
+        if (x["kind"], x["id"]) not in seen and (tree is None or not _listed(tree, x)):
+            seen.add((x["kind"], x["id"]))
+            out.append(("mob:" if x["kind"] == "MOB" else "item:") + x["id"])
+    return out[:3]
+
+
+def _found_pick(tree, toks, h, kept, said, others=()):
+    if h["kind"] == "MOB":
+        n, at = _found_count(tree, toks, "creature", "animal", "count")
+        pick = {"kind": "creature", "form": "animal", "picks": {"from": ["mob:" + h["id"]]}}
+        if n:
+            pick["picks"]["count"] = [n]
+            kept.add(at)
+        for slot in ("mobsize", "acts"):   # "a giant skeleton" "wolves that are my friends"
+            got_ = _found_size(tree, toks, slot)
+            if got_:
+                pick["picks"][slot] = [got_[0]]
+                kept |= set(range(got_[1], got_[2]))
+    else:
+        n, at = _found_count(tree, toks, "supplies", "ready", "amount")
+        pick = {"kind": "supplies", "form": "ready", "picks": {"from": ["item:" + h["id"]]}}
+        if n:
+            pick["picks"]["amount"] = [n]
+            kept.add(at)
+    if others:
+        pick["_others"] = list(others)
+    return pick, kept, said
 
 
 def _found_size(tree, toks, slot="mobsize"):
@@ -2101,6 +2328,20 @@ def is_found(tree, pick):
         and not any(e["id"] == v for e in tree.slot(pick["kind"], pick["form"], "from")["entries"])
 
 
+def _uses(pick, found_id):
+    """Does this tile name the found thing ("mob:<id>" or "item:<id>") in one of its slots, as an event's creature or a
+    rule's mob? Java: Apprentice.uses."""
+    cid = found_id.split(":", 1)[1]
+    return any(v in ("what:" + cid, "mob:" + cid) for vals in pick["picks"].values() for v in vals) \
+        and found_id not in (pick["picks"].get("from") or [])
+
+
+def _other_pick(fid):
+    if fid.startswith("mob:"):
+        return {"kind": "creature", "form": "animal", "picks": {"from": [fid]}}
+    return {"kind": "supplies", "form": "ready", "picks": {"from": [fid]}}
+
+
 def with_found(tree, text, got, page):
     """The page with the found thing in it: first when it keeps more words than the top tile keeps exactly."""
     f = found(tree, text, got)
@@ -2127,20 +2368,29 @@ def with_found(tree, text, got, page):
         real = A.content_entries().get(("MOB" if fid.startswith("mob:") else "ITEM", fid.split(":", 1)[1]))
         if same and own and real and own["label"].lower() == real.lower():
             same = False
-    key = A.pick_key(A.filled(tree, pick))
-    offers = [o for o in page["offers"] if A.pick_key(A.filled(tree, o)) != key]
+        # #377: ...and a top tile that already USES the found thing ("rain star crawlers" is the event that drops them,
+        # "when a naga dies" the rule about one) keeps first place: the found tile is the bare thing, a later reading.
+        if _uses(top, fid):
+            m, same = -1, False
+
+    others = [_other_pick(o) for o in pick.get("_others", [])]
+    pick = {k_: v for k_, v in pick.items() if k_ != "_others"}
+    drop = {A.pick_key(A.filled(tree, o)) for o in [pick] + others}
     layer = page.get("layer") or [[] for _ in page["offers"]]
+    rest = [(o, l) for o, l in zip(page["offers"], layer) if A.pick_key(A.filled(tree, o)) not in drop]
     if not page["offers"] or m > k or same:
         left = [toks[i] for i in content if i not in kept]
-        out = {"offers": [pick] + offers[:4], "reach": "part" if left else "in", "unmatched": left,
+        tiles = [(pick, [])] + [(o, []) for o in others] + rest
+        out = {"offers": [o for o, _ in tiles][:5], "reach": "part" if left else "in", "unmatched": left,
                "found_first": True}
         if "layer" in page:
-            out["layer"] = [[]] + [l for o, l in zip(page["offers"], layer) if A.pick_key(A.filled(tree, o)) != key][:4]
+            out["layer"] = [l for _, l in tiles][:5]
         return out
-    if len(offers) < 5 and len(offers) == len(page["offers"]):
+    if len(rest) < 5 and len(rest) == len(page["offers"]):
+        tiles = rest + [(pick, [])] + [(o, []) for o in others]
         out = dict(page)
-        out["offers"] = offers + [pick]
+        out["offers"] = [o for o, _ in tiles][:5]
         if "layer" in page:
-            out["layer"] = list(layer) + [[]]
+            out["layer"] = [l for _, l in tiles][:5]
         return out
     return page

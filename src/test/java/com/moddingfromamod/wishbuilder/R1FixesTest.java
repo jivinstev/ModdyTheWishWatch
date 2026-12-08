@@ -102,7 +102,9 @@ class R1FixesTest {
     @Test
     void itRainsSlimes() {
         assertNotNull(BuilderEvents.found("minecraft:slime"));
-        assertNull(BuilderEvents.found("minecraft:wither"), "never a rain of bosses");
+        // #379: a boss may fall too; one wish's wave of a boss is one (SpawnBudget), and its tile says so
+        assertNotNull(BuilderEvents.found("minecraft:wither"), "a rain of a boss brings one");
+        assertTrue(BuilderEvents.boss("minecraft:wither"));
         Apprentice.Pick rain = first("make it rain slimes", "event");
         assertEquals("what:minecraft:slime", rain.first("what"), rain.toString());
         assertTrue(BuilderEvents.title("rain", "minecraft:slime").toLowerCase().contains("slimes"));

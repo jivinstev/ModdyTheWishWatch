@@ -107,6 +107,11 @@ public final class WishBriefs {
         /** The lookup is over: stop offering early pictures for this name. */
         default void lookupDone(String name) {
         }
+
+        /** An installed mod adds a creature by this name: the wish means the mod's own, so it is never looked up. */
+        default boolean modMob(String name) {
+            return false;
+        }
     }
 
     static final Sources REAL = new Sources() {
@@ -148,6 +153,14 @@ public final class WishBriefs {
         public void lookupDone(String name) {
             ReferenceResearcher.forgetEarlyArtwork(name);
         }
+
+        @Override
+        public boolean modMob(String name) {
+            return com.moddingfromamod.modfacts.ModFactsStore.ready()
+                    && com.moddingfromamod.modfacts.ModMentions.namesAMob(name,
+                            com.moddingfromamod.modfacts.ModFactsStore.all(),
+                            com.moddingfromamod.modfacts.ModFactsStore.knownIds());
+        }
     };
 
     /** Daemon threads for the early describer, so a describe in flight never holds a shutdown open. */
@@ -166,6 +179,15 @@ public final class WishBriefs {
     private static final ConcurrentHashMap<UUID, String> LOOKS = new ConcurrentHashMap<>();
 
     private WishBriefs() {
+    }
+
+    /** An installed mod adds a creature by this name: no lookup, brief or reference is made for it. */
+    public static boolean modMob(String name) {
+        try {
+            return sources.modMob(name);
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     /** Start the brief for this wish, if briefs are on. Never blocks and never throws. */
@@ -213,6 +235,11 @@ public final class WishBriefs {
                     who.map(r -> r.kind().name()).orElse("none"));
         }
         String name = who.get().name();
+        if (src.modMob(name)) {
+            // "summon the night lich" with a mod that adds a Night Lich: the agent summons the mod's own (its id is in
+            // the hand-over), so no look is looked up for it, and the name is not veiled out of that id
+            return Result.not("MOD_MOB", name, t0, "an installed mod adds it");
+        }
         Optional<String> cached = readCache(mode, name);
         if (cached.isPresent()) {
             return new Result("OK", name, cached.get(), true, System.currentTimeMillis() - t0, "");
