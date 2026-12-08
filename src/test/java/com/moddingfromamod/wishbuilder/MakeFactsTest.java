@@ -36,7 +36,7 @@ class MakeFactsTest {
     @Test
     void theVocabularyIsPinnedAndDocumented() throws Exception {
         assertEquals(List.of("fights", "hostile", "boss", "changes_blocks", "builds", "summons", "gives_items",
-                "world_rule", "decorative", "harmless", "vehicle", "travels", "other_dimension"), MakeFacts.TAGS,
+                "world_rule", "decorative", "harmless", "vehicle", "travels", "other_dimension", "visits_player"), MakeFacts.TAGS,
                 "a tag added, renamed or dropped is a change every world jar reads: update docs/EXTENDING.md with it");
         String doc = Files.readString(Path.of("docs/EXTENDING.md"));
         for (String t : MakeFacts.TAGS) {

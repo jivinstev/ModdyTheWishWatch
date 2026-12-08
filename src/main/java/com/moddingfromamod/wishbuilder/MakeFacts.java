@@ -133,10 +133,12 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
     public static final String TRAVELS = "travels";
     /** A7: it takes him to another dimension. */
     public static final String OTHER_DIMENSION = "other_dimension";
+    /** Goes to another player (a world's {@code player_reach} rule allows it or not). */
+    public static final String VISITS_PLAYER = "visits_player";
 
     /** The whole vocabulary, in the order the docs list it. A tag a world names that is not here matches nothing. */
     public static final List<String> TAGS = List.of(FIGHTS, HOSTILE, BOSS, CHANGES_BLOCKS, BUILDS, SUMMONS, GIVES_ITEMS,
-            WORLD_RULE, DECORATIVE, HARMLESS, VEHICLE, TRAVELS, OTHER_DIMENSION);
+            WORLD_RULE, DECORATIVE, HARMLESS, VEHICLE, TRAVELS, OTHER_DIMENSION, VISITS_PLAYER);
 
     /** The tags that make a thing NOT harmless. */
     static final List<String> NOT_HARMLESS = List.of(FIGHTS, HOSTILE, BOSS, CHANGES_BLOCKS, SUMMONS, WORLD_RULE);
@@ -379,6 +381,8 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
             case GO_TO -> {
                 if (BuilderGoTo.dimension(spec.from()) != null) {
                     a.tags.addAll(List.of(CHANGES_BLOCKS, TRAVELS, OTHER_DIMENSION));
+                } else if (BuilderGoTo.player(spec.from()) != null) {
+                    a.tags.addAll(List.of(HARMLESS, TRAVELS, VISITS_PLAYER));   // another player: off his base
                 } else if (BuilderGoTo.structure(spec.from()) != null) {
                     a.tags.addAll(List.of(HARMLESS, TRAVELS));   // #401: a mod's structure, found by search
                     if (BuilderGoTo.otherDimension(spec.from())) {
@@ -473,7 +477,7 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
      * {@code Catalogue.PREFIXES} entry: a new catalogue fails {@code MakeFactsTest} by name until it is in one.
      */
     static final List<String> SAYS_NOTHING = List.of("shape", "icon", "when", "preset", "mob", "scheme", "kit", "look",
-            "ingredient", "place", "dimension", "own", "structure");
+            "ingredient", "place", "dimension", "own", "structure", "player");
 
     /** Null when the rules here can rate {@code id}; otherwise why not (for the test that rates every entry). */
     static String problem(String id) {

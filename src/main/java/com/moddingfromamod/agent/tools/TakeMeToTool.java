@@ -59,7 +59,8 @@ public final class TakeMeToTool implements McpTool {
                 + "To go to a KIND of place instead (\"take me to a jungle\", \"a village\"), pass `place`: "
                 + "the nearest one is found and he is taken there. To go to another dimension (\"take me to "
                 + "the Nether\"), pass `dimension`. To go to a mod's structure, pass `structure` (its id); to one of his "
-                + "creatures, pass `creature` (its uuid, from his \"My things\").";
+                + "creatures, pass `creature` (its uuid, from his \"My things\"). To go to another player (\"take me to Sam\"), "
+                + "pass `player`: never a tp you write yourself.";
     }
 
     @Override
@@ -73,6 +74,8 @@ public final class TakeMeToTool implements McpTool {
                 + ". He lands on safe ground there.");
         Schemas.prop(s, "structure", "string", "Instead of `what`: an installed mod's structure id (like somemod:sky_temple). "
                 + "The nearest one is found, in the dimension it stands in, and he is put on the ground there.");
+        Schemas.prop(s, "player", "string", "Instead of `what`: another player's name. He is taken to that player, where this "
+                + "world lets players visit each other (the same rule a tp to them answers to); the other player is told.");
         Schemas.prop(s, "creature", "string", "Instead of `what`: the uuid of one of HIS creatures; he is taken to where it "
                 + "is standing now.");
         return s;
@@ -112,6 +115,9 @@ public final class TakeMeToTool implements McpTool {
     public ToolResult call(JsonObject args) {
         if (arg(args, "structure") != null) {
             return toStructure(arg(args, "structure"));   // #401: a mod's structure, in the dimension it stands in
+        }
+        if (arg(args, "player") != null) {
+            return toPlayer(arg(args, "player"));   // another player, where this world lets players visit
         }
         if (arg(args, "creature") != null) {
             return toCreature(arg(args, "creature"));   // #401: one of his creatures, where it stands now
@@ -383,6 +389,60 @@ public final class TakeMeToTool implements McpTool {
     }
 
     public static volatile StructureSearch structureSearch = com.moddingfromamod.item.Locate::find;
+
+    /**
+     * Take him to another player playing here: the world's {@code player_reach} rule, the visit cooldown and the line
+     * the other player reads are {@code PlayerVisits.decide}'s, the same a {@code tp} to him answers to, so every path
+     * agrees. He lands beside the other player.
+     */
+    private ToolResult toPlayer(String name) {
+        try {
+            return AgentBridge.onServer(() -> {
+                var server = AgentBridge.serverOrNull();
+                if (server == null) {
+                    return ToolResult.error("The world is not running.");
+                }
+                ServerPlayer p = com.moddingfromamod.agent.ActingChild.person(server);
+                if (p == null) {
+                    return ToolResult.noPlayerOnline(com.moddingfromamod.agent.ActingChild.whyNobody(server, name(),
+                            "Nobody is in the world to take anywhere."));
+                }
+                if (com.moddingfromamod.world.PlayerVisits.mode() != com.moddingfromamod.agent.PlayerReach.Mode.OPEN) {
+                    // the rule first: where visiting is off, who is playing is never looked up or said
+                    p.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                            com.moddingfromamod.world.PlayerVisits.offLine()));
+                    return ToolResult.error("REFUSED — on this world players do not visit each other (its player_reach "
+                            + "rule). He was told why and was not moved.");
+                }
+                ServerPlayer host = null;
+                for (ServerPlayer o : server.getPlayerList().getPlayers()) {
+                    if (o != p && o.getScoreboardName().equalsIgnoreCase(name.strip())
+                            && com.moddingfromamod.marshal.PlayerKind.isChild(o.getUUID())) {
+                        host = o;
+                    }
+                }
+                if (host == null) {
+                    return ToolResult.ok("Nobody called " + name + " is playing here now. He was not moved; tell him so.");
+                }
+                if (!com.moddingfromamod.world.PlayerVisits.decide(p, host)) {
+                    return ToolResult.error("REFUSED — he may not go to " + host.getScoreboardName() + " now (this world's "
+                            + "player_reach rule, or he just visited). He was told why and was not moved.");
+                }
+                BlockPos from = p.blockPosition();
+                String fromWorld = p.level().dimension().location().toString();
+                ServerLevel level = host.level();
+                BlockPos at = safeSpotAbove(level, host.blockPosition().relative(host.getDirection().getOpposite()));
+                com.moddingfromamod.compat.Teleports.player(p, level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5,
+                        p.getYRot(), p.getXRot());
+                LOGGER.info("took {} to {} at {} (from {} in {})", p.getScoreboardName(), host.getScoreboardName(),
+                        at.toShortString(), from.toShortString(), fromWorld);
+                return ToolResult.ok("Took him to " + host.getScoreboardName() + ", who was told. He is standing at "
+                        + at.toShortString() + ". He came from " + from.toShortString() + " in " + fromWorld + ".");
+            }, 15_000L);
+        } catch (AgentBridge.Unavailable e) {
+            return ToolResult.error(e.getMessage());
+        }
+    }
 
     /** #401: take him to one of HIS creatures, where it is standing now; the reach rule is {@link #take}'s. */
     private ToolResult toCreature(String uuid) {
