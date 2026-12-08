@@ -4556,14 +4556,20 @@
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-08T20:08:21Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:ci",
     "kind": "tool",
     "lock": false,
+    "note": "PR #109 CI green",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_ci.log",
+     "run_id": null
+    },
+    "started": "2026-12-08T20:02:17Z",
+    "status": "ok",
     "step": "ci",
     "version": "1.21.11"
    },
@@ -5749,5 +5755,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T20:02:13Z"
+ "updated_at": "2026-12-08T20:08:21Z"
 }
