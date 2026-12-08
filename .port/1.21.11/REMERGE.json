@@ -1,22 +1,6 @@
 {
  "conflicts": [
   {
-   "overlay": "src/test/java/com/moddingfromamod/testing/GateShardsTest.java",
-   "digest": "08b84b0c508f735245a4ba3c1ed1fbc8794e0deb4ec0ba72dbb4989fdb8ce454",
-   "reason": "a conflict with 1.21.11's own change: kept as 1.21.11 had it, a default decision",
-   "since": "39ea301d2f7a..e0ef5e601fae",
-   "from": "39ea301d2f7a8328f099c295926790630fb652a9",
-   "to": "e0ef5e601faeb58e7d6f7537d8c8851238da64cc",
-   "diff": "diff --git a/src/test/java/com/moddingfromamod/testing/GateShardsTest.java b/src/test/java/com/moddingfromamod/testing/GateShardsTest.java\nindex 03b82333..cfd18e78 100644\n--- a/src/test/java/com/moddingfromamod/testing/GateShardsTest.java\n+++ b/src/test/java/com/moddingfromamod/testing/GateShardsTest.java\n@@ -73,7 +73,8 @@ class GateShardsTest {\n             \"AgentSessionGameTest\",        // the agent pool starts, counts and stops\n             \"ChildSafetyEnforceGameTest\",  // the enforcement point a child's words cross\n             \"McpGameTest\",                 // the MCP protocol the whole agent speaks\n-            \"ConcurrentWishGameTest\");     // two wishes at once -- where a green suite lies most easily\n+            \"ConcurrentWishGameTest\",      // two wishes at once -- where a green suite lies most easily\n+            \"JoinCompatGameTest\");         // a friend on another Moddy release can still join (registries, channels)\n \n     /**\n      * A cap.\n",
-   "id": "1e20b11329b5",
-   "class": "authors-fix",
-   "escalate": false,
-   "default": "take the authors' change through the rows, our change re-applied around it",
-   "choice": "patch",
-   "reasoning": "their fix, adapted through the rows (the authors' design intent)",
-   "source": "authors"
-  },
-  {
    "overlay": "src/main/java/com/moddingfromamod/agent/tools/TakeMeToTool.java",
    "digest": "ea73c8481da3560b041835bfb6683e3aaf77d453ec2c073c19fd4c6cd9be894b",
    "reason": "the authors' change is not in 1.21.11's file (no merge brought it, or a merge kept 1.21.11's)",
