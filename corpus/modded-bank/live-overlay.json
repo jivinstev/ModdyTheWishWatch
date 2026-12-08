@@ -1,0 +1,10 @@
+{
+ "_comment": "Entities a live 26.2 registry (core neoforge-26.2 ContentIndexGameTest, -Psmokejars=witherstormmod+crackerslib, 2026-12-06) calls MOB that the mod's lang file gives no sign of. See README, Cross-check.",
+ "mob": [
+  "witherstormmod:wither_storm",
+  "witherstormmod:wither_storm_head",
+  "witherstormmod:wither_storm_segment",
+  "witherstormmod:command_block",
+  "witherstormmod:tainted_slime"
+ ]
+}
