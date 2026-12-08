@@ -2632,19 +2632,45 @@
     ],
     "dispatched": "2026-12-08T21:19:22Z",
     "extra": {},
-    "finished": "2026-12-08T14:35:26Z",
+    "finished": "2026-12-08T21:39:23Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:fix",
     "kind": "agent",
     "lock": false,
-    "note": "runs again: code committed after the gated commit 6ae2e1832f39 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
+    "note": "ok",
     "phase": "review",
-    "pstart": "2324",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "57ac6bc3"
+     ],
+     "findings": [
+      {
+       "failure": "build",
+       "files": [
+        "corpus/apprentice/content-index.json"
+       ],
+       "fixed": "57ac6bc3",
+       "lowest": "26.2",
+       "reach": "normal",
+       "title": "26.2: corpus/apprentice/content-index.json carries 26.1.2's creature facts (no sulfur_cube; vex not ownable), so ContentIndexGameTest fails the full tier",
+       "visibility": "always",
+       "workaround": "no"
+      }
+     ],
+     "fixed": [],
+     "lowest": [
+      [
+       "content-index-26.2-mobs",
+       "26.2"
+      ]
+     ],
+     "not_ok": 0,
+     "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.2_fix.md"
+    },
     "started": "2026-12-08T21:19:22Z",
-    "status": "running",
+    "status": "ok",
     "step": "fix",
     "version": "26.2"
    },
@@ -5920,5 +5946,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T21:39:20Z"
+ "updated_at": "2026-12-08T21:39:23Z"
 }
