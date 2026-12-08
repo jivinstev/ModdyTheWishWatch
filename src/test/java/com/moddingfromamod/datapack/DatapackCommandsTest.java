@@ -26,6 +26,24 @@ class DatapackCommandsTest {
         }
     }
 
+    /** #381: the table is an allowlist on every path; an unlisted root is refused as run_command refuses it. */
+    @Test
+    void aRootWithNoRowIsRefusedInRunCommandsWords() {
+        for (String line : new String[]{"somemod_boom @s", "/othermod:explode ~ ~ ~",
+                "execute as @a at @s run somemod_boom", "$execute if score @s x matches 1 run somemod_boom"}) {
+            String why = DatapackCommands.refusalForLine(line);
+            assertNotNull(why, line);
+            assertTrue(why.contains(com.moddingfromamod.wish.CommandGuard.unlisted("somemod_boom"))
+                    || why.contains(com.moddingfromamod.wish.CommandGuard.unlisted("explode")), why);
+        }
+        // A ready-made skeleton's sentinel line is let through only when the compile IS a skeleton.
+        assertNull(DatapackCommands.refusalForLine("zqline3qz", true));
+        assertNotNull(DatapackCommands.refusalForLine("zqline3qz", false));
+        assertNotNull(DatapackCommands.refusalForLine("somemod_boom", true));
+        org.junit.jupiter.api.Assertions.assertEquals(com.moddingfromamod.wish.CommandGuard.unlisted("somemod_boom"),
+                com.moddingfromamod.wish.CommandGuard.whyRefused("somemod_boom @s"), "run_command's words are the same");
+    }
+
     @Test
     void whatWishedPacksReallyRunIsUntouched() {
         // The LIMITED rows are run_command's, not a datapack's (an earlier issue's measurement): a fireball

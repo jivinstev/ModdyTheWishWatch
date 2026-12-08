@@ -18,6 +18,10 @@ tp @s ~ ~ ~ 0 10
 
 @step open the watch
 # The watch sits in the selected hotbar slot; using it opens the wish screen. The Magician is off for a new player.
+# the world must have finished loading first: on a busy Windows runner the level screen was still up when the
+# watch was used, and the press was lost
+@expect screen none within 60s
+@wait 2s
 @key key.use
 @expect screen /make a wish/ within 10s
 @wait 1s

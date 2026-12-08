@@ -18,6 +18,9 @@ public final class BuilderWords {
 
     /** Said when Make is pressed. */
     public static String making(BuilderSpec spec, boolean edit) {
+        if (spec.kind() == BuilderSpec.Kind.GO_TO) {
+            return "Finding " + BuilderGoTo.said(spec.from()) + "...";   // A7: "Finding a jungle..."
+        }
         if (spec.kind() == BuilderSpec.Kind.SUPPLIES) {
             return "Getting " + thing(spec) + "...";   //: "Getting 16 oak logs..."
         }
@@ -34,6 +37,7 @@ public final class BuilderWords {
             case RULE -> "Your " + thing(spec) + " is on!";
             // "Here are 16 oak logs!", "Here is a crafting table!"
             case SUPPLIES -> "Here " + (BuilderSupplies.many(spec) ? "are " : "is ") + thing(spec) + "!";
+            case GO_TO -> "Here you are: " + BuilderGoTo.said(spec.from()) + "!";
             default -> "Your " + thing(spec) + " is ready!";
         };
     }
@@ -45,6 +49,9 @@ public final class BuilderWords {
         }
         if (spec.kind() == BuilderSpec.Kind.SUPPLIES) {
             return "Those supplies didn't come this time: " + thing(spec) + ".";
+        }
+        if (spec.kind() == BuilderSpec.Kind.GO_TO) {
+            return "I couldn't take you to " + BuilderGoTo.said(spec.from()) + " this time.";
         }
         return "Your " + thing(spec) + " didn't work this time.";
     }
@@ -60,6 +67,9 @@ public final class BuilderWords {
         if (spec.kind() == BuilderSpec.Kind.SUPPLIES) {
             return "Those supplies";
         }
+        if (spec.kind() == BuilderSpec.Kind.GO_TO) {
+            return "That trip";
+        }
         return "Your " + thing(spec);
     }
 
@@ -68,6 +78,9 @@ public final class BuilderWords {
         String what = spec.kind() == BuilderSpec.Kind.EVENT ? eventWords(spec) : thing(spec);
         if (spec.kind() == BuilderSpec.Kind.SUPPLIES) {
             return "give him " + what;   //
+        }
+        if (spec.kind() == BuilderSpec.Kind.GO_TO) {
+            return "take him to " + BuilderGoTo.said(spec.from());   // A7
         }
         return (edit ? "change " : "make ") + what;
     }
