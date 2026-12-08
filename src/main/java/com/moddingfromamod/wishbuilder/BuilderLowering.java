@@ -327,6 +327,9 @@ public final class BuilderLowering {
         if (edit != null && spec.kind() == BuilderSpec.Kind.SUPPLIES) {
             throw new IllegalArgumentException("supplies are not kept, so there is nothing to change: make some more");
         }
+        if (edit != null && spec.kind() == BuilderSpec.Kind.GO_TO) {
+            throw new IllegalArgumentException("going somewhere is not kept, so there is nothing to change: go again");
+        }
         List<Call> calls = new ArrayList<>();
         calls.add(plan(spec, edit));
         switch (spec.kind()) {
@@ -338,6 +341,12 @@ public final class BuilderLowering {
             case RULE -> rule(spec, newId, calls);
             // a bundle of a vanilla thing — give_items, the wish worker's own tool, which caps its own count.
             case SUPPLIES -> calls.add(new Call("give_items", BuilderSupplies.args(spec)));
+            // A7: go somewhere — take_me_to searches for the nearest place of that kind and moves him; builds nothing.
+            case GO_TO -> {
+                JsonObject a = new JsonObject();
+                BuilderGoTo.args(spec.from()).forEach(a::addProperty);
+                calls.add(new Call("take_me_to", a));
+            }
             default -> throw new IllegalArgumentException("no lowering for " + spec.kind());
         }
         if (edit != null) {
@@ -1290,6 +1299,9 @@ public final class BuilderLowering {
     }
 
     static String label(BuilderSpec spec) {
+        if (spec.kind() == BuilderSpec.Kind.GO_TO) {
+            return BuilderGoTo.label(spec.from());   // A7: "A jungle"
+        }
         if (BuilderSupplies.is(spec) && BuilderSupplies.supply(spec.from()) != null) {
             return BuilderSupplies.words(BuilderSupplies.supply(spec.from()), BuilderSupplies.amount(spec));   //: "16 oak logs"
         }

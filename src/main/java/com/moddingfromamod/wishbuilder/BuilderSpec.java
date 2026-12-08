@@ -38,7 +38,9 @@ public record BuilderSpec(int version, Kind kind, String from, String scheme, in
      * ({@link #read}: "unknown kind"), it never misreads it, and a supplies make is never kept on the shelf.
      */
     public enum Kind {
-        CREATURE, RIDE, ITEM, MACHINE, MAGIC_BLOCK, BUILDING, PICTURE, EVENT, RULE, SUPPLIES;
+        CREATURE, RIDE, ITEM, MACHINE, MAGIC_BLOCK, BUILDING, PICTURE, EVENT, RULE, SUPPLIES,
+        /** Track A (A7): go somewhere (a biome, a structure), {@link BuilderGoTo}. Last, so no older tile moves. */
+        GO_TO;
 
         public String id() {
             return name().toLowerCase(Locale.ROOT);
@@ -56,6 +58,7 @@ public record BuilderSpec(int version, Kind kind, String from, String scheme, in
                 case "event" -> EVENT;
                 case "rule" -> RULE;
                 case "supplies" -> SUPPLIES;
+                case "go_to" -> GO_TO;
                 default -> null;
             };
         }

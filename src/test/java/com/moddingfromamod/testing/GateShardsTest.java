@@ -74,7 +74,8 @@ class GateShardsTest {
             "ChildSafetyEnforceGameTest",  // the enforcement point a child's words cross
             "McpGameTest",                 // the MCP protocol the whole agent speaks
             "ConcurrentWishGameTest",      // two wishes at once -- where a green suite lies most easily
-            "PublicCommandsReadmeGameTest"); // the README lists the real command tree (Gate A's check until 1.21.11)
+            "PublicCommandsReadmeGameTest", // the README lists the real command tree (Gate A's check until 1.21.11)
+            "JoinCompatGameTest");         // a friend on another Moddy release can still join (registries, channels)
 
     /**
      * A cap.

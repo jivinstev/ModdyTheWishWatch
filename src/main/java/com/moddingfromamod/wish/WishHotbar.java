@@ -191,8 +191,8 @@ public final class WishHotbar {
         CompoundTag mine = tag.copy();
         mine.putBoolean(LIBRARY, true);
         s.set(DataComponents.CUSTOM_DATA, CustomData.of(mine));
-        if (RuleSwitchPlan.is(mine.getStringOr(RECIPE, ""))) {
-            s.setCount(1);   // a rule's lamp is one, never spent (#203 step 4)
+        if (RuleSwitchPlan.isLamp(mine.getStringOr(RECIPE, ""))) {
+            s.setCount(1);   // a rule's or a power's lamp is one, never spent (#203 step 4)
             return s;
         }
         s.set(DataComponents.MAX_STACK_SIZE, com.moddingfromamod.bag.WishBagLibrary.STACK);
@@ -487,6 +487,9 @@ public final class WishHotbar {
         if (RuleSwitchPlan.is(recipeOf(stack))) {
             return RuleSwitch.use(player, stack);   // a rule's lamp switches it, wherever it is aimed
         }
+        if (PowerSwitchPlan.is(recipeOf(stack))) {
+            return PowerSwitch.use(player, stack);   // and a power's lamp switches his power
+        }
         Used no = gate(player, stack);
         if (no != null) {
             return new Use(no, null);
@@ -527,8 +530,8 @@ public final class WishHotbar {
      */
     static boolean adopt(ServerPlayer holder, ItemStack stack) {
         String recipe = recipeOf(stack);
-        if (recipe == null || RuleSwitchPlan.is(recipe)) {
-            return false;   // a rule's lamp stays its maker's: it switches his rule (#203 step 4)
+        if (recipe == null || RuleSwitchPlan.isLamp(recipe)) {
+            return false;   // a lamp stays its maker's: it switches his rule or his power (#203 step 4)
         }
         String me = holder.getStringUUID();
         String from = ownerOf(stack);
@@ -569,7 +572,7 @@ public final class WishHotbar {
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
             String owner = ownerOf(s);
-            if (recipeOf(s) != null && !RuleSwitchPlan.is(recipeOf(s)) && !holder.getStringUUID().equals(owner)
+            if (recipeOf(s) != null && !RuleSwitchPlan.isLamp(recipeOf(s)) && !holder.getStringUUID().equals(owner)
                     && adopt(holder, s)) {
                 n++;
             }
@@ -674,7 +677,7 @@ public final class WishHotbar {
         int n = 0;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             String recipe = recipeOf(inv.getItem(i));
-            if (recipe == null || RuleSwitchPlan.is(recipe) || !done.add(recipe)) {
+            if (recipe == null || RuleSwitchPlan.isLamp(recipe) || !done.add(recipe)) {
                 continue;
             }
             int ticks = WishHotbarPlan.shownRest(false, restLeft(player, recipe), REST_TICKS);
@@ -716,7 +719,7 @@ public final class WishHotbar {
     @SubscribeEvent
     public static void onUse(PlayerInteractEvent.RightClickItem event) {
         if (event.getEntity() instanceof ServerPlayer player && WishThrow.on() && recipeOf(event.getItemStack()) != null
-                && !RuleSwitchPlan.is(recipeOf(event.getItemStack()))) {   // a rule's lamp is switched, never thrown
+                && !RuleSwitchPlan.isLamp(recipeOf(event.getItemStack()))) {   // a lamp is switched, never thrown
             WishThrow.toss(player, event.getItemStack());   // #203 step 4: in the air, it is thrown
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);

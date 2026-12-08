@@ -1,0 +1,9 @@
+{
+  "_": "#3043 A7(b): typed words the Apprentice answers from the goal list (asks) and ones it must not (not). Held by ApprenticeGuideTest (Java) and tools/test-apprentice-guide.py (its Python twin, apprentice_lib.asks_next). Designed, never a player's words.",
+  "asks": ["what do i do now", "What do I do now?", "whats next", "what's next?", "what should i do next", "what am i supposed to do",
+           "i'm stuck", "im stuck what do i do", "wat do i do now", "moddy what do i do", "what now", "what next",
+           "where do i go next", "what is my next goal", "please what should i do now", "what do i need to do", "whta do i do nxt",
+           "I'm stuk", "help what do i do"],
+  "not": ["whats a creeper", "what do i do with a saddle", "a jungle temple made of gold", "make me a dragon", "what is a goal",
+          "next to my house build a tower", "i am stuck in a hole get me out", "what can i make", "take me to a village", ""]
+}
