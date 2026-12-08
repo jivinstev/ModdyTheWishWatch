@@ -1397,23 +1397,20 @@
       }
      ]
     },
-    "finished": "2026-12-08T06:37:45Z",
+    "finished": "2026-12-08T06:54:36Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@1.21.11_mergeup+fix; runs again",
+    "note": "1.21.10 merged into neoforge-1.21.11, A/B green; post-merge: nothing to run (java-port-1.21.11 is still at f9b9aa5f9b77)",
     "phase": "upstream",
-    "pid": 27944,
-    "pstart": "701967",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_mergeup.log",
-     "pre_merge": "5077d79757087b53f3055fc524a5fa83aed67345"
+     "pre_merge": null
     },
     "started": "2026-12-08T06:40:18Z",
-    "status": "running",
+    "status": "ok",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -5145,5 +5142,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T06:40:52Z"
+ "updated_at": "2026-12-08T06:54:36Z"
 }
