@@ -1246,14 +1246,18 @@
     "fixes": 0,
     "flaky_retry": "jivinstev/Moddy-Worlds 1.21.10 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48000730560) is NOT green (Port CI arena (NeoForge 21.10.64 (Minecraft 1.21.10)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48002683491): a blocking finding on the library version, which does not merge",
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
     "note": "runs once more (standing answer: flaky on retry): jivinstev/Moddy-Worlds 1.21.10 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48000730560) is NOT green (Port CI arena (NeoForge 21.10.64 (Minecraft 1.21.10)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48002683491): a blocking finding on the library version, which does not merge",
     "phase": "overhead",
+    "pid": 27944,
+    "pstart": "701967",
     "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_depgate_jivinstev_Moddy-Worlds.log",
-     "route": "ci"
+     "dispatched_at:arena": "2026-12-08T06:32:54Z",
+     "dispatched_for:arena": 48000730560,
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_depgate_jivinstev_Moddy-Worlds.log"
     },
     "standing_calls": [
      {
@@ -1262,8 +1266,8 @@
       "what": "ModdyTheWishWatch@1.21.10:depgate:jivinstev/Moddy-Worlds failed (a (NeoForge 21.10.64 (Minecraft 1.21.10)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48002683491): a blocking finding on the library version, which does not merge): run once more, no fixer"
      }
     ],
-    "started": "2026-12-08T06:29:42Z",
-    "status": "pending",
+    "started": "2026-12-08T06:32:52Z",
+    "status": "running",
     "step": "depgate",
     "version": "1.21.10"
    },
@@ -4754,20 +4758,20 @@
      "from": "26.2",
      "head_cascade": false
     },
+    "finished": "2026-12-08T06:34:00Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@26.3:mergeup",
     "kind": "tool",
     "lock": false,
+    "note": "26.2 merged into neoforge-26.3, A/B green",
     "phase": "upstream",
-    "pid": 27944,
-    "pstart": "701967",
     "result": {
-     "pre_merge": "8f06eb4e1a94df53b0f4f51ae1da8e183ab7bd10"
+     "log": "/home/user/round/logs/Moddy-Worlds@26.3_mergeup.log",
+     "pre_merge": null
     },
     "started": "2026-12-08T06:30:12Z",
-    "status": "running",
+    "status": "ok",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -5122,5 +5126,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T06:32:49Z"
+ "updated_at": "2026-12-08T06:34:00Z"
 }
