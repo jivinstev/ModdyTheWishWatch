@@ -107,7 +107,8 @@ public final class BuilderEdit {
         if (ops == null || ops.isEmpty()) {
             return Result.no("there is nothing to change");
         }
-        if (Catalogue.prefix(prior.from()).equals("mob") || prior.kind() == BuilderSpec.Kind.SUPPLIES) {
+        if (Catalogue.prefix(prior.from()).equals("mob") || prior.kind() == BuilderSpec.Kind.SUPPLIES
+                || prior.kind() == BuilderSpec.Kind.GO_TO) {
             return Result.no("the Builder keeps nothing of that to change");
         }
         BuilderFlow f;

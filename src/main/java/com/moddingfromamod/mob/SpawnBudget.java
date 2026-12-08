@@ -79,10 +79,30 @@ public final class SpawnBudget {
     }
 
     /**
+     * #379: is an entity type a BOSS by what the game itself says (the {@code c:bosses} entity tag, or a creature
+     * as tough as the vanilla bosses), for a type no list here names, a mod's above all? Set at mod construction from
+     * the registry ({@code ModdingFromAModMod}); off the game it says no, and only the vanilla list counts.
+     */
+    private static volatile java.util.function.Predicate<String> gameBoss = id -> false;
+
+    /** The game's own answer to "is this a boss?" ({@link #gameBoss}); called once at mod construction. */
+    public static void useGameBoss(java.util.function.Predicate<String> boss) {
+        gameBoss = boss == null ? id -> false : boss;
+    }
+
+    /**
+     * The least max health that makes a creature with no boss tag a boss (#379). The vanilla bosses are 80 (an elder
+     * guardian, which is listed by name) to 500 (the warden); the toughest creatures that are not bosses are 100 (an iron
+     * golem, a ravager). A mod's boss with no tag is nearly always far above it.
+     */
+    public static final double BOSS_HEALTH = 150.0;
+
+    /**
      * Which class an entity type is, or {@code null} when it is not a creature this budget counts
      * (an item, an arrow, an armour stand, a display, lit TNT — which has its own budget,
      * {@code ops.TntBudget}). {@code isMob} is whether the game says it is a {@code Mob}; a
-     * namespace other than {@code minecraft} is a modded mob and counts as an ordinary one.
+     * namespace other than {@code minecraft} is a modded mob and counts as an ordinary one, unless the game says it is
+     * a boss ({@link #useGameBoss}, #379).
      */
     public static Kind classify(String entityId, boolean isMob) {
         if (entityId == null || entityId.isBlank()) {
@@ -91,10 +111,10 @@ public final class SpawnBudget {
         String id = entityId.toLowerCase(Locale.ROOT).trim();
         String path = id.startsWith("minecraft:") ? id.substring("minecraft:".length())
                 : id.contains(":") ? null : id;
+        if ((path != null && BOSSES.contains(path)) || (isMob && gameBoss.test(id.contains(":") ? id : "minecraft:" + id))) {
+            return Kind.BOSS;   // #379: a mod's boss too, when the game says so
+        }
         if (path != null) {
-            if (BOSSES.contains(path)) {
-                return Kind.BOSS;
-            }
             if (EXPLOSIVES.contains(path)) {
                 return Kind.EXPLOSIVE;
             }

@@ -479,6 +479,14 @@ public final class CommandGuard {
     }
 
     /**
+     * The one answer for a command root with no row: the table is an allowlist, so an unlisted root is refused on every
+     * path that runs a command for a wish ({@code run_command}, a compiled datapack), in these words.
+     */
+    public static String unlisted(String root) {
+        return "`" + root + "` is not a command a wish can run.";
+    }
+
+    /**
      * Why this command is refused, in one line for the agent, or null when it is allowed. Names the
      * row's reason, so a refusal is never "not on a list" with nothing to go on.
      */
@@ -491,7 +499,8 @@ public final class CommandGuard {
         for (int depth = 0; depth < MAX_DEPTH; depth++) {
             Rule r = rule(root(tail));
             if (r == null) {
-                return "`" + root(tail) + "` is not a command a wish can run.";
+                String modded = whyModdedRefused(tail);
+                return modded != null ? modded : unlisted(root(tail));
             }
             if (r.tier() == Tier.DENY) {
                 return "`" + r.root() + "` is never run for a wish: " + r.why() + ".";
@@ -535,7 +544,11 @@ public final class CommandGuard {
             return false;
         }
         Rule r = RULES.get(root(c));
-        if (r == null || r.tier() == Tier.DENY) {
+        if (r == null) {
+            // a root no row knows: an installed mod's own command, judged from the live command tree
+            return whyModdedRefused(c) == null;
+        }
+        if (r.tier() == Tier.DENY) {
             return false;
         }
         // A command block, structure block or jigsaw, on every world and whatever the server allows.
@@ -641,6 +654,80 @@ public final class CommandGuard {
             c = c.substring(idx + " run ".length()).trim();
         }
         return out;
+    }
+
+    /**
+     * Why an installed mod's command (a root with no row) may not run for a wish, or null when it may. Read from the live
+     * command tree ({@link com.moddingfromamod.modfacts.ModFactsStore}): the command's literal words are matched, in
+     * order, against the mod's executable paths, and the best-matching path's deterministic tier decides
+     * ({@link com.moddingfromamod.modfacts.ModCommandTiers}). A root that is not a mod's command, a shape that matches no
+     * path, or a command reaching every player ({@code @a}, {@code @r}) is refused. Package-visible for its test.
+     */
+    public static String whyModdedRefused(String command) {
+        String c = command == null ? "" : command.trim();
+        String root = root(c);
+        if (!com.moddingfromamod.modfacts.ModFactsStore.ready()) {
+            return "`" + root + "` is not a command a wish can run.";
+        }
+        List<com.moddingfromamod.modfacts.ModFacts.Command> paths = new java.util.ArrayList<>();
+        for (var f : com.moddingfromamod.modfacts.ModFactsStore.all().values()) {
+            for (var p : f.commands()) {
+                if (root(p.path().substring(1)).equals(root)) {
+                    paths.add(p);
+                }
+            }
+        }
+        if (paths.isEmpty()) {
+            return "`" + root + "` is not a command a wish can run.";
+        }
+        if (java.util.regex.Pattern.compile("(^|\\s)@[ar](\\[|\\s|$)").matcher(c).find()) {
+            return "`" + root + "` may not be aimed at every player (@a, @r) for a wish: aim it at @p or the thing itself.";
+        }
+        var best = bestPath(c, paths);
+        if (best == null) {
+            return "`" + c + "` matches none of `" + root + "`'s commands; call mod_facts for its exact syntax.";
+        }
+        if (best.tier() == com.moddingfromamod.modfacts.ModCommandTiers.Tier.DENY) {
+            return "`" + best.path() + "` is never run for a wish: "
+                    + com.moddingfromamod.modfacts.ModCommandTiers.why(best.path(), best.level()) + ".";
+        }
+        return null;
+    }
+
+    /** The executable path whose literal words appear, in order, among the command's words; most literals wins. */
+    static com.moddingfromamod.modfacts.ModFacts.Command bestPath(String command,
+            List<com.moddingfromamod.modfacts.ModFacts.Command> paths) {
+        List<String> words = java.util.Arrays.asList(command.toLowerCase(Locale.ROOT).split("\\s+"));
+        com.moddingfromamod.modfacts.ModFacts.Command best = null;
+        int bestScore = -1;
+        for (var p : paths) {
+            List<String> lits = new java.util.ArrayList<>();
+            for (String w : p.path().substring(1).toLowerCase(Locale.ROOT).split("\\s+")) {
+                if (!w.startsWith("<")) {
+                    lits.add(w);
+                }
+            }
+            lits.set(0, root(lits.get(0)));
+            int at = 0;
+            int matched = 0;
+            for (String lit : lits) {
+                int k = at;
+                while (k < words.size() && !(k == 0 ? root(words.get(0)) : words.get(k)).equals(lit)) {
+                    k++;
+                }
+                if (k >= words.size()) {
+                    matched = -1;
+                    break;
+                }
+                matched++;
+                at = k + 1;
+            }
+            if (matched > bestScore) {
+                bestScore = matched;
+                best = p;
+            }
+        }
+        return bestScore > 0 ? best : null;
     }
 
     /** The root word of a command as the guard reads it ({@code minecraft:summon} is {@code summon}). */

@@ -1,0 +1,127 @@
+{
+  "_comment": "#399, #400: two invented mods over the committed content index, each creature with its facts [egg, boss, hostile, tame], and each mod's display name. pages: the Apprentice's page for each wish, as both twins must answer it (ApprenticeModFactsTest, tools/test-apprentice-modfacts.py). Refresh the pages after a deliberate change with: python3 tools/test-apprentice-modfacts.py --write",
+  "entries": [
+    [
+      "gtmobsmod:frost_wraith",
+      "MOB",
+      "Frost Wraith"
+    ],
+    [
+      "gtmobsmod:ferrous_sentinel",
+      "MOB",
+      "Ferrous Sentinel"
+    ],
+    [
+      "gtmobsmod:glimmer_fox",
+      "MOB",
+      "Glimmer Fox"
+    ],
+    [
+      "gtmobsmod:moss_sheep",
+      "MOB",
+      "Moss Sheep"
+    ],
+    [
+      "gtmobsmod:frost_wraith_spawn_egg",
+      "ITEM",
+      "Frost Wraith Spawn Egg"
+    ],
+    [
+      "zzb:stone_gargoyle",
+      "MOB",
+      "Stone Gargoyle"
+    ],
+    [
+      "zzb:cave_crawler",
+      "MOB",
+      "Cave Crawler"
+    ],
+    [
+      "zzb:spawn_egg_gargoyle",
+      "ITEM",
+      "Stone Gargoyle Spawn Egg"
+    ]
+  ],
+  "mobs": {
+    "gtmobsmod:frost_wraith": [
+      "gtmobsmod:frost_wraith_spawn_egg",
+      false,
+      true,
+      false
+    ],
+    "gtmobsmod:ferrous_sentinel": [
+      null,
+      true,
+      true,
+      false
+    ],
+    "gtmobsmod:glimmer_fox": [
+      null,
+      false,
+      false,
+      true
+    ],
+    "gtmobsmod:moss_sheep": [
+      null,
+      false,
+      false,
+      false
+    ],
+    "zzb:stone_gargoyle": [
+      "zzb:spawn_egg_gargoyle",
+      true,
+      true,
+      false
+    ],
+    "zzb:cave_crawler": [
+      null,
+      false,
+      true,
+      false
+    ]
+  },
+  "mods": {
+    "gtmobsmod": "GT Mobs Mod",
+    "zzb": "Beasts of Legend"
+  },
+  "pages": {
+    "a gt mobs boss": [
+      "creature/animal:from=mob:gtmobsmod:ferrous_sentinel"
+    ],
+    "a boss from the gt mobs mod": [
+      "creature/animal:from=mob:gtmobsmod:ferrous_sentinel"
+    ],
+    "a friendly gt mobs creature": [
+      "creature/animal:acts=friendly;from=mob:gtmobsmod:glimmer_fox",
+      "creature/animal:from=mob:gtmobsmod:moss_sheep"
+    ],
+    "a gt mobs pet": [
+      "creature/animal:acts=pet;from=mob:gtmobsmod:glimmer_fox"
+    ],
+    "a hostile gt mobs mob": [
+      "creature/animal:from=mob:gtmobsmod:frost_wraith",
+      "creature/animal:from=mob:gtmobsmod:ferrous_sentinel"
+    ],
+    "a scary monster from gt mobs": [
+      "creature/animal:from=mob:gtmobsmod:frost_wraith",
+      "creature/animal:from=mob:gtmobsmod:ferrous_sentinel",
+      "creature/ready:from=species/fire_imp;temper=temper:wild",
+      "creature/ready:from=bodies/ghost;temper=temper:wild",
+      "creature/ready:from=bodies/ogre;temper=temper:wild"
+    ],
+    "a beasts of legend gargoyle": [
+      "creature/animal:from=mob:zzb:stone_gargoyle"
+    ],
+    "a beasts of legend boss": [
+      "creature/animal:from=mob:zzb:stone_gargoyle"
+    ],
+    "a pet from beasts of legend": [],
+    "a peaceful beasts of legend creature": [],
+    "a gt mobs wraith": [
+      "creature/animal:from=mob:gtmobsmod:frost_wraith"
+    ],
+    "a frost wraith": [
+      "creature/animal:from=mob:gtmobsmod:frost_wraith"
+    ]
+  }
+}

@@ -23,6 +23,14 @@ public final class RuleSwitchPlan {
         return recipe != null && recipe.startsWith(PREFIX) && recipe.length() > PREFIX.length();
     }
 
+    /**
+     * Is this recipe any on/off lamp: a rule's, or a power's ({@link PowerSwitchPlan})? A lamp is one, never spent,
+     * never thrown or replayed, and stays its maker's: every place that keeps a wish from doing those asks this.
+     */
+    public static boolean isLamp(String recipe) {
+        return is(recipe) || PowerSwitchPlan.is(recipe);
+    }
+
     /** The lamp's recipe for this rule. */
     public static String recipe(String rule) {
         return PREFIX + rule;
@@ -47,9 +55,17 @@ public final class RuleSwitchPlan {
         return t.substring(0, 1).toUpperCase(Locale.ROOT) + t.substring(1);
     }
 
-    /** The lamp's name: "💡 Cookie cloud: on". {@code label} is the words he reads (a Builder make's), or the rule's name. */
+    /**
+     * The lamp's name: "💡 Rule: Cookie cloud (on)", so a bag of lamps says which is a rule and which rule it is.
+     * {@code label} is the words he reads (a Builder make's), or the rule's name.
+     */
     public static String name(String label, boolean on) {
-        return "💡 " + title(label) + (on ? ": on" : ": off");
+        return lampName("Rule", title(label), on);
+    }
+
+    /** "💡 Rule: Cookie cloud (on)": what every lamp is called, a rule's or a power's. */
+    static String lampName(String what, String title, boolean on) {
+        return "💡 " + what + ": " + title + (on ? " (on)" : " (off)");
     }
 
     /** What Moddy says when he switches it. */
