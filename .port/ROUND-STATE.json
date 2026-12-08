@@ -1625,11 +1625,14 @@
     "finished": "2026-12-08T08:46:26Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:gates",
     "kind": "tool",
     "lock": true,
     "note": "runs again: code committed after the gated commit f4d19c65aa3f (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "overhead",
+    "pid": 189,
+    "pstart": "2625",
     "result": {
      "ci_record": true,
      "gate_b": "the PR's CI",
@@ -1640,8 +1643,8 @@
      "regated_for": "8002bd28de4f76e29ea4a7e1e11ab0ce1a3a0c6c",
      "regated_from": "f4d19c65aa3f11d3e6496921c4952682cb501c5d"
     },
-    "started": "2026-12-08T08:38:02Z",
-    "status": "pending",
+    "started": "2026-12-08T14:24:27Z",
+    "status": "running",
     "step": "gates",
     "version": "1.21.11"
    },
@@ -2712,22 +2715,20 @@
       ".port/26.3/shared-renames.tsv"
      ]
     },
-    "finished": "2026-12-08T14:17:28Z",
+    "finished": "2026-12-08T14:25:03Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:sync",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@26.3_sync+fix; runs again",
+    "note": "sync-shared committed 1fa428f20423 on neoforge-26.3",
     "phase": "upstream",
-    "pid": 189,
-    "pstart": "2625",
     "result": {
+     "commit": "1fa428f2042379dffb7018b7365a57f151ae74e2",
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_sync.log"
     },
     "started": "2026-12-08T14:19:00Z",
-    "status": "running",
+    "status": "ok",
     "step": "sync",
     "version": "26.3"
    },
@@ -5380,5 +5381,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T14:24:23Z"
+ "updated_at": "2026-12-08T14:25:03Z"
 }
