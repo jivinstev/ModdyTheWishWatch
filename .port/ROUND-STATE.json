@@ -1756,20 +1756,23 @@
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
     "extra": {},
-    "finished": "2026-12-08T13:53:53Z",
+    "finished": "2026-12-08T14:37:07Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:pr",
     "kind": "tool",
     "lock": false,
-    "note": "code committed after the gated commit f4d19c65aa3f (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
+    "note": "#418 (keep-current/2026-12-08-1.21.11 -> neoforge-1.21.11)",
     "phase": "overhead",
     "resets": 1,
     "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_pr.log"
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_pr.log",
+     "pr": 418,
+     "sha": "c4498864a706027403ca3dcc1646d64fd3a04b09",
+     "work": "keep-current/2026-12-08-1.21.11"
     },
-    "started": "2026-12-08T13:53:52Z",
-    "status": "pending",
+    "started": "2026-12-08T14:37:02Z",
+    "status": "ok",
     "step": "pr",
     "version": "1.21.11"
    },
@@ -2509,12 +2512,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:gates",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
+    "pid": 189,
+    "pstart": "2625",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-08T14:37:02Z",
+    "status": "running",
     "step": "gates",
     "version": "26.2"
    },
@@ -5396,5 +5403,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T14:36:58Z"
+ "updated_at": "2026-12-08T14:37:07Z"
 }
