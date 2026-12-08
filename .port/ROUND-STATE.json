@@ -7,77 +7,42 @@
     "by": "default",
     "choice": "patch",
     "fork": "jivinstev/Moddy-Worlds",
-    "id": "3d30e061a2a9",
+    "id": "2ebe2c1f76c3",
     "reason": ""
    },
    {
     "by": "default",
     "choice": "patch",
     "fork": "jivinstev/Moddy-Worlds",
-    "id": "ccadde231f83",
+    "id": "d5822a35be23",
     "reason": ""
    },
    {
     "by": "default",
     "choice": "patch",
     "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "15f6a187e0a1",
+    "id": "1e20b11329b5",
     "reason": ""
    },
    {
     "by": "default",
     "choice": "patch",
     "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "321ebc2919d0",
+    "id": "693607115f9b",
     "reason": ""
    },
    {
-    "by": "default",
-    "choice": "patch",
+    "by": "moddy-the-magician",
+    "choice": "keep",
     "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "36ee8dfa62d7",
-    "reason": ""
-   },
-   {
-    "by": "default",
-    "choice": "patch",
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "6e5f5d876d28",
-    "reason": ""
-   },
-   {
-    "by": "default",
-    "choice": "patch",
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "954c496cf201",
-    "reason": ""
-   },
-   {
-    "by": "default",
-    "choice": "patch",
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "c7f6e985284d",
-    "reason": ""
-   },
-   {
-    "by": "default",
-    "choice": "patch",
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "dcddf5e23464",
-    "reason": ""
-   },
-   {
-    "by": "default",
-    "choice": "patch",
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "e98da29aba57",
+    "id": "b795e2c9d921",
     "reason": ""
    }
   ],
   "early_start": {
-   "before_deadline": "90h44m",
+   "before_deadline": "37h15m",
    "deadline": "2026-12-09T08:21-08:00",
-   "frozen_at": "2026-12-05T21:36:49+00:00",
+   "frozen_at": "2026-12-08T03:05:51+00:00",
    "requested": true
   },
   "forks": [
@@ -88,10 +53,10 @@
     "cascade": {
      "decisions": [
       {
-       "by": "default",
-       "choice": "patch",
+       "by": "moddy-the-magician",
+       "choice": "keep",
        "file": ".port/ROUND-STATE.json",
-       "id": "6e5f5d876d28",
+       "id": "b795e2c9d921",
        "reason": "",
        "recommended": "patch",
        "versions": [
@@ -101,48 +66,8 @@
       {
        "by": "default",
        "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/datapack/QuarantineGameTest.java",
-       "id": "321ebc2919d0",
-       "reason": "",
-       "recommended": "patch",
-       "versions": [
-        "1.21.11",
-        "26.1.2",
-        "26.2",
-        "26.3"
-       ]
-      },
-      {
-       "by": "default",
-       "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/event/design/EventWhenGameTest.java",
-       "id": "36ee8dfa62d7",
-       "reason": "",
-       "recommended": "patch",
-       "versions": [
-        "26.1.2",
-        "26.2",
-        "26.3"
-       ]
-      },
-      {
-       "by": "default",
-       "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/item/StrongerWhenGameTest.java",
-       "id": "954c496cf201",
-       "reason": "",
-       "recommended": "patch",
-       "versions": [
-        "26.1.2",
-        "26.2",
-        "26.3"
-       ]
-      },
-      {
-       "by": "default",
-       "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/wish/CrafterGameTest.java",
-       "id": "c7f6e985284d",
+       "file": "src/main/java/com/moddingfromamod/agent/tools/WishLocate.java",
+       "id": "693607115f9b",
        "reason": "",
        "recommended": "patch",
        "versions": [
@@ -156,39 +81,12 @@
       {
        "by": "default",
        "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/wish/WatchPinGameTest.java",
-       "id": "15f6a187e0a1",
+       "file": "src/test/java/com/moddingfromamod/testing/GateShardsTest.java",
+       "id": "1e20b11329b5",
        "reason": "",
        "recommended": "patch",
        "versions": [
         "1.21.11",
-        "26.1.2",
-        "26.2",
-        "26.3"
-       ]
-      },
-      {
-       "by": "default",
-       "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/wish/WishHotbarGameTest.java",
-       "id": "dcddf5e23464",
-       "reason": "",
-       "recommended": "patch",
-       "versions": [
-        "1.21.11",
-        "26.1.2",
-        "26.2",
-        "26.3"
-       ]
-      },
-      {
-       "by": "default",
-       "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/wishbuilder/BuilderRuleGameTest.java",
-       "id": "e98da29aba57",
-       "reason": "",
-       "recommended": "patch",
-       "versions": [
         "26.1.2",
         "26.2",
         "26.3"
@@ -256,7 +154,7 @@
     },
     "upstream": "https://github.com/jivinstev/ModdyTheWishWatch.git",
     "upstream_branch": "main",
-    "upstream_commit": "82606a5e1efff25befd5e26f5311a6e7b8bc6fc1"
+    "upstream_commit": "3960f442eebcffcc529bba508f54afc1190e7986"
    },
    {
     "added": [],
@@ -267,8 +165,8 @@
       {
        "by": "default",
        "choice": "patch",
-       "file": "isle/playtests/11-ladder-magician.playtest",
-       "id": "3d30e061a2a9",
+       "file": "README.md",
+       "id": "d5822a35be23",
        "reason": "",
        "recommended": "patch",
        "versions": [
@@ -281,8 +179,8 @@
       {
        "by": "default",
        "choice": "patch",
-       "file": "README.md",
-       "id": "ccadde231f83",
+       "file": "arena/playtests/14-creature-roles.playtest",
+       "id": "2ebe2c1f76c3",
        "reason": "",
        "recommended": "patch",
        "versions": [
@@ -310,22 +208,22 @@
     "ticks": {},
     "upstream": "https://github.com/jivinstev/Moddy-Worlds",
     "upstream_branch": "main",
-    "upstream_commit": "79d0e9c100635aeb72cbdd36855ebc13342cbfd7"
+    "upstream_commit": "8a4d7838a4f3dd2f085f3d9cde4d56794536637b"
    }
   ],
-  "frozen_at": "2026-12-05T21:36:49+00:00",
+  "frozen_at": "2026-12-08T03:05:51+00:00",
   "grades": [],
   "ignored": [],
-  "issue": 364,
+  "issue": 413,
   "owner": {
    "login": "jivinstev"
   },
   "repo": "jivinstev/ModdyTheWishWatch",
   "schema": 1,
-  "week": "2026-12-05"
+  "week": "2026-12-07"
  },
  "host": "vm",
- "pid": 319,
+ "pid": 1672,
  "schema": 1,
  "state": {
   "allow": [
@@ -401,8 +299,7 @@
       "tooling_gap": true
      },
      "upstream": "https://github.com/jivinstev/ModdyTheWishWatch.git",
-     "upstream_branch": "main",
-     "upstream_source": "own repository (owned)"
+     "upstream_branch": "main"
     },
     {
      "after_repin": [
@@ -446,6 +343,7 @@
    "migrator_repo": "jivinstev/mc-mod-version-upgrade",
    "migrator_sha": "d17ed7fa3226d127b4c89a3a0187c025be0861e6",
    "plan_owner": "jivinstev",
+   "playtest_gate": true,
    "round": {
     "cron": "CRON_TZ=America/Los_Angeles 21 8 * * 3",
     "name": "keep-current weekly round: jivinstev/ModdyTheWishWatch, jivinstev/Moddy-Worlds",
@@ -455,8 +353,8 @@
    },
    "schema": 1
   },
-  "created": "2026-12-05T21:36:58Z",
-  "date": "2026-12-05",
+  "created": "2026-12-08T03:06:11Z",
+  "date": "2026-12-08",
   "forks": {
    "jivinstev/Moddy-Worlds": {
     "automerge": true,
@@ -471,31 +369,40 @@
     "ledger_issues": [],
     "library": false,
     "name": "Moddy-Worlds",
-    "pins_installed": "27352743bfa8fd44e782aeb1ddd63b56a22959f5d496aac2f93e197df5d7f606",
     "shared": {
      "1.21.10": {
       "adopt": [],
-      "changes": [],
+      "changes": [
+       ".port/1.21.10/shared-renames.tsv"
+      ],
       "edited": []
      },
      "1.21.11": {
       "adopt": [],
-      "changes": [],
+      "changes": [
+       ".port/1.21.11/shared-renames.tsv"
+      ],
       "edited": []
      },
      "26.1.2": {
       "adopt": [],
-      "changes": [],
+      "changes": [
+       ".port/26.1.2/shared-renames.tsv"
+      ],
       "edited": []
      },
      "26.2": {
       "adopt": [],
-      "changes": [],
+      "changes": [
+       ".port/26.2/shared-renames.tsv"
+      ],
       "edited": []
      },
      "26.3": {
       "adopt": [],
-      "changes": [],
+      "changes": [
+       ".port/26.3/shared-renames.tsv"
+      ],
       "edited": []
      }
     },
@@ -518,31 +425,50 @@
     "ledger_issues": [],
     "library": true,
     "name": "ModdyTheWishWatch",
-    "pins_installed": "a20e8f7e4cf7109a67ab589d53e7bdc44f4ed1a61d2a74f3d3b27208b7ee3a71",
     "shared": {
      "1.21.10": {
-      "adopt": [],
-      "changes": [],
+      "adopt": [
+       {
+        "ahead": false,
+        "id": "A920c4264cb",
+        "kind": "row",
+        "library": "1.21.10",
+        "path": ".port/1.21.10/renames.tsv",
+        "row": "re:\\.getGameProfile\\(\\)\\.getName\\(\\)\t.getGameProfile().name()",
+        "same": true
+       }
+      ],
+      "changes": [
+       ".port/1.21.10/shared-renames.tsv"
+      ],
       "edited": []
      },
      "1.21.11": {
       "adopt": [],
-      "changes": [],
+      "changes": [
+       ".port/1.21.11/shared-renames.tsv"
+      ],
       "edited": []
      },
      "26.1.2": {
       "adopt": [],
-      "changes": [],
+      "changes": [
+       ".port/26.1.2/shared-renames.tsv"
+      ],
       "edited": []
      },
      "26.2": {
       "adopt": [],
-      "changes": [],
+      "changes": [
+       ".port/26.2/shared-renames.tsv"
+      ],
       "edited": []
      },
      "26.3": {
       "adopt": [],
-      "changes": [],
+      "changes": [
+       ".port/26.3/shared-renames.tsv"
+      ],
       "edited": []
      }
     },
@@ -563,22 +489,15 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch"
     ],
-    "dispatched": "2026-12-05T21:37:35Z",
     "extra": {},
-    "finished": "2026-12-05T21:39:07Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:ci-check",
     "kind": "tool",
     "lock": false,
-    "note": "workflows current",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ci-check.log",
-     "pushed": []
-    },
-    "started": "2026-12-05T21:39:05Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci-check",
     "version": "1.21.8"
    },
@@ -591,22 +510,17 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {
-     "branch": "keep-current/2026-12-05",
+     "branch": "keep-current/2026-12-08",
      "bumps": []
     },
-    "finished": "2026-12-05T21:39:10Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:setup",
     "kind": "tool",
     "lock": false,
-    "note": "on keep-current/2026-12-05",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_setup.log"
-    },
-    "started": "2026-12-05T21:39:10Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "setup",
     "version": "1.21.8"
    },
@@ -619,31 +533,23 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {
-     "branch": "keep-current/2026-12-05-version",
+     "branch": "keep-current/2026-12-08-version",
      "release_bump": {
       "file": "gradle.properties",
       "key": "mod_version"
      },
      "upstream": "https://github.com/jivinstev/ModdyTheWishWatch.git",
      "upstream_branch": "main",
-     "upstream_commit": "82606a5e1efff25befd5e26f5311a6e7b8bc6fc1"
+     "upstream_commit": "3960f442eebcffcc529bba508f54afc1190e7986"
     },
-    "finished": "2026-12-05T21:46:25Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:bump",
     "kind": "tool",
     "lock": false,
-    "note": "#366 merged (0e8bc0826149): main moves gradle.properties 1.0.25 -> 1.0.26",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_bump.log",
-     "merge_sha": "0e8bc0826149705db00046939379081da6e06301",
-     "pr": 366,
-     "version": "1.0.26"
-    },
-    "started": "2026-12-05T21:39:13Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -655,30 +561,19 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch"
     ],
-    "dispatched": "2026-12-05T21:46:28Z",
     "extra": {
      "upstream": "https://github.com/jivinstev/ModdyTheWishWatch.git",
      "upstream_branch": "main",
-     "upstream_commit": "82606a5e1efff25befd5e26f5311a6e7b8bc6fc1"
+     "upstream_commit": "3960f442eebcffcc529bba508f54afc1190e7986"
     },
-    "finished": "2026-12-05T22:05:27Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:authors",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "upstream",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "164b95085b61278edf1f6fd7bd734a836f7f8589"
-     ],
-     "fixed": [],
-     "summary": "/home/user/round/summaries/ModdyTheWishWatch@1.21.8_authors.md"
-    },
-    "started": "2026-12-05T21:46:28Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "authors",
     "version": "1.21.8"
    },
@@ -691,23 +586,14 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
-    "finished": "2026-12-05T22:22:09Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:gates",
     "kind": "tool",
     "lock": true,
-    "note": "ci-gates build and Gate A green (full and minimal); Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`)",
     "phase": "overhead",
-    "result": {
-     "ci_record": true,
-     "gated_at": 1796508330.577579,
-     "gated_head": "164b95085b61278edf1f6fd7bd734a836f7f8589",
-     "head_after": "164b95085b61278edf1f6fd7bd734a836f7f8589",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_gates.log"
-    },
-    "started": "2026-12-05T22:05:30Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "gates",
     "version": "1.21.8"
    },
@@ -719,25 +605,15 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch"
     ],
-    "dispatched": "2026-12-05T22:22:10Z",
     "extra": {},
-    "finished": "2026-12-05T22:23:15Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:review",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [],
-     "fixed": [],
-     "not_ok": 0,
-     "summary": "/home/user/round/summaries/ModdyTheWishWatch@1.21.8_review.md"
-    },
-    "started": "2026-12-05T22:22:10Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "review",
     "version": "1.21.8"
    },
@@ -750,16 +626,14 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
-    "finished": "2026-12-05T22:23:15Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:fix",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "fix",
     "version": "1.21.8"
    },
@@ -772,16 +646,14 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
-    "finished": "2026-12-05T22:23:15Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:recheck",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "recheck",
     "version": "1.21.8"
    },
@@ -794,25 +666,14 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
-    "finished": "2026-12-05T22:23:22Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#367 (keep-current/2026-12-05 -> neoforge-1.21.8); the ledger change outside the driver (164b9508 Merge origin/main at 0e8bc082 into keep-current/2026-12-05) was taken out by the driver",
     "phase": "overhead",
-    "result": {
-     "findings": [],
-     "ledger_commits": [],
-     "ledger_dropped": [],
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_pr.log",
-     "pr": 367,
-     "sha": "164b95085b61278edf1f6fd7bd734a836f7f8589",
-     "work": "keep-current/2026-12-05"
-    },
-    "started": "2026-12-05T22:23:18Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "pr",
     "version": "1.21.8"
    },
@@ -825,20 +686,14 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
-    "finished": "2026-12-05T22:36:34Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #367 CI green (Port CI run 47576615065)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ci.log",
-     "run_id": 47576615065
-    },
-    "started": "2026-12-05T22:23:25Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci",
     "version": "1.21.8"
    },
@@ -851,21 +706,14 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
-    "finished": "2026-12-05T22:48:49Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:merge",
     "kind": "tool",
     "lock": false,
-    "note": "#367 merged (b4bfc0bcd38a), push run green",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_merge.log",
-     "merge_sha": "b4bfc0bcd38aef02cd491dda4a62b4c16c606d46",
-     "merged_at": "2026-12-05T22:36:41Z"
-    },
-    "started": "2026-12-05T22:36:37Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "merge",
     "version": "1.21.8"
    },
@@ -878,25 +726,14 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
-    "finished": "2026-12-05T23:01:18Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:release",
     "kind": "tool",
     "lock": false,
-    "note": "pre-release moddingfromamod-1.0.26-mc1.21.8",
     "phase": "overhead",
-    "result": {
-     "after_merge": [],
-     "dispatched_at": "2026-12-05T22:48:57Z",
-     "dispatching_at": "2026-12-05T22:48:57Z",
-     "from_run": null,
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_release.log",
-     "released_sha": "934b1c588699e0ef5ccf8ac2cb8ab610b95af5e5",
-     "tag": "moddingfromamod-1.0.26-mc1.21.8"
-    },
-    "started": "2026-12-05T22:48:52Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "release",
     "version": "1.21.8"
    },
@@ -906,16 +743,40 @@
      "ModdyTheWishWatch@1.21.8:merge"
     ],
     "dirs": [
+     "jivinstev/ModdyTheWishWatch#1.21.10",
+     "jivinstev/ModdyTheWishWatch!git"
+    ],
+    "extra": {
+     "changes": [
+      ".port/1.21.10/shared-renames.tsv"
+     ]
+    },
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@1.21.10:sync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "sync",
+    "version": "1.21.10"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@1.21.10:sync"
+    ],
+    "dirs": [
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
-    "dispatched": "2026-12-05T23:01:21Z",
     "extra": {
      "decisions": [
       {
-       "by": "default",
-       "choice": "patch",
+       "by": "moddy-the-magician",
+       "choice": "keep",
        "file": ".port/ROUND-STATE.json",
-       "id": "6e5f5d876d28",
+       "id": "b795e2c9d921",
        "reason": "",
        "recommended": "patch",
        "versions": [
@@ -925,48 +786,8 @@
       {
        "by": "default",
        "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/datapack/QuarantineGameTest.java",
-       "id": "321ebc2919d0",
-       "reason": "",
-       "recommended": "patch",
-       "versions": [
-        "1.21.11",
-        "26.1.2",
-        "26.2",
-        "26.3"
-       ]
-      },
-      {
-       "by": "default",
-       "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/event/design/EventWhenGameTest.java",
-       "id": "36ee8dfa62d7",
-       "reason": "",
-       "recommended": "patch",
-       "versions": [
-        "26.1.2",
-        "26.2",
-        "26.3"
-       ]
-      },
-      {
-       "by": "default",
-       "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/item/StrongerWhenGameTest.java",
-       "id": "954c496cf201",
-       "reason": "",
-       "recommended": "patch",
-       "versions": [
-        "26.1.2",
-        "26.2",
-        "26.3"
-       ]
-      },
-      {
-       "by": "default",
-       "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/wish/CrafterGameTest.java",
-       "id": "c7f6e985284d",
+       "file": "src/main/java/com/moddingfromamod/agent/tools/WishLocate.java",
+       "id": "693607115f9b",
        "reason": "",
        "recommended": "patch",
        "versions": [
@@ -980,39 +801,12 @@
       {
        "by": "default",
        "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/wish/WatchPinGameTest.java",
-       "id": "15f6a187e0a1",
+       "file": "src/test/java/com/moddingfromamod/testing/GateShardsTest.java",
+       "id": "1e20b11329b5",
        "reason": "",
        "recommended": "patch",
        "versions": [
         "1.21.11",
-        "26.1.2",
-        "26.2",
-        "26.3"
-       ]
-      },
-      {
-       "by": "default",
-       "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/wish/WishHotbarGameTest.java",
-       "id": "dcddf5e23464",
-       "reason": "",
-       "recommended": "patch",
-       "versions": [
-        "1.21.11",
-        "26.1.2",
-        "26.2",
-        "26.3"
-       ]
-      },
-      {
-       "by": "default",
-       "choice": "patch",
-       "file": "src/main/java/com/moddingfromamod/wishbuilder/BuilderRuleGameTest.java",
-       "id": "e98da29aba57",
-       "reason": "",
-       "recommended": "patch",
-       "versions": [
         "26.1.2",
         "26.2",
         "26.3"
@@ -1022,22 +816,14 @@
      "from": "neoforge-1.21.8",
      "to": "26.3"
     },
-    "finished": "2026-12-05T23:08:23Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:decisions",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "upstream",
-    "result": {
-     "blocking": [],
-     "commits": [],
-     "fixed": [],
-     "summary": "/home/user/round/summaries/ModdyTheWishWatch@1.21.10_decisions.md"
-    },
-    "started": "2026-12-05T23:01:21Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "decisions",
     "version": "1.21.10"
    },
@@ -1050,7 +836,6 @@
      "jivinstev/ModdyTheWishWatch#1.21.10",
      "jivinstev/ModdyTheWishWatch!git"
     ],
-    "dispatched": "2026-12-05T23:11:39Z",
     "extra": {
      "decisions_file": true,
      "from": "neoforge-1.21.8",
@@ -1098,19 +883,14 @@
       }
      ]
     },
-    "finished": "2026-12-05T23:53:23Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "neoforge-1.21.8 merged into neoforge-1.21.10, A/B green; post-merge: nothing to run (java-port-1.21.10 is still at e86a0f37e472)",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_mergeup.log"
-    },
-    "started": "2026-12-05T23:34:52Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -1123,45 +903,14 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-05T23:53:28Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@1.21.10:nochange",
-    "kind": "tool",
-    "lock": false,
-    "note": "shipped code changed (207 file(s): gradle.properties, src/main/java/com/moddingfromamod/agent/ActionLogTaggingGameTest.java, src/main/java/com/moddingfromamod/agent/AfterFinishGameTest.java, src/main/java/com/moddingfromamod/agent/AgentSession.java): the full cycle",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_nochange.log",
-     "pre_push": "13631da6bfbd6969231d9c52d4cb04de3c90d7b1"
-    },
-    "started": "2026-12-05T23:53:26Z",
-    "status": "ok",
-    "step": "nochange",
-    "version": "1.21.10"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@1.21.10:nochange"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#1.21.10"
-    ],
-    "extra": {},
-    "finished": "2026-12-05T23:54:01Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:reviewref",
     "kind": "tool",
     "lock": false,
-    "note": "a fresh review: REVIEW.md 245 file(s) changed since 8f4fe17f, e.g. .port/1.21.10/renames.tsv: re-review and name the new commit",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_reviewref.log"
-    },
-    "started": "2026-12-05T23:53:31Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "reviewref",
     "version": "1.21.10"
    },
@@ -1173,27 +922,15 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
-    "dispatched": "2026-12-05T23:54:04Z",
     "extra": {},
-    "finished": "2026-12-05T23:56:44Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:review",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "1ecfb150"
-     ],
-     "fixed": [],
-     "not_ok": 0,
-     "summary": "/home/user/round/summaries/ModdyTheWishWatch@1.21.10_review.md"
-    },
-    "started": "2026-12-05T23:54:04Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "review",
     "version": "1.21.10"
    },
@@ -1206,16 +943,14 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-05T23:56:44Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:fix",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "fix",
     "version": "1.21.10"
    },
@@ -1228,16 +963,14 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-05T23:56:44Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:recheck",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "recheck",
     "version": "1.21.10"
    },
@@ -1250,24 +983,14 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-06T01:06:09Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 359a36e1e07e before, records 7fb170e361a7",
     "phase": "overhead",
-    "result": {
-     "ci_record": true,
-     "gate_b": "the PR's CI",
-     "gated_at": 1796515458.415547,
-     "gated_head": "359a36e1e07e534b667d191ccedef28b410a8e68",
-     "head_after": "7fb170e361a7aba74aab132f6e9bdc9f2c8ef40e",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_gates.log"
-    },
-    "started": "2026-12-06T00:04:18Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "gates",
     "version": "1.21.10"
    },
@@ -1282,19 +1005,14 @@
     "extra": {
      "libraries": []
     },
-    "finished": "2026-12-06T01:06:14Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:freeze",
     "kind": "tool",
     "lock": false,
-    "note": "freeze moved, 998577a2ebcc; 245 reviewed change(s) recorded",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_freeze.log"
-    },
-    "started": "2026-12-06T01:06:12Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "freeze",
     "version": "1.21.10"
    },
@@ -1307,22 +1025,14 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-06T01:06:21Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#369 (keep-current/2026-12-05-1.21.10 -> neoforge-1.21.10)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_pr.log",
-     "pr": 369,
-     "sha": "6f4a934bfc7d8835b35cf841ad9267d5e4fded4f",
-     "work": "keep-current/2026-12-05-1.21.10"
-    },
-    "started": "2026-12-06T01:06:16Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "pr",
     "version": "1.21.10"
    },
@@ -1335,20 +1045,14 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-06T01:28:37Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #369 CI green (Port CI run 47591327722)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_ci.log",
-     "run_id": 47591327722
-    },
-    "started": "2026-12-06T01:06:24Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci",
     "version": "1.21.10"
    },
@@ -1364,25 +1068,14 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
-    "finished": "2026-12-06T01:38:58Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
-    "note": "jivinstev/Moddy-Worlds 1.21.10: every mod's CI green against jivinstev/ModdyTheWishWatch's candidate jar (PR run 47591327722)",
     "phase": "overhead",
-    "result": {
-     "candidate_run": 47591327722,
-     "dispatched_at:arena": "2026-12-06T01:28:45Z",
-     "dispatched_at:isle": "2026-12-06T01:33:52Z",
-     "dispatched_for:arena": 47591327722,
-     "dispatched_for:isle": 47591327722,
-     "evidence": "arena: Port CI arena (NeoForge 21.10.64 (Minecraft 1.21.10)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47593278076; isle: Port CI isle (NeoForge 21.10.64 (Minecraft 1.21.10)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47593717303",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_depgate_jivinstev_Moddy-Worlds.log"
-    },
-    "started": "2026-12-06T01:28:43Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "depgate",
     "version": "1.21.10"
    },
@@ -1395,21 +1088,14 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-06T01:39:05Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:merge",
     "kind": "tool",
     "lock": false,
-    "note": "#369 merged (74fc5bcf94b7)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_merge.log",
-     "merge_sha": "74fc5bcf94b7681fff366336215d70e061ff88ff",
-     "merged_at": "2026-12-06T01:39:05Z"
-    },
-    "started": "2026-12-06T01:39:01Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "merge",
     "version": "1.21.10"
    },
@@ -1422,25 +1108,14 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-06T01:59:32Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:release",
     "kind": "tool",
     "lock": false,
-    "note": "pre-release moddingfromamod-1.0.26-mc1.21.10",
     "phase": "overhead",
-    "result": {
-     "after_merge": [],
-     "dispatched_at": "2026-12-06T01:39:10Z",
-     "dispatching_at": "2026-12-06T01:39:10Z",
-     "from_run": 47591327722,
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_release.log",
-     "released_sha": "74fc5bcf94b7681fff366336215d70e061ff88ff",
-     "tag": "moddingfromamod-1.0.26-mc1.21.10"
-    },
-    "started": "2026-12-06T01:39:07Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "release",
     "version": "1.21.10"
    },
@@ -1453,7 +1128,31 @@
      "jivinstev/ModdyTheWishWatch#1.21.11",
      "jivinstev/ModdyTheWishWatch!git"
     ],
-    "dispatched": "2026-12-06T00:32:17Z",
+    "extra": {
+     "changes": [
+      ".port/1.21.11/shared-renames.tsv"
+     ]
+    },
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@1.21.11:sync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "sync",
+    "version": "1.21.11"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@1.21.11:sync"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#1.21.11",
+     "jivinstev/ModdyTheWishWatch!git"
+    ],
     "extra": {
      "decisions_file": true,
      "from": "1.21.10",
@@ -1501,19 +1200,14 @@
       }
      ]
     },
-    "finished": "2026-12-06T00:39:56Z",
-    "fixes": 2,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "1.21.10 merged into neoforge-1.21.11, A/B green; post-merge: nothing to run (java-port-1.21.11 is still at f9b9aa5f9b77)",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_mergeup.log"
-    },
-    "started": "2026-12-06T00:39:54Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -1521,6 +1215,129 @@
     "arg": "",
     "deps": [
      "ModdyTheWishWatch@1.21.11:mergeup",
+     "ModdyTheWishWatch@1.21.10:recheck"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#1.21.11"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@1.21.11:reviewref",
+    "kind": "tool",
+    "lock": false,
+    "phase": "overhead",
+    "result": {},
+    "status": "pending",
+    "step": "reviewref",
+    "version": "1.21.11"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@1.21.11:reviewref"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#1.21.11"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@1.21.11:review",
+    "kind": "agent",
+    "lock": false,
+    "phase": "review",
+    "result": {},
+    "status": "pending",
+    "step": "review",
+    "version": "1.21.11"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@1.21.11:review"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#1.21.11"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@1.21.11:fix",
+    "kind": "agent",
+    "lock": false,
+    "phase": "review",
+    "result": {},
+    "status": "pending",
+    "step": "fix",
+    "version": "1.21.11"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@1.21.11:fix"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#1.21.11"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@1.21.11:recheck",
+    "kind": "agent",
+    "lock": false,
+    "phase": "review",
+    "result": {},
+    "status": "pending",
+    "step": "recheck",
+    "version": "1.21.11"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@1.21.11:recheck"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#1.21.11"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@1.21.11:gates",
+    "kind": "tool",
+    "lock": true,
+    "phase": "overhead",
+    "result": {},
+    "status": "pending",
+    "step": "gates",
+    "version": "1.21.11"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@1.21.11:gates"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#1.21.11"
+    ],
+    "extra": {
+     "libraries": []
+    },
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@1.21.11:freeze",
+    "kind": "tool",
+    "lock": false,
+    "phase": "overhead",
+    "result": {},
+    "status": "pending",
+    "step": "freeze",
+    "version": "1.21.11"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@1.21.11:freeze",
      "ModdyTheWishWatch@1.21.10:merge"
     ],
     "dirs": [
@@ -1528,7 +1345,6 @@
      "jivinstev/ModdyTheWishWatch!git"
     ],
     "extra": {
-     "before": "nochange",
      "from": "neoforge-1.21.10",
      "post_merge": [
       {
@@ -1573,20 +1389,14 @@
       }
      ]
     },
-    "finished": "2026-12-06T01:49:12Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:resync",
     "kind": "tool",
     "lock": false,
-    "note": "neoforge-1.21.10 brought up again: nothing shipped changed; post-merge: nothing to run (java-port-1.21.11 is still at f9b9aa5f9b77)",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_resync.log",
-     "moved": []
-    },
-    "started": "2026-12-06T01:39:07Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "resync",
     "version": "1.21.11"
    },
@@ -1599,207 +1409,14 @@
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
     "extra": {},
-    "finished": "2026-12-06T01:49:17Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@1.21.11:nochange",
-    "kind": "tool",
-    "lock": false,
-    "note": "shipped code changed (207 file(s): gradle.properties, src/main/java/com/moddingfromamod/agent/ActionLogTaggingGameTest.java, src/main/java/com/moddingfromamod/agent/AfterFinishGameTest.java, src/main/java/com/moddingfromamod/agent/AgentSession.java): the full cycle",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_nochange.log",
-     "pre_push": "eb5c5f689bba3404ef3f4279d184fbed0729fbe6"
-    },
-    "started": "2026-12-06T01:49:15Z",
-    "status": "ok",
-    "step": "nochange",
-    "version": "1.21.11"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@1.21.11:nochange",
-     "ModdyTheWishWatch@1.21.10:recheck"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#1.21.11"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T01:50:52Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@1.21.11:reviewref",
-    "kind": "tool",
-    "lock": false,
-    "note": "a fresh review: REVIEW.md 244 file(s) changed since 19c6c4dd, e.g. gradle.properties: re-review and name the new commit",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_reviewref.log"
-    },
-    "started": "2026-12-06T01:49:19Z",
-    "status": "ok",
-    "step": "reviewref",
-    "version": "1.21.11"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@1.21.11:reviewref"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#1.21.11"
-    ],
-    "dispatched": "2026-12-06T01:50:54Z",
-    "extra": {},
-    "finished": "2026-12-06T01:56:55Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@1.21.11:review",
-    "kind": "agent",
-    "lock": false,
-    "note": "ok",
-    "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "f862f588"
-     ],
-     "fixed": [],
-     "not_ok": 0,
-     "summary": "/home/user/round/summaries/ModdyTheWishWatch@1.21.11_review.md"
-    },
-    "started": "2026-12-06T01:50:54Z",
-    "status": "ok",
-    "step": "review",
-    "version": "1.21.11"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@1.21.11:review"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#1.21.11"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T01:56:55Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@1.21.11:fix",
-    "kind": "agent",
-    "lock": false,
-    "note": "the review left no not-ok row",
-    "phase": "review",
-    "result": {},
-    "status": "skipped",
-    "step": "fix",
-    "version": "1.21.11"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@1.21.11:fix"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#1.21.11"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T01:56:55Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@1.21.11:recheck",
-    "kind": "agent",
-    "lock": false,
-    "note": "the review left no not-ok row",
-    "phase": "review",
-    "result": {},
-    "status": "skipped",
-    "step": "recheck",
-    "version": "1.21.11"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@1.21.11:recheck"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#1.21.11"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T02:06:30Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@1.21.11:gates",
-    "kind": "tool",
-    "lock": true,
-    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 318ab85582e0 before, records 943c52628da4",
-    "phase": "overhead",
-    "result": {
-     "ci_record": true,
-     "gate_b": "the PR's CI",
-     "gated_at": 1796522218.0085678,
-     "gated_head": "318ab85582e02a993ffa458408da32804db8358e",
-     "head_after": "943c52628da4cd8ac6f2d33c291b4e5902bad284",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_gates.log"
-    },
-    "started": "2026-12-06T01:56:57Z",
-    "status": "ok",
-    "step": "gates",
-    "version": "1.21.11"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@1.21.11:gates"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#1.21.11"
-    ],
-    "extra": {
-     "libraries": []
-    },
-    "finished": "2026-12-06T02:06:34Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@1.21.11:freeze",
-    "kind": "tool",
-    "lock": false,
-    "note": "freeze moved, deab395bb92a; 74 reviewed change(s) recorded",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_freeze.log"
-    },
-    "started": "2026-12-06T02:06:33Z",
-    "status": "ok",
-    "step": "freeze",
-    "version": "1.21.11"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@1.21.11:freeze"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#1.21.11"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T02:06:42Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#370 (keep-current/2026-12-05-1.21.11 -> neoforge-1.21.11)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_pr.log",
-     "pr": 370,
-     "sha": "9b8c60e26cd4fd8db2c9f60037eb27a040a6867b",
-     "work": "keep-current/2026-12-05-1.21.11"
-    },
-    "started": "2026-12-06T02:06:37Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "pr",
     "version": "1.21.11"
    },
@@ -1812,20 +1429,14 @@
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
     "extra": {},
-    "finished": "2026-12-06T02:28:58Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #370 CI green (Port CI run 47596505358)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_ci.log",
-     "run_id": 47596505358
-    },
-    "started": "2026-12-06T02:06:45Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci",
     "version": "1.21.11"
    },
@@ -1841,25 +1452,14 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
-    "finished": "2026-12-06T02:43:18Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
-    "note": "jivinstev/Moddy-Worlds 1.21.11: every mod's CI green against jivinstev/ModdyTheWishWatch's candidate jar (PR run 47596505358)",
     "phase": "overhead",
-    "result": {
-     "candidate_run": 47596505358,
-     "dispatched_at:arena": "2026-12-06T02:29:02Z",
-     "dispatched_at:isle": "2026-12-06T02:37:11Z",
-     "dispatched_for:arena": 47596505358,
-     "dispatched_for:isle": 47596505358,
-     "evidence": "arena: Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47598447155; isle: Port CI isle (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47599157323",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_depgate_jivinstev_Moddy-Worlds.log"
-    },
-    "started": "2026-12-06T02:29:01Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "depgate",
     "version": "1.21.11"
    },
@@ -1872,59 +1472,34 @@
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
     "extra": {},
-    "finished": "2026-12-06T02:43:25Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:merge",
     "kind": "tool",
     "lock": false,
-    "note": "#370 merged (fe8bbf5a631f)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_merge.log",
-     "merge_sha": "fe8bbf5a631fe5eeb9e207397b1788b443a3461b",
-     "merged_at": "2026-12-06T02:43:25Z"
-    },
-    "started": "2026-12-06T02:43:21Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "merge",
     "version": "1.21.11"
    },
    {
-    "answers": [
-     {
-      "at": "2026-12-06T05:48:22Z",
-      "job": "fix",
-      "step": "release",
-      "why": "owner on plan issue #364 (comment 7452293591): rerun 1.21.11 -- gate-c of Port CI run 47599672441 re-run on the same tree passed on attempt 2 (flaky)"
-     }
-    ],
     "arg": "",
-    "attempts": 0,
     "deps": [
      "ModdyTheWishWatch@1.21.11:merge"
     ],
     "dirs": [
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
-    "dispatched": "2026-12-06T03:10:58Z",
     "extra": {},
-    "finished": "2026-12-06T05:48:36Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:release",
     "kind": "tool",
     "lock": false,
-    "note": "pre-release moddingfromamod-1.0.26-mc1.21.11",
     "phase": "overhead",
-    "result": {
-     "dispatched_at": "2026-12-06T02:43:30Z",
-     "dispatching_at": "2026-12-06T02:43:30Z",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_release.log",
-     "tag": "moddingfromamod-1.0.26-mc1.21.11"
-    },
-    "started": "2026-12-06T05:48:32Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "release",
     "version": "1.21.11"
    },
@@ -1937,7 +1512,31 @@
      "jivinstev/ModdyTheWishWatch#26.1.2",
      "jivinstev/ModdyTheWishWatch!git"
     ],
-    "dispatched": "2026-12-06T01:21:07Z",
+    "extra": {
+     "changes": [
+      ".port/26.1.2/shared-renames.tsv"
+     ]
+    },
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.1.2:sync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "sync",
+    "version": "26.1.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.1.2:sync"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.1.2",
+     "jivinstev/ModdyTheWishWatch!git"
+    ],
     "extra": {
      "decisions_file": true,
      "from": "1.21.11",
@@ -1985,19 +1584,14 @@
       }
      ]
     },
-    "finished": "2026-12-06T01:28:45Z",
-    "fixes": 2,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "1.21.11 merged into neoforge-26.1.2, A/B green; post-merge: nothing to run (java-port-26.1.2 is still at eace6ad57804)",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_mergeup.log"
-    },
-    "started": "2026-12-06T01:28:43Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -2005,6 +1599,129 @@
     "arg": "",
     "deps": [
      "ModdyTheWishWatch@26.1.2:mergeup",
+     "ModdyTheWishWatch@1.21.11:recheck"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.1.2"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.1.2:reviewref",
+    "kind": "tool",
+    "lock": false,
+    "phase": "overhead",
+    "result": {},
+    "status": "pending",
+    "step": "reviewref",
+    "version": "26.1.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.1.2:reviewref"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.1.2"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.1.2:review",
+    "kind": "agent",
+    "lock": false,
+    "phase": "review",
+    "result": {},
+    "status": "pending",
+    "step": "review",
+    "version": "26.1.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.1.2:review"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.1.2"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.1.2:fix",
+    "kind": "agent",
+    "lock": false,
+    "phase": "review",
+    "result": {},
+    "status": "pending",
+    "step": "fix",
+    "version": "26.1.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.1.2:fix"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.1.2"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.1.2:recheck",
+    "kind": "agent",
+    "lock": false,
+    "phase": "review",
+    "result": {},
+    "status": "pending",
+    "step": "recheck",
+    "version": "26.1.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.1.2:recheck"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.1.2"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.1.2:gates",
+    "kind": "tool",
+    "lock": true,
+    "phase": "overhead",
+    "result": {},
+    "status": "pending",
+    "step": "gates",
+    "version": "26.1.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.1.2:gates"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.1.2"
+    ],
+    "extra": {
+     "libraries": []
+    },
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.1.2:freeze",
+    "kind": "tool",
+    "lock": false,
+    "phase": "overhead",
+    "result": {},
+    "status": "pending",
+    "step": "freeze",
+    "version": "26.1.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.1.2:freeze",
      "ModdyTheWishWatch@1.21.11:merge"
     ],
     "dirs": [
@@ -2012,7 +1729,6 @@
      "jivinstev/ModdyTheWishWatch!git"
     ],
     "extra": {
-     "before": "nochange",
      "from": "neoforge-1.21.11",
      "post_merge": [
       {
@@ -2057,20 +1773,14 @@
       }
      ]
     },
-    "finished": "2026-12-06T02:55:53Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:resync",
     "kind": "tool",
     "lock": false,
-    "note": "neoforge-1.21.11 brought up again: nothing shipped changed; post-merge: nothing to run (java-port-26.1.2 is still at eace6ad57804)",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_resync.log",
-     "moved": []
-    },
-    "started": "2026-12-06T02:43:27Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "resync",
     "version": "26.1.2"
    },
@@ -2083,207 +1793,14 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T02:55:58Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.1.2:nochange",
-    "kind": "tool",
-    "lock": false,
-    "note": "shipped code changed (207 file(s): gradle.properties, src/main/java/com/moddingfromamod/agent/ActionLogTaggingGameTest.java, src/main/java/com/moddingfromamod/agent/AfterFinishGameTest.java, src/main/java/com/moddingfromamod/agent/AgentSession.java): the full cycle",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_nochange.log",
-     "pre_push": "cde5e32264f030601e33fa02e7f6f2c58476924f"
-    },
-    "started": "2026-12-06T02:55:56Z",
-    "status": "ok",
-    "step": "nochange",
-    "version": "26.1.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.1.2:nochange",
-     "ModdyTheWishWatch@1.21.11:recheck"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.1.2"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T02:57:52Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.1.2:reviewref",
-    "kind": "tool",
-    "lock": false,
-    "note": "a fresh review: REVIEW.md 245 file(s) changed since cc8321b4, e.g. gradle.properties: re-review and name the new commit",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_reviewref.log"
-    },
-    "started": "2026-12-06T02:56:02Z",
-    "status": "ok",
-    "step": "reviewref",
-    "version": "26.1.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.1.2:reviewref"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.1.2"
-    ],
-    "dispatched": "2026-12-06T02:57:55Z",
-    "extra": {},
-    "finished": "2026-12-06T03:05:15Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.1.2:review",
-    "kind": "agent",
-    "lock": false,
-    "note": "ok",
-    "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "1ae9bd34"
-     ],
-     "fixed": [],
-     "not_ok": 0,
-     "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.1.2_review.md"
-    },
-    "started": "2026-12-06T02:57:55Z",
-    "status": "ok",
-    "step": "review",
-    "version": "26.1.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.1.2:review"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.1.2"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T03:05:15Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.1.2:fix",
-    "kind": "agent",
-    "lock": false,
-    "note": "the review left no not-ok row",
-    "phase": "review",
-    "result": {},
-    "status": "skipped",
-    "step": "fix",
-    "version": "26.1.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.1.2:fix"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.1.2"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T03:05:15Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.1.2:recheck",
-    "kind": "agent",
-    "lock": false,
-    "note": "the review left no not-ok row",
-    "phase": "review",
-    "result": {},
-    "status": "skipped",
-    "step": "recheck",
-    "version": "26.1.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.1.2:recheck"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.1.2"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T03:12:41Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.1.2:gates",
-    "kind": "tool",
-    "lock": true,
-    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 71eaf5789fc4 before, records b356b05168e1",
-    "phase": "overhead",
-    "result": {
-     "ci_record": true,
-     "gate_b": "the PR's CI",
-     "gated_at": 1796526318.458508,
-     "gated_head": "71eaf5789fc4239b7f61381950418d786d9a91db",
-     "head_after": "b356b05168e1721a27e23eca89af95b8f88f6675",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_gates.log"
-    },
-    "started": "2026-12-06T03:05:18Z",
-    "status": "ok",
-    "step": "gates",
-    "version": "26.1.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.1.2:gates"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.1.2"
-    ],
-    "extra": {
-     "libraries": []
-    },
-    "finished": "2026-12-06T03:12:46Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.1.2:freeze",
-    "kind": "tool",
-    "lock": false,
-    "note": "freeze moved, de3cf749e407; 47 reviewed change(s) recorded",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_freeze.log"
-    },
-    "started": "2026-12-06T03:12:44Z",
-    "status": "ok",
-    "step": "freeze",
-    "version": "26.1.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.1.2:freeze"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.1.2"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T03:12:54Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#371 (keep-current/2026-12-05-26.1.2 -> neoforge-26.1.2)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_pr.log",
-     "pr": 371,
-     "sha": "80e7f2ae4bede108c32bb263c9ac46fb33ca5b4d",
-     "work": "keep-current/2026-12-05-26.1.2"
-    },
-    "started": "2026-12-06T03:12:49Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "pr",
     "version": "26.1.2"
    },
@@ -2296,20 +1813,14 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T03:34:10Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #371 CI green (Port CI run 47602095937)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_ci.log",
-     "run_id": 47602095937
-    },
-    "started": "2026-12-06T03:12:56Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci",
     "version": "26.1.2"
    },
@@ -2325,25 +1836,14 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
-    "finished": "2026-12-06T03:47:32Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
-    "note": "jivinstev/Moddy-Worlds 26.1.2: every mod's CI green against jivinstev/ModdyTheWishWatch's candidate jar (PR run 47602095937)",
     "phase": "overhead",
-    "result": {
-     "candidate_run": 47602095937,
-     "dispatched_at:arena": "2026-12-06T03:34:17Z",
-     "dispatched_at:isle": "2026-12-06T03:39:23Z",
-     "dispatched_for:arena": 47602095937,
-     "dispatched_for:isle": 47602095937,
-     "evidence": "arena: Port CI arena (NeoForge 26.1.2.130 (Minecraft 26.1.2)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47603935292; isle: Port CI isle (NeoForge 26.1.2.130 (Minecraft 26.1.2)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47604364452",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_depgate_jivinstev_Moddy-Worlds.log"
-    },
-    "started": "2026-12-06T03:34:15Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "depgate",
     "version": "26.1.2"
    },
@@ -2356,21 +1856,14 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T03:47:39Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:merge",
     "kind": "tool",
     "lock": false,
-    "note": "#371 merged (4b81bab2fc0b)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_merge.log",
-     "merge_sha": "4b81bab2fc0ba37ad36ba4dcdaacc1148fac9ed3",
-     "merged_at": "2026-12-06T03:47:39Z"
-    },
-    "started": "2026-12-06T03:47:35Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "merge",
     "version": "26.1.2"
    },
@@ -2383,25 +1876,14 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T04:15:13Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:release",
     "kind": "tool",
     "lock": false,
-    "note": "pre-release moddingfromamod-1.0.26-mc26.1.2",
     "phase": "overhead",
-    "result": {
-     "after_merge": [],
-     "dispatched_at": "2026-12-06T03:47:45Z",
-     "dispatching_at": "2026-12-06T03:47:45Z",
-     "from_run": 47602095937,
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_release.log",
-     "released_sha": "4b81bab2fc0ba37ad36ba4dcdaacc1148fac9ed3",
-     "tag": "moddingfromamod-1.0.26-mc26.1.2"
-    },
-    "started": "2026-12-06T03:47:42Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "release",
     "version": "26.1.2"
    },
@@ -2414,7 +1896,31 @@
      "jivinstev/ModdyTheWishWatch#26.2",
      "jivinstev/ModdyTheWishWatch!git"
     ],
-    "dispatched": "2026-12-06T01:31:55Z",
+    "extra": {
+     "changes": [
+      ".port/26.2/shared-renames.tsv"
+     ]
+    },
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.2:sync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "sync",
+    "version": "26.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.2:sync"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.2",
+     "jivinstev/ModdyTheWishWatch!git"
+    ],
     "extra": {
      "decisions_file": true,
      "from": "26.1.2",
@@ -2462,19 +1968,14 @@
       }
      ]
     },
-    "finished": "2026-12-06T01:57:44Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "26.1.2 merged into neoforge-26.2, A/B green; post-merge: nothing to run (java-port-26.2 is still at ef1e603f3d44)",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_mergeup.log"
-    },
-    "started": "2026-12-06T01:49:15Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -2482,6 +1983,129 @@
     "arg": "",
     "deps": [
      "ModdyTheWishWatch@26.2:mergeup",
+     "ModdyTheWishWatch@26.1.2:recheck"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.2"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.2:reviewref",
+    "kind": "tool",
+    "lock": false,
+    "phase": "overhead",
+    "result": {},
+    "status": "pending",
+    "step": "reviewref",
+    "version": "26.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.2:reviewref"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.2"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.2:review",
+    "kind": "agent",
+    "lock": false,
+    "phase": "review",
+    "result": {},
+    "status": "pending",
+    "step": "review",
+    "version": "26.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.2:review"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.2"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.2:fix",
+    "kind": "agent",
+    "lock": false,
+    "phase": "review",
+    "result": {},
+    "status": "pending",
+    "step": "fix",
+    "version": "26.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.2:fix"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.2"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.2:recheck",
+    "kind": "agent",
+    "lock": false,
+    "phase": "review",
+    "result": {},
+    "status": "pending",
+    "step": "recheck",
+    "version": "26.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.2:recheck"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.2"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.2:gates",
+    "kind": "tool",
+    "lock": true,
+    "phase": "overhead",
+    "result": {},
+    "status": "pending",
+    "step": "gates",
+    "version": "26.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.2:gates"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.2"
+    ],
+    "extra": {
+     "libraries": []
+    },
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.2:freeze",
+    "kind": "tool",
+    "lock": false,
+    "phase": "overhead",
+    "result": {},
+    "status": "pending",
+    "step": "freeze",
+    "version": "26.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.2:freeze",
      "ModdyTheWishWatch@26.1.2:merge"
     ],
     "dirs": [
@@ -2489,7 +2113,6 @@
      "jivinstev/ModdyTheWishWatch!git"
     ],
     "extra": {
-     "before": "nochange",
      "from": "neoforge-26.1.2",
      "post_merge": [
       {
@@ -2534,20 +2157,14 @@
       }
      ]
     },
-    "finished": "2026-12-06T03:56:04Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:resync",
     "kind": "tool",
     "lock": false,
-    "note": "neoforge-26.1.2 brought up again: nothing shipped changed; post-merge: nothing to run (java-port-26.2 is still at ef1e603f3d44)",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_resync.log",
-     "moved": []
-    },
-    "started": "2026-12-06T03:47:42Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "resync",
     "version": "26.2"
    },
@@ -2560,207 +2177,14 @@
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T03:56:09Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.2:nochange",
-    "kind": "tool",
-    "lock": false,
-    "note": "shipped code changed (207 file(s): gradle.properties, src/main/java/com/moddingfromamod/agent/ActionLogTaggingGameTest.java, src/main/java/com/moddingfromamod/agent/AfterFinishGameTest.java, src/main/java/com/moddingfromamod/agent/AgentSession.java): the full cycle",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_nochange.log",
-     "pre_push": "766a3468dfd98ae5c6f1157d6158979072273513"
-    },
-    "started": "2026-12-06T03:56:07Z",
-    "status": "ok",
-    "step": "nochange",
-    "version": "26.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.2:nochange",
-     "ModdyTheWishWatch@26.1.2:recheck"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.2"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T04:02:43Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.2:reviewref",
-    "kind": "tool",
-    "lock": false,
-    "note": "a fresh review: REVIEW.md 246 file(s) changed since 327072d4, e.g. .port/26.2/REMERGE.json: re-review and name the new commit",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_reviewref.log"
-    },
-    "started": "2026-12-06T03:56:12Z",
-    "status": "ok",
-    "step": "reviewref",
-    "version": "26.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.2:reviewref"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.2"
-    ],
-    "dispatched": "2026-12-06T04:02:45Z",
-    "extra": {},
-    "finished": "2026-12-06T04:20:34Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.2:review",
-    "kind": "agent",
-    "lock": false,
-    "note": "ok",
-    "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "2a3f5654"
-     ],
-     "fixed": [],
-     "not_ok": 0,
-     "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.2_review.md"
-    },
-    "started": "2026-12-06T04:02:45Z",
-    "status": "ok",
-    "step": "review",
-    "version": "26.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.2:review"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.2"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T04:20:34Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.2:fix",
-    "kind": "agent",
-    "lock": false,
-    "note": "the review left no not-ok row",
-    "phase": "review",
-    "result": {},
-    "status": "skipped",
-    "step": "fix",
-    "version": "26.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.2:fix"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.2"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T04:20:34Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.2:recheck",
-    "kind": "agent",
-    "lock": false,
-    "note": "the review left no not-ok row",
-    "phase": "review",
-    "result": {},
-    "status": "skipped",
-    "step": "recheck",
-    "version": "26.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.2:recheck"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.2"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T04:29:13Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.2:gates",
-    "kind": "tool",
-    "lock": true,
-    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records c7ac9649681b before, records f1d5b4858b78",
-    "phase": "overhead",
-    "result": {
-     "ci_record": true,
-     "gate_b": "the PR's CI",
-     "gated_at": 1796530837.2328522,
-     "gated_head": "c7ac9649681b4aa4b7365e499232de7e80eb88ad",
-     "head_after": "f1d5b4858b786289746afd56b22e6c111bdfc42c",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_gates.log"
-    },
-    "started": "2026-12-06T04:20:36Z",
-    "status": "ok",
-    "step": "gates",
-    "version": "26.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.2:gates"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.2"
-    ],
-    "extra": {
-     "libraries": []
-    },
-    "finished": "2026-12-06T04:29:17Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.2:freeze",
-    "kind": "tool",
-    "lock": false,
-    "note": "freeze moved, a63c59a56dc9; 25 reviewed change(s) recorded",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_freeze.log"
-    },
-    "started": "2026-12-06T04:29:16Z",
-    "status": "ok",
-    "step": "freeze",
-    "version": "26.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.2:freeze"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.2"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T04:29:24Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#372 (keep-current/2026-12-05-26.2 -> neoforge-26.2)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_pr.log",
-     "pr": 372,
-     "sha": "d37e02a6d6c65137c08c316950825b5f86b18c7b",
-     "work": "keep-current/2026-12-05-26.2"
-    },
-    "started": "2026-12-06T04:29:20Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "pr",
     "version": "26.2"
    },
@@ -2773,20 +2197,14 @@
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T04:50:40Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #372 CI green (Port CI run 47608460665)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_ci.log",
-     "run_id": 47608460665
-    },
-    "started": "2026-12-06T04:29:27Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci",
     "version": "26.2"
    },
@@ -2802,25 +2220,14 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
-    "finished": "2026-12-06T04:58:54Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
-    "note": "jivinstev/Moddy-Worlds 26.2: every mod's CI green against jivinstev/ModdyTheWishWatch's candidate jar (PR run 47608460665)",
     "phase": "overhead",
-    "result": {
-     "candidate_run": 47608460665,
-     "dispatched_at:arena": "2026-12-06T04:50:44Z",
-     "dispatched_at:isle": "2026-12-06T04:54:49Z",
-     "dispatched_for:arena": 47608460665,
-     "dispatched_for:isle": 47608460665,
-     "evidence": "arena: Port CI arena (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47610180290; isle: Port CI isle (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47610497616",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_depgate_jivinstev_Moddy-Worlds.log"
-    },
-    "started": "2026-12-06T04:50:43Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "depgate",
     "version": "26.2"
    },
@@ -2833,21 +2240,14 @@
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T04:59:02Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:merge",
     "kind": "tool",
     "lock": false,
-    "note": "#372 merged (08adefe329bc)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_merge.log",
-     "merge_sha": "08adefe329bc6bb7cd70e913db67309c0217ea63",
-     "merged_at": "2026-12-06T04:59:02Z"
-    },
-    "started": "2026-12-06T04:58:57Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "merge",
     "version": "26.2"
    },
@@ -2860,25 +2260,14 @@
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T05:24:35Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:release",
     "kind": "tool",
     "lock": false,
-    "note": "pre-release moddingfromamod-1.0.26-mc26.2",
     "phase": "overhead",
-    "result": {
-     "after_merge": [],
-     "dispatched_at": "2026-12-06T04:59:07Z",
-     "dispatching_at": "2026-12-06T04:59:07Z",
-     "from_run": 47608460665,
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_release.log",
-     "released_sha": "08adefe329bc6bb7cd70e913db67309c0217ea63",
-     "tag": "moddingfromamod-1.0.26-mc26.2"
-    },
-    "started": "2026-12-06T04:59:04Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "release",
     "version": "26.2"
    },
@@ -2891,7 +2280,31 @@
      "jivinstev/ModdyTheWishWatch#26.3",
      "jivinstev/ModdyTheWishWatch!git"
     ],
-    "dispatched": "2026-12-06T02:09:48Z",
+    "extra": {
+     "changes": [
+      ".port/26.3/shared-renames.tsv"
+     ]
+    },
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.3:sync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "sync",
+    "version": "26.3"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.3:sync"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.3",
+     "jivinstev/ModdyTheWishWatch!git"
+    ],
     "extra": {
      "decisions_file": true,
      "from": "26.2",
@@ -2939,19 +2352,14 @@
       }
      ]
     },
-    "finished": "2026-12-06T02:31:50Z",
-    "fixes": 2,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "26.2 merged into neoforge-26.3, A/B green; post-merge: nothing to run (java-port-26.3 is still at 393b8070822b)",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_mergeup.log"
-    },
-    "started": "2026-12-06T02:23:34Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -2959,6 +2367,129 @@
     "arg": "",
     "deps": [
      "ModdyTheWishWatch@26.3:mergeup",
+     "ModdyTheWishWatch@26.2:recheck"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.3"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.3:reviewref",
+    "kind": "tool",
+    "lock": false,
+    "phase": "overhead",
+    "result": {},
+    "status": "pending",
+    "step": "reviewref",
+    "version": "26.3"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.3:reviewref"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.3"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.3:review",
+    "kind": "agent",
+    "lock": false,
+    "phase": "review",
+    "result": {},
+    "status": "pending",
+    "step": "review",
+    "version": "26.3"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.3:review"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.3"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.3:fix",
+    "kind": "agent",
+    "lock": false,
+    "phase": "review",
+    "result": {},
+    "status": "pending",
+    "step": "fix",
+    "version": "26.3"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.3:fix"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.3"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.3:recheck",
+    "kind": "agent",
+    "lock": false,
+    "phase": "review",
+    "result": {},
+    "status": "pending",
+    "step": "recheck",
+    "version": "26.3"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.3:recheck"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.3"
+    ],
+    "extra": {},
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.3:gates",
+    "kind": "tool",
+    "lock": true,
+    "phase": "overhead",
+    "result": {},
+    "status": "pending",
+    "step": "gates",
+    "version": "26.3"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.3:gates"
+    ],
+    "dirs": [
+     "jivinstev/ModdyTheWishWatch#26.3"
+    ],
+    "extra": {
+     "libraries": []
+    },
+    "fixes": 0,
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ModdyTheWishWatch@26.3:freeze",
+    "kind": "tool",
+    "lock": false,
+    "phase": "overhead",
+    "result": {},
+    "status": "pending",
+    "step": "freeze",
+    "version": "26.3"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "ModdyTheWishWatch@26.3:freeze",
      "ModdyTheWishWatch@26.2:merge"
     ],
     "dirs": [
@@ -2966,7 +2497,6 @@
      "jivinstev/ModdyTheWishWatch!git"
     ],
     "extra": {
-     "before": "nochange",
      "from": "neoforge-26.2",
      "post_merge": [
       {
@@ -3011,20 +2541,14 @@
       }
      ]
     },
-    "finished": "2026-12-06T04:59:10Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:resync",
     "kind": "tool",
     "lock": false,
-    "note": "neoforge-26.2 brought up again: nothing shipped changed; post-merge: nothing to run (java-port-26.3 is still at 393b8070822b)",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_resync.log",
-     "moved": []
-    },
-    "started": "2026-12-06T04:59:05Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "resync",
     "version": "26.3"
    },
@@ -3037,223 +2561,14 @@
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-06T04:59:15Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.3:nochange",
-    "kind": "tool",
-    "lock": false,
-    "note": "shipped code changed (207 file(s): gradle.properties, src/main/java/com/moddingfromamod/agent/ActionLogTaggingGameTest.java, src/main/java/com/moddingfromamod/agent/AfterFinishGameTest.java, src/main/java/com/moddingfromamod/agent/AgentSession.java): the full cycle",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_nochange.log",
-     "pre_push": "a15244bdbc67472caae33e8034f307d3a33a359c"
-    },
-    "started": "2026-12-06T04:59:13Z",
-    "status": "ok",
-    "step": "nochange",
-    "version": "26.3"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.3:nochange",
-     "ModdyTheWishWatch@26.2:recheck"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.3"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T05:03:09Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.3:reviewref",
-    "kind": "tool",
-    "lock": false,
-    "note": "a fresh review: REVIEW.md 246 file(s) changed since 77792f20, e.g. .port/26.3/REMERGE.json: re-review and name the new commit",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_reviewref.log"
-    },
-    "started": "2026-12-06T04:59:17Z",
-    "status": "ok",
-    "step": "reviewref",
-    "version": "26.3"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.3:reviewref"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.3"
-    ],
-    "dispatched": "2026-12-06T05:03:12Z",
-    "extra": {},
-    "finished": "2026-12-06T05:25:47Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.3:review",
-    "kind": "agent",
-    "lock": false,
-    "note": "ok",
-    "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "0f7c301f"
-     ],
-     "fixed": [],
-     "not_ok": 4,
-     "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.3_review.md"
-    },
-    "started": "2026-12-06T05:03:12Z",
-    "status": "ok",
-    "step": "review",
-    "version": "26.3"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.3:review"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.3"
-    ],
-    "dispatched": "2026-12-06T05:25:49Z",
-    "extra": {},
-    "finished": "2026-12-06T05:26:29Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.3:fix",
-    "kind": "agent",
-    "lock": false,
-    "note": "ok",
-    "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [],
-     "fixed": [],
-     "not_ok": 4,
-     "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.3_fix.md"
-    },
-    "started": "2026-12-06T05:25:49Z",
-    "status": "ok",
-    "step": "fix",
-    "version": "26.3"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.3:fix"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.3"
-    ],
-    "dispatched": "2026-12-06T05:26:32Z",
-    "extra": {},
-    "finished": "2026-12-06T05:31:12Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.3:recheck",
-    "kind": "agent",
-    "lock": false,
-    "note": "ok",
-    "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [],
-     "fixed": [],
-     "not_ok": 4,
-     "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.3_recheck.md"
-    },
-    "started": "2026-12-06T05:26:32Z",
-    "status": "ok",
-    "step": "recheck",
-    "version": "26.3"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.3:recheck"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.3"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T05:39:47Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.3:gates",
-    "kind": "tool",
-    "lock": true,
-    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 7c650db535d7 before, records 3f5e9d3b3252",
-    "phase": "overhead",
-    "result": {
-     "ci_record": true,
-     "gate_b": "the PR's CI",
-     "gated_at": 1796535075.4726803,
-     "gated_head": "7c650db535d7713a0c688572ae6f100d6abfb579",
-     "head_after": "3f5e9d3b3252369a81ec6f71e9a2611d67c63c22",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_gates.log"
-    },
-    "started": "2026-12-06T05:31:15Z",
-    "status": "ok",
-    "step": "gates",
-    "version": "26.3"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.3:gates"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.3"
-    ],
-    "extra": {
-     "libraries": []
-    },
-    "finished": "2026-12-06T05:39:49Z",
-    "fixes": 0,
-    "fork": "jivinstev/ModdyTheWishWatch",
-    "id": "ModdyTheWishWatch@26.3:freeze",
-    "kind": "tool",
-    "lock": false,
-    "note": "freeze moved, b33ebb1dbe3d",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_freeze.log"
-    },
-    "started": "2026-12-06T05:39:49Z",
-    "status": "ok",
-    "step": "freeze",
-    "version": "26.3"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "ModdyTheWishWatch@26.3:freeze"
-    ],
-    "dirs": [
-     "jivinstev/ModdyTheWishWatch#26.3"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T05:39:59Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#373 (keep-current/2026-12-05-26.3 -> neoforge-26.3)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_pr.log",
-     "pr": 373,
-     "sha": "b33ebb1dbe3db17aff48e848749377e4b34e51b9",
-     "work": "keep-current/2026-12-05-26.3"
-    },
-    "started": "2026-12-06T05:39:52Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "pr",
     "version": "26.3"
    },
@@ -3266,20 +2581,14 @@
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:01:13Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #373 CI green (Port CI run 47614161103)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_ci.log",
-     "run_id": 47614161103
-    },
-    "started": "2026-12-06T05:40:01Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci",
     "version": "26.3"
    },
@@ -3295,23 +2604,14 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
-    "finished": "2026-12-06T06:05:21Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
-    "note": "jivinstev/Moddy-Worlds 26.3: every mod's CI green against jivinstev/ModdyTheWishWatch's candidate jar (PR run 47614161103)",
     "phase": "overhead",
-    "result": {
-     "candidate_run": 47614161103,
-     "dispatched_at:arena": "2026-12-06T06:01:17Z",
-     "dispatched_for:arena": 47614161103,
-     "evidence": "arena: Port CI arena (NeoForge 26.3.0.117 (Minecraft 26.3)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/47615827303",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_depgate_jivinstev_Moddy-Worlds.log"
-    },
-    "started": "2026-12-06T06:01:15Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "depgate",
     "version": "26.3"
    },
@@ -3324,21 +2624,14 @@
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:05:28Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:merge",
     "kind": "tool",
     "lock": false,
-    "note": "#373 merged (67b94ff20bbd)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_merge.log",
-     "merge_sha": "67b94ff20bbdfbbe53ca38a549ecbda9e63d2d2c",
-     "merged_at": "2026-12-06T06:05:28Z"
-    },
-    "started": "2026-12-06T06:05:24Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "merge",
     "version": "26.3"
    },
@@ -3351,25 +2644,14 @@
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:26:54Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:release",
     "kind": "tool",
     "lock": false,
-    "note": "pre-release moddingfromamod-1.0.26-mc26.3",
     "phase": "overhead",
-    "result": {
-     "after_merge": [],
-     "dispatched_at": "2026-12-06T06:05:34Z",
-     "dispatching_at": "2026-12-06T06:05:34Z",
-     "from_run": 47614161103,
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_release.log",
-     "released_sha": "67b94ff20bbdfbbe53ca38a549ecbda9e63d2d2c",
-     "tag": "moddingfromamod-1.0.26-mc26.3"
-    },
-    "started": "2026-12-06T06:05:31Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "release",
     "version": "26.3"
    },
@@ -3381,22 +2663,14 @@
     ],
     "extra": {},
     "final": true,
-    "finished": "2026-12-06T06:39:25Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "0 status update(s), pushed",
     "phase": "overhead",
-    "result": {
-     "added": [],
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ledger.log",
-     "refused": [],
-     "unmerged": []
-    },
-    "started": "2026-12-06T06:26:56Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -3406,22 +2680,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds"
     ],
-    "dispatched": "2026-12-05T21:37:39Z",
     "extra": {},
-    "finished": "2026-12-05T21:39:39Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:ci-check",
     "kind": "tool",
     "lock": false,
-    "note": "workflows current",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ci-check.log",
-     "pushed": []
-    },
-    "started": "2026-12-05T21:39:35Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci-check",
     "version": "1.21.8"
    },
@@ -3434,22 +2701,17 @@
      "jivinstev/Moddy-Worlds"
     ],
     "extra": {
-     "branch": "keep-current/2026-12-05",
+     "branch": "keep-current/2026-12-08",
      "bumps": []
     },
-    "finished": "2026-12-05T21:39:42Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:setup",
     "kind": "tool",
     "lock": false,
-    "note": "on keep-current/2026-12-05",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_setup.log"
-    },
-    "started": "2026-12-05T21:39:42Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "setup",
     "version": "1.21.8"
    },
@@ -3462,7 +2724,7 @@
      "jivinstev/Moddy-Worlds"
     ],
     "extra": {
-     "branch": "keep-current/2026-12-05-version",
+     "branch": "keep-current/2026-12-08-version",
      "release_bump": [
       {
        "file": "arena/gradle.properties",
@@ -3475,27 +2737,16 @@
      ],
      "upstream": "https://github.com/jivinstev/Moddy-Worlds",
      "upstream_branch": "main",
-     "upstream_commit": "79d0e9c100635aeb72cbdd36855ebc13342cbfd7"
+     "upstream_commit": "8a4d7838a4f3dd2f085f3d9cde4d56794536637b"
     },
-    "finished": "2026-12-05T21:48:57Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:bump",
     "kind": "tool",
     "lock": false,
-    "note": "#90 merged (4ee20aa21211): main moves arena/gradle.properties 0.1.9 -> 0.1.10; isle/gradle.properties 0.1.8 -> 0.1.9",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_bump.log",
-     "merge_sha": "4ee20aa2121100af865c99e51daeba81cc6c5f38",
-     "pr": 90,
-     "versions": {
-      "arena/gradle.properties": "0.1.10",
-      "isle/gradle.properties": "0.1.9"
-     }
-    },
-    "started": "2026-12-05T21:39:44Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -3507,31 +2758,19 @@
     "dirs": [
      "jivinstev/Moddy-Worlds"
     ],
-    "dispatched": "2026-12-05T21:49:01Z",
     "extra": {
      "upstream": "https://github.com/jivinstev/Moddy-Worlds",
      "upstream_branch": "main",
-     "upstream_commit": "79d0e9c100635aeb72cbdd36855ebc13342cbfd7"
+     "upstream_commit": "8a4d7838a4f3dd2f085f3d9cde4d56794536637b"
     },
-    "finished": "2026-12-05T22:01:04Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:authors",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "upstream",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "2669f08",
-      "97aaf2b"
-     ],
-     "fixed": [],
-     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.8_authors.md"
-    },
-    "started": "2026-12-05T21:49:01Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "authors",
     "version": "1.21.8"
    },
@@ -3544,7 +2783,6 @@
     "dirs": [
      "jivinstev/Moddy-Worlds"
     ],
-    "dispatched": "2026-12-05T23:01:21Z",
     "extra": {
      "after_repin": [
       [
@@ -3557,24 +2795,14 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-05T23:02:04Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:repin-head",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "overhead",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "9e9fcfe"
-     ],
-     "fixed": [],
-     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.8_repin-head.md"
-    },
-    "started": "2026-12-05T23:01:21Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "repin-head",
     "version": "1.21.8"
    },
@@ -3587,23 +2815,14 @@
      "jivinstev/Moddy-Worlds"
     ],
     "extra": {},
-    "finished": "2026-12-05T23:04:35Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:gates",
     "kind": "tool",
     "lock": true,
-    "note": "ci-gates build and Gate A/B green (full and minimal); Gate C is the PR's CI (the gate of record)",
     "phase": "overhead",
-    "result": {
-     "ci_record": true,
-     "gated_at": 1796511726.892729,
-     "gated_head": "9e9fcfec46451b5e16401df58c04347ac5d2e6f5",
-     "head_after": "9e9fcfec46451b5e16401df58c04347ac5d2e6f5",
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_gates.log"
-    },
-    "started": "2026-12-05T23:02:06Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "gates",
     "version": "1.21.8"
    },
@@ -3615,25 +2834,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds"
     ],
-    "dispatched": "2026-12-05T23:04:39Z",
     "extra": {},
-    "finished": "2026-12-05T23:06:21Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:review",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [],
-     "fixed": [],
-     "not_ok": 2,
-     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.8_review.md"
-    },
-    "started": "2026-12-05T23:04:39Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "review",
     "version": "1.21.8"
    },
@@ -3645,25 +2854,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds"
     ],
-    "dispatched": "2026-12-05T23:06:24Z",
     "extra": {},
-    "finished": "2026-12-05T23:06:47Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:fix",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [],
-     "fixed": [],
-     "not_ok": 2,
-     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.8_fix.md"
-    },
-    "started": "2026-12-05T23:06:24Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "fix",
     "version": "1.21.8"
    },
@@ -3675,50 +2874,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds"
     ],
-    "dispatched": "2026-12-05T23:06:50Z",
     "extra": {},
-    "finished": "2026-12-05T23:08:12Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:recheck",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [],
-     "findings": [
-      {
-       "failure": "functional",
-       "files": [
-        ".github/playtest-ci/install-muse.ps1"
-       ],
-       "lowest": "1.21.8",
-       "reach": "unusual",
-       "title": "Playtest CI installs Muse Code by piping an unpinned remote script (dev.meta.ai/install.ps1) into Invoke-Expression in the real-wishes job, whose installed program later runs with MUSE_API_KEY",
-       "visibility": "invisible",
-       "workaround": "yes"
-      },
-      {
-       "failure": "cosmetic",
-       "files": [
-        "CLAUDE.md",
-        "README.md"
-       ],
-       "lowest": "1.21.8",
-       "reach": "normal",
-       "title": "CLAUDE.md and README.md still say playtests never run in Actions, which .github/workflows/playtest-ci.yml now makes untrue",
-       "visibility": "invisible",
-       "workaround": "yes"
-      }
-     ],
-     "fixed": [],
-     "not_ok": 2,
-     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.8_recheck.md"
-    },
-    "started": "2026-12-05T23:06:50Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "recheck",
     "version": "1.21.8"
    },
@@ -3731,22 +2895,14 @@
      "jivinstev/Moddy-Worlds"
     ],
     "extra": {},
-    "finished": "2026-12-05T23:08:20Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#91 (keep-current/2026-12-05 -> neoforge-1.21.8)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_pr.log",
-     "pr": 91,
-     "sha": "9e9fcfec46451b5e16401df58c04347ac5d2e6f5",
-     "work": "keep-current/2026-12-05"
-    },
-    "started": "2026-12-05T23:08:15Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "pr",
     "version": "1.21.8"
    },
@@ -3759,20 +2915,14 @@
      "jivinstev/Moddy-Worlds"
     ],
     "extra": {},
-    "finished": "2026-12-05T23:18:29Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #91 CI green",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ci.log",
-     "run_id": null
-    },
-    "started": "2026-12-05T23:08:23Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci",
     "version": "1.21.8"
    },
@@ -3785,21 +2935,14 @@
      "jivinstev/Moddy-Worlds"
     ],
     "extra": {},
-    "finished": "2026-12-05T23:25:42Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:merge",
     "kind": "tool",
     "lock": false,
-    "note": "#91 merged (d556c68c329f), push run green",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_merge.log",
-     "merge_sha": "d556c68c329f1d0f8fdb8694f572c2314760a3fa",
-     "merged_at": "2026-12-05T23:18:36Z"
-    },
-    "started": "2026-12-05T23:18:32Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "merge",
     "version": "1.21.8"
    },
@@ -3812,34 +2955,14 @@
      "jivinstev/Moddy-Worlds"
     ],
     "extra": {},
-    "finished": "2026-12-05T23:42:09Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:release",
     "kind": "tool",
     "lock": false,
-    "note": "pre-release arena-0.1.10-mc1.21.8, isle-0.1.9-mc1.21.8",
     "phase": "overhead",
-    "result": {
-     "after_merge:arena": [],
-     "after_merge:isle": [],
-     "dispatched_at:arena": "2026-12-05T23:25:51Z",
-     "dispatched_at:isle": "2026-12-05T23:34:00Z",
-     "dispatching_at:arena": "2026-12-05T23:25:51Z",
-     "dispatching_at:isle": "2026-12-05T23:34:00Z",
-     "from_run:arena": null,
-     "from_run:isle": null,
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_release.log",
-     "released_sha:arena": "d556c68c329f1d0f8fdb8694f572c2314760a3fa",
-     "released_sha:isle": "d556c68c329f1d0f8fdb8694f572c2314760a3fa",
-     "tag": "arena-0.1.10-mc1.21.8",
-     "tags": {
-      "arena": "arena-0.1.10-mc1.21.8",
-      "isle": "isle-0.1.9-mc1.21.8"
-     }
-    },
-    "started": "2026-12-05T23:25:49Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "release",
     "version": "1.21.8"
    },
@@ -3849,16 +2972,40 @@
      "Moddy-Worlds@1.21.8:merge"
     ],
     "dirs": [
+     "jivinstev/Moddy-Worlds#1.21.10",
+     "jivinstev/Moddy-Worlds!git"
+    ],
+    "extra": {
+     "changes": [
+      ".port/1.21.10/shared-renames.tsv"
+     ]
+    },
+    "fixes": 0,
+    "fork": "jivinstev/Moddy-Worlds",
+    "id": "Moddy-Worlds@1.21.10:sync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "sync",
+    "version": "1.21.10"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "Moddy-Worlds@1.21.10:sync"
+    ],
+    "dirs": [
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
-    "dispatched": "2026-12-05T23:42:12Z",
     "extra": {
      "decisions": [
       {
        "by": "default",
        "choice": "patch",
-       "file": "isle/playtests/11-ladder-magician.playtest",
-       "id": "3d30e061a2a9",
+       "file": "README.md",
+       "id": "d5822a35be23",
        "reason": "",
        "recommended": "patch",
        "versions": [
@@ -3871,8 +3018,8 @@
       {
        "by": "default",
        "choice": "patch",
-       "file": "README.md",
-       "id": "ccadde231f83",
+       "file": "arena/playtests/14-creature-roles.playtest",
+       "id": "2ebe2c1f76c3",
        "reason": "",
        "recommended": "patch",
        "versions": [
@@ -3886,22 +3033,14 @@
      "from": "neoforge-1.21.8",
      "to": "26.3"
     },
-    "finished": "2026-12-05T23:44:12Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:decisions",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "upstream",
-    "result": {
-     "blocking": [],
-     "commits": [],
-     "fixed": [],
-     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.10_decisions.md"
-    },
-    "started": "2026-12-05T23:42:12Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "decisions",
     "version": "1.21.10"
    },
@@ -3919,33 +3058,19 @@
      "from": "neoforge-1.21.8",
      "head_cascade": true
     },
-    "finished": "2026-12-06T00:14:56Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "neoforge-1.21.8 merged into neoforge-1.21.10, A/B green",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_mergeup.log"
-    },
-    "started": "2026-12-05T23:44:15Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.10"
    },
    {
-    "answers": [
-     {
-      "at": "2026-12-06T05:37:15Z",
-      "job": "fix",
-      "step": "repin",
-      "why": "owner on plan issue #364 (comment 7452412741): retry the worlds re-pins now that mc-mod-version-upgrade #394 (main 83f0d63) makes port-ci.py exit 0 on an unchanged workflow"
-     }
-    ],
     "arg": "",
-    "attempts": 0,
     "deps": [
      "Moddy-Worlds@1.21.10:mergeup",
      "ModdyTheWishWatch@1.21.10:release"
@@ -3954,7 +3079,6 @@
      "jivinstev/Moddy-Worlds#1.21.10",
      "jivinstev/Moddy-Worlds!git"
     ],
-    "dispatched": "2026-12-06T02:07:08Z",
     "extra": {
      "after_repin": [
       [
@@ -3968,23 +3092,14 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-06T05:37:59Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:repin",
     "kind": "tool",
     "lock": false,
-    "note": "re-pinned jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc1.21.10",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_repin.log",
-     "pins": [
-      "jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc1.21.10"
-     ],
-     "superseded_bumps": []
-    },
-    "started": "2026-12-06T05:37:28Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "repin",
     "version": "1.21.10"
    },
@@ -3997,45 +3112,14 @@
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-06T05:38:02Z",
-    "fixes": 0,
-    "fork": "jivinstev/Moddy-Worlds",
-    "id": "Moddy-Worlds@1.21.10:nochange",
-    "kind": "tool",
-    "lock": false,
-    "note": "shipped code changed (16 file(s): .port/1.21.10/branch.properties, arena/core.lock, arena/gradle.properties, arena/playtests/12-wishes-per-wave.playtest): the full cycle",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_nochange.log",
-     "pre_push": "1b5a75a6dd94b5559d11474ee53f86af3d11d360"
-    },
-    "started": "2026-12-06T05:38:01Z",
-    "status": "ok",
-    "step": "nochange",
-    "version": "1.21.10"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "Moddy-Worlds@1.21.10:nochange"
-    ],
-    "dirs": [
-     "jivinstev/Moddy-Worlds#1.21.10"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T05:38:06Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:reviewref",
     "kind": "tool",
     "lock": false,
-    "note": "a fresh review: REVIEW.md 17 file(s) changed since 21ebeb9, e.g. .port/1.21.10/REMERGE.json: re-review and name the new commit",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_reviewref.log"
-    },
-    "started": "2026-12-06T05:38:04Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "reviewref",
     "version": "1.21.10"
    },
@@ -4047,27 +3131,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
-    "dispatched": "2026-12-06T05:38:09Z",
     "extra": {},
-    "finished": "2026-12-06T05:39:49Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:review",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "0bf8288"
-     ],
-     "fixed": [],
-     "not_ok": 1,
-     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.10_review.md"
-    },
-    "started": "2026-12-06T05:38:09Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "review",
     "version": "1.21.10"
    },
@@ -4079,26 +3151,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
-    "dispatched": "2026-12-06T05:39:52Z",
     "extra": {},
-    "finished": "2026-12-06T05:40:54Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:fix",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "005abd3"
-     ],
-     "fixed": [],
-     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.10_fix.md"
-    },
-    "started": "2026-12-06T05:39:52Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "fix",
     "version": "1.21.10"
    },
@@ -4110,41 +3171,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
-    "dispatched": "2026-12-06T05:40:59Z",
     "extra": {},
-    "finished": "2026-12-06T05:42:19Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:recheck",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "fd4d3bf"
-     ],
-     "findings": [
-      {
-       "failure": "functional",
-       "files": [
-        ".port/INVENTORY.json",
-        ".port/1.21.10/INVENTORY-CHECK.json"
-       ],
-       "lowest": "1.21.10",
-       "reach": "normal",
-       "title": "Behaviour inventory is empty: layer-inventory.py scans only a root src/, so the per-world hooks (arena/src, isle/src, shared/src) are unaccounted",
-       "visibility": "invisible",
-       "workaround": "yes"
-      }
-     ],
-     "fixed": [],
-     "not_ok": 1,
-     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.10_recheck.md"
-    },
-    "started": "2026-12-06T05:40:59Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "recheck",
     "version": "1.21.10"
    },
@@ -4157,23 +3192,14 @@
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-06T05:46:04Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
     "phase": "overhead",
-    "result": {
-     "ci_record": true,
-     "gated_at": 1796535742.7080953,
-     "gated_head": "fd4d3bf66a38566a64b3e96f05b870b38ea45073",
-     "head_after": "fd4d3bf66a38566a64b3e96f05b870b38ea45073",
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_gates.log"
-    },
-    "started": "2026-12-06T05:42:22Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "gates",
     "version": "1.21.10"
    },
@@ -4190,19 +3216,14 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-06T05:46:07Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:freeze",
     "kind": "tool",
     "lock": false,
-    "note": "freeze moved, 913c30064c1c",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_freeze.log"
-    },
-    "started": "2026-12-06T05:46:07Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "freeze",
     "version": "1.21.10"
    },
@@ -4215,22 +3236,14 @@
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-06T05:46:14Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#93 (keep-current/2026-12-05-1.21.10 -> neoforge-1.21.10)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_pr.log",
-     "pr": 93,
-     "sha": "913c30064c1c98ce783d3cea5fee98f991b79296",
-     "work": "keep-current/2026-12-05-1.21.10"
-    },
-    "started": "2026-12-06T05:46:09Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "pr",
     "version": "1.21.10"
    },
@@ -4243,20 +3256,14 @@
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-06T05:52:19Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #93 CI green",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_ci.log",
-     "run_id": null
-    },
-    "started": "2026-12-06T05:46:16Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci",
     "version": "1.21.10"
    },
@@ -4269,21 +3276,14 @@
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-06T05:52:26Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:merge",
     "kind": "tool",
     "lock": false,
-    "note": "#93 merged (50af0a4bfc50)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_merge.log",
-     "merge_sha": "50af0a4bfc50452d1fcdc62dcabc26cc324b360b",
-     "merged_at": "2026-12-06T05:52:26Z"
-    },
-    "started": "2026-12-06T05:52:22Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "merge",
     "version": "1.21.10"
    },
@@ -4296,34 +3296,14 @@
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:03:48Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:release",
     "kind": "tool",
     "lock": false,
-    "note": "pre-release arena-0.1.10-mc1.21.10, isle-0.1.9-mc1.21.10",
     "phase": "overhead",
-    "result": {
-     "after_merge:arena": [],
-     "after_merge:isle": [],
-     "dispatched_at:arena": "2026-12-06T05:52:30Z",
-     "dispatched_at:isle": "2026-12-06T05:58:39Z",
-     "dispatching_at:arena": "2026-12-06T05:52:30Z",
-     "dispatching_at:isle": "2026-12-06T05:58:39Z",
-     "from_run:arena": null,
-     "from_run:isle": null,
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_release.log",
-     "released_sha:arena": "50af0a4bfc50452d1fcdc62dcabc26cc324b360b",
-     "released_sha:isle": "50af0a4bfc50452d1fcdc62dcabc26cc324b360b",
-     "tag": "arena-0.1.10-mc1.21.10",
-     "tags": {
-      "arena": "arena-0.1.10-mc1.21.10",
-      "isle": "isle-0.1.9-mc1.21.10"
-     }
-    },
-    "started": "2026-12-06T05:52:28Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "release",
     "version": "1.21.10"
    },
@@ -4340,19 +3320,14 @@
     "extra": {
      "library": "jivinstev/ModdyTheWishWatch"
     },
-    "finished": "2026-12-06T06:03:56Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
-    "note": "library record 8af52aa9de85",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.10_librecord_ModdyTheWishWatch.log"
-    },
-    "started": "2026-12-06T06:03:51Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "librecord",
     "version": "1.21.10"
    },
@@ -4366,23 +3341,43 @@
      "jivinstev/Moddy-Worlds!git"
     ],
     "extra": {
+     "changes": [
+      ".port/1.21.11/shared-renames.tsv"
+     ]
+    },
+    "fixes": 0,
+    "fork": "jivinstev/Moddy-Worlds",
+    "id": "Moddy-Worlds@1.21.11:sync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "sync",
+    "version": "1.21.11"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "Moddy-Worlds@1.21.11:sync"
+    ],
+    "dirs": [
+     "jivinstev/Moddy-Worlds#1.21.11",
+     "jivinstev/Moddy-Worlds!git"
+    ],
+    "extra": {
      "decisions_file": true,
      "from": "1.21.10",
      "head_cascade": false
     },
-    "finished": "2026-12-06T00:23:28Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "1.21.10 merged into neoforge-1.21.11, A/B green",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_mergeup.log"
-    },
-    "started": "2026-12-06T00:14:58Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -4396,7 +3391,6 @@
      "jivinstev/Moddy-Worlds#1.21.11",
      "jivinstev/Moddy-Worlds!git"
     ],
-    "dispatched": "2026-12-06T05:50:23Z",
     "extra": {
      "after_repin": [
       [
@@ -4410,23 +3404,14 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-06T05:54:31Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:repin",
     "kind": "tool",
     "lock": false,
-    "note": "re-pinned jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc1.21.11, c9db056ae3b1",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_repin.log",
-     "pins": [
-      "jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc1.21.11"
-     ],
-     "superseded_bumps": []
-    },
-    "started": "2026-12-06T05:52:51Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "repin",
     "version": "1.21.11"
    },
@@ -4434,83 +3419,20 @@
     "arg": "",
     "deps": [
      "Moddy-Worlds@1.21.11:repin",
-     "Moddy-Worlds@1.21.10:merge"
-    ],
-    "dirs": [
-     "jivinstev/Moddy-Worlds#1.21.11",
-     "jivinstev/Moddy-Worlds!git"
-    ],
-    "dispatched": "2026-12-06T05:54:34Z",
-    "extra": {
-     "before": "nochange",
-     "from": "neoforge-1.21.10"
-    },
-    "finished": "2026-12-06T05:59:20Z",
-    "fixes": 1,
-    "fork": "jivinstev/Moddy-Worlds",
-    "id": "Moddy-Worlds@1.21.11:resync",
-    "kind": "tool",
-    "lock": false,
-    "note": "neoforge-1.21.10 brought up again: nothing shipped changed",
-    "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_resync.log",
-     "moved": []
-    },
-    "started": "2026-12-06T05:59:19Z",
-    "status": "ok",
-    "step": "resync",
-    "version": "1.21.11"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "Moddy-Worlds@1.21.11:resync"
-    ],
-    "dirs": [
-     "jivinstev/Moddy-Worlds#1.21.11"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T05:59:23Z",
-    "fixes": 0,
-    "fork": "jivinstev/Moddy-Worlds",
-    "id": "Moddy-Worlds@1.21.11:nochange",
-    "kind": "tool",
-    "lock": false,
-    "note": "shipped code changed (16 file(s): .port/1.21.11/branch.properties, arena/core.lock, arena/gradle.properties, arena/playtests/12-wishes-per-wave.playtest): the full cycle",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_nochange.log",
-     "pre_push": "d766229b6173fad73d7b110682d92bfdc06ab400"
-    },
-    "started": "2026-12-06T05:59:23Z",
-    "status": "ok",
-    "step": "nochange",
-    "version": "1.21.11"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "Moddy-Worlds@1.21.11:nochange",
      "Moddy-Worlds@1.21.10:recheck"
     ],
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
     "extra": {},
-    "finished": "2026-12-06T05:59:28Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:reviewref",
     "kind": "tool",
     "lock": false,
-    "note": "a fresh review: REVIEW.md 17 file(s) changed since 8f26607, e.g. .port/1.21.11/REMERGE.json: re-review and name the new commit",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_reviewref.log"
-    },
-    "started": "2026-12-06T05:59:25Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "reviewref",
     "version": "1.21.11"
    },
@@ -4522,46 +3444,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
-    "dispatched": "2026-12-06T05:59:30Z",
     "extra": {},
-    "finished": "2026-12-06T06:01:36Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:review",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "c12b3f2"
-     ],
-     "findings": [
-      {
-       "failure": "functional",
-       "files": [
-        "isle/playtests/11-magician-on-the-isle.playtest"
-       ],
-       "lowest": "1.21.11",
-       "reach": "latent",
-       "title": "Isle playtest 11 still sets the camelCase game rule doDaylightCycle, renamed advance_time in 1.21.11",
-       "visibility": "invisible",
-       "workaround": "yes"
-      }
-     ],
-     "fixed": [],
-     "lowest": [
-      [
-       "isle-playtest-11-gamerule",
-       "1.21.11"
-      ]
-     ],
-     "not_ok": 1,
-     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.11_review.md"
-    },
-    "started": "2026-12-06T05:59:30Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "review",
     "version": "1.21.11"
    },
@@ -4573,41 +3464,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
-    "dispatched": "2026-12-06T06:01:38Z",
     "extra": {},
-    "finished": "2026-12-06T06:02:58Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:fix",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "ef4801f"
-     ],
-     "findings": [
-      {
-       "failure": "functional",
-       "files": [
-        "isle/playtests/11-magician-on-the-isle.playtest"
-       ],
-       "fixed": "ef4801f",
-       "lowest": "1.21.11",
-       "reach": "latent",
-       "title": "isle playtest 11-magician-on-the-isle still sets the pre-1.21.11 game rule doDaylightCycle",
-       "visibility": "invisible",
-       "workaround": "yes"
-      }
-     ],
-     "fixed": [],
-     "not_ok": 0,
-     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.11_fix.md"
-    },
-    "started": "2026-12-06T06:01:38Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "fix",
     "version": "1.21.11"
    },
@@ -4619,27 +3484,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
-    "dispatched": "2026-12-06T06:03:01Z",
     "extra": {},
-    "finished": "2026-12-06T06:04:18Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:recheck",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "f914d07"
-     ],
-     "fixed": [],
-     "not_ok": 0,
-     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.11_recheck.md"
-    },
-    "started": "2026-12-06T06:03:01Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "recheck",
     "version": "1.21.11"
    },
@@ -4652,23 +3505,14 @@
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:07:37Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
     "phase": "overhead",
-    "result": {
-     "ci_record": true,
-     "gated_at": 1796537061.4151688,
-     "gated_head": "f914d072f8965a6fb6e27ed2069d01c4c952bc20",
-     "head_after": "f914d072f8965a6fb6e27ed2069d01c4c952bc20",
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_gates.log"
-    },
-    "started": "2026-12-06T06:04:21Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "gates",
     "version": "1.21.11"
    },
@@ -4685,47 +3529,58 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-06T06:07:40Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:freeze",
     "kind": "tool",
     "lock": false,
-    "note": "freeze moved, 183885de6f39",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_freeze.log"
-    },
-    "started": "2026-12-06T06:07:39Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "freeze",
     "version": "1.21.11"
    },
    {
     "arg": "",
     "deps": [
-     "Moddy-Worlds@1.21.11:freeze"
+     "Moddy-Worlds@1.21.11:freeze",
+     "Moddy-Worlds@1.21.10:merge"
+    ],
+    "dirs": [
+     "jivinstev/Moddy-Worlds#1.21.11",
+     "jivinstev/Moddy-Worlds!git"
+    ],
+    "extra": {
+     "from": "neoforge-1.21.10"
+    },
+    "fixes": 0,
+    "fork": "jivinstev/Moddy-Worlds",
+    "id": "Moddy-Worlds@1.21.11:resync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "resync",
+    "version": "1.21.11"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "Moddy-Worlds@1.21.11:resync"
     ],
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:07:47Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#94 (keep-current/2026-12-05-1.21.11 -> neoforge-1.21.11)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_pr.log",
-     "pr": 94,
-     "sha": "183885de6f395b23a26d15f93055a52c356c3a97",
-     "work": "keep-current/2026-12-05-1.21.11"
-    },
-    "started": "2026-12-06T06:07:42Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "pr",
     "version": "1.21.11"
    },
@@ -4738,20 +3593,14 @@
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:13:53Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #94 CI green",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_ci.log",
-     "run_id": null
-    },
-    "started": "2026-12-06T06:07:49Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci",
     "version": "1.21.11"
    },
@@ -4764,73 +3613,34 @@
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:14:02Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:merge",
     "kind": "tool",
     "lock": false,
-    "note": "#94 merged (101195a47c7a)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_merge.log",
-     "merge_sha": "101195a47c7a95e7f97587adbd883d638d4f32f4",
-     "merged_at": "2026-12-06T06:14:02Z"
-    },
-    "started": "2026-12-06T06:13:56Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "merge",
     "version": "1.21.11"
    },
    {
-    "answers": [
-     {
-      "at": "2026-12-06T20:08:47Z",
-      "job": "fix",
-      "step": "release",
-      "why": "owner on plan issue #364 (comment 7463956102): rerun worlds 1.21.11 -- the failed 'gates (minimal)' job of Port CI run 47616883570 re-run on the same tree passed on attempt 2 (flaky)"
-     }
-    ],
     "arg": "",
-    "attempts": 0,
     "deps": [
      "Moddy-Worlds@1.21.11:merge"
     ],
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
-    "dispatched": "2026-12-06T06:24:26Z",
     "extra": {},
-    "finished": "2026-12-06T20:09:12Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:release",
     "kind": "tool",
     "lock": false,
-    "note": "pre-release arena-0.1.10-mc1.21.11, isle-0.1.9-mc1.21.11 (adopted arena-0.1.10-mc1.21.11: released at 101195a47c7a by run 47616892029, verified to contain the merge; adopted isle-0.1.9-mc1.21.11: released at 101195a47c7a by run 47617319017, verified to contain the merge)",
     "phase": "overhead",
-    "result": {
-     "adopted:arena": {
-      "commit": "101195a47c7a95e7f97587adbd883d638d4f32f4",
-      "run": 47616892029,
-      "tag": "arena-0.1.10-mc1.21.11"
-     },
-     "adopted:isle": {
-      "commit": "101195a47c7a95e7f97587adbd883d638d4f32f4",
-      "run": 47617319017,
-      "tag": "isle-0.1.9-mc1.21.11"
-     },
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_release.log",
-     "released_sha:arena": "101195a47c7a95e7f97587adbd883d638d4f32f4",
-     "released_sha:isle": "101195a47c7a95e7f97587adbd883d638d4f32f4",
-     "tag": "arena-0.1.10-mc1.21.11",
-     "tags": {
-      "arena": "arena-0.1.10-mc1.21.11",
-      "isle": "isle-0.1.9-mc1.21.11"
-     }
-    },
-    "started": "2026-12-06T20:09:03Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "release",
     "version": "1.21.11"
    },
@@ -4847,19 +3657,14 @@
     "extra": {
      "library": "jivinstev/ModdyTheWishWatch"
     },
-    "finished": "2026-12-06T20:09:34Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
-    "note": "library record 3969653744de",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_librecord_ModdyTheWishWatch.log"
-    },
-    "started": "2026-12-06T20:09:15Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "librecord",
     "version": "1.21.11"
    },
@@ -4873,37 +3678,48 @@
      "jivinstev/Moddy-Worlds!git"
     ],
     "extra": {
+     "changes": [
+      ".port/26.1.2/shared-renames.tsv"
+     ]
+    },
+    "fixes": 0,
+    "fork": "jivinstev/Moddy-Worlds",
+    "id": "Moddy-Worlds@26.1.2:sync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "sync",
+    "version": "26.1.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "Moddy-Worlds@26.1.2:sync"
+    ],
+    "dirs": [
+     "jivinstev/Moddy-Worlds#26.1.2",
+     "jivinstev/Moddy-Worlds!git"
+    ],
+    "extra": {
      "decisions_file": true,
      "from": "1.21.11",
      "head_cascade": false
     },
-    "finished": "2026-12-06T00:39:52Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "1.21.11 merged into neoforge-26.1.2, A/B green",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_mergeup.log"
-    },
-    "started": "2026-12-06T00:32:17Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "mergeup",
     "version": "26.1.2"
    },
    {
-    "answers": [
-     {
-      "at": "2026-12-06T05:37:18Z",
-      "job": "fix",
-      "step": "repin",
-      "why": "owner on plan issue #364 (comment 7452412741): retry the worlds re-pins now that mc-mod-version-upgrade #394 (main 83f0d63) makes port-ci.py exit 0 on an unchanged workflow"
-     }
-    ],
     "arg": "",
-    "attempts": 0,
     "deps": [
      "Moddy-Worlds@26.1.2:mergeup",
      "ModdyTheWishWatch@26.1.2:release"
@@ -4912,7 +3728,6 @@
      "jivinstev/Moddy-Worlds#26.1.2",
      "jivinstev/Moddy-Worlds!git"
     ],
-    "dispatched": "2026-12-06T04:25:46Z",
     "extra": {
      "after_repin": [
       [
@@ -4926,23 +3741,14 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-06T05:40:51Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:repin",
     "kind": "tool",
     "lock": false,
-    "note": "re-pinned jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc26.1.2",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_repin.log",
-     "pins": [
-      "jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc26.1.2"
-     ],
-     "superseded_bumps": []
-    },
-    "started": "2026-12-06T05:38:01Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "repin",
     "version": "26.1.2"
    },
@@ -4950,83 +3756,20 @@
     "arg": "",
     "deps": [
      "Moddy-Worlds@26.1.2:repin",
-     "Moddy-Worlds@1.21.11:merge"
-    ],
-    "dirs": [
-     "jivinstev/Moddy-Worlds#26.1.2",
-     "jivinstev/Moddy-Worlds!git"
-    ],
-    "dispatched": "2026-12-06T06:14:10Z",
-    "extra": {
-     "before": "nochange",
-     "from": "neoforge-1.21.11"
-    },
-    "finished": "2026-12-06T06:19:14Z",
-    "fixes": 1,
-    "fork": "jivinstev/Moddy-Worlds",
-    "id": "Moddy-Worlds@26.1.2:resync",
-    "kind": "tool",
-    "lock": false,
-    "note": "neoforge-1.21.11 brought up again: nothing shipped changed",
-    "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_resync.log",
-     "moved": []
-    },
-    "started": "2026-12-06T06:19:13Z",
-    "status": "ok",
-    "step": "resync",
-    "version": "26.1.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "Moddy-Worlds@26.1.2:resync"
-    ],
-    "dirs": [
-     "jivinstev/Moddy-Worlds#26.1.2"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T06:19:17Z",
-    "fixes": 0,
-    "fork": "jivinstev/Moddy-Worlds",
-    "id": "Moddy-Worlds@26.1.2:nochange",
-    "kind": "tool",
-    "lock": false,
-    "note": "shipped code changed (16 file(s): .port/26.1.2/branch.properties, arena/core.lock, arena/gradle.properties, arena/playtests/12-wishes-per-wave.playtest): the full cycle",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_nochange.log",
-     "pre_push": "94417d2fba64e0c3789c8737ef1523cc2290ebda"
-    },
-    "started": "2026-12-06T06:19:17Z",
-    "status": "ok",
-    "step": "nochange",
-    "version": "26.1.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "Moddy-Worlds@26.1.2:nochange",
      "Moddy-Worlds@1.21.11:recheck"
     ],
     "dirs": [
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:19:22Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:reviewref",
     "kind": "tool",
     "lock": false,
-    "note": "a fresh review: REVIEW.md 17 file(s) changed since c5063fa, e.g. .port/26.1.2/REMERGE.json: re-review and name the new commit",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_reviewref.log"
-    },
-    "started": "2026-12-06T06:19:20Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "reviewref",
     "version": "26.1.2"
    },
@@ -5038,27 +3781,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
-    "dispatched": "2026-12-06T06:19:25Z",
     "extra": {},
-    "finished": "2026-12-06T06:21:25Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:review",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "3e098a4"
-     ],
-     "fixed": [],
-     "not_ok": 0,
-     "summary": "/home/user/round/summaries/Moddy-Worlds@26.1.2_review.md"
-    },
-    "started": "2026-12-06T06:19:25Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "review",
     "version": "26.1.2"
    },
@@ -5071,16 +3802,14 @@
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:21:25Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:fix",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "fix",
     "version": "26.1.2"
    },
@@ -5093,16 +3822,14 @@
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:21:25Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:recheck",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "recheck",
     "version": "26.1.2"
    },
@@ -5115,23 +3842,14 @@
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:35:15Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
     "phase": "overhead",
-    "result": {
-     "ci_record": true,
-     "gated_at": 1796538654.7814877,
-     "gated_head": "f01d2b5dc7601d0bb6b039a872eda5dfedc72c9d",
-     "head_after": "f01d2b5dc7601d0bb6b039a872eda5dfedc72c9d",
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_gates.log"
-    },
-    "started": "2026-12-06T06:30:54Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "gates",
     "version": "26.1.2"
    },
@@ -5148,47 +3866,58 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-06T06:35:18Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:freeze",
     "kind": "tool",
     "lock": false,
-    "note": "freeze moved (unchanged)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_freeze.log"
-    },
-    "started": "2026-12-06T06:35:17Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "freeze",
     "version": "26.1.2"
    },
    {
     "arg": "",
     "deps": [
-     "Moddy-Worlds@26.1.2:freeze"
+     "Moddy-Worlds@26.1.2:freeze",
+     "Moddy-Worlds@1.21.11:merge"
+    ],
+    "dirs": [
+     "jivinstev/Moddy-Worlds#26.1.2",
+     "jivinstev/Moddy-Worlds!git"
+    ],
+    "extra": {
+     "from": "neoforge-1.21.11"
+    },
+    "fixes": 0,
+    "fork": "jivinstev/Moddy-Worlds",
+    "id": "Moddy-Worlds@26.1.2:resync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "resync",
+    "version": "26.1.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "Moddy-Worlds@26.1.2:resync"
     ],
     "dirs": [
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:35:22Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#95 (keep-current/2026-12-05-26.1.2 -> neoforge-26.1.2)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_pr.log",
-     "pr": 95,
-     "sha": "f01d2b5dc7601d0bb6b039a872eda5dfedc72c9d",
-     "work": "keep-current/2026-12-05-26.1.2"
-    },
-    "started": "2026-12-06T06:35:21Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "pr",
     "version": "26.1.2"
    },
@@ -5200,22 +3929,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
-    "dispatched": "2026-12-06T06:30:02Z",
     "extra": {},
-    "finished": "2026-12-06T06:35:25Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #95 CI green",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_ci.log",
-     "run_id": null
-    },
-    "started": "2026-12-06T06:35:24Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci",
     "version": "26.1.2"
    },
@@ -5228,21 +3950,14 @@
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:35:31Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:merge",
     "kind": "tool",
     "lock": false,
-    "note": "#95 merged (a65ab02040c8)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_merge.log",
-     "merge_sha": "a65ab02040c826afd9b6a7a48f6a9e413c1a11fc",
-     "merged_at": "2026-12-06T06:35:31Z"
-    },
-    "started": "2026-12-06T06:35:27Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "merge",
     "version": "26.1.2"
    },
@@ -5255,34 +3970,14 @@
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:45:50Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:release",
     "kind": "tool",
     "lock": false,
-    "note": "pre-release arena-0.1.10-mc26.1.2, isle-0.1.9-mc26.1.2",
     "phase": "overhead",
-    "result": {
-     "after_merge:arena": [],
-     "after_merge:isle": [],
-     "dispatched_at:arena": "2026-12-06T06:35:35Z",
-     "dispatched_at:isle": "2026-12-06T06:40:43Z",
-     "dispatching_at:arena": "2026-12-06T06:35:35Z",
-     "dispatching_at:isle": "2026-12-06T06:40:43Z",
-     "from_run:arena": null,
-     "from_run:isle": null,
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_release.log",
-     "released_sha:arena": "a65ab02040c826afd9b6a7a48f6a9e413c1a11fc",
-     "released_sha:isle": "a65ab02040c826afd9b6a7a48f6a9e413c1a11fc",
-     "tag": "arena-0.1.10-mc26.1.2",
-     "tags": {
-      "arena": "arena-0.1.10-mc26.1.2",
-      "isle": "isle-0.1.9-mc26.1.2"
-     }
-    },
-    "started": "2026-12-06T06:35:34Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "release",
     "version": "26.1.2"
    },
@@ -5299,19 +3994,14 @@
     "extra": {
      "library": "jivinstev/ModdyTheWishWatch"
     },
-    "finished": "2026-12-06T06:45:59Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.1.2:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
-    "note": "library record 1b419eae336f",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.1.2_librecord_ModdyTheWishWatch.log"
-    },
-    "started": "2026-12-06T06:45:52Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "librecord",
     "version": "26.1.2"
    },
@@ -5325,23 +4015,43 @@
      "jivinstev/Moddy-Worlds!git"
     ],
     "extra": {
+     "changes": [
+      ".port/26.2/shared-renames.tsv"
+     ]
+    },
+    "fixes": 0,
+    "fork": "jivinstev/Moddy-Worlds",
+    "id": "Moddy-Worlds@26.2:sync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "sync",
+    "version": "26.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "Moddy-Worlds@26.2:sync"
+    ],
+    "dirs": [
+     "jivinstev/Moddy-Worlds#26.2",
+     "jivinstev/Moddy-Worlds!git"
+    ],
+    "extra": {
      "decisions_file": true,
      "from": "26.1.2",
      "head_cascade": false
     },
-    "finished": "2026-12-06T00:50:03Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "26.1.2 merged into neoforge-26.2, A/B green",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.2_mergeup.log"
-    },
-    "started": "2026-12-06T00:43:07Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -5355,7 +4065,6 @@
      "jivinstev/Moddy-Worlds#26.2",
      "jivinstev/Moddy-Worlds!git"
     ],
-    "dispatched": "2026-12-06T05:31:48Z",
     "extra": {
      "after_repin": [
       [
@@ -5369,23 +4078,14 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-06T05:47:29Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:repin",
     "kind": "tool",
     "lock": false,
-    "note": "re-pinned jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc26.2",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.2_repin.log",
-     "pins": [
-      "jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc26.2"
-     ],
-     "superseded_bumps": []
-    },
-    "started": "2026-12-06T05:40:59Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "repin",
     "version": "26.2"
    },
@@ -5393,83 +4093,20 @@
     "arg": "",
     "deps": [
      "Moddy-Worlds@26.2:repin",
-     "Moddy-Worlds@26.1.2:merge"
-    ],
-    "dirs": [
-     "jivinstev/Moddy-Worlds#26.2",
-     "jivinstev/Moddy-Worlds!git"
-    ],
-    "dispatched": "2026-12-06T06:35:38Z",
-    "extra": {
-     "before": "nochange",
-     "from": "neoforge-26.1.2"
-    },
-    "finished": "2026-12-06T06:41:12Z",
-    "fixes": 1,
-    "fork": "jivinstev/Moddy-Worlds",
-    "id": "Moddy-Worlds@26.2:resync",
-    "kind": "tool",
-    "lock": false,
-    "note": "neoforge-26.1.2 brought up again: nothing shipped changed",
-    "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.2_resync.log",
-     "moved": []
-    },
-    "started": "2026-12-06T06:41:11Z",
-    "status": "ok",
-    "step": "resync",
-    "version": "26.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "Moddy-Worlds@26.2:resync"
-    ],
-    "dirs": [
-     "jivinstev/Moddy-Worlds#26.2"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T06:41:12Z",
-    "fixes": 0,
-    "fork": "jivinstev/Moddy-Worlds",
-    "id": "Moddy-Worlds@26.2:nochange",
-    "kind": "tool",
-    "lock": false,
-    "note": "shipped code changed (16 file(s): .port/26.2/branch.properties, arena/core.lock, arena/gradle.properties, arena/playtests/12-wishes-per-wave.playtest): the full cycle",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.2_nochange.log",
-     "pre_push": "6a808a835ab1092e8149fff15ff73bdf4b5f4a11"
-    },
-    "started": "2026-12-06T06:41:12Z",
-    "status": "ok",
-    "step": "nochange",
-    "version": "26.2"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "Moddy-Worlds@26.2:nochange",
      "Moddy-Worlds@26.1.2:recheck"
     ],
     "dirs": [
      "jivinstev/Moddy-Worlds#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:41:17Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:reviewref",
     "kind": "tool",
     "lock": false,
-    "note": "a fresh review: REVIEW.md 17 file(s) changed since 96a17b2, e.g. .port/26.2/REMERGE.json: re-review and name the new commit",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.2_reviewref.log"
-    },
-    "started": "2026-12-06T06:41:15Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "reviewref",
     "version": "26.2"
    },
@@ -5481,27 +4118,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#26.2"
     ],
-    "dispatched": "2026-12-06T06:41:17Z",
     "extra": {},
-    "finished": "2026-12-06T06:43:00Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:review",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "1300f10"
-     ],
-     "fixed": [],
-     "not_ok": 0,
-     "summary": "/home/user/round/summaries/Moddy-Worlds@26.2_review.md"
-    },
-    "started": "2026-12-06T06:41:17Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "review",
     "version": "26.2"
    },
@@ -5514,16 +4139,14 @@
      "jivinstev/Moddy-Worlds#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:43:00Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:fix",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "fix",
     "version": "26.2"
    },
@@ -5536,16 +4159,14 @@
      "jivinstev/Moddy-Worlds#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:43:00Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:recheck",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "recheck",
     "version": "26.2"
    },
@@ -5558,23 +4179,14 @@
      "jivinstev/Moddy-Worlds#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:45:19Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
     "phase": "overhead",
-    "result": {
-     "ci_record": true,
-     "gated_at": 1796539383.1608617,
-     "gated_head": "1300f100995a10251c553f1fafca37db2aff7ab4",
-     "head_after": "1300f100995a10251c553f1fafca37db2aff7ab4",
-     "log": "/home/user/round/logs/Moddy-Worlds@26.2_gates.log"
-    },
-    "started": "2026-12-06T06:43:03Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "gates",
     "version": "26.2"
    },
@@ -5591,47 +4203,58 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-06T06:45:23Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:freeze",
     "kind": "tool",
     "lock": false,
-    "note": "freeze moved, e604525244c2; 6 reviewed change(s) recorded",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.2_freeze.log"
-    },
-    "started": "2026-12-06T06:45:22Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "freeze",
     "version": "26.2"
    },
    {
     "arg": "",
     "deps": [
-     "Moddy-Worlds@26.2:freeze"
+     "Moddy-Worlds@26.2:freeze",
+     "Moddy-Worlds@26.1.2:merge"
+    ],
+    "dirs": [
+     "jivinstev/Moddy-Worlds#26.2",
+     "jivinstev/Moddy-Worlds!git"
+    ],
+    "extra": {
+     "from": "neoforge-26.1.2"
+    },
+    "fixes": 0,
+    "fork": "jivinstev/Moddy-Worlds",
+    "id": "Moddy-Worlds@26.2:resync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "resync",
+    "version": "26.2"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "Moddy-Worlds@26.2:resync"
     ],
     "dirs": [
      "jivinstev/Moddy-Worlds#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:45:29Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#96 (keep-current/2026-12-05-26.2 -> neoforge-26.2)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.2_pr.log",
-     "pr": 96,
-     "sha": "7fb3ec2834be10fe59320875d3f3471371b8a52f",
-     "work": "keep-current/2026-12-05-26.2"
-    },
-    "started": "2026-12-06T06:45:25Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "pr",
     "version": "26.2"
    },
@@ -5644,20 +4267,14 @@
      "jivinstev/Moddy-Worlds#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:49:35Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #96 CI green",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.2_ci.log",
-     "run_id": null
-    },
-    "started": "2026-12-06T06:45:32Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci",
     "version": "26.2"
    },
@@ -5670,21 +4287,14 @@
      "jivinstev/Moddy-Worlds#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:49:42Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:merge",
     "kind": "tool",
     "lock": false,
-    "note": "#96 merged (51d97240fb9c)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.2_merge.log",
-     "merge_sha": "51d97240fb9c0087f9a777a0b87fb6d1da6da48d",
-     "merged_at": "2026-12-06T06:49:42Z"
-    },
-    "started": "2026-12-06T06:49:38Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "merge",
     "version": "26.2"
    },
@@ -5696,37 +4306,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#26.2"
     ],
-    "dispatched": "2026-12-06T06:54:56Z",
     "extra": {},
-    "finished": "2026-12-06T07:03:58Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:release",
     "kind": "tool",
     "lock": false,
-    "note": "pre-release arena-0.1.10-mc26.2, isle-0.1.9-mc26.2",
     "phase": "overhead",
-    "result": {
-     "after_merge:arena": [],
-     "after_merge:isle": [],
-     "dispatched_at:arena": "2026-12-06T06:55:43Z",
-     "dispatched_at:isle": "2026-12-06T06:59:50Z",
-     "dispatching_at:arena": "2026-12-06T06:55:43Z",
-     "dispatching_at:isle": "2026-12-06T06:59:50Z",
-     "flaky": "passed on re-run of the identical tree, after an in-gate failure: the release run on neoforge-26.2 (port-ci-arena.yml): Port CI arena (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/47619850792",
-     "from_run:arena": null,
-     "from_run:isle": null,
-     "log": "/home/user/round/logs/Moddy-Worlds@26.2_release.log",
-     "released_sha:arena": "51d97240fb9c0087f9a777a0b87fb6d1da6da48d",
-     "released_sha:isle": "51d97240fb9c0087f9a777a0b87fb6d1da6da48d",
-     "tag": "arena-0.1.10-mc26.2",
-     "tags": {
-      "arena": "arena-0.1.10-mc26.2",
-      "isle": "isle-0.1.9-mc26.2"
-     }
-    },
-    "started": "2026-12-06T06:55:42Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "release",
     "version": "26.2"
    },
@@ -5743,19 +4331,14 @@
     "extra": {
      "library": "jivinstev/ModdyTheWishWatch"
     },
-    "finished": "2026-12-06T07:04:06Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
-    "note": "library record fc13a4c26c01",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.2_librecord_ModdyTheWishWatch.log"
-    },
-    "started": "2026-12-06T07:04:00Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "librecord",
     "version": "26.2"
    },
@@ -5769,23 +4352,43 @@
      "jivinstev/Moddy-Worlds!git"
     ],
     "extra": {
+     "changes": [
+      ".port/26.3/shared-renames.tsv"
+     ]
+    },
+    "fixes": 0,
+    "fork": "jivinstev/Moddy-Worlds",
+    "id": "Moddy-Worlds@26.3:sync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "sync",
+    "version": "26.3"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "Moddy-Worlds@26.3:sync"
+    ],
+    "dirs": [
+     "jivinstev/Moddy-Worlds#26.3",
+     "jivinstev/Moddy-Worlds!git"
+    ],
+    "extra": {
      "decisions_file": true,
      "from": "26.2",
      "head_cascade": false
     },
-    "finished": "2026-12-06T00:54:59Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "26.2 merged into neoforge-26.3, A/B green",
     "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_mergeup.log"
-    },
-    "started": "2026-12-06T00:50:06Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -5799,7 +4402,6 @@
      "jivinstev/Moddy-Worlds#26.3",
      "jivinstev/Moddy-Worlds!git"
     ],
-    "dispatched": "2026-12-06T06:30:52Z",
     "extra": {
      "after_repin": [
       [
@@ -5813,23 +4415,14 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-06T06:41:09Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:repin",
     "kind": "tool",
     "lock": false,
-    "note": "re-pinned jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc26.3, e71e0171572d",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_repin.log",
-     "pins": [
-      "jivinstev/ModdyTheWishWatch@moddingfromamod-1.0.26-mc26.3"
-     ],
-     "superseded_bumps": []
-    },
-    "started": "2026-12-06T06:37:00Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "repin",
     "version": "26.3"
    },
@@ -5837,83 +4430,20 @@
     "arg": "",
     "deps": [
      "Moddy-Worlds@26.3:repin",
-     "Moddy-Worlds@26.2:merge"
-    ],
-    "dirs": [
-     "jivinstev/Moddy-Worlds#26.3",
-     "jivinstev/Moddy-Worlds!git"
-    ],
-    "dispatched": "2026-12-06T06:49:49Z",
-    "extra": {
-     "before": "nochange",
-     "from": "neoforge-26.2"
-    },
-    "finished": "2026-12-06T06:52:12Z",
-    "fixes": 1,
-    "fork": "jivinstev/Moddy-Worlds",
-    "id": "Moddy-Worlds@26.3:resync",
-    "kind": "tool",
-    "lock": false,
-    "note": "neoforge-26.2 brought up again: nothing shipped changed",
-    "phase": "upstream",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_resync.log",
-     "moved": []
-    },
-    "started": "2026-12-06T06:52:11Z",
-    "status": "ok",
-    "step": "resync",
-    "version": "26.3"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "Moddy-Worlds@26.3:resync"
-    ],
-    "dirs": [
-     "jivinstev/Moddy-Worlds#26.3"
-    ],
-    "extra": {},
-    "finished": "2026-12-06T06:52:15Z",
-    "fixes": 0,
-    "fork": "jivinstev/Moddy-Worlds",
-    "id": "Moddy-Worlds@26.3:nochange",
-    "kind": "tool",
-    "lock": false,
-    "note": "shipped code changed (16 file(s): .port/26.3/branch.properties, arena/core.lock, arena/gradle.properties, arena/playtests/12-wishes-per-wave.playtest): the full cycle",
-    "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_nochange.log",
-     "pre_push": "87b65d99d6a3e1650e8a9d576baca11975899e82"
-    },
-    "started": "2026-12-06T06:52:15Z",
-    "status": "ok",
-    "step": "nochange",
-    "version": "26.3"
-   },
-   {
-    "arg": "",
-    "deps": [
-     "Moddy-Worlds@26.3:nochange",
      "Moddy-Worlds@26.2:recheck"
     ],
     "dirs": [
      "jivinstev/Moddy-Worlds#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:52:19Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:reviewref",
     "kind": "tool",
     "lock": false,
-    "note": "a fresh review: REVIEW.md 17 file(s) changed since 0ae32e0, e.g. .port/26.3/REMERGE.json: re-review and name the new commit",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_reviewref.log"
-    },
-    "started": "2026-12-06T06:52:17Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "reviewref",
     "version": "26.3"
    },
@@ -5925,27 +4455,15 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#26.3"
     ],
-    "dispatched": "2026-12-06T06:52:22Z",
     "extra": {},
-    "finished": "2026-12-06T06:54:22Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:review",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "review",
-    "result": {
-     "blocking": [],
-     "commits": [
-      "b333b1d"
-     ],
-     "fixed": [],
-     "not_ok": 0,
-     "summary": "/home/user/round/summaries/Moddy-Worlds@26.3_review.md"
-    },
-    "started": "2026-12-06T06:52:22Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "review",
     "version": "26.3"
    },
@@ -5958,16 +4476,14 @@
      "jivinstev/Moddy-Worlds#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:54:22Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:fix",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "fix",
     "version": "26.3"
    },
@@ -5980,16 +4496,14 @@
      "jivinstev/Moddy-Worlds#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:54:22Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:recheck",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "recheck",
     "version": "26.3"
    },
@@ -6002,23 +4516,14 @@
      "jivinstev/Moddy-Worlds#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:55:26Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A/B green; Gate C is the PR's CI (the gate of record)",
     "phase": "overhead",
-    "result": {
-     "ci_record": true,
-     "gated_at": 1796540065.1492825,
-     "gated_head": "b333b1d4b0eca880806d53b6c109d849d103bcf5",
-     "head_after": "b333b1d4b0eca880806d53b6c109d849d103bcf5",
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_gates.log"
-    },
-    "started": "2026-12-06T06:54:25Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "gates",
     "version": "26.3"
    },
@@ -6035,47 +4540,58 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
-    "finished": "2026-12-06T06:55:29Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:freeze",
     "kind": "tool",
     "lock": false,
-    "note": "freeze moved, 65806c9e312d; 7 reviewed change(s) recorded",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_freeze.log"
-    },
-    "started": "2026-12-06T06:55:28Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "freeze",
     "version": "26.3"
    },
    {
     "arg": "",
     "deps": [
-     "Moddy-Worlds@26.3:freeze"
+     "Moddy-Worlds@26.3:freeze",
+     "Moddy-Worlds@26.2:merge"
+    ],
+    "dirs": [
+     "jivinstev/Moddy-Worlds#26.3",
+     "jivinstev/Moddy-Worlds!git"
+    ],
+    "extra": {
+     "from": "neoforge-26.2"
+    },
+    "fixes": 0,
+    "fork": "jivinstev/Moddy-Worlds",
+    "id": "Moddy-Worlds@26.3:resync",
+    "kind": "tool",
+    "lock": false,
+    "phase": "upstream",
+    "result": {},
+    "status": "pending",
+    "step": "resync",
+    "version": "26.3"
+   },
+   {
+    "arg": "",
+    "deps": [
+     "Moddy-Worlds@26.3:resync"
     ],
     "dirs": [
      "jivinstev/Moddy-Worlds#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:55:36Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:pr",
     "kind": "tool",
     "lock": false,
-    "note": "#97 (keep-current/2026-12-05-26.3 -> neoforge-26.3)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_pr.log",
-     "pr": 97,
-     "sha": "fd78706e32735b63f341c72a62f8b2ac0e5bb2b0",
-     "work": "keep-current/2026-12-05-26.3"
-    },
-    "started": "2026-12-06T06:55:32Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "pr",
     "version": "26.3"
    },
@@ -6088,20 +4604,14 @@
      "jivinstev/Moddy-Worlds#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:59:42Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:ci",
     "kind": "tool",
     "lock": false,
-    "note": "PR #97 CI green",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_ci.log",
-     "run_id": null
-    },
-    "started": "2026-12-06T06:55:39Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ci",
     "version": "26.3"
    },
@@ -6114,21 +4624,14 @@
      "jivinstev/Moddy-Worlds#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-06T06:59:49Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:merge",
     "kind": "tool",
     "lock": false,
-    "note": "#97 merged (04c481c4dedf)",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_merge.log",
-     "merge_sha": "04c481c4dedf39fd27a20af20bd1b991fa9e7f92",
-     "merged_at": "2026-12-06T06:59:49Z"
-    },
-    "started": "2026-12-06T06:59:45Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "merge",
     "version": "26.3"
    },
@@ -6141,28 +4644,14 @@
      "jivinstev/Moddy-Worlds#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-06T07:04:59Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:release",
     "kind": "tool",
     "lock": false,
-    "note": "pre-release arena-0.1.10-mc26.3",
     "phase": "overhead",
-    "result": {
-     "after_merge:arena": [],
-     "dispatched_at:arena": "2026-12-06T06:59:53Z",
-     "dispatching_at:arena": "2026-12-06T06:59:53Z",
-     "from_run:arena": null,
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_release.log",
-     "released_sha:arena": "04c481c4dedf39fd27a20af20bd1b991fa9e7f92",
-     "tag": "arena-0.1.10-mc26.3",
-     "tags": {
-      "arena": "arena-0.1.10-mc26.3"
-     }
-    },
-    "started": "2026-12-06T06:59:51Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "release",
     "version": "26.3"
    },
@@ -6179,19 +4668,14 @@
     "extra": {
      "library": "jivinstev/ModdyTheWishWatch"
     },
-    "finished": "2026-12-06T07:05:07Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
-    "note": "library record 18b38c962f72",
     "phase": "overhead",
-    "result": {
-     "log": "/home/user/round/logs/Moddy-Worlds@26.3_librecord_ModdyTheWishWatch.log"
-    },
-    "started": "2026-12-06T07:05:02Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "librecord",
     "version": "26.3"
    },
@@ -6203,69 +4687,61 @@
     ],
     "extra": {},
     "final": true,
-    "finished": "2026-12-06T20:09:49Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "0 status update(s); 4 fix(es) for the default branch (the close lists them); refused: 5 finding(s) not ledgered: the fork has no .port/KNOWN-ISSUES.json; they are in the jobs' summaries",
     "phase": "overhead",
-    "result": {
-     "added": [],
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ledger.log",
-     "refused": [
-      "5 finding(s) not ledgered: the fork has no .port/KNOWN-ISSUES.json; they are in the jobs' summaries"
-     ],
-     "unmerged": [],
-     "upstream": [
-      "- 005abd3805 neoforge-1.21.10: behaviour inventory and its account (layer-inventory.py build, check) (1.21.10): version-specific (a file it touches differs on main), kept at its version",
-      "- fd4d3bf66a neoforge-1.21.10: REVIEW.md, re-check of the changed row at 005abd3 (keep-current round) (1.21.10): version-specific (a file it touches differs on main), kept at its version",
-      "- ef4801f77d isle 11-magician-on-the-isle: gamerule doDaylightCycle -> advance_time (1.21.11 id) (1.21.11): version-specific (a file it touches differs on main), kept at its version",
-      "- f914d072f8 1.21.11 review: re-check at ef4801f (keep-current round) (1.21.11): version-specific (a file it touches differs on main), kept at its version"
-     ]
-    },
-    "started": "2026-12-06T20:09:35Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "ledger",
     "version": "1.21.8"
+   },
+   {
+    "arg": "",
+    "deps": [],
+    "dirs": [],
+    "extra": {},
+    "fixes": 0,
+    "fork": "",
+    "id": "round:review",
+    "kind": "agent",
+    "lock": false,
+    "phase": "overhead",
+    "result": {},
+    "review": true,
+    "status": "pending",
+    "step": "promote-review",
+    "version": ""
    },
    {
     "arg": "",
     "close": true,
     "deps": [],
     "dirs": [],
-    "dispatched": "2026-12-06T20:09:52Z",
     "extra": {},
-    "finished": "2026-12-06T20:14:21Z",
     "fixes": 0,
     "fork": "",
     "id": "round:close",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
     "phase": "overhead",
-    "result": {
-     "blocking": [],
-     "commits": [],
-     "fixed": [],
-     "summary": "/home/user/round/summaries/round_close.md"
-    },
-    "started": "2026-12-06T20:10:18Z",
-    "status": "ok",
+    "result": {},
+    "status": "pending",
     "step": "close",
     "version": ""
    }
   ],
-  "kit": 107,
+  "kit": 109,
   "plan": {
-   "issue": 364,
+   "issue": 413,
    "owner": "jivinstev",
    "repo": "jivinstev/ModdyTheWishWatch"
   },
   "round_dir": "/home/user",
-  "round_start": "2026-12-05T21:36:58Z",
+  "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-06T20:14:21Z"
+ "updated_at": "2026-12-08T03:06:12Z"
 }
