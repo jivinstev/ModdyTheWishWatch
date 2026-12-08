@@ -223,7 +223,7 @@
   "week": "2026-12-07"
  },
  "host": "vm",
- "pid": 19198,
+ "pid": 19224,
  "schema": 1,
  "state": {
   "allow": [
@@ -1293,12 +1293,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:merge",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 19224,
+    "pstart": "1518882",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-08T07:12:49Z",
+    "status": "running",
     "step": "merge",
     "version": "1.21.10"
    },
@@ -1438,14 +1442,19 @@
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-08T07:12:49Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:reviewref",
     "kind": "tool",
     "lock": false,
+    "note": "the version has its own work this round: a fresh review",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_reviewref.log"
+    },
+    "started": "2026-12-08T07:12:49Z",
+    "status": "ok",
     "step": "reviewref",
     "version": "1.21.11"
    },
@@ -1736,12 +1745,16 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:sync",
     "kind": "tool",
     "lock": false,
     "phase": "upstream",
+    "pid": 19224,
+    "pstart": "1518882",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-08T07:12:49Z",
+    "status": "running",
     "step": "sync",
     "version": "26.1.2"
    },
@@ -5156,5 +5169,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T07:12:38Z"
+ "updated_at": "2026-12-08T07:12:49Z"
 }
