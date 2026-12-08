@@ -76,6 +76,8 @@ import com.moddingfromamod.species.Species;
  *   <li>{@link #HARMLESS}: none of fights, hostile, boss, changes blocks, summons, world rule;</li>
  *   <li>{@link #VEHICLE}: a creature that is a vehicle (its life is the vehicle's), so a world can leave it out of a
  *       fight (#102).</li>
+ *   <li>{@link #TRAVELS}: it takes him somewhere off his own base (a Go-to trip to a place or a dimension);</li>
+ *   <li>{@link #OTHER_DIMENSION}: it takes him to another dimension.</li>
  * </ul>
  *
  * <p><b>{@link #known} false</b> when the facts were not read from the thing itself (an artifact that is gone or does
@@ -127,10 +129,16 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
     public static final String HARMLESS = "harmless";
     /** #102: a vehicle (a car, a boat, a plane): it never fights, whatever else it carries. */
     public static final String VEHICLE = "vehicle";
+    /** A7: it takes him off his own base (a trip to a place found by search, or to a dimension). */
+    public static final String TRAVELS = "travels";
+    /** A7: it takes him to another dimension. */
+    public static final String OTHER_DIMENSION = "other_dimension";
+    /** Goes to another player (a world's {@code player_reach} rule allows it or not). */
+    public static final String VISITS_PLAYER = "visits_player";
 
     /** The whole vocabulary, in the order the docs list it. A tag a world names that is not here matches nothing. */
     public static final List<String> TAGS = List.of(FIGHTS, HOSTILE, BOSS, CHANGES_BLOCKS, BUILDS, SUMMONS, GIVES_ITEMS,
-            WORLD_RULE, DECORATIVE, HARMLESS, VEHICLE);
+            WORLD_RULE, DECORATIVE, HARMLESS, VEHICLE, TRAVELS, OTHER_DIMENSION, VISITS_PLAYER);
 
     /** The tags that make a thing NOT harmless. */
     static final List<String> NOT_HARMLESS = List.of(FIGHTS, HOSTILE, BOSS, CHANGES_BLOCKS, SUMMONS, WORLD_RULE);
@@ -368,6 +376,25 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
             }
             case RULE -> a.tags.add(WORLD_RULE);
             case SUPPLIES -> a.tags.add(GIVES_ITEMS);
+            // A7: he goes somewhere; nothing is made or changed, but arriving in the End or a Nether with no ground near
+            // lays a small obsidian platform under him, as the game does for anyone arriving
+            case GO_TO -> {
+                if (BuilderGoTo.dimension(spec.from()) != null) {
+                    a.tags.addAll(List.of(CHANGES_BLOCKS, TRAVELS, OTHER_DIMENSION));
+                } else if (BuilderGoTo.player(spec.from()) != null) {
+                    a.tags.addAll(List.of(HARMLESS, TRAVELS, VISITS_PLAYER));   // another player: off his base
+                } else if (BuilderGoTo.structure(spec.from()) != null) {
+                    a.tags.addAll(List.of(HARMLESS, TRAVELS));   // #401: a mod's structure, found by search
+                    if (BuilderGoTo.otherDimension(spec.from())) {
+                        a.tags.add(OTHER_DIMENSION);
+                    }
+                } else if (BuilderGoTo.word(spec.from()) != null) {
+                    a.tags.addAll(List.of(HARMLESS, TRAVELS));   // a place found by search: off his base
+                } else {
+                    // one of his own things (his base, wherever a world keeps him), or nowhere picked yet
+                    a.tags.add(HARMLESS);
+                }
+            }
             default -> {
             }
         }
@@ -450,7 +477,7 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
      * {@code Catalogue.PREFIXES} entry: a new catalogue fails {@code MakeFactsTest} by name until it is in one.
      */
     static final List<String> SAYS_NOTHING = List.of("shape", "icon", "when", "preset", "mob", "scheme", "kit", "look",
-            "ingredient");
+            "ingredient", "place", "dimension", "own", "structure", "player");
 
     /** Null when the rules here can rate {@code id}; otherwise why not (for the test that rates every entry). */
     static String problem(String id) {
@@ -942,6 +969,7 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
             case "event" -> new MakeFacts(k, Map.of(), Set.of(FIGHTS, CHANGES_BLOCKS), false);
             case "rule" -> new MakeFacts(k, Map.of(), Set.of(WORLD_RULE), false);
             case "supplies" -> new MakeFacts(k, Map.of(), Set.of(GIVES_ITEMS, HARMLESS), false);
+            case "go_to" -> new MakeFacts(k, Map.of(), Set.of(CHANGES_BLOCKS, TRAVELS, OTHER_DIMENSION), false);   // A7: anywhere
             case "building" -> new MakeFacts(k, Map.of(), Set.of(BUILDS, HARMLESS), false);
             case "picture" -> new MakeFacts(k, Map.of(), Set.of(BUILDS, DECORATIVE, HARMLESS), false);
             default -> new MakeFacts(OTHER, Map.of(), Set.of(FIGHTS, HOSTILE, CHANGES_BLOCKS, SUMMONS, GIVES_ITEMS), false);

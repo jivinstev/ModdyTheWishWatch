@@ -37,8 +37,12 @@ public final class MakeGate {
 
     /** What this world says about the make {@code facts} describes, for {@code ask}, decided. */
     public static MakeVerdict ask(MakeFacts facts, WishAsk ask) {
+        // #3043 A7: first what the world's RULES take off its menus (a trip off his base, a rule for every player…)
+        if (com.moddingfromamod.world.RuleMakes.view(rules(), facts).state() == MakeView.State.HIDDEN) {
+            return MakeVerdict.decide(MakeView.HIDDEN, Map.of(), line -> true);
+        }
         WorldMakes world = WorldMakes.get();
-        if (world == WorldMakes.NONE || !anyWorld()) {
+        if (world == WorldMakes.NONE) {
             return MakeVerdict.ALLOWED;   // the plain game: nothing to ask
         }
         MakeView view;
@@ -201,7 +205,19 @@ public final class MakeGate {
 
     /** Is anything answering here at all? With nothing, every page is drawn exactly as before. */
     public static boolean anyWorld() {
-        return WorldMakes.get() != WorldMakes.NONE;
+        return WorldMakes.get() != WorldMakes.NONE || com.moddingfromamod.world.RuleMakes.hidesAny(rules());
+    }
+
+    /**
+     * The rules a make is judged by: the world's file, else, on a world with bases and no file, the closed rules the
+     * reach backstop holds it to ({@code BaseReach}), else none.
+     */
+    static com.moddingfromamod.world.WorldRules rules() {
+        com.moddingfromamod.world.WorldRules r = com.moddingfromamod.world.WorldRulesService.loadedOrNull();
+        if (r != null) {
+            return r;
+        }
+        return com.moddingfromamod.world.WorldModuleHost.liveBases() != null ? com.moddingfromamod.world.WorldRules.CLOSED : null;
     }
 
     /** Say a verdict's line, once; nothing when the make is let through. */

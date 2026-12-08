@@ -13,6 +13,10 @@ execute if entity @e[type=!minecraft:player] run kill @e[type=!minecraft:player]
 tp @s ~ ~ ~ 0 10
 
 @step wish for something new, on the watch
+# the world must have finished loading first: on a busy Windows runner the level screen was still up when the
+# watch was used, and the press was lost
+@expect screen none within 60s
+@wait 2s
 @key key.use
 @expect screen /make a wish/ within 10s
 # Moddy puts an idea in the box; @type replaces it with the wish.

@@ -46,7 +46,7 @@ public final class Catalogue {
     }
 
     public static final List<String> PREFIXES =
-            List.of("power", "ability", "effect", "shape", "icon", "motion", "when", "preset", "mob", "scheme", "rule", "kit", "look", "ingredient", "supply", "item");
+            List.of("power", "ability", "effect", "shape", "icon", "motion", "when", "preset", "mob", "scheme", "rule", "kit", "look", "ingredient", "supply", "item", "place", "dimension", "own", "structure", "player");
 
     /** Null when {@code id} names something its catalogue really has; otherwise what is wrong. */
     public static String problem(String id) {
@@ -77,6 +77,11 @@ public final class Catalogue {
             case "supply" -> BuilderSupplies.supply(rest) != null ? null : "no supply '" + rest + "'";
             //: any installed item, found by name (content/Found), handed over as a supply
             case "item" -> BuilderSupplies.found(id) ? null : "no installed item '" + rest + "'";
+            case "place" -> BuilderGoTo.word(id) != null ? null : "no place to go called '" + rest + "'";   // A7
+            case "dimension" -> BuilderGoTo.dimension(id) != null ? null : "no dimension to go to called '" + rest + "'";
+            case "own" -> BuilderGoTo.own(id) != null ? null : "no thing of his called '" + rest + "'";
+            case "player" -> BuilderGoTo.player(id) != null ? null : "no player called '" + rest + "'";   // go to another player
+            case "structure" -> BuilderGoTo.structure(id) != null ? null : "no installed structure called '" + rest + "'";   // #401
             default -> "unknown catalogue '" + prefix + "'";
         };
     }

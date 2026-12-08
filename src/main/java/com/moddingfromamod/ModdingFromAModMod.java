@@ -60,7 +60,9 @@ public class ModdingFromAModMod {
         // daily (a server's settings override may turn it off when it prunes them another way).
         com.moddingfromamod.runtime.LogRetention.start();
         // ── Registration (mod bus) ────────────────────────────────────────────
-        com.moddingfromamod.content.Found.use(com.moddingfromamod.content.ContentIndexes::live);   //
+        com.moddingfromamod.content.Found.use(com.moddingfromamod.content.ContentIndexes::live);
+        com.moddingfromamod.content.Found.useFacts(com.moddingfromamod.content.ContentIndexes::facts);   // #399
+        com.moddingfromamod.mob.SpawnBudget.useGameBoss(com.moddingfromamod.mob.GameBosses::isBoss);   // #379: a mod's boss is one
         ModItems.register(modEventBus);
         // The GameTest harness (GameTests, per-test timings, the behaviour exercise) when this build carries it; a shipped
         // jar does not, and then this does nothing.
@@ -102,6 +104,8 @@ public class ModdingFromAModMod {
         // one line at boot saying what shape of server this is and who can join it.
         // A REPORT, deliberately not a switch -- see Deployment's javadoc and docs/DEPLOYMENTS.md.
         NeoForge.EVENT_BUS.register(com.moddingfromamod.net.Deployment.class);
+        // every installed mod's facts: read once per server start, cached per jar
+        NeoForge.EVENT_BUS.register(com.moddingfromamod.modfacts.ModFactsStore.class);
         // the dedicated server's settings, read from its file as it starts (D28).
         NeoForge.EVENT_BUS.register(com.moddingfromamod.config.ServerSettings.class);
         // A plug-in's own game-bus handlers, here where the first of them always went (a dedicated

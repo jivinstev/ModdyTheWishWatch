@@ -55,7 +55,7 @@ public final class PlayerReach {
 
     /** A world's {@code player_reach} rule. */
     public enum Mode {
-        /** Another player is never a place to go: the default, for any world that does not say. */
+        /** Another player is never a place to go: a world that keeps a wish on his own base, unless it says. */
         OFF,
         /** A visit and a compass are allowed. */
         OPEN;

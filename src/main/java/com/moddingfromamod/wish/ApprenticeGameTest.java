@@ -170,6 +170,15 @@ public final class ApprenticeGameTest {
             helper.assertTrue(since(p, mark).stream().anyMatch(l -> l.contains("What do I do now?")), Component.literal("a question gets the hint"));
             helper.assertValueEqual(ApprenticeService.pendingOffers(p.getUUID()), -1, Component.literal("and no page"));
 
+            // "What do I do now?" typed (#3043 A7(b)): the goal list answers, as the watch's 📖 page does; no page of makes.
+            mark = MockPlayerNetwork.chat(p).size();
+            p.closeContainer();
+            WishService.submit(p, "wat do i do now", WishSource.TYPED);
+            helper.assertTrue(since(p, mark).stream().anyMatch(l -> l.startsWith("📖")), Component.literal("the guide answers: " + since(p, mark)));
+            helper.assertTrue(p.containerMenu instanceof WatchMenu, Component.literal("and the watch opens on its guide page"));
+            helper.assertValueEqual(ApprenticeService.pendingOffers(p.getUUID()), -1, Component.literal("and no page of makes"));
+            p.closeContainer();
+
             // ── A MAGICIAN ───────────────────────────────────────────────────────────────────────
             list.getWhiteList().add(new UserWhiteListEntry(p.nameAndId()));
             CrafterService.check(p);

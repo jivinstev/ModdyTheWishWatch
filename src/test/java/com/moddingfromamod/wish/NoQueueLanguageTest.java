@@ -43,6 +43,8 @@ class NoQueueLanguageTest {
             "src/main/java/com/moddingfromamod/wish/GuidePages.java",
             "src/main/java/com/moddingfromamod/wish/WishHotbar.java",   //: the hotbar proxy's lines
             "src/main/java/com/moddingfromamod/wish/RuleSwitch.java",   //: a rule's lamp switched (#203 step 4)
+            "src/main/java/com/moddingfromamod/wish/PowerSwitch.java",  //: a power's lamp switched
+            "src/main/java/com/moddingfromamod/wish/PowerSwitchPlan.java",   //: …and the words it says
             "src/main/java/com/moddingfromamod/wish/WishThrow.java",    // #203: a thrown wish that never landed
             "src/main/java/com/moddingfromamod/wish/KeptHandOver.java",   //: where a kept make went (#70)
             "src/main/java/com/moddingfromamod/wish/WishCancel.java",
