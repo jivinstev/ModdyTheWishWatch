@@ -1053,17 +1053,25 @@
     ],
     "dispatched": "2026-12-08T05:56:50Z",
     "extra": {},
+    "finished": "2026-12-08T06:00:09Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:review",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "pstart": "701967",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "030b4b45"
+     ],
+     "fixed": [],
+     "not_ok": 0,
+     "summary": "/home/user/round/summaries/ModdyTheWishWatch@1.21.10_review.md"
+    },
     "started": "2026-12-08T05:56:50Z",
-    "status": "running",
+    "status": "ok",
     "step": "review",
     "version": "1.21.10"
    },
@@ -1076,14 +1084,16 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
+    "finished": "2026-12-08T06:00:09Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:fix",
     "kind": "agent",
     "lock": false,
+    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "pending",
+    "status": "skipped",
     "step": "fix",
     "version": "1.21.10"
    },
@@ -1096,14 +1106,16 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
+    "finished": "2026-12-08T06:00:09Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:recheck",
     "kind": "agent",
     "lock": false,
+    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "pending",
+    "status": "skipped",
     "step": "recheck",
     "version": "1.21.10"
    },
@@ -1342,12 +1354,18 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "pid": 27944,
+    "pstart": "701967",
+    "result": {
+     "pre_merge": "5077d79757087b53f3055fc524a5fa83aed67345"
+    },
+    "started": "2026-12-08T05:59:49Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -5025,5 +5043,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T05:59:46Z"
+ "updated_at": "2026-12-08T06:00:09Z"
 }
