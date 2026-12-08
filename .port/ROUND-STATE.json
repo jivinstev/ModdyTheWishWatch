@@ -1399,19 +1399,18 @@
     },
     "finished": "2026-12-08T06:37:45Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: | version | result | detail | | |---|---|---| | | 1.21.11 | merged, RED (fork-port exit 10) | .port/1.21.11/RESIDUE.md | | fork-branches: cascade plan: /home/user/ModdyTheWishWatch/build/fork-branches/plan/CASCADE-PLAN.json (2 decision(s), 1 escalated; the owner's issue body: /home/user/ModdyTheWishWatch/build/fork-branches/plan/ISSUE.md) | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-1.21.11:keep-current/<date>-1.21.11, then open its PR into neoforge-1.21.11; never git push origin neoforge-1.21.11 | fork-branches: --apply-decisions: the cascade --apply stopped; no decision applied",
+    "note": "fixed by ModdyTheWishWatch@1.21.11_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_mergeup.log",
      "pre_merge": "5077d79757087b53f3055fc524a5fa83aed67345"
     },
     "started": "2026-12-08T06:37:48Z",
-    "status": "running",
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -5125,5 +5124,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T06:40:12Z"
+ "updated_at": "2026-12-08T06:40:15Z"
 }
