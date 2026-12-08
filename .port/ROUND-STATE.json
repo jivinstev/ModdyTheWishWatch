@@ -223,7 +223,7 @@
   "week": "2026-12-07"
  },
  "host": "vm",
- "pid": 13073,
+ "pid": 189,
  "schema": 1,
  "state": {
   "allow": [
@@ -1332,14 +1332,17 @@
     "finished": "2026-12-08T08:48:14Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:release",
     "kind": "tool",
     "lock": false,
     "note": "retried at 2026-12-08T15:19:35Z: see the owner's decision in the job",
     "phase": "overhead",
+    "pid": 189,
+    "pstart": "2625",
     "result": {},
-    "started": "2026-12-08T08:36:36Z",
-    "status": "pending",
+    "started": "2026-12-08T15:19:38Z",
+    "status": "running",
     "step": "release",
     "version": "1.21.10"
    },
@@ -1868,14 +1871,19 @@
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-08T15:19:38Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:merge",
     "kind": "tool",
     "lock": false,
+    "note": "review left blocking finding(s): review-1.21.11 S2 corpus/apprentice/content-index.json's mobs section lacks 1.21.11's four new creatures, so ContentIndexGameTest fails the release's full tier (as 0d76440e fixed on 1.21.10)",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_merge.log"
+    },
+    "started": "2026-12-08T15:19:38Z",
+    "status": "blocked",
     "step": "merge",
     "version": "1.21.11"
    },
@@ -5446,5 +5454,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T15:19:35Z"
+ "updated_at": "2026-12-08T15:19:38Z"
 }
