@@ -1811,11 +1811,13 @@
      "jivinstev/ModdyTheWishWatch#1.21.11",
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
+    "dispatched": "2026-12-08T15:00:47Z",
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
     "finished": "2026-12-08T15:00:46Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "flaky_retry": "jivinstev/Moddy-Worlds 1.21.11 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48083559511) is NOT green (Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48086613251): a blocking finding on the library version, which does not merge",
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:depgate:jivinstev/Moddy-Worlds",
@@ -1834,8 +1836,8 @@
       "what": "ModdyTheWishWatch@1.21.11:depgate:jivinstev/Moddy-Worlds failed (a (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48086613251): a blocking finding on the library version, which does not merge): run once more, no fixer"
      }
     ],
-    "started": "2026-12-08T14:57:38Z",
-    "status": "failed",
+    "started": "2026-12-08T15:00:47Z",
+    "status": "running",
     "step": "depgate",
     "version": "1.21.11"
    },
@@ -2837,19 +2839,18 @@
     },
     "finished": "2026-12-08T14:59:24Z",
     "fixes": 2,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 2: oforge-26.3; never git push origin neoforge-26.3 | fork-branches: --apply-decisions: the cascade --apply stopped; no decision applied | $ /usr/local/bin/python3 /home/user/mc-mod-version-upgrade/tools/fork-branches.py cascade --repo /home/user/ModdyTheWishWatch --apply-decisions /home/user/round/decisions/jivinstev__ModdyTheWishWatch.decisions.json --to 26.3 --gates ab --untaken-ok /home/user/round/frozen.json | fork-branches: fast-forwarded the local neoforge-1.21.8 4 commit(s) to origin/neoforge-1.21.8 (40e8f42e25d9) | fork-branches: --apply-decisions REFUSED: the local neoforge-1.21.10 (0d76440ecc98) has diverged from origin/neoforge-1.21.10 (577ac21e7b78): 1 commit(s) only here, 2 only on origin. Its merges would start from a wrong merge base: merge origin/neoforge-1.21.10 into it (or reset it to origin/neoforge-1.21.10 if the local commits are not wanted), then run the cascade again",
+    "note": "fixed by ModdyTheWishWatch@26.3_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_mergeup.log",
      "pre_merge": "1fa428f2042379dffb7018b7365a57f151ae74e2"
     },
     "started": "2026-12-08T14:59:27Z",
-    "status": "running",
+    "status": "pending",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -5435,5 +5436,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T15:00:46Z"
+ "updated_at": "2026-12-08T15:00:47Z"
 }
