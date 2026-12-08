@@ -92,7 +92,10 @@ after it was written.
 
 16. **Shoot only when the client agrees with the server**: light (#257), chunk meshes (#213) and pose. Drive a look in
     `ServerTickEvent.Pre`. Judge after two readings agree. A control that reads zero is INDETERMINATE, never a FAIL
-    (#253).
+    (#253). Every reference frame (the empty stage, a pose the later frames are measured against) is taken through
+    `ClientHarness.settledStage` / `settledFrame`, never after a fixed number of ticks ⚙ (`ReferenceFrameRuleTest`): a
+    camera that sees ground at the edge of its view keeps drawing far chunks after the subject has spawned, later on a
+    slower runner or a newer Minecraft.
 
 ## Part 2: fixing a flaky test in one pass
 
@@ -124,6 +127,7 @@ before yours, not how fast your subject works. Work in this order.
 | a datapack action never happens; "switched off again" | a pack not live when it fired | was the function present at that moment? |
 | a distance or count just past a threshold, AI mob involved | drift, or a margin thinner than the hold | per-tick trace; pin the subject |
 | fails only in long runs; a 6-digit number in an id | an id derived from game time | recompute at that game time |
+| a rig film's "floor" (the same frame shot twice) above 0, or a subject box larger than the subject; one version or one runner only | the world still drawing (far chunks at the frame's edge) when the reference was shot | diff the reference against the next frame and look where the changed pixels sit; take the reference settled (rule 16) |
 
 Two misreadings that cost whole sessions: vanilla's `Expected X to be A, was B` (check against the call which side is
 the actual value), and "passes alone" (the retry runs alone in a fresh world, so every leftover flake passes there).

@@ -60,7 +60,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * <p>The stage is the parked test's: superflat, a fixed seat in the air, gravity and AI off, clouds
  * off, a fixed noon — so the background is identical in every frame and the subject region really is
  * the creature (the camera notes). The camera standoff is derived once from the MODEL's height,
- * never from the carrier's hitbox.
+ * never from the carrier's hitbox. "Identical" holds only once the world has finished drawing: the bottom edge of the
+ * frame is far ground, so the empty stage and the destination are both taken by {@link ClientHarness#settledFrame}'s
+ * rule (nothing left to draw, two frames that agree), never after a fixed wait.
  *
  * <p>Run: {@code TESTMODE=vanillastage ./tools/client-test.sh}, or
  * {@code ./tools/gate-c-rig.sh --only vanillastage}. Defaults are the A8 run of record: Spikor, the
@@ -104,7 +106,7 @@ public final class VanillaStageClientTest {
     /** An item model id nothing ships — what a display wears when the atlas did not arrive. */
     private static final String NO_SUCH_MODEL = ModdingFromAModMod.MODID + ":rig_atom_not_shipped";
 
-    private enum Phase { WAIT_TITLE, WAIT_INGAME, PREPARE, RELOAD, SHOOT_EMPTY, SPAWN, SHOOT,
+    private enum Phase { WAIT_TITLE, WAIT_INGAME, PREPARE, RELOAD, SHOOT_EMPTY, SPAWN, SHOOT, SHOOT_STILL,
                          SHOOT_FLOOR, TWEEN_AWAY, TWEEN_BACK, SCORE, DONE }
 
     private static Phase phase = Phase.WAIT_TITLE;
@@ -176,18 +178,35 @@ public final class VanillaStageClientTest {
             }
             case SHOOT_EMPTY -> {
                 hold(mc);
-                // Longer than the arms' settle: the first frame after joining can still be a
-                // chunk or an atlas behind, and an empty baseline that differs from everything
-                // reads as "the creature drew the whole screen".
-                if (ticks > SETTLE * 4) {
-                    shotEmpty = grab(mc, "empty");
-                    go(Phase.SPAWN);
+                // NOT a fixed wait (it was SETTLE * 4): the bottom of this frame is the superflat ground far below the
+                // horizon, and on 1.21.11 and 26.1.2 its far chunks were still arriving and being drawn after 80
+                // ticks, so the empty stage lacked ground the creature's frames then had. The reference is taken
+                // once nothing is left to draw and two frames agree (ClientHarness.settledStage; docs/TESTING.md,
+                // rule 16); a stage that never settles ends the film as "could not run", never a verdict.
+                if (ticks > SETTLE) {
+                    shotEmpty = ClientHarness.settledStage(mc, SIG, ticks, () -> grab(mc, "empty"));
+                    if (shotEmpty != null) {
+                        go(Phase.SPAWN);
+                    }
                 }
             }
             case SPAWN -> spawn(mc);
             case SHOOT -> {
                 if (settled(mc)) {
-                    shot = grab(mc, "destination");
+                    go(Phase.SHOOT_STILL);
+                }
+            }
+            case SHOOT_STILL -> {
+                // The destination is every later number's reference, so it too is taken only once two frames
+                // STAGE_STILL_TICKS apart agree with no chunk arriving between them. Measured on 1.21.11 (four
+                // runs: floor 55, 4989, 90 and 0 px) and in CI on 1.21.11 and 26.1.2 (floor 3286-4780, A8 MISSED):
+                // the destination was shot while ground at the bottom edge was still being drawn, so it differed
+                // from the floor, the flight and the landing by that ground, and "landed" sat a few hundred px
+                // over a floor that was the same ground arriving a little less.
+                hold(mc);
+                shot = ClientHarness.settledFrame(mc, SIG, ticks, () -> grab(mc, "destination"),
+                        "the creature at its destination pose");
+                if (shot != null) {
                     go(Phase.SHOOT_FLOOR);
                 }
             }

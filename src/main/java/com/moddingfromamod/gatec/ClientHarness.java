@@ -91,6 +91,20 @@ public final class ClientHarness {
      * judged against an unsettled reference. It then returns null for good.
      */
     public static int[][] settledStage(Minecraft mc, Path sigDir, int ticks, java.util.function.Supplier<int[][]> grab) {
+        return settledFrame(mc, sigDir, ticks, grab, "the empty stage");
+    }
+
+    /**
+     * Any frame a film measures against, taken by {@link #settledStage}'s rule: null until the world has finished
+     * drawing and two frames {@link #STAGE_STILL_TICKS} apart agree; call it every tick, from a phase whose tick counter
+     * starts at zero. {@code what} names the frame in the "could not run" it ends with when it never settles.
+     *
+     * <p>Not only the empty stage: a film whose camera sees the ground at the edge of its view keeps receiving and
+     * drawing far chunks after it has spawned its subject, and a reference taken in that window differs from every frame
+     * after it by what arrived (vanillastage's destination frame on 1.21.11 and 26.1.2).
+     */
+    public static int[][] settledFrame(Minecraft mc, Path sigDir, int ticks, java.util.function.Supplier<int[][]> grab,
+                                       String what) {
         var sections = mc.levelRenderer.getSectionRenderDispatcher();
         boolean idle = sections == null || (sections.isQueueEmpty() && sections.getToUpload() == 0);
         StageSettle.Step step = sections == null ? STAGE.step(ticks, true)
@@ -101,7 +115,7 @@ public final class ClientHarness {
                         : "chunk sections still building: " + sections.getCompileQueueSize() + " queued, "
                         + sections.getToUpload() + " to upload";
                 String diff = STAGE.lastDiff();
-                couldNotRun(sigDir, "the empty stage never settled within " + STAGE_SETTLE_MAX + " client ticks ("
+                couldNotRun(sigDir, what + " never settled within " + STAGE_SETTLE_MAX + " client ticks ("
                         + busy + "; last frame diff: " + (diff == null ? "no two frames taken" : diff)
                         + "), so no film was judged against it");
                 mc.stop();
