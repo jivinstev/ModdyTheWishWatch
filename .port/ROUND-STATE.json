@@ -1505,9 +1505,14 @@
     "phase": "review",
     "pstart": "2625",
     "result": {
-     "blocking": [
-      "review-1.21.11 S2 corpus/apprentice/content-index.json's mobs section lacks 1.21.11's four new creatures, so ContentIndexGameTest fails the release's full tier (as 0d76440e fixed on 1.21.10)"
-     ],
+     "blocking": [],
+     "cleared_by_owner": {
+      "blocking": [
+       "review-1.21.11 S2 corpus/apprentice/content-index.json's mobs section lacks 1.21.11's four new creatures, so ContentIndexGameTest fails the release's full tier (as 0d76440e fixed on 1.21.10)"
+      ],
+      "fixed_by": "08ce15be",
+      "why": "owner: fixed by the round's fixer and passed the re-check; stale finding left on the review by the S2 standing-answer path"
+     },
      "commits": [
       "3dfb5d4c"
      ],
@@ -1883,13 +1888,13 @@
     "id": "ModdyTheWishWatch@1.21.11:merge",
     "kind": "tool",
     "lock": false,
-    "note": "review left blocking finding(s): review-1.21.11 S2 corpus/apprentice/content-index.json's mobs section lacks 1.21.11's four new creatures, so ContentIndexGameTest fails the release's full tier (as 0d76440e fixed on 1.21.10)",
+    "note": "retried: the review's stale S2 finding was cleared (fixed by 08ce15be, re-check ok)",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_merge.log"
     },
     "started": "2026-12-08T15:19:38Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "merge",
     "version": "1.21.11"
    },
@@ -5478,5 +5483,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T15:21:05Z"
+ "updated_at": "2026-12-08T15:21:50Z"
 }
