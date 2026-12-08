@@ -426,7 +426,7 @@
     "ledger_issues": [],
     "library": true,
     "name": "ModdyTheWishWatch",
-    "pins_installed": "a20e8f7e4cf7109a67ab589d53e7bdc44f4ed1a61d2a74f3d3b27208b7ee3a71",
+    "pins_installed": "c587d9db5d46eb72d7d6941669bda11e416fdc770129cb55c483f6ce67082846",
     "shared": {
      "1.21.10": {
       "adopt": [
@@ -583,6 +583,7 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch"
     ],
+    "dispatched": "2026-12-08T03:16:20Z",
     "extra": {
      "upstream": "https://github.com/jivinstev/ModdyTheWishWatch.git",
      "upstream_branch": "main",
@@ -590,12 +591,15 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:authors",
     "kind": "agent",
     "lock": false,
     "phase": "upstream",
+    "pstart": "39980",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-08T03:16:20Z",
+    "status": "running",
     "step": "authors",
     "version": "1.21.8"
    },
@@ -2773,18 +2777,25 @@
      "upstream_branch": "main",
      "upstream_commit": "8a4d7838a4f3dd2f085f3d9cde4d56794536637b"
     },
+    "finished": "2026-12-08T03:16:32Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:bump",
     "kind": "tool",
     "lock": false,
+    "note": "#105 merged (72b311dac380): main moves arena/gradle.properties 0.1.10 -> 0.1.11; isle/gradle.properties 0.1.9 -> 0.1.10",
     "phase": "overhead",
-    "pid": 1881,
-    "pstart": "39980",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_bump.log",
+     "merge_sha": "72b311dac3803c6404cf437b55f8af157a8d1400",
+     "pr": 105,
+     "versions": {
+      "arena/gradle.properties": "0.1.11",
+      "isle/gradle.properties": "0.1.10"
+     }
+    },
     "started": "2026-12-08T03:09:20Z",
-    "status": "running",
+    "status": "ok",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -4781,5 +4792,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T03:16:19Z"
+ "updated_at": "2026-12-08T03:16:32Z"
 }
