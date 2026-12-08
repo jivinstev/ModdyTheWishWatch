@@ -2729,14 +2729,19 @@
      "branch": "keep-current/2026-12-08",
      "bumps": []
     },
+    "finished": "2026-12-08T03:09:17Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:setup",
     "kind": "tool",
     "lock": false,
+    "note": "on keep-current/2026-12-08",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_setup.log"
+    },
+    "started": "2026-12-08T03:09:17Z",
+    "status": "ok",
     "step": "setup",
     "version": "1.21.8"
    },
@@ -4768,5 +4773,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T03:09:14Z"
+ "updated_at": "2026-12-08T03:09:17Z"
 }
