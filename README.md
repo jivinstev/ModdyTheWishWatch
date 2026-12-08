@@ -99,6 +99,7 @@ Every command this build registers. A player only ever needs the watch; the rest
 | `/moddy report <player> [what]` | Tell the people who run the world about someone. It does nothing to that player. |
 | `/moddy rescue` | To a safe spot by your home, fireproof for a few seconds. |
 | `/moddy credits` | Who made the world you are standing in. |
+| `/moddy findme [on\|off]` | Whether other players can find you and come to you on this world (off: Moddy can't find you). |
 
 **For the host** (the single-player owner, or whoever opened the world to LAN):
 
