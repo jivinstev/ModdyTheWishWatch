@@ -2679,18 +2679,17 @@
     },
     "finished": "2026-12-08T14:17:28Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:sync",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: $ /usr/local/bin/python3 /home/user/mc-mod-version-upgrade/tools/fork-branches.py sync-shared --repo /home/user/ModdyTheWishWatch --target 26.3 | /tmp/tmpd3ypsxcw/t.tsv:1320: duplicate rule 're:\\\\.getGameProfile\\\\(\\\\)\\\\.getName\\\\(\\\\)' (first at line 1070, same replacement) -- delete one. A duplicate is invisible to the dead-rule check, because its twin's hit marks it live.",
+    "note": "fixed by ModdyTheWishWatch@26.3_sync+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_sync.log"
     },
     "started": "2026-12-08T14:17:30Z",
-    "status": "running",
+    "status": "pending",
     "step": "sync",
     "version": "26.3"
    },
@@ -5343,5 +5342,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T14:17:53Z"
+ "updated_at": "2026-12-08T14:18:56Z"
 }
