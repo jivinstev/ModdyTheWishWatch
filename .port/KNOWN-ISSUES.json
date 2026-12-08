@@ -1052,6 +1052,48 @@
         "26.3": "open"
       },
       "title": "26.3: a wish's command source run as the child is named after the child, so a wish's say line reads as the child's own words ([<child>] instead of [wish])"
+    },
+    {
+      "files": [
+        "corpus/apprentice/content-index.json"
+      ],
+      "id": "KI-48",
+      "lowest": "1.21.11",
+      "notes": "found by the round at 1.21.11 (review)",
+      "override": null,
+      "rubric": {
+        "failure": "build",
+        "reach": "normal",
+        "visibility": "always",
+        "workaround": false
+      },
+      "severity": "S1",
+      "source": "review",
+      "status": {
+        "1.21.11": "open"
+      },
+      "title": "1.21.11: corpus/apprentice/content-index.json carries 1.21.10's creature facts (no camel_husk, nautilus, parched, zombie_nautilus), so ContentIndexGameTest fails the full tier"
+    },
+    {
+      "files": [
+        "corpus/apprentice/content-index.json"
+      ],
+      "id": "KI-49",
+      "lowest": "1.21.11",
+      "notes": "found by the round at 1.21.11 (fix)",
+      "override": null,
+      "rubric": {
+        "failure": "build",
+        "reach": "normal",
+        "visibility": "always",
+        "workaround": false
+      },
+      "severity": "S1",
+      "source": "review",
+      "status": {
+        "1.21.11": "fixed@08ce15be"
+      },
+      "title": "content-index snapshot's mobs section is 1.21.10's on 1.21.11 (lacks camel_husk, nautilus, parched, zombie_nautilus; zombie_horse not hostile)"
     }
   ],
   "schema": 1
