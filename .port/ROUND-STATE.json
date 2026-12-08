@@ -2715,26 +2715,26 @@
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
     "extra": {},
-    "finished": "2026-12-08T14:44:51Z",
+    "finished": "2026-12-08T22:05:16Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:gates",
     "kind": "tool",
     "lock": true,
-    "note": "runs again: code committed after the gated commit 6ae2e1832f39 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
+    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 50175f140bab before, records 19a4965db3cc",
     "phase": "overhead",
     "result": {
      "ci_record": true,
      "gate_b": "the PR's CI",
-     "gated_at": 1796740622.623161,
-     "gated_head": "6ae2e1832f3927011a8c9f7b503c7cdd57d18fa1",
-     "head_after": "389e1be8a67a8206281d7dc1364219d05255399d",
+     "gated_at": 1796766874.1577575,
+     "gated_head": "50175f140bab0678e2402c754ec959a952693f62",
+     "head_after": "19a4965db3cc7863934ae72efa240fa371cba8b4",
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_gates.log",
      "regated_for": "b363997b3d9761c7cac5facd07590c76a2687db8",
      "regated_from": "6ae2e1832f3927011a8c9f7b503c7cdd57d18fa1"
     },
-    "started": "2026-12-08T14:37:02Z",
-    "status": "pending",
+    "started": "2026-12-08T21:54:33Z",
+    "status": "ok",
     "step": "gates",
     "version": "26.2"
    },
@@ -5956,5 +5956,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T21:54:30Z"
+ "updated_at": "2026-12-08T22:05:16Z"
 }
