@@ -1213,18 +1213,20 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
+    "finished": "2026-12-08T06:29:38Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:ci",
     "kind": "tool",
     "lock": false,
+    "note": "PR #416 CI green (Port CI run 48000730560)",
     "phase": "overhead",
-    "pid": 27944,
-    "pstart": "701967",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_ci.log",
+     "run_id": 48000730560
+    },
     "started": "2026-12-08T06:15:29Z",
-    "status": "running",
+    "status": "ok",
     "step": "ci",
     "version": "1.21.10"
    },
@@ -4391,12 +4393,18 @@
     },
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.2:mergeup",
     "kind": "tool",
     "lock": false,
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "pid": 27944,
+    "pstart": "701967",
+    "result": {
+     "pre_merge": "2ffd4ab30e1adb8b13c3abc442857a62cee2f152"
+    },
+    "started": "2026-12-08T06:24:45Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -5088,5 +5096,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T06:24:42Z"
+ "updated_at": "2026-12-08T06:29:38Z"
 }
