@@ -223,7 +223,7 @@
   "week": "2026-12-07"
  },
  "host": "vm",
- "pid": 13028,
+ "pid": 13073,
  "schema": 1,
  "state": {
   "allow": [
@@ -1310,7 +1310,17 @@
     "version": "1.21.10"
    },
    {
+    "adopt_tag": "moddingfromamod-1.0.27-mc1.21.10",
+    "answers": [
+     {
+      "at": "2026-12-08T15:19:35Z",
+      "job": "fix",
+      "step": "release",
+      "why": "owner chose to land the 1.21.10 content-index refresh as PR #417 (merged 577ac21e) and release from it; the release run 48086668635 cut moddingfromamod-1.0.27-mc1.21.10 at 577ac21e"
+     }
+    ],
     "arg": "",
+    "attempts": 0,
     "deps": [
      "ModdyTheWishWatch@1.21.10:merge"
     ],
@@ -1320,21 +1330,16 @@
     "dispatched": "2026-12-08T08:36:36Z",
     "extra": {},
     "finished": "2026-12-08T08:48:14Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:release",
     "kind": "tool",
     "lock": false,
-    "note": "ModdyTheWishWatch@1.21.10_release+fix: blocked: What failed",
+    "note": "retried at 2026-12-08T15:19:35Z: see the owner's decision in the job",
     "phase": "overhead",
-    "result": {
-     "after_merge": [],
-     "from_run": 48000730560,
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_release.log",
-     "released_sha": "5af97afe2b308b9f30b775d45b8b126861e1b645"
-    },
+    "result": {},
     "started": "2026-12-08T08:36:36Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "release",
     "version": "1.21.10"
    },
@@ -5384,22 +5389,11 @@
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "0 status update(s), pushed; NOT merged this round: 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3",
+    "note": "re-queued: ModdyTheWishWatch@1.21.10:release was retried after the ledger ran",
     "phase": "overhead",
-    "result": {
-     "added": [],
-     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ledger.log",
-     "refused": [],
-     "unmerged": [
-      "1.21.10",
-      "1.21.11",
-      "26.1.2",
-      "26.2",
-      "26.3"
-     ]
-    },
+    "result": {},
     "started": "2026-12-08T06:40:18Z",
-    "status": "ok",
+    "status": "pending",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5415,18 +5409,12 @@
     "id": "round:review",
     "kind": "agent",
     "lock": false,
-    "note": "blocked: Comment: https://github.com/jivinstev/ModdyTheWishWatch/issues/413#issuecomment-7511114054",
+    "note": "re-queued: ModdyTheWishWatch@1.21.10:release was retried after the review ran",
     "phase": "overhead",
-    "result": {
-     "blocking": [],
-     "commits": [],
-     "fixed": [],
-     "not_ok": 3,
-     "summary": "/home/user/round/summaries/round_review.md"
-    },
+    "result": {},
     "review": true,
     "started": "2026-12-08T06:40:18Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "promote-review",
     "version": ""
    },
@@ -5458,5 +5446,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T15:19:20Z"
+ "updated_at": "2026-12-08T15:19:35Z"
 }
