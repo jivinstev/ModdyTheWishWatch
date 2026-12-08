@@ -1291,18 +1291,21 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
+    "finished": "2026-12-08T07:12:57Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:merge",
     "kind": "tool",
     "lock": false,
+    "note": "#416 merged (5af97afe2b30)",
     "phase": "overhead",
-    "pid": 19224,
-    "pstart": "1518882",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_merge.log",
+     "merge_sha": "5af97afe2b308b9f30b775d45b8b126861e1b645",
+     "merged_at": "2026-12-08T07:12:56Z"
+    },
     "started": "2026-12-08T07:12:49Z",
-    "status": "running",
+    "status": "ok",
     "step": "merge",
     "version": "1.21.10"
    },
@@ -1466,15 +1469,19 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
+    "dispatched": "2026-12-08T07:12:53Z",
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:review",
     "kind": "agent",
     "lock": false,
     "phase": "review",
+    "pstart": "1518882",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-08T07:12:53Z",
+    "status": "running",
     "step": "review",
     "version": "1.21.11"
    },
@@ -1738,13 +1745,15 @@
      "jivinstev/ModdyTheWishWatch#26.1.2",
      "jivinstev/ModdyTheWishWatch!git"
     ],
+    "dispatched": "2026-12-08T07:12:53Z",
     "extra": {
      "changes": [
       ".port/26.1.2/shared-renames.tsv"
      ]
     },
     "finished": "2026-12-08T07:12:51Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:sync",
     "kind": "tool",
@@ -1754,8 +1763,8 @@
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_sync.log"
     },
-    "started": "2026-12-08T07:12:49Z",
-    "status": "failed",
+    "started": "2026-12-08T07:12:53Z",
+    "status": "running",
     "step": "sync",
     "version": "26.1.2"
    },
@@ -5170,5 +5179,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T07:12:51Z"
+ "updated_at": "2026-12-08T07:12:57Z"
 }
