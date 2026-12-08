@@ -1400,17 +1400,20 @@
     "finished": "2026-12-08T06:37:45Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
     "note": "fixed by ModdyTheWishWatch@1.21.11_mergeup+fix; runs again",
     "phase": "upstream",
+    "pid": 27944,
+    "pstart": "701967",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_mergeup.log",
      "pre_merge": "5077d79757087b53f3055fc524a5fa83aed67345"
     },
-    "started": "2026-12-08T06:37:48Z",
-    "status": "pending",
+    "started": "2026-12-08T06:40:18Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -5068,14 +5071,28 @@
     ],
     "extra": {},
     "final": true,
+    "finished": "2026-12-08T06:40:52Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
+    "note": "0 status update(s), pushed; NOT merged this round: 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "added": [],
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_ledger.log",
+     "refused": [],
+     "unmerged": [
+      "1.21.10",
+      "1.21.11",
+      "26.1.2",
+      "26.2",
+      "26.3"
+     ]
+    },
+    "started": "2026-12-08T06:40:18Z",
+    "status": "ok",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5083,16 +5100,20 @@
     "arg": "",
     "deps": [],
     "dirs": [],
+    "dispatched": "2026-12-08T06:40:18Z",
     "extra": {},
     "fixes": 0,
     "fork": "",
+    "host": "vm",
     "id": "round:review",
     "kind": "agent",
     "lock": false,
     "phase": "overhead",
+    "pstart": "701967",
     "result": {},
     "review": true,
-    "status": "pending",
+    "started": "2026-12-08T06:40:18Z",
+    "status": "running",
     "step": "promote-review",
     "version": ""
    },
@@ -5124,5 +5145,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T06:40:15Z"
+ "updated_at": "2026-12-08T06:40:52Z"
 }
