@@ -2347,11 +2347,13 @@
      "jivinstev/ModdyTheWishWatch#26.1.2",
      "jivinstev/Moddy-Worlds#26.1.2"
     ],
+    "dispatched": "2026-12-08T20:48:16Z",
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
     "finished": "2026-12-08T20:48:13Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "flaky_retry": "jivinstev/Moddy-Worlds 26.1.2: its gates against jivinstev/ModdyTheWishWatch's candidate jar are NOT green (ci-gates exit 1; evidence in /home/user/round/logs/ModdyTheWishWatch@26.1.2_depgate_jivinstev_Moddy-Worlds): a blocking finding on the library, which does not merge",
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:depgate:jivinstev/Moddy-Worlds",
@@ -2370,8 +2372,8 @@
       "what": "ModdyTheWishWatch@26.1.2:depgate:jivinstev/Moddy-Worlds failed (atch's candidate jar are NOT green (ci-gates exit 1; evidence in /home/user/round/logs/ModdyTheWishWatch@26.1.2_depgate_jivinstev_Moddy-Worlds): a blocking finding on the library, which does not merge): run once more, no fixer"
      }
     ],
-    "started": "2026-12-08T20:39:56Z",
-    "status": "failed",
+    "started": "2026-12-08T20:48:16Z",
+    "status": "running",
     "step": "depgate",
     "version": "26.1.2"
    },
@@ -5839,5 +5841,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T20:48:13Z"
+ "updated_at": "2026-12-08T20:48:37Z"
 }
