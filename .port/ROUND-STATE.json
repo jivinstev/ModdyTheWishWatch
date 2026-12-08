@@ -878,6 +878,7 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
+    "dispatched": "2026-12-08T04:43:45Z",
     "extra": {
      "decisions": [
       {
@@ -926,12 +927,15 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:decisions",
     "kind": "agent",
     "lock": false,
     "phase": "upstream",
+    "pstart": "39980",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-08T04:43:45Z",
+    "status": "running",
     "step": "decisions",
     "version": "1.21.10"
    },
@@ -2968,18 +2972,23 @@
      "jivinstev/Moddy-Worlds"
     ],
     "extra": {},
+    "finished": "2026-12-08T04:46:19Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:gates",
     "kind": "tool",
     "lock": true,
+    "note": "ci-gates build and Gate A/B green (full and minimal); Gate C is the PR's CI (the gate of record)",
     "phase": "overhead",
-    "pid": 1881,
-    "pstart": "39980",
-    "result": {},
+    "result": {
+     "ci_record": true,
+     "gated_at": 1796705014.3204992,
+     "gated_head": "b88754851372d567b2c5b9229e00ffb6d666b130",
+     "head_after": "b88754851372d567b2c5b9229e00ffb6d666b130",
+     "log": "/home/user/round/logs/Moddy-Worlds@1.21.8_gates.log"
+    },
     "started": "2026-12-08T04:43:34Z",
-    "status": "running",
+    "status": "ok",
     "step": "gates",
     "version": "1.21.8"
    },
@@ -4900,5 +4909,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T04:43:42Z"
+ "updated_at": "2026-12-08T04:46:19Z"
 }
