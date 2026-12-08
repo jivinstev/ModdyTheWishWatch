@@ -506,7 +506,7 @@ public final class TakeMeToTool implements McpTool {
             }
             return ledge(level, new BlockPos(centre.getX(), Math.max(level.getMinY() + 8, 70), centre.getZ()));
         }
-        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos spawn = level.getRespawnData().pos();
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 spawn.getX(), spawn.getZ());
         return safeSpotAbove(level, new BlockPos(spawn.getX(), y, spawn.getZ()));
