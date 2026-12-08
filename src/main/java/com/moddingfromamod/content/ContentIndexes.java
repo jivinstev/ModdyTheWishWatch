@@ -131,9 +131,9 @@ public final class ContentIndexes {
 
     /** Its spawn egg: the one the game pairs with it, else {@code <id>_spawn_egg} or {@code <id>_egg} when registered. */
     private static String egg(EntityType<?> type, Identifier key) {
-        SpawnEggItem egg = SpawnEggItem.byId(type);
-        if (egg != null) {
-            return BuiltInRegistries.ITEM.getKey(egg).toString();
+        java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.item.Item>> egg = SpawnEggItem.byId(type);
+        if (egg.isPresent()) {
+            return BuiltInRegistries.ITEM.getKey(egg.get().value()).toString();
         }
         for (String suffix : List.of("_spawn_egg", "_egg")) {
             Identifier e = Identifier.fromNamespaceAndPath(key.getNamespace(), key.getPath() + suffix);

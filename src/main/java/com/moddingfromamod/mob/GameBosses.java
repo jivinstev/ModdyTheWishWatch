@@ -27,7 +27,7 @@ public final class GameBosses {
         if (type == null) {
             return false;
         }
-        if (type.is(Tags.EntityTypes.BOSSES)) {
+        if (type.builtInRegistryHolder().is(Tags.EntityTypes.BOSSES)) {
             return true;
         }
         if (!DefaultAttributes.hasSupplier(type)) {
