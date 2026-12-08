@@ -223,7 +223,7 @@
   "week": "2026-12-07"
  },
  "host": "vm",
- "pid": 26573,
+ "pid": 186,
  "schema": 1,
  "state": {
   "allow": [
@@ -3292,18 +3292,39 @@
     ],
     "extra": {},
     "final": true,
+    "finished": "2026-12-08T20:28:34Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
+    "note": "1 status update(s), pushed; 3 fix(es) for the default branch (the close lists them); NOT merged this round: 26.1.2, 26.2, 26.3; new in the ledger: KI-48, KI-49; refused: review-1.21.11 (not an ID of the ledger)",
     "phase": "overhead",
-    "pid": 186,
-    "pstart": "2324",
-    "result": {},
+    "result": {
+     "added": [
+      "KI-48",
+      "KI-49"
+     ],
+     "ledger_commits": [
+      "981a42108efd8cd7d9cb440492e7ec80e0a3d3f6"
+     ],
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.8_ledger.log",
+     "refused": [
+      "review-1.21.11 (not an ID of the ledger)"
+     ],
+     "unmerged": [
+      "26.1.2",
+      "26.2",
+      "26.3"
+     ],
+     "upstream": [
+      "- 08ce15be8a 1.21.11: refresh the content-index snapshot to what 1.21.11 registers (1.21.11): version-specific (a file it touches differs on main), kept at its version",
+      "- 918773b1c1 Re-check of the fixed rows at 1.21.11 recorded (keep-current round) (1.21.11): version-specific (a file it touches differs on main), kept at its version",
+      "- 51617d95b3 Re-check of 26.3 at f0b115a1 recorded (keep-current round) (26.3): version-specific (a file it touches differs on main), kept at its version"
+     ]
+    },
     "started": "2026-12-08T20:17:53Z",
-    "status": "running",
+    "status": "ok",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -5797,5 +5818,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T20:27:51Z"
+ "updated_at": "2026-12-08T20:28:34Z"
 }
