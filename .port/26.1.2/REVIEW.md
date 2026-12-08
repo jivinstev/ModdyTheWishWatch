@@ -13,14 +13,14 @@ reviewer may add `missing` (a file that should exist) and `shared` (a shared hel
 the reviewing agent, distinct from the fixer; `commit` is the commit reviewed (`git rev-parse --short HEAD`).
 tools/fork-port.py adds a `?` row for every item it finds unreviewed; it never changes a verdict.
 
-- reviewer: fresh agent (job ModdyTheWishWatch@26.1.2_review, a fresh-context worker of the keep-current round of 2026-12-08), not the fixer (1afc8b32, d5dc65e6, 18ea5b9b were other jobs'); the change since 0494c913 is two cascades of neoforge-1.21.11 (merge-base now 92bef09f, was fe8bbf5a) plus 1afc8b32: every row's diff against the parent, and every unrowed src file's, compared by patch-id at both merge-bases; only ContentIndexes.java and GameBosses.java moved (1afc8b32, new rows below) and bag/PowerSwitchGameTest.java is new to the diff (ClickType->ContainerInput only, a renames.tsv row, so no row); the rest unchanged, renames.tsv digest unchanged. REMERGE.json's TakeMeToTool conflict checked: 26.1.2's file is identical to 1.21.11's and holds the authors' place/dimension/structure/player change (#401); its 15 'missing' lines are only the 1.21.11 spellings (ResourceLocation->Identifier, location()->identifier(), getSharedSpawnPos()->getRespawnData().pos()), so the change is taken and the literal check is a false alarm; earlier rows by the earlier reviewers
+- reviewer: fresh agent (job ModdyTheWishWatch@26.1.2_review, a fresh-context worker of the keep-current round of 2026-12-08, re-run after the next cascade), not the fixer (1afc8b32, 18ea5b9b were other jobs'); the change since 08094c5c is one cascade of neoforge-1.21.11 (merge-base now 606a9691, was 92bef09f): no file under src/ changed; the only non-record file that moved is corpus/apprentice/content-index.json, and only by the parent's own refresh (08ce15be, 1.21.11's spawn eggs: camel_husk, copper_golem, mannequin, nautilus, parched, zombie_nautilus); its diff against the parent at the new merge-base is still the three golden_dandelion lines, so its row holds (re-check note on it). check-done added no `?` rows, file or item; the 6 item rows hold. REMERGE.json's TakeMeToTool entry is the same false alarm recorded at 08094c5c (26.1.2's file still identical to 1.21.11's); earlier rows by the earlier reviewers
 - date: 2026-12-08
-- commit: 08094c5c
+- commit: bced3f5d
 
 | kind | file | verdict | note |
 |---|---|---|---|
 | changed | build.gradle | ok | mcDefault and the versions-file comment moved to 26.1.2 only. |
-| changed | corpus/apprentice/content-index.json | ok | adds 26.1's golden_dandelion and potted_golden_dandelion ids; nothing removed. |
+| changed | corpus/apprentice/content-index.json | ok | adds 26.1's golden_dandelion and potted_golden_dandelion ids; nothing removed. Re-check at bced3f5d: the parent's 08ce15be refresh (1.21.11 spawn eggs) came in by merge; the diff against the parent is still only the golden_dandelion lines. Still ok. |
 | changed | src/main/java/com/moddingfromamod/agent/HeadlessWishProbe.java | ok | only 26.1 API renames: ChunkPos is a record (containing, x()/z(), pack). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/agent/StoppedWishPlacesNothingGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
 | changed | src/main/java/com/moddingfromamod/agent/tools/AggroBehaviourGameTest.java | ok | only 26.1 API renames: getTags()->entityTags(). Behaviour kept. |
