@@ -1814,22 +1814,18 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
-    "finished": "2026-12-08T14:57:35Z",
+    "finished": "2026-12-08T15:00:46Z",
     "fixes": 0,
     "flaky_retry": "jivinstev/Moddy-Worlds 1.21.11 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48083559511) is NOT green (Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48086613251): a blocking finding on the library version, which does not merge",
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
-    "note": "runs once more (standing answer: flaky on retry): jivinstev/Moddy-Worlds 1.21.11 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48083559511) is NOT green (Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48086613251): a blocking finding on the library version, which does not merge",
+    "note": "jivinstev/Moddy-Worlds 1.21.11 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48083559511) is NOT green (Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48087655798): a blocking finding on the library version, which does not merge",
     "phase": "overhead",
-    "pid": 189,
-    "pstart": "2625",
     "result": {
-     "dispatched_at:arena": "2026-12-08T14:57:41Z",
-     "dispatched_for:arena": 48083559511,
-     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_depgate_jivinstev_Moddy-Worlds.log"
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_depgate_jivinstev_Moddy-Worlds.log",
+     "route": "ci"
     },
     "standing_calls": [
      {
@@ -1839,7 +1835,7 @@
      }
     ],
     "started": "2026-12-08T14:57:38Z",
-    "status": "running",
+    "status": "failed",
     "step": "depgate",
     "version": "1.21.11"
    },
@@ -2791,7 +2787,7 @@
      "jivinstev/ModdyTheWishWatch#26.3",
      "jivinstev/ModdyTheWishWatch!git"
     ],
-    "dispatched": "2026-12-08T14:47:53Z",
+    "dispatched": "2026-12-08T14:59:27Z",
     "extra": {
      "decisions_file": true,
      "from": "26.2",
@@ -2840,7 +2836,8 @@
      ]
     },
     "finished": "2026-12-08T14:59:24Z",
-    "fixes": 1,
+    "fixes": 2,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:mergeup",
     "kind": "tool",
@@ -2851,8 +2848,8 @@
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_mergeup.log",
      "pre_merge": "1fa428f2042379dffb7018b7365a57f151ae74e2"
     },
-    "started": "2026-12-08T14:59:22Z",
-    "status": "failed",
+    "started": "2026-12-08T14:59:27Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -5438,5 +5435,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T14:59:24Z"
+ "updated_at": "2026-12-08T15:00:46Z"
 }
