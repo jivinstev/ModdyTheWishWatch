@@ -1667,7 +1667,9 @@
     "phase": "upstream",
     "pid": 189,
     "pstart": "2625",
-    "result": {},
+    "result": {
+     "pre_merge": "92bef09fd6421f513f5ee3b8f936e2c810e78224"
+    },
     "started": "2026-12-08T13:41:14Z",
     "status": "running",
     "step": "resync",
@@ -1916,15 +1918,27 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
+    "dispatched": "2026-12-08T13:41:34Z",
     "extra": {},
+    "finished": "2026-12-08T13:47:35Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:review",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "blocking": [],
+     "commits": [
+      "9e37b343"
+     ],
+     "fixed": [],
+     "not_ok": 0,
+     "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.1.2_review.md"
+    },
+    "started": "2026-12-08T13:41:34Z",
+    "status": "ok",
     "step": "review",
     "version": "26.1.2"
    },
@@ -1937,14 +1951,16 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
+    "finished": "2026-12-08T13:47:35Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:fix",
     "kind": "agent",
     "lock": false,
+    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "pending",
+    "status": "skipped",
     "step": "fix",
     "version": "26.1.2"
    },
@@ -1957,14 +1973,16 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
+    "finished": "2026-12-08T13:47:35Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:recheck",
     "kind": "agent",
     "lock": false,
+    "note": "the review left no not-ok row",
     "phase": "review",
     "result": {},
-    "status": "pending",
+    "status": "skipped",
     "step": "recheck",
     "version": "26.1.2"
    },
@@ -5237,5 +5255,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T13:41:15Z"
+ "updated_at": "2026-12-08T13:47:35Z"
 }
