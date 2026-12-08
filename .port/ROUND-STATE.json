@@ -2907,14 +2907,14 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
-    "finished": "2026-12-08T22:20:48Z",
+    "finished": "2026-12-08T22:22:58Z",
     "fixes": 0,
     "flaky_retry": "jivinstev/Moddy-Worlds 26.2 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48172493524) is NOT green (Port CI arena (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48174796342): a blocking finding on the library version, which does not merge",
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
-    "note": "runs once more (standing answer: flaky on retry): jivinstev/Moddy-Worlds 26.2 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48172493524) is NOT green (Port CI arena (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48174796342): a blocking finding on the library version, which does not merge",
+    "note": "jivinstev/Moddy-Worlds 26.2 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48172493524) is NOT green (Port CI arena (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48175377145): a blocking finding on the library version, which does not merge",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.2_depgate_jivinstev_Moddy-Worlds.log",
@@ -2927,8 +2927,8 @@
       "what": "ModdyTheWishWatch@26.2:depgate:jivinstev/Moddy-Worlds failed (ena (NeoForge 26.2.0.95 (Minecraft 26.2)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48174796342): a blocking finding on the library version, which does not merge): run once more, no fixer"
      }
     ],
-    "started": "2026-12-08T22:17:41Z",
-    "status": "pending",
+    "started": "2026-12-08T22:20:52Z",
+    "status": "failed",
     "step": "depgate",
     "version": "26.2"
    },
@@ -5978,5 +5978,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T22:20:48Z"
+ "updated_at": "2026-12-08T22:22:58Z"
 }
