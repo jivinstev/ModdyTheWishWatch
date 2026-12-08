@@ -1815,15 +1815,14 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
-    "finished": "2026-12-08T15:00:46Z",
+    "finished": "2026-12-08T15:03:53Z",
     "fixes": 1,
-    "fixing": true,
     "flaky_retry": "jivinstev/Moddy-Worlds 1.21.11 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48083559511) is NOT green (Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48086613251): a blocking finding on the library version, which does not merge",
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
-    "note": "jivinstev/Moddy-Worlds 1.21.11 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48083559511) is NOT green (Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48087655798): a blocking finding on the library version, which does not merge",
+    "note": "ModdyTheWishWatch@1.21.11_depgate_jivinstev_Moddy-Worlds+fix: blocked: This needs the round driver or the owner to decide the order. It is not a library defect: nothing is committed to ModdyTheWishWatch neoforge-1.21.11, and there is no finding. It is the same cause the 1.21.10 dependent gate hit earlier in th",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_depgate_jivinstev_Moddy-Worlds.log",
@@ -1837,7 +1836,7 @@
      }
     ],
     "started": "2026-12-08T15:00:47Z",
-    "status": "running",
+    "status": "blocked",
     "step": "depgate",
     "version": "1.21.11"
    },
@@ -2840,17 +2839,20 @@
     "finished": "2026-12-08T14:59:24Z",
     "fixes": 2,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:mergeup",
     "kind": "tool",
     "lock": false,
     "note": "fixed by ModdyTheWishWatch@26.3_mergeup+fix; runs again",
     "phase": "upstream",
+    "pid": 189,
+    "pstart": "2625",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_mergeup.log",
      "pre_merge": "1fa428f2042379dffb7018b7365a57f151ae74e2"
     },
-    "started": "2026-12-08T14:59:27Z",
-    "status": "pending",
+    "started": "2026-12-08T15:00:53Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -5436,5 +5438,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T15:00:47Z"
+ "updated_at": "2026-12-08T15:03:53Z"
 }
