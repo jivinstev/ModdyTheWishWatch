@@ -1487,20 +1487,43 @@
     "id": "ModdyTheWishWatch@1.21.11:review",
     "kind": "agent",
     "lock": false,
-    "note": "runs again: code committed after the gated commit f4d19c65aa3f (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
+    "note": "S2 handed to the fixer: review-1.21.11 S2 corpus/apprentice/content-index.json's mobs section lacks 1.21.11's four new creatures, so ContentIndexGameTest fails the release's full tier (as 0d76440e fixed on 1.21.10)",
     "phase": "review",
     "pstart": "2625",
     "result": {
-     "blocking": [],
+     "blocking": [
+      "review-1.21.11 S2 corpus/apprentice/content-index.json's mobs section lacks 1.21.11's four new creatures, so ContentIndexGameTest fails the release's full tier (as 0d76440e fixed on 1.21.10)"
+     ],
      "commits": [
-      "b99e6723"
+      "3dfb5d4c"
+     ],
+     "findings": [
+      {
+       "failure": "build",
+       "files": [
+        "corpus/apprentice/content-index.json"
+       ],
+       "lowest": "1.21.11",
+       "reach": "normal",
+       "title": "1.21.11: corpus/apprentice/content-index.json carries 1.21.10's creature facts (no camel_husk, nautilus, parched, zombie_nautilus), so ContentIndexGameTest fails the full tier",
+       "visibility": "always",
+       "workaround": "no"
+      }
      ],
      "fixed": [],
-     "not_ok": 0,
+     "not_ok": 1,
      "summary": "/home/user/round/summaries/ModdyTheWishWatch@1.21.11_review.md"
     },
+    "s2_passes": 1,
+    "standing_calls": [
+     {
+      "answer": "s2_at_version",
+      "at": "2026-12-08T14:01:37Z",
+      "what": "ModdyTheWishWatch@1.21.11:review: review-1.21.11 S2 corpus/apprentice/content-index.json's mobs section lacks 1.21.11's four new creatures, so ContentIndexGameTest fails the release's full tier (as 0d76440e fixed on 1.21.10) -- to the fixer, then the re-check"
+     }
+    ],
     "started": "2026-12-08T13:54:00Z",
-    "status": "running",
+    "status": "ok",
     "step": "review",
     "version": "1.21.11"
    },
@@ -1512,17 +1535,23 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
+    "dispatched": "2026-12-08T14:01:37Z",
     "extra": {},
     "finished": "2026-12-08T08:37:59Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:fix",
     "kind": "agent",
     "lock": false,
-    "note": "runs again: code committed after the gated commit f4d19c65aa3f (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
+    "note": "runs (standing answer: S2 at the version being worked)",
     "phase": "review",
-    "result": {},
-    "status": "pending",
+    "pstart": "2625",
+    "regressions": [
+     "review-1.21.11 S2 corpus/apprentice/content-index.json's mobs section lacks 1.21.11's four new creatures, so ContentIndexGameTest fails the release's full tier (as 0d76440e fixed on 1.21.10)"
+    ],
+    "started": "2026-12-08T14:01:37Z",
+    "status": "running",
     "step": "fix",
     "version": "1.21.11"
    },
@@ -1541,9 +1570,10 @@
     "id": "ModdyTheWishWatch@1.21.11:recheck",
     "kind": "agent",
     "lock": false,
-    "note": "runs again: code committed after the gated commit f4d19c65aa3f (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
+    "note": "runs after the fixer (standing answer: S2 at the version being worked)",
     "phase": "review",
     "result": {},
+    "s2_passes": 1,
     "status": "pending",
     "step": "recheck",
     "version": "1.21.11"
@@ -2009,18 +2039,24 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
+    "finished": "2026-12-08T14:02:30Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:gates",
     "kind": "tool",
     "lock": true,
+    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 469c5ef918d3 before, records 9a5f95bf89b2",
     "phase": "overhead",
-    "pid": 189,
-    "pstart": "2625",
-    "result": {},
+    "result": {
+     "ci_record": true,
+     "gate_b": "the PR's CI",
+     "gated_at": 1796737660.4659448,
+     "gated_head": "469c5ef918d3ec2b89d3b0ab61eadf3ff1c92a56",
+     "head_after": "9a5f95bf89b26b87c62a1b42a92f7090e775d9f9",
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_gates.log"
+    },
     "started": "2026-12-08T13:47:40Z",
-    "status": "running",
+    "status": "ok",
     "step": "gates",
     "version": "26.1.2"
    },
@@ -2305,12 +2341,18 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:mergeup",
     "kind": "tool",
     "lock": false,
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "pid": 189,
+    "pstart": "2625",
+    "result": {
+     "pre_merge": "25b946505d5da7ea7e39a83b10e75ca94700c544"
+    },
+    "started": "2026-12-08T14:01:17Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -5280,5 +5322,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T14:01:14Z"
+ "updated_at": "2026-12-08T14:02:30Z"
 }
