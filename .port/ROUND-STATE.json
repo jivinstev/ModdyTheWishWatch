@@ -223,7 +223,7 @@
   "week": "2026-12-07"
  },
  "host": "vm",
- "pid": 189,
+ "pid": 31235,
  "schema": 1,
  "state": {
   "allow": [
@@ -1915,9 +1915,10 @@
     "id": "ModdyTheWishWatch@1.21.11:release",
     "kind": "tool",
     "lock": false,
+    "note": "re-queued: its run (pid 189) ended without a result",
     "phase": "overhead",
-    "pid": 189,
-    "pstart": "2625",
+    "pid": 31235,
+    "pstart": "723290",
     "result": {
      "after_merge": [],
      "dispatched_at": "2026-12-08T15:22:08Z",
@@ -1925,7 +1926,7 @@
      "from_run": 48083559511,
      "released_sha": "606a96914019ed85b169b01bf5f6456d2e240092"
     },
-    "started": "2026-12-08T15:22:03Z",
+    "started": "2026-12-08T15:41:21Z",
     "status": "running",
     "step": "release",
     "version": "1.21.11"
@@ -2052,13 +2053,13 @@
     "id": "ModdyTheWishWatch@26.1.2:reviewref",
     "kind": "tool",
     "lock": false,
-    "note": "the version has its own work this round: a fresh review",
+    "note": "runs again: code committed after the gated commit 469c5ef918d3 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_reviewref.log"
     },
     "started": "2026-12-08T13:41:14Z",
-    "status": "ok",
+    "status": "pending",
     "step": "reviewref",
     "version": "26.1.2"
    },
@@ -2078,7 +2079,7 @@
     "id": "ModdyTheWishWatch@26.1.2:review",
     "kind": "agent",
     "lock": false,
-    "note": "ok",
+    "note": "runs again: code committed after the gated commit 469c5ef918d3 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "review",
     "result": {
      "blocking": [],
@@ -2090,7 +2091,7 @@
      "summary": "/home/user/round/summaries/ModdyTheWishWatch@26.1.2_review.md"
     },
     "started": "2026-12-08T13:41:34Z",
-    "status": "ok",
+    "status": "pending",
     "step": "review",
     "version": "26.1.2"
    },
@@ -2109,10 +2110,10 @@
     "id": "ModdyTheWishWatch@26.1.2:fix",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
+    "note": "runs again: code committed after the gated commit 469c5ef918d3 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "fix",
     "version": "26.1.2"
    },
@@ -2131,10 +2132,10 @@
     "id": "ModdyTheWishWatch@26.1.2:recheck",
     "kind": "agent",
     "lock": false,
-    "note": "the review left no not-ok row",
+    "note": "runs again: code committed after the gated commit 469c5ef918d3 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "review",
     "result": {},
-    "status": "skipped",
+    "status": "pending",
     "step": "recheck",
     "version": "26.1.2"
    },
@@ -2153,7 +2154,7 @@
     "id": "ModdyTheWishWatch@26.1.2:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 469c5ef918d3 before, records 9a5f95bf89b2",
+    "note": "runs again: code committed after the gated commit 469c5ef918d3 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "overhead",
     "result": {
      "ci_record": true,
@@ -2161,10 +2162,12 @@
      "gated_at": 1796737660.4659448,
      "gated_head": "469c5ef918d3ec2b89d3b0ab61eadf3ff1c92a56",
      "head_after": "9a5f95bf89b26b87c62a1b42a92f7090e775d9f9",
-     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_gates.log"
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_gates.log",
+     "regated_for": "bced3f5d5ffc653c62f8cc2681c7f96cf78de847",
+     "regated_from": "469c5ef918d3ec2b89d3b0ab61eadf3ff1c92a56"
     },
     "started": "2026-12-08T13:47:40Z",
-    "status": "ok",
+    "status": "pending",
     "step": "gates",
     "version": "26.1.2"
    },
@@ -2279,13 +2282,19 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
+    "finished": "2026-12-08T15:41:22Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:pr",
     "kind": "tool",
     "lock": false,
+    "note": "code committed after the gated commit 469c5ef918d3 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "overhead",
-    "result": {},
+    "resets": 1,
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_pr.log"
+    },
+    "started": "2026-12-08T15:41:21Z",
     "status": "pending",
     "step": "pr",
     "version": "26.1.2"
@@ -2327,6 +2336,7 @@
     "id": "ModdyTheWishWatch@26.1.2:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
+    "note": "runs again: code committed after the gated commit 469c5ef918d3 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
     "phase": "overhead",
     "result": {},
     "status": "pending",
@@ -3043,12 +3053,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:gates",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
+    "pid": 31235,
+    "pstart": "723290",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-08T15:41:21Z",
+    "status": "running",
     "step": "gates",
     "version": "26.3"
    },
@@ -3990,12 +4004,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.10:gates",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
+    "pid": 31235,
+    "pstart": "723290",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-08T15:41:21Z",
+    "status": "running",
     "step": "gates",
     "version": "1.21.10"
    },
@@ -5594,5 +5612,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T15:34:40Z"
+ "updated_at": "2026-12-08T15:41:22Z"
 }
