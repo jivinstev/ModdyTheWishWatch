@@ -1588,18 +1588,28 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
+    "dispatched": "2026-12-08T14:19:23Z",
     "extra": {},
-    "finished": "2026-12-08T08:37:59Z",
+    "finished": "2026-12-08T14:24:23Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:recheck",
     "kind": "agent",
     "lock": false,
-    "note": "runs after the fixer (standing answer: S2 at the version being worked)",
+    "note": "ok",
     "phase": "review",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "918773b1"
+     ],
+     "fixed": [],
+     "not_ok": 0,
+     "summary": "/home/user/round/summaries/ModdyTheWishWatch@1.21.11_recheck.md"
+    },
     "s2_passes": 1,
-    "status": "pending",
+    "started": "2026-12-08T14:19:23Z",
+    "status": "ok",
     "step": "recheck",
     "version": "1.21.11"
    },
@@ -5370,5 +5380,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T14:19:20Z"
+ "updated_at": "2026-12-08T14:24:23Z"
 }
