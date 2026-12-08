@@ -1318,24 +1318,22 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
+    "finished": "2026-12-08T07:32:32Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:release",
     "kind": "tool",
     "lock": false,
+    "note": "the release run on neoforge-1.21.10: Port CI (NeoForge 21.10.64 (Minecraft 1.21.10)) workflow_dispatch failure https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/48008718684",
     "phase": "overhead",
-    "pid": 19224,
-    "pstart": "1518882",
     "result": {
      "after_merge": [],
-     "dispatched_at": "2026-12-08T07:13:03Z",
-     "dispatching_at": "2026-12-08T07:13:03Z",
      "from_run": 48000730560,
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.10_release.log",
      "released_sha": "5af97afe2b308b9f30b775d45b8b126861e1b645"
     },
     "started": "2026-12-08T07:12:59Z",
-    "status": "running",
+    "status": "failed",
     "step": "release",
     "version": "1.21.10"
    },
@@ -1787,6 +1785,7 @@
      "jivinstev/ModdyTheWishWatch#26.1.2",
      "jivinstev/ModdyTheWishWatch!git"
     ],
+    "dispatched": "2026-12-08T07:19:09Z",
     "extra": {
      "decisions_file": true,
      "from": "1.21.11",
@@ -1835,7 +1834,8 @@
      ]
     },
     "finished": "2026-12-08T07:19:06Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:mergeup",
     "kind": "tool",
@@ -1846,8 +1846,8 @@
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_mergeup.log",
      "pre_merge": "d5dc65e6bee326da782aefb9f6bbf9c96e295c71"
     },
-    "started": "2026-12-08T07:15:56Z",
-    "status": "failed",
+    "started": "2026-12-08T07:19:09Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -5195,5 +5195,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T07:19:06Z"
+ "updated_at": "2026-12-08T07:32:32Z"
 }
