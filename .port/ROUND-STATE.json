@@ -2148,29 +2148,26 @@
      "jivinstev/ModdyTheWishWatch#26.1.2"
     ],
     "extra": {},
-    "finished": "2026-12-08T14:02:30Z",
+    "finished": "2026-12-08T19:54:42Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:gates",
     "kind": "tool",
     "lock": true,
-    "note": "runs again: code committed after the gated commit 469c5ef918d3 (corpus/apprentice/content-index.json): the gates run again before the push; corpus/apprentice/content-index.json came up from the version below: its review is checked again first",
+    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 3230b2694c2a",
     "phase": "overhead",
-    "pid": 186,
-    "pstart": "2324",
     "result": {
      "ci_record": true,
      "gate_b": "the PR's CI",
-     "gated_at": 1796737660.4659448,
-     "gated_head": "469c5ef918d3ec2b89d3b0ab61eadf3ff1c92a56",
-     "head_after": "9a5f95bf89b26b87c62a1b42a92f7090e775d9f9",
+     "gated_at": 1796759037.083846,
+     "gated_head": "3c5a002196322d0a0a7aabae3b326976b86212f0",
+     "head_after": "3230b2694c2a92542e85939eefef767ee37db51c",
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.1.2_gates.log",
      "regated_for": "bced3f5d5ffc653c62f8cc2681c7f96cf78de847",
      "regated_from": "469c5ef918d3ec2b89d3b0ab61eadf3ff1c92a56"
     },
     "started": "2026-12-08T19:43:56Z",
-    "status": "running",
+    "status": "ok",
     "step": "gates",
     "version": "26.1.2"
    },
@@ -4490,11 +4487,13 @@
      "jivinstev/Moddy-Worlds#1.21.11",
      "jivinstev/Moddy-Worlds!git"
     ],
+    "dispatched": "2026-12-08T19:46:12Z",
     "extra": {
      "from": "neoforge-1.21.10"
     },
     "finished": "2026-12-08T19:46:09Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:resync",
     "kind": "tool",
@@ -4505,8 +4504,8 @@
      "log": "/home/user/round/logs/Moddy-Worlds@1.21.11_resync.log",
      "pre_merge": "9c94f10a6e759a889a1ead5b213334616cb2c9f3"
     },
-    "started": "2026-12-08T19:46:07Z",
-    "status": "failed",
+    "started": "2026-12-08T19:46:12Z",
+    "status": "running",
     "step": "resync",
     "version": "1.21.11"
    },
@@ -5732,5 +5731,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T19:46:09Z"
+ "updated_at": "2026-12-08T19:54:42Z"
 }
