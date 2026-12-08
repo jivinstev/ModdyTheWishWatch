@@ -3241,6 +3241,7 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
+    "dispatched": "2026-12-08T05:19:21Z",
     "extra": {
      "decisions": [
       {
@@ -3275,14 +3276,22 @@
      "from": "neoforge-1.21.8",
      "to": "26.3"
     },
+    "finished": "2026-12-08T05:22:24Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:decisions",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "fixed": [],
+     "summary": "/home/user/round/summaries/Moddy-Worlds@1.21.10_decisions.md"
+    },
+    "started": "2026-12-08T05:19:21Z",
+    "status": "ok",
     "step": "decisions",
     "version": "1.21.10"
    },
@@ -4985,5 +4994,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T05:19:19Z"
+ "updated_at": "2026-12-08T05:22:24Z"
 }
