@@ -2395,15 +2395,19 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.2"
     ],
+    "dispatched": "2026-12-08T14:17:30Z",
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:review",
     "kind": "agent",
     "lock": false,
     "phase": "review",
+    "pstart": "2625",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-08T14:17:30Z",
+    "status": "running",
     "step": "review",
     "version": "26.2"
    },
@@ -2667,13 +2671,15 @@
      "jivinstev/ModdyTheWishWatch#26.3",
      "jivinstev/ModdyTheWishWatch!git"
     ],
+    "dispatched": "2026-12-08T14:17:30Z",
     "extra": {
      "changes": [
       ".port/26.3/shared-renames.tsv"
      ]
     },
     "finished": "2026-12-08T14:17:28Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:sync",
     "kind": "tool",
@@ -2683,8 +2689,8 @@
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@26.3_sync.log"
     },
-    "started": "2026-12-08T14:17:26Z",
-    "status": "failed",
+    "started": "2026-12-08T14:17:30Z",
+    "status": "running",
     "step": "sync",
     "version": "26.3"
    },
@@ -5337,5 +5343,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T14:17:28Z"
+ "updated_at": "2026-12-08T14:17:53Z"
 }
