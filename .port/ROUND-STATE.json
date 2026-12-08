@@ -1051,15 +1051,19 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
+    "dispatched": "2026-12-08T05:56:50Z",
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:review",
     "kind": "agent",
     "lock": false,
     "phase": "review",
+    "pstart": "701967",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-08T05:56:50Z",
+    "status": "running",
     "step": "review",
     "version": "1.21.10"
    },
@@ -1262,18 +1266,19 @@
       ".port/1.21.11/shared-renames.tsv"
      ]
     },
+    "finished": "2026-12-08T05:56:52Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:sync",
     "kind": "tool",
     "lock": false,
+    "note": "fork-branches.py exit 1: $ /usr/local/bin/python3 /home/user/mc-mod-version-upgrade/tools/fork-branches.py sync-shared --repo /home/user/ModdyTheWishWatch --target 1.21.11 | fork-branches: sync-shared: WARNING: 26.1.2, 26.2, 26.3 not synced -- each keeps its old copy of the shared tables, so a cascade from below re-makes the synced files back through them; sync them too (run sync-shared without --target, the default: every version) | /tmp/tmpiw9chc7k/t.tsv:553: duplicate rule 're:\\\\.getGameProfile\\\\(\\\\)\\\\.getName\\\\(\\\\)' (first at line 419, same replacement) -- delete one. A duplicate is invisible to the dead-rule check, because its twin's hit marks it live.",
     "phase": "upstream",
-    "pid": 27944,
-    "pstart": "701967",
-    "result": {},
+    "result": {
+     "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_sync.log"
+    },
     "started": "2026-12-08T05:56:49Z",
-    "status": "running",
+    "status": "failed",
     "step": "sync",
     "version": "1.21.11"
    },
@@ -5018,5 +5023,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T05:56:49Z"
+ "updated_at": "2026-12-08T05:56:52Z"
 }
