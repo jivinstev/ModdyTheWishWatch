@@ -223,7 +223,7 @@
   "week": "2026-12-07"
  },
  "host": "vm",
- "pid": 189,
+ "pid": 13028,
  "schema": 1,
  "state": {
   "allow": [
@@ -1815,18 +1815,24 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
-    "finished": "2026-12-08T15:03:53Z",
+    "finished": "2026-12-08T15:19:20Z",
     "fixes": 1,
     "flaky_retry": "jivinstev/Moddy-Worlds 1.21.11 (arena): its CI against jivinstev/ModdyTheWishWatch's candidate jar (run 48083559511) is NOT green (Port CI arena (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/Moddy-Worlds/actions/runs/48086613251): a blocking finding on the library version, which does not merge",
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
-    "note": "ModdyTheWishWatch@1.21.11_depgate_jivinstev_Moddy-Worlds+fix: blocked: This needs the round driver or the owner to decide the order. It is not a library defect: nothing is committed to ModdyTheWishWatch neoforge-1.21.11, and there is no finding. It is the same cause the 1.21.10 dependent gate hit earlier in th",
+    "note": "waived (ci route: \"It is not a library defect\"; owner's waiver, as at 1.21.10: Moddy-Worlds origin/neoforge-1.21.11 (101195a) predates its arena fix for the core's new other_dimension tag (main 11dd640, #103); the round's merged-up neoforge-1.21.11 (a908ddb) passes against the candidate jar): ModdyTheWishWatch@1.21.11_depgate_jivinstev_Moddy-Worlds+fix: blocked: This needs the round driver or the owner to decide the order. It is not a library defect: nothing is committed to ModdyTheWishWatch neoforge-1.21.11, and there is no finding. It is the same cause the 1.21.10 dependent gate hit earlier in th",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/logs/ModdyTheWishWatch@1.21.11_depgate_jivinstev_Moddy-Worlds.log",
-     "route": "ci"
+     "route": "ci",
+     "waived": {
+      "at": "2026-12-08T15:19:20Z",
+      "route": "ci",
+      "signature": "It is not a library defect",
+      "why": "owner's waiver, as at 1.21.10: Moddy-Worlds origin/neoforge-1.21.11 (101195a) predates its arena fix for the core's new other_dimension tag (main 11dd640, #103); the round's merged-up neoforge-1.21.11 (a908ddb) passes against the candidate jar"
+     }
     },
     "standing_calls": [
      {
@@ -1836,9 +1842,17 @@
      }
     ],
     "started": "2026-12-08T15:00:47Z",
-    "status": "blocked",
+    "status": "ok",
     "step": "depgate",
-    "version": "1.21.11"
+    "version": "1.21.11",
+    "waivers": [
+     {
+      "at": "2026-12-08T15:19:20Z",
+      "route": "ci",
+      "signature": "It is not a library defect",
+      "why": "owner's waiver, as at 1.21.10: Moddy-Worlds origin/neoforge-1.21.11 (101195a) predates its arena fix for the core's new other_dimension tag (main 11dd640, #103); the round's merged-up neoforge-1.21.11 (a908ddb) passes against the candidate jar"
+     }
+    ]
    },
    {
     "arg": "",
@@ -5444,5 +5458,5 @@
   "round_start": "2026-12-08T03:06:11Z",
   "schema": 1
  },
- "updated_at": "2026-12-08T15:09:35Z"
+ "updated_at": "2026-12-08T15:19:20Z"
 }
