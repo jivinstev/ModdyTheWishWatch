@@ -473,6 +473,63 @@ public final class PillarGameTest {
         helper.succeed();
     }
 
+    /**
+     * The same, end to end through a served wish (a watch button, a staged film wish): its plan's
+     * {@code summon minecraft:snow_golem} runs at the reveal's climax, the golem is hidden as it arrives, built from its
+     * parts in the running handoff, and shown at the lock with its AI. Nothing of the handoff is left.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 400)
+    public static void aServedSnowGolemIsBuiltFromItsPartsThenTakesOver(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();      // the classic pillar hides and assembles nothing (by design)
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        net.minecraft.server.level.ServerPlayer child = MockPlayerNetwork.inLevel(helper);
+        BlockPos here = helper.absolutePos(new BlockPos(1, 2, 1));
+        child.connection.teleport(here.getX() + 0.5, here.getY(), here.getZ() + 0.5, 0f, 0f);
+        BlockPos spot = helper.absolutePos(new BlockPos(5, 2, 5));
+        com.moddingfromamod.wish.Wish w = com.moddingfromamod.wish.Wish.create("snow golems",
+                com.moddingfromamod.wish.WishSource.PRESET, System.currentTimeMillis(), child.getUUID(),
+                child.getGameProfile().getName(), level.dimension().location().toString(),
+                child.getX(), child.getY(), child.getZ());
+        Mob[] golem = new Mob[1];
+        boolean[] sawHidden = new boolean[1], sawParts = new boolean[1];
+        MockPlayerNetwork.afterTest(helper, () -> {
+            if (golem[0] != null) {
+                golem[0].discard();
+            }
+            WishOrbs.drop(w.id());
+            Reveals.cut(w.id());
+            MockPlayerNetwork.remove(child);
+        });
+        com.moddingfromamod.wish.ServedFanfare.stageNext(child.getUUID(), spot, false);
+        com.moddingfromamod.wish.WishExecutor.submit(child, w,
+                new com.moddingfromamod.wish.CommandPlan(List.of("summon minecraft:snow_golem ~ ~ ~"), "Brr!", 1));
+        // what lives a few ticks is watched on every tick
+        helper.onEachTick(() -> {
+            for (Mob m : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(spot).inflate(4))) {
+                if ("minecraft:snow_golem".equals(Fx.typeId(m))) {
+                    golem[0] = m;
+                    sawHidden[0] |= SummonWatch.hidden(m);
+                }
+            }
+            sawParts[0] |= showing(level, w.id(), "minecraft:carved_pumpkin") > 0;
+        });
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(golem[0] != null && sawParts[0] && !SummonWatch.hidden(golem[0])
+                                && Fx.count(level, Fx.wishTag(w.id())) == 0,
+                        Component.literal("the served snow golem was never built and shown: golem " + (golem[0] != null)
+                                + ", parts " + sawParts[0] + ", displays " + Fx.count(level, Fx.wishTag(w.id())))))
+                .thenExecute(() -> {
+                    helper.assertTrue(sawHidden[0], Component.literal("the served golem was never hidden for its assembly"));
+                    helper.assertTrue(!golem[0].isNoAi() && !golem[0].isInvisible() && golem[0].isAlive(),
+                            Component.literal("the served golem did not take over with its own AI"));
+                })
+                .thenSucceed();
+    }
+
     // ---- two pillars at once -----------------------------------------------------------------------------------
 
     /**

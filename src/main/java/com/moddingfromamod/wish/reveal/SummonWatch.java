@@ -102,12 +102,15 @@ public final class SummonWatch {
     public static <T> T during(com.moddingfromamod.marshal.WishRun run, String tool, com.google.gson.JsonObject args,
                                java.util.function.Supplier<T> call) {
         boolean handOver = "give_items".equals(tool);
-        if (run == null || args == null || !WishOrbs.shown(run.wishId())
-                || !(handOver || ("run_command".equals(tool) && args.has("command")))) {
+        // Cheapest first, and never a pillar class without a world: a unit test's tool call (no server) must not load
+        // WishOrbs, whose blocks need a bootstrapped game.
+        var server = com.moddingfromamod.agent.AgentBridge.serverOrNull();
+        if (run == null || args == null || server == null
+                || !(handOver || ("run_command".equals(tool) && args.has("command")))
+                || !WishOrbs.shown(run.wishId())) {
             return call.get();
         }
         var spot = run.anchor();
-        var server = com.moddingfromamod.agent.AgentBridge.serverOrNull();
         ServerLevel level = spot == null || server == null ? null : WishOrbs.levelOf(server, spot.dimension());
         if (level == null) {
             return call.get();
