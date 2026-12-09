@@ -212,6 +212,9 @@ class PillarLookTest {
         assertTrue(PillarLook.rippleRadius(1, 0) < PillarLook.rippleRadius(0, 0), "ring 1 starts further in");
         assertTrue(PillarLook.rippleRadius(0, 6) < PillarLook.rippleRadius(0, 2), "rings travel inward");
         assertEquals(0, PillarLook.rippleLift(0, PillarLook.RIPPLE_CONV), 1e-9, "flat at the point for the hold");
+        assertEquals(1, PillarLook.rippleScale(0), 1e-9, "no size: the prototype's");
+        assertEquals(1, PillarLook.rippleScale(4), 1e-9, "never smaller than the prototype's");
+        assertEquals(2.6, PillarLook.rippleScale(200), 1e-9, "a huge event's is capped");
         assertTrue(PillarLook.RIPPLE_PULSE > PillarLook.RIPPLE_CONV && PillarLook.RIPPLE_END > PillarLook.RIPPLE_PULSE);
         assertTrue(3 * PillarLook.RIPPLE_PANES + 4 <= PillarLook.MAX_HANDOFF_DISPLAYS, "rings, core, bolt and beam in budget");
         // a held event is let out by the ripple's pulse long before EventCue's own cap

@@ -305,6 +305,15 @@ public final class PillarLook {
         return RIPPLE_R0 * Math.pow(1 - ph, 1.3) + 0.2;
     }
 
+    /**
+     * How big an event's ripple is, as a share of the prototype's ({@link #RIPPLE_R0}): an event of radius
+     * {@code radius} gets rings about as wide as itself, never smaller than the prototype's and at most 2.6 times it (a big
+     * wave's, 50 blocks off, read as a speck at the prototype's size). Pure.
+     */
+    public static double rippleScale(double radius) {
+        return Math.max(1, Math.min(2.6, radius / RIPPLE_R0));
+    }
+
     /** How high ripple ring {@code k} bobs over the point {@code t} ticks in (a wave passing through it). */
     public static double rippleLift(int k, int t) {
         double ph = (t / (double) RIPPLE_CONV + k / (double) RIPPLE_RINGS) % 1.0;

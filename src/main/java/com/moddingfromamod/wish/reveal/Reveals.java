@@ -61,7 +61,7 @@ import org.slf4j.LoggerFactory;
 @EventBusSubscriber(modid = ModdingFromAModMod.MODID)
 public final class Reveals {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(ModdingFromAModMod.MODID);
+    static final Logger LOGGER = LoggerFactory.getLogger(ModdingFromAModMod.MODID);
 
     /** Which reveal a kind of made thing gets. */
     public enum Look { BUILD, CREATURE, ITEM, EVENT, PICTURE, BURST }

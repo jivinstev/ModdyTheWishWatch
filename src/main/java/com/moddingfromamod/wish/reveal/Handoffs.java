@@ -533,6 +533,8 @@ final class Handoffs {
         EventCue.Cue cue;
         /** The handoff tick the bolt fired, or -1 while it is still looking for where its event begins. */
         int fired = -1;
+        /** How big the ripple is, as a share of the prototype's: an event's own size, never smaller ({@link PillarLook#rippleScale}). */
+        double scale = 1;
 
         Bolt(ServerLevel level, String tag, PillarPalette pal, double[] foot) {
             super(level, tag, pal, foot);
@@ -566,10 +568,14 @@ final class Handoffs {
                     return false;           // the event is not staged yet: it will be held for us when it is
                 }
                 var o = cue == null ? null : cue.event().origin();
+                scale = PillarLook.rippleScale(o == null ? 0 : o.radius());
                 ox = o != null ? o.x() : fx;
                 oy = o != null ? o.y() : fy + PillarLook.SKY_POINT;
                 oz = o != null ? o.z() : fz;
                 fired = age;
+                Reveals.LOGGER.info("[reveal] event bolt for wish {} fires to {} {} {} ({}, ripple x{})",
+                        wishId == null ? "-" : wishId.toString().substring(0, 8), Math.round(ox), Math.round(oy),
+                        Math.round(oz), o != null ? "where the event begins" : "over the pillar", String.format("%.1f", scale));
                 fire();
             }
             int b = age - fired;
@@ -624,14 +630,15 @@ final class Handoffs {
             if (t < PillarLook.RIPPLE_CONV) {
                 for (int n = 0; n < rings.size(); n++) {
                     int k = n / PANES, i = n % PANES;
-                    double r = PillarLook.rippleRadius(k, t + 1);
+                    double r = PillarLook.rippleRadius(k, t + 1) * scale;
                     double a = Math.PI * 2 * i / PANES + k * 0.4;
-                    Vector3f at = new Vector3f((float) (Math.cos(a) * r), (float) PillarLook.rippleLift(k, t + 1),
+                    Vector3f at = new Vector3f((float) (Math.cos(a) * r), (float) (PillarLook.rippleLift(k, t + 1) * scale),
                             (float) (Math.sin(a) * r));
-                    Fx.cubeAt(rings.get(n), at, 0.7f, 0.06f, 0.7f, new Quaternionf(), ease);
+                    float pane = (float) (0.7 * scale);
+                    Fx.cubeAt(rings.get(n), at, pane, 0.06f, pane, new Quaternionf(), ease);
                 }
                 if (t % 2 == 0) {
-                    Fx.particles(level, ParticleTypes.END_ROD, ox, oy, oz, p(6), 3, 0.2, 3, 0);
+                    Fx.particles(level, ParticleTypes.END_ROD, ox, oy, oz, p(6), 3 * scale, 0.2, 3 * scale, 0);
                 }
                 if (t % 8 == 0) {
                     level.playSound(null, ox, oy, oz, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 2f,
@@ -651,7 +658,8 @@ final class Handoffs {
                 return false;
             }
             if (t == PillarLook.RIPPLE_CONV + 1) {
-                Fx.cube(heart, 1.4f, 1.4f, 1.4f, new Quaternionf(), 12);
+                float h = (float) (1.4 * scale);
+                Fx.cube(heart, h, h, h, new Quaternionf(), 12);
                 return false;
             }
             if (t < PillarLook.RIPPLE_PULSE) {
@@ -664,7 +672,7 @@ final class Handoffs {
                 for (int n = 0; n < rings.size(); n++) {
                     double a = Math.PI * 2 * n / rings.size();
                     Fx.cubeAt(rings.get(n), new Vector3f((float) (Math.cos(a) * 0.4), 0f, (float) (Math.sin(a) * 0.4)),
-                            0.9f, 0.06f, 0.9f, new Quaternionf(), 0);
+                            (float) (0.9 * scale), 0.06f, (float) (0.9 * scale), new Quaternionf(), 0);
                 }
                 Fx.flash(level, ox, oy, oz, 1, 0);
                 Fx.particles(level, ParticleTypes.END_ROD, ox, oy, oz, p(48), 0.2, 0.2, 0.2, 0.5);
@@ -679,8 +687,9 @@ final class Handoffs {
             if (t == PillarLook.RIPPLE_PULSE + 1) {
                 for (int n = 0; n < rings.size(); n++) {
                     double a = Math.PI * 2 * n / rings.size();
-                    Fx.cubeAt(rings.get(n), new Vector3f((float) (Math.cos(a) * PillarLook.RIPPLE_OUT), 0f,
-                            (float) (Math.sin(a) * PillarLook.RIPPLE_OUT)), 0.9f, 0.06f, 0.9f, new Quaternionf(), 8);
+                    double out = PillarLook.RIPPLE_OUT * scale;
+                    Fx.cubeAt(rings.get(n), new Vector3f((float) (Math.cos(a) * out), 0f, (float) (Math.sin(a) * out)),
+                            (float) (0.9 * scale), 0.06f, (float) (0.9 * scale), new Quaternionf(), 8);
                 }
                 return false;
             }
