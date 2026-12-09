@@ -250,6 +250,30 @@ public final class VanillaRigAnimator {
     private static final Map<UUID, Live> LIVE = new ConcurrentHashMap<>();
 
     /**
+     * Rigs a reveal has taken over for a moment (the creature handoff flies their parts in and locks them): the
+     * animator neither poses, moves nor ticks them while they are here, so it never writes over a part in flight.
+     */
+    private static final java.util.Set<UUID> HELD = ConcurrentHashMap.newKeySet();
+
+    /** Stop driving this carrier's rig until {@link #release}: its parts are someone else's for now. */
+    public static void hold(UUID carrier) {
+        if (carrier != null) {
+            HELD.add(carrier);
+        }
+    }
+
+    /** Drive it again from the next tick. Safe for a carrier never held. */
+    public static void release(UUID carrier) {
+        if (carrier != null) {
+            HELD.remove(carrier);
+        }
+    }
+
+    public static boolean held(UUID carrier) {
+        return carrier != null && HELD.contains(carrier);
+    }
+
+    /**
      * <b>The print of the geometry a species would be rigged from RIGHT NOW</b> — the same parts,
      * scale and clips {@link #rebuildIfRewished} would spawn with, so a rig built from them and a
      * check made against them can only disagree when the species really changed.
@@ -307,6 +331,7 @@ public final class VanillaRigAnimator {
     /** Stop driving one. Called by the reaper; also safe to call for a creature never driven. */
     public static void forget(UUID carrier) {
         LIVE.remove(carrier);
+        HELD.remove(carrier);
         RigInstincts.forget(carrier);
         RigPowers.forget(carrier);
         RigVoice.forget(carrier);
@@ -872,6 +897,9 @@ public final class VanillaRigAnimator {
                 CreatureLife.forget(entry.getKey());
                 live.rig.discardProxies();
                 continue;
+            }
+            if (HELD.contains(entry.getKey())) {
+                continue;           // a reveal is flying its parts: it puts them back before it lets go
             }
             try {
                 if (rebuildIfRewished(entry.getKey(), live, base)) {

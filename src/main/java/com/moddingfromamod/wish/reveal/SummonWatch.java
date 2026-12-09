@@ -16,12 +16,12 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * <b>A real mob summoned for a wish waits, hidden, for its own assembly</b>.
+ * <b>A real mob summoned for a wish waits, hidden, for the creature handoff's lock</b>.
  *
- * <p>The Apprentice's snow golems are {@code summon minecraft:snow_golem} commands, run by {@code run_command} (a
- * Builder make, the Magician) or by a served wish's plan at its reveal's climax. In the evolved look the golem must be
- * BUILT in front of him (two snow blocks and a carved pumpkin, orbiting and locking) and then the real
- * {@code minecraft:snow_golem} takes over with its own AI. So while a wish's summon runs, its pillar arms a watch at
+ * <p>A wish can summon plain mobs ({@code summon minecraft:pig}), run by {@code run_command} (a Builder make, the
+ * Magician) or by a served wish's plan at its reveal's climax. In the evolved look the mob must not stand there before
+ * the handoff's shards have orbited and closed in; it appears at the lock and takes over with its own AI. Every kind
+ * of mob is treated the same. So while a wish's summon runs, its pillar arms a watch at
  * its spot: a mob of a type the commands summon that joins fresh within {@link #REACH} blocks is hidden (invisible,
  * no AI, silent) and handed to the creature handoff ({@link Reveals#arrived}), which shows it at the lock.
  *
@@ -45,8 +45,6 @@ public final class SummonWatch {
     }
 
     private static final Map<UUID, Watch> ARMED = new ConcurrentHashMap<>();
-    /** What each served wish's plan will summon (its parts are known before the mob exists). */
-    private static final Map<UUID, List<String>> EXPECTED = new ConcurrentHashMap<>();
     /** Each hidden mob: its world and the tick by which it is shown anyway. */
     private record Hidden(ServerLevel level, long until) {
     }
@@ -79,19 +77,12 @@ public final class SummonWatch {
         if (wishId == null || types.isEmpty() || !PillarLook.evolved()) {
             return;
         }
-        EXPECTED.put(wishId, List.copyOf(types));
         arm(wishId, owner, level, x, y, z, commands);
-    }
-
-    /** What this served wish's plan summons (the parts of its creature handoff), or empty. */
-    static List<String> expected(UUID wishId) {
-        return wishId == null ? List.of() : EXPECTED.getOrDefault(wishId, List.of());
     }
 
     public static void disarm(UUID wishId) {
         if (wishId != null) {
             ARMED.remove(wishId);
-            EXPECTED.remove(wishId);
         }
     }
 
@@ -349,6 +340,5 @@ public final class SummonWatch {
         }
         HIDDEN.clear();
         ARMED.clear();
-        EXPECTED.clear();
     }
 }
