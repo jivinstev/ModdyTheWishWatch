@@ -30,8 +30,13 @@ public final class Fx {
     /** How far a client draws them, as a multiple of the entity distance (1 = 64 blocks). */
     public static final float FAR = 4f;
 
-    /** Ticks a client takes to glide to a new position: 2 keeps a 2-tick update smooth. */
-    public static final int GLIDE = 2;
+    /** The ease for a display moved or reposed every {@code every} server ticks: always longer than the gap ({@link FxGlide}). */
+    public static int easeFor(int every) {
+        return FxGlide.easeFor(every);
+    }
+
+    /** Ticks a client takes to glide to a new position, for a display moved every tick (a reveal steps every tick). */
+    public static final int GLIDE = FxGlide.easeFor(1);
 
     private Fx() {
     }
@@ -117,12 +122,28 @@ public final class Fx {
      * {@code back} away from the viewer so layered beams do not flicker against each other.
      */
     public static void beamPose(Entity d, float width, float height, float back) {
+        beamAt(d, 0f, width, height, back, 0);
+    }
+
+    /**
+     * As {@link #beamPose}, standing {@code footY} above the display's position and eased over {@code ease} ticks: a
+     * beam that rises, snaps down from the sky, flares, shrinks to a point or fires up as a bolt.
+     */
+    public static void beamAt(Entity d, float footY, float width, float height, float back, int ease) {
         if (d == null) {
             return;
         }
         float sx = width / BEAM_UNIT_W;
-        pose(d, new Transformation(new Vector3f(-BEAM_OFF_X * sx, 0f, -back), new Quaternionf(),
-                new Vector3f(sx, height / BEAM_UNIT_H, 1f), new Quaternionf()), 0);
+        pose(d, new Transformation(new Vector3f(-BEAM_OFF_X * sx, footY, -back), new Quaternionf(),
+                new Vector3f(sx, height / BEAM_UNIT_H, 1f), new Quaternionf()), ease);
+    }
+
+    /** Set how long a display glides to each new position ({@code teleport_duration}); see {@link #easeFor}. */
+    public static void glide(Entity d, int ticks) {
+        if (d instanceof net.minecraft.world.entity.Display) {
+            ((com.moddingfromamod.mixin.DisplayPoseInvoker) d).moddingfromamod$setPosRotInterpolationDuration(
+                    Math.max(0, Math.min(59, ticks)));
+        }
     }
 
     /** A space's background sits half a pixel right of centre; this pulls it back, per unit of scale. */
@@ -134,6 +155,11 @@ public final class Fx {
      * Zero length or width hides it.
      */
     public static void ribbon(Entity d, Vector3f a, Vector3f b, float width, float twist) {
+        ribbon(d, a, b, width, twist, 0);
+    }
+
+    /** As {@link #ribbon}, eased over {@code ease} ticks (a strip that draws itself out). */
+    public static void ribbon(Entity d, Vector3f a, Vector3f b, float width, float twist, int ease) {
         if (d == null) {
             return;
         }
@@ -141,7 +167,7 @@ public final class Fx {
         float len = dir.length();
         if (len < 1e-3f || width <= 0f) {
             pose(d, new Transformation(new Vector3f(a), new Quaternionf(), new Vector3f(0f, 0f, 0f),
-                    new Quaternionf()), 0);
+                    new Quaternionf()), ease);
             return;
         }
         float sx = width / BEAM_UNIT_W;
@@ -149,7 +175,7 @@ public final class Fx {
                 .rotateY(twist);
         Vector3f shift = new Quaternionf(turn).transform(new Vector3f(-BEAM_OFF_X * sx, 0f, 0f));
         pose(d, new Transformation(new Vector3f(a).add(shift), turn, new Vector3f(sx, len / BEAM_UNIT_H, 1f),
-                new Quaternionf()), 0);
+                new Quaternionf()), ease);
     }
 
     // ---- the evolved pillar's pieces. Every call that differs between Minecraft versions (a block or entity
@@ -282,6 +308,18 @@ public final class Fx {
         CompoundTag tag = com.moddingfromamod.compat.EntityNbt.save(e);
         var lookup = e.level().holderLookup(net.minecraft.core.registries.Registries.BLOCK);
         return tag.getCompound("block_state").map(s -> NbtUtils.readBlockState(lookup, s)).orElse(null);
+    }
+
+    /**
+     * Send {@code count} particles, or none at all when {@code count} is 0 or less. A count that comes from a spent
+     * budget is 0, and {@code sendParticles} with 0 sends ONE particle flung at {@code speed} in a direction (the
+     * vanilla meaning of a zero count): every budgeted burst goes through here.
+     */
+    public static void particles(ServerLevel level, net.minecraft.core.particles.ParticleOptions type, double x, double y,
+                                 double z, int count, double dx, double dy, double dz, double speed) {
+        if (count > 0) {
+            level.sendParticles(type, x, y, z, count, dx, dy, dz, speed);
+        }
     }
 
     /** The white flash: white on 1.21.8 (its only colour), which is what the commit wants anyway. */

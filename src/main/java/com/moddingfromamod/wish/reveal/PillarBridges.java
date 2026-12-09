@@ -48,6 +48,8 @@ public final class PillarBridges {
         final PillarLook.Budget budget = new PillarLook.Budget();
         /** Its strips were taken from {@link FxBudget#SHARED} (else it is motes only). */
         boolean granted;
+        /** The span its strips were last posed to: a pose is only sent when it changes. */
+        Vector3f posed;
 
         Drawn(ServerLevel level) {
             this.level = level;
@@ -150,7 +152,7 @@ public final class PillarBridges {
             Drawn d = DRAWN.remove(k);
             if (d != null && !d.parts.isEmpty()) {
                 Entity first = d.parts.get(0);
-                d.level.sendParticles(ParticleTypes.END_ROD, first.getX(), first.getY(), first.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
+                Fx.particles(d.level, ParticleTypes.END_ROD, first.getX(), first.getY(), first.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
             }
             take(d);
         }
@@ -206,8 +208,10 @@ public final class PillarBridges {
             for (int i = 0; i < PillarLook.BRIDGE_DISPLAYS; i++) {
                 int rgb = i < 2 ? a.rgb() : b.rgb();
                 Entity e = Fx.band(d.level, a.x(), a.y(), a.z(), Fx.FAR, tag, 0xE6000000 | (rgb & 0xFFFFFF));
+                Fx.glide(e, Fx.easeFor(2));          // bridges are stepped every other tick
                 Fx.ribbon(e, new Vector3f(), new Vector3f(), 0f, 0f);
                 d.parts.add(e);
+                d.posed = null;
             }
         }
         Entity anchor = d.parts.isEmpty() ? null : d.parts.get(0);
@@ -221,20 +225,31 @@ public final class PillarBridges {
         }
         double f = Math.min(1.0, (now - br.born) / (double) PillarLook.BRIDGE_DRAW);
         Vector3f to = new Vector3f((float) ((b.x() - a.x()) * f), (float) ((b.y() - a.y()) * f), (float) ((b.z() - a.z()) * f));
-        for (int i = 0; i < d.parts.size(); i++) {
-            float lift = i < 2 ? 0.12f : -0.12f;
-            Fx.ribbon(d.parts.get(i), new Vector3f(0, lift, 0), new Vector3f(to).add(0, lift, 0), 0.2f,
-                    (float) (i % 2 == 0 ? 0 : Math.PI / 2));
-        }
-        if (now % 4 == 0) {
-            int n = 8;
-            for (int k = 0; k <= n; k++) {
-                double t = f * k / n;
-                double x = a.x() + (b.x() - a.x()) * t, y = a.y() + (b.y() - a.y()) * t, z = a.z() + (b.z() - a.z()) * t;
-                Fx.dust(d.level, a.rgb(), 1.4f, x, y + 0.12, z, d.budget.take(now, 2), 0.03, 0.03, 0.03);
-                Fx.dust(d.level, b.rgb(), 1.4f, x, y - 0.12, z, d.budget.take(now, 2), 0.03, 0.03, 0.03);
+        // drawn out with an ease longer than the gap between two bridge ticks, so it grows without halting (FxGlide);
+        // once it spans the gap nothing is re-sent (a resent pose would restart the client's ease)
+        if (d.posed == null || d.posed.distanceSquared(to) > 1e-6f) {
+            for (int i = 0; i < d.parts.size(); i++) {
+                float lift = i < 2 ? 0.12f : -0.12f;
+                Fx.ribbon(d.parts.get(i), new Vector3f(0, lift, 0), new Vector3f(to).add(0, lift, 0), 0.2f,
+                        (float) (i % 2 == 0 ? 0 : Math.PI / 2), Fx.easeFor(2));
             }
-            d.level.sendParticles(ParticleTypes.END_ROD, a.x() + (b.x() - a.x()) * f * 0.5, a.y() + (b.y() - a.y()) * f * 0.5,
+            d.posed = new Vector3f(to);
+        }
+        // its motes, for whoever cannot see the bands (a Bedrock player): a few bursts spread ALONG the bridge, not a
+        // dotted line of single puffs. Every BRIDGE_MOTE_EVERY ticks, BRIDGE_BURSTS bursts per colour and one end rod:
+        // about 12 packets a second (it was ~95: 18 two-particle dust calls and an end rod every 4 ticks)
+        if (now % PillarLook.BRIDGE_MOTE_EVERY == 0) {
+            double sx = Math.abs(b.x() - a.x()) * f, sz = Math.abs(b.z() - a.z()) * f, sy = Math.abs(b.y() - a.y()) * f;
+            double spread = 0.5 / PillarLook.BRIDGE_BURSTS;          // each burst covers its share of the span
+            for (int k = 0; k < PillarLook.BRIDGE_BURSTS; k++) {
+                double t = f * (k + 0.5) / PillarLook.BRIDGE_BURSTS;
+                double x = a.x() + (b.x() - a.x()) * t, y = a.y() + (b.y() - a.y()) * t, z = a.z() + (b.z() - a.z()) * t;
+                Fx.dust(d.level, a.rgb(), 1.4f, x, y + 0.12, z, d.budget.take(now, PillarLook.BRIDGE_MOTES), sx * spread,
+                        0.03 + sy * spread, sz * spread);
+                Fx.dust(d.level, b.rgb(), 1.4f, x, y - 0.12, z, d.budget.take(now, PillarLook.BRIDGE_MOTES), sx * spread,
+                        0.03 + sy * spread, sz * spread);
+            }
+            Fx.particles(d.level, ParticleTypes.END_ROD, a.x() + (b.x() - a.x()) * f * 0.5, a.y() + (b.y() - a.y()) * f * 0.5,
                     a.z() + (b.z() - a.z()) * f * 0.5, d.budget.take(now, 1), 0, 0, 0, 0);
         }
     }

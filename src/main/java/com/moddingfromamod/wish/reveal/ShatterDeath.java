@@ -317,7 +317,8 @@ public final class ShatterDeath {
             }
             d.addTag(Fx.TAG);
             d.addTag(s.tag);
-            ((DisplayPoseInvoker) d).moddingfromamod$setPosRotInterpolationDuration(ShatterPlan.STEP);
+            // eased for longer than the gap between two steps, so a part never halts between them (FxGlide)
+            ((DisplayPoseInvoker) d).moddingfromamod$setPosRotInterpolationDuration(FxGlide.easeFor(ShatterPlan.STEP));
             ShatterPlan.Part m = new ShatterPlan.Part(d.getX(), d.getY(), d.getZ(),
                     ShatterPlan.launch(tier, v.ox(), v.oy(), v.oz(), i + 1));
             // the part's own centre sits oy over the display's feet: it rests when that centre is on the ground
@@ -423,7 +424,7 @@ public final class ShatterDeath {
                 bounced |= ShatterPlan.step(p.motion, s.medium, p.floorY, ShatterPlan.STEP);
                 Quaternionf turn = new Quaternionf().fromAxisAngleRad((float) p.axis[0], (float) p.axis[1],
                         (float) p.axis[2], (float) (p.spin * (life + ShatterPlan.STEP)));
-                pose(d, p.translation, turn.mul(p.left), p.scale, p.right, ShatterPlan.STEP);
+                pose(d, p.translation, turn.mul(p.left), p.scale, p.right, FxGlide.easeFor(ShatterPlan.STEP));
             }
             d.snapTo(p.motion.x, p.motion.y, p.motion.z, d.getYRot(), d.getXRot());
         }

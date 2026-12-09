@@ -125,11 +125,15 @@ public final class WishOrbs {
         long born = Long.MIN_VALUE;
         boolean snapped;
         long lastRing = Long.MIN_VALUE;
-        /** The plan steps done when last drawn, so a step past the fifth ring still shows (a pulse). */
+        /** The tick its beam started to rise or snap (the Magician's rings stack from then). */
+        long risen = Long.MIN_VALUE;
+        /** The plan steps done when last drawn, so each step done sends a pulse up the rings. */
         int lastDone = -1;
+        /** The tick the last plan-step pulse started at the foot ({@code MIN_VALUE}: none yet). */
+        long pulse = Long.MIN_VALUE;
         /** It stands for a live run (not a pin or a test): a run that then fails fizzles. */
         boolean fromRun;
-        /** Displays of this pillar taken from {@link FxBudget#SHARED}, given back when it is taken down. */
+        /** Displays of this pillar taken from {@link FxBudget#PILLARS}, given back when it is taken down. */
         int granted;
         /** This pillar's particle allowance (the evolved pillar's speed budget). */
         final PillarLook.Budget budget = new PillarLook.Budget();
@@ -298,6 +302,7 @@ public final class WishOrbs {
         AWAY.clear();
         RELEASED.clear();
         FxBudget.SHARED.reset();     // everything of a wish's light is swept below: nothing is held
+        FxBudget.PILLARS.reset();
         Reveals.clear();
         PillarBridges.clear();
         SummonWatch.clear();
@@ -743,7 +748,7 @@ public final class WishOrbs {
             float hx = (float) Math.cos(a) * OrbShape.STAR / 2, hz = (float) Math.sin(a) * OrbShape.STAR / 2;
             float y = 0.05f + k * 0.01f;
             Fx.ribbon(o.pillar.get(3 + k), new Vector3f(-hx, y, -hz), new Vector3f(hx, y, hz), OrbShape.STAR,
-                    (float) (Math.PI / 2));
+                    (float) (Math.PI / 2), Fx.easeFor(2));       // eased past the next pillar tick (FxGlide)
         }
 
         Vector3f[] at = new Vector3f[o.helix.size()];
@@ -752,7 +757,7 @@ public final class WishOrbs {
             at[k] = new Vector3f((float) p[0], (float) p[1], (float) p[2]);
             Quaternionf spin = new Quaternionf().rotationXYZ((float) (now * 0.05 + k), (float) (now * 0.07), 0f);
             Fx.cubeAt(o.helix.get(k), at[k], OrbShape.HELIX_BLOCK, OrbShape.HELIX_BLOCK, OrbShape.HELIX_BLOCK,
-                    spin, 2);
+                    spin, Fx.easeFor(2));
         }
 
         // Arcs: re-drawn every fourth tick to new blocks, so they flicker rather than glide. Each runs
@@ -806,7 +811,7 @@ public final class WishOrbs {
         o.helix.clear();
         o.arcs.clear();
         o.rings.clear();
-        FxBudget.SHARED.giveBack(o.granted);
+        FxBudget.PILLARS.giveBack(o.granted);
         o.granted = 0;
     }
 

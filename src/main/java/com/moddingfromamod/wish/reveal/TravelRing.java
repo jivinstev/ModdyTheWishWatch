@@ -490,7 +490,7 @@ public final class TravelRing {
             }
             // round his feet, following him if he steps; a long wait (an unloaded landing) shimmers
             moveRing(t.dep, t.dx, footY + TravelPlan.DROPPED_HEIGHT, t.dz, TravelPlan.RING_RADIUS,
-                    a == TravelPlan.DROP ? TravelPlan.GLIDE : 2);
+                    a == TravelPlan.DROP ? TravelPlan.GLIDE : FxGlide.easeFor(2));
             if (a > TravelPlan.GO && a % 4 == 0) {
                 particles(t.from, ParticleTypes.END_ROD, t.dx, footY + 0.6, t.dz, 4, 0.5, 0.4, 0.5, 0.01);
             }
@@ -522,7 +522,7 @@ public final class TravelRing {
                     TravelPlan.ARRIVAL_LEAD - TravelPlan.ARRIVAL_DROP_AFTER);
         } else if (t.follow != null && a > start && a % 2 == 0) {
             double y = a < start + TravelPlan.ARRIVAL_DROP_AFTER ? TravelPlan.ARRIVAL_HEIGHT : TravelPlan.DROPPED_HEIGHT;
-            moveRing(t.arr, t.tx, t.ty + y, t.tz, TravelPlan.RING_RADIUS, 2);   // it follows the target
+            moveRing(t.arr, t.tx, t.ty + y, t.tz, TravelPlan.RING_RADIUS, FxGlide.easeFor(2));   // it follows the target
         }
     }
 

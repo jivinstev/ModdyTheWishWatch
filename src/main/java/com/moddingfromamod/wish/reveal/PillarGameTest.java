@@ -67,47 +67,58 @@ public final class PillarGameTest {
         return n;
     }
 
-    private static Entity columnOf(ServerLevel level, UUID wish, String glass) {
+    /** The text display of {@code wish} whose background is exactly {@code argb} (a band of light), or null. */
+    private static Entity lightOf(ServerLevel level, UUID wish, int argb) {
         for (Entity e : level.getAllEntities()) {
-            if (Fx.has(e, Fx.wishTag(wish)) && e instanceof Display.BlockDisplay) {
-                var s = Fx.shownState(e);
-                if (s != null && glass.equals(String.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock())))) {
-                    CompoundTag t = com.moddingfromamod.compat.EntityNbt.save(e).getCompound("transformation").orElse(new CompoundTag());
-                    var scale = t.getList("scale").orElse(null);
-                    if (scale != null && scale.size() == 3 && Math.abs(scale.getFloat(0).orElse(0f) - PillarLook.COLUMN_W) < 1e-3) {
-                        return e;
-                    }
-                }
+            if (Fx.has(e, Fx.wishTag(wish)) && e.isAlive() && e instanceof Display.TextDisplay
+                    && com.moddingfromamod.compat.EntityNbt.save(e).getIntOr("background", 0) == argb) {
+                return e;
             }
         }
         return null;
     }
 
-    private static float heightOf(Entity column) {
-        CompoundTag t = com.moddingfromamod.compat.EntityNbt.save(column).getCompound("transformation").orElse(new CompoundTag());
-        return t.getList("scale").map(l -> l.getFloat(1).orElse(-1f)).orElse(-1f);
+    /** The evolved pillar's glow beam in {@code pal}'s colour (its core is {@link #coreOf}). */
+    private static Entity columnOf(ServerLevel level, UUID wish, PillarPalette pal) {
+        return lightOf(level, wish, PillarLook.glowArgb(pal));
+    }
+
+    private static Entity coreOf(ServerLevel level, UUID wish, PillarPalette pal) {
+        return lightOf(level, wish, PillarLook.coreArgb(pal));
+    }
+
+    /** How tall a band of light stands, in blocks. */
+    private static float heightOf(Entity beam) {
+        CompoundTag t = com.moddingfromamod.compat.EntityNbt.save(beam).getCompound("transformation").orElse(new CompoundTag());
+        return t.getList("scale").map(l -> l.getFloat(1).orElse(-1f)).orElse(-1f) * Fx.BEAM_UNIT_H;
     }
 
     // ---- timing --------------------------------------------------------------------------------------------------
 
-    /** The Apprentice: a beam that snaps down from a sliver, then three rings of eight click on, all within 0.4 s. */
+    /**
+     * The Apprentice: a beam of light that snaps down from a sliver in the sky to its full height (into the sky, no end
+     * partway up), then three rings of eight click on, all within 0.4 s; its displays come from the pillars' own
+     * allowance.
+     */
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
     public static void theApprenticeSnapsAndThreeRingsClickOn(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         UUID wish = UUID.randomUUID();
         double[] c = at(helper, 2, 1, 2);
-        String glass = PillarLook.glassOf(PillarPalette.CYAN);
         MockPlayerNetwork.afterTest(helper, () -> WishOrbs.drop(wish));
-        int heldBefore = FxBudget.SHARED.displays();
+        int heldBefore = FxBudget.PILLARS.displays();
         WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 1, 0f, 0, PillarLook.Style.EVOLVED,
                 PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
-        helper.assertTrue(WishOrbs.displays(wish) == 3, Component.literal("a fresh pillar is a far beam, a column and its core; saw "
+        helper.assertTrue(WishOrbs.displays(wish) == 3, Component.literal("a fresh pillar is a far beam, a glow and a core; saw "
                 + WishOrbs.displays(wish)));
-        Entity col = columnOf(level, wish, glass);
-        helper.assertTrue(col != null && heightOf(col) == 0f, Component.literal("the Apprentice's beam starts as a sliver"));
+        Entity col = columnOf(level, wish, PillarPalette.CYAN), core = coreOf(level, wish, PillarPalette.CYAN);
+        helper.assertTrue(col != null && core != null && heightOf(col) == 0f,
+                Component.literal("the Apprentice's beam starts as a sliver of light"));
         WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 1, 0f, 2, PillarLook.Style.EVOLVED,
                 PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
-        helper.assertTrue(heightOf(col) == PillarLook.COLUMN_H, Component.literal("the beam did not snap down: " + heightOf(col)));
+        helper.assertTrue(Math.abs(heightOf(col) - PillarLook.FAR_H) < 1e-3 && Math.abs(heightOf(core) - PillarLook.FAR_H) < 1e-3,
+                Component.literal("the beam did not snap down the whole height of the sky beam: " + heightOf(col) + ", "
+                        + heightOf(core)));
         WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 1, 0f, 4, PillarLook.Style.EVOLVED,
                 PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
         helper.assertTrue(WishOrbs.displays(wish) == 3 + PillarLook.APP_TILES,
@@ -123,22 +134,23 @@ public final class PillarGameTest {
         }
         helper.assertTrue(WishOrbs.displays(wish) == full, Component.literal("an Apprentice pillar grew while it waited"));
         helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == full, Component.literal("displays outside the pillar's own list"));
-        helper.assertTrue(FxBudget.SHARED.displays() - heldBefore == full,
-                Component.literal("the pillar's displays are not counted in the shared FxBudget: "
-                        + (FxBudget.SHARED.displays() - heldBefore) + " of " + full));
+        helper.assertTrue(FxBudget.PILLARS.displays() - heldBefore == full,
+                Component.literal("the pillar's displays are not counted in the pillars' allowance: "
+                        + (FxBudget.PILLARS.displays() - heldBefore) + " of " + full));
         WishOrbs.drop(wish);
         helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == 0, Component.literal("a dropped pillar left displays"));
-        helper.assertTrue(FxBudget.SHARED.displays() == heldBefore,
-                Component.literal("a dropped pillar did not give its displays back to the shared FxBudget"));
+        helper.assertTrue(FxBudget.PILLARS.displays() == heldBefore,
+                Component.literal("a dropped pillar did not give its displays back to the pillars' allowance"));
         helper.succeed();
     }
 
     /**
-     * The Magician: the column rises slowly; one glyph ring per plan step, a ring at a time, never more than five;
-     * and it keeps turning for as long as the wait lasts (a 40 s wait and far longer), within the budget.
+     * The Magician: the beam rises slowly into the sky while ten rings of glyphs stack up it from the foot, a ring at a
+     * time, whatever his plan says; never more than ten; each plan step done sends a pulse up (the glyphs swell as it
+     * passes); and it keeps turning for as long as the wait lasts (a 40 s wait and far longer), within the budget.
      */
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
-    public static void theMagiciansRingsStackOnePerStepAndTurnForAnyWait(GameTestHelper helper) {
+    public static void theMagiciansColumnFillsWithTurningGlyphRingsAndPulsesEachStep(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         UUID wish = UUID.randomUUID();
         double[] c = at(helper, 2, 1, 2);
@@ -147,29 +159,43 @@ public final class PillarGameTest {
         long t = 0;
         WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 4, 0f, t, PillarLook.Style.EVOLVED,
                 PillarLook.Character.MAGICIAN, null, violet);
-        for (t = 2; t <= 40; t += 2) {
+        WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 4, 0f, t += 2, PillarLook.Style.EVOLVED,
+                PillarLook.Character.MAGICIAN, null, violet);
+        helper.assertTrue(glyphs(level, wish) == PillarLook.GLYPHS,
+                Component.literal("as the beam starts to rise: one glyph ring; saw " + glyphs(level, wish) + " glyphs"));
+        WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 4, 0f, t += 2, PillarLook.Style.EVOLVED,
+                PillarLook.Character.MAGICIAN, null, violet);
+        helper.assertTrue(glyphs(level, wish) <= 2 * PillarLook.GLYPHS, Component.literal("rings stack one at a time"));
+        // the plan has not moved, yet the column fills: all ten rings by the time the beam has risen
+        for (; t <= 2 + PillarLook.MAG_RISE; t += 2) {
             WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 4, 0f, t, PillarLook.Style.EVOLVED,
                     PillarLook.Character.MAGICIAN, null, violet);
         }
-        helper.assertTrue(glyphs(level, wish) == PillarLook.GLYPHS,
-                Component.literal("on the first step: one glyph ring; saw " + glyphs(level, wish) + " glyphs"));
-        // two steps done: three rings, a ring at a time
-        WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 4, 0.5f, t += 2, PillarLook.Style.EVOLVED,
+        helper.assertTrue(glyphs(level, wish) == PillarLook.MAG_RINGS * PillarLook.GLYPHS,
+                Component.literal("the column is not full of rings once the beam has risen; saw "
+                        + glyphs(level, wish) / PillarLook.GLYPHS + " rings"));
+        Entity col = columnOf(level, wish, violet);
+        helper.assertTrue(col != null && Math.abs(heightOf(col) - PillarLook.FAR_H) < 1e-3,
+                Component.literal("the beam does not reach into the sky beam: " + (col == null ? "none" : heightOf(col))));
+        // a step done: a pulse runs up; the bottom ring swells first
+        WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 4, 0.25f, t += 2, PillarLook.Style.EVOLVED,
                 PillarLook.Character.MAGICIAN, null, violet);
-        helper.assertTrue(glyphs(level, wish) == 2 * PillarLook.GLYPHS, Component.literal("rings stack one at a time"));
-        for (int i = 0; i < 20; i++) {
-            WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 4, 0.5f, t += 2, PillarLook.Style.EVOLVED,
-                    PillarLook.Character.MAGICIAN, null, violet);
+        float swell = 0f;
+        for (Entity e : level.getAllEntities()) {
+            if (Fx.has(e, Fx.wishTag(wish)) && Fx.has(e, Fx.GLYPH)) {
+                CompoundTag tf = com.moddingfromamod.compat.EntityNbt.save(e).getCompound("transformation").orElse(new CompoundTag());
+                swell = Math.max(swell, tf.getList("scale").map(l -> l.getFloat(0).orElse(0f)).orElse(0f));
+            }
         }
-        helper.assertTrue(glyphs(level, wish) == 3 * PillarLook.GLYPHS, Component.literal("two steps done: three rings; saw "
-                + glyphs(level, wish) / PillarLook.GLYPHS));
-        // eight steps, all done: five rings, never a sixth; and a 40 s and a 5 min wait keep turning
+        helper.assertTrue(swell > PillarLook.GLYPH_SCALE * 1.05f,
+                Component.literal("a plan step done sent no pulse up the glyphs: the largest glyph is " + swell));
+        // eight steps, all done; a 40 s and a 5 min wait keep turning, never a ring more
         Entity probe = null;
         CompoundTag before = null;
         for (int i = 0; i < 3000; i++) {
             WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 8, 1f, t += 2, PillarLook.Style.EVOLVED,
                     PillarLook.Character.MAGICIAN, null, violet);
-            if (i == 2900 && t % 4 == 0) {
+            if (i == 2900) {
                 for (Entity e : level.getAllEntities()) {
                     if (Fx.has(e, Fx.wishTag(wish)) && Fx.has(e, Fx.GLYPH)) {
                         probe = e;
@@ -180,7 +206,7 @@ public final class PillarGameTest {
             }
         }
         helper.assertTrue(glyphs(level, wish) == PillarLook.MAG_RINGS * PillarLook.GLYPHS,
-                Component.literal("a long plan shows five rings, never more; saw " + glyphs(level, wish) / PillarLook.GLYPHS));
+                Component.literal("a long wait shows ten rings, never more; saw " + glyphs(level, wish) / PillarLook.GLYPHS));
         helper.assertTrue(WishOrbs.displays(wish) <= PillarLook.MAX_PILLAR_DISPLAYS,
                 Component.literal("over the budget: " + WishOrbs.displays(wish)));
         helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == WishOrbs.displays(wish),
@@ -188,9 +214,12 @@ public final class PillarGameTest {
         if (probe != null && before != null) {
             CompoundTag after = com.moddingfromamod.compat.EntityNbt.save(probe).getCompound("transformation").orElse(null);
             helper.assertTrue(after != null && !after.equals(before), Component.literal("after 5 minutes the glyph rings stopped turning"));
+            int ease = com.moddingfromamod.compat.EntityNbt.save(probe).getIntOr("interpolation_duration", 0);
+            helper.assertTrue(ease > PillarLook.MAG_POSE_EVERY, Component.literal("a glyph is eased over " + ease
+                    + " ticks but reposed every " + PillarLook.MAG_POSE_EVERY + ": it would halt between poses"));
         }
-        helper.assertTrue(columnOf(level, wish, PillarLook.glassOf(violet)) != null,
-                Component.literal("the column is the wisher's glass (violet), never recoloured"));
+        helper.assertTrue(columnOf(level, wish, violet) != null && coreOf(level, wish, violet) != null,
+                Component.literal("the beam is the wisher's colour (violet), never recoloured"));
         WishOrbs.drop(wish);
         helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == 0, Component.literal("a dropped pillar left displays"));
         helper.succeed();
@@ -219,13 +248,13 @@ public final class PillarGameTest {
             WishOrbs.showForTest(level, evolved, e[0], e[1], e[2], 4, 0.5f, t, PillarLook.Style.EVOLVED,
                     PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
         }
-        helper.assertTrue(glyphs(level, classic) == 0 && columnOf(level, classic, "minecraft:light_blue_stained_glass") == null
+        helper.assertTrue(glyphs(level, classic) == 0 && columnOf(level, classic, PillarPalette.CYAN) == null
                         && showing(level, classic, "minecraft:light_blue_stained_glass") == 0,
                 Component.literal("the classic pillar drew the evolved one's pieces"));
         helper.assertTrue(showing(level, classic, "minecraft:glowstone") > 0,
                 Component.literal("the classic pillar's helix is missing"));
-        helper.assertTrue(showing(level, evolved, "minecraft:sea_lantern") == 1,
-                Component.literal("the evolved pillar has no bright core"));
+        helper.assertTrue(coreOf(level, evolved, PillarPalette.CYAN) != null && showing(level, evolved, "minecraft:sea_lantern") == 0,
+                Component.literal("the evolved pillar has no bright core of light (or still the solid one)"));
         helper.assertTrue(showing(level, evolved, "minecraft:glowstone") == 0,
                 Component.literal("the evolved pillar drew the classic helix"));
         // the reveal follows the pillar it took: the classic summoning circle, or the evolved commit
@@ -235,7 +264,7 @@ public final class PillarGameTest {
         Reveals.tick(level.getServer());
         helper.assertTrue(showing(level, classic, "minecraft:gold_block") > 0 && showing(level, classic, "minecraft:sea_lantern") == 0,
                 Component.literal("a classic pillar's reveal was not the classic summoning circle"));
-        helper.assertTrue(showing(level, evolved, "minecraft:sea_lantern") == 1,
+        helper.assertTrue(coreOf(level, evolved, PillarPalette.CYAN) != null,
                 Component.literal("an evolved pillar's reveal did not start with the commit"));
         Reveals.cut(classic);
         Reveals.cut(evolved);

@@ -286,7 +286,9 @@ public final class ServedFanfare {
                 }
             }
             case HANDOFF -> {
-                if (f.age++ >= FanfareTiming.ITEM_HANDOFF) {
+                // the evolved item handoff flies it to him for longer than the classic spiral: given when it lands
+                if (f.age++ >= (f.evolved ? com.moddingfromamod.wish.reveal.PillarLook.ITEM_TICKS
+                        : FanfareTiming.ITEM_HANDOFF)) {
                     give(f, server.getPlayerList().getPlayer(f.playerId));
                     f.job.finish(server);
                     f.phase = Phase.DONE;
