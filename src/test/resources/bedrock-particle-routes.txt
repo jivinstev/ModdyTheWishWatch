@@ -1,0 +1,51 @@
+# Java particle types a Bedrock player receives as ONE packet per burst: each has a burst emitter (or is
+# a vanilla Bedrock emitter) in the server's Bedrock layer. Generated there; do not edit by hand.
+# BedrockParticleRoutesTest fails a type the mod sends that is not listed. To add one, give it a burst
+# emitter in the Bedrock extension's gen-particle-bursts.py, then refresh this list from it.
+angry_villager
+block
+bubble
+campfire_cosy_smoke
+campfire_signal_smoke
+cherry_leaves
+cloud
+composter
+crit
+dragon_breath
+dust
+dust_plume
+egg_crack
+electric_spark
+enchant
+end_rod
+explosion
+explosion_emitter
+falling_water
+firework
+flame
+flash
+glow
+gust
+gust_emitter_large
+gust_emitter_small
+happy_villager
+heart
+infested
+large_smoke
+lava
+note
+poof
+portal
+reverse_portal
+scrape
+small_gust
+smoke
+sneeze
+snowflake
+soul_fire_flame
+splash
+totem_of_undying
+trial_omen
+wax_off
+wax_on
+witch
