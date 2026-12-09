@@ -72,6 +72,38 @@ public final class ContentIndexGameTest {
         helper.succeed();
     }
 
+    /**
+     * #425: the creature facts are built on the server thread, never by a thread off it. Building makes one of every
+     * creature, and from 1.21.10 a zombie villager reads its biome as it is made, which waits for a chunk only the
+     * server thread loads; the Apprentice's warm-up building them under a lock the server thread also took hung the
+     * server. Here a thread off the server asks first, and must get the facts the server thread built, not build them.
+     */
+    @GameTest(template = "empty_test", timeoutTicks = 1200)
+    public static void theCreatureFactsAreBuiltOnTheServerThread(GameTestHelper helper) {
+        Thread server = Thread.currentThread();
+        ContentIndexes.forgetFactsForTest();
+        java.util.concurrent.atomic.AtomicReference<ContentFacts> got = new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
+        Thread off = new Thread(() -> {
+            try {
+                got.set(ContentIndexes.facts());
+            } finally {
+                done.set(true);
+            }
+        }, "moddy-test-off-thread-facts");
+        off.setDaemon(true);
+        off.start();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(done.get(), Component.literal("the off-thread caller is still waiting for the facts"));
+            helper.assertTrue(got.get() != null && got.get().mob("minecraft:zombie_villager") != null,
+                    Component.literal("the off-thread caller got no facts: " + got.get()));
+            helper.assertTrue(ContentIndexes.builtOn == server, Component.literal("the facts were built on "
+                    + ContentIndexes.builtOn + ", not on the server thread"));
+            helper.assertTrue(ContentIndexes.facts() == got.get(),
+                    Component.literal("the server thread and the off-thread caller read different facts"));
+        });
+    }
+
     /** One entry a line, [id, kind, name], so a change reads as a diff. */
     static String text(List<ContentIndex.Entry> entries, com.moddingfromamod.content.ContentFacts facts) {
         StringBuilder sb = new StringBuilder("{\"_comment\": \"Every item, block and entity this game registers, with its English "

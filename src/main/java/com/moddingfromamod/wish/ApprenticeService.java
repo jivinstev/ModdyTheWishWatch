@@ -143,6 +143,9 @@ public final class ApprenticeService {
         BuilderSettings s = BuilderSettings.current();
         if (s.enabled()) {
             WarmUp.load(); // on the server thread, while the jar is open: the warm-up thread may outlive both
+            // #425: the creature facts the tree reads are built here, on the server thread (the warm-up would hand
+            // the build back to it and wait).
+            com.moddingfromamod.content.ContentIndexes.facts();
             Thread t = new Thread(() -> WarmUp.run("the Apprentice's matcher", running, () -> matcher(s.allow()),
                     WARM_LOG), "moddy-apprentice-warm");
             t.setDaemon(true);
