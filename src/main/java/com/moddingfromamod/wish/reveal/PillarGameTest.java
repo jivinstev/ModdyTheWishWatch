@@ -310,7 +310,7 @@ public final class PillarGameTest {
         helper.assertFalse(Reveals.blueprintFor(new Object(), level, built, ground[0], ground[1], ground[2], 3, 2),
                 Component.literal("an edit of a building that had its moment raised a second blueprint"));
         int[] peak = new int[ids.length];
-        for (int t = 0; t < 120; t++) {
+        for (int t = 0; t < Math.max(120, PillarLook.EVENT_TICKS + 4); t++) {
             Reveals.tick(level.getServer());
             for (int i = 0; i < ids.length; i++) {
                 peak[i] = Math.max(peak[i], Fx.count(level, Fx.wishTag(ids[i])));
@@ -415,6 +415,58 @@ public final class PillarGameTest {
         }
         helper.assertTrue(peak >= 2, Component.literal("no snap was seen for a no-match: peak " + peak + " displays"));
         helper.assertTrue(Fx.count(level, tag) == 0, Component.literal("the no-match fizzle left displays"));
+        helper.succeed();
+    }
+
+    /**
+     * The event handoff plays where the event begins (owner, 2026-12-09): an event staged for the wisher reports its
+     * origin, is held at its first tick, the bolt fires and the sky ripple plays THERE (not over the pillar), and the
+     * event is let out at the ripple's pulse; nothing is left.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 300)
+    public static void anEventsRipplePlaysWhereTheEventBeginsAndLetsItOutAtThePulse(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer child = MockPlayerNetwork.inLevel(helper);
+        UUID wish = UUID.randomUUID();
+        double[] ground = at(helper, 2, 1, 2);
+        String id = "gt_ripple_" + wish.toString().substring(0, 8);
+        MockPlayerNetwork.afterTest(helper, () -> {
+            Reveals.cut(wish);
+            com.moddingfromamod.event.EventDirector.endForTest(level.getServer(), id);
+            MockPlayerNetwork.remove(child);
+        });
+        var server = level.getServer();
+        WishOrbs.showForTest(level, wish, ground[0], ground[1], ground[2], 1, 1f, 0, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, child.getUUID(), PillarPalette.CYAN);
+        Reveals.play(level, Reveals.Look.EVENT, wish, WishOrbs.release(wish), ground, child, ItemStack.EMPTY);
+        for (int t = 0; t < PillarLook.COMMIT_TICKS + 2; t++) {
+            Reveals.tick(server);
+        }
+        // the event is staged now, 20 blocks off and 18 up (a shower's drop point), as a served wish's command does
+        var e = com.moddingfromamod.event.EventDirector.start(level, id, child.getGameProfile().getName(),
+                com.moddingfromamod.event.EventScale.MEDIUM, com.moddingfromamod.event.EventGuard.Policy.INTO_OPEN, true,
+                (w, age) -> true);
+        e.origin(new com.moddingfromamod.event.EventOrigin(ground[0] + 20, ground[1] + 18, ground[2], 6));
+        EventCue.staged(level, child, e);
+        helper.assertTrue(e.held(System.currentTimeMillis()), Component.literal("an event staged for a waiting handoff was not held"));
+        double far = 0;
+        boolean released = false;
+        for (int t = 0; t < PillarLook.EVENT_TICKS; t++) {
+            Reveals.tick(server);
+            for (Entity d : level.getAllEntities()) {
+                if (Fx.has(d, Fx.wishTag(wish)) && d instanceof Display.BlockDisplay) {
+                    far = Math.max(far, Math.hypot(d.getX() - ground[0], d.getZ() - ground[2]));
+                }
+            }
+            if (!released && !e.held(System.currentTimeMillis())) {
+                released = true;
+                helper.assertTrue(far > 15, Component.literal("the event was let out before its ripple played at its origin"));
+            }
+        }
+        helper.assertTrue(far > 15, Component.literal("the ripple played over the pillar, not where the event begins: "
+                + "its panes were at most " + far + " blocks from the pillar"));
+        helper.assertTrue(released, Component.literal("the ripple never let the event out"));
+        helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == 0, Component.literal("the event handoff left displays"));
         helper.succeed();
     }
 

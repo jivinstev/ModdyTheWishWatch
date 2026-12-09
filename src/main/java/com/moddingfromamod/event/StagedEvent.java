@@ -84,6 +84,23 @@ public final class StagedEvent {
         return planned;
     }
 
+    /** Where its effect begins (EventBuild.origin), or null when its motion has no one place. Not saved. */
+    transient EventOrigin origin;
+
+    public StagedEvent origin(EventOrigin o) {
+        origin = o;
+        return this;
+    }
+
+    public EventOrigin origin() {
+        return origin;
+    }
+
+    /** Is it still waiting at age 0 (held, not yet played a tick)? */
+    public boolean notStarted() {
+        return age == 0;
+    }
+
     /** Hold the start until {@code untilMs} (only ever before it has played a tick). */
     public void holdUntil(long untilMs) {
         if (age == 0) {
@@ -99,7 +116,25 @@ public final class StagedEvent {
     }
 
     public boolean held(long nowMs) {
-        return heldUntilMs > nowMs && age == 0;
+        return (heldUntilMs > nowMs || revealHeldUntilMs > nowMs) && age == 0;
+    }
+
+    /**
+     * Held for the wish's event handoff, separately from the camera's hold: the sky ripple plays where it begins and
+     * lets it out at its pulse ({@link #releaseForReveal}). Never past {@code untilMs}, whatever happens to the reveal.
+     * Not saved.
+     */
+    transient long revealHeldUntilMs;
+
+    public void holdForReveal(long untilMs) {
+        if (age == 0) {
+            revealHeldUntilMs = untilMs;
+        }
+    }
+
+    /** The ripple's pulse: the reveal's hold ends now (the camera's own hold, if any, still stands). */
+    public void releaseForReveal() {
+        revealHeldUntilMs = 0;
     }
 
     /** The box of every cell it has written so far {x0,y0,z0,x1,y1,z1}, or null when it wrote none. */

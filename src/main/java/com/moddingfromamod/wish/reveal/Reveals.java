@@ -61,7 +61,7 @@ import org.slf4j.LoggerFactory;
 @EventBusSubscriber(modid = ModdingFromAModMod.MODID)
 public final class Reveals {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(ModdingFromAModMod.MODID);
+    static final Logger LOGGER = LoggerFactory.getLogger(ModdingFromAModMod.MODID);
 
     /** Which reveal a kind of made thing gets. */
     public enum Look { BUILD, CREATURE, ITEM, EVENT, PICTURE, BURST }
@@ -818,6 +818,21 @@ public final class Reveals {
         p.inventoryMenu.broadcastChanges();
     }
 
+    /** Is an event handoff of {@code owner}'s running and still looking for where its event begins? */
+    static boolean boltWaitingFor(UUID owner) {
+        for (Anim a : RUNNING) {
+            if (a instanceof Handoffs.Bolt b && owner.equals(b.owner) && b.waiting()) {
+                return true;
+            }
+        }
+        for (Pending p : QUEUE) {
+            if (p.look() == Look.EVENT && owner.equals(p.playerId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Give the held stack of a wish whose item handoff will not run (or did not take it). */
     private static void deliverHeld(UUID wishId) {
         deliver(takeHeld(wishId));
@@ -851,6 +866,58 @@ public final class Reveals {
         f.owner = player.getUUID();
         RUNNING.add(f);
         LOGGER.info("[reveal] no match for {}: a snap, then a fizzle at {}", player.getGameProfile().getName(), at.toShortString());
+    }
+
+    /**
+     * A meteor's glowing crater (jivinstev/moddy-private#3058, the prototype's {@code crater_glow}): ten lumps of hot rock
+     * round the rim of a crater of {@code radius} at (x, y, z), lit, with flames, for {@link #CRATER_GLOW_TICKS}, then
+     * cooling away. Display entities only (the crater's blocks are the event's own). Server thread.
+     */
+    public static void glowingCrater(ServerLevel level, double x, double y, double z, double radius) {
+        if (level == null) {
+            return;
+        }
+        RUNNING.add(new CraterGlow(level, x, y, z, Math.max(1.5, radius * 0.8)));
+    }
+
+    static final int CRATER_GLOW_TICKS = 120;
+
+    static final class CraterGlow extends Anim {
+        final double x, y, z, r;
+
+        CraterGlow(ServerLevel level, double x, double y, double z, double r) {
+            super(level, Fx.TAG + "_crater");
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.r = r;
+        }
+
+        @Override
+        boolean step(int age) {
+            if (age == 2) {
+                for (int j = 0; j < 10; j++) {
+                    double a = Math.PI * 2 * j / 10;
+                    Entity e = Fx.glowBlock(level, "minecraft:magma_block", x + Math.cos(a) * r, y - 0.6, z + Math.sin(a) * r,
+                            Fx.FAR, tag, 0xFF6A1A);
+                    if (e != null) {
+                        parts.add(e);
+                        Fx.cube(e, 1.2f, 0.7f, 1.2f, new Quaternionf().rotationY((float) a), 0);
+                    }
+                }
+                level.sendParticles(ParticleTypes.FLAME, x, y + 0.5, z, 60, r, 0.3, r, 0.01);
+            }
+            if (age > 2 && age % 10 == 0 && age < CRATER_GLOW_TICKS - 20) {
+                level.sendParticles(ParticleTypes.FLAME, x, y + 0.3, z, 12, r, 0.2, r, 0.01);
+                level.sendParticles(ParticleTypes.SMOKE, x, y + 0.5, z, 6, r, 0.2, r, 0.01);
+            }
+            if (age == CRATER_GLOW_TICKS - 20) {
+                for (Entity e : parts) {
+                    Fx.vanish(e, 20);                 // cooling away
+                }
+            }
+            return age >= CRATER_GLOW_TICKS;
+        }
     }
 
     /** A wish that failed: its pillar fizzles where it stood. */
@@ -1008,6 +1075,7 @@ public final class Reveals {
         DOMES.clear();
         DOMED.clear();
         BLUEPRINTS.clear();
+        EventCue.clear();
         GIVEN.clear();
         for (UUID id : List.copyOf(HELD.keySet())) {
             deliverHeld(id);           // a server stop or a restart never keeps what a wish gave him

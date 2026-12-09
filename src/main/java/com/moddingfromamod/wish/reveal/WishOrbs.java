@@ -208,6 +208,19 @@ public final class WishOrbs {
     private static final PillarPalette.Slots SLOTS = new PillarPalette.Slots();
 
     /** The colour {@code player}'s pillars are drawn in. */
+    /** Does {@code owner} have an evolved pillar standing (or waiting to stand) for a wish right now? */
+    static boolean evolvedPillarFor(UUID owner) {
+        if (owner == null) {
+            return false;
+        }
+        for (Orb o : ORBS.values()) {
+            if (owner.equals(o.owner) && o.evolved()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static PillarPalette paletteOf(UUID player) {
         return SLOTS.paletteOf(player);
     }

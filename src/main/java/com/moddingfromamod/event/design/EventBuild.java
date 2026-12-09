@@ -247,7 +247,8 @@ public final class EventBuild {
                 int radius = DesignSizes.bodyRadius(d.scale());
                 BlockState lump = core != null ? core : net.minecraft.world.level.block.Blocks.BLACKSTONE.defaultBlockState();
                 motion = new com.moddingfromamod.event.motion.DisplayBodyMotion(
-                        BodyLooks.rock(material, lump, radius), radius, 0.12f, from, target);
+                        BodyLooks.rock(material, lump, radius), radius, 0.12f, from, target)
+                        .crater(DesignSizes.stampRadius(d.scale()));
             }
             case FROM_THE_SKY -> {
                 SkyDrop shape = new SkyDrop(Math.min(d.scale().radius, DesignSizes.skyRadius(d.scale())),
@@ -456,6 +457,12 @@ public final class EventBuild {
         if (cueUntilMs > 0) {
             staged.holdUntil(cueUntilMs);   // the camera is coming: its first tick waits for it
         }
+        if (depth == 0) {
+            // where it begins, for the wish's event handoff: its bolt and sky ripple play there, and a wish whose
+            // pillar is up holds the event until the ripple's pulse lets it pour out of that point
+            staged.origin(origin(d, centre, yaw, viewer));
+            com.moddingfromamod.wish.reveal.EventCue.staged(level, viewer, staged);
+        }
         if (!d.title().isEmpty() && d.motion() != EventDesign.Motion.COUNTDOWN) {
             tellNear(level, centre, d.title(), null, true);
         }
@@ -508,6 +515,41 @@ public final class EventBuild {
         } finally {
             cueUntilMs = 0;
         }
+    }
+
+    /**
+     * <b>Where this event's effect begins</b> ({@link com.moddingfromamod.event.EventOrigin}), from the same sizes its
+     * motion is built from: a meteor where it comes out of the sky, a wave where it is born (at its crest), a shower
+     * where it drops from, anything on the ground at its centre. Null for a motion that has no one place it begins.
+     */
+    static com.moddingfromamod.event.EventOrigin origin(EventDesign d, BlockPos centre, float yaw, ServerPlayer viewer) {
+        // ⚠ EXHAUSTIVE ON PURPOSE, NO DEFAULT, like reach(): a new motion decides where its reveal plays.
+        double cx = centre.getX() + 0.5, cz = centre.getZ() + 0.5, gy = centre.getY() + 1;
+        int radius = d.scale().radius;
+        return switch (d.motion()) {
+            case MOVING_FRONT -> {
+                FrontShape w = DesignSizes.wave(d.scale(), d.breaks());
+                yield new com.moddingfromamod.event.EventOrigin(cx, gy + w.height, cz, w.width / 2.0);
+            }
+            case FROM_THE_SKY -> new com.moddingfromamod.event.EventOrigin(cx, gy + SkyDrop.HEIGHT, cz,
+                    Math.min(radius, DesignSizes.skyRadius(d.scale())));
+            case FALLING_BODY -> {
+                FallShape.Point target = new FallShape.Point(cx, gy, cz);
+                FallShape.Point from = viewer != null
+                        ? new FallShape.Point(viewer.getX(), viewer.getEyeY(), viewer.getZ())
+                        : new FallShape.Point(cx, gy + 1, cz + FallShape.MIN_AIM);
+                FallShape.Point start = FallShape.start(from, target);
+                yield new com.moddingfromamod.event.EventOrigin(start.x(), start.y(), start.z(),
+                        DesignSizes.bodyRadius(d.scale()) + 1);
+            }
+            case IMPACT_STAMP -> new com.moddingfromamod.event.EventOrigin(cx, gy, cz, DesignSizes.stampRadius(d.scale()));
+            case LAYER, TRANSFORM, CROWD -> new com.moddingfromamod.event.EventOrigin(cx, gy, cz, radius * 0.5);
+            case SPREADING_CRACKS -> new com.moddingfromamod.event.EventOrigin(cx, gy, cz,
+                    Math.min(radius, DesignSizes.crackLength(d.scale())));
+            case VORTEX -> new com.moddingfromamod.event.EventOrigin(cx, gy, cz,
+                    com.moddingfromamod.event.shape.Vortex.reach(d.vortexShape(), d.scale()));
+            case SLIDE, COUNTDOWN, NONE -> null;
+        };
     }
 
     /**
