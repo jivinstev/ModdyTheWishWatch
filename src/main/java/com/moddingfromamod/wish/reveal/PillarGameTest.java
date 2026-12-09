@@ -129,7 +129,7 @@ public final class PillarGameTest {
 
     /**
      * The Magician: the column rises slowly; one glyph ring per plan step, a ring at a time, never more than five;
-     * and it keeps turning for as long as the wait lasts (a 40 s climax and far longer), within the budget.
+     * and it keeps turning for as long as the wait lasts (a 40 s wait and far longer), within the budget.
      */
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
     public static void theMagiciansRingsStackOnePerStepAndTurnForAnyWait(GameTestHelper helper) {
@@ -311,7 +311,7 @@ public final class PillarGameTest {
         MockPlayerNetwork.afterTest(helper, () -> Reveals.cut(wish));
         ItemStack rockets = new ItemStack(Items.FIREWORK_ROCKET, 64);
         CompoundTag data = new CompoundTag();
-        data.putString("the_last_sword_level", "6");
+        data.putString("mod_item_power", "6");
         rockets.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
                 net.minecraft.world.item.component.CustomData.of(data));
         WishOrbs.showForTest(level, wish, ground[0], ground[1], ground[2], 1, 1f, 0, PillarLook.Style.EVOLVED,
@@ -327,7 +327,7 @@ public final class PillarGameTest {
                 if (e instanceof Display.ItemDisplay) {
                     sawItem = true;
                     String item = String.valueOf(com.moddingfromamod.compat.EntityNbt.save(e).get("item"));
-                    sawData |= item.contains("the_last_sword_level");
+                    sawData |= item.contains("mod_item_power");
                     sawGlint |= item.contains("enchantment_glint_override");
                     sawCount |= item.contains("64");
                 }
@@ -411,7 +411,7 @@ public final class PillarGameTest {
     // ---- the vanilla snow golem --------------------------------------------------------------------------------
 
     /**
-     * The Apprentice's snow golems (A1): the real {@code minecraft:snow_golem} its make summons is hidden as it
+     * The Apprentice's snow golems: the real {@code minecraft:snow_golem} its make summons is hidden as it
      * arrives, assembled in front of him from two snow blocks and a carved pumpkin, and shown at the lock with its own
      * AI. Nothing of the handoff is left, and the golem is never left hidden.
      */
@@ -444,6 +444,10 @@ public final class PillarGameTest {
         level.addFreshEntity(golem[0]);
         helper.assertTrue(SummonWatch.hidden(golem[0]) && ((Mob) golem[0]).isNoAi(),
                 Component.literal("the summoned golem was not hidden for its assembly"));
+        // its own first tick recomputes invisibility from its effects: it must stay hidden through it (filmed: it did not)
+        golem[0].tick();
+        helper.assertTrue(SummonWatch.hidden(golem[0]),
+                Component.literal("the golem showed itself on its own first tick, in the middle of its parts"));
         int snow = 0, pumpkin = 0, peak = 0;
         boolean hiddenUntilLock = true;
         for (int t = 0; t <= PillarLook.CREATURE_TICKS + 4; t++) {
@@ -459,8 +463,11 @@ public final class PillarGameTest {
         helper.assertTrue(snow == 2 && pumpkin == 1,
                 Component.literal("a snow golem is two snow blocks and a carved pumpkin; saw " + snow + " and " + pumpkin));
         helper.assertTrue(peak <= PillarLook.MAX_HANDOFF_DISPLAYS, Component.literal("over the budget: " + peak));
-        helper.assertTrue(!golem[0].isInvisible() && !((Mob) golem[0]).isNoAi() && !SummonWatch.hidden(golem[0]),
+        helper.assertTrue(!golem[0].isInvisible() && !((Mob) golem[0]).isNoAi() && !SummonWatch.hidden(golem[0])
+                        && !((Mob) golem[0]).hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY),
                 Component.literal("the real snow golem did not take over with its own AI"));
+        golem[0].tick();
+        helper.assertTrue(!golem[0].isInvisible(), Component.literal("the shown golem hid again on its next tick"));
         helper.assertTrue(golem[0].isAlive(), Component.literal("the real golem is gone"));
         helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == 0, Component.literal("the creature handoff left displays"));
         helper.succeed();
@@ -477,10 +484,10 @@ public final class PillarGameTest {
     public static void aBridgeJoinsTwoWishersAndSurvivesACommitAndReRise(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         UUID apprentice = UUID.randomUUID(), magician = UUID.randomUUID(), stranger = UUID.randomUUID();
-        UUID a3 = UUID.randomUUID(), a4 = UUID.randomUUID(), m4 = UUID.randomUUID(), far = UUID.randomUUID();
+        UUID quick1 = UUID.randomUUID(), quick2 = UUID.randomUUID(), slow = UUID.randomUUID(), far = UUID.randomUUID();
         double[] c = at(helper, 1, 1, 1);
         MockPlayerNetwork.afterTest(helper, () -> {
-            for (UUID w : new UUID[]{a3, a4, m4, far}) {
+            for (UUID w : new UUID[]{quick1, quick2, slow, far}) {
                 WishOrbs.drop(w);
             }
             PillarBridges.absentForTest(apprentice);
@@ -495,8 +502,8 @@ public final class PillarGameTest {
         PillarBridges.presentForTest(magician);
         PillarBridges.presentForTest(stranger);
         long now = level.getServer().getTickCount() + 30_000L;
-        WishOrbs.pinServed(level, m4, c[0] + 6, c[1], c[2], 3, 0.2f, PillarPalette.PLAYERS.get(1), false, magician);
-        WishOrbs.pinServed(level, a3, c[0], c[1], c[2], 3, 1f, PillarPalette.CYAN, false, apprentice);
+        WishOrbs.pinServed(level, slow, c[0] + 6, c[1], c[2], 3, 0.2f, PillarPalette.PLAYERS.get(1), false, magician);
+        WishOrbs.pinServed(level, quick1, c[0], c[1], c[2], 3, 1f, PillarPalette.CYAN, false, apprentice);
         WishOrbs.pinServed(level, far, c[0] + 6 + 30, c[1], c[2], 3, 1f, PillarPalette.PLAYERS.get(2), false, stranger);
         WishOrbs.tick(level.getServer(), List.of(), now);
         WishOrbs.tick(level.getServer(), List.of(), now += 2);
@@ -517,14 +524,14 @@ public final class PillarGameTest {
         helper.assertTrue(strips == PillarLook.BRIDGE_DISPLAYS,
                 Component.literal("a bridge is " + PillarLook.BRIDGE_DISPLAYS + " strips on a top; saw " + strips));
 
-        // A3 commits: its item handoff takes the pillar. The bridge holds.
-        WishOrbs.release(a3);
+        // The first quick wish commits: its item handoff takes the pillar. The bridge holds.
+        WishOrbs.release(quick1);
         for (int i = 0; i < 20; i++) {
             WishOrbs.tick(level.getServer(), List.of(), now += 2);
         }
         helper.assertTrue(PillarBridges.joined(apprentice, magician), Component.literal("the bridge fell when one side committed"));
-        // A4 rises beside the Magician's long pillar: the same bridge re-forms on it
-        WishOrbs.pinServed(level, a4, c[0] + 1, c[1], c[2] + 3, 3, 1f, PillarPalette.CYAN, false, apprentice);
+        // A second quick wish rises beside the Magician's long pillar: the same bridge re-forms on it
+        WishOrbs.pinServed(level, quick2, c[0] + 1, c[1], c[2] + 3, 3, 1f, PillarPalette.CYAN, false, apprentice);
         WishOrbs.tick(level.getServer(), List.of(), now += 2);
         WishOrbs.tick(level.getServer(), List.of(), now += 2);
         helper.assertTrue(PillarBridges.joined(apprentice, magician), Component.literal("the bridge did not re-form on the new pillar"));
@@ -532,8 +539,8 @@ public final class PillarGameTest {
         helper.assertTrue(end != null && Math.abs(end[0] - (c[0] + 1)) < 1e-6 && Math.abs(end[2] - (c[2] + 3)) < 1e-6,
                 Component.literal("the bridge still ends where the committed pillar stood: " + java.util.Arrays.toString(end)));
 
-        // A4 is cancelled (no commit): the bridge comes down at once, displays and all
-        WishOrbs.drop(a4);
+        // The second is cancelled (no commit): the bridge comes down at once, displays and all
+        WishOrbs.drop(quick2);
         WishOrbs.tick(level.getServer(), List.of(), now += 2);
         helper.assertFalse(PillarBridges.joined(apprentice, magician), Component.literal("a cancelled side kept its bridge"));
         int left = 0;

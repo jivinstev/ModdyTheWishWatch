@@ -97,7 +97,7 @@ final class PillarDraw {
                 double a = Math.PI * 2 * i / PillarLook.APP_TILES + k * 0.4;
                 Entity t = Fx.glowBlock(o.level, PillarLook.glassOf(c), o.x, fy, o.z, Fx.FAR, tag, c.halo());
                 Fx.cubeAt(t, new Vector3f((float) (Math.cos(a) * PillarLook.APP_RADIUS), (float) y,
-                        (float) (Math.sin(a) * PillarLook.APP_RADIUS)), 0.24f, 0.06f, 0.24f, new Quaternionf(), 0);
+                        (float) (Math.sin(a) * PillarLook.APP_RADIUS)), 0.32f, 0.08f, 0.32f, new Quaternionf(), 0);
                 o.rings.add(t);
             }
             o.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, o.x, fy + y, o.z, o.budget.take(now, 25), 0.5, 0.05, 0.5, 0.4);

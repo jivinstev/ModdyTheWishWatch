@@ -611,10 +611,24 @@ final class Handoffs {
             return fadeAt >= 0 && age >= fadeAt + PillarLook.BLUEPRINT_FADE;
         }
 
-        /** The grid's lines, flat on the ground over the footprint: its edges and as many inner lines as fit the cap. */
+        /**
+         * The grid, flat on the ground over the footprint: a glowing tile per cell for a small footprint (the
+         * prototype's, readable from a low angle), else its edges and as many inner lines as fit the cap.
+         */
         private void grid() {
             double x0 = cx - hx, x1 = cx + hx, z0 = cz - hz, z1 = cz + hz;
             int nx = (int) Math.round(2 * hx), nz = (int) Math.round(2 * hz);
+            if (nx * nz > 0 && nx * nz <= PillarLook.GRID_TILES) {
+                for (int i = 0; i < nx; i++) {
+                    for (int j = 0; j < nz; j++) {
+                        Entity t = keep(Fx.glowBlock(level, PillarLook.glassOf(pal), x0 + i + 0.5, cy + 0.03, z0 + j + 0.5,
+                                Fx.FAR, tag, pal.halo()));
+                        Fx.cube(t, 0.92f, 0.04f, 0.92f, new Quaternionf(), 0);
+                        lines.add(t);
+                    }
+                }
+                return;
+            }
             int step = 1;
             while ((nx / step + 1) + (nz / step + 1) > PillarLook.GRID_LINES) {
                 step++;
@@ -635,7 +649,7 @@ final class Handoffs {
                 return;
             }
             Entity e = keep(Fx.band(level, cx, cy, cz, Fx.FAR, tag, argb));
-            Fx.ribbon(e, a, b, 0.08f, (float) (Math.PI / 2));
+            Fx.ribbon(e, a.add(0, 0.02f, 0), b.add(0, 0.02f, 0), 0.14f, (float) (Math.PI / 2));
             lines.add(e);
         }
     }

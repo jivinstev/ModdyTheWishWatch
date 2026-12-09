@@ -101,8 +101,9 @@ public final class SummonWatch {
      */
     public static <T> T during(com.moddingfromamod.marshal.WishRun run, String tool, com.google.gson.JsonObject args,
                                java.util.function.Supplier<T> call) {
-        if (run == null || !"run_command".equals(tool) || args == null || !args.has("command")
-                || !WishOrbs.shown(run.wishId())) {
+        boolean handOver = "give_items".equals(tool);
+        if (run == null || args == null || !WishOrbs.shown(run.wishId())
+                || !(handOver || ("run_command".equals(tool) && args.has("command")))) {
             return call.get();
         }
         var spot = run.anchor();
@@ -113,9 +114,9 @@ public final class SummonWatch {
         }
         List<String> commands = new ArrayList<>();
         var c = args.get("command");
-        if (c.isJsonArray()) {
+        if (c != null && c.isJsonArray()) {
             c.getAsJsonArray().forEach(e -> commands.add(e.isJsonPrimitive() ? e.getAsString() : ""));
-        } else if (c.isJsonPrimitive()) {
+        } else if (c != null && c.isJsonPrimitive()) {
             commands.add(c.getAsString());
         }
         boolean armed = false;
@@ -123,10 +124,10 @@ public final class SummonWatch {
             arm(run.wishId(), run.playerId(), level, spot.x() + 0.5, spot.y(), spot.z() + 0.5, commands);
             armed = ARMED.containsKey(run.wishId());
         }
-        // A GIVE under the pillar (the Magician's mod sword with its own data, a stack of rockets): what it put in his
-        // inventory is what the item handoff pops out, whole, rather than a stand-in.
-        java.util.List<net.minecraft.world.item.ItemStack> before = gives(commands) && !server.isSameThread()
-                && PillarLook.evolved() ? inventory(run.playerId()) : null;
+        // A GIVE under the pillar (the Magician's mod sword with its own data, the Apprentice's 64 rockets through
+        // give_items): what it put in his inventory, or else his Wish Bag, is what the item handoff pops out, whole.
+        Snapshot before = (handOver || gives(commands)) && !server.isSameThread() && PillarLook.evolved()
+                ? inventory(run.playerId()) : null;
         try {
             return call.get();
         } finally {
@@ -137,7 +138,12 @@ public final class SummonWatch {
                 server.execute(() -> {
                     var p = server.getPlayerList().getPlayer(run.playerId());
                     net.minecraft.world.item.ItemStack got = p == null ? net.minecraft.world.item.ItemStack.EMPTY
-                            : gained(before, p.getInventory());
+                            : gained(before.inventory(), p.getInventory());
+                    if (got.isEmpty() && p != null
+                            && com.moddingfromamod.bag.WishBagService.size(server, p.getUUID()) > before.bag()) {
+                        var bag = com.moddingfromamod.bag.WishBagService.contents(server, p.getUUID());
+                        got = bag.isEmpty() ? got : bag.get(0).copy();
+                    }
                     if (!got.isEmpty()) {
                         Reveals.given(run.wishId(), run.playerId(), got);
                     }
@@ -160,8 +166,12 @@ public final class SummonWatch {
         return false;
     }
 
-    /** A copy of {@code player}'s inventory, read on the server thread; null when it cannot be read. */
-    private static List<net.minecraft.world.item.ItemStack> inventory(UUID player) {
+    /** His inventory and his Wish Bag's size, before a hand-over. */
+    private record Snapshot(List<net.minecraft.world.item.ItemStack> inventory, int bag) {
+    }
+
+    /** A copy of {@code player}'s inventory and bag size, read on the server thread; null when it cannot be read. */
+    private static Snapshot inventory(UUID player) {
         try {
             return com.moddingfromamod.agent.AgentBridge.onServer(() -> {
                 var server = com.moddingfromamod.agent.AgentBridge.serverOrNull();
@@ -174,7 +184,7 @@ public final class SummonWatch {
                 for (int i = 0; i < inv.getContainerSize(); i++) {
                     out.add(inv.getItem(i).copy());
                 }
-                return out;
+                return new Snapshot(out, com.moddingfromamod.bag.WishBagService.size(server, player));
             });
         } catch (RuntimeException e) {
             return null;
@@ -227,8 +237,15 @@ public final class SummonWatch {
         }
     }
 
-    /** Hide a mob until its assembly locks. */
+    /**
+     * Hide a mob until its assembly locks. The invisibility is an EFFECT, not only the flag: a new mob's first tick
+     * recomputes the flag from its effects ({@code LivingEntity.updateInvisibilityStatus}) and would show it again at
+     * once (filmed: the snow golem stood in the middle of its own orbiting parts). The effect also wears off by itself
+     * after {@link #MAX_HIDDEN}, whatever else fails.
+     */
     static void hide(Mob m, ServerLevel level) {
+        m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY,
+                MAX_HIDDEN + 20, 0, false, false));
         m.setInvisible(true);
         m.setNoAi(true);
         m.setSilent(true);
@@ -242,11 +259,12 @@ public final class SummonWatch {
             return;
         }
         e.removeTag(HIDDEN_TAG);
-        e.setInvisible(false);
-        e.setSilent(false);
         if (e instanceof Mob m) {
+            m.removeEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY);
             m.setNoAi(false);
         }
+        e.setInvisible(false);
+        e.setSilent(false);
         HIDDEN.remove(e.getUUID());
     }
 

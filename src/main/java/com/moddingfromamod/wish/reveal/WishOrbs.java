@@ -576,6 +576,7 @@ public final class WishOrbs {
             Orb o = new Orb(id, level, x, y + OrbShape.ORB_HEIGHT, z);
             o.palette = palette == null ? PillarPalette.CYAN : palette;
             o.slim = slim;
+            o.style = PillarLook.current();      // a world's own wish snaps up like a served one (a crowd's stays slim)
             return o;
         });
         PINS.put(wishId, new float[]{steps, fraction});
@@ -594,6 +595,24 @@ public final class WishOrbs {
             o.owner = owner;
             o.style = PillarLook.current();
             o.character = PillarLook.Character.APPRENTICE;
+            return o;
+        });
+        PINS.put(wishId, new float[]{steps, fraction});
+    }
+
+    /**
+     * Film seam (a Gate C film, a promo insert): hold up an evolved pillar drawn as {@code character}, owned by
+     * {@code owner}, in {@code palette}; call again to move its plan on ({@code steps} at {@code fraction}).
+     * {@link #release} hands it to a handoff, {@link #drop} takes it away.
+     */
+    public static void pinForFilm(ServerLevel level, UUID wishId, double x, double y, double z, int steps,
+                                  float fraction, PillarPalette palette, PillarLook.Character character, UUID owner) {
+        ORBS.computeIfAbsent(wishId, id -> {
+            Orb o = new Orb(id, level, x, y + OrbShape.ORB_HEIGHT, z);
+            o.palette = palette == null ? PillarPalette.CYAN : palette;
+            o.owner = owner;
+            o.style = PillarLook.Style.EVOLVED;
+            o.character = character;
             return o;
         });
         PINS.put(wishId, new float[]{steps, fraction});

@@ -10,12 +10,12 @@ import java.util.UUID;
 /**
  * <b>Which pillars a bridge of light joins, tick by tick</b>. Pure: no Minecraft.
  *
- * <p>Built as theatre with fixed triggers (the owner's decision of 2026-12-09, a real mechanic is a later decision):
+ * <p>Built as theatre with fixed triggers (whether to tie it to a real mechanic is a later decision):
  * two DIFFERENT wishers' pillars standing at the same time, in one world, within {@link PillarLook#BRIDGE_RANGE}
  * blocks of each other (horizontally), are joined top to top. Each wish still lands on its own.
  *
  * <p><b>A bridge belongs to the two wishers, not to two wishes</b>, so it survives one side committing and re-forming:
- * in the climax the Apprentice's pillar commits and a new one rises beside the Magician's long one. An end whose
+ * one friend's quick wish commits and a new one rises beside the other's long one. An end whose
  * pillar was taken by a reveal ({@link #committed}) holds where it was for {@link PillarLook#BRIDGE_GRACE} ticks; a
  * new pillar of the same wisher in range in that time takes the end over (the bridge "re-forms"). An end whose pillar
  * simply went (a stop, a cancel, the wisher left) goes at once, and so does its bridge. At most

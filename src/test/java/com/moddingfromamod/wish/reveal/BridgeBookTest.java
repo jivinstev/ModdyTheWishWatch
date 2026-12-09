@@ -47,23 +47,23 @@ class BridgeBookTest {
     @Test
     void theApprenticeCommitsAndReRisesBesideTheMagicianAndTheBridgeHolds() {
         BridgeBook b = new BridgeBook();
-        UUID a3 = new UUID(2, 3), a4 = new UUID(2, 4), m4 = new UUID(2, 40);
-        b.update(List.of(top(APPRENTICE, a3, 0, 0), top(MAGICIAN, m4, 6, 0)), 0);
+        UUID quick1 = new UUID(2, 3), quick2 = new UUID(2, 4), slow = new UUID(2, 40);
+        b.update(List.of(top(APPRENTICE, quick1, 0, 0), top(MAGICIAN, slow, 6, 0)), 0);
         assertEquals(1, b.bridges().size());
-        // A3 commits (its item handoff takes the pillar): the end holds where it was
+        // The first quick wish commits (its item handoff takes the pillar): the end holds where it was
         b.committed(APPRENTICE);
-        var ch = b.update(List.of(top(MAGICIAN, m4, 6, 0)), 2);
+        var ch = b.update(List.of(top(MAGICIAN, slow, 6, 0)), 2);
         assertTrue(ch.gone().isEmpty(), "a committing side keeps its bridge");
         assertTrue(b.bridges().values().iterator().next().holding());
-        ch = b.update(List.of(top(MAGICIAN, m4, 6, 0)), 2 + PillarLook.BRIDGE_GRACE - 10);
+        ch = b.update(List.of(top(MAGICIAN, slow, 6, 0)), 2 + PillarLook.BRIDGE_GRACE - 10);
         assertTrue(ch.gone().isEmpty(), "still within the grace");
-        // A4 rises a little to the side: the end re-forms on the new pillar
-        ch = b.update(List.of(top(APPRENTICE, a4, 1, 2), top(MAGICIAN, m4, 6, 0)), 2 + PillarLook.BRIDGE_GRACE - 8);
+        // A second quick wish rises a little to the side: the end re-forms on the new pillar
+        ch = b.update(List.of(top(APPRENTICE, quick2, 1, 2), top(MAGICIAN, slow, 6, 0)), 2 + PillarLook.BRIDGE_GRACE - 8);
         assertEquals(1, ch.moved().size(), "the end moved to the new pillar");
         assertTrue(ch.formed().isEmpty(), "the same bridge, not a new one");
         BridgeBook.Bridge br = b.bridges().values().iterator().next();
         assertFalse(br.holding());
-        assertEquals(a4, (br.a.equals(APPRENTICE) ? br.endA : br.endB).wish());
+        assertEquals(quick2, (br.a.equals(APPRENTICE) ? br.endA : br.endB).wish());
         assertEquals(0, br.born, "it is the bridge from the start");
     }
 

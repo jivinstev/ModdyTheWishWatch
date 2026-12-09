@@ -740,7 +740,7 @@ public final class Reveals {
     }
 
     /** A wish that failed: its pillar fizzles where it stood. */
-    static void fizzle(ServerLevel level, UUID wishId, UUID owner, double x, double foot, double z, PillarPalette pal) {
+    public static void fizzle(ServerLevel level, UUID wishId, UUID owner, double x, double foot, double z, PillarPalette pal) {
         Handoffs.Fizzle f = new Handoffs.Fizzle(level, Fx.wishTag(wishId), pal, new double[]{x, foot, z});
         f.owner = owner;
         RUNNING.add(f);

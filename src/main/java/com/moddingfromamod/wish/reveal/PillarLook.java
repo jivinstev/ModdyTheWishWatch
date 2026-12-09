@@ -61,7 +61,7 @@ public final class PillarLook {
     public static final float CORE_W = 0.14f;
     /** The faint far beam kept above the column, so a pillar can still be found from anywhere (the old 48). */
     public static final float FAR_H = 48f;
-    public static final float FAR_W = 1.2f;
+    public static final float FAR_W = 0.7f;
     /** Where the top of a pillar is, for the bridge: just over the column. */
     public static final double TOP = COLUMN_H + 0.2;
 
@@ -196,6 +196,8 @@ public final class PillarLook {
     public static final int WAVE_TICKS = 40;
     /** The blueprint's lines: at most this many, so a wide build's grid stays inside the budget. */
     public static final int GRID_LINES = 24;
+    /** A footprint of this many cells or fewer gets a glowing tile per cell (it reads from a low angle); a wider one lines. */
+    public static final int GRID_TILES = 40;
 
     /** Fizzle: no flash; it wavers twice, its rings drift up, it sinks softly, one mote rises. */
     public static final int FIZZLE_TICKS = 36;

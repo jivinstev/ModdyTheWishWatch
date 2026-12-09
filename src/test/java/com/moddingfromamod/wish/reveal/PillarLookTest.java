@@ -104,6 +104,7 @@ class PillarLookTest {
         // a blueprint: its ring of tiles, or its grid, never both, inside the handoff cap
         assertTrue(Handoffs.Blueprint.TILES + 2 <= PillarLook.MAX_HANDOFF_DISPLAYS);
         assertTrue(PillarLook.GRID_LINES + 2 <= PillarLook.MAX_HANDOFF_DISPLAYS);
+        assertTrue(PillarLook.GRID_TILES + 2 <= PillarLook.MAX_HANDOFF_DISPLAYS);
         // a creature: its shards and up to four mobs of three parts, plus the column and core
         assertTrue(PillarLook.SHARDS + PillarLook.MAX_ASSEMBLED * 3 + 2 <= PillarLook.MAX_HANDOFF_DISPLAYS);
         assertTrue(3 * Handoffs.Bolt.PANES + 3 <= PillarLook.MAX_HANDOFF_DISPLAYS);
