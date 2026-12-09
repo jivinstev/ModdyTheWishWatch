@@ -136,7 +136,7 @@ public final class PillarLook {
             case "gold" -> "yellow";
             case "crimson" -> "red";
             case "cyan" -> "light_blue";
-            default -> name;          // lime, pink, orange, blue, white are glass colours already
+            default -> name;          // lime, pink, orange, blue are glass colours already
         } + "_stained_glass";
     }
 

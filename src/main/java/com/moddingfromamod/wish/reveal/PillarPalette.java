@@ -15,7 +15,11 @@ import java.util.UUID;
  *
  * <p>{@link Slots} hands out slots: a player takes the lowest free one when they join and gives it back when they
  * leave; every slot is let go when the server stops, so a colour never follows anyone into another world. Session-scoped by design: on a busy server the same child can be blue today and lime tomorrow; with one or two
- * players it is stable. A ninth player shares a slot (the lowest, by join order modulo the slots).
+ * players it is stable. An eighth player shares a slot (by join order modulo the slots).
+ *
+ * <p>Seven player colours: there is no white slot (owner 2026-12-10), so a pillar is always somebody's colour. Slots
+ * live only in memory, and a slot number from anywhere ({@link #player(int)}) is folded onto the seven, so nothing that
+ * held the old eighth slot can ask for one that is gone.
  */
 public record PillarPalette(String name, int core, int halo, int haze, int star, int arc) {
 
@@ -37,8 +41,12 @@ public record PillarPalette(String name, int core, int halo, int haze, int star,
             of("gold", 0xFFC94F, 0xFFFBEF, 0xFFF1D6),
             of("pink", 0xFF4FC8, 0xFFF2FB, 0xFFDDF4),
             of("orange", 0xFF8A3D, 0xFFF5EE, 0xFFE6D5),
-            of("blue", 0x4F7CFF, 0xF0F4FF, 0xDDE6FF),
-            of("white", 0xE8E8E8, 0xFFFFFF, 0xFFFFFF));
+            of("blue", 0x4F7CFF, 0xF0F4FF, 0xDDE6FF));
+
+    /** Slot {@code slot}'s palette: any number, negative or past the end, folds onto a slot that exists. */
+    public static PillarPalette player(int slot) {
+        return PLAYERS.get(Math.floorMod(slot, PLAYERS.size()));
+    }
 
     /** A world's own wishes: crimson, never a player's. */
     public static final PillarPalette WORLD = of("crimson", 0xFF2B2B, 0xFFE9E9, 0xFFD0D0);
@@ -92,7 +100,7 @@ public record PillarPalette(String name, int core, int halo, int haze, int star,
                 return WORLD;
             }
             Integer have = player == null ? null : held.get(player);
-            return PLAYERS.get(have == null ? 0 : have);
+            return player(have == null ? 0 : have);
         }
 
         /** They left: the slot is free for the next to join. */

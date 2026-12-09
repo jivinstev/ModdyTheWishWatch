@@ -701,7 +701,6 @@ public final class TravelRing {
             case "pink" -> Blocks.PINK_STAINED_GLASS.defaultBlockState();
             case "orange" -> Blocks.ORANGE_STAINED_GLASS.defaultBlockState();
             case "blue" -> Blocks.BLUE_STAINED_GLASS.defaultBlockState();
-            case "white" -> Blocks.WHITE_STAINED_GLASS.defaultBlockState();
             case "crimson" -> Blocks.RED_STAINED_GLASS.defaultBlockState();
             default -> Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState();
         };
