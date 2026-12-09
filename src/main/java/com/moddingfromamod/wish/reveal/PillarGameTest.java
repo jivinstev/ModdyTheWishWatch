@@ -21,22 +21,17 @@ import net.minecraft.world.item.Items;
 
 /**
  * <b>Gate B for the evolved wish pillar</b>: what a headless server can check. The timing of the
- * Apprentice's snap and the Magician's stacking rings, the speed budget, that every pillar, handoff and bridge leaves
- * nothing behind on every ending (done, cancel, a wisher leaving, a chunk reload), the kill switch, the two-pillar
- * bridge forming, holding through a commit and re-forming, and the vanilla snow golem built from its own parts before
- * the real one takes over.
+ * Apprentice's snap and the Magician's stacking rings, the speed budget, that every pillar and handoff leaves
+ * nothing behind on every ending (done, cancel, a wisher leaving, a chunk reload), the kill switch, and the vanilla
+ * snow golem built from its own parts before the real one takes over.
  *
  * <p>How it LOOKS is Gate C's (the film). Each test counts only displays carrying its own wish's tag, and drives the
- * pillar and the reveals with its own clock inside one tick, so nothing another test runs can move its numbers. The
- * bridge tests have their own batch: bridges are counted per pair of wishers, but the bridge book is one per server.
+ * pillar and the reveals with its own clock inside one tick, so nothing another test runs can move its numbers.
  */
 @GameTestHolder(ModdingFromAModMod.MODID)
 public final class PillarGameTest {
 
     private static final String BATCH = "pillar";
-    private static final String BRIDGE_BATCH = "pillar_bridge";
-    /** Its own batch too: two bridge tests at once would bridge each other's wishers (they are all "here"). */
-    private static final String LEAVE_BATCH = "pillar_bridge_leave";
 
     private static double[] at(GameTestHelper helper, int x, int y, int z) {
         BlockPos p = helper.absolutePos(new BlockPos(x, y, z));
@@ -557,22 +552,21 @@ public final class PillarGameTest {
         Reveals.cut(cancelled);
         helper.assertTrue(Fx.count(level, Fx.wishTag(cancelled)) == 0, Component.literal("a cancelled wish left its light behind"));
 
-        // back from disk: a bridge display is refused, a mob saved hidden mid-assembly is shown
-        Entity staleBridge = net.minecraft.world.entity.EntityType.byString("minecraft:text_display").orElseThrow()
+        // back from disk: a wish display is refused, a mob saved hidden mid-assembly is shown
+        Entity stale = net.minecraft.world.entity.EntityType.byString("minecraft:text_display").orElseThrow()
                 .create(level, EntitySpawnReason.COMMAND);
         Entity golem = net.minecraft.world.entity.EntityType.byString("minecraft:snow_golem").orElseThrow()
                 .create(level, EntitySpawnReason.COMMAND);
-        helper.assertTrue(staleBridge != null && golem instanceof Mob, Component.literal("could not make the stand-ins"));
-        staleBridge.snapTo(c[0], c[1] + 9, c[2], 0f, 0f);
-        staleBridge.addTag(Fx.TAG);
-        staleBridge.addTag(PillarBridges.TAG);
+        helper.assertTrue(stale != null && golem instanceof Mob, Component.literal("could not make the stand-ins"));
+        stale.snapTo(c[0], c[1] + 9, c[2], 0f, 0f);
+        stale.addTag(Fx.TAG);
         golem.snapTo(c[0], c[1], c[2], 0f, 0f);
         golem.addTag(SummonWatch.HIDDEN_TAG);
         golem.setInvisible(true);
         ((Mob) golem).setNoAi(true);
-        level.addLegacyChunkEntities(java.util.stream.Stream.of(staleBridge, golem));
-        helper.assertTrue(level.getEntity(staleBridge.getUUID()) == null,
-                Component.literal("a bridge display came back from disk and was let in"));
+        level.addLegacyChunkEntities(java.util.stream.Stream.of(stale, golem));
+        helper.assertTrue(level.getEntity(stale.getUUID()) == null,
+                Component.literal("a wish display came back from disk and was let in"));
         helper.assertTrue(!golem.isInvisible() && !((Mob) golem).isNoAi() && !Fx.has(golem, SummonWatch.HIDDEN_TAG),
                 Component.literal("a mob saved while it waited for its assembly came back still hidden"));
         golem.discard();
@@ -699,117 +693,5 @@ public final class PillarGameTest {
                             Component.literal("the served golem did not take over with its own AI"));
                 })
                 .thenSucceed();
-    }
-
-    // ---- two pillars at once -----------------------------------------------------------------------------------
-
-    /**
-     * Two wishers' pillars side by side are joined by a bridge of their two colours; the Apprentice's commits and a
-     * new one rises beside the Magician's long one, and the bridge holds and re-forms on it; a cancel takes it down at
-     * once; and two pillars too far apart get none.
-     */
-    @GameTest(template = "empty_test", batch = BRIDGE_BATCH, timeoutTicks = 100)
-    public static void aBridgeJoinsTwoWishersAndSurvivesACommitAndReRise(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        UUID apprentice = UUID.randomUUID(), magician = UUID.randomUUID(), stranger = UUID.randomUUID();
-        UUID quick1 = UUID.randomUUID(), quick2 = UUID.randomUUID(), slow = UUID.randomUUID(), far = UUID.randomUUID();
-        double[] c = at(helper, 1, 1, 1);
-        MockPlayerNetwork.afterTest(helper, () -> {
-            for (UUID w : new UUID[]{quick1, quick2, slow, far}) {
-                WishOrbs.drop(w);
-            }
-            PillarBridges.absentForTest(apprentice);
-            PillarBridges.absentForTest(magician);
-            PillarBridges.absentForTest(stranger);
-        });
-        if (!PillarLook.evolved()) {
-            helper.succeed();      // the classic pillar draws no bridges (by design)
-            return;
-        }
-        PillarBridges.presentForTest(apprentice);
-        PillarBridges.presentForTest(magician);
-        PillarBridges.presentForTest(stranger);
-        long now = level.getServer().getTickCount() + 30_000L;
-        WishOrbs.pinServed(level, slow, c[0] + 6, c[1], c[2], 3, 0.2f, PillarPalette.PLAYERS.get(1), false, magician);
-        WishOrbs.pinServed(level, quick1, c[0], c[1], c[2], 3, 1f, PillarPalette.CYAN, false, apprentice);
-        WishOrbs.pinServed(level, far, c[0] + 6 + 30, c[1], c[2], 3, 1f, PillarPalette.PLAYERS.get(2), false, stranger);
-        WishOrbs.tick(level.getServer(), List.of(), now);
-        WishOrbs.tick(level.getServer(), List.of(), now += 2);
-        helper.assertTrue(PillarBridges.joined(apprentice, magician), Component.literal("two pillars side by side got no bridge"));
-        helper.assertFalse(PillarBridges.joined(magician, stranger), Component.literal("a pillar 30 blocks off was bridged"));
-        for (int i = 0; i < PillarLook.BRIDGE_DRAW; i += 2) {
-            WishOrbs.tick(level.getServer(), List.of(), now += 2);
-        }
-        // the strips stand on one of the two tops (the end that sorts first) and reach the other
-        int strips = 0;
-        for (Entity e : level.getAllEntities()) {
-            if (Fx.has(e, PillarBridges.TAG) && e.isAlive()
-                    && (e.distanceToSqr(c[0], c[1] + PillarLook.TOP, c[2]) < 1
-                    || e.distanceToSqr(c[0] + 6, c[1] + PillarLook.TOP, c[2]) < 1)) {
-                strips++;
-            }
-        }
-        helper.assertTrue(strips == PillarLook.BRIDGE_DISPLAYS,
-                Component.literal("a bridge is " + PillarLook.BRIDGE_DISPLAYS + " strips on a top; saw " + strips));
-
-        // The first quick wish commits: its item handoff takes the pillar. The bridge holds.
-        WishOrbs.release(quick1);
-        for (int i = 0; i < 20; i++) {
-            WishOrbs.tick(level.getServer(), List.of(), now += 2);
-        }
-        helper.assertTrue(PillarBridges.joined(apprentice, magician), Component.literal("the bridge fell when one side committed"));
-        // A second quick wish rises beside the Magician's long pillar: the same bridge re-forms on it
-        WishOrbs.pinServed(level, quick2, c[0] + 1, c[1], c[2] + 3, 3, 1f, PillarPalette.CYAN, false, apprentice);
-        WishOrbs.tick(level.getServer(), List.of(), now += 2);
-        WishOrbs.tick(level.getServer(), List.of(), now += 2);
-        helper.assertTrue(PillarBridges.joined(apprentice, magician), Component.literal("the bridge did not re-form on the new pillar"));
-        double[] end = PillarBridges.endOf(apprentice, magician, apprentice);
-        helper.assertTrue(end != null && Math.abs(end[0] - (c[0] + 1)) < 1e-6 && Math.abs(end[2] - (c[2] + 3)) < 1e-6,
-                Component.literal("the bridge still ends where the committed pillar stood: " + java.util.Arrays.toString(end)));
-
-        // The second is cancelled (no commit): the bridge comes down at once, displays and all
-        WishOrbs.drop(quick2);
-        WishOrbs.tick(level.getServer(), List.of(), now += 2);
-        helper.assertFalse(PillarBridges.joined(apprentice, magician), Component.literal("a cancelled side kept its bridge"));
-        int left = 0;
-        for (Entity e : level.getAllEntities()) {
-            if (Fx.has(e, PillarBridges.TAG) && e.isAlive() && e.distanceToSqr(c[0], c[1], c[2]) < 24 * 24) {
-                left++;
-            }
-        }
-        helper.assertTrue(left == 0, Component.literal("a fallen bridge left " + left + " strip(s)"));
-        helper.succeed();
-    }
-
-    /** A wisher who leaves (or changes worlds) takes their bridge with them at once, whatever the grace. */
-    @GameTest(template = "empty_test", batch = LEAVE_BATCH, timeoutTicks = 100)
-    public static void aBridgeGoesWhenAWisherLeaves(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        UUID one = UUID.randomUUID(), two = UUID.randomUUID(), w1 = UUID.randomUUID(), w2 = UUID.randomUUID();
-        double[] c = at(helper, 6, 1, 6);
-        MockPlayerNetwork.afterTest(helper, () -> {
-            WishOrbs.back(one);
-            WishOrbs.drop(w1);
-            WishOrbs.drop(w2);
-            PillarBridges.absentForTest(one);
-            PillarBridges.absentForTest(two);
-        });
-        if (!PillarLook.evolved()) {
-            helper.succeed();
-            return;
-        }
-        PillarBridges.presentForTest(one);
-        PillarBridges.presentForTest(two);
-        long now = level.getServer().getTickCount() + 40_000L;
-        WishOrbs.pinServed(level, w1, c[0], c[1], c[2], 3, 1f, PillarPalette.PLAYERS.get(3), false, one);
-        WishOrbs.pinServed(level, w2, c[0] - 4, c[1], c[2] - 4, 3, 1f, PillarPalette.PLAYERS.get(4), false, two);
-        WishOrbs.tick(level.getServer(), List.of(), now);
-        WishOrbs.tick(level.getServer(), List.of(), now += 2);
-        helper.assertTrue(PillarBridges.joined(one, two), Component.literal("no bridge between two pillars side by side"));
-        WishOrbs.release(w1);              // even a committing side…
-        WishOrbs.leave(one);               // …goes at once when its wisher leaves
-        WishOrbs.tick(level.getServer(), List.of(), now += 2);
-        helper.assertFalse(PillarBridges.joined(one, two), Component.literal("a leaver's bridge stayed up"));
-        helper.succeed();
     }
 }

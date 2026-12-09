@@ -56,8 +56,8 @@ public final class SettingsCatalog {
     public static final String TRAVEL_RING = "reveal.travelRing";
 
     /**
-     * Which wish pillar is drawn: {@code evolved} (who is wishing by shape and pace, a handoff by kind, a bridge
-     * between two wishers) or {@code classic} (the pillar and reveals as they were): the kill switch.
+     * Which wish pillar is drawn: {@code evolved} (who is wishing by shape and pace, a handoff by kind) or
+     * {@code classic} (the pillar and reveals as they were): the kill switch.
      */
     public static final String REVEAL_PILLAR = com.moddingfromamod.wish.reveal.PillarLook.SETTING;
 

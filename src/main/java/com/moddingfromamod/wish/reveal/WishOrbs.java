@@ -117,7 +117,7 @@ public final class WishOrbs {
         PillarLook.Style style = PillarLook.Style.CLASSIC;
         /** Who is wishing: the Apprentice's snap or the Magician's slow column. */
         PillarLook.Character character = PillarLook.Character.APPRENTICE;
-        /** Whose wish it is (null for a world's or a test's): a bridge joins two owners' pillars. */
+        /** Whose wish it is (null for a world's or a test's). */
         UUID owner;
         /** The evolved pillar's rings (tiles or glyphs), ring by ring. */
         final List<Entity> rings = new ArrayList<>();
@@ -247,7 +247,7 @@ public final class WishOrbs {
 
     /**
      * Cleanup: a player who leaves takes everything of theirs with them: their pillars come down (and stay down
-     * until they are back), their bridges go, and a handoff flying to them ends.
+     * until they are back), and a handoff flying to them ends.
      */
     public static void leave(UUID who) {
         if (who == null) {
@@ -259,15 +259,13 @@ public final class WishOrbs {
                 take(o);
             }
         }
-        PillarBridges.dropOwner(who);
         Reveals.cutFor(who);
     }
 
-    /** A player changed worlds: a handoff flying to them ends and their bridges re-form only where they are. */
+    /** A player changed worlds: a handoff flying to them ends. */
     @SubscribeEvent
     public static void onChangedDimension(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event) {
         UUID who = event.getEntity().getUUID();
-        PillarBridges.dropOwner(who);
         Reveals.cutFor(who);
     }
 
@@ -282,7 +280,6 @@ public final class WishOrbs {
         HELD.clear();
         AWAY.clear();
         Reveals.clear();
-        PillarBridges.clear();
         SummonWatch.clear();
     }
 
@@ -317,7 +314,6 @@ public final class WishOrbs {
         FxBudget.SHARED.reset();     // everything of a wish's light is swept below: nothing is held
         FxBudget.PILLARS.reset();
         Reveals.clear();
-        PillarBridges.clear();
         SummonWatch.clear();
         for (ServerLevel level : event.getServer().getAllLevels()) {
             Fx.sweep(level, Fx.TAG);
@@ -421,9 +417,6 @@ public final class WishOrbs {
                 HELD.remove(id);
             }
         }
-        if (enabled) {
-            PillarBridges.tick(server, standing(), now);
-        }
     }
 
     /** Did this wish end FAILED (or timed out)? Its pillar fizzles rather than vanishing. */
@@ -447,17 +440,6 @@ public final class WishOrbs {
             return true;
         }
         return false;
-    }
-
-    /** The evolved pillars standing now, for the bridges between them. */
-    static List<PillarBridges.Top> standing() {
-        List<PillarBridges.Top> out = new ArrayList<>();
-        for (Orb o : ORBS.values()) {
-            if (o.evolved() && o.shown() && o.owner != null) {
-                out.add(new PillarBridges.Top(o.wishId, o.owner, o.level, o.x, o.foot() + PillarLook.TOP, o.z, o.palette));
-            }
-        }
-        return out;
     }
 
     /**
@@ -502,9 +484,6 @@ public final class WishOrbs {
         }
         take(o);
         RELEASED.put(wishId, new Released(o.palette, o.style == PillarLook.Style.EVOLVED, o.owner, o.level, o.x, o.foot(), o.z));
-        if (o.owner != null) {
-            PillarBridges.committed(o.owner, o.wishId);
-        }
         return new double[]{o.x, o.y, o.z};
     }
 
@@ -604,8 +583,7 @@ public final class WishOrbs {
     }
 
     /**
-     * As above, for {@code owner}'s served wish: an Apprentice-paced pillar in the style in force, which a
-     * bridge can join to a friend's.
+     * As above, for {@code owner}'s served wish: an Apprentice-paced pillar in the style in force.
      */
     public static void pinServed(ServerLevel level, UUID wishId, double x, double y, double z,
                                  int steps, float fraction, PillarPalette palette, boolean slim, UUID owner) {

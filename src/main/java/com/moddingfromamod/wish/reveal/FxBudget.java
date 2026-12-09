@@ -31,7 +31,7 @@ public final class FxBudget {
      * Display entities the wish pillars themselves may hold at once, on top of {@link #MAX_DISPLAYS}: two Magicians'
      * full glyph columns ({@link PillarLook#MAX_PILLAR_DISPLAYS} each) and an Apprentice's pillar beside them. Pillars
      * have their own allowance so a busy column never takes the displays a ring or a handoff needs, and a crowd of
-     * pillars can never starve them; the handoffs and bridges still spend from {@link #SHARED}.
+     * pillars can never starve them; the handoffs still spend from {@link #SHARED}.
      */
     public static final int MAX_PILLAR_DISPLAYS = 2 * PillarLook.MAX_PILLAR_DISPLAYS + 3 + PillarLook.APP_RINGS * PillarLook.APP_TILES;
 

@@ -222,8 +222,7 @@ public final class ServedFanfare {
                 LOGGER.info("[reveal] served {} for wish {} ({})",
                         f.look == null ? "build" : f.look.name().toLowerCase(),
                         f.job.wish.shortId(), f.quick ? "quick" : "full");
-                // stood up in its wisher's colour (#178), as his (a bridge can join it to a friend's); the
-                // calls below only move its progress on
+                // stood up in its wisher's colour (#178), as his; the calls below only move its progress on
                 f.evolved = com.moddingfromamod.wish.reveal.PillarLook.evolved();
                 WishOrbs.pinServed(level, f.wishId(), fx, fy, fz, 3, FanfareTiming.fraction(0, f.quick),
                         WishOrbs.paletteOf(f.playerId), false, f.playerId);
