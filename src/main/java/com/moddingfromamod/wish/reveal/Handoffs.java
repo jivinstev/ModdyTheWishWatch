@@ -408,13 +408,36 @@ final class Handoffs {
     static final class ItemPop extends Handoff {
         final ServerPlayer player;
         final ItemStack stack;
+        /** What it holds for him (the give already ran and it was taken back): given when it lands, or at its end. */
+        final Reveals.Held held;
+        boolean delivered;
         Entity item, count;
         double ix, iy, iz;
 
         ItemPop(ServerLevel level, String tag, PillarPalette pal, double[] foot, ServerPlayer player, ItemStack stack) {
+            this(level, tag, pal, foot, player, stack, null);
+        }
+
+        ItemPop(ServerLevel level, String tag, PillarPalette pal, double[] foot, ServerPlayer player, ItemStack stack,
+                Reveals.Held held) {
             super(level, tag, pal, foot);
             this.player = player;
             this.stack = stack == null ? ItemStack.EMPTY : stack;
+            this.held = held;
+        }
+
+        /** Give what it holds, once. */
+        void giveHeld() {
+            if (held != null && !delivered) {
+                delivered = true;
+                Reveals.deliver(held);
+            }
+        }
+
+        @Override
+        void end() {
+            giveHeld();          // cut short (a stop, his leaving, a photograph, a server stop): still his
+            super.end();
         }
 
         @Override
@@ -483,6 +506,7 @@ final class Handoffs {
                     Fx.vanish(count, 3);
                 }
                 if (age == PillarLook.ITEM_TICKS) {
+                    giveHeld();          // pop, spin, fly, THEN it is his
                     level.playSound(null, tx, ty, tz, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 2f, 1.0f);
                     Fx.dust(level, pal.halo(), 1.0f, tx, ty, tz, p(12), 0.2, 0.2, 0.2);
                 }
@@ -692,16 +716,49 @@ final class Handoffs {
     /** Fizzle: no flash (nothing was made). It wavers twice, its rings drift up, it sinks softly, one mote rises. */
     static final class Fizzle extends Handoff {
         final List<Entity> rings = new ArrayList<>();
+        /** An Apprentice's "no match": a brief snap where the pillar would have stood, then the fizzle. */
+        final boolean snapFirst;
 
         Fizzle(ServerLevel level, String tag, PillarPalette pal, double[] foot) {
+            this(level, tag, pal, foot, false);
+        }
+
+        Fizzle(ServerLevel level, String tag, PillarPalette pal, double[] foot, boolean snapFirst) {
             super(level, tag, pal, foot);
+            this.snapFirst = snapFirst;
         }
 
         @Override
         boolean step(int age) {
+            if (snapFirst) {
+                if (age == 0) {
+                    // the Apprentice's snap, briefly: a sliver high in the sky that snaps down
+                    column = beam(PillarLook.glowArgb(pal));
+                    core = beam(PillarLook.coreArgb(pal));
+                    glow(PillarLook.BEAM_H, PillarLook.GLOW_W, 0f, 0);
+                    Fx.beamAt(core, PillarLook.BEAM_H, PillarLook.CORE_W, 0f, 0f, 0);
+                    level.playSound(null, fx, fy, fz, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 2f, 1.6f);
+                    return false;
+                }
+                if (age == 1) {
+                    glow(0f, PillarLook.GLOW_W, PillarLook.COLUMN_H, PillarLook.SNAP_TICKS);
+                    Fx.beamAt(core, 0f, PillarLook.CORE_W, PillarLook.COLUMN_H, 0f, PillarLook.SNAP_TICKS);
+                    Fx.particles(level, ParticleTypes.END_ROD, fx, fy + 4, fz, p(20), 0.05, 4, 0.05, 0.02);
+                    return false;
+                }
+                if (age < PillarLook.NO_MATCH_LEAD) {
+                    return false;
+                }
+                if (age == PillarLook.NO_MATCH_LEAD) {
+                    Fx.beamAt(core, 0f, 0f, PillarLook.COLUMN_H * 0.8f, 0f, 4);     // its bright heart goes out first
+                }
+                age -= PillarLook.NO_MATCH_LEAD;
+            }
             if (age == 0) {
-                column = beam(PillarLook.glowArgb(pal));
-                glow(0f, PillarLook.GLOW_W, PillarLook.COLUMN_H, 0);
+                if (column == null) {
+                    column = beam(PillarLook.glowArgb(pal));
+                    glow(0f, PillarLook.GLOW_W, PillarLook.COLUMN_H, 0);
+                }
                 for (int i = 0; i < 8; i++) {
                     double a = Math.PI * 2 * i / 8;
                     Entity t = glass(fx, fy, fz);

@@ -340,6 +340,8 @@ public final class ApprenticeService {
             PENDING.remove(p.getUUID());
             p.closeContainer();
             p.sendSystemMessage(Component.literal(ApprenticeWords.OUT).withStyle(ChatFormatting.AQUA));
+            // seen, not only read: a brief snap where it would have stood, then the fizzle (no-op with the kill switch)
+            com.moddingfromamod.wish.reveal.Reveals.noMatch(p);
             if (crafter) {
                 nudge(p);
                 return false;

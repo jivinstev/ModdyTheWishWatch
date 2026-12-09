@@ -63,4 +63,14 @@ class FanfareTimingTest {
         }
         assertEquals(12, FanfareTiming.forward(null), "where wishbuild has always placed a building");
     }
+
+    @Test
+    void anApprenticeMakeRisesInAboutASecondAndTheClassicPillarKeepsItsThreeBeats() {
+        assertEquals(1000, FanfareTiming.makeRiseMillis(-1, true), "the evolved pillar: the Apprentice's quick look");
+        assertEquals(FanfareTiming.FULL_RISE * 50L, FanfareTiming.makeRiseMillis(-1, false), "the kill switch: as before");
+        assertEquals(0, FanfareTiming.makeRiseMillis(0, true), "a test's own setting wins");
+        org.junit.jupiter.api.Assertions.assertTrue(
+                FanfareTiming.APPRENTICE_RISE * 50L > PillarLook.snapRingTick(PillarLook.APP_RINGS - 1) * 50L,
+                "the make waits until his three rings are on");
+    }
 }

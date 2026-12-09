@@ -140,15 +140,26 @@ public final class SummonWatch {
             if (before != null) {
                 server.execute(() -> {
                     var p = server.getPlayerList().getPlayer(run.playerId());
-                    net.minecraft.world.item.ItemStack got = p == null ? net.minecraft.world.item.ItemStack.EMPTY
+                    int slot = p == null ? -1 : gainedSlot(before.inventory(), p.getInventory());
+                    net.minecraft.world.item.ItemStack got = slot < 0 ? net.minecraft.world.item.ItemStack.EMPTY
                             : gained(before.inventory(), p.getInventory());
+                    boolean bag = false;
                     if (got.isEmpty() && p != null
                             && com.moddingfromamod.bag.WishBagService.size(server, p.getUUID()) > before.bag()) {
-                        var bag = com.moddingfromamod.bag.WishBagService.contents(server, p.getUUID());
-                        got = bag.isEmpty() ? got : bag.get(0).copy();
+                        var contents = com.moddingfromamod.bag.WishBagService.contents(server, p.getUUID());
+                        got = contents.isEmpty() ? got : contents.get(0).copy();
+                        bag = !got.isEmpty();
                     }
-                    if (!got.isEmpty()) {
-                        Reveals.given(run.wishId(), run.playerId(), got);
+                    // POP, SPIN, THEN GIVE (owner, 2026-12-09): the stack is taken back out of his inventory (or bag)
+                    // the moment it lands there and held by the item handoff, which gives it when it reaches his
+                    // hands; whatever ends the handoff first (a cut, his leaving, a server stop) gives it too.
+                    if (!got.isEmpty() && Reveals.given(run.wishId(), run.playerId(), got)) {
+                        int took = bag ? com.moddingfromamod.bag.WishBagService.take(server, p.getUUID(), got, got.getCount())
+                                : takeBack(p.getInventory(), slot, got);
+                        if (took > 0) {
+                            p.inventoryMenu.broadcastChanges();
+                            Reveals.hold(run.wishId(), new Reveals.Held(run.playerId(), got.copyWithCount(took), slot, bag));
+                        }
                     }
                 });
             }
@@ -192,6 +203,41 @@ public final class SummonWatch {
         } catch (RuntimeException e) {
             return null;
         }
+    }
+
+    /** The slot of the first stack that grew since {@code before}, or -1. */
+    static int gainedSlot(List<net.minecraft.world.item.ItemStack> before, net.minecraft.world.Container inv) {
+        for (int i = 0; i < inv.getContainerSize() && i < before.size(); i++) {
+            var was = before.get(i);
+            var is = inv.getItem(i);
+            if (is.isEmpty()) {
+                continue;
+            }
+            int grew = was.isEmpty() || !net.minecraft.world.item.ItemStack.isSameItemSameComponents(was, is)
+                    ? is.getCount() : is.getCount() - was.getCount();
+            if (grew > 0) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Take {@code got}'s count of it back out of {@code slot}; how many were taken. */
+    static int takeBack(net.minecraft.world.Container inv, int slot, net.minecraft.world.item.ItemStack got) {
+        if (slot < 0 || slot >= inv.getContainerSize()) {
+            return 0;
+        }
+        var is = inv.getItem(slot);
+        if (is.isEmpty() || !net.minecraft.world.item.ItemStack.isSameItemSameComponents(is, got)) {
+            return 0;
+        }
+        int n = Math.min(is.getCount(), got.getCount());
+        is.shrink(n);
+        if (is.isEmpty()) {
+            inv.setItem(slot, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        inv.setChanged();
+        return n;
     }
 
     /** The first stack that grew since {@code before}: all of what it gained, its components kept. */

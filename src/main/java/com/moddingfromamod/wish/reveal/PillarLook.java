@@ -290,6 +290,8 @@ public final class PillarLook {
 
     /** Fizzle: no flash; it wavers twice, its rings drift up, it sinks softly, one mote rises. */
     public static final int FIZZLE_TICKS = 36;
+    /** An Apprentice's "no match": his beam snaps down where the pillar would have stood and holds this long, then fizzles. */
+    public static final int NO_MATCH_LEAD = 10;
 
     /** Is a build of {@code blocks} small enough for the blueprint and wave? */
     public static boolean smallBuild(int blocks) {
