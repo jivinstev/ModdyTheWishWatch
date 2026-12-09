@@ -181,6 +181,10 @@ public final class VanillaDeathClientTest {
         try {
             switch (phase) {
                 case WAIT_TITLE -> {
+                    // This film measures the topple, with every part held to its body (the drift meter); the shatter
+                    // that follows the body's removal (wish/reveal/ShatterDeath) flies those parts apart on purpose,
+                    // so it is off here and has Gate B tests of its own.
+                    com.moddingfromamod.wish.reveal.ShatterDeath.onForTest(false);
                     if (ticks > ClientHarness.TITLE_SETTLE) {
                         go(Phase.WAIT_INGAME);
                     }
