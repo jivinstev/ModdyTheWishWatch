@@ -87,10 +87,10 @@ public final class GoHome {
         return new Home(overworld, Vec3.atBottomCenterOf(spawn), false);
     }
 
+    /** Home, through the Go somewhere ring ({@code wish/reveal/TravelRing}), as every Moddy trip goes. */
     public static void sendHome(ServerPlayer p) {
         Home h = homeOf(p);
-        com.moddingfromamod.compat.Teleports.player(p, h.level(), h.at().x, h.at().y, h.at().z,
-                p.getYRot(), p.getXRot());
-        p.fallDistance = 0;
+        com.moddingfromamod.wish.reveal.TravelRing.go(p, com.moddingfromamod.wish.reveal.TravelRing.Target.at(
+                h.level(), h.at().x, h.at().y, h.at().z, p.getYRot(), p.getXRot())).then(t -> p.fallDistance = 0);
     }
 }

@@ -215,6 +215,8 @@ public final class Rewish {
                 String cmd = switch (a.verb()) {
                     case "undo" -> ChildCommands.undo("");
                     case "stop" -> ChildCommands.stop("");
+                    // "take me back": where he was before Moddy moved him; his choice, so through the ring
+                    case "back" -> "/" + ChildCommands.MODDY + " " + ChildCommands.BACK;
                     default -> null;
                 };
                 if (cmd == null) {

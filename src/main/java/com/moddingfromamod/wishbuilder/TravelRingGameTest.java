@@ -169,8 +169,8 @@ public final class TravelRingGameTest {
         sam.teleportTo(s.getX() + 0.5, s.getY(), s.getZ() + 0.5);
         TravelRing.Trip[] trip = new TravelRing.Trip[1];
         helper.startSequence()
-                .thenExecute(() -> trip[0] = TravelRing.go(ava, level, sam.getX(), sam.getY(), sam.getZ() - 1,
-                        0f, 0f, sam, null))
+                .thenExecute(() -> trip[0] = TravelRing.go(ava, TravelRing.Target.at(level, sam.getX(), sam.getY(),
+                        sam.getZ() - 1, 0f, 0f).following(sam)))
                 .thenExecuteAfter(3, () -> sam.teleportTo(s.getX() + 0.5, s.getY(), s.getZ() + 6.5))
                 .thenWaitUntil(() -> helper.assertTrue(trip[0].outcome() != TravelRing.Outcome.TRAVELLING,
                         Component.literal("still travelling")))

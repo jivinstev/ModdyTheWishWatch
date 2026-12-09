@@ -44,21 +44,45 @@ public class WishVisitGameTest {
         helper.assertTrue(CommandGuard.isAllowed("wishvisit " + id), Component.literal("a template may hold wishvisit"));
 
         var src = child.createCommandSourceStack().withPermission(2).withSuppressedOutput();
-        server.getCommands().performPrefixedCommand(src, "wishvisit " + id);
-        double dx = child.getX() - (start.getX() + 40.5);
-        double dz = child.getZ() - (start.getZ() + 0.5);
-        helper.assertTrue(Math.abs(dx) < 1.0 && Math.abs(dz) < 1.0,
-                Component.literal("wishvisit must take him to where the build stands NOW (+40 x); he is at "
-                        + child.blockPosition().toShortString() + " from " + start.toShortString()));
-
-        BlockPos there = child.blockPosition();
-        server.getCommands().performPrefixedCommand(src, "wishvisit no_such_build_anywhere");
-        helper.assertTrue(child.blockPosition().equals(there),
-                Component.literal("an id nothing has must move him nowhere"));
-        // Gone at once, not at the sweep: a mock left standing 40 blocks off keeps its chunks
-        // ticking, and a later batch that waits on chunk generation (IslandReachGameTest) timed
-        // out behind it 3 runs in 5 with this test present and 0 in 4 without it.
-        MockPlayerNetwork.remove(child);
-        helper.succeed();
+        MockPlayerNetwork.afterTest(helper, () -> MockPlayerNetwork.remove(child));
+        com.moddingfromamod.wish.reveal.TravelRing.Trip[] trip = new com.moddingfromamod.wish.reveal.TravelRing.Trip[1];
+        helper.startSequence()
+                .thenExecute(() -> {
+                    server.getCommands().performPrefixedCommand(src, "wishvisit " + id);
+                    // the Go somewhere ring, like every Moddy trip: under way, he has not jumped
+                    trip[0] = com.moddingfromamod.wish.reveal.TravelRing.lastTrip(child.getUUID());
+                    helper.assertTrue(trip[0] != null && trip[0].ringed()
+                                    && trip[0].outcome() == com.moddingfromamod.wish.reveal.TravelRing.Outcome.TRAVELLING
+                                    && child.blockPosition().equals(start),
+                            Component.literal("wishvisit did not set off through the ring: " + (trip[0] == null ? "no trip"
+                                    : trip[0].outcome() + ", ringed " + trip[0].ringed()) + ", at "
+                                    + child.blockPosition().toShortString()));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(
+                        trip[0].outcome() != com.moddingfromamod.wish.reveal.TravelRing.Outcome.TRAVELLING,
+                        Component.literal("still travelling")))
+                .thenExecute(() -> {
+                    helper.assertTrue(trip[0].outcome() == com.moddingfromamod.wish.reveal.TravelRing.Outcome.WENT
+                                    && trip[0].departureDrawn() > 0 && trip[0].arrivalDrawn() > 0
+                                    && !trip[0].foldedAPillar(),
+                            Component.literal("the trip ended " + trip[0].outcome() + " (" + trip[0].why()
+                                    + "), rings " + trip[0].departureDrawn() + "/" + trip[0].arrivalDrawn()
+                                    + ", pillar folded " + trip[0].foldedAPillar()));
+                    double dx = child.getX() - (start.getX() + 40.5);
+                    double dz = child.getZ() - (start.getZ() + 0.5);
+                    helper.assertTrue(Math.abs(dx) < 1.0 && Math.abs(dz) < 1.0,
+                            Component.literal("wishvisit must take him to where the build stands NOW (+40 x); he is at "
+                                    + child.blockPosition().toShortString() + " from " + start.toShortString()));
+                    BlockPos there = child.blockPosition();
+                    server.getCommands().performPrefixedCommand(src, "wishvisit no_such_build_anywhere");
+                    helper.assertTrue(child.blockPosition().equals(there)
+                                    && !com.moddingfromamod.wish.reveal.TravelRing.travelling(child.getUUID()),
+                            Component.literal("an id nothing has must move him nowhere"));
+                    // Gone at once, not at the sweep: a mock left standing 40 blocks off keeps its chunks
+                    // ticking, and a later batch that waits on chunk generation (IslandReachGameTest) timed
+                    // out behind it 3 runs in 5 with this test present and 0 in 4 without it.
+                    MockPlayerNetwork.remove(child);
+                })
+                .thenSucceed();
     }
 }

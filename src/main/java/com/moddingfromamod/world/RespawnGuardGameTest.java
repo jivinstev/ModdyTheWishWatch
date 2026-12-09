@@ -138,48 +138,86 @@ public final class RespawnGuardGameTest {
     }
 
     /**
-     * <b>Three deaths on his base inside two minutes, and the next respawn offers a way out</b> — once. The
-     * link runs {@code /moddy rescue}, which moves him and graces him.
+     * <b>Three deaths on his base inside two minutes, and Moddy saves him at the next respawn</b>, with nothing for him
+     * to run: moved at once (no ring: he did not ask) to the safe spot by his home, protected for what kept killing him
+     * (falls: no damage for a few seconds, fireproof, and slow falling), and told so with a button back. A fourth death
+     * straight after is not saved again (the cooldown). Then "take me back", his choice, rides the Go somewhere ring to
+     * where he was.
      */
-    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
-    public static void threeDeathsOnHisBaseOfferARescueThatWorks(GameTestHelper helper) {
-        ServerPlayer p = MockPlayerNetwork.asSurvival(MockPlayerNetwork.inLevel(helper));
-        try {
-            Bases mine = basesFor(p, p.getBlockX(), p.getBlockY(), p.getBlockZ());
-            long t = 1_000_000L;
-            RespawnGuard.died(p, mine, t);
-            RespawnGuard.afterRespawn(p, mine);
-            RespawnGuard.died(p, mine, t + 5_000);
-            RespawnGuard.afterRespawn(p, mine);
-            helper.assertTrue(!told(p, RespawnGuard.SAVE_ME), Component.literal("two deaths are not a loop yet"));
-            RespawnGuard.died(p, mine, t + 10_000);
-            RespawnGuard.afterRespawn(p, mine);
-            helper.assertTrue(told(p, RespawnGuard.LOOP_LINE) && told(p, RespawnGuard.SAVE_ME),
-                    Component.literal("the third death must offer the rescue: " + MockPlayerNetwork.chat(p)));
-            helper.assertTrue(told(p, RespawnGuard.rescueCommand()),
-                    Component.literal("the offer must name the command it runs: " + MockPlayerNetwork.chat(p)));
-            long offers = MockPlayerNetwork.chat(p).stream().filter(l -> l.contains(RespawnGuard.LOOP_LINE)).count();
-            RespawnGuard.died(p, mine, t + 12_000);
-            RespawnGuard.afterRespawn(p, mine);
-            helper.assertTrue(MockPlayerNetwork.chat(p).stream().filter(l -> l.contains(RespawnGuard.LOOP_LINE)).count() == offers,
-                    Component.literal("a fourth death straight after must not repeat the offer"));
-
-            // the command the link runs: registered, and it rescues
-            p.removeAllEffects();
-            int r = RespawnGuard.rescue(p, mine);
-            helper.assertTrue(r == 1 && p.hasEffect(MobEffects.FIRE_RESISTANCE) && told(p, RespawnGuard.RESCUED_LINE),
-                    Component.literal("/moddy rescue did not rescue: " + r + " " + MockPlayerNetwork.chat(p)));
-            helper.assertTrue(helper.getLevel().getServer().getCommands().getDispatcher().getRoot()
-                            .getChild(com.moddingfromamod.wish.ChildCommands.MODDY)
-                            .getChild(com.moddingfromamod.wish.ChildCommands.RESCUE) != null,
-                    Component.literal("/moddy rescue is not registered"));
-            helper.assertTrue(RespawnGuard.rescue(p, null) == 0 && told(p, RespawnGuard.NOTHING_TO_RESCUE),
-                    Component.literal("a world with no bases has nothing to rescue him from"));
-            helper.succeed();
-        } finally {
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 300)
+    public static void aDeathLoopIsSavedOnceAndHisWayBackRidesTheRing(GameTestHelper helper) {
+        ServerPlayer p = MockPlayerNetwork.asSurvival(MockPlayerNetwork.inLevel(helper, "gtsaveloop"));
+        MockPlayerNetwork.afterTest(helper, () -> {
             RespawnGuard.forgetForTest(p.getUUID());
-            p.discard();
-        }
+            p.setInvulnerable(false);
+            MockPlayerNetwork.remove(p);
+        });
+        BlockPos start = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos home = helper.absolutePos(new BlockPos(7, 2, 7));
+        p.teleportTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
+        Bases mine = basesFor(p, home.getX(), home.getY(), home.getZ());
+        com.moddingfromamod.wish.reveal.TravelRing.Trip[] back = new com.moddingfromamod.wish.reveal.TravelRing.Trip[1];
+        helper.startSequence()
+                .thenExecute(() -> {
+                    long t = 1_000_000L;
+                    RespawnGuard.died(p, mine, t, RespawnLoop.Cause.FALL);
+                    RespawnGuard.afterRespawn(p, mine);
+                    RespawnGuard.died(p, mine, t + 5_000, RespawnLoop.Cause.FALL);
+                    RespawnGuard.afterRespawn(p, mine);
+                    helper.assertTrue(!told(p, RespawnGuard.SAVED_LINE) && p.blockPosition().equals(start),
+                            Component.literal("two deaths are not a loop yet, but he was saved"));
+                    RespawnGuard.died(p, mine, t + 10_000, RespawnLoop.Cause.FALL);
+                    helper.assertTrue(RespawnGuard.owed(p.getUUID()), Component.literal("the third death owes no save"));
+                    p.removeAllEffects();
+                    RespawnGuard.afterRespawn(p, mine);
+
+                    // saved: at once, at home, no trip under way
+                    helper.assertTrue(p.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(home)) < 1.2,
+                            Component.literal("he was not saved to the safe spot by his home: " + p.position()));
+                    helper.assertTrue(!com.moddingfromamod.wish.reveal.TravelRing.travelling(p.getUUID()),
+                            Component.literal("an automatic save rode the ring: it must be instant"));
+                    // protected for a fall loop
+                    var shield = p.getEffect(MobEffects.RESISTANCE);
+                    helper.assertTrue(shield != null && shield.getAmplifier() >= 4,
+                            Component.literal("no shield (Resistance V) after the save: " + shield));
+                    helper.assertTrue(p.hasEffect(MobEffects.FIRE_RESISTANCE) && p.hasEffect(MobEffects.SLOW_FALLING),
+                            Component.literal("a fall loop's save must be fireproof and slow-falling: "
+                                    + p.getActiveEffects()));
+                    // told, with the way back
+                    helper.assertTrue(told(p, RespawnGuard.SAVED_LINE) && told(p, RespawnGuard.TAKE_ME_BACK)
+                                    && told(p, RespawnGuard.BACK_WORDS),
+                            Component.literal("he was not told he was saved, with the way back: " + MockPlayerNetwork.chat(p)));
+
+                    // straight back into it: not saved again
+                    RespawnGuard.died(p, mine, t + 12_000, RespawnLoop.Cause.FALL);
+                    RespawnGuard.afterRespawn(p, mine);
+                    helper.assertTrue(MockPlayerNetwork.chat(p).stream().filter(l -> l.contains(RespawnGuard.SAVED_LINE))
+                                    .count() == 1,
+                            Component.literal("a death straight after a save was saved again"));
+                    helper.assertTrue(helper.getLevel().getServer().getCommands().getDispatcher().getRoot()
+                                    .getChild(com.moddingfromamod.wish.ChildCommands.MODDY).getChild("rescue") == null,
+                            Component.literal("/moddy rescue is still registered; the save replaced it"));
+
+                    // his way back: the button's command, through the ring
+                    helper.getLevel().getServer().getCommands().performPrefixedCommand(
+                            p.createCommandSourceStack().withSuppressedOutput(),
+                            com.moddingfromamod.wish.ChildCommands.MODDY + " " + com.moddingfromamod.wish.ChildCommands.BACK);
+                    back[0] = com.moddingfromamod.wish.reveal.TravelRing.lastTrip(p.getUUID());
+                    helper.assertTrue(back[0] != null && back[0].ringed()
+                                    && back[0].outcome() == com.moddingfromamod.wish.reveal.TravelRing.Outcome.TRAVELLING,
+                            Component.literal("'take me back' did not set off through the ring"));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(
+                        back[0].outcome() != com.moddingfromamod.wish.reveal.TravelRing.Outcome.TRAVELLING,
+                        Component.literal("still travelling back")))
+                .thenExecute(() -> {
+                    helper.assertTrue(back[0].outcome() == com.moddingfromamod.wish.reveal.TravelRing.Outcome.WENT
+                                    && back[0].departureDrawn() > 0 && back[0].arrivalDrawn() > 0,
+                            Component.literal("the way back ended " + back[0].outcome() + " (" + back[0].why() + ")"));
+                    helper.assertTrue(p.blockPosition().equals(start),
+                            Component.literal("'take me back' did not take him to where he was: " + p.blockPosition()));
+                })
+                .thenSucceed();
     }
 
     /** A death somewhere that is not his base counts for nothing. */
@@ -189,10 +227,11 @@ public final class RespawnGuardGameTest {
         try {
             Bases elsewhere = basesFor(p, p.getBlockX() + 5000, p.getBlockY(), p.getBlockZ());
             for (int i = 0; i < 5; i++) {
-                RespawnGuard.died(p, elsewhere, 2_000_000L + i * 1_000L);
+                RespawnGuard.died(p, elsewhere, 2_000_000L + i * 1_000L, RespawnLoop.Cause.FIRE);
             }
             RespawnGuard.afterRespawn(p, elsewhere);
-            helper.assertTrue(!told(p, RespawnGuard.SAVE_ME), Component.literal("deaths off his base were counted"));
+            helper.assertTrue(!told(p, RespawnGuard.SAVED_LINE) && !RespawnGuard.owed(p.getUUID()),
+                    Component.literal("deaths off his base were counted"));
             helper.succeed();
         } finally {
             RespawnGuard.forgetForTest(p.getUUID());

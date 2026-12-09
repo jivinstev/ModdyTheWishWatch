@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  *
  * <p>One typed wish, read against his things and the starters on his watch, says: an EDIT of one of his things (with the
  * Builder's own operators, read with the Builder's own words — {@link BuilderTree} entries' {@code words}, the same the
- * Apprentice reads, never a second vocabulary), a COPY (his thing or a starter), a COMMAND (undo / go / stop) or NEW;
+ * Apprentice reads, never a second vocabulary), a COPY (his thing or a starter), a COMMAND (undo / go / back / stop) or NEW;
  * and how sure: SURE (act on it), CLOSE (offer it), NOTHING (the wish goes on as typed). An edit is SURE only when the
  * thing is certain and every content word is read as an operator that fits that kind of thing: one word it cannot read
  * makes it NOTHING, the whole wish goes to the Magician, never half of it. Misspellings are read with the Apprentice's
@@ -74,6 +74,10 @@ public final class RewishReader {
             "want", "put", "add");
     static final Set<String> NEW_CUES = set("new", "like", "build", "summon", "spawn", "create");
     static final List<List<String>> UNDO = phrases("undo", "take it back", "take that back", "go back", "undo that", "never mind");
+    /** "Take me back": back to where he was before Moddy moved him ({@code /moddy back}). */
+    static final List<List<String>> BACK = phrases("take me back", "bring me back", "send me back");
+    /** What may follow it and still mean only that ("take me back to where I was", "...home please"). */
+    static final Set<String> BACK_REST = set("to", "where", "i", "was", "were", "before", "please", "again", "there");
     static final List<List<String>> GO = phrases("take me to", "where is", "wheres", "show me", "go to", "bring me to",
             "teleport me to", "tp me to", "find");
     static final Set<String> SIZE_UP = set("bigger", "biger", "larger", "taller", "huger", "giant", "huge", "gigantic",
@@ -789,13 +793,17 @@ public final class RewishReader {
         }
         List<String> referent = !names.ids().isEmpty() ? names.ids() : (pointing && last != null ? List.of(last) : List.of());
 
-        // ── a command: undo / go / stop, at the START of the wish ──
+        // ── a command: undo / back / go / stop, at the START of the wish ──
         int u = starts(toks, UNDO);
         if (u > 0) {
             List<String> rest = toks.subList(u, toks.size());
             if (rest.isEmpty() || rest.stream().allMatch(t -> POINT.contains(t) || STOP.contains(t) || t.equals("wish") || t.equals("last"))) {
                 return new Answer(Intent.COMMAND, null, List.of(), "undo", Band.SURE, List.of());
             }
+        }
+        int bk = starts(toks, BACK);
+        if (bk > 0 && toks.subList(bk, toks.size()).stream().allMatch(BACK_REST::contains)) {
+            return new Answer(Intent.COMMAND, null, List.of(), "back", Band.SURE, List.of());
         }
         int g = starts(toks, GO);
         if (g > 0) {

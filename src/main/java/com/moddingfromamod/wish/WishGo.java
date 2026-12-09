@@ -122,7 +122,11 @@ public final class WishGo {
         return Result.WENT;
     }
 
-    /** Put him down beside a spot: the stand-off, a surface under his feet, the arrival grace and the way home. */
+    /**
+     * Put him down beside a spot: the stand-off, a surface under his feet, then the trip (the Go somewhere ring,
+     * {@link com.moddingfromamod.wish.reveal.TravelRing}); once he is there, the arrival grace and the way home. The
+     * pad and the cleared head-room are made before he sets off, so the ring's landing check finds them.
+     */
     private static void land(ServerPlayer player, ServerLevel level, int x, int y, int z, String subject,
                              String what) {
         rememberHome(player);
@@ -130,32 +134,41 @@ public final class WishGo {
         BlockPos feet = surfaceNear(level, BlockPos.containing(landing.x(), landing.y(), landing.z()));
         standOnSomething(level, feet);
 
-        com.moddingfromamod.compat.Teleports.player(player, level, landing.x(), feet.getY(), landing.z(),
-                landing.yaw(), landing.pitch());
-        // Where he was put down, so the NEXT hop can tell "still looking at this" from "went off
-        // and played somewhere else".
-        LANDINGS.put(player.getUUID(), new Home(level.dimension().location().toString(),
-                landing.x(), feet.getY(), landing.z(),
-                landing.yaw(), landing.pitch(), System.currentTimeMillis()));
-        // He may have arrived in the dark, 3,000 blocks from anywhere, beside whatever the wish
-        // summoned. The same seam WishCapture already uses for the photograph.
-        player.setInvulnerable(true);
-        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                net.minecraft.world.effect.MobEffects.RESISTANCE, ARRIVAL_GRACE_TICKS, 4,
-                false, false));
-        arrive(player);
-
-        tell(player, "✨ Here it is! " + (subject.isEmpty() ? "" : "(" + subject + ") "),
-                ChatFormatting.LIGHT_PURPLE);
-        offerWayHome(player);
-        LOGGER.info("took {} to {} at {}", player.getGameProfile().getName(), what, feet.toShortString());
+        var trip = com.moddingfromamod.wish.reveal.TravelRing.go(player,
+                com.moddingfromamod.wish.reveal.TravelRing.Target.at(level, landing.x(), feet.getY(), landing.z(),
+                        landing.yaw(), landing.pitch()));
+        trip.then(t -> {
+            if (t.outcome() != com.moddingfromamod.wish.reveal.TravelRing.Outcome.WENT) {
+                return;   // the ring told him why (an unsafe landing), or another trip replaced this one
+            }
+            double[] at = t.landedAt();
+            // Where he was put down, so the NEXT hop can tell "still looking at this" from "went off
+            // and played somewhere else".
+            LANDINGS.put(player.getUUID(), new Home(level.dimension().location().toString(),
+                    at[0], at[1], at[2], landing.yaw(), landing.pitch(), System.currentTimeMillis()));
+            // He may have arrived in the dark, 3,000 blocks from anywhere, beside whatever the wish
+            // summoned. The same seam WishCapture already uses for the photograph.
+            player.setInvulnerable(true);
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.RESISTANCE, ARRIVAL_GRACE_TICKS, 4,
+                    false, false));
+            if (!t.ringed()) {
+                arrive(player);   // the ring plays its own arrival
+            }
+            tell(player, "✨ Here it is! " + (subject.isEmpty() ? "" : "(" + subject + ") "),
+                    ChatFormatting.LIGHT_PURPLE);
+            offerWayHome(player);
+            LOGGER.info("took {} to {} at {}", player.getGameProfile().getName(), what,
+                    BlockPos.containing(at[0], at[1], at[2]).toShortString());
+        });
     }
 
     /**
      * Put him back where he was.
      *
      * <p>Exactly where — same position, same view. "Somewhere near where you were" is how a child
-     * ends up unable to find his own front door.
+     * ends up unable to find his own front door. Through the ring like every trip; if it is called off
+     * (or the spot is no longer safe) the way home stays on offer.
      */
     public static boolean back(ServerPlayer player) {
         if (player == null) {
@@ -171,11 +184,34 @@ public final class WishGo {
             tell(player, "🤔 I can't find the way back to that world, sorry!", ChatFormatting.GRAY);
             return false;
         }
-        com.moddingfromamod.compat.Teleports.player(player, level, home.x(), home.y(), home.z(), home.yaw(), home.pitch());
         player.setInvulnerable(false);
-        arrive(player);
-        tell(player, "🏠 Back where you were!", ChatFormatting.AQUA);
+        com.moddingfromamod.wish.reveal.TravelRing.go(player, com.moddingfromamod.wish.reveal.TravelRing.Target.at(
+                level, home.x(), home.y(), home.z(), home.yaw(), home.pitch())).then(t -> {
+            if (t.outcome() != com.moddingfromamod.wish.reveal.TravelRing.Outcome.WENT) {
+                HOMES.putIfAbsent(player.getUUID(), home);
+                return;
+            }
+            if (!t.ringed()) {
+                arrive(player);
+            }
+            tell(player, "🏠 Back where you were!", ChatFormatting.AQUA);
+        });
         return true;
+    }
+
+    /**
+     * <b>Moddy moved him without asking</b> (the automatic save from a death loop, {@code world/RespawnGuard}): where
+     * he stood is where "take me back" now leads, whatever it led to before, so going back is his choice and rides the
+     * Go somewhere ring like any trip he asks for. Read before he is moved.
+     */
+    public static void cameFrom(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        HOMES.put(player.getUUID(), new Home(player.level().dimension().location().toString(),
+                player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(),
+                System.currentTimeMillis()));
+        LANDINGS.remove(player.getUUID());
     }
 
     /** Is the way home still on offer? */

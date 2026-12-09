@@ -345,13 +345,27 @@ public class RewishGameTest {
                         wrong.set("'take me to my mossy hut' was not answered");
                         return;
                     }
-                    BlockPos anchor = BlockPos.of(com.moddingfromamod.builder.BuildRegistry.anchorOf(hut.get()));
-                    wentThere.set(p.blockPosition().distSqr(anchor) < 40 * 40);
-                    if (!Rewish.tryAnswer(p, "make the mossy hut icy", WishSource.TYPED, WishRoute.Hint.AUTO)) {
-                        wrong.set("a colour change of his Magician building was not answered at once");
+                    // He goes through the Go somewhere ring (TravelRing), so he is there once the trip lands.
+                    var trip = com.moddingfromamod.wish.reveal.TravelRing.lastTrip(p.getUUID());
+                    if (trip == null) {
+                        wrong.set("'take me to my mossy hut' started no trip");
                         return;
                     }
-                    asked.set(true);
+                    trip.then(t -> {
+                        BlockPos anchor = BlockPos.of(com.moddingfromamod.builder.BuildRegistry.anchorOf(hut.get()));
+                        wentThere.set(t.outcome() == com.moddingfromamod.wish.reveal.TravelRing.Outcome.WENT
+                                && p.blockPosition().distSqr(anchor) < 40 * 40);
+                        if (!wentThere.get()) {
+                            wrong.set("'take me to my mossy hut' did not take him to it: the trip ended " + t.outcome()
+                                    + " (" + t.why() + "), he is at " + p.blockPosition().toShortString());
+                            return;
+                        }
+                        if (!Rewish.tryAnswer(p, "make the mossy hut icy", WishSource.TYPED, WishRoute.Hint.AUTO)) {
+                            wrong.set("a colour change of his Magician building was not answered at once");
+                            return;
+                        }
+                        asked.set(true);
+                    });
                 }));
         com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
             helper.assertTrue(wrong.get() == null, Component.literal(String.valueOf(wrong.get())));

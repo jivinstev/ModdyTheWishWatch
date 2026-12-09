@@ -257,9 +257,6 @@ public final class WishCommands {
                                         ctx.getSource().getPlayerOrException(),
                                         StringArgumentType.getString(ctx, "player"),
                                         StringArgumentType.getString(ctx, "what")) ? 1 : 0))));
-        // GET ME OUT: to a safe spot by his home, and a few fireproof seconds.
-        moddy.then(Commands.literal(ChildCommands.RESCUE).executes(ctx ->
-                com.moddingfromamod.world.RespawnGuard.rescue(ctx.getSource().getPlayerOrException())));
         // THE SETTINGS: the one action that changes one, refusing what a player may not change.
         moddy.then(com.moddingfromamod.config.SettingsCommand.branch());
         moddy.then(com.moddingfromamod.config.MagicianSetup.branch());   //: the host's Magician setup

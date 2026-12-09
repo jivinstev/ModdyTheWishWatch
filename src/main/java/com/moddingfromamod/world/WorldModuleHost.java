@@ -398,7 +398,11 @@ public final class WorldModuleHost {
         goHome(p, bases, level, x, y, z);
     }
 
-    /** {@link #goHome}, with the {@link Bases} whose respawn point it may move (a test hands its own). */
+    /**
+     * {@link #goHome}, with the {@link Bases} whose respawn point it may move (a test hands its own). At once, never
+     * through the Go somewhere ring: it finishes a respawn, or is Moddy's automatic save from a death loop
+     * ({@link RespawnGuard#save}), and neither is a trip he asked for.
+     */
     public static void goHome(ServerPlayer p, Bases b, net.minecraft.server.level.ServerLevel level, double x,
                               double y, double z) {
         var home = com.moddingfromamod.vanilla.SafePlacement.safeHome(level, p, x, y, z);

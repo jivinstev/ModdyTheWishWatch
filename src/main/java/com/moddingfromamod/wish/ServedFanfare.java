@@ -41,7 +41,8 @@ import org.slf4j.LoggerFactory;
  * commands run first, what they put in his inventory is taken back out (as soon as it lands: a
  * starter's datapack gives a tick or two late, {@link #CATCH_TICKS}) and held, flown in, and given
  * back when the Spiral reaches him. A BUILDING runs straight after the pillar, because the builder's
- * whirlwind is its moment. A second tap while one is on its way gets the quick pillar and waits its turn.
+ * whirlwind is its moment. A GO SOMEWHERE ({@code wishvisit}) runs straight after the pillar too, while it still stands,
+ * so the trip folds the pillar into the Go somewhere ring as a typed take-me-to does. A second tap while one is on its way gets the quick pillar and waits its turn.
  * {@code /moddy stop} before the climax stops it with nothing run.
  */
 public final class ServedFanfare {
@@ -251,6 +252,20 @@ public final class ServedFanfare {
                     catchItem(server, f, player, level, fx, fy, fz);
                     return;
                 }
+                if (travels(f.job.plan.commands())) {
+                    // A ready-made Go somewhere: its plan runs now, while the pillar still stands, so the trip folds
+                    // it into the Go somewhere ring exactly as a typed take-me-to does (TravelRing takes the pillar and
+                    // marks the wish's end as played elsewhere). A plan that went nowhere gets the plain burst.
+                    f.job.runAll(server);
+                    f.job.finish(server);
+                    double[] left = WishOrbs.release(f.wishId());
+                    if (left != null) {
+                        Reveals.play(level, Reveals.Look.BURST, f.wishId(), left, new double[]{fx, fy, fz}, player,
+                                ItemStack.EMPTY);
+                    }
+                    f.phase = Phase.DONE;
+                    return;
+                }
                 double[] orb = release(f, fx, fy, fz);
                 if (f.look == null) {
                     // A building: its whirlwind is the moment, and it goes up the instant he is told.
@@ -320,6 +335,20 @@ public final class ServedFanfare {
                 return false;
             }
             if (o.playerId.equals(f.playerId) && o.phase != Phase.DONE) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Does a served plan take him somewhere ({@code wishvisit}, the replay form of {@code take_me_to})? Pure. */
+    static boolean travels(List<String> commands) {
+        for (String raw : commands == null ? List.<String>of() : commands) {
+            String c = raw.strip();
+            if (c.startsWith("/")) {
+                c = c.substring(1);
+            }
+            if (c.split("\\s+", 2)[0].equals(com.moddingfromamod.agent.tools.TakeMeToTool.VISIT)) {
                 return true;
             }
         }
