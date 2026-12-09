@@ -14,15 +14,39 @@ class FanfareTimingTest {
         // The owner's budget: the slowest reveal (a creature's summon, climax at 44) after the full
         // rise lands its creature within five seconds of the tap, and never before the reveal.
         for (Reveals.Look look : Reveals.Look.values()) {
-            int total = FanfareTiming.rise(false) + FanfareTiming.climax(look);
+            int total = FanfareTiming.rise(false, false) + FanfareTiming.climax(look);
             assertTrue(total <= 5 * 20, look + " takes " + total + " ticks from tap to arrival");
         }
-        assertTrue(FanfareTiming.rise(false) >= 3 * 20, "a full rise shorter than 3 s reads as a flicker");
+        assertTrue(FanfareTiming.rise(false, false) >= 3 * 20, "the classic full rise keeps its three beats");
+    }
+
+    @Test
+    void aServedWishIsTheApprenticesAndRisesInHisTime() {
+        // owner 2026-12-10: a served wish draws the Apprentice's snap, so it waits his 1 s, as a make does
+        assertEquals(FanfareTiming.APPRENTICE_RISE, FanfareTiming.rise(false, true));
+        assertEquals(FanfareTiming.makeRiseMillis(-1, true), FanfareTiming.rise(false, true) * 50L,
+                "a served wish and a Builder or Apprentice make rise alike");
+        assertEquals(FanfareTiming.makeRiseMillis(-1, false), FanfareTiming.rise(false, false) * 50L,
+                "and alike under the kill switch");
+        assertTrue(FanfareTiming.rise(true, true) <= FanfareTiming.rise(false, true), "a second tap is never slower");
+        float last = -1;
+        int changes = 0;
+        for (int age = 0; age <= FanfareTiming.APPRENTICE_RISE; age++) {
+            float f = FanfareTiming.fraction(age, false, true);
+            assertTrue(f >= last, "the helix never shrinks");
+            if (f != last) {
+                changes++;
+            }
+            last = f;
+        }
+        assertEquals(1f, last, "whole by the reveal");
+        assertEquals(4, changes, "still three beats, only quicker");
     }
 
     @Test
     void aSecondTapIsQuick() {
-        assertTrue(FanfareTiming.rise(true) <= 20, "the quick pillar is under a second");
+        assertTrue(FanfareTiming.rise(true, false) <= 20 && FanfareTiming.rise(true, true) <= 20,
+                "the quick pillar is under a second");
         assertTrue(FanfareTiming.quick(true, -1), "another on its way: quick");
         assertTrue(FanfareTiming.quick(false, 10), "the last revealed half a second ago: quick");
         assertFalse(FanfareTiming.quick(false, FanfareTiming.QUICK_WINDOW), "long enough ago: full");
@@ -34,7 +58,7 @@ class FanfareTimingTest {
         float last = -1;
         int changes = 0;
         for (int age = 0; age <= FanfareTiming.FULL_RISE; age++) {
-            float f = FanfareTiming.fraction(age, false);
+            float f = FanfareTiming.fraction(age, false, false);
             assertTrue(f >= last, "the helix never shrinks");
             if (f != last) {
                 changes++;
@@ -43,7 +67,8 @@ class FanfareTimingTest {
         }
         assertEquals(1f, last, "whole by the reveal");
         assertEquals(4, changes, "0, a third, two thirds, whole");
-        assertEquals(1f, FanfareTiming.fraction(FanfareTiming.QUICK_RISE, true));
+        assertEquals(1f, FanfareTiming.fraction(FanfareTiming.QUICK_RISE, true, false));
+        assertEquals(1f, FanfareTiming.fraction(FanfareTiming.QUICK_RISE, true, true));
     }
 
     @Test

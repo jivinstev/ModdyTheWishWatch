@@ -27,10 +27,11 @@ import org.slf4j.LoggerFactory;
 /**
  * A served wish's moment. A button, a cached wish or a starter has no agent and so
  * no wait, and it used to land the instant he tapped: a dragon simply there, a sword simply in his
- * hand. Now it gets what an agent wish gets, compressed to about four seconds:
+ * hand. Now it gets what an agent wish gets, compressed to a few seconds:
  *
  * <ol>
- *   <li>the pillar rises at the spot locked when he tapped, its helix climbing in three beats;</li>
+ *   <li>the pillar rises at the spot locked when he tapped, its helix climbing in three beats: the Apprentice's 1 s
+ *       under the evolved pillar, 3 s under the classic one ({@link FanfareTiming#rise(boolean, boolean)});</li>
  *   <li>the reveal for what the plan makes plays from the pillar ({@link Reveals#lookForCommands});</li>
  *   <li>the plan's commands run at the reveal's CLIMAX ({@link FanfareTiming#climax}), at that spot
  *       (via {@link WishProgress#withServedSpot}), so the thing appears in the flash, never before.</li>
@@ -105,9 +106,9 @@ public final class ServedFanfare {
     /**
      * <b> (Moddy Media): the next served plan for this player rises HERE.</b> A film stages several
      * pillars at once at spots chosen on the set, each timed to a word of the narration, so a staged
-     * fanfare skips the aim and does not wait its turn behind his others; its rise is the full one
-     * unless asked otherwise. One-shot: consumed by the next {@link #submit} for him. Nothing else
-     * about the wish changes; it is the same served path a button press takes.
+     * fanfare skips the aim and does not wait its turn behind his others; its rise is a served wish's full one
+     * ({@link FanfareTiming#rise(boolean, boolean)}) unless asked for the quick one. One-shot: consumed by the next
+     * {@link #submit} for him. Nothing else about the wish changes; it is the same served path a button press takes.
      */
     private record Stage(BlockPos spot, boolean quick) {
     }
@@ -224,14 +225,14 @@ public final class ServedFanfare {
                         f.job.wish.shortId(), f.quick ? "quick" : "full");
                 // stood up in its wisher's colour (#178), as his; the calls below only move its progress on
                 f.evolved = com.moddingfromamod.wish.reveal.PillarLook.evolved();
-                WishOrbs.pinServed(level, f.wishId(), fx, fy, fz, 3, FanfareTiming.fraction(0, f.quick),
+                WishOrbs.pinServed(level, f.wishId(), fx, fy, fz, 3, FanfareTiming.fraction(0, f.quick, f.evolved),
                         WishOrbs.paletteOf(f.playerId), false, f.playerId);
             }
             case RISE -> {
                 f.age++;
-                if (f.age < FanfareTiming.rise(f.quick)) {
+                if (f.age < FanfareTiming.rise(f.quick, f.evolved)) {
                     WishOrbs.pinServed(level, f.wishId(), fx, fy, fz, 3,
-                            FanfareTiming.fraction(f.age, f.quick));
+                            FanfareTiming.fraction(f.age, f.quick, f.evolved));
                     return;
                 }
                 LAST_REVEAL.put(f.playerId, now);
