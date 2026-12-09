@@ -376,7 +376,11 @@ public final class Fx {
         }
         d.snapTo(x, y, z, 0f, 0f);
         CompoundTag tag = com.moddingfromamod.compat.EntityNbt.save(d);
-        tag.put("item", com.moddingfromamod.compat.EntityNbt.saveStack(stack, level.registryAccess()));
+        // Every client near it is sent this stack, so with a stock client on the server it is one a stock client can
+        // read (StockClientStacks).
+        ItemStack shown = com.moddingfromamod.item.StockClientStacks.clean(stack,
+                com.moddingfromamod.item.StockClientStacks.anyStockClient(level.getServer()), level.registryAccess());
+        tag.put("item", com.moddingfromamod.compat.EntityNbt.saveStack(shown, level.registryAccess()));
         common(tag, 2f);
         com.moddingfromamod.compat.EntityNbt.load(d, tag);
         return add(level, d, wishTag);

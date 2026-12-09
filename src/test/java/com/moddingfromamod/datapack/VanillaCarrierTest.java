@@ -102,4 +102,45 @@ class VanillaCarrierTest {
                 "the shape check must still run — the carrier changes which id we write, not what "
                         + "a child's own base item is allowed to be");
     }
+    /** The Magician's wand of 2026-12-09, as its hand-written pack spelled it. */
+    private static final String WAND = "/give @s moddingfromamod:wish_item[minecraft:custom_model_data={floats:[10f]},"
+            + "minecraft:dyed_color=3842815,minecraft:custom_data={WishOnUse:\"sparkle_wand:zap\"}] 1";
+
+    @Test
+    @DisplayName("on: a hand-written give line and its predicate name the carrier, never the mod item")
+    void aHandWrittenWishItemBecomesTheCarrier() {
+        VanillaCarrier.force(true);
+        java.util.List<String> notes = new java.util.ArrayList<>();
+        String text = WAND + "\nclear @s moddingfromamod:wish_item[custom_data~{WishOnUse:\"sparkle_wand:zap\"}]";
+        String out = VanillaCarrier.correctIds(text, notes);
+        assertFalse(out.contains(ItemBase.WISH_ITEM),
+                "a stock client cannot decode the mod's own item and disconnects: " + out);
+        assertTrue(out.startsWith("/give @s " + VanillaCarrier.ITEM_ID + "[minecraft:custom_model_data"), out);
+        assertTrue(out.contains("clear @s " + VanillaCarrier.ITEM_ID + "[custom_data~"),
+                "the predicate that finds it again must name what was handed out: " + out);
+        assertEquals(1, notes.size(), "the correction is said, once: " + notes);
+    }
+
+    @Test
+    @DisplayName("only the whole id is swapped; off, nothing is")
+    void onlyTheWholeIdAndOnlyWhenOn() {
+        VanillaCarrier.force(true);
+        java.util.List<String> notes = new java.util.ArrayList<>();
+        String longer = "give @s moddingfromamod:wish_item_box 1";
+        assertEquals(longer, VanillaCarrier.correctIds(longer, notes));
+        assertTrue(notes.isEmpty());
+        VanillaCarrier.force(false);
+        assertEquals(WAND, VanillaCarrier.correctIds(WAND, notes),
+                "with the route off the mod item is the item, and the text is the agent's");
+        assertTrue(notes.isEmpty());
+    }
+
+    @Test
+    @DisplayName("the command dialect makes the correction at the choke point")
+    void theDialectCorrectsIt() {
+        VanillaCarrier.force(true);
+        String out = com.moddingfromamod.wish.CommandDialect.correct(WAND, id -> true).command();
+        assertFalse(out.contains(ItemBase.WISH_ITEM), out);
+        assertTrue(out.contains(VanillaCarrier.ITEM_ID + "["), out);
+    }
 }

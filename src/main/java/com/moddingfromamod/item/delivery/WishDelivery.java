@@ -197,6 +197,15 @@ public final class WishDelivery {
         if (player == null || stack == null || stack.isEmpty()) {
             return new ArrayList<>();
         }
+        // A stack his client can read, before it lands anywhere: the mod's wish item rides the carrier, and a stock
+        // client is never handed a mod item, a mod component or one too big to send (StockClientStacks). The
+        // caller's stack is emptied as if it had landed; the clean copy is what lands.
+        ItemStack readable = com.moddingfromamod.item.StockClientStacks.clean(stack,
+                com.moddingfromamod.item.StockClientStacks.isStockClient(player), player.level().registryAccess());
+        if (readable != stack) {
+            stack.setCount(0);
+            stack = readable;
+        }
         com.moddingfromamod.wish.LiveFit.markEgg(stack, player);   // #174: what it hatches is held to the limits
         if (kind == Kind.BEHAVIOUR) {
             return behave(player, stack);
