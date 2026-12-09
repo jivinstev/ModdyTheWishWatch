@@ -248,8 +248,9 @@ monsters and champions, a quest world's guardian. `WorldWishes` is an API a worl
 A world-wished body carries the tags `moddy_world_wished` and `moddy_world_wished:<moduleId>`. Read it with
 `Wished.isWorldWished(entity)` / `Wished.worldOwnerOf(entity)`. It is **never** `Wished.isWished`, even a design's rig
 carrier: a world's monster is not spared, fitted to a player's limits or given a creature's role. Each player's own
-pillars are drawn in their own colour (`WishOrbs.paletteOf(player)`: the lowest free slot of eight when they join,
-given back when they leave and all let go when the server stops; slot 0 is the pillar as it always was). A world wish
+pillars are drawn in their own colour (`WishOrbs.paletteOf(player)`: the lowest free slot of seven when they join (cyan, violet, lime, gold, pink, orange, blue; no player is white, and
+none is the world's crimson), given back when they leave and all let go when the server stops; slot 0 is the pillar
+as it always was). A world wish
 persists nothing of its own (the body is a plain entity of its world; a design is a Builder make, recorded as one), so
 it publishes no provenance of its own.
 

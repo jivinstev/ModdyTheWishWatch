@@ -132,7 +132,7 @@ class PillarLookTest {
         assertTrue(PillarLook.climax(Reveals.Look.EVENT) <= PillarLook.EVENT_PULSE);
         assertEquals(0, PillarLook.climax(null), "a building runs at once: its blueprint is its moment");
         for (Reveals.Look look : Reveals.Look.values()) {
-            assertTrue(FanfareTiming.rise(false) + PillarLook.climax(look) <= 5 * 20, look + " lands within 5 s of the tap");
+            assertTrue(FanfareTiming.rise(false, true) + PillarLook.climax(look) <= 5 * 20, look + " lands within 5 s of the tap");
         }
     }
 
@@ -186,6 +186,17 @@ class PillarLookTest {
             assertTrue(PillarLook.glassOf(p).matches("minecraft:[a-z_]+_stained_glass"), p.name());
         }
         assertNotEquals(PillarLook.glassOf(PillarPalette.PLAYERS.get(1)), PillarLook.glassOf(PillarPalette.PLAYERS.get(2)));
+    }
+
+    @Test
+    void thePlayersAreTheSevenColoursAndNoneIsWhite() {
+        // owner 2026-12-10: no white player colour; the world keeps crimson
+        assertEquals(List.of("cyan", "violet", "lime", "gold", "pink", "orange", "blue"),
+                PillarPalette.PLAYERS.stream().map(PillarPalette::name).toList());
+        for (PillarPalette p : PillarPalette.PLAYERS) {
+            assertNotEquals("minecraft:white_stained_glass", PillarLook.glassOf(p), p.name());
+            assertNotEquals("minecraft:red_stained_glass", PillarLook.glassOf(p), p.name() + ": crimson is the world's");
+        }
     }
 
     @Test

@@ -9,14 +9,19 @@ package com.moddingfromamod.wish.reveal;
  * spot it will land, its helix climbs in three beats, the reveal plays, and the thing itself appears
  * at the reveal's climax, never before. Tapping again while one is on its way gets the quick
  * version: a second's pillar, because the full rise every time would turn a button into a wait.
+ *
+ * <p>Under the evolved pillar a served wish is the Apprentice's (it already draws his snap), so it rises in his time,
+ * {@link #APPRENTICE_RISE}, like a Builder or Apprentice make (owner 2026-12-10); the classic pillar (the kill switch)
+ * keeps the full three beats ({@link #rise(boolean, boolean)}).
  */
 public final class FanfareTiming {
 
     /** The full rise: three beats of helix, then the reveal. 3 s. */
     public static final int FULL_RISE = 60;
     /**
-     * A Builder or Apprentice make's rise under the evolved pillar: the snap and its three rings (0.4 s) and a beat to
-     * see them, 1 s in all, where the classic pillar took the full three beats ({@link #makeRiseMillis}).
+     * The Apprentice's rise under the evolved pillar, for a Builder or Apprentice make ({@link #makeRiseMillis}) and a
+     * served wish ({@link #rise(boolean, boolean)}) alike: the snap and its three rings (0.4 s) and a beat to see them,
+     * 1 s in all, where the classic pillar took the full three beats.
      */
     public static final int APPRENTICE_RISE = 20;
     /** The quick rise, for a tap that follows another. Under a second. */
@@ -38,17 +43,20 @@ public final class FanfareTiming {
         if (setting >= 0) {
             return setting;
         }
-        return (evolved ? APPRENTICE_RISE : FULL_RISE) * 50L;
+        return rise(false, evolved) * 50L;
     }
 
-    /** Ticks from the pillar appearing to the reveal starting. */
-    public static int rise(boolean quick) {
-        return quick ? QUICK_RISE : FULL_RISE;
+    /**
+     * Ticks from a served wish's pillar appearing to the reveal starting: the quick rise for a tap that follows
+     * another, else the Apprentice's 1 s under the evolved pillar and the full three beats under the classic one.
+     */
+    public static int rise(boolean quick, boolean evolved) {
+        return quick ? QUICK_RISE : evolved ? APPRENTICE_RISE : FULL_RISE;
     }
 
     /** How full the helix is {@code age} ticks into the rise: three beats, then whole. */
-    public static float fraction(int age, boolean quick) {
-        int rise = rise(quick);
+    public static float fraction(int age, boolean quick, boolean evolved) {
+        int rise = rise(quick, evolved);
         if (age >= rise) {
             return 1f;
         }
