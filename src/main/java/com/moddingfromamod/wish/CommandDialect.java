@@ -18,6 +18,9 @@ import java.util.function.Predicate;
  *       Decided by the compat pair {@code compat.ModelData}.</li>
  *   <li><b>sound ids</b> — not a version difference but the same failure: a colon where a dot
  *       goes ({@code minecraft:entity:pig:ambient}) is refused at pack load. {@link SoundIds}.</li>
+ *   <li><b>the mod's own wish item</b> — not a version difference: a stock client cannot read
+ *       {@code moddingfromamod:wish_item}, so while the carrier route is on it becomes the carrier
+ *       ({@code datapack.VanillaCarrier#correctIds}).</li>
  *   <li><b>an {@code attribute} aimed at many entities</b> — also not a version difference: the
  *       command takes ONE, and {@code attribute @e[type=zombie] …} is refused at parse (at pack
  *       load, in a datapack). {@link AttributeSelectors}.</li>
@@ -48,6 +51,9 @@ public final class CommandDialect {
         // A carrier handed out names its own picture on 1.21.4 (and the 1.21.4 spelling is
         // dropped, loudly, on 1.21.1). After correctSpelling, which it reads the result of.
         out = com.moddingfromamod.compat.ModelData.nameTheModel(out, notes);
+        // The mod's own wish item becomes the vanilla carrier, in gives and predicates alike: a stock client
+        // cannot decode the mod item and disconnects. After nameTheModel, whose pattern knows both ids.
+        out = com.moddingfromamod.datapack.VanillaCarrier.correctIds(out, notes);
         // a sound id spelled with colons makes Minecraft refuse the whole function at pack load.
         out = SoundIds.correct(out, notes);
         // An `attribute` aimed at many entities (@e[type=zombie]) is refused by the parser — at pack

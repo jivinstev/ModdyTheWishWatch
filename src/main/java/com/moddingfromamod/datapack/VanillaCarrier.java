@@ -273,4 +273,39 @@ public final class VanillaCarrier {
     public static boolean isCarrierId(String id) {
         return ITEM_ID.equals(id);
     }
+
+    /**
+     * The mod item's id as a whole word in command text: not part of a longer id
+     * ({@code moddingfromamod:wish_item_box}) and not a path under it.
+     */
+    private static final java.util.regex.Pattern MOD_ITEM_WORD = java.util.regex.Pattern.compile(
+            "(?<![A-Za-z0-9_.:/-])" + java.util.regex.Pattern.quote(ItemBase.WISH_ITEM) + "(?![A-Za-z0-9_./-])");
+
+    /**
+     * <b>Put the carrier into command text that names the mod item</b>: every
+     * {@code moddingfromamod:wish_item} in a give line, an {@code item … with}, a {@code clear} or an
+     * {@code if items} predicate becomes {@link #ITEM_ID}, while the route is on.
+     *
+     * <p>{@link ItemBase#id} already does this for every line the tools render. A line the agent writes by hand
+     * (an {@code author_datapack} pack, a {@code run_command}) never passed through it, so its
+     * {@code give @s moddingfromamod:wish_item[…]} handed out the mod's own registered item. A stock client has no
+     * such item: the first inventory packet that held it failed to decode ("No value with id 1419") and the
+     * client disconnected, and so did every stock client that saw it in his hand. Predicates change with the
+     * gives, for {@link ItemBase#id}'s reason: a give and the predicate that finds it again must not disagree.
+     *
+     * <p>Called at the text choke point, {@code wish.CommandDialect}, after the model is named. Off, the text is
+     * unchanged.
+     */
+    public static String correctIds(String text, java.util.List<String> notes) {
+        if (text == null || !enabled() || !text.contains(ItemBase.WISH_ITEM)) {
+            return text;
+        }
+        java.util.regex.Matcher m = MOD_ITEM_WORD.matcher(text);
+        if (!m.find()) {
+            return text;
+        }
+        String out = m.replaceAll(java.util.regex.Matcher.quoteReplacement(ITEM_ID));
+        notes.add(ItemBase.WISH_ITEM + " -> " + ITEM_ID + " (a stock client cannot read the mod's own item)");
+        return out;
+    }
 }

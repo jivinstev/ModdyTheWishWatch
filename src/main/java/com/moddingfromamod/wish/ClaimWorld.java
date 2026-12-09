@@ -347,6 +347,10 @@ public final class ClaimWorld {
     static boolean itemMatches(ItemStack st, String what) {
         return !st.isEmpty() && (ClaimJudge.keyMatches(com.moddingfromamod.item.WishItem.wishFeature(st), what)
                 || idMatches(BuiltInRegistries.ITEM.getKey(st.getItem()).toString(), what)
+                // the mod's wish item is handed out on the carrier (VanillaCarrier), so the id the agent knows finds it
+                || (idMatches(com.moddingfromamod.datapack.ItemBase.WISH_ITEM, what)
+                        && idMatches(BuiltInRegistries.ITEM.getKey(st.getItem()).toString(),
+                                com.moddingfromamod.datapack.VanillaCarrier.itemId()))
                 || nameMatches(st.getHoverName().getString(), what));
     }
 
