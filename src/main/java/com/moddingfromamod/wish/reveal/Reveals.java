@@ -142,6 +142,16 @@ public final class Reveals {
         }
     }
 
+    /**
+     * This wish's moment was played somewhere else ({@link TravelRing}: its pillar folded into the Go somewhere ring
+     * and he is gone): its end plays no burst where he no longer is. A making tool's own look still plays.
+     */
+    public static void playedElsewhere(UUID wishId) {
+        if (wishId != null) {
+            SEEN.add(wishId + "/any");
+        }
+    }
+
     private static void enqueue(WishRun run, Look look, String madeId) {
         // Once per wish per look: an edit after the first make ("make him taller") is not a
         // second arrival.
