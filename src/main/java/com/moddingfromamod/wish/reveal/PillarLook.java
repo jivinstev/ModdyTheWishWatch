@@ -441,7 +441,7 @@ public final class PillarLook {
     /**
      * The most display entities one pillar holds while gathering: the far beam, the glow and the core, plus the
      * Magician's ten rings of ten glyphs (the Apprentice's is 3 + 24 = 27). Pillars draw these from their own allowance,
-     * {@link FxBudget#PILLARS}, not the shared one, so a Magician's full column never starves a ring or a shatter.
+     * {@link FxBudget#PILLARS}, not the shared one, so a Magician's full column never starves a ring or a handoff.
      */
     public static final int MAX_PILLAR_DISPLAYS = 3 + MAG_RINGS * GLYPHS;
     /** The most display entities one handoff holds at its peak (a blueprint's ring and grid, or a creature's shards and parts). */
@@ -454,7 +454,7 @@ public final class PillarLook {
     /**
      * One pillar's, handoff's or bridge's particles, through {@link FxBudget}: its own ceiling of
      * {@link #MAX_PARTICLES_PER_TICK} a tick (an {@code FxBudget} of its own), then the server-wide
-     * {@link FxBudget#SHARED} that the Go somewhere ring and the shatter death spend from too. A burst over either is
+     * {@link FxBudget#SHARED} that the Go somewhere ring spends from too. A burst over either is
      * trimmed rather than a frame dropped. {@code now} is the SERVER tick: the shared count starts again on it.
      */
     public static final class Budget {
