@@ -264,11 +264,52 @@ public final class PillarLook {
         return u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
     }
 
-    /** Event: the bolt fires up, then the sky ripple closes in and pulses. */
+    /**
+     * Event (jivinstev/moddy-private#3059, the prototype's {@code spike:reveal/ripple}): after the commit the beam draws
+     * up to a point; it waits for the event to say where it begins ({@link #ORIGIN_WAIT} at most, else over the pillar,
+     * {@link #SKY_POINT} up); a bolt fires from the top of the pillar to that point ({@link #BOLT_TICKS}); there three
+     * rings of glowing panes ripple inward ({@link #RIPPLE_CONV}), a core swells ({@link #RIPPLE_HOLD}), one pulse ring
+     * flies outward and the event pours out of the point ({@link #RIPPLE_PULSE}); the panes fade ({@link #RIPPLE_END}).
+     */
     public static final int EVENT_FIRE = COMMIT_TICKS + 7;
-    public static final int EVENT_PULSE = 36;
-    public static final int EVENT_TICKS = 44;
+    public static final int ORIGIN_WAIT = 40;
+    public static final int BOLT_TICKS = 6;
+    public static final int RIPPLE_CONV = 36;
+    public static final int RIPPLE_HOLD = 14;
+    public static final int RIPPLE_PULSE = RIPPLE_CONV + RIPPLE_HOLD;
+    public static final int RIPPLE_END = RIPPLE_PULSE + 14;
+    /** The ripple's rings: three of this many panes, starting this far out; its pulse flies out this far. */
+    public static final int RIPPLE_RINGS = 3;
+    public static final int RIPPLE_PANES = 16;
+    public static final double RIPPLE_R0 = 9;
+    public static final double RIPPLE_OUT = 14;
+    /** The pulse when the event's origin is known at once (a served wish: its event is staged right after the commit). */
+    public static final int EVENT_PULSE = EVENT_FIRE + BOLT_TICKS + RIPPLE_PULSE;
+    /** The longest an event handoff can last: the longest wait for its origin, then the bolt and the whole ripple. */
+    public static final int EVENT_TICKS = EVENT_FIRE + ORIGIN_WAIT + BOLT_TICKS + RIPPLE_END;
     public static final double SKY_POINT = 13;
+
+    /**
+     * How far out ripple ring {@code k} (of {@link #RIPPLE_RINGS}) is {@code t} ticks into the ripple: each travels in
+     * from the rim to the point and round again, a third of a pass behind the one before, and on the last pass every
+     * ring ends at the point (the prototype's {@code (1 - ph)^1.3}). Pure.
+     */
+    public static double rippleRadius(int k, int t) {
+        double ph = (t / (double) RIPPLE_CONV + k / (double) RIPPLE_RINGS) % 1.0;
+        if (t > RIPPLE_CONV - (RIPPLE_RINGS - 1 - k) * 6 && ph < 0.5) {
+            ph = 1.0;
+        }
+        if (t >= RIPPLE_CONV) {
+            ph = 1.0;
+        }
+        return RIPPLE_R0 * Math.pow(1 - ph, 1.3) + 0.2;
+    }
+
+    /** How high ripple ring {@code k} bobs over the point {@code t} ticks in (a wave passing through it). */
+    public static double rippleLift(int k, int t) {
+        double ph = (t / (double) RIPPLE_CONV + k / (double) RIPPLE_RINGS) % 1.0;
+        return t >= RIPPLE_CONV ? 0 : 0.4 * Math.sin(ph * Math.PI);
+    }
 
     /** Build: the column sinks, a ring spreads to the build's edge, then the blueprint grid holds for the wave. */
     public static final int BUILD_SINK = COMMIT_TICKS + 6;
@@ -322,7 +363,7 @@ public final class PillarLook {
         }
         return switch (look) {
             case CREATURE -> CREATURE_CLOSE;        // the mob appears hidden and is shown at the lock
-            case EVENT -> EVENT_PULSE;
+            case EVENT -> COMMIT_TICKS + 2;          // staged at once, held, and let out at the ripple's pulse
             case PICTURE -> COMMIT_TICKS + 18;
             case ITEM -> 0;
             case BUILD, BURST -> COMMIT_TICKS + 2;
@@ -395,7 +436,7 @@ public final class PillarLook {
      */
     public static final int MAX_PILLAR_DISPLAYS = 3 + MAG_RINGS * GLYPHS;
     /** The most display entities one handoff holds at its peak (a blueprint's ring and grid, or a creature's shards and parts). */
-    public static final int MAX_HANDOFF_DISPLAYS = 48;
+    public static final int MAX_HANDOFF_DISPLAYS = 56;
     /** The most display entities one bridge holds: one strip per colour, each two crossed bands. */
     public static final int BRIDGE_DISPLAYS = 4;
     /** The most particles one pillar, handoff or bridge sends in one tick. */

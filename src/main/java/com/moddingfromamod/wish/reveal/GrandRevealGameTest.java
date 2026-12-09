@@ -94,7 +94,8 @@ public final class GrandRevealGameTest {
             Reveals.play(level, looks[i], ids[i], orb, ground, null, new ItemStack(Items.DIAMOND));
         }
         int[] peak = new int[looks.length];
-        for (int t = 0; t < 120; t++) {
+        // the longest handoff: an event that waits for where its event begins, then its bolt and ripple
+        for (int t = 0; t < Math.max(120, PillarLook.EVENT_TICKS + 4); t++) {
             Reveals.tick(level.getServer());
             for (int i = 0; i < looks.length; i++) {
                 peak[i] = Math.max(peak[i], Fx.count(level, Fx.wishTag(ids[i])));

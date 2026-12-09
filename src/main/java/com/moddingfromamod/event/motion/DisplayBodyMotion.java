@@ -51,6 +51,10 @@ public final class DisplayBodyMotion implements EventMotion {
     private final Vector3f spinAxis;
     private final List<Entity> displays = new ArrayList<>();
     private Runnable onArrive;
+    /** Its shadow on the ground at the target, growing as it comes (jivinstev/moddy-private#3058). */
+    private Entity shadow;
+    /** How wide the crater it leaves is, for the shadow's last size and the glowing rim. */
+    private double crater = 3;
 
     public DisplayBodyMotion(List<Part> parts, float radius, float spinPerTick,
                              FallShape.Point viewer, FallShape.Point target) {
@@ -70,6 +74,36 @@ public final class DisplayBodyMotion implements EventMotion {
     public DisplayBodyMotion onArrive(Runnable r) {
         this.onArrive = r;
         return this;
+    }
+
+    /** The radius of the crater it leaves: its shadow grows to it, and its rim glows there after the strike. */
+    public DisplayBodyMotion crater(double radius) {
+        this.crater = Math.max(1, radius);
+        return this;
+    }
+
+    /** A dark disc flat on the ground at the target, small at first; it grows to the crater as the body comes. */
+    private void shadow(EventWriter w) {
+        Entity d = EntityType.BLOCK_DISPLAY.create(w.level(), EntitySpawnReason.COMMAND);
+        if (d == null) {
+            return;
+        }
+        d.snapTo(target.x(), target.y() + 0.03, target.z(), 0f, 0f);
+        CompoundTag tag = com.moddingfromamod.compat.EntityNbt.save(d);
+        tag.put("block_state", NbtUtils.writeBlockState(net.minecraft.world.level.block.Blocks.BLACK_STAINED_GLASS
+                .defaultBlockState()));
+        tag.putFloat("view_range", 4f);
+        com.moddingfromamod.compat.EntityNbt.load(d, tag);
+        var pose = (com.moddingfromamod.mixin.DisplayPoseInvoker) d;
+        pose.moddingfromamod$setTransformation(flat(0.6f));
+        w.spawn(d);
+        shadow = d;
+    }
+
+    /** A flat square {@code size} across, centred on the display. */
+    static Transformation flat(float size) {
+        return new Transformation(new Vector3f(-size / 2f, 0f, -size / 2f), new Quaternionf(),
+                new Vector3f(size, 0.02f, size), new Quaternionf());
     }
 
     public FallShape.Point start() {
@@ -126,6 +160,9 @@ public final class DisplayBodyMotion implements EventMotion {
         double x = c.x() + bx / len * back, y = c.y() + by / len * back, z = c.z() + bz / len * back;
         w.level().sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, x, y, z, 3, radius * 0.4, radius * 0.4, radius * 0.4, 0.01);
         w.level().sendParticles(ParticleTypes.FLAME, c.x(), c.y(), c.z(), 12, radius * 0.7, radius * 0.7, radius * 0.7, 0.02);
+        // the trail of fire (#3058, the prototype's): thick smoke streaming behind it, and burning drips
+        w.level().sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 6, radius * 0.6, radius * 0.6, radius * 0.6, 0.02);
+        w.level().sendParticles(ParticleTypes.LAVA, c.x(), c.y(), c.z(), 2, radius * 0.5, radius * 0.5, radius * 0.5, 0);
         if (age % 10 == 0) {
             w.level().playSound(null, c.x(), c.y(), c.z(), SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 3.0f, 0.5f);
         }
@@ -136,6 +173,14 @@ public final class DisplayBodyMotion implements EventMotion {
         boolean arrived = age >= ticks;
         if (age == 0) {
             spawn(w);
+            shadow(w);
+        }
+        if (age == 1 && shadow != null) {
+            // it grows to the crater's size over the whole fall, eased by the client in one go
+            var pose = (com.moddingfromamod.mixin.DisplayPoseInvoker) shadow;
+            pose.moddingfromamod$setTransformation(flat((float) (2 * crater)));
+            pose.moddingfromamod$setTransformationInterpolationDuration(Math.max(1, ticks - 1));
+            pose.moddingfromamod$setTransformationInterpolationDelay(0);
         }
         if (!arrived) {
             FallShape.Point c = FallShape.at(start, target, age / (double) ticks);
@@ -146,7 +191,9 @@ public final class DisplayBodyMotion implements EventMotion {
                 d.snapTo(c.x(), c.y(), c.z(), 0f, 0f);
                 var pose = (com.moddingfromamod.mixin.DisplayPoseInvoker) d;
                 pose.moddingfromamod$setTransformation(pose(parts.get(i), spin));
-                pose.moddingfromamod$setTransformationInterpolationDuration(1);
+                // eased past the next tick's pose, so the tumble never halts between two (FxGlide)
+                pose.moddingfromamod$setTransformationInterpolationDuration(
+                        com.moddingfromamod.wish.reveal.FxGlide.easeFor(1));
                 pose.moddingfromamod$setTransformationInterpolationDelay(0);
             }
             return false;
@@ -155,9 +202,25 @@ public final class DisplayBodyMotion implements EventMotion {
             d.discard();
         }
         displays.clear();
-        w.level().sendParticles(ParticleTypes.EXPLOSION_EMITTER, target.x(), target.y(), target.z(), 1, 0, 0, 0, 0);
-        w.level().playSound(null, target.x(), target.y(), target.z(), SoundEvents.GENERIC_EXPLODE.value(),
-                SoundSource.BLOCKS, 4.0f, 0.7f);
+        if (shadow != null) {
+            shadow.discard();
+            shadow = null;
+        }
+        // the strike (#3058): the blast, lava thrown up, a ring of smoke rolling out, thunder; no block is broken
+        // beyond the crater the event makes (and gives back on undo)
+        double tx = target.x(), ty = target.y(), tz = target.z();
+        w.level().sendParticles(ParticleTypes.EXPLOSION_EMITTER, tx, ty + 1, tz, 3, crater * 0.5, 0.5, crater * 0.5, 0);
+        w.level().sendParticles(ParticleTypes.LAVA, tx, ty + 1, tz, 60, crater * 0.6, 0.6, crater * 0.6, 0);
+        w.level().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, tx, ty + 1, tz, 60, crater, 0.6, crater, 0.05);
+        for (int i = 0; i < 16; i++) {
+            double a = Math.PI * 2 * i / 16;
+            w.level().sendParticles(ParticleTypes.CLOUD, tx + Math.cos(a) * crater, ty + 0.3, tz + Math.sin(a) * crater, 0,
+                    Math.cos(a), 0.05, Math.sin(a), 0.6);     // count 0: one puff flung outward, the shock ring
+        }
+        w.level().playSound(null, tx, ty, tz, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 4.0f, 0.7f);
+        w.level().playSound(null, tx, ty, tz, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.BLOCKS, 3.0f, 0.8f);
+        // and it leaves a glowing crater: a ring of hot rock at the rim, burning a while, then cooling away
+        com.moddingfromamod.wish.reveal.Reveals.glowingCrater(w.level(), tx, ty, tz, crater);
         if (onArrive != null) {
             onArrive.run();
         }

@@ -200,4 +200,31 @@ class PillarLookTest {
                 "Moddy's own creatures stand as rigs and are revealed by the early reveal");
         assertEquals(List.of(), PillarLook.summoned(null));
     }
+
+    @Test
+    void theSkyRippleClosesInOnItsPointLikeThePrototypeAndAnEventIsHeldNoLongerThanItsHandoff() {
+        // three rings, each starting out at the rim at a different third of its pass, all at the point by the end
+        for (int k = 0; k < PillarLook.RIPPLE_RINGS; k++) {
+            assertTrue(PillarLook.rippleRadius(k, PillarLook.RIPPLE_CONV) <= 0.25, "ring " + k + " ends at the point");
+            assertTrue(PillarLook.rippleRadius(k, PillarLook.RIPPLE_CONV + 5) <= 0.25, "and stays there through the hold");
+        }
+        assertTrue(PillarLook.rippleRadius(0, 0) > PillarLook.RIPPLE_R0 * 0.9, "ring 0 starts at the rim");
+        assertTrue(PillarLook.rippleRadius(1, 0) < PillarLook.rippleRadius(0, 0), "ring 1 starts further in");
+        assertTrue(PillarLook.rippleRadius(0, 6) < PillarLook.rippleRadius(0, 2), "rings travel inward");
+        assertEquals(0, PillarLook.rippleLift(0, PillarLook.RIPPLE_CONV), 1e-9, "flat at the point for the hold");
+        assertTrue(PillarLook.RIPPLE_PULSE > PillarLook.RIPPLE_CONV && PillarLook.RIPPLE_END > PillarLook.RIPPLE_PULSE);
+        assertTrue(3 * PillarLook.RIPPLE_PANES + 4 <= PillarLook.MAX_HANDOFF_DISPLAYS, "rings, core, bolt and beam in budget");
+        // a held event is let out by the ripple's pulse long before EventCue's own cap
+        assertTrue((PillarLook.EVENT_FIRE + PillarLook.ORIGIN_WAIT + PillarLook.BOLT_TICKS + PillarLook.RIPPLE_PULSE) * 50L
+                <= EventCue.HOLD_MS, "the hold outlasts the longest way to the pulse");
+        assertTrue(PillarLook.climax(Reveals.Look.EVENT) < PillarLook.EVENT_FIRE,
+                "a served event is staged right after the commit, so its ripple can meet it");
+    }
+
+    @Test
+    void anEventOriginIsAPointWithASize() {
+        var o = new com.moddingfromamod.event.EventOrigin(1, 2, 3, 0);
+        assertEquals(1, o.radius(), 1e-9, "never smaller than a block");
+        assertEquals(5, o.distanceTo(4, 6, 3), 1e-9);
+    }
 }

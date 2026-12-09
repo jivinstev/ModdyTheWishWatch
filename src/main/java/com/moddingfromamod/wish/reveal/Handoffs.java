@@ -517,67 +517,187 @@ final class Handoffs {
 
     // ---- event -------------------------------------------------------------------------------------------------
 
-    /** Event: a bolt fires up into the sky; three rings close in on that point (the middle one his colour) and pulse. */
+    /**
+     * Event (jivinstev/moddy-private#3059, the prototype's {@code spike:reveal/ripple}): the beam draws up to a point and
+     * waits for the event to say where it begins ({@link EventCue}); a bolt fires from the pillar's top to THAT point
+     * (over the pillar when the event reports none); there three rings of glowing panes ripple inward (the middle one
+     * his colour), a core swells, one pulse ring flies outward with a flash, and the event, held until now, pours out
+     * of the point. Every pane is a display at the point, posed every tick and eased past the next ({@link FxGlide}).
+     */
     static final class Bolt extends Handoff {
-        static final int PANES = 8;
+        static final int PANES = PillarLook.RIPPLE_PANES;
         final List<Entity> rings = new ArrayList<>();
-        Entity heart;
+        Entity heart, boltA, boltB;
+        /** Where the ripple plays, once known; and the event it lets out at the pulse (null: over the pillar). */
+        double ox, oy, oz;
+        EventCue.Cue cue;
+        /** The handoff tick the bolt fired, or -1 while it is still looking for where its event begins. */
+        int fired = -1;
 
         Bolt(ServerLevel level, String tag, PillarPalette pal, double[] foot) {
             super(level, tag, pal, foot);
         }
 
+        /** Still looking for its event's origin (an event staged now is held for it). */
+        boolean waiting() {
+            return fired < 0;
+        }
+
         @Override
         boolean step(int age) {
-            double sy = fy + PillarLook.SKY_POINT;
             if (age < PillarLook.COMMIT_TICKS) {
                 commit(age);
                 return false;
             }
             if (age == PillarLook.COMMIT_TICKS) {
                 drop(core);
-                glow((float) (PillarLook.SKY_POINT - 1.2), 0.22f, 2.5f, PillarLook.EVENT_FIRE - PillarLook.COMMIT_TICKS);
-                level.playSound(null, fx, fy, fz, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 3f, 0.8f);
-                Fx.particles(level, ParticleTypes.END_ROD, fx, fy + 1, fz, p(20), 0.2, 0.2, 0.2, 0.05);
+                glow((float) (PillarLook.TOP - 1.2), 0.22f, 2.5f, PillarLook.EVENT_FIRE - PillarLook.COMMIT_TICKS);
+                level.playSound(null, fx, fy, fz, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 2f, 1.4f);
             }
-            if (age == PillarLook.EVENT_FIRE) {
-                drop(column);
-                Fx.particles(level, ParticleTypes.END_ROD, fx, sy, fz, p(30), 0.3, 0.3, 0.3, 0.2);
-                for (int k = 0; k < 3; k++) {
-                    for (int i = 0; i < PANES; i++) {
-                        String id = k == 1 ? PillarLook.glassOf(pal) : "minecraft:white_stained_glass";
-                        rings.add(keep(Fx.glowBlock(level, id, fx, sy, fz, Fx.FAR, tag, k == 1 ? pal.halo() : 0xFFFFFF)));
-                    }
+            if (fired < 0) {
+                if (age < PillarLook.EVENT_FIRE) {
+                    return false;
                 }
-                heart = glass(fx, sy, fz);
+                cue = EventCue.claim(level, owner, fx, fy, fz);
+                if (cue == null && age < PillarLook.EVENT_FIRE + PillarLook.ORIGIN_WAIT) {
+                    if (age % 4 == 0) {
+                        Fx.dust(level, pal.halo(), 1.2f, fx, fy + PillarLook.TOP, fz, p(4), 0.15, 0.15, 0.15);
+                    }
+                    return false;           // the event is not staged yet: it will be held for us when it is
+                }
+                var o = cue == null ? null : cue.event().origin();
+                ox = o != null ? o.x() : fx;
+                oy = o != null ? o.y() : fy + PillarLook.SKY_POINT;
+                oz = o != null ? o.z() : fz;
+                fired = age;
+                fire();
             }
-            if (age >= PillarLook.EVENT_FIRE && age < PillarLook.EVENT_PULSE) {
-                double t = (age - PillarLook.EVENT_FIRE) / (double) (PillarLook.EVENT_PULSE - PillarLook.EVENT_FIRE);
+            int b = age - fired;
+            if (b < PillarLook.BOLT_TICKS) {
+                return false;
+            }
+            if (b == PillarLook.BOLT_TICKS) {
+                drop(boltA);
+                drop(boltB);
+                drop(column);
+                boltA = boltB = column = null;
+                rippleStart();
+            }
+            return ripple(b - PillarLook.BOLT_TICKS);
+        }
+
+        /** The bolt: two crossed bands of light from the pillar's top to the point, drawn out over BOLT_TICKS. */
+        private void fire() {
+            double ty = fy + PillarLook.TOP;
+            Vector3f to = new Vector3f((float) (ox - fx), (float) (oy - ty), (float) (oz - fz));
+            int argb = PillarLook.coreArgb(pal) | 0xFF000000;
+            boltA = keep(Fx.band(level, fx, ty, fz, Fx.FAR * 2, tag, argb));
+            boltB = keep(Fx.band(level, fx, ty, fz, Fx.FAR * 2, tag, argb));
+            Fx.ribbon(boltA, new Vector3f(), new Vector3f(), 0f, 0f);
+            Fx.ribbon(boltB, new Vector3f(), new Vector3f(), 0f, 0f);
+            Fx.ribbon(boltA, new Vector3f(), to, 0.3f, 0f, PillarLook.BOLT_TICKS - 2);
+            Fx.ribbon(boltB, new Vector3f(), to, 0.3f, (float) (Math.PI / 2), PillarLook.BOLT_TICKS - 2);
+            level.playSound(null, fx, fy, fz, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 3f, 0.8f);
+            for (int k = 1; k <= 6; k++) {
+                double t = k / 6.0;
+                Fx.particles(level, ParticleTypes.END_ROD, fx + (ox - fx) * t, ty + (oy - ty) * t, fz + (oz - fz) * t,
+                        p(3), 0.1, 0.1, 0.1, 0.02);
+            }
+        }
+
+        private void rippleStart() {
+            for (int k = 0; k < PillarLook.RIPPLE_RINGS; k++) {
+                for (int i = 0; i < PANES; i++) {
+                    String id = k == 1 ? PillarLook.glassOf(pal) : "minecraft:white_stained_glass";
+                    Entity e = keep(Fx.glowBlock(level, id, ox, oy, oz, Fx.FAR * 2, tag, k == 1 ? pal.halo() : 0xFFFFFF));
+                    rings.add(e);
+                }
+            }
+            level.playSound(null, ox, oy, oz, SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 3f, 0.5f);
+            level.playSound(null, ox, oy, oz, SoundEvents.PORTAL_AMBIENT, SoundSource.PLAYERS, 1.5f, 0.7f);
+            Fx.particles(level, ParticleTypes.END_ROD, ox, oy, oz, p(20), 0.3, 0.3, 0.3, 0.2);
+        }
+
+        /** The ripple at the point, {@code t} ticks in; true when it is over. */
+        private boolean ripple(int t) {
+            int ease = Fx.easeFor(1);
+            if (t < PillarLook.RIPPLE_CONV) {
                 for (int n = 0; n < rings.size(); n++) {
                     int k = n / PANES, i = n % PANES;
-                    double r0 = 6 - 1.5 * k;
-                    double r = r0 + (0.6 - r0) * ease(t);
-                    double a = Math.PI * 2 * i / PANES + (k % 2 == 0 ? 1 : -1) * age * 0.08;
-                    Vector3f at = new Vector3f((float) (Math.cos(a) * r), 0, (float) (Math.sin(a) * r));
-                    Fx.cubeAt(rings.get(n), at, 0.7f, 0.7f, 0.06f, new Quaternionf().rotationY((float) (-a + Math.PI / 2)), 2);
+                    double r = PillarLook.rippleRadius(k, t + 1);
+                    double a = Math.PI * 2 * i / PANES + k * 0.4;
+                    Vector3f at = new Vector3f((float) (Math.cos(a) * r), (float) PillarLook.rippleLift(k, t + 1),
+                            (float) (Math.sin(a) * r));
+                    Fx.cubeAt(rings.get(n), at, 0.7f, 0.06f, 0.7f, new Quaternionf(), ease);
                 }
-                float h = (float) (1.2 * t);
-                Fx.cube(heart, h, h, h, new Quaternionf().rotationXYZ(age * 0.2f, age * 0.3f, 0), 2);
-                if (age % 3 == 0) {
-                    Fx.dust(level, pal.halo(), 1.5f, fx, sy, fz, p(8), 2, 0.3, 2);
+                if (t % 2 == 0) {
+                    Fx.particles(level, ParticleTypes.END_ROD, ox, oy, oz, p(6), 3, 0.2, 3, 0);
                 }
+                if (t % 8 == 0) {
+                    level.playSound(null, ox, oy, oz, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 2f,
+                            (float) (0.6 + t / (double) PillarLook.RIPPLE_CONV));
+                }
+                return false;
             }
-            if (age == PillarLook.EVENT_PULSE) {
-                Fx.flash(level, fx, sy, fz, 1, 0);
-                Fx.particles(level, ParticleTypes.FIREWORK, fx, sy, fz, p(40), 2, 2, 2, 0.3);
-                level.playSound(null, fx, sy, fz, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 3f, 1f);
-                level.playSound(null, fx, fy, fz, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 2f, 0.8f);
+            if (t == PillarLook.RIPPLE_CONV) {
+                // hold: the rings are gone into the point, and a bright core swells there
                 for (Entity e : rings) {
-                    Fx.vanish(e, PillarLook.EVENT_TICKS - PillarLook.EVENT_PULSE);
+                    Fx.vanish(e, 2);
                 }
-                Fx.vanish(heart, PillarLook.EVENT_TICKS - PillarLook.EVENT_PULSE);
+                heart = keep(Fx.glowBlock(level, "minecraft:pearlescent_froglight", ox, oy, oz, Fx.FAR * 2, tag, pal.halo()));
+                Fx.cube(heart, 0.3f, 0.3f, 0.3f, new Quaternionf(), 0);
+                level.playSound(null, ox, oy, oz, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 3f, 1.4f);
+                Fx.particles(level, ParticleTypes.END_ROD, ox, oy, oz, p(40), 0.3, 0.3, 0.3, 0.02);
+                return false;
             }
-            return age >= PillarLook.EVENT_TICKS;
+            if (t == PillarLook.RIPPLE_CONV + 1) {
+                Fx.cube(heart, 1.4f, 1.4f, 1.4f, new Quaternionf(), 12);
+                return false;
+            }
+            if (t < PillarLook.RIPPLE_PULSE) {
+                return false;
+            }
+            if (t == PillarLook.RIPPLE_PULSE) {
+                // one pulse ring flies outward, a flash, and the event pours out of the point
+                drop(heart);
+                heart = null;
+                for (int n = 0; n < rings.size(); n++) {
+                    double a = Math.PI * 2 * n / rings.size();
+                    Fx.cubeAt(rings.get(n), new Vector3f((float) (Math.cos(a) * 0.4), 0f, (float) (Math.sin(a) * 0.4)),
+                            0.9f, 0.06f, 0.9f, new Quaternionf(), 0);
+                }
+                Fx.flash(level, ox, oy, oz, 1, 0);
+                Fx.particles(level, ParticleTypes.END_ROD, ox, oy, oz, p(48), 0.2, 0.2, 0.2, 0.5);
+                Fx.dust(level, pal.halo(), 2.0f, ox, oy, oz, p(24), 1.5, 0.3, 1.5);
+                level.playSound(null, ox, oy, oz, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 3f, 0.7f);
+                level.playSound(null, ox, oy, oz, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 3f, 1.2f);
+                if (cue != null) {
+                    cue.event().releaseForReveal();
+                }
+                return false;
+            }
+            if (t == PillarLook.RIPPLE_PULSE + 1) {
+                for (int n = 0; n < rings.size(); n++) {
+                    double a = Math.PI * 2 * n / rings.size();
+                    Fx.cubeAt(rings.get(n), new Vector3f((float) (Math.cos(a) * PillarLook.RIPPLE_OUT), 0f,
+                            (float) (Math.sin(a) * PillarLook.RIPPLE_OUT)), 0.9f, 0.06f, 0.9f, new Quaternionf(), 8);
+                }
+                return false;
+            }
+            if (t == PillarLook.RIPPLE_PULSE + 6) {
+                for (Entity e : rings) {
+                    Fx.vanish(e, 8);
+                }
+            }
+            return t >= PillarLook.RIPPLE_END;
+        }
+
+        @Override
+        void end() {
+            if (cue != null) {
+                cue.event().releaseForReveal();      // whatever ended it, the event is never kept waiting
+            }
+            super.end();
         }
     }
 
