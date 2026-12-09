@@ -14,6 +14,11 @@ public final class FanfareTiming {
 
     /** The full rise: three beats of helix, then the reveal. 3 s. */
     public static final int FULL_RISE = 60;
+    /**
+     * A Builder or Apprentice make's rise under the evolved pillar: the snap and its three rings (0.4 s) and a beat to
+     * see them, 1 s in all, where the classic pillar took the full three beats ({@link #makeRiseMillis}).
+     */
+    public static final int APPRENTICE_RISE = 20;
     /** The quick rise, for a tap that follows another. Under a second. */
     public static final int QUICK_RISE = 16;
     /** A tap this soon after the last reveal started still counts as "again" (4 s). */
@@ -22,6 +27,18 @@ public final class FanfareTiming {
     public static final int ITEM_HANDOFF = 40;
 
     private FanfareTiming() {
+    }
+
+    /**
+     * The rise before a Builder or Apprentice make, in ms: {@code setting} when it is 0 or more (a test's), else with the
+     * evolved pillar the Apprentice's quick look ({@link #APPRENTICE_RISE}; speed is his look now that he looks
+     * different from the Magician, owner 2026-12-09) and with the classic pillar (the kill switch) the full three beats.
+     */
+    public static long makeRiseMillis(long setting, boolean evolved) {
+        if (setting >= 0) {
+            return setting;
+        }
+        return (evolved ? APPRENTICE_RISE : FULL_RISE) * 50L;
     }
 
     /** Ticks from the pillar appearing to the reveal starting. */

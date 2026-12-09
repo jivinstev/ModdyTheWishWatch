@@ -329,6 +329,7 @@ public final class ClaimWorld {
         }
         held.add(child.containerMenu.getCarried());
         held.addAll(com.moddingfromamod.bag.WishBagService.contents(server, run.playerId()));
+        held.addAll(com.moddingfromamod.wish.reveal.Reveals.heldFor(run.playerId()));   // on its way to his hands
         int withHim = 0;
         for (int i = 0; i < likes.size(); i++) {
             int have = 0;

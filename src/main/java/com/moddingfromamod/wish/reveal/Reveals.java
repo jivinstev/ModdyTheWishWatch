@@ -279,6 +279,7 @@ public final class Reveals {
                 later.add(p);
             } else {
                 start(server, p);
+                deliverHeld(p.wishId());       // an item handoff took its stack; any other start gives it now
             }
         }
         QUEUE.addAll(later);
@@ -604,7 +605,7 @@ public final class Reveals {
                     yield new Handoffs.Assemble(level, tag, pal, foot, came,
                             came == null || came.isEmpty() ? SummonWatch.expected(wishId) : null);
                 }
-                case ITEM -> new Handoffs.ItemPop(level, tag, pal, foot, player, stack);
+                case ITEM -> new Handoffs.ItemPop(level, tag, pal, foot, player, stack, takeHeld(wishId));
                 case EVENT -> new Handoffs.Bolt(level, tag, pal, foot);
                 case PICTURE -> new Handoffs.Then(level, tag, pal, foot, () -> new Frame(level, tag, pictureFrame));
                 case BUILD, BURST -> new Handoffs.Then(level, tag, pal, foot, () -> new Burst(level, tag, orb));
@@ -717,13 +718,109 @@ public final class Reveals {
      * A give under this wish's evolved pillar handed {@code stack} over (server thread, from {@link SummonWatch}): when
      * the wish has had no moment yet, its item handoff pops THAT out (a mod item with its own data, a whole stack).
      */
-    static void given(UUID wishId, UUID owner, ItemStack stack) {
+    static boolean given(UUID wishId, UUID owner, ItemStack stack) {
         if (wishId == null || stack == null || stack.isEmpty() || !SEEN.add(wishId + "/any")) {
-            return;
+            return false;
         }
         SEEN.add(wishId + "/" + Look.ITEM);
         GIVEN.put(wishId, stack.copy());
         QUEUE.add(new Pending(wishId, owner, Look.ITEM, GIVEN_KEY));
+        return true;
+    }
+
+    /**
+     * A stack an item handoff holds for its wisher until it reaches his hands: where it came from (an inventory slot,
+     * or his Wish Bag) so it goes back there.
+     */
+    public record Held(UUID player, ItemStack stack, int slot, boolean bag) {
+    }
+
+    /** Stacks held by an item handoff that has not started yet, or is running, by wish. */
+    private static final Map<UUID, Held> HELD = new ConcurrentHashMap<>();
+
+    /** Hold {@code h} for {@code wishId}'s item handoff, which gives it (server thread). */
+    static void hold(UUID wishId, Held h) {
+        if (wishId != null && h != null && !h.stack().isEmpty()) {
+            Held was = HELD.put(wishId, h);
+            if (was != null) {
+                deliver(was);       // never two for one wish: the older one is given now
+            }
+        }
+    }
+
+    /** The held stack for {@code wishId}, taken out of the waiting list (its handoff now owns it). */
+    static Held takeHeld(UUID wishId) {
+        return wishId == null ? null : HELD.remove(wishId);
+    }
+
+    /** What item handoffs hold for {@code player} right now: still his (a claim check counts them). Any thread. */
+    public static List<ItemStack> heldFor(UUID player) {
+        List<ItemStack> out = new ArrayList<>();
+        if (player == null) {
+            return out;
+        }
+        for (Held h : HELD.values()) {
+            if (player.equals(h.player())) {
+                out.add(h.stack());
+            }
+        }
+        for (Anim a : RUNNING) {
+            if (a instanceof Handoffs.ItemPop pop && pop.held != null && !pop.delivered && player.equals(pop.held.player())) {
+                out.add(pop.held.stack());
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Give a held stack to its wisher: back to its slot when that is free or the same thing with room, else into his
+     * inventory, else his Wish Bag, else at his feet; to his Wish Bag when he is away (it is his wherever he is).
+     * Server thread.
+     */
+    static void deliver(Held h) {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (h == null || h.stack().isEmpty() || server == null) {
+            return;
+        }
+        ItemStack s = h.stack().copy();
+        ServerPlayer p = server.getPlayerList().getPlayer(h.player());
+        if (h.bag() || p == null) {
+            com.moddingfromamod.bag.WishBagService.add(server, h.player(), s);
+            if (s.isEmpty() || p == null) {
+                if (!s.isEmpty()) {
+                    LOGGER.warn("[reveal] a held {} for an absent wisher could not go in his bag", s);
+                }
+                return;
+            }
+        }
+        var inv = p.getInventory();
+        int slot = h.slot();
+        if (slot >= 0 && slot < inv.getContainerSize()) {
+            ItemStack there = inv.getItem(slot);
+            if (there.isEmpty()) {
+                inv.setItem(slot, s);
+                s = ItemStack.EMPTY;
+            } else if (ItemStack.isSameItemSameComponents(there, s)) {
+                int n = Math.min(s.getCount(), there.getMaxStackSize() - there.getCount());
+                there.grow(n);
+                s.shrink(n);
+            }
+        }
+        if (!s.isEmpty()) {
+            inv.add(s);
+        }
+        if (!s.isEmpty()) {
+            com.moddingfromamod.bag.WishBagService.add(server, h.player(), s);
+        }
+        if (!s.isEmpty()) {
+            p.drop(s, false);
+        }
+        p.inventoryMenu.broadcastChanges();
+    }
+
+    /** Give the held stack of a wish whose item handoff will not run (or did not take it). */
+    private static void deliverHeld(UUID wishId) {
+        deliver(takeHeld(wishId));
     }
 
     /** Mobs that arrived for a handoff that can never start are shown now: never left hidden. */
@@ -737,6 +834,23 @@ public final class Reveals {
     /** Is a blueprint up for this build job? (Gate B) */
     static boolean blueprintUp(Object key) {
         return key != null && BLUEPRINTS.containsKey(key);
+    }
+
+    /**
+     * The Apprentice found nothing for these words (owner, 2026-12-09): where his pillar would have stood (where the wish
+     * would have aimed), a brief snap, then the fizzle, in his colour. Nothing else happens; only with the evolved
+     * pillar (the kill switch keeps "no match" as it was, a line in chat). Server thread.
+     */
+    public static void noMatch(ServerPlayer player) {
+        if (player == null || !PillarLook.evolved()) {
+            return;
+        }
+        BlockPos at = com.moddingfromamod.wish.WishAimer.lockAtWishTime(player, null, "nomatch");
+        Handoffs.Fizzle f = new Handoffs.Fizzle(player.level(), Fx.wishTag(null) + "_nomatch", WishOrbs.paletteOf(player.getUUID()),
+                new double[]{at.getX() + 0.5, at.getY(), at.getZ() + 0.5}, true);
+        f.owner = player.getUUID();
+        RUNNING.add(f);
+        LOGGER.info("[reveal] no match for {}: a snap, then a fizzle at {}", player.getGameProfile().getName(), at.toShortString());
     }
 
     /** A wish that failed: its pillar fizzles where it stood. */
@@ -895,6 +1009,9 @@ public final class Reveals {
         DOMED.clear();
         BLUEPRINTS.clear();
         GIVEN.clear();
+        for (UUID id : List.copyOf(HELD.keySet())) {
+            deliverHeld(id);           // a server stop or a restart never keeps what a wish gave him
+        }
         for (List<Entity> waiting : ARRIVED.values()) {
             waiting.forEach(SummonWatch::show);
         }

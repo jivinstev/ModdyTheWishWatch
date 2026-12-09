@@ -335,6 +335,90 @@ public final class PillarGameTest {
     }
 
     /**
+     * Pop, spin, then give (owner, 2026-12-09): a stack a give handed over under the evolved pillar is taken back and
+     * held, so it is NOT in his inventory while it pops, spins and flies; it lands in the very slot it came from when
+     * the handoff reaches his hands. A handoff cut short (a stop, his leaving, a server stop) still gives it, and while
+     * it is held a claim check still counts it as his.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
+    public static void aGivenItemIsHisOnlyWhenItLandsAndACutStillGivesIt(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer child = MockPlayerNetwork.inLevel(helper);
+        child.getInventory().clearContent();
+        UUID landed = UUID.randomUUID(), cut = UUID.randomUUID();
+        double[] ground = at(helper, 2, 1, 2);
+        MockPlayerNetwork.afterTest(helper, () -> {
+            Reveals.cut(landed);
+            Reveals.cut(cut);
+            MockPlayerNetwork.remove(child);
+        });
+        var server = level.getServer();
+        // as SummonWatch does right after the give: the handoff is queued, the stack taken back out and held
+        WishOrbs.showForTest(level, landed, ground[0], ground[1], ground[2], 1, 1f, 0, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
+        ItemStack sword = new ItemStack(Items.GOLDEN_SWORD);
+        helper.assertTrue(Reveals.given(landed, child.getUUID(), sword), Component.literal("the give was not taken for a handoff"));
+        Reveals.hold(landed, new Reveals.Held(child.getUUID(), sword.copy(), 3, false));
+        for (int t = 0; t < PillarLook.ITEM_TICKS; t++) {
+            Reveals.tick(server);
+            helper.assertTrue(child.getInventory().countItem(Items.GOLDEN_SWORD) == 0,
+                    Component.literal("the sword was in his inventory " + t + " ticks into the handoff, before it reached him"));
+        }
+        helper.assertTrue(Reveals.heldFor(child.getUUID()).stream().anyMatch(st -> st.is(Items.GOLDEN_SWORD)),
+                Component.literal("a held sword is not counted as his (a claim check would call the wish a lie)"));
+        Reveals.tick(server);
+        Reveals.tick(server);
+        helper.assertTrue(child.getInventory().getItem(3).is(Items.GOLDEN_SWORD),
+                Component.literal("the sword did not land in the slot it came from: " + child.getInventory().getItem(3)));
+        helper.assertTrue(Reveals.heldFor(child.getUUID()).isEmpty(), Component.literal("still held after it was given"));
+        // cut short half way: still his
+        WishOrbs.showForTest(level, cut, ground[0], ground[1], ground[2], 1, 1f, 0, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
+        helper.assertTrue(Reveals.given(cut, child.getUUID(), new ItemStack(Items.APPLE, 5)),
+                Component.literal("the second give was not taken for a handoff"));
+        Reveals.hold(cut, new Reveals.Held(child.getUUID(), new ItemStack(Items.APPLE, 5), -1, false));
+        for (int t = 0; t < 10; t++) {
+            Reveals.tick(server);
+        }
+        helper.assertTrue(child.getInventory().countItem(Items.APPLE) == 0, Component.literal("the apples arrived early"));
+        Reveals.cut(cut);
+        helper.assertTrue(child.getInventory().countItem(Items.APPLE) == 5,
+                Component.literal("a handoff cut short kept his apples: he has " + child.getInventory().countItem(Items.APPLE)));
+        helper.succeed();
+    }
+
+    /**
+     * The Apprentice's "no match" (owner, 2026-12-09): where the pillar would have stood, a brief snap in his colour,
+     * then the fizzle, and nothing is left.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
+    public static void anApprenticeNoMatchSnapsThenFizzles(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer child = MockPlayerNetwork.inLevel(helper);
+        String tag = Fx.wishTag(null) + "_nomatch";
+        MockPlayerNetwork.afterTest(helper, () -> {
+            Reveals.cutFor(child.getUUID());
+            MockPlayerNetwork.remove(child);
+        });
+        Reveals.noMatch(child);
+        var server = level.getServer();
+        int peak = 0;
+        for (int t = 0; t < PillarLook.NO_MATCH_LEAD + PillarLook.FIZZLE_TICKS + 3; t++) {
+            Reveals.tick(server);
+            int n = 0;
+            for (Entity e : level.getAllEntities()) {
+                if (Fx.has(e, tag) && e.isAlive()) {
+                    n++;
+                }
+            }
+            peak = Math.max(peak, n);
+        }
+        helper.assertTrue(peak >= 2, Component.literal("no snap was seen for a no-match: peak " + peak + " displays"));
+        helper.assertTrue(Fx.count(level, tag) == 0, Component.literal("the no-match fizzle left displays"));
+        helper.succeed();
+    }
+
+    /**
      * An item pops out whole: a mod item with its own data, and a stack of 64 shown as one item with its count, then
      * nothing is left.
      */

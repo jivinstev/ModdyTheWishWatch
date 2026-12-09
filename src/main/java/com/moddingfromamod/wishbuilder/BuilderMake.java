@@ -103,7 +103,13 @@ public final class BuilderMake {
         return wishId == null ? null : AIMED.get(wishId);
     }
 
-    public static volatile long riseMillis = com.moddingfromamod.wish.reveal.FanfareTiming.FULL_RISE * 50L;
+    /**
+     * How long the pillar stands before the make's first tool runs, in ms; below zero (the default) means "by the
+     * pillar in force" ({@link com.moddingfromamod.wish.reveal.FanfareTiming#makeRiseMillis}: about 1 s for the
+     * Apprentice's quick snap, the classic three beats with the kill switch). A test that is not about the look sets 0
+     * for its own run and puts it back.
+     */
+    public static volatile long riseMillis = -1;
 
     /**
      * What happened. {@code calls} is each tool called, in order, with {@code !} after a refused one;
@@ -748,7 +754,8 @@ public final class BuilderMake {
         // so no pillar, and a picture aimed at a lake was built on its bed), the sparkles' focus there, and its own
         // bar. The pillar (WishOrbs) follows from the anchor; the reveal (Reveals) from the making tools, as for any wish.
         ServerPlayer wisher = server.getPlayerList().getPlayer(who);
-        final long rise = wisher == null ? 0 : riseMillis;
+        final long rise = wisher == null ? 0 : com.moddingfromamod.wish.reveal.FanfareTiming.makeRiseMillis(riseMillis,
+                com.moddingfromamod.wish.reveal.PillarLook.evolved());
         if (wisher != null) {
             net.minecraft.core.BlockPos aim = com.moddingfromamod.wish.WishAimer.lockAtWishTime(wisher, run, wish.shortId());
             WishProgress.defaultAnchor(wisher, aim);
@@ -762,8 +769,8 @@ public final class BuilderMake {
         // the whole make runs LOCAL ONLY (marshal/LocalOnly): any model or web call asked on this thread is refused
         // and recorded. A Builder, Apprentice, re-wish or free-change make never calls either.
         Thread t = new Thread(() -> com.moddingfromamod.marshal.LocalOnly.during(() -> {
-            // The pillar's rise before anything is made: a served wish's three beats (FanfareTiming.FULL_RISE), so the
-            // wish is SEEN being granted where it will appear instead of the thing popping into being.
+            // The pillar's rise before anything is made (FanfareTiming.makeRiseMillis: the Apprentice's quick snap, or the classic three
+            // beats), so the wish is SEEN being granted where it will appear instead of the thing popping into being.
             if (rise > 0) {
                 try {
                     Thread.sleep(rise);
