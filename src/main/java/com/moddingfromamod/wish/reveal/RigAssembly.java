@@ -3,7 +3,6 @@ package com.moddingfromamod.wish.reveal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -18,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -394,12 +394,15 @@ final class RigAssembly {
             level.playSound(null, b.cx, b.cy, b.cz, SoundEvents.IRON_GOLEM_REPAIR, SoundSource.PLAYERS, 2f, 0.8f);
         }
         String name = built.isEmpty() ? null : built.get(0).name;
-        if (name != null && !name.isBlank()) {
-            Component title = Component.literal(name.toUpperCase(Locale.ROOT) + "!");
+        CreatureTitle.Lines lines = CreatureTitle.of(name);
+        if (lines != null) {
             for (ServerPlayer pl : level.players()) {
                 if (pl.distanceToSqr(fx, fy, fz) <= TITLE_REACH * TITLE_REACH) {
                     pl.connection.send(new ClientboundSetTitlesAnimationPacket(5, 40, 10));
-                    pl.connection.send(new ClientboundSetTitleTextPacket(title));
+                    // the subtitle first: a client shows it with the next title, and the title is what starts both
+                    pl.connection.send(new ClientboundSetSubtitleTextPacket(
+                            Component.literal(lines.subtitle() == null ? "" : lines.subtitle())));
+                    pl.connection.send(new ClientboundSetTitleTextPacket(Component.literal(lines.title())));
                 }
             }
         }
