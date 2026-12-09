@@ -585,11 +585,18 @@ public final class TakeMeToTool implements McpTool {
     /**
      * Where he lands at a found place: on the ground above it. A cave is found in three dimensions and he lands in its
      * air; anywhere else he lands on the surface, never underground where a 3D search or a structure's corner was.
+     *
+     * <p>A far find is usually in a chunk nobody has loaded, and an unloaded chunk's heightmap reads as the bottom of
+     * the world (a woodland mansion once landed him at y −63, in the bedrock). So the chunk is loaded first and the
+     * surface measured on it, as {@code WishLocate.groundAt} does. That costs nothing new: the safe-spot climb below
+     * reads its blocks, which loaded it anyway. Both the ring's trip and the ring-off teleport get this height, and the
+     * ring still judges the landing and looks near it when it is not safe.
      */
     static BlockPos landing(ServerLevel level, BlockPos found, com.moddingfromamod.item.LocateTargets.Target t) {
         if (t.word().contains("cave")) {
             return safeSpotAbove(level, found);
         }
+        level.getChunk(found.getX() >> 4, found.getZ() >> 4);   // measure on the loaded chunk, never an empty heightmap
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 found.getX(), found.getZ());
         return safeSpotAbove(level, new BlockPos(found.getX(), y, found.getZ()));
