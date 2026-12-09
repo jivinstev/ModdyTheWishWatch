@@ -91,6 +91,19 @@ public final class Reveals {
      */
     private static final java.util.Set<UUID> DOMED = ConcurrentHashMap.newKeySet();
 
+    /**
+     * The evolved build handoffs standing over a build job, by its key: the blueprint grid fades when
+     * {@link #shatter} says the build is up, and goes at once on {@link #dropDome}.
+     */
+    private static final Map<Object, Handoffs.Blueprint> BLUEPRINTS = new ConcurrentHashMap<>();
+
+    /** What a give under a wish's pillar handed over, for its item handoff to pop out whole. */
+    private static final Map<UUID, ItemStack> GIVEN = new ConcurrentHashMap<>();
+    private static final String GIVEN_KEY = "@given";
+
+    /** Real mobs that arrived (hidden) for a wish whose creature handoff has not started yet. */
+    private static final Map<UUID, List<Entity>> ARRIVED = new ConcurrentHashMap<>();
+
     /** How many reveals have started, by look (for tests and the smoke's log). */
     private static final Map<Look, Integer> PLAYED = new ConcurrentHashMap<>();
 
@@ -437,6 +450,7 @@ public final class Reveals {
         }
         ServerPlayer player = p.playerId() == null ? null : server.getPlayerList().getPlayer(p.playerId());
         double[] from = WishOrbs.release(p.wishId());
+        WishOrbs.Released look = WishOrbs.takeReleased(p.wishId());
         ServerLevel level;
         double x, y, z;
         var spot = run == null ? null : run.anchor();
@@ -450,24 +464,34 @@ public final class Reveals {
             x = player.getX();
             y = player.getY();
             z = player.getZ();
+        } else if (look != null && look.level() != null) {
+            // no run and nobody online (a served or staged wish whose wisher stepped away): where its pillar stood
+            level = look.level();
+            x = look.x();
+            y = look.foot();
+            z = look.z();
         } else {
+            showArrived(p.wishId());
             finished(p.wishId());
             return;
         }
         if (level == null) {
+            showArrived(p.wishId());
             finished(p.wishId());
             return;
         }
         if (from == null) {
             from = new double[]{x, y + OrbShape.ORB_HEIGHT, z};
         }
+        ItemStack given = GIVEN_KEY.equals(p.madeId()) ? GIVEN.remove(p.wishId()) : null;
         ItemStack stack = p.look() != Look.ITEM ? ItemStack.EMPTY
+                : given != null ? given
                 : HAND.equals(p.madeId()) && player != null && !player.getMainHandItem().isEmpty()
                         ? player.getMainHandItem().copyWithCount(1)
                         : itemFor(level, p.madeId());
         RevealFrame frame = p.look() == Look.PICTURE
                 ? frameFor(level, p.madeId(), new double[]{x, y, z}, from, player) : null;
-        play(level, p.look(), p.wishId(), from, new double[]{x, y, z}, player, stack, frame);
+        play(level, p.look(), p.wishId(), from, new double[]{x, y, z}, player, stack, frame, look, p.playerId());
     }
 
     /**
@@ -553,7 +577,47 @@ public final class Reveals {
     /** As above; {@code frame} is where a picture's frame is traced (null for every other look). */
     public static void play(ServerLevel level, Look look, UUID wishId, double[] orb, double[] ground,
                             ServerPlayer player, ItemStack stack, RevealFrame frame) {
+        play(level, look, wishId, orb, ground, player, stack, frame, WishOrbs.takeReleased(wishId),
+                player == null ? null : player.getUUID());
+    }
+
+    /**
+     * The one start of a reveal. {@code released} is how the pillar it starts from looked (null: none was up); its
+     * style decides the look: the evolved commit and handoff, or the classic reveal when the pillar was classic
+     * (the kill switch, {@code reveal.pillar=classic}).
+     */
+    private static void play(ServerLevel level, Look look, UUID wishId, double[] orb, double[] ground,
+                             ServerPlayer player, ItemStack stack, RevealFrame frame, WishOrbs.Released released,
+                             UUID ownerOrNull) {
         String tag = Fx.wishTag(wishId);
+        UUID owner = ownerOrNull != null ? ownerOrNull : released != null ? released.owner() : null;
+        boolean evolved = released != null ? released.evolved() : PillarLook.evolved();
+        if (evolved) {
+            PillarPalette pal = released != null ? released.palette()
+                    : owner != null ? WishOrbs.paletteOf(owner) : PillarPalette.CYAN;
+            double[] foot = released != null ? new double[]{released.x(), released.foot(), released.z()}
+                    : new double[]{orb[0], orb[1] - OrbShape.ORB_HEIGHT, orb[2]};
+            RevealFrame pictureFrame = frame != null ? frame : RevealFrame.facingViewer(orb[0], orb[1], orb[2], 0, 1);
+            Anim h = switch (look) {
+                case CREATURE -> {
+                    List<Entity> came = wishId == null ? null : ARRIVED.remove(wishId);
+                    yield new Handoffs.Assemble(level, tag, pal, foot, came,
+                            came == null || came.isEmpty() ? SummonWatch.expected(wishId) : null);
+                }
+                case ITEM -> new Handoffs.ItemPop(level, tag, pal, foot, player, stack);
+                case EVENT -> new Handoffs.Bolt(level, tag, pal, foot);
+                case PICTURE -> new Handoffs.Then(level, tag, pal, foot, () -> new Frame(level, tag, pictureFrame));
+                case BUILD, BURST -> new Handoffs.Then(level, tag, pal, foot, () -> new Burst(level, tag, orb));
+            };
+            h.wishId = wishId;
+            h.owner = owner;
+            RUNNING.add(h);
+            PLAYED.merge(look, 1, Integer::sum);
+            signature(level, orb[0], orb[1], orb[2]);
+            LOGGER.info("[reveal] {} handoff for wish {}", look.name().toLowerCase(),
+                    wishId == null ? "-" : wishId.toString().substring(0, 8));
+            return;
+        }
         Anim a = switch (look) {
             case CREATURE -> new Summon(level, tag, ground);
             case ITEM -> new Spiral(level, tag, orb, player, stack);
@@ -563,6 +627,7 @@ public final class Reveals {
             case BUILD, BURST -> new Burst(level, tag, orb);
         };
         a.wishId = wishId;
+        a.owner = owner;
         RUNNING.add(a);
         PLAYED.merge(look, 1, Integer::sum);
         signature(level, orb[0], orb[1], orb[2]);
@@ -588,6 +653,118 @@ public final class Reveals {
             }
         }
         return new ItemStack(Items.NETHER_STAR);
+    }
+
+    // ---- the evolved pillar's extra moments ---------------------------------------------------------------
+
+    /**
+     * A real mob summoned for this wish just joined the world (server thread, from {@link SummonWatch}). True when a
+     * creature handoff will show it (so it is hidden until then): one running for this wish takes it, else this wish's
+     * creature handoff is queued now, once. False when this wish has already had its moment: it simply appears.
+     */
+    static boolean arrived(UUID wishId, UUID owner, Entity mob) {
+        if (wishId == null || mob == null) {
+            return false;
+        }
+        for (Anim a : RUNNING) {
+            if (wishId.equals(a.wishId) && a instanceof Handoffs.Assemble as) {
+                return as.attach(mob);
+            }
+        }
+        List<Entity> waiting = ARRIVED.get(wishId);
+        if (waiting != null) {
+            waiting.add(mob);
+            return true;
+        }
+        if (!SEEN.add(wishId + "/any")) {
+            return false;
+        }
+        SEEN.add(wishId + "/" + Look.CREATURE);
+        ARRIVED.put(wishId, new java.util.concurrent.CopyOnWriteArrayList<>(List.of(mob)));
+        QUEUE.add(new Pending(wishId, owner, Look.CREATURE, null));
+        return true;
+    }
+
+    /**
+     * A build small enough for the blueprint and the rising wave: the pillar commits, sinks and spreads
+     * into a grid over the footprint, which holds while {@code Builder} raises the blocks and fades at
+     * {@link #shatter}. False when this wish's building has already had its moment (an edit just appears).
+     */
+    public static boolean blueprintFor(Object key, ServerLevel level, UUID wishId, double cx, double cy, double cz,
+                                       double halfX, double halfZ) {
+        if (key == null || level == null) {
+            return false;
+        }
+        if (wishId != null && !DOMED.add(wishId)) {
+            return false;
+        }
+        double[] orb = WishOrbs.release(wishId);
+        WishOrbs.Released r = WishOrbs.takeReleased(wishId);
+        PillarPalette pal = r != null ? r.palette() : PillarPalette.CYAN;
+        double[] foot = r != null ? new double[]{r.x(), r.foot(), r.z()} : new double[]{cx, cy, cz};
+        Handoffs.Blueprint b = new Handoffs.Blueprint(level, Fx.wishTag(wishId), pal, foot, cx, cy, cz, halfX, halfZ);
+        b.wishId = wishId;
+        b.owner = r == null ? null : r.owner();
+        RUNNING.add(b);
+        BLUEPRINTS.put(key, b);
+        PLAYED.merge(Look.BUILD, 1, Integer::sum);
+        signature(level, foot[0], foot[1] + OrbShape.ORB_HEIGHT, foot[2]);
+        LOGGER.info("[reveal] build handoff (blueprint) for wish {}", wishId == null ? "-" : wishId.toString().substring(0, 8));
+        return true;
+    }
+
+    /**
+     * A give under this wish's evolved pillar handed {@code stack} over (server thread, from {@link SummonWatch}): when
+     * the wish has had no moment yet, its item handoff pops THAT out (a mod item with its own data, a whole stack).
+     */
+    static void given(UUID wishId, UUID owner, ItemStack stack) {
+        if (wishId == null || stack == null || stack.isEmpty() || !SEEN.add(wishId + "/any")) {
+            return;
+        }
+        SEEN.add(wishId + "/" + Look.ITEM);
+        GIVEN.put(wishId, stack.copy());
+        QUEUE.add(new Pending(wishId, owner, Look.ITEM, GIVEN_KEY));
+    }
+
+    /** Mobs that arrived for a handoff that can never start are shown now: never left hidden. */
+    private static void showArrived(UUID wishId) {
+        List<Entity> came = wishId == null ? null : ARRIVED.remove(wishId);
+        if (came != null) {
+            came.forEach(SummonWatch::show);
+        }
+    }
+
+    /** Is a blueprint up for this build job? (Gate B) */
+    static boolean blueprintUp(Object key) {
+        return key != null && BLUEPRINTS.containsKey(key);
+    }
+
+    /** A wish that failed: its pillar fizzles where it stood. */
+    public static void fizzle(ServerLevel level, UUID wishId, UUID owner, double x, double foot, double z, PillarPalette pal) {
+        Handoffs.Fizzle f = new Handoffs.Fizzle(level, Fx.wishTag(wishId), pal, new double[]{x, foot, z});
+        f.owner = owner;
+        RUNNING.add(f);
+        LOGGER.info("[reveal] fizzle for wish {}", wishId == null ? "-" : wishId.toString().substring(0, 8));
+    }
+
+    /** {@code owner} left or changed worlds: every moment of theirs ends now (the evolved pillar's cleanup). */
+    public static void cutFor(UUID owner) {
+        if (owner == null) {
+            return;
+        }
+        List<UUID> ended = new ArrayList<>();
+        for (Iterator<Anim> it = RUNNING.iterator(); it.hasNext(); ) {
+            Anim a = it.next();
+            if (owner.equals(a.owner)) {
+                a.end();
+                it.remove();
+                BLUEPRINTS.values().remove(a);
+                if (a.wishId != null) {
+                    ended.add(a.wishId);
+                }
+            }
+        }
+        ended.forEach(Reveals::finished);
     }
 
     // ---- the building dome ---------------------------------------------------------------------
@@ -630,6 +807,11 @@ public final class Reveals {
 
     /** The build finished: the dome flies apart (once it has been up long enough to be seen). */
     public static void shatter(Object key) {
+        Handoffs.Blueprint bp = key == null ? null : BLUEPRINTS.remove(key);
+        if (bp != null) {
+            bp.built();
+            return;
+        }
         Dome d = key == null ? null : DOMES.get(key);
         if (d == null) {
             return;
@@ -655,6 +837,15 @@ public final class Reveals {
 
     /** The build was stopped: the dome goes quietly. */
     public static void dropDome(Object key) {
+        Handoffs.Blueprint bp = key == null ? null : BLUEPRINTS.remove(key);
+        if (bp != null) {
+            bp.end();
+            RUNNING.remove(bp);
+            if (bp.wishId != null) {
+                DOMED.remove(bp.wishId);
+            }
+            finished(bp.wishId);
+        }
         Dome d = key == null ? null : DOMES.remove(key);
         if (d != null) {
             d.take();
@@ -702,6 +893,12 @@ public final class Reveals {
         }
         DOMES.clear();
         DOMED.clear();
+        BLUEPRINTS.clear();
+        GIVEN.clear();
+        for (List<Entity> waiting : ARRIVED.values()) {
+            waiting.forEach(SummonWatch::show);
+        }
+        ARRIVED.clear();
         QUEUE.clear();
         SEEN.clear();
         for (UUID id : List.copyOf(AFTER.keySet())) {
@@ -723,6 +920,8 @@ public final class Reveals {
         int age;
         /** Whose reveal this is: its end runs the wish's finale. */
         UUID wishId;
+        /** Whose wish it is (may be null): a reveal flying to someone who left ends. */
+        UUID owner;
 
         /** Is a child near it lending his own eyes to a photograph? */
         boolean hiddenFrom(List<ServerPlayer> eyes) {
