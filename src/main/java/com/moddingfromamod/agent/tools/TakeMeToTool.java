@@ -626,7 +626,8 @@ public final class TakeMeToTool implements McpTool {
     public static final String VISIT = "wishvisit";
 
     /**
-     * Take {@code p} to {@code a}: the reach rule, a safe spot above its anchor, the teleport.
+     * Take {@code p} to {@code a}: the reach rule, the landing (a building's front, as {@code WishGo.thingLanding}
+     * finds it; otherwise a safe spot above its anchor), the teleport.
      * Shared by the tool and {@code wishvisit}, so a taught button obeys exactly what the agent did.
      *
      * @return where he went, or why not (he was not moved)
@@ -668,13 +669,27 @@ public final class TakeMeToTool implements McpTool {
         }
         ServerLevel level = com.moddingfromamod.agent.ArtifactLevel
                 .resolve(server, dimensionKeyOf(a));
-        BlockPos at = safeSpotAbove(level, new BlockPos(a.x(), a.y(), a.z()));
         // WHERE HE WAS, read before he is moved. This is what makes "take me back" a real
         // answer rather than a second guess, and it is why this tool is REVERSIBLE in
         // UndoContract: the inverse exists and is in the agent's hands.
         BlockPos from = p.blockPosition();
-        TravelRing.Target target = TravelRing.Target.at(level == null ? p.level() : level, at.getX() + 0.5, at.getY(),
-                at.getZ() + 0.5, p.getYRot(), p.getXRot()).following(follow);
+        // A building: its front, facing it, the one landing every way of going to a thing he made uses
+        // (WishGo.thingLanding; his typed "take me to my stone hut" lands there). The anchor is a corner of the
+        // foundation, and the first free blocks above it were the roof. Anything else, or a building the finder
+        // cannot place: the first free blocks above its anchor.
+        java.util.Optional<com.moddingfromamod.wish.WishGo.Arrival> front = follow == null && "building".equals(a.kind())
+                ? com.moddingfromamod.wish.WishGo.thingLanding(p, a.id()) : java.util.Optional.empty();
+        BlockPos at;
+        TravelRing.Target target;
+        if (front.isPresent()) {
+            var f = front.get();
+            at = BlockPos.containing(f.x(), f.y(), f.z());
+            target = TravelRing.Target.at(f.level(), f.x(), f.y(), f.z(), f.yaw(), f.pitch());
+        } else {
+            at = safeSpotAbove(level, new BlockPos(a.x(), a.y(), a.z()));
+            target = TravelRing.Target.at(level == null ? p.level() : level, at.getX() + 0.5, at.getY(),
+                    at.getZ() + 0.5, p.getYRot(), p.getXRot()).following(follow);
+        }
         // The tool's trip is its wish's (the pillar folds into the ring). A wishvisit run by a ready-made Go somewhere
         // (a watch button, a saved or served wish: ServedFanfare runs its plan while its pillar still stands) is that
         // served wish's, and folds its pillar the same way; typed by hand it has no wish.

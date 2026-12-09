@@ -182,13 +182,21 @@ public class BuildPositionRestartGameTest {
                         c.getX() + 400.5, c.getY() + 10, c.getZ() + 400.5, 0f, 0f);
                 return null;
             });
+            // the castle's front, found where it stands now: the landing every way of going to a thing uses
+            var front = AgentBridge.onServer(() -> com.moddingfromamod.wish.WishGo.thingLanding(mock, CASTLE)
+                    .orElse(null));
+            if (front == null) {
+                throw new AssertionError("after a restart the castle's front cannot be found");
+            }
             String took = AgentContext.with(WORKER, () -> new TakeMeToTool()
                     .call(args("{\"what\":\"" + CASTLE + "\"}")).text());
             BlockPos landed = AgentBridge.onServer(mock::blockPosition);
-            if (!took.startsWith("Took him to") || Math.abs(landed.getX() - c.getX()) > 1
-                    || Math.abs(landed.getZ() - c.getZ()) > 1) {
+            if (!took.startsWith("Took him to") || Math.abs(landed.getX() + 0.5 - front.x()) > 1
+                    || Math.abs(landed.getZ() + 0.5 - front.z()) > 1
+                    || Math.hypot(front.x() - c.getX(), front.z() - c.getZ()) > 24) {
                 throw new AssertionError("take_me_to after a restart landed him at "
-                        + landed.toShortString() + " for a castle at " + c.toShortString() + ": " + took);
+                        + landed.toShortString() + " for a castle at " + c.toShortString() + " (its front: "
+                        + front.x() + ", " + front.y() + ", " + front.z() + "): " + took);
             }
             log.append("take_me_to ok; ");
             // 4 · an edit rebuilds IN PLACE — he is 400 blocks away, so his aim is not where it stood
