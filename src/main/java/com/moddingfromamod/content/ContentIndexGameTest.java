@@ -17,7 +17,10 @@ import java.util.List;
  * {@code tools/content_search.py} search {@code corpus/apprentice/content-index.json} because a unit test has no
  * registry; this holds that file equal to {@link ContentIndexes#entries()} in a real server, so the tests can never
  * search a different game from the one children play. It writes the live entries to {@code build/content-index.json};
- * after a version bump or a new item, {@code python3 tools/content_search.py accept} copies them over.
+ * after a version bump or a new item, {@code python3 tools/content_search.py accept} copies them over, or
+ * {@code ./gradlew refreshContentIndex} runs this test alone in its write mode ({@code moddingfromamod.contentIndexWrite}),
+ * which writes the snapshot itself. That task is declared in {@code .port/GENERATED.json}, so the port tooling remakes the
+ * snapshot at every Minecraft version.
  */
 @GameTestHolder(ModdingFromAModMod.MODID)
 public final class ContentIndexGameTest {
@@ -33,6 +36,11 @@ public final class ContentIndexGameTest {
             Files.createDirectories(repo.resolve("build"));
             Files.writeString(repo.resolve("build/content-index.json"), live, StandardCharsets.UTF_8);
             Path snap = repo.resolve("corpus/apprentice/content-index.json");
+            if (Boolean.getBoolean(ModdingFromAModMod.MODID + ".contentIndexWrite")) {    // ./gradlew refreshContentIndex
+                Files.writeString(snap, live, StandardCharsets.UTF_8);
+                helper.succeed();
+                return;
+            }
             String kept = Files.exists(snap) ? Files.readString(snap, StandardCharsets.UTF_8) : "";
             helper.assertTrue(live.equals(kept), Component.literal("corpus/apprentice/content-index.json is not what this "
                     + "game registers (a new item, a renamed block, a version bump). Run: python3 tools/content_search.py accept"));
