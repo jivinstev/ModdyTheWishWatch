@@ -72,6 +72,11 @@ on:
         description: "With promote: optional one line on what was played or tested"
         type: string
         default: ""
+      accepted_by:
+        description: "With promote: played (a person played it) or verified (an automated suite the maintainer authorized; played_notes names it and its run)"
+        type: choice
+        options: [played, verified]
+        default: played
       publish:
         description: "Publish this already-promoted Release to Modrinth/CurseForge (no gates run)"
         type: string
@@ -113,11 +118,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0          # the author's branch is needed: mixins they left unlisted stay exempt
-      - name: Port CI kit v107 (pinned by sha256)
+      - name: Port CI kit v109 (pinned by sha256)
         run: |
           curl -fsSL -o "$RUNNER_TEMP/kit.tar.gz" \
-            "https://github.com/jivinstev/mc-mod-version-upgrade/releases/download/port-ci-kit-v107/port-ci-kit-v107.tar.gz"
-          echo "7ccd4cfc74816ce5166cc50ba5e384ee934d42341ed781d1b82fb59ef5dc9c0e  $RUNNER_TEMP/kit.tar.gz" | sha256sum -c -
+            "https://github.com/jivinstev/mc-mod-version-upgrade/releases/download/port-ci-kit-v109/port-ci-kit-v109.tar.gz"
+          echo "8bf816046bf99584e733f9f370475b4f82cd4addc243b2dc6abd2df2c73e08c1  $RUNNER_TEMP/kit.tar.gz" | sha256sum -c -
           mkdir -p .port-tools && tar -xzf "$RUNNER_TEMP/kit.tar.gz" -C .port-tools
       - uses: actions/setup-java@v4
         with:
@@ -357,11 +362,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Port CI kit v107 (pinned by sha256)
+      - name: Port CI kit v109 (pinned by sha256)
         run: |
           curl -fsSL -o "$RUNNER_TEMP/kit.tar.gz" \
-            "https://github.com/jivinstev/mc-mod-version-upgrade/releases/download/port-ci-kit-v107/port-ci-kit-v107.tar.gz"
-          echo "7ccd4cfc74816ce5166cc50ba5e384ee934d42341ed781d1b82fb59ef5dc9c0e  $RUNNER_TEMP/kit.tar.gz" | sha256sum -c -
+            "https://github.com/jivinstev/mc-mod-version-upgrade/releases/download/port-ci-kit-v109/port-ci-kit-v109.tar.gz"
+          echo "8bf816046bf99584e733f9f370475b4f82cd4addc243b2dc6abd2df2c73e08c1  $RUNNER_TEMP/kit.tar.gz" | sha256sum -c -
           mkdir -p .port-tools && tar -xzf "$RUNNER_TEMP/kit.tar.gz" -C .port-tools
       - uses: actions/setup-java@v4
         with:
@@ -544,7 +549,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-      actions: read               # from_run: the earlier run and its artifacts
+      actions: write              # from_run: the earlier run and its artifacts; the carrier playtests' dispatch
     steps:
       - name: Refuse a dependent-gate run
         if: ${{ inputs.dep_override }}
@@ -670,6 +675,7 @@ jobs:
           [ "$bad" -eq 0 ]
           echo "Gate C tested the bytes that ship: every jar's sha256 matches the gate-c job's" >> "$GITHUB_STEP_SUMMARY"
       - name: Publish pre-release
+        id: prerelease
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FROM_RUN: ${{ inputs.from_run }}
@@ -710,6 +716,30 @@ jobs:
           done
           gh release create "$TAG" jars/*.jar ${gates[@]+"${gates[@]}"} --repo "${{ github.repository }}" --prerelease \
             --title "$TAG (NeoForge 26.2.0.95 (Minecraft 26.2))" --notes-file notes.md --target "${{ github.sha }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      # The carrier playtests of the new pre-release (a -rN re-cut too), when the repository has them: playtest-ci.yml
+      # (tools/playtest-ci.py) lives on the default branch, so a `release` event -- which runs the tag's commit, on the
+      # port branch -- never finds it, and a release this job made with GITHUB_TOKEN starts no workflow at all. A
+      # workflow_dispatch made with GITHUB_TOKEN does (#413). No playtest-ci.yml: nothing. A failed dispatch is a
+      # warning: the pre-release stands, and the playtests can be started by hand with its tag.
+      - name: Start the carrier playtests on the pre-release
+        if: ${{ steps.prerelease.outputs.tag }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.prerelease.outputs.tag }}
+        run: |
+          set -uo pipefail
+          R="${{ github.repository }}"
+          state=$(gh api "repos/$R/actions/workflows/playtest-ci.yml" --jq .state 2>/dev/null) || state=""
+          if [ -z "$state" ]; then echo "No carrier playtests in $R (no playtest-ci.yml): nothing started"; exit 0; fi
+          if [ "$state" != active ]; then echo "playtest-ci.yml is $state in $R: not started"; exit 0; fi
+          ref=$(gh api "repos/$R" --jq .default_branch)
+          if gh api -X POST "repos/$R/actions/workflows/playtest-ci.yml/dispatches" -f "ref=$ref" -f "inputs[tag]=$TAG"; then
+            echo "Carrier playtests started on $TAG (playtest-ci.yml on $ref)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::could not start the carrier playtests on $TAG: run playtest-ci.yml by hand with tag=$TAG"
+          fi
 
   promote:
     # A person played this pre-release: make it a full Release. Inputs reach the script only through env, never
@@ -728,6 +758,7 @@ jobs:
           TAG: ${{ inputs.promote }}
           WHO: ${{ inputs.played_by }}
           WHAT: ${{ inputs.played_notes }}
+          HOW: ${{ inputs.accepted_by }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
@@ -742,7 +773,7 @@ jobs:
             echo "::error::$TAG was not built from ${GITHUB_REF_NAME}; promote it from the branch it was built on"; exit 1
           fi
           python3 - <<'PY'
-          import datetime, json, os, sys
+          import datetime, glob, json, os, re, sys
           r = json.load(open("rel.json"))
           why = ("it is already a full Release" if not r["isPrerelease"] else
                  "it is a draft" if r["isDraft"] else
@@ -755,22 +786,45 @@ jobs:
           day = datetime.date.today().isoformat()
           line = f"Played by @{os.environ['WHO']} on {day}"
           what = os.environ["WHAT"].strip().rstrip(".")
+          # publish refuses public notes that link a numbered issue, and this note is copied into them: an issue or
+          # pull request link becomes owner/repo#N text, so a promotion never needs its notes edited to publish
+          for pat, to in ((r"\[([^\]]*)\]\((https?://[^\s)]*/(?:issues|pull)/\d+[^\s)]*)\)", r"\1 (\2)"),
+                          (r"(?i:(?:https?://)?(?:www\.)?github\.com)/([\w.-]+/[\w.-]+)/(?:issues|pull)/(\d+)(?:[#?/][^\s)\]]*[^\s)\].,;:])?", r"\1#\2"),
+                          (r"(?:https?://)?[\w.-]+\.\w+(?:/[^\s)\]]*)?/(?:issues|pull)/(\d+)(?:[#?/][^\s)\]]*[^\s)\].,;:])?", r"#\1")):
+              what = re.sub(pat, to, what)
+          # and a fork that publishes refuses, before promoting, a note publish would refuse for naming a defect
+          words = re.compile(r"\b(pre-existing|defects?|bugs?|bugfix|crash\w*|broken|disconnect\w*|hangs?|"
+                             r"workaround|fixes|fixed)\b", re.I)
+          w = words.search(what)
+          if w and glob.glob(".github/port-publish*.json"):   # one mod's, or each mod's of several
+              sys.exit(f"::error::will not promote {os.environ['TAG']}: played_notes names a defect ('{w.group(0)}'), "
+                       "which the public release notes may not; dispatch again with other words. Nothing was changed")
           line += (f": {what}." if what else ".") + f" Promoted to a full Release by [this run]({os.environ['RUN_URL']})."
+          if os.environ.get("HOW", "played") == "verified":
+              # accepted by an automated suite the maintainer authorized, not played (#382): said so, not "Played by"
+              if not what:
+                  sys.exit("::error::accepted_by verified needs played_notes naming the suite and its run")
+              line = (f"Verified on {day} by {what}; promoted with @{os.environ['WHO']}'s authorization by "
+                      f"[this run]({os.environ['RUN_URL']}).")
           open("notes.md", "w").write(r["body"].replace(mark, line))
           PY
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest --notes-file notes.md
-          echo "Promoted $TAG (played by @$WHO)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${HOW:-played}" = verified ]; then
+            echo "Promoted $TAG (verified; promotion authorized by @$WHO)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Promoted $TAG (played by @$WHO)" >> "$GITHUB_STEP_SUMMARY"
+          fi
       # The install manifest (.github/port-install.json, what install-port.py installs) then names the promoted jar and
       # the sibling jars this workflow pins: tools/port-manifest.py refresh, committed as data ([skip ci]) to the port
       # branch only, and only where the branch has a manifest. The commit sits on top of the
       # tag, so publish (needs: promote) still finds the tag in the branch's history. A failure here is reported and
       # never stops publish.
-      - name: Port CI kit v107 (pinned by sha256)
+      - name: Port CI kit v109 (pinned by sha256)
         if: ${{ github.ref_name == 'neoforge-26.2' && hashFiles('.github/port-install.json') != '' }}
         run: |
           curl -fsSL -o "$RUNNER_TEMP/kit.tar.gz" \
-            "https://github.com/jivinstev/mc-mod-version-upgrade/releases/download/port-ci-kit-v107/port-ci-kit-v107.tar.gz"
-          echo "7ccd4cfc74816ce5166cc50ba5e384ee934d42341ed781d1b82fb59ef5dc9c0e  $RUNNER_TEMP/kit.tar.gz" | sha256sum -c -
+            "https://github.com/jivinstev/mc-mod-version-upgrade/releases/download/port-ci-kit-v109/port-ci-kit-v109.tar.gz"
+          echo "8bf816046bf99584e733f9f370475b4f82cd4addc243b2dc6abd2df2c73e08c1  $RUNNER_TEMP/kit.tar.gz" | sha256sum -c -
           mkdir -p .port-tools && tar -xzf "$RUNNER_TEMP/kit.tar.gz" -C .port-tools
       - name: Refresh the install manifest
         if: ${{ github.ref_name == 'neoforge-26.2' && hashFiles('.github/port-install.json') != '' }}
@@ -782,7 +836,7 @@ jobs:
           set -euo pipefail
           if ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9._+-]+$'; then echo "::error::not a release tag: $TAG"; exit 1; fi
           if [ ! -f .port-tools/tools/port-manifest.py ]; then
-            echo "::warning::Port CI kit v107 has no port-manifest.py: regenerate this workflow with a newer kit"; exit 0
+            echo "::warning::Port CI kit v109 has no port-manifest.py: regenerate this workflow with a newer kit"; exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -811,11 +865,11 @@ jobs:
         with:
           ref: "neoforge-26.2"
           fetch-depth: 0          # tags and history, to prove the tag was built from this branch
-      - name: Port CI kit v107 (pinned by sha256)
+      - name: Port CI kit v109 (pinned by sha256)
         run: |
           curl -fsSL -o "$RUNNER_TEMP/kit.tar.gz" \
-            "https://github.com/jivinstev/mc-mod-version-upgrade/releases/download/port-ci-kit-v107/port-ci-kit-v107.tar.gz"
-          echo "7ccd4cfc74816ce5166cc50ba5e384ee934d42341ed781d1b82fb59ef5dc9c0e  $RUNNER_TEMP/kit.tar.gz" | sha256sum -c -
+            "https://github.com/jivinstev/mc-mod-version-upgrade/releases/download/port-ci-kit-v109/port-ci-kit-v109.tar.gz"
+          echo "8bf816046bf99584e733f9f370475b4f82cd4addc243b2dc6abd2df2c73e08c1  $RUNNER_TEMP/kit.tar.gz" | sha256sum -c -
           mkdir -p .port-tools && tar -xzf "$RUNNER_TEMP/kit.tar.gz" -C .port-tools
       - name: Publish to Modrinth and CurseForge
         env:
@@ -836,11 +890,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: "neoforge-26.2"
-      - name: Port CI kit v107 (pinned by sha256)
+      - name: Port CI kit v109 (pinned by sha256)
         run: |
           curl -fsSL -o "$RUNNER_TEMP/kit.tar.gz" \
-            "https://github.com/jivinstev/mc-mod-version-upgrade/releases/download/port-ci-kit-v107/port-ci-kit-v107.tar.gz"
-          echo "7ccd4cfc74816ce5166cc50ba5e384ee934d42341ed781d1b82fb59ef5dc9c0e  $RUNNER_TEMP/kit.tar.gz" | sha256sum -c -
+            "https://github.com/jivinstev/mc-mod-version-upgrade/releases/download/port-ci-kit-v109/port-ci-kit-v109.tar.gz"
+          echo "8bf816046bf99584e733f9f370475b4f82cd4addc243b2dc6abd2df2c73e08c1  $RUNNER_TEMP/kit.tar.gz" | sha256sum -c -
           mkdir -p .port-tools && tar -xzf "$RUNNER_TEMP/kit.tar.gz" -C .port-tools
       - name: Create the Modrinth draft project
         env:

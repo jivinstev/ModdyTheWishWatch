@@ -40,7 +40,8 @@ HOLDOUT = os.path.join(os.path.dirname(DATA), "holdout")           # held-out no
 # creature ("mob:<id>") and Supplies any installed item ("item:<id>"), as content/ContentIndex finds them (the same
 # search the Magician's find_content uses). The entry is made up from the index: its label is the thing's English name.
 # The Java twin is BuilderTree.found.
-FOUND = {("creature", "animal", "from"): ("mob:", "MOB"), ("supplies", "ready", "from"): ("item:", "ITEM")}
+FOUND = {("creature", "animal", "from"): ("mob:", "MOB"), ("supplies", "ready", "from"): ("item:", "ITEM"),
+         ("rule", "rule", "who"): ("mob:", "MOB")}     # #377: a rule may be about any installed creature
 OWN = "moddingfromamod:"                 # never Moddy's own things (his watch, a wish carrier): those are made, not found
 _CONTENT = None
 
@@ -62,8 +63,92 @@ def content_entries():
 # never a refused one (BuilderFind.refused) nor a material whose block and item differ (TurnInto.MATERIALS: the To page
 # names those). The Java twins are BuilderTree.foundTurn, BuilderTurnInto.facts and Apprentice.foundMaterial.
 TURN_FOUND = {"turn_from": "turnfrom:found:", "turn_to": "turnto:found:"}
+# #3043 A7(b): "what do I do now?" typed into the wish box, answered from his goal list. The twin of
+# wishbuilder/ApprenticeGuide (same spellings, same pattern; both held to src/test/resources/apprentice/guide-asks.json).
+GUIDE_SPELT = {"wat": "what", "wut": "what", "wht": "what", "whta": "what", "waht": "what", "whatt": "what",
+               "whats": "what is", "wats": "what is", "wuts": "what is", "im": "i am", "nxt": "next", "nex": "next",
+               "nexxt": "next", "nxet": "next", "stuk": "stuck", "stcuk": "stuck", "shud": "should", "shoud": "should",
+               "shold": "should", "sposed": "supposed", "suposed": "supposed", "supossed": "supposed", "sopposed": "supposed",
+               "supposd": "supposed", "du": "do", "dew": "do", "noe": "now", "nw": "now", "i'm": "i am", "what's": "what is"}
+_G_FILL = "(?:moddy|please|pls|plz|ok|okay|so|um|umm|hey|help|help me|now|then|here|again)"
+_G_WHEN = "(?: now| next| then| here| after this| after that)?"
+_G_CORE = ("(?:what (?:do|should|can|shall|must) i do" + _G_WHEN
+           + "|what (?:do|should) i do (?:now|next) moddy"
+           + "|what (?:is|comes) next"
+           + "|what now|what next"
+           + "|what (?:am|was) i supposed to do" + _G_WHEN
+           + "|what (?:do|should) i (?:have|need|got) to do" + _G_WHEN
+           + "|what is my (?:next )?goal"
+           + "|where (?:do|should) i go" + _G_WHEN
+           + "|i am stuck(?: what (?:do|should) i do" + _G_WHEN + ")?)")
+_G_ASKS = re.compile("(?:" + _G_FILL + " )*" + _G_CORE + "(?: " + _G_FILL + ")*")
+
+
+def guide_canon(words):
+    out = []
+    for t in re.split(r"[^a-z']+", (words or "").lower().replace("\u2019", "'")):
+        t = t.strip("'")
+        if t:
+            out.append(GUIDE_SPELT.get(t, t.replace("'", "")))
+    return " ".join(out)
+
+
+def asks_next(words):
+    """True when the WHOLE wish asks what to do next (ApprenticeGuide.asks)."""
+    c = guide_canon(words)
+    return bool(c) and _G_ASKS.fullmatch(c) is not None
+
+
+# #3043 A7: "take me to my castle", the thing he names. The twin of wishbuilder/ApprenticeVisit (same spellings, same
+# pattern; both held to src/test/resources/apprentice/visit-asks.json).
+VISIT_SPELT = {"tak": "take", "taek": "take", "tkae": "take", "brng": "bring", "telaport": "teleport", "teliport": "teleport",
+               "teleprt": "teleport", "telport": "teleport", "wanna": "want to", "plz": "please", "pls": "please",
+               "mi": "me", "bak": "back", "mah": "my"}
+_V_FILL = "(?:moddy|please|ok|okay|so|um|hey|now|again|right now|quick|quickly)"
+_V_ASKS = re.compile("(?:" + _V_FILL + " )*"
+                     "(?:(?:can you|could you|will you|i want to|i would like to|let me|i need to) )?"
+                     "(?:(?:take|bring|send|teleport|tp|warp|zap|get) (?:me )?|(?:go|travel|fly|warp|teleport|tp|get|head) )"
+                     "(?:back |home |right |straight )?(?:to |into |inside |over to )?my (.+?)(?: " + _V_FILL + ")*")
+
+
+def visit_canon(words):
+    out = []
+    for t in re.split(r"[^a-z0-9']+", (words or "").lower().replace("\u2019", "'")):
+        t = t.replace("'", "")
+        if t:
+            out.append(VISIT_SPELT.get(t, t))
+    return " ".join(out)
+
+
+_V_PLACE = re.compile("(?:" + _V_FILL + " )*"
+                      "(?:(?:can you|could you|will you|i want to|i would like to|let me|i need to) )?"
+                      "(?:(?:take|bring|send|teleport|tp|warp|zap|get) (?:me )?|(?:go|travel|fly|warp|teleport|tp|get|head) )"
+                      "(?:right |straight )?(?:to |into |inside |over to )(?:a |an |the |some )?(.+?)(?: " + _V_FILL + ")*")
+
+
+def visit_place_target(words):
+    """#401: the place the WHOLE wish asks to go to when it is not his ("sky temple"), or None
+    (ApprenticeVisit.placeTarget)."""
+    if visit_target(words) is not None:
+        return None
+    m = _V_PLACE.fullmatch(visit_canon(words))
+    if not m:
+        return None
+    x = m.group(1).strip()
+    return None if not x or x.startswith("my ") or len(x.split(" ")) > 4 else x
+
+
+def visit_target(words):
+    """The thing the WHOLE wish asks to go to ("castle"), or None (ApprenticeVisit.target)."""
+    m = _V_ASKS.fullmatch(visit_canon(words))
+    if not m:
+        return None
+    x = re.sub(r"^(?:own |very own )", "", m.group(1)).strip()
+    return None if not x or len(x.split(" ")) > 4 else x
+
+
 REFUSED_WORDS = {"portal", "spawner", "bedrock", "chest", "barrel", "hopper", "dispenser", "dropper", "shulker", "command",
-                 "structure", "jigsaw", "barrier", "debug", "spawn", "void", "vault", "beacon"}   # 2401: not "egg"
+                 "structure", "jigsaw", "barrier", "debug", "spawn", "vault", "beacon"}   # 2401: not "egg"; not "void"
 REFUSED_IDS = {"water", "lava", "fire", "soul_fire", "bubble_column", "end_portal_frame", "reinforced_deepslate",
                "furnace", "blast_furnace", "smoker", "brewing_stand", "crafter", "lectern", "chiseled_bookshelf",
                "decorated_pot", "light", "knowledge_book", "test_block", "test_instance_block", "moving_piston",
@@ -137,9 +222,13 @@ def drop_motions(tree=None):
     return _DROPS
 
 
-def _bosses():
-    t = load_tree()
-    return set((t.data.get("counts") or {}).get("members", {}).get("boss", []))
+
+def _mob_whens():
+    """The triggers a rule's mob follows (the WHO page's own tiles say: "when:mob_spawns", "when:mob_dies")."""
+    out = []
+    for e in load_tree().slot("rule", "rule", "who")["entries"]:
+        out += [w for w in (e.get("only") or {}).get("when", []) if w not in out]
+    return out
 
 
 def found_entry(kind, form, slot, eid):
@@ -148,7 +237,7 @@ def found_entry(kind, form, slot, eid):
         if cid.startswith(OWN) or ":" not in cid:
             return None
         name = content_entries().get(("MOB", cid))
-        if name is None or (cid.startswith("minecraft:") and cid.split(":", 1)[1] in _bosses()):
+        if name is None:                 # #379: a boss too (the event brings one: SpawnBudget)
             return None
         import english
         many = english.plural(name, True)
@@ -164,6 +253,8 @@ def found_entry(kind, form, slot, eid):
     name = content_entries().get((rule[1], cid))
     if name is None:
         return None
+    if (kind, form, slot) == ("rule", "rule", "who"):     # #377: as the listed mobs are, after a mob trigger only
+        return {"id": eid, "label": name, "words": [], "only": {"when": _mob_whens()}}
     import english                       # : "3 real foxes" (Java: Found.facts through English.plural)
     facts = {"found": "1", "one": name.lower(), "many": english.plural(name, rule[1] == "MOB").lower(), "usual": "1",
              "most": "64"}
@@ -573,6 +664,8 @@ def tile(tree, pick):
         if bits:
             s += ": " + ", ".join(bits)
         return s + (f" ({temper})" if temper and temper != "friendly" else "")
+    if k == "go_to":   # "Go to a jungle" (ApprenticeWords)
+        return f"Go to {low(lab('from')[0])}"
     if k == "supplies":   # 2182: "16 oak logs" (ApprenticeWords/BuilderSupplies.words own the real wording)
         e = tree.entry(k, f, "from", (full.get("from") or [""])[0]) or {}
         facts = e.get("facts", {})
