@@ -32,15 +32,68 @@ class PillarLookTest {
     }
 
     @Test
-    void theMagicianShowsOneRingPerStepAndNeverMoreThanFive() {
-        assertEquals(1, PillarLook.magicianRings(0, 0f), "still thinking: one ring");
-        assertEquals(1, PillarLook.magicianRings(4, 0f), "on the first step: one ring");
-        assertEquals(2, PillarLook.magicianRings(4, 0.25f), "a step done: two");
-        assertEquals(4, PillarLook.magicianRings(4, 0.75f));
-        assertEquals(PillarLook.MAG_RINGS, PillarLook.magicianRings(4, 1f), "four steps done shows five");
-        assertEquals(PillarLook.MAG_RINGS, PillarLook.magicianRings(8, 1f), "capped at five");
-        assertEquals(1, PillarLook.magicianRings(3, -1f), "a fraction out of range is clamped");
-        assertTrue(PillarLook.magRingY(PillarLook.MAG_RINGS - 1) < PillarLook.COLUMN_H, "the top ring sits on the column");
+    void theMagiciansColumnFillsWithTenRingsWhileHisBeamRisesWhateverHisPlanSays() {
+        assertEquals(1, PillarLook.magicianRings(0), "one ring as the beam starts to rise");
+        assertEquals(1, PillarLook.magicianRings(-5), "before it rises: one");
+        assertEquals(2, PillarLook.magicianRings(PillarLook.MAG_RING_GAP), "then one more every gap");
+        assertTrue(PillarLook.magicianRings(PillarLook.MAG_RISE) == PillarLook.MAG_RINGS, "all ten by the time it has risen");
+        assertEquals(PillarLook.MAG_RINGS, PillarLook.magicianRings(72_000), "never more than ten");
+        assertTrue(PillarLook.MAG_RINGS >= 8, "a tall column you can't miss, not one easy-to-miss ring");
+        for (int k = 1; k < PillarLook.MAG_RINGS; k++) {
+            assertTrue(PillarLook.magRingY(k) > PillarLook.magRingY(k - 1), "stacked up the column");
+        }
+        assertTrue(PillarLook.magRingY(PillarLook.MAG_RINGS - 1) <= PillarLook.COLUMN_H + 0.5, "inside the busy part");
+        assertTrue(PillarLook.magRadius(PillarLook.MAG_RINGS - 1) > 1.0, "the top ring still stands clear of the beam");
+        // his plan shows as pulses: each step done
+        assertEquals(0, PillarLook.stepsDone(4, 0f));
+        assertEquals(1, PillarLook.stepsDone(4, 0.25f));
+        assertEquals(4, PillarLook.stepsDone(4, 1.5f), "clamped");
+        assertEquals(0, PillarLook.stepsDone(0, 1f), "still thinking: no step done");
+    }
+
+    @Test
+    void aPlanStepsPulseRunsUpTheRingsFromTheFoot() {
+        assertEquals(1, PillarLook.pulseScale(0, -1), 1e-9, "no pulse: plain size");
+        assertEquals(1 + PillarLook.PULSE_SWELL, PillarLook.pulseScale(0, 0), 1e-9, "it starts at the bottom ring");
+        assertEquals(1 + PillarLook.PULSE_SWELL, PillarLook.pulseScale(5, 5L * PillarLook.PULSE_RING_TICKS), 1e-9,
+                "and reaches ring 5 later");
+        assertEquals(1, PillarLook.pulseScale(0, 5L * PillarLook.PULSE_RING_TICKS), 1e-9, "the bottom ring is back by then");
+        long top = (long) (PillarLook.MAG_RINGS - 1) * PillarLook.PULSE_RING_TICKS + PillarLook.PULSE_WIDTH;
+        for (int k = 0; k < PillarLook.MAG_RINGS; k++) {
+            assertEquals(1, PillarLook.pulseScale(k, top), 1e-9, "the pulse has left the column");
+        }
+    }
+
+    @Test
+    void theBeamIsLightInTheWishersColourAndRunsIntoTheSkyBeam() {
+        assertEquals(PillarLook.FAR_H, PillarLook.BEAM_H, 1e-6, "no end partway up: as tall as the sky beam");
+        assertTrue(PillarLook.CORE_W < PillarLook.GLOW_W && PillarLook.GLOW_W < PillarLook.FAR_W, "thin core, glow, far beam");
+        for (PillarPalette p : PillarPalette.PLAYERS) {
+            int glow = PillarLook.glowArgb(p), core = PillarLook.coreArgb(p);
+            assertEquals(p.halo() & 0xFFFFFF, glow & 0xFFFFFF, p.name() + ": the glow is his colour");
+            assertTrue((glow >>> 24) < 0xFF && (core >>> 24) < 0xFF, p.name() + ": see-through, light not a post");
+            assertTrue((glow >>> 24) < (core >>> 24), p.name() + ": the core is the brighter heart");
+            int h = p.halo() & 0xFFFFFF;
+            for (int sh = 0; sh <= 16; sh += 8) {
+                int hc = (h >> sh) & 0xFF, cc = (core >> sh) & 0xFF;
+                assertTrue(cc >= hc, p.name() + ": the core is his colour lifted toward white");
+            }
+        }
+        assertNotEquals(PillarLook.coreArgb(PillarPalette.PLAYERS.get(1)), PillarLook.coreArgb(PillarPalette.PLAYERS.get(2)),
+                "two wishers' cores differ");
+    }
+
+    @Test
+    void theItemFliesLongEnoughToSeeAndLandsBeforeItIsGiven() {
+        assertTrue(PillarLook.ITEM_FLY >= 12, "a flight you can follow by eye (it was 4 ticks)");
+        assertEquals(0, PillarLook.itemFlight(PillarLook.ITEM_SPIN_END), 1e-9);
+        assertEquals(1, PillarLook.itemFlight(PillarLook.ITEM_SPIN_END + PillarLook.ITEM_FLY), 1e-9);
+        assertTrue(PillarLook.ITEM_TICKS - (PillarLook.ITEM_SPIN_END + PillarLook.ITEM_FLY) >= FxGlide.easeFor(1),
+                "held at his hands while the client's glide lands");
+        assertEquals(0, PillarLook.itemArc(0, 6), 1e-9);
+        assertTrue(PillarLook.itemArc(0.5, 6) > 1, "an arc you can see");
+        assertEquals(1, PillarLook.itemShrink(0.5), 1e-9, "full size in flight");
+        assertEquals(0, PillarLook.itemShrink(1), 1e-9, "into his hands");
     }
 
     @Test
@@ -52,6 +105,7 @@ class PillarLookTest {
         assertEquals(PillarLook.glyphAngle(0, 0, 800), PillarLook.glyphAngle(0, 0, 800 + 72_000), 1e-6);
         double step = PillarLook.glyphAngle(0, 0, 4) - a0;
         double back = PillarLook.glyphAngle(1, 0, 4) - PillarLook.glyphAngle(1, 0, 0);
+        assertTrue(PillarLook.MAG_EASE > PillarLook.MAG_POSE_EVERY, "each pose is eased past the next one: no halt");
         assertTrue(step > 0 && back < 0, "ring 0 turns one way, ring 1 the other");
         for (long t = 0; t < 2000; t += 4) {
             double a = PillarLook.glyphAngle(2, 3, t);
@@ -65,8 +119,8 @@ class PillarLookTest {
     void everyHandoffEndsInsideTheRevealsDeadlineAndTheItemIsGivenWhenTheFanfareGivesIt() {
         assertTrue(PillarLook.CREATURE_LOCK > PillarLook.CREATURE_CLOSE && PillarLook.CREATURE_CLOSE > PillarLook.CREATURE_ORBIT);
         assertTrue(PillarLook.CREATURE_ORBIT > PillarLook.COMMIT_TICKS);
-        assertEquals(FanfareTiming.ITEM_HANDOFF, PillarLook.ITEM_TICKS,
-                "a served item is given when the handoff hands it over, not before or after");
+        assertTrue(PillarLook.ITEM_TICKS > PillarLook.ITEM_SPIN_END,
+                "a served item is given when the handoff lands it (ServedFanfare waits ITEM_TICKS), not before");
         assertTrue(PillarLook.ITEM_SPIN_END <= PillarLook.ITEM_TICKS && PillarLook.ITEM_SPIN_END - PillarLook.ITEM_SPIN == 16,
                 "one turn: four quarter turns of four ticks");
         for (int t : new int[]{PillarLook.CREATURE_TICKS, PillarLook.ITEM_TICKS, PillarLook.EVENT_TICKS,
@@ -99,8 +153,10 @@ class PillarLookTest {
     @Test
     void theSpeedBudgetHolds() {
         assertTrue(3 + PillarLook.APP_RINGS * PillarLook.APP_TILES <= PillarLook.MAX_PILLAR_DISPLAYS);
-        assertEquals(43, PillarLook.MAX_PILLAR_DISPLAYS, "the Magician's full pillar");
-        assertTrue(PillarLook.MAX_PILLAR_DISPLAYS <= 53, "never more than the classic pillar's ~53");
+        assertEquals(103, PillarLook.MAX_PILLAR_DISPLAYS, "the Magician's full column: three beams and ten rings of ten");
+        // the pillars' own allowance: two full Magician columns and an Apprentice's pillar at once, outside SHARED
+        assertTrue(FxBudget.MAX_PILLAR_DISPLAYS >= 2 * PillarLook.MAX_PILLAR_DISPLAYS + 3 + PillarLook.APP_RINGS * PillarLook.APP_TILES);
+        assertTrue(FxBudget.MAX_PILLAR_DISPLAYS <= 256, "bounded: a crowd's pillars cannot grow without end");
         // a blueprint: its ring of tiles, or its grid, never both, inside the handoff cap
         assertTrue(Handoffs.Blueprint.TILES + 2 <= PillarLook.MAX_HANDOFF_DISPLAYS);
         assertTrue(PillarLook.GRID_LINES + 2 <= PillarLook.MAX_HANDOFF_DISPLAYS);
@@ -108,6 +164,8 @@ class PillarLookTest {
         // a creature: its shards and up to four mobs of three parts, plus the column and core
         assertTrue(PillarLook.SHARDS + PillarLook.MAX_ASSEMBLED * 3 + 2 <= PillarLook.MAX_HANDOFF_DISPLAYS);
         assertTrue(3 * Handoffs.Bolt.PANES + 3 <= PillarLook.MAX_HANDOFF_DISPLAYS);
+        assertTrue(PillarLook.bridgePacketsPerSecond() < 15,
+                "a standing bridge's motes are a few bursts, not ~95 particle packets a second to a Bedrock client");
         FxBudget shared = new FxBudget(FxBudget.MAX_DISPLAYS, FxBudget.MAX_PARTICLES_PER_TICK);
         PillarLook.Budget b = new PillarLook.Budget(shared);
         assertEquals(40, b.take(5, 40));

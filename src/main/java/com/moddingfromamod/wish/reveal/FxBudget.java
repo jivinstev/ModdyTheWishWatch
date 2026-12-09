@@ -1,7 +1,8 @@
 package com.moddingfromamod.wish.reveal;
 
 /**
- * <b>The speed budget the Go somewhere ring and the shatter death share</b>: how many display entities they may hold
+ * <b>The speed budget the Go somewhere ring, the shatter death and the wish handoffs share</b> (the pillars have their
+ * own display allowance, {@link #PILLARS}): how many display entities they may hold
  * alive at once, and how many particles they may send in one server tick. Pure: no Minecraft.
  *
  * <p>Both effects ask before they spend. A ring or a shatter that cannot get its displays still plays (particles and
@@ -25,6 +26,17 @@ public final class FxBudget {
 
     /** The one budget the game uses. Tests make their own. */
     public static final FxBudget SHARED = new FxBudget(MAX_DISPLAYS, MAX_PARTICLES_PER_TICK);
+
+    /**
+     * Display entities the wish pillars themselves may hold at once, on top of {@link #MAX_DISPLAYS}: two Magicians'
+     * full glyph columns ({@link PillarLook#MAX_PILLAR_DISPLAYS} each) and an Apprentice's pillar beside them. Pillars
+     * have their own allowance so a busy column never takes the displays a ring or a shatter needs, and a crowd of
+     * pillars can never starve them; the handoffs and bridges still spend from {@link #SHARED}.
+     */
+    public static final int MAX_PILLAR_DISPLAYS = 2 * PillarLook.MAX_PILLAR_DISPLAYS + 3 + PillarLook.APP_RINGS * PillarLook.APP_TILES;
+
+    /** The pillars' own allowance (displays only; a pillar's particles still count in {@link #SHARED}). */
+    public static final FxBudget PILLARS = new FxBudget(MAX_PILLAR_DISPLAYS, 0);
 
     private final int maxDisplays;
     private final int maxParticles;

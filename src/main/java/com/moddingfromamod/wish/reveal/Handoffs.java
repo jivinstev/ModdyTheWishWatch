@@ -86,23 +86,33 @@ final class Handoffs {
             return budget.take(level.getServer().getTickCount(), want);
         }
 
+        /** The pillar's beam again: its glow and its bright core, the whole height, in the wisher's colour. */
+        Entity beam(int argb) {
+            return keep(Fx.beam(level, fx, fy, fz, Fx.FAR * 2, tag, argb));
+        }
+
+        /** Pose the glow ({@link #column}) standing {@code foot} up, {@code w} wide and {@code h} tall. */
+        void glow(float foot, float w, float h, int ease) {
+            Fx.beamAt(column, foot, w, h, 0.1f, ease);
+        }
+
         /** The commit's ticks: the same for every kind. */
         void commit(int age) {
             if (age == 0) {
-                column = glass(fx, fy, fz);
-                core = keep(Fx.glowBlock(level, "minecraft:sea_lantern", fx, fy, fz, Fx.FAR, tag, -1));
-                Fx.column(column, 0f, PillarLook.COLUMN_W, PillarLook.COLUMN_H, 0);
-                Fx.column(core, 0f, PillarLook.CORE_W, PillarLook.COLUMN_H, 0);
+                column = beam(PillarLook.glowArgb(pal));
+                core = beam(PillarLook.coreArgb(pal));
+                glow(0f, PillarLook.GLOW_W, PillarLook.BEAM_H, 0);
+                Fx.beamAt(core, 0f, PillarLook.CORE_W, PillarLook.BEAM_H, 0f, 0);
                 Fx.flash(level, fx, fy + 2, fz, 1, 0);
                 Fx.dust(level, pal.halo(), 2.0f, fx, fy + 4, fz, p(30), 0.4, 3, 0.4);
-                level.sendParticles(ParticleTypes.END_ROD, fx, fy + 4, fz, p(14), 0.3, 3, 0.3, 0.05);
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, fx, fy + 2, fz, p(4), 0.8, 1.5, 0.8, 0.2);
+                Fx.particles(level, ParticleTypes.END_ROD, fx, fy + 4, fz, p(14), 0.3, 3, 0.3, 0.05);
+                Fx.particles(level, ParticleTypes.ELECTRIC_SPARK, fx, fy + 2, fz, p(4), 0.8, 1.5, 0.8, 0.2);
                 level.playSound(null, fx, fy, fz, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 3f, 1.2f);
                 level.playSound(null, fx, fy, fz, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 2f, 1.6f);
             } else if (age == 1) {
-                Fx.column(column, 0f, 0.75f, PillarLook.COLUMN_H, 3);     // the flare
+                glow(0f, PillarLook.GLOW_W * 2.2f, PillarLook.BEAM_H, 3);     // the flare
             } else if (age == 4) {
-                Fx.column(column, 0f, 0.5f, PillarLook.COLUMN_H, 3);
+                glow(0f, PillarLook.GLOW_W * 1.3f, PillarLook.BEAM_H, 3);
             }
         }
 
@@ -357,7 +367,7 @@ final class Handoffs {
                 }
                 if (age % 3 == 0) {
                     Fx.dust(level, pal.halo(), 1.2f, fx, fy + 1.5, fz, p(10), 1.6, 0.4, 1.6);
-                    level.sendParticles(ParticleTypes.END_ROD, fx, fy + 0.3, fz, p(3), 1.2, 0.1, 1.2, 0.02);
+                    Fx.particles(level, ParticleTypes.END_ROD, fx, fy + 0.3, fz, p(3), 1.2, 0.1, 1.2, 0.02);
                 }
                 return false;
             }
@@ -369,7 +379,7 @@ final class Handoffs {
                 shards.clear();
                 slotParts.clear();
                 Fx.flash(level, fx, fy + 1, fz, 1, 0.5);
-                level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, fx, fy + 1, fz, p(40), 1.2, 1.2, 1.2, 0.3);
+                Fx.particles(level, ParticleTypes.TOTEM_OF_UNDYING, fx, fy + 1, fz, p(40), 1.2, 1.2, 1.2, 0.3);
                 Fx.dust(level, pal.halo(), 1.5f, fx, fy + 1, fz, p(8), 0.8, 0.8, 0.8);
                 level.playSound(null, fx, fy, fz, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 2f, 1.2f);
                 showMobs();
@@ -415,7 +425,7 @@ final class Handoffs {
             }
             if (age == PillarLook.COMMIT_TICKS) {
                 drop(core);
-                Fx.column(column, 1.4f, 0.08f, 0.2f, PillarLook.ITEM_POP - PillarLook.COMMIT_TICKS);
+                glow(1.4f, 0.08f, 0.2f, PillarLook.ITEM_POP - PillarLook.COMMIT_TICKS);
                 level.playSound(null, fx, fy, fz, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 3f, 1.4f);
             }
             if (age == PillarLook.ITEM_POP) {
@@ -440,22 +450,34 @@ final class Handoffs {
             if (age >= PillarLook.ITEM_SPIN && age < PillarLook.ITEM_SPIN_END && (age - PillarLook.ITEM_SPIN) % 4 == 0) {
                 int q = (age - PillarLook.ITEM_SPIN) / 4 + 2;      // a quarter turn each beat: once round
                 Fx.itemPose(item, 1.3f, new Quaternionf().rotationY((float) (q * Math.PI / 2)), 4);
-                level.sendParticles(ParticleTypes.WAX_ON, ix, iy, iz, p(4), 0.3, 0.3, 0.3, 0);
+                Fx.particles(level, ParticleTypes.WAX_ON, ix, iy, iz, p(4), 0.3, 0.3, 0.3, 0);
             }
             if (age >= PillarLook.ITEM_SPIN_END) {
-                // given: it flies the last stretch to him and shrinks into his hands
-                double t = (age - PillarLook.ITEM_SPIN_END) / (double) (PillarLook.ITEM_TICKS - PillarLook.ITEM_SPIN_END);
+                // given: it flies to him in a low arc, turning, full size until the last stretch, and shrinks into his
+                // hands. The flight is long enough to follow by eye ({@link PillarLook#ITEM_FLY}), and the display is
+                // held at his hands for the client's glide to land ({@link PillarLook#ITEM_LAND}) before it goes.
+                double t = PillarLook.itemFlight(age);
                 double tx = ix, ty = iy + 0.6, tz = iz;
                 if (player != null && !player.isRemoved() && player.level() == level) {
                     var look = player.getLookAngle();
-                    tx = player.getX() + look.x * 1.2;
-                    ty = player.getEyeY() - 0.4;
-                    tz = player.getZ() + look.z * 1.2;
+                    var flat = new net.minecraft.world.phys.Vec3(look.x, 0, look.z);
+                    flat = flat.lengthSqr() < 1e-6 ? flat : flat.normalize();
+                    tx = player.getX() + flat.x * 0.6;
+                    ty = player.getEyeY() - 0.6;
+                    tz = player.getZ() + flat.z * 0.6;
                 }
-                double e = ease(Math.min(1, t));
+                double e = ease(t);
                 if (item != null) {
-                    item.snapTo(ix + (tx - ix) * e, iy + (ty - iy) * e, iz + (tz - iz) * e, 0f, 0f);
-                    Fx.itemPose(item, (float) (1.3 * (1 - e) + 0.01), new Quaternionf().rotationY((float) (2 * Math.PI)), 2);
+                    double lift = PillarLook.itemArc(t, Math.hypot(tx - ix, tz - iz));
+                    item.snapTo(ix + (tx - ix) * e, iy + (ty - iy) * e + lift, iz + (tz - iz) * e, 0f, 0f);
+                    Fx.itemPose(item, (float) (1.3 * PillarLook.itemShrink(t) + 0.01),
+                            new Quaternionf().rotationY((float) (2 * Math.PI * (1 + t))), Fx.easeFor(1));
+                    if (age % 2 == 0) {
+                        Fx.dust(level, pal.halo(), 0.9f, item.getX(), item.getY(), item.getZ(), p(3), 0.08, 0.08, 0.08);
+                    }
+                }
+                if (age == PillarLook.ITEM_SPIN_END) {
+                    level.playSound(null, ix, iy, iz, SoundEvents.ALLAY_THROW, SoundSource.PLAYERS, 2f, 1.2f);
                 }
                 if (count != null && age == PillarLook.ITEM_SPIN_END) {
                     Fx.vanish(count, 3);
@@ -490,13 +512,13 @@ final class Handoffs {
             }
             if (age == PillarLook.COMMIT_TICKS) {
                 drop(core);
-                Fx.column(column, (float) (PillarLook.SKY_POINT - 1.2), 0.22f, 2.5f, PillarLook.EVENT_FIRE - PillarLook.COMMIT_TICKS);
+                glow((float) (PillarLook.SKY_POINT - 1.2), 0.22f, 2.5f, PillarLook.EVENT_FIRE - PillarLook.COMMIT_TICKS);
                 level.playSound(null, fx, fy, fz, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 3f, 0.8f);
-                level.sendParticles(ParticleTypes.END_ROD, fx, fy + 1, fz, p(20), 0.2, 0.2, 0.2, 0.05);
+                Fx.particles(level, ParticleTypes.END_ROD, fx, fy + 1, fz, p(20), 0.2, 0.2, 0.2, 0.05);
             }
             if (age == PillarLook.EVENT_FIRE) {
                 drop(column);
-                level.sendParticles(ParticleTypes.END_ROD, fx, sy, fz, p(30), 0.3, 0.3, 0.3, 0.2);
+                Fx.particles(level, ParticleTypes.END_ROD, fx, sy, fz, p(30), 0.3, 0.3, 0.3, 0.2);
                 for (int k = 0; k < 3; k++) {
                     for (int i = 0; i < PANES; i++) {
                         String id = k == 1 ? PillarLook.glassOf(pal) : "minecraft:white_stained_glass";
@@ -523,7 +545,7 @@ final class Handoffs {
             }
             if (age == PillarLook.EVENT_PULSE) {
                 Fx.flash(level, fx, sy, fz, 1, 0);
-                level.sendParticles(ParticleTypes.FIREWORK, fx, sy, fz, p(40), 2, 2, 2, 0.3);
+                Fx.particles(level, ParticleTypes.FIREWORK, fx, sy, fz, p(40), 2, 2, 2, 0.3);
                 level.playSound(null, fx, sy, fz, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, SoundSource.PLAYERS, 3f, 1f);
                 level.playSound(null, fx, fy, fz, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 2f, 0.8f);
                 for (Entity e : rings) {
@@ -574,7 +596,7 @@ final class Handoffs {
             }
             if (age == PillarLook.COMMIT_TICKS) {
                 drop(core);
-                Fx.column(column, 0f, 0.9f, 0.05f, PillarLook.BUILD_SINK - PillarLook.COMMIT_TICKS);
+                glow(0f, 0.9f, 0.05f, PillarLook.BUILD_SINK - PillarLook.COMMIT_TICKS);
                 level.playSound(null, fx, fy, fz, SoundEvents.GRASS_PLACE, SoundSource.PLAYERS, 2f, 0.6f);
                 for (int i = 0; i < TILES; i++) {
                     Entity t = glass(fx, fy + 0.02, fz);
@@ -607,7 +629,7 @@ final class Handoffs {
             }
             if (age > PillarLook.BUILD_GRID && fadeAt < 0 && age % 8 == 0) {
                 Fx.dust(level, pal.halo(), 1.0f, cx, cy + 0.1, cz, p(10), hx, 0, hz);
-                level.sendParticles(ParticleTypes.END_ROD, cx, cy + 1, cz, p(3), hx * 0.6, 1, hz * 0.6, 0.01);
+                Fx.particles(level, ParticleTypes.END_ROD, cx, cy + 1, cz, p(3), hx * 0.6, 1, hz * 0.6, 0.01);
             }
             if (fadeAt < 0 && age >= PillarLook.BLUEPRINT_MAX) {
                 built();
@@ -617,7 +639,7 @@ final class Handoffs {
                     Fx.vanish(e, PillarLook.BLUEPRINT_FADE);
                 }
                 Reveals.signature(level, cx, cy + 1, cz);
-                level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, cx, cy + 1, cz, p(30), hx * 0.5, 1, hz * 0.5, 0.2);
+                Fx.particles(level, ParticleTypes.TOTEM_OF_UNDYING, cx, cy + 1, cz, p(30), hx * 0.5, 1, hz * 0.5, 0.2);
             }
             return fadeAt >= 0 && age >= fadeAt + PillarLook.BLUEPRINT_FADE;
         }
@@ -678,8 +700,8 @@ final class Handoffs {
         @Override
         boolean step(int age) {
             if (age == 0) {
-                column = glass(fx, fy, fz);
-                Fx.column(column, 0f, PillarLook.COLUMN_W, PillarLook.COLUMN_H, 0);
+                column = beam(PillarLook.glowArgb(pal));
+                glow(0f, PillarLook.GLOW_W, PillarLook.COLUMN_H, 0);
                 for (int i = 0; i < 8; i++) {
                     double a = Math.PI * 2 * i / 8;
                     Entity t = glass(fx, fy, fz);
@@ -689,25 +711,25 @@ final class Handoffs {
                 }
                 level.playSound(null, fx, fy, fz, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 2f, 0.7f);
             } else if (age == 1) {
-                Fx.column(column, 0f, 0.5f, PillarLook.COLUMN_H * 0.8f, 4);
+                glow(0f, 0.6f, PillarLook.COLUMN_H * 0.8f, 4);
                 for (int i = 0; i < rings.size(); i++) {
                     double a = Math.PI * 2 * i / 8;
                     Fx.cubeAt(rings.get(i), new Vector3f((float) (Math.cos(a) * 1.1), 6f, (float) (Math.sin(a) * 1.1)),
                             0.01f, 0.01f, 0.01f, new Quaternionf(), 20);       // drifting up and away
                 }
             } else if (age == 5) {
-                Fx.column(column, 0f, 0.2f, PillarLook.COLUMN_H * 0.6f, 4);
+                glow(0f, 0.25f, PillarLook.COLUMN_H * 0.6f, 4);
                 level.playSound(null, fx, fy, fz, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 2f, 0.6f);
             } else if (age == 9) {
-                Fx.column(column, 0f, 0.2f, 0f, 24);
+                glow(0f, 0.25f, 0f, 24);
                 level.playSound(null, fx, fy, fz, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1f, 1.4f);
                 Fx.dust(level, pal.halo(), 1.0f, fx, fy + 3, fz, p(30), 0.2, 2.5, 0.2);
             } else if (age == 33) {
                 for (Entity e : new ArrayList<>(parts)) {
                     drop(e);
                 }
-                level.sendParticles(ParticleTypes.END_ROD, fx, fy + 0.5, fz, 1, 0, 0, 0, 0.03);
-                level.sendParticles(ParticleTypes.POOF, fx, fy + 0.3, fz, p(8), 0.3, 0.05, 0.3, 0.01);
+                Fx.particles(level, ParticleTypes.END_ROD, fx, fy + 0.5, fz, 1, 0, 0, 0, 0.03);
+                Fx.particles(level, ParticleTypes.POOF, fx, fy + 0.3, fz, p(8), 0.3, 0.05, 0.3, 0.01);
                 level.playSound(null, fx, fy, fz, SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.PLAYERS, 1.5f, 1.6f);
             }
             return age >= PillarLook.FIZZLE_TICKS;
