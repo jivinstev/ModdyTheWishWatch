@@ -57,6 +57,11 @@ public final class SettingsCatalog {
 
     /** A wished creature falls apart into its parts when it dies ({@code wish/reveal/ShatterDeath}): on by default. */
     public static final String SHATTER = "reveal.shatter";
+    /**
+     * Which wish pillar is drawn: {@code evolved} (who is wishing by shape and pace, a handoff by kind, a bridge
+     * between two wishers) or {@code classic} (the pillar and reveals as they were): the kill switch.
+     */
+    public static final String REVEAL_PILLAR = com.moddingfromamod.wish.reveal.PillarLook.SETTING;
 
     public static final List<Setting> ALL = List.of(
             new Setting(MAGICIAN, "Magician mode", "off", List.of("on", "off"), true),
@@ -74,6 +79,9 @@ public final class SettingsCatalog {
             new Setting(HOTBAR_THROW, "throwing a held wish", "on", List.of("on", "off"), true),
             new Setting(TRAVEL_RING, "the Go somewhere ring", "on", List.of("on", "off"), true),
             new Setting(SHATTER, "creatures falling apart when they die", "on", List.of("on", "off"), true),
+            new Setting(REVEAL_PILLAR, "the wish pillar", com.moddingfromamod.wish.reveal.PillarLook.EVOLVED,
+                    List.of(com.moddingfromamod.wish.reveal.PillarLook.EVOLVED,
+                            com.moddingfromamod.wish.reveal.PillarLook.CLASSIC), true),
             route(HelperRoute.Job.DESCRIBER, "the picture describer's route"),
             route(HelperRoute.Job.RESEARCHER, "the reference researcher's route"),
             route(HelperRoute.Job.PLAN, "the plan grader's route"),

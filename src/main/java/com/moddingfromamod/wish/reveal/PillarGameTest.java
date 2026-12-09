@@ -1,0 +1,580 @@
+package com.moddingfromamod.wish.reveal;
+
+import java.util.List;
+import java.util.UUID;
+
+import com.moddingfromamod.ModdingFromAModMod;
+import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.gt.GameTest;
+import com.moddingfromamod.testing.gt.GameTestHolder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/**
+ * <b>Gate B for the evolved wish pillar</b>: what a headless server can check. The timing of the
+ * Apprentice's snap and the Magician's stacking rings, the speed budget, that every pillar, handoff and bridge leaves
+ * nothing behind on every ending (done, cancel, a wisher leaving, a chunk reload), the kill switch, the two-pillar
+ * bridge forming, holding through a commit and re-forming, and the vanilla snow golem built from its own parts before
+ * the real one takes over.
+ *
+ * <p>How it LOOKS is Gate C's (the film). Each test counts only displays carrying its own wish's tag, and drives the
+ * pillar and the reveals with its own clock inside one tick, so nothing another test runs can move its numbers. The
+ * bridge tests have their own batch: bridges are counted per pair of wishers, but the bridge book is one per server.
+ */
+@GameTestHolder(ModdingFromAModMod.MODID)
+public final class PillarGameTest {
+
+    private static final String BATCH = "pillar";
+    private static final String BRIDGE_BATCH = "pillar_bridge";
+    /** Its own batch too: two bridge tests at once would bridge each other's wishers (they are all "here"). */
+    private static final String LEAVE_BATCH = "pillar_bridge_leave";
+
+    private static double[] at(GameTestHelper helper, int x, int y, int z) {
+        BlockPos p = helper.absolutePos(new BlockPos(x, y, z));
+        return new double[]{p.getX() + 0.5, p.getY(), p.getZ() + 0.5};
+    }
+
+    /** How many of {@code wish}'s displays show {@code blockId}. */
+    private static int showing(ServerLevel level, UUID wish, String blockId) {
+        int n = 0;
+        for (Entity e : level.getAllEntities()) {
+            if (Fx.has(e, Fx.wishTag(wish)) && e.isAlive()) {
+                var s = Fx.shownState(e);
+                if (s != null && blockId.equals(String.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock())))) {
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
+    private static int glyphs(ServerLevel level, UUID wish) {
+        int n = 0;
+        for (Entity e : level.getAllEntities()) {
+            if (Fx.has(e, Fx.wishTag(wish)) && Fx.has(e, Fx.GLYPH) && e.isAlive()) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static Entity columnOf(ServerLevel level, UUID wish, String glass) {
+        for (Entity e : level.getAllEntities()) {
+            if (Fx.has(e, Fx.wishTag(wish)) && e instanceof Display.BlockDisplay) {
+                var s = Fx.shownState(e);
+                if (s != null && glass.equals(String.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock())))) {
+                    CompoundTag t = com.moddingfromamod.compat.EntityNbt.save(e).getCompound("transformation").orElse(new CompoundTag());
+                    var scale = t.getList("scale").orElse(null);
+                    if (scale != null && scale.size() == 3 && Math.abs(scale.getFloat(0).orElse(0f) - PillarLook.COLUMN_W) < 1e-3) {
+                        return e;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static float heightOf(Entity column) {
+        CompoundTag t = com.moddingfromamod.compat.EntityNbt.save(column).getCompound("transformation").orElse(new CompoundTag());
+        return t.getList("scale").map(l -> l.getFloat(1).orElse(-1f)).orElse(-1f);
+    }
+
+    // ---- timing --------------------------------------------------------------------------------------------------
+
+    /** The Apprentice: a beam that snaps down from a sliver, then three rings of eight click on, all within 0.4 s. */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
+    public static void theApprenticeSnapsAndThreeRingsClickOn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        UUID wish = UUID.randomUUID();
+        double[] c = at(helper, 2, 1, 2);
+        String glass = PillarLook.glassOf(PillarPalette.CYAN);
+        MockPlayerNetwork.afterTest(helper, () -> WishOrbs.drop(wish));
+        WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 1, 0f, 0, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
+        helper.assertTrue(WishOrbs.displays(wish) == 3, Component.literal("a fresh pillar is a far beam, a column and its core; saw "
+                + WishOrbs.displays(wish)));
+        Entity col = columnOf(level, wish, glass);
+        helper.assertTrue(col != null && heightOf(col) == 0f, Component.literal("the Apprentice's beam starts as a sliver"));
+        WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 1, 0f, 2, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
+        helper.assertTrue(heightOf(col) == PillarLook.COLUMN_H, Component.literal("the beam did not snap down: " + heightOf(col)));
+        WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 1, 0f, 4, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
+        helper.assertTrue(WishOrbs.displays(wish) == 3 + PillarLook.APP_TILES,
+                Component.literal("one ring at 0.2 s; saw " + WishOrbs.displays(wish)));
+        WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 1, 0f, 8, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
+        int full = WishOrbs.displays(wish);
+        helper.assertTrue(full == 3 + PillarLook.APP_RINGS * PillarLook.APP_TILES,
+                Component.literal("three rings by 0.4 s; saw " + full));
+        for (long t = 10; t <= 400; t += 2) {
+            WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 1, 0f, t, PillarLook.Style.EVOLVED,
+                    PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
+        }
+        helper.assertTrue(WishOrbs.displays(wish) == full, Component.literal("an Apprentice pillar grew while it waited"));
+        helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == full, Component.literal("displays outside the pillar's own list"));
+        WishOrbs.drop(wish);
+        helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == 0, Component.literal("a dropped pillar left displays"));
+        helper.succeed();
+    }
+
+    /**
+     * The Magician: the column rises slowly; one glyph ring per plan step, a ring at a time, never more than five;
+     * and it keeps turning for as long as the wait lasts (a 40 s climax and far longer), within the budget.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
+    public static void theMagiciansRingsStackOnePerStepAndTurnForAnyWait(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        UUID wish = UUID.randomUUID();
+        double[] c = at(helper, 2, 1, 2);
+        MockPlayerNetwork.afterTest(helper, () -> WishOrbs.drop(wish));
+        PillarPalette violet = PillarPalette.PLAYERS.get(1);
+        long t = 0;
+        WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 4, 0f, t, PillarLook.Style.EVOLVED,
+                PillarLook.Character.MAGICIAN, null, violet);
+        for (t = 2; t <= 40; t += 2) {
+            WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 4, 0f, t, PillarLook.Style.EVOLVED,
+                    PillarLook.Character.MAGICIAN, null, violet);
+        }
+        helper.assertTrue(glyphs(level, wish) == PillarLook.GLYPHS,
+                Component.literal("on the first step: one glyph ring; saw " + glyphs(level, wish) + " glyphs"));
+        // two steps done: three rings, a ring at a time
+        WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 4, 0.5f, t += 2, PillarLook.Style.EVOLVED,
+                PillarLook.Character.MAGICIAN, null, violet);
+        helper.assertTrue(glyphs(level, wish) == 2 * PillarLook.GLYPHS, Component.literal("rings stack one at a time"));
+        for (int i = 0; i < 20; i++) {
+            WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 4, 0.5f, t += 2, PillarLook.Style.EVOLVED,
+                    PillarLook.Character.MAGICIAN, null, violet);
+        }
+        helper.assertTrue(glyphs(level, wish) == 3 * PillarLook.GLYPHS, Component.literal("two steps done: three rings; saw "
+                + glyphs(level, wish) / PillarLook.GLYPHS));
+        // eight steps, all done: five rings, never a sixth; and a 40 s and a 5 min wait keep turning
+        Entity probe = null;
+        CompoundTag before = null;
+        for (int i = 0; i < 3000; i++) {
+            WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 8, 1f, t += 2, PillarLook.Style.EVOLVED,
+                    PillarLook.Character.MAGICIAN, null, violet);
+            if (i == 2900 && t % 4 == 0) {
+                for (Entity e : level.getAllEntities()) {
+                    if (Fx.has(e, Fx.wishTag(wish)) && Fx.has(e, Fx.GLYPH)) {
+                        probe = e;
+                        break;
+                    }
+                }
+                before = probe == null ? null : com.moddingfromamod.compat.EntityNbt.save(probe).getCompound("transformation").orElse(null);
+            }
+        }
+        helper.assertTrue(glyphs(level, wish) == PillarLook.MAG_RINGS * PillarLook.GLYPHS,
+                Component.literal("a long plan shows five rings, never more; saw " + glyphs(level, wish) / PillarLook.GLYPHS));
+        helper.assertTrue(WishOrbs.displays(wish) <= PillarLook.MAX_PILLAR_DISPLAYS,
+                Component.literal("over the budget: " + WishOrbs.displays(wish)));
+        helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == WishOrbs.displays(wish),
+                Component.literal("displays outside the pillar's own list"));
+        if (probe != null && before != null) {
+            CompoundTag after = com.moddingfromamod.compat.EntityNbt.save(probe).getCompound("transformation").orElse(null);
+            helper.assertTrue(after != null && !after.equals(before), Component.literal("after 5 minutes the glyph rings stopped turning"));
+        }
+        helper.assertTrue(columnOf(level, wish, PillarLook.glassOf(violet)) != null,
+                Component.literal("the column is the wisher's glass (violet), never recoloured"));
+        WishOrbs.drop(wish);
+        helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == 0, Component.literal("a dropped pillar left displays"));
+        helper.succeed();
+    }
+
+    // ---- the kill switch -----------------------------------------------------------------------------------------
+
+    /** {@code reveal.pillar=classic}: the pillar and the reveal are exactly the old ones (no glass column, no core). */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
+    public static void theKillSwitchBringsBackTheClassicPillarAndReveal(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        UUID classic = UUID.randomUUID(), evolved = UUID.randomUUID();
+        double[] c = at(helper, 2, 1, 2);
+        double[] e = at(helper, 6, 1, 6);
+        MockPlayerNetwork.afterTest(helper, () -> {
+            WishOrbs.drop(classic);
+            WishOrbs.drop(evolved);
+            Reveals.cut(classic);
+            Reveals.cut(evolved);
+        });
+        helper.assertTrue(PillarLook.styleOf(null, "classic") == PillarLook.Style.CLASSIC,
+                Component.literal("the setting's classic value is not the classic style"));
+        for (long t = 0; t <= 10; t += 2) {
+            WishOrbs.showForTest(level, classic, c[0], c[1], c[2], 4, 0.5f, t, PillarLook.Style.CLASSIC,
+                    PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
+            WishOrbs.showForTest(level, evolved, e[0], e[1], e[2], 4, 0.5f, t, PillarLook.Style.EVOLVED,
+                    PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
+        }
+        helper.assertTrue(glyphs(level, classic) == 0 && columnOf(level, classic, "minecraft:light_blue_stained_glass") == null
+                        && showing(level, classic, "minecraft:light_blue_stained_glass") == 0,
+                Component.literal("the classic pillar drew the evolved one's pieces"));
+        helper.assertTrue(showing(level, classic, "minecraft:glowstone") > 0,
+                Component.literal("the classic pillar's helix is missing"));
+        helper.assertTrue(showing(level, evolved, "minecraft:sea_lantern") == 1,
+                Component.literal("the evolved pillar has no bright core"));
+        helper.assertTrue(showing(level, evolved, "minecraft:glowstone") == 0,
+                Component.literal("the evolved pillar drew the classic helix"));
+        // the reveal follows the pillar it took: the classic summoning circle, or the evolved commit
+        double[] co = WishOrbs.release(classic), eo = WishOrbs.release(evolved);
+        Reveals.play(level, Reveals.Look.CREATURE, classic, co, new double[]{c[0], c[1], c[2]}, null, ItemStack.EMPTY);
+        Reveals.play(level, Reveals.Look.CREATURE, evolved, eo, new double[]{e[0], e[1], e[2]}, null, ItemStack.EMPTY);
+        Reveals.tick(level.getServer());
+        helper.assertTrue(showing(level, classic, "minecraft:gold_block") > 0 && showing(level, classic, "minecraft:sea_lantern") == 0,
+                Component.literal("a classic pillar's reveal was not the classic summoning circle"));
+        helper.assertTrue(showing(level, evolved, "minecraft:sea_lantern") == 1,
+                Component.literal("an evolved pillar's reveal did not start with the commit"));
+        Reveals.cut(classic);
+        Reveals.cut(evolved);
+        helper.assertTrue(Fx.count(level, Fx.wishTag(classic)) + Fx.count(level, Fx.wishTag(evolved)) == 0,
+                Component.literal("a cut reveal left displays"));
+        helper.succeed();
+    }
+
+    // ---- handoffs and cleanup ------------------------------------------------------------------------------------
+
+    /**
+     * Every evolved handoff draws, stays inside its budget, and ends with nothing left; so do the fizzle and the
+     * blueprint (built, and dropped).
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
+    public static void everyHandoffEndsWithNothingLeftAndStaysInBudget(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        double[] orb = at(helper, 2, 4, 2);
+        double[] ground = at(helper, 2, 1, 2);
+        Reveals.Look[] looks = Reveals.Look.values();
+        UUID[] ids = new UUID[looks.length + 3];
+        for (int i = 0; i < ids.length; i++) {
+            ids[i] = UUID.randomUUID();
+        }
+        MockPlayerNetwork.afterTest(helper, () -> {
+            for (UUID id : ids) {
+                Reveals.cut(id);
+            }
+        });
+        for (int i = 0; i < looks.length; i++) {
+            WishOrbs.showForTest(level, ids[i], ground[0], ground[1], ground[2], 1, 1f, 0, PillarLook.Style.EVOLVED,
+                    PillarLook.Character.APPRENTICE, null, PillarPalette.PLAYERS.get(2));
+            double[] from = WishOrbs.release(ids[i]);
+            Reveals.play(level, looks[i], ids[i], from, ground, null, new ItemStack(Items.DIAMOND, 3));
+        }
+        UUID fizzled = ids[looks.length], built = ids[looks.length + 1], dropped = ids[looks.length + 2];
+        Reveals.fizzle(level, fizzled, null, ground[0], ground[1], ground[2], PillarPalette.PLAYERS.get(3));
+        Object builtKey = new Object(), droppedKey = new Object();
+        helper.assertTrue(Reveals.blueprintFor(builtKey, level, built, ground[0], ground[1], ground[2], 3, 2),
+                Component.literal("a small build got no blueprint"));
+        helper.assertTrue(Reveals.blueprintFor(droppedKey, level, dropped, ground[0] + 4, ground[1], ground[2], 2, 2),
+                Component.literal("a second build got no blueprint"));
+        helper.assertFalse(Reveals.blueprintFor(new Object(), level, built, ground[0], ground[1], ground[2], 3, 2),
+                Component.literal("an edit of a building that had its moment raised a second blueprint"));
+        int[] peak = new int[ids.length];
+        for (int t = 0; t < 120; t++) {
+            Reveals.tick(level.getServer());
+            for (int i = 0; i < ids.length; i++) {
+                peak[i] = Math.max(peak[i], Fx.count(level, Fx.wishTag(ids[i])));
+            }
+            if (t == PillarLook.BUILD_GRID + 4) {
+                helper.assertTrue(Fx.count(level, Fx.wishTag(built)) > 0 && Reveals.blueprintUp(builtKey),
+                        Component.literal("the blueprint grid is not up while the build goes up"));
+                Reveals.dropDome(droppedKey);
+                helper.assertTrue(Fx.count(level, Fx.wishTag(dropped)) == 0, Component.literal("a stopped build left its blueprint"));
+                Reveals.shatter(builtKey);
+            }
+        }
+        for (int i = 0; i < ids.length; i++) {
+            String what = i < looks.length ? looks[i].name() : i == looks.length ? "fizzle" : "blueprint";
+            helper.assertTrue(peak[i] > 0, Component.literal(what + " never drew anything"));
+            helper.assertTrue(peak[i] <= PillarLook.MAX_HANDOFF_DISPLAYS,
+                    Component.literal(what + " held " + peak[i] + " displays, over the budget"));
+            int left = Fx.count(level, Fx.wishTag(ids[i]));
+            helper.assertTrue(left == 0, Component.literal(what + " left " + left + " display(s) behind"));
+        }
+        helper.succeed();
+    }
+
+    /**
+     * An item pops out whole: a mod item with its own data, and a stack of 64 shown as one item with its count, then
+     * nothing is left.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
+    public static void anItemWithItsDataAndAStackOf64PopOutWhole(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        UUID wish = UUID.randomUUID();
+        double[] ground = at(helper, 2, 1, 2);
+        MockPlayerNetwork.afterTest(helper, () -> Reveals.cut(wish));
+        ItemStack rockets = new ItemStack(Items.FIREWORK_ROCKET, 64);
+        CompoundTag data = new CompoundTag();
+        data.putString("the_last_sword_level", "6");
+        rockets.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(data));
+        WishOrbs.showForTest(level, wish, ground[0], ground[1], ground[2], 1, 1f, 0, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
+        Reveals.play(level, Reveals.Look.ITEM, wish, WishOrbs.release(wish), ground, null, rockets);
+        boolean sawItem = false, sawCount = false, sawData = false, sawGlint = false;
+        for (int t = 0; t <= PillarLook.ITEM_TICKS + 2; t++) {
+            Reveals.tick(level.getServer());
+            for (Entity e : level.getAllEntities()) {
+                if (!Fx.has(e, Fx.wishTag(wish)) || !e.isAlive()) {
+                    continue;
+                }
+                if (e instanceof Display.ItemDisplay) {
+                    sawItem = true;
+                    String item = String.valueOf(com.moddingfromamod.compat.EntityNbt.save(e).get("item"));
+                    sawData |= item.contains("the_last_sword_level");
+                    sawGlint |= item.contains("enchantment_glint_override");
+                    sawCount |= item.contains("64");
+                }
+            }
+        }
+        helper.assertTrue(sawItem, Component.literal("the item never popped out"));
+        helper.assertTrue(sawData, Component.literal("the popped item lost its own data"));
+        helper.assertTrue(sawGlint, Component.literal("the popped item has no glint"));
+        helper.assertTrue(sawCount, Component.literal("a stack of 64 did not pop out as 64"));
+        helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == 0, Component.literal("the item handoff left displays"));
+        helper.succeed();
+    }
+
+    /**
+     * A wisher who leaves takes everything of theirs: their pillar comes down and stays down while they are away,
+     * a handoff flying to them ends; a cancelled wish's pillar and handoff go at once; and a wish display or a hidden
+     * mob that comes back from disk is refused or shown.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
+    public static void leavingCancellingAndAChunkReloadLeaveNothingBehind(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        UUID owner = UUID.randomUUID(), pinned = UUID.randomUUID(), handing = UUID.randomUUID(), cancelled = UUID.randomUUID();
+        double[] c = at(helper, 2, 1, 2);
+        MockPlayerNetwork.afterTest(helper, () -> {
+            WishOrbs.back(owner);
+            WishOrbs.drop(pinned);
+            WishOrbs.drop(cancelled);
+            Reveals.cut(handing);
+            Reveals.cut(cancelled);
+        });
+        long now = level.getServer().getTickCount() + 10_000L;
+        WishOrbs.pinServed(level, pinned, c[0], c[1], c[2], 3, 1f, PillarPalette.PLAYERS.get(4), false, owner);
+        WishOrbs.tick(level.getServer(), List.of(), now);
+        helper.assertTrue(Fx.count(level, Fx.wishTag(pinned)) > 0, Component.literal("the pinned pillar never stood"));
+        // (stood after the pass: a pass takes down a test pillar with no run or pin behind it)
+        WishOrbs.showForTest(level, handing, c[0] + 3, c[1], c[2], 1, 1f, 0, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, owner, PillarPalette.PLAYERS.get(4));
+        Reveals.play(level, Reveals.Look.ITEM, handing, WishOrbs.release(handing), c, null, new ItemStack(Items.APPLE));
+        Reveals.tick(level.getServer());
+        helper.assertTrue(Fx.count(level, Fx.wishTag(handing)) > 0, Component.literal("the handoff never started"));
+        WishOrbs.leave(owner);
+        helper.assertTrue(Fx.count(level, Fx.wishTag(pinned)) == 0, Component.literal("a leaver's pillar stayed up"));
+        helper.assertTrue(Fx.count(level, Fx.wishTag(handing)) == 0, Component.literal("a handoff flying to a leaver kept going"));
+        WishOrbs.tick(level.getServer(), List.of(), now + 2);
+        helper.assertTrue(Fx.count(level, Fx.wishTag(pinned)) == 0, Component.literal("a leaver's pillar came back while they were away"));
+        WishOrbs.back(owner);
+        WishOrbs.tick(level.getServer(), List.of(), now + 4);
+        helper.assertTrue(Fx.count(level, Fx.wishTag(pinned)) > 0, Component.literal("the pillar did not come back with its wisher"));
+
+        // a cancel: the served wish's pillar dropped and its handoff cut, at once
+        WishOrbs.showForTest(level, cancelled, c[0], c[1], c[2] + 3, 1, 1f, 0, PillarLook.Style.EVOLVED,
+                PillarLook.Character.MAGICIAN, null, PillarPalette.CYAN);
+        Reveals.play(level, Reveals.Look.EVENT, cancelled, WishOrbs.release(cancelled), c, null, ItemStack.EMPTY);
+        Reveals.tick(level.getServer());
+        WishOrbs.drop(cancelled);
+        Reveals.cut(cancelled);
+        helper.assertTrue(Fx.count(level, Fx.wishTag(cancelled)) == 0, Component.literal("a cancelled wish left its light behind"));
+
+        // back from disk: a bridge display is refused, a mob saved hidden mid-assembly is shown
+        Entity staleBridge = net.minecraft.world.entity.EntityType.byString("minecraft:text_display").orElseThrow()
+                .create(level, EntitySpawnReason.COMMAND);
+        Entity golem = net.minecraft.world.entity.EntityType.byString("minecraft:snow_golem").orElseThrow()
+                .create(level, EntitySpawnReason.COMMAND);
+        helper.assertTrue(staleBridge != null && golem instanceof Mob, Component.literal("could not make the stand-ins"));
+        staleBridge.snapTo(c[0], c[1] + 9, c[2], 0f, 0f);
+        staleBridge.addTag(Fx.TAG);
+        staleBridge.addTag(PillarBridges.TAG);
+        golem.snapTo(c[0], c[1], c[2], 0f, 0f);
+        golem.addTag(SummonWatch.HIDDEN_TAG);
+        golem.setInvisible(true);
+        ((Mob) golem).setNoAi(true);
+        level.addLegacyChunkEntities(java.util.stream.Stream.of(staleBridge, golem));
+        helper.assertTrue(level.getEntity(staleBridge.getUUID()) == null,
+                Component.literal("a bridge display came back from disk and was let in"));
+        helper.assertTrue(!golem.isInvisible() && !((Mob) golem).isNoAi() && !Fx.has(golem, SummonWatch.HIDDEN_TAG),
+                Component.literal("a mob saved while it waited for its assembly came back still hidden"));
+        golem.discard();
+        helper.succeed();
+    }
+
+    // ---- the vanilla snow golem --------------------------------------------------------------------------------
+
+    /**
+     * The Apprentice's snow golems (A1): the real {@code minecraft:snow_golem} its make summons is hidden as it
+     * arrives, assembled in front of him from two snow blocks and a carved pumpkin, and shown at the lock with its own
+     * AI. Nothing of the handoff is left, and the golem is never left hidden.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
+    public static void aSnowGolemIsBuiltFromItsPartsThenTheRealOneTakesOver(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        UUID owner = UUID.randomUUID(), wish = UUID.randomUUID();
+        double[] c = at(helper, 3, 1, 3);
+        Entity[] golem = new Entity[1];
+        MockPlayerNetwork.afterTest(helper, () -> {
+            SummonWatch.disarm(wish);
+            WishOrbs.drop(wish);
+            Reveals.cut(wish);
+            if (golem[0] != null) {
+                golem[0].discard();
+            }
+        });
+        if (!PillarLook.evolved()) {
+            helper.succeed();      // a server running the classic pillar: nothing is hidden or assembled (by design)
+            return;
+        }
+        WishOrbs.pinServed(level, wish, c[0], c[1], c[2], 3, 1f, PillarPalette.PLAYERS.get(2), false, owner);
+        WishOrbs.tick(level.getServer(), List.of(), level.getServer().getTickCount() + 20_000L);
+        SummonWatch.arm(wish, owner, level, c[0], c[1], c[2], List.of("summon minecraft:snow_golem ~ ~ ~"));
+        // what the make's run_command does: a fresh snow golem joins the world at the spot
+        golem[0] = net.minecraft.world.entity.EntityType.byString("minecraft:snow_golem").orElseThrow()
+                .create(level, EntitySpawnReason.COMMAND);
+        helper.assertTrue(golem[0] instanceof Mob, Component.literal("no snow golem"));
+        golem[0].snapTo(c[0], c[1], c[2], 0f, 0f);
+        level.addFreshEntity(golem[0]);
+        helper.assertTrue(SummonWatch.hidden(golem[0]) && ((Mob) golem[0]).isNoAi(),
+                Component.literal("the summoned golem was not hidden for its assembly"));
+        int snow = 0, pumpkin = 0, peak = 0;
+        boolean hiddenUntilLock = true;
+        for (int t = 0; t <= PillarLook.CREATURE_TICKS + 4; t++) {
+            Reveals.tick(level.getServer());
+            snow = Math.max(snow, showing(level, wish, "minecraft:snow_block"));
+            pumpkin = Math.max(pumpkin, showing(level, wish, "minecraft:carved_pumpkin"));
+            peak = Math.max(peak, Fx.count(level, Fx.wishTag(wish)));
+            if (t < PillarLook.CREATURE_LOCK - 1 && !SummonWatch.hidden(golem[0])) {
+                hiddenUntilLock = false;
+            }
+        }
+        helper.assertTrue(hiddenUntilLock, Component.literal("the real golem showed before its parts locked"));
+        helper.assertTrue(snow == 2 && pumpkin == 1,
+                Component.literal("a snow golem is two snow blocks and a carved pumpkin; saw " + snow + " and " + pumpkin));
+        helper.assertTrue(peak <= PillarLook.MAX_HANDOFF_DISPLAYS, Component.literal("over the budget: " + peak));
+        helper.assertTrue(!golem[0].isInvisible() && !((Mob) golem[0]).isNoAi() && !SummonWatch.hidden(golem[0]),
+                Component.literal("the real snow golem did not take over with its own AI"));
+        helper.assertTrue(golem[0].isAlive(), Component.literal("the real golem is gone"));
+        helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == 0, Component.literal("the creature handoff left displays"));
+        helper.succeed();
+    }
+
+    // ---- two pillars at once -----------------------------------------------------------------------------------
+
+    /**
+     * Two wishers' pillars side by side are joined by a bridge of their two colours; the Apprentice's commits and a
+     * new one rises beside the Magician's long one, and the bridge holds and re-forms on it; a cancel takes it down at
+     * once; and two pillars too far apart get none.
+     */
+    @GameTest(template = "empty_test", batch = BRIDGE_BATCH, timeoutTicks = 100)
+    public static void aBridgeJoinsTwoWishersAndSurvivesACommitAndReRise(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        UUID apprentice = UUID.randomUUID(), magician = UUID.randomUUID(), stranger = UUID.randomUUID();
+        UUID a3 = UUID.randomUUID(), a4 = UUID.randomUUID(), m4 = UUID.randomUUID(), far = UUID.randomUUID();
+        double[] c = at(helper, 1, 1, 1);
+        MockPlayerNetwork.afterTest(helper, () -> {
+            for (UUID w : new UUID[]{a3, a4, m4, far}) {
+                WishOrbs.drop(w);
+            }
+            PillarBridges.absentForTest(apprentice);
+            PillarBridges.absentForTest(magician);
+            PillarBridges.absentForTest(stranger);
+        });
+        if (!PillarLook.evolved()) {
+            helper.succeed();      // the classic pillar draws no bridges (by design)
+            return;
+        }
+        PillarBridges.presentForTest(apprentice);
+        PillarBridges.presentForTest(magician);
+        PillarBridges.presentForTest(stranger);
+        long now = level.getServer().getTickCount() + 30_000L;
+        WishOrbs.pinServed(level, m4, c[0] + 6, c[1], c[2], 3, 0.2f, PillarPalette.PLAYERS.get(1), false, magician);
+        WishOrbs.pinServed(level, a3, c[0], c[1], c[2], 3, 1f, PillarPalette.CYAN, false, apprentice);
+        WishOrbs.pinServed(level, far, c[0] + 6 + 30, c[1], c[2], 3, 1f, PillarPalette.PLAYERS.get(2), false, stranger);
+        WishOrbs.tick(level.getServer(), List.of(), now);
+        WishOrbs.tick(level.getServer(), List.of(), now += 2);
+        helper.assertTrue(PillarBridges.joined(apprentice, magician), Component.literal("two pillars side by side got no bridge"));
+        helper.assertFalse(PillarBridges.joined(magician, stranger), Component.literal("a pillar 30 blocks off was bridged"));
+        for (int i = 0; i < PillarLook.BRIDGE_DRAW; i += 2) {
+            WishOrbs.tick(level.getServer(), List.of(), now += 2);
+        }
+        // the strips stand on one of the two tops (the end that sorts first) and reach the other
+        int strips = 0;
+        for (Entity e : level.getAllEntities()) {
+            if (Fx.has(e, PillarBridges.TAG) && e.isAlive()
+                    && (e.distanceToSqr(c[0], c[1] + PillarLook.TOP, c[2]) < 1
+                    || e.distanceToSqr(c[0] + 6, c[1] + PillarLook.TOP, c[2]) < 1)) {
+                strips++;
+            }
+        }
+        helper.assertTrue(strips == PillarLook.BRIDGE_DISPLAYS,
+                Component.literal("a bridge is " + PillarLook.BRIDGE_DISPLAYS + " strips on a top; saw " + strips));
+
+        // A3 commits: its item handoff takes the pillar. The bridge holds.
+        WishOrbs.release(a3);
+        for (int i = 0; i < 20; i++) {
+            WishOrbs.tick(level.getServer(), List.of(), now += 2);
+        }
+        helper.assertTrue(PillarBridges.joined(apprentice, magician), Component.literal("the bridge fell when one side committed"));
+        // A4 rises beside the Magician's long pillar: the same bridge re-forms on it
+        WishOrbs.pinServed(level, a4, c[0] + 1, c[1], c[2] + 3, 3, 1f, PillarPalette.CYAN, false, apprentice);
+        WishOrbs.tick(level.getServer(), List.of(), now += 2);
+        WishOrbs.tick(level.getServer(), List.of(), now += 2);
+        helper.assertTrue(PillarBridges.joined(apprentice, magician), Component.literal("the bridge did not re-form on the new pillar"));
+        double[] end = PillarBridges.endOf(apprentice, magician, apprentice);
+        helper.assertTrue(end != null && Math.abs(end[0] - (c[0] + 1)) < 1e-6 && Math.abs(end[2] - (c[2] + 3)) < 1e-6,
+                Component.literal("the bridge still ends where the committed pillar stood: " + java.util.Arrays.toString(end)));
+
+        // A4 is cancelled (no commit): the bridge comes down at once, displays and all
+        WishOrbs.drop(a4);
+        WishOrbs.tick(level.getServer(), List.of(), now += 2);
+        helper.assertFalse(PillarBridges.joined(apprentice, magician), Component.literal("a cancelled side kept its bridge"));
+        int left = 0;
+        for (Entity e : level.getAllEntities()) {
+            if (Fx.has(e, PillarBridges.TAG) && e.isAlive() && e.distanceToSqr(c[0], c[1], c[2]) < 24 * 24) {
+                left++;
+            }
+        }
+        helper.assertTrue(left == 0, Component.literal("a fallen bridge left " + left + " strip(s)"));
+        helper.succeed();
+    }
+
+    /** A wisher who leaves (or changes worlds) takes their bridge with them at once, whatever the grace. */
+    @GameTest(template = "empty_test", batch = LEAVE_BATCH, timeoutTicks = 100)
+    public static void aBridgeGoesWhenAWisherLeaves(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        UUID one = UUID.randomUUID(), two = UUID.randomUUID(), w1 = UUID.randomUUID(), w2 = UUID.randomUUID();
+        double[] c = at(helper, 6, 1, 6);
+        MockPlayerNetwork.afterTest(helper, () -> {
+            WishOrbs.back(one);
+            WishOrbs.drop(w1);
+            WishOrbs.drop(w2);
+            PillarBridges.absentForTest(one);
+            PillarBridges.absentForTest(two);
+        });
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        PillarBridges.presentForTest(one);
+        PillarBridges.presentForTest(two);
+        long now = level.getServer().getTickCount() + 40_000L;
+        WishOrbs.pinServed(level, w1, c[0], c[1], c[2], 3, 1f, PillarPalette.PLAYERS.get(3), false, one);
+        WishOrbs.pinServed(level, w2, c[0] - 4, c[1], c[2] - 4, 3, 1f, PillarPalette.PLAYERS.get(4), false, two);
+        WishOrbs.tick(level.getServer(), List.of(), now);
+        WishOrbs.tick(level.getServer(), List.of(), now += 2);
+        helper.assertTrue(PillarBridges.joined(one, two), Component.literal("no bridge between two pillars side by side"));
+        WishOrbs.release(w1);              // even a committing side…
+        WishOrbs.leave(one);               // …goes at once when its wisher leaves
+        WishOrbs.tick(level.getServer(), List.of(), now += 2);
+        helper.assertFalse(PillarBridges.joined(one, two), Component.literal("a leaver's bridge stayed up"));
+        helper.succeed();
+    }
+}

@@ -152,6 +152,184 @@ public final class Fx {
                 new Quaternionf()), 0);
     }
 
+    // ---- the evolved pillar's pieces. Every call that differs between Minecraft versions (a block or entity
+    // constant, a tag read, the flash particle's options) is HERE, once, so a port touches one place.
+
+    /**
+     * A block display of the block named {@code blockId} (e.g. {@code minecraft:light_blue_stained_glass}), with a
+     * glowing outline in {@code glowRgb} (no outline when negative): the evolved pillar's glass column, rings and
+     * shards. Named by id, never a {@code Blocks} constant, so it reads the same on every version.
+     */
+    public static Entity glowBlock(ServerLevel level, String blockId, double x, double y, double z, float range,
+                                   String wishTag, int glowRgb) {
+        Entity d = EntityType.BLOCK_DISPLAY.create(level, EntitySpawnReason.COMMAND);
+        if (d == null) {
+            return null;
+        }
+        d.snapTo(x, y, z, 0f, 0f);
+        CompoundTag tag = com.moddingfromamod.compat.EntityNbt.save(d);
+        CompoundTag state = new CompoundTag();
+        state.putString("Name", blockId);
+        tag.put("block_state", state);
+        if (glowRgb >= 0) {
+            tag.putBoolean("Glowing", true);
+            tag.putInt("glow_color_override", glowRgb & 0xFFFFFF);
+        }
+        common(tag, range);
+        // A born-hidden piece: zero scale until its first pose lands, so nothing pops in at full size.
+        tag.put("transformation", hiddenPose());
+        com.moddingfromamod.compat.EntityNbt.load(d, tag);
+        return add(level, d, wishTag);
+    }
+
+    /** As {@link #glowBlock}, from a block state (a sampled part of a creature). */
+    public static Entity stateBlock(ServerLevel level, BlockState state, double x, double y, double z, float range,
+                                    String wishTag) {
+        Entity d = block(level, state, x, y, z, range, wishTag);
+        cube(d, 0f, 0f, 0f, new Quaternionf(), 0);
+        return d;
+    }
+
+    private static CompoundTag hiddenPose() {
+        CompoundTag t = new CompoundTag();
+        net.minecraft.nbt.ListTag zero = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 3; i++) {
+            zero.add(net.minecraft.nbt.FloatTag.valueOf(0f));
+        }
+        net.minecraft.nbt.ListTag rot = new net.minecraft.nbt.ListTag();
+        for (float f : new float[]{0f, 0f, 0f, 1f}) {
+            rot.add(net.minecraft.nbt.FloatTag.valueOf(f));
+        }
+        t.put("translation", zero.copy());
+        t.put("scale", zero.copy());
+        t.put("left_rotation", rot.copy());
+        t.put("right_rotation", rot.copy());
+        return t;
+    }
+
+    /**
+     * A text display of two enchanting glyphs (the alt font) in {@code rgb}, with a dark shadow so it reads on a white
+     * sky, standing upright at (x, y, z) and turned by its pose. The text is parsed from JSON, the one spelling every
+     * version reads.
+     */
+    public static Entity glyph(ServerLevel level, String letters, int rgb, double x, double y, double z, float range,
+                               String wishTag) {
+        Entity d = EntityType.TEXT_DISPLAY.create(level, EntitySpawnReason.COMMAND);
+        if (d == null) {
+            return null;
+        }
+        d.snapTo(x, y, z, 0f, 0f);
+        CompoundTag tag = com.moddingfromamod.compat.EntityNbt.save(d);
+        String json = "{\"text\":\"" + letters.replaceAll("[^a-z]", "") + "\",\"font\":\"minecraft:alt\",\"color\":\""
+                + String.format("#%06X", rgb & 0xFFFFFF) + "\"}";
+        tag.put("text", jsonText(json));
+        tag.putString("billboard", "fixed");
+        tag.putInt("background", 0);
+        tag.putBoolean("shadow", true);
+        common(tag, range);
+        tag.put("transformation", hiddenPose());
+        com.moddingfromamod.compat.EntityNbt.load(d, tag);
+        d.addTag(GLYPH);
+        return add(level, d, wishTag);
+    }
+
+    /** A plain label (a stack's count under its item): {@code text} in {@code rgb} with a shadow, facing the viewer. */
+    public static Entity label(ServerLevel level, String text, int rgb, double x, double y, double z, String wishTag) {
+        Entity d = EntityType.TEXT_DISPLAY.create(level, EntitySpawnReason.COMMAND);
+        if (d == null) {
+            return null;
+        }
+        d.snapTo(x, y, z, 0f, 0f);
+        CompoundTag tag = com.moddingfromamod.compat.EntityNbt.save(d);
+        String json = "{\"text\":\"" + text.replaceAll("[^0-9a-zA-Z× +]", "") + "\",\"bold\":true,\"color\":\""
+                + String.format("#%06X", rgb & 0xFFFFFF) + "\"}";
+        tag.put("text", jsonText(json));
+        tag.putString("billboard", "center");
+        tag.putInt("background", 0);
+        tag.putBoolean("shadow", true);
+        common(tag, 2f);
+        com.moddingfromamod.compat.EntityNbt.load(d, tag);
+        d.addTag(GLYPH);
+        return add(level, d, wishTag);
+    }
+
+    /** On a text display that is words, not a band of light (a glyph, a label): {@code text} is not one space. */
+    public static final String GLYPH = TAG + "_glyph";
+
+    private static net.minecraft.nbt.Tag jsonText(String json) {
+        var parsed = net.minecraft.network.chat.ComponentSerialization.CODEC
+                .parse(com.mojang.serialization.JsonOps.INSTANCE, com.google.gson.JsonParser.parseString(json))
+                .result().orElse(net.minecraft.network.chat.Component.literal(""));
+        return net.minecraft.network.chat.ComponentSerialization.CODEC
+                .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, parsed).getOrThrow();
+    }
+
+    /** Does {@code e} carry {@code tag}? */
+    public static boolean has(Entity e, String tag) {
+        return e != null && e.getTags().contains(tag);
+    }
+
+    /** The registry id of {@code e}'s type, as text ({@code minecraft:snow_golem}). */
+    public static String typeId(Entity e) {
+        return e == null ? "" : String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()));
+    }
+
+    /** The block state a block display shows, or null for any other entity. */
+    public static BlockState shownState(Entity e) {
+        if (!(e instanceof net.minecraft.world.entity.Display.BlockDisplay)) {
+            return null;
+        }
+        CompoundTag tag = com.moddingfromamod.compat.EntityNbt.save(e);
+        var lookup = e.level().holderLookup(net.minecraft.core.registries.Registries.BLOCK);
+        return tag.getCompound("block_state").map(s -> NbtUtils.readBlockState(lookup, s)).orElse(null);
+    }
+
+    /** The white flash: white on 1.21.8 (its only colour), which is what the commit wants anyway. */
+    public static void flash(ServerLevel level, double x, double y, double z, int count, double spread) {
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.FLASH, x, y, z, count, spread, spread, spread, 0);
+    }
+
+    /** Coloured dust in {@code rgb}: the colour a Bedrock player (who may not see a display) still sees. */
+    public static void dust(ServerLevel level, int rgb, float scale, double x, double y, double z, int count,
+                            double dx, double dy, double dz) {
+        if (count <= 0) {
+            return;
+        }
+        level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(rgb & 0xFFFFFF, scale), x, y, z, count,
+                dx, dy, dz, 0);
+    }
+
+    /** Pose a display as a box {@code sx × sy × sz} whose bottom centre is {@code foot} away from the display (a column). */
+    public static void column(Entity d, float footY, float w, float h, int ease) {
+        if (d == null) {
+            return;
+        }
+        pose(d, new Transformation(new Vector3f(-w / 2f, footY, -w / 2f), new Quaternionf(), new Vector3f(w, h, w),
+                new Quaternionf()), ease);
+    }
+
+    /**
+     * Pose a glyph text display {@code radius} out from its own position at angle {@code a} (radians, about the
+     * vertical), facing outward, {@code y} up, at {@code scale}. The translation is turned with the glyph, so a ring of
+     * them orbits the display's position and the client eases each step.
+     */
+    public static void orbitPose(Entity d, double a, double radius, float y, float scale, int ease) {
+        if (d == null) {
+            return;
+        }
+        Quaternionf turn = new Quaternionf().rotationY((float) (-a + Math.PI / 2));
+        Vector3f at = new Vector3f((float) (Math.cos(a) * radius), y, (float) (Math.sin(a) * radius));
+        pose(d, new Transformation(at, turn, new Vector3f(scale, scale, scale), new Quaternionf()), ease);
+    }
+
+    /** Hide a display without removing it (zero scale), eased over {@code ease} ticks. */
+    public static void vanish(Entity d, int ease) {
+        if (d == null) {
+            return;
+        }
+        pose(d, new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0f, 0f, 0f), new Quaternionf()), ease);
+    }
+
     /** An item display of the real item, for the item reveal. */
     public static Entity item(ServerLevel level, ItemStack stack, double x, double y, double z, String wishTag) {
         Entity d = EntityType.ITEM_DISPLAY.create(level, EntitySpawnReason.COMMAND);

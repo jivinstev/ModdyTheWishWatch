@@ -67,6 +67,8 @@ public final class ServedFanfare {
         final BlockPos spot;
         Phase phase = Phase.WAIT;
         boolean quick;
+        /** Drawn as the evolved pillar, decided when its pillar first stood: its climax follows that look. */
+        boolean evolved;
         /** staged by a film's timeline at an exact spot; never waits on his other fanfares. */
         boolean staged;
         boolean stagedQuick;
@@ -220,9 +222,11 @@ public final class ServedFanfare {
                 LOGGER.info("[reveal] served {} for wish {} ({})",
                         f.look == null ? "build" : f.look.name().toLowerCase(),
                         f.job.wish.shortId(), f.quick ? "quick" : "full");
-                // stood up in its wisher's colour (#178); the calls below only move its progress on
+                // stood up in its wisher's colour (#178), as his (a bridge can join it to a friend's); the
+                // calls below only move its progress on
+                f.evolved = com.moddingfromamod.wish.reveal.PillarLook.evolved();
                 WishOrbs.pinServed(level, f.wishId(), fx, fy, fz, 3, FanfareTiming.fraction(0, f.quick),
-                        WishOrbs.paletteOf(f.playerId), false);
+                        WishOrbs.paletteOf(f.playerId), false, f.playerId);
             }
             case RISE -> {
                 f.age++;
@@ -261,6 +265,12 @@ public final class ServedFanfare {
                     f.phase = Phase.DONE;
                     return;
                 }
+                if (f.look == Reveals.Look.CREATURE) {
+                    // its plan's real mobs are built from their parts and shown at the lock: the watch hides
+                    // each as its command runs at the climax, and the handoff knows their parts before they exist
+                    com.moddingfromamod.wish.reveal.SummonWatch.expect(f.wishId(), f.playerId, level, fx, fy, fz,
+                            f.job.plan.commands());
+                }
                 Reveals.play(level, f.look, f.wishId(), orb, new double[]{fx, fy, fz}, player, ItemStack.EMPTY);
                 f.phase = Phase.REVEAL;
             }
@@ -269,7 +279,8 @@ public final class ServedFanfare {
                 catchItem(server, f, server.getPlayerList().getPlayer(f.playerId), level, fx, fy, fz);
             }
             case REVEAL -> {
-                if (f.age++ >= FanfareTiming.climax(f.look)) {
+                if (f.age++ >= (f.evolved ? com.moddingfromamod.wish.reveal.PillarLook.climax(f.look)
+                        : FanfareTiming.climax(f.look))) {
                     WishExecutor.enqueue(f.job);
                     f.phase = Phase.DONE;
                 }
@@ -343,8 +354,9 @@ public final class ServedFanfare {
         }
         if (!shown.isEmpty()) {
             double[] orb = release(f, fx, fy, fz);
+            // the whole stack (a stack of 64 pops out as one item with its count); a display shows its one model
             Reveals.play(level, Reveals.Look.ITEM, f.wishId(), orb, new double[]{fx, fy, fz},
-                    player, shown.copyWithCount(1));
+                    player, shown.copy());
             f.phase = Phase.HANDOFF;
             f.age = 0;
             return;

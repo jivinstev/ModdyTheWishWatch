@@ -1,0 +1,287 @@
+package com.moddingfromamod.wish.reveal;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+import com.moddingfromamod.ModdingFromAModMod;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * <b>A real mob summoned for a wish waits, hidden, for its own assembly</b>.
+ *
+ * <p>The Apprentice's snow golems are {@code summon minecraft:snow_golem} commands, run by {@code run_command} (a
+ * Builder make, the Magician) or by a served wish's plan at its reveal's climax. In the evolved look the golem must be
+ * BUILT in front of him (two snow blocks and a carved pumpkin, orbiting and locking) and then the real
+ * {@code minecraft:snow_golem} takes over with its own AI. So while a wish's summon runs, its pillar arms a watch at
+ * its spot: a mob of a type the commands summon that joins fresh within {@link #REACH} blocks is hidden (invisible,
+ * no AI, silent) and handed to the creature handoff ({@link Reveals#arrived}), which shows it at the lock.
+ *
+ * <p><b>A hidden mob is never left hidden.</b> The handoff shows it when it locks or ends for any reason; a mob still
+ * hidden {@link #MAX_HIDDEN} ticks later is shown anyway; one saved hidden with its chunk (or a server stop) carries
+ * {@link #HIDDEN_TAG} and is shown when it loads again. With the classic pillar ({@code reveal.pillar=classic}) nothing
+ * is armed and nothing is hidden.
+ */
+@EventBusSubscriber(modid = ModdingFromAModMod.MODID)
+public final class SummonWatch {
+
+    /** How far from the wish's spot a summoned mob is still the wish's. */
+    static final double REACH = 6;
+    /** The longest a mob is kept hidden, whatever else happens (10 s). */
+    static final int MAX_HIDDEN = 200;
+    /** On a mob hidden for its assembly, so a copy saved that way is shown when it loads. */
+    public static final String HIDDEN_TAG = "moddy_wish_assembling";
+
+    /** One wish's armed watch: where, which mob types, whose. */
+    record Watch(UUID wishId, UUID owner, ServerLevel level, double x, double y, double z, List<String> types) {
+    }
+
+    private static final Map<UUID, Watch> ARMED = new ConcurrentHashMap<>();
+    /** What each served wish's plan will summon (its parts are known before the mob exists). */
+    private static final Map<UUID, List<String>> EXPECTED = new ConcurrentHashMap<>();
+    /** Each hidden mob: its world and the tick by which it is shown anyway. */
+    private record Hidden(ServerLevel level, long until) {
+    }
+
+    private static final Map<UUID, Hidden> HIDDEN = new ConcurrentHashMap<>();
+
+    private SummonWatch() {
+    }
+
+    /** The vanilla mob types {@code commands} summon, one per summon ({@link PillarLook#summoned}). */
+    public static List<String> summoned(List<String> commands) {
+        return PillarLook.summoned(commands);
+    }
+
+    /**
+     * Arm the watch for {@code wishId} at a spot while its {@code commands} run (any thread). Nothing is armed for the
+     * classic pillar, or when the commands summon no vanilla mob.
+     */
+    public static void arm(UUID wishId, UUID owner, ServerLevel level, double x, double y, double z, List<String> commands) {
+        List<String> types = summoned(commands);
+        if (wishId == null || level == null || types.isEmpty() || !PillarLook.evolved()) {
+            return;
+        }
+        ARMED.put(wishId, new Watch(wishId, owner, level, x, y, z, List.copyOf(types)));
+    }
+
+    /** A served wish's reveal is about to start: what its plan summons, and the watch for when it runs. */
+    public static void expect(UUID wishId, UUID owner, ServerLevel level, double x, double y, double z, List<String> commands) {
+        List<String> types = summoned(commands);
+        if (wishId == null || types.isEmpty() || !PillarLook.evolved()) {
+            return;
+        }
+        EXPECTED.put(wishId, List.copyOf(types));
+        arm(wishId, owner, level, x, y, z, commands);
+    }
+
+    /** What this served wish's plan summons (the parts of its creature handoff), or empty. */
+    static List<String> expected(UUID wishId) {
+        return wishId == null ? List.of() : EXPECTED.getOrDefault(wishId, List.of());
+    }
+
+    public static void disarm(UUID wishId) {
+        if (wishId != null) {
+            ARMED.remove(wishId);
+            EXPECTED.remove(wishId);
+        }
+    }
+
+    /**
+     * {@code run_command} for a wish whose evolved pillar is up: the watch is armed for the call, at the pillar's spot.
+     * Any thread; returns what {@code call} returns.
+     */
+    public static <T> T during(com.moddingfromamod.marshal.WishRun run, String tool, com.google.gson.JsonObject args,
+                               java.util.function.Supplier<T> call) {
+        if (run == null || !"run_command".equals(tool) || args == null || !args.has("command")
+                || !WishOrbs.shown(run.wishId())) {
+            return call.get();
+        }
+        var spot = run.anchor();
+        var server = com.moddingfromamod.agent.AgentBridge.serverOrNull();
+        ServerLevel level = spot == null || server == null ? null : WishOrbs.levelOf(server, spot.dimension());
+        if (level == null) {
+            return call.get();
+        }
+        List<String> commands = new ArrayList<>();
+        var c = args.get("command");
+        if (c.isJsonArray()) {
+            c.getAsJsonArray().forEach(e -> commands.add(e.isJsonPrimitive() ? e.getAsString() : ""));
+        } else if (c.isJsonPrimitive()) {
+            commands.add(c.getAsString());
+        }
+        boolean armed = false;
+        if (!ARMED.containsKey(run.wishId())) {
+            arm(run.wishId(), run.playerId(), level, spot.x() + 0.5, spot.y(), spot.z() + 0.5, commands);
+            armed = ARMED.containsKey(run.wishId());
+        }
+        // A GIVE under the pillar (the Magician's mod sword with its own data, a stack of rockets): what it put in his
+        // inventory is what the item handoff pops out, whole, rather than a stand-in.
+        java.util.List<net.minecraft.world.item.ItemStack> before = gives(commands) && !server.isSameThread()
+                && PillarLook.evolved() ? inventory(run.playerId()) : null;
+        try {
+            return call.get();
+        } finally {
+            if (armed) {
+                ARMED.remove(run.wishId());
+            }
+            if (before != null) {
+                server.execute(() -> {
+                    var p = server.getPlayerList().getPlayer(run.playerId());
+                    net.minecraft.world.item.ItemStack got = p == null ? net.minecraft.world.item.ItemStack.EMPTY
+                            : gained(before, p.getInventory());
+                    if (!got.isEmpty()) {
+                        Reveals.given(run.wishId(), run.playerId(), got);
+                    }
+                });
+            }
+        }
+    }
+
+    /** Does a command list hand something over ({@code give}, or {@code execute … run give})? Pure. */
+    static boolean gives(List<String> commands) {
+        for (String c : commands) {
+            String t = c == null ? "" : c.strip();
+            if (t.startsWith("/")) {
+                t = t.substring(1);
+            }
+            if (t.startsWith("give ") || t.contains(" run give ")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A copy of {@code player}'s inventory, read on the server thread; null when it cannot be read. */
+    private static List<net.minecraft.world.item.ItemStack> inventory(UUID player) {
+        try {
+            return com.moddingfromamod.agent.AgentBridge.onServer(() -> {
+                var server = com.moddingfromamod.agent.AgentBridge.serverOrNull();
+                var p = server == null || player == null ? null : server.getPlayerList().getPlayer(player);
+                if (p == null) {
+                    return null;
+                }
+                List<net.minecraft.world.item.ItemStack> out = new ArrayList<>();
+                var inv = p.getInventory();
+                for (int i = 0; i < inv.getContainerSize(); i++) {
+                    out.add(inv.getItem(i).copy());
+                }
+                return out;
+            });
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The first stack that grew since {@code before}: all of what it gained, its components kept. */
+    static net.minecraft.world.item.ItemStack gained(List<net.minecraft.world.item.ItemStack> before,
+                                                     net.minecraft.world.Container inv) {
+        for (int i = 0; i < inv.getContainerSize() && i < before.size(); i++) {
+            var was = before.get(i);
+            var is = inv.getItem(i);
+            if (is.isEmpty()) {
+                continue;
+            }
+            int grew = was.isEmpty() || !net.minecraft.world.item.ItemStack.isSameItemSameComponents(was, is)
+                    ? is.getCount() : is.getCount() - was.getCount();
+            if (grew > 0) {
+                return is.copyWithCount(grew);
+            }
+        }
+        return net.minecraft.world.item.ItemStack.EMPTY;
+    }
+
+    @SubscribeEvent
+    public static void onJoin(EntityJoinLevelEvent event) {
+        Entity e = event.getEntity();
+        if (event.loadedFromDisk()) {
+            if (Fx.has(e, HIDDEN_TAG)) {
+                show(e);      // saved while it waited for its assembly: never left hidden
+            }
+            return;
+        }
+        if (ARMED.isEmpty() || !(e instanceof Mob) || event.getLevel().isClientSide()) {
+            return;
+        }
+        String type = Fx.typeId(e);
+        for (Watch w : ARMED.values()) {
+            if (w.level() != event.getLevel() || !w.types().contains(type)) {
+                continue;
+            }
+            double dx = e.getX() - w.x(), dy = e.getY() - w.y(), dz = e.getZ() - w.z();
+            if (dx * dx + dy * dy + dz * dz > REACH * REACH) {
+                continue;
+            }
+            if (Reveals.arrived(w.wishId(), w.owner(), e)) {
+                hide((Mob) e, w.level());
+            }
+            return;
+        }
+    }
+
+    /** Hide a mob until its assembly locks. */
+    static void hide(Mob m, ServerLevel level) {
+        m.setInvisible(true);
+        m.setNoAi(true);
+        m.setSilent(true);
+        m.addTag(HIDDEN_TAG);
+        HIDDEN.put(m.getUUID(), new Hidden(level, level.getGameTime() + MAX_HIDDEN));
+    }
+
+    /** Show a mob that was hidden for its assembly (a no-op for one that was not). */
+    static void show(Entity e) {
+        if (e == null || !Fx.has(e, HIDDEN_TAG)) {
+            return;
+        }
+        e.removeTag(HIDDEN_TAG);
+        e.setInvisible(false);
+        e.setSilent(false);
+        if (e instanceof Mob m) {
+            m.setNoAi(false);
+        }
+        HIDDEN.remove(e.getUUID());
+    }
+
+    /** Is this mob hidden for its assembly now (Gate B)? */
+    public static boolean hidden(Entity e) {
+        return e != null && Fx.has(e, HIDDEN_TAG) && e.isInvisible();
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (HIDDEN.isEmpty() || event.getServer().getTickCount() % 10 != 0) {
+            return;
+        }
+        for (var en : new ArrayList<>(HIDDEN.entrySet())) {
+            Hidden h = en.getValue();
+            if (h.level().getGameTime() >= h.until()) {
+                Entity e = h.level().getEntity(en.getKey());
+                if (e != null) {
+                    show(e);
+                }
+                HIDDEN.remove(en.getKey());
+            }
+        }
+    }
+
+    /** World stop or start: every hidden mob still here is shown, and every watch disarmed. */
+    public static void clear() {
+        for (var en : new ArrayList<>(HIDDEN.entrySet())) {
+            Entity e = en.getValue().level().getEntity(en.getKey());
+            if (e != null) {
+                show(e);
+            }
+        }
+        HIDDEN.clear();
+        ARMED.clear();
+        EXPECTED.clear();
+    }
+}

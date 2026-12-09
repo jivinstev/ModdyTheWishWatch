@@ -81,6 +81,12 @@ public final class Builder {
          */
         int waitTicks;
         Runnable onStart;
+        /**
+         * The evolved build handoff: ticks the blueprint shows before the first block, and the most
+         * blocks a tick after that, so a small build rises as a wave over its grid. 0: unpaced (every other build).
+         */
+        int leadTicks;
+        int perTick;
 
         Job(ServerLevel level, String buildId, String name, List<long[]> work, List<BlockState> palette,
             BlockPos anchor, java.util.UUID wishId) {
@@ -314,6 +320,30 @@ public final class Builder {
             final boolean bubble = footingBlocks == 0 && floating(level, x0, x1, y0, z0, z1);
             Runnable dome = () -> com.moddingfromamod.wish.reveal.Reveals.domeFor(job, level, domeWish,
                     cx, fy, cz, hx, hz, height, bubble);
+            int buildBlocks = work.size() - footingBlocks;
+            if (!bubble && com.moddingfromamod.wish.reveal.PillarLook.smallBuild(buildBlocks)
+                    && com.moddingfromamod.wish.reveal.PillarLook.evolved()) {
+                // A SMALL BUILD RISES AS A WAVE over its blueprint: the pillar's commit spreads into a grid on
+                // the footprint, and the blocks go up bottom layer first, across from the corner nearest him, paced
+                // so the whole build takes PillarLook.WAVE_TICKS. Only the order and the pace change: the same
+                // blocks, the same flags. An edit of a building that has had its moment is placed as before.
+                final int ox = wisher != null ? (int) Math.floor(wisher.getX()) : x0;
+                final int oz = wisher != null ? (int) Math.floor(wisher.getZ()) : z0;
+                dome = () -> {
+                    if (com.moddingfromamod.wish.reveal.Reveals.blueprintFor(job, level, domeWish, cx, fy, cz, hx, hz)) {
+                        job.leadTicks = com.moddingfromamod.wish.reveal.PillarLook.BLUEPRINT_LEAD;
+                        job.perTick = com.moddingfromamod.wish.reveal.PillarLook.wavePerTick(buildBlocks);
+                    }
+                };
+                List<long[]> building = new ArrayList<>(work.subList(footingBlocks, work.size()));
+                building.sort(java.util.Comparator.comparingLong(e -> {
+                    BlockPos p = BlockPos.of(e[0]);
+                    return com.moddingfromamod.wish.reveal.PillarLook.waveKey(p.getX(), p.getY(), p.getZ(), ox, oz);
+                }));
+                for (int i = 0; i < building.size(); i++) {
+                    work.set(footingBlocks + i, building.get(i));
+                }
+            }
             if (job.waitTicks > 0) {
                 job.onStart = dome;
             } else {
@@ -425,7 +455,13 @@ public final class Builder {
                 job.onStart = null;
                 start.run();
             }
-            while (budget > 0 && job.index < job.work.size()) {
+            if (!forced && job.leadTicks > 0) {
+                job.leadTicks--;          // the blueprint shows before the wave starts
+                return;
+            }
+            int paced = forced || job.perTick <= 0 ? Integer.MAX_VALUE : job.perTick;
+            while (budget > 0 && paced > 0 && job.index < job.work.size()) {
+                paced--;
                 long[] entry = job.work.get(job.index++);
                 BlockPos pos = BlockPos.of(entry[0]);
                 // UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE: no neighbour updates (a wall of sand doesn't
@@ -441,6 +477,9 @@ public final class Builder {
                 }
                 job.level.setBlock(pos, put, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 budget--;
+            }
+            if (paced == 0 && job.index < job.work.size()) {
+                return;                   // a paced wave: the rest of it next tick
             }
             if (job.index >= job.work.size()) {
                 JOBS.pollFirst();
