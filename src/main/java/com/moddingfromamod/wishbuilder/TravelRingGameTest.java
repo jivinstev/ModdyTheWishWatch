@@ -119,6 +119,11 @@ public final class TravelRingGameTest {
             wrong.add("a ring was not drawn whole: departure " + trip.departureDrawn() + ", arrival "
                     + trip.arrivalDrawn() + " of " + TravelPlan.RING_SEGMENTS);
         }
+        if (trip.arrivalGlide() != TravelPlan.ARRIVAL_GLIDE) {
+            // a glide set only with the drop's move reaches a client after that move, and the drop halts
+            wrong.add("the arrival ring was spawned with glide " + trip.arrivalGlide() + ", not the "
+                    + TravelPlan.ARRIVAL_GLIDE + " its drop moves on");
+        }
         String feet = BuilderAbilityGameTest.onServer(server, () -> {
             if (p.level().dimension() != to) {
                 return "he is in " + p.level().dimension().location() + ", not " + to.location();

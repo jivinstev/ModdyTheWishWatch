@@ -59,6 +59,38 @@ public final class TravelPlan {
     /** Glide ticks a segment takes between two of the steps above. */
     public static final int GLIDE = 4;
 
+    /** The arrival ring is moved every this many ticks while it drops (and while it follows a moving target). */
+    public static final int ARRIVAL_EVERY = 2;
+
+    /**
+     * <b>How long a client eases each move of the arrival ring</b>: {@link FxGlide#easeFor} its cadence, so it glides
+     * through a late update instead of halting. One value for every move, set when the segments are spawned: a display's
+     * new {@code teleport_duration} reaches a client AFTER the move made in the same tick (Minecraft sends an entity's
+     * move before its changed data), so a duration changed with a move only applies to the move after it.
+     */
+    public static final int ARRIVAL_GLIDE = FxGlide.easeFor(ARRIVAL_EVERY);
+
+    /**
+     * <b>The height over the landing the arrival ring is sent to, {@code since} ticks after it showed</b>: it holds at
+     * {@link #ARRIVAL_HEIGHT}, then drops to {@link #DROPPED_HEIGHT} over the ticks from {@link #ARRIVAL_DROP_AFTER} to
+     * {@link #ARRIVAL_LEAD}. Each move aims where the ring is one {@link #ARRIVAL_EVERY} later, as every cadence move does
+     * ({@code FxGlideTest}), so the eased ring keeps up with the drop.
+     */
+    public static double arrivalRingHeight(int since) {
+        if (since < ARRIVAL_DROP_AFTER) {
+            return ARRIVAL_HEIGHT;
+        }
+        int span = ARRIVAL_LEAD - ARRIVAL_DROP_AFTER;
+        double f = Math.min(1.0, (since - ARRIVAL_DROP_AFTER + ARRIVAL_EVERY) / (double) span);
+        return ARRIVAL_HEIGHT + (DROPPED_HEIGHT - ARRIVAL_HEIGHT) * f;
+    }
+
+    /** Is {@code since} (ticks after the arrival ring showed) a tick the dropping ring is moved on? */
+    public static boolean arrivalDropMove(int since) {
+        return since >= ARRIVAL_DROP_AFTER && since <= ARRIVAL_LEAD
+                && (since - ARRIVAL_DROP_AFTER) % ARRIVAL_EVERY == 0;
+    }
+
     /** The tick the arrival ring shows, given the tick the landing was first ready ({@code -1}: not yet). */
     public static int arrivalStart(int readyAt) {
         return readyAt < 0 ? -1 : Math.max(ARRIVAL_SHOW, readyAt);

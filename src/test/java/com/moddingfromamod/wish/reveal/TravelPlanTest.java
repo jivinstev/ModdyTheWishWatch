@@ -118,4 +118,43 @@ class TravelPlanTest {
         int all = (2 * TravelPlan.WIDE_RADIUS + 1) * (2 * TravelPlan.WIDE_RADIUS + 1) * (2 * TravelPlan.WIDE_HEIGHT + 1);
         assertEquals(all - 9 * 9 * 9, wide.size());
     }
+    /**
+     * The arrival ring's drop, replayed on a client: moved on its cadence and eased by {@link FxGlide#easeFor} it falls on
+     * every client tick from its first move until it lies at his feet, even with every other move a tick late; the old
+     * single move eased over the spawn's glide (a duration changed in the same tick reaches the client after the move)
+     * crossed the whole drop in a few ticks and then stood still.
+     */
+    @Test
+    void theArrivalRingFallsOnEveryTickOfItsDrop() {
+        assertEquals(FxGlide.easeFor(TravelPlan.ARRIVAL_EVERY), TravelPlan.ARRIVAL_GLIDE);
+        assertTrue(TravelPlan.ARRIVAL_GLIDE > TravelPlan.ARRIVAL_EVERY, "#435: the ease outlasts the gap");
+        assertEquals(TravelPlan.ARRIVAL_HEIGHT, TravelPlan.arrivalRingHeight(0), 1e-9);
+        assertEquals(TravelPlan.ARRIVAL_HEIGHT, TravelPlan.arrivalRingHeight(TravelPlan.ARRIVAL_DROP_AFTER - 1), 1e-9);
+        assertEquals(TravelPlan.DROPPED_HEIGHT, TravelPlan.arrivalRingHeight(TravelPlan.ARRIVAL_LEAD), 1e-9,
+                "it lies at his feet by the time he appears");
+        java.util.List<Integer> at = new java.util.ArrayList<>(List.of(0));   // spawned high over the landing
+        java.util.List<Double> to = new java.util.ArrayList<>(List.of(TravelPlan.ARRIVAL_HEIGHT));
+        for (int since = 0; since <= TravelPlan.ARRIVAL_LEAD; since++) {
+            if (TravelPlan.arrivalDropMove(since)) {
+                at.add(since + (at.size() % 2 == 0 ? 1 : 0));    // every other move reaches the client a tick late
+                to.add(TravelPlan.arrivalRingHeight(since));
+            }
+        }
+        assertTrue(at.size() >= 4, "the drop is moved on a cadence, not in one move: " + at);
+        int first = at.get(1);
+        int ticks = TravelPlan.ARRIVAL_LEAD + 2 * TravelPlan.ARRIVAL_GLIDE;
+        double[] shown = FxGlide.simulate(ticks, at.stream().mapToInt(Integer::intValue).toArray(),
+                to.stream().mapToDouble(Double::doubleValue).toArray(), TravelPlan.ARRIVAL_GLIDE);
+        double last = TravelPlan.ARRIVAL_HEIGHT;
+        int settled = -1;
+        for (int t = first; t < ticks; t++) {
+            if (Math.abs(shown[t] - TravelPlan.DROPPED_HEIGHT) < 1e-6) {
+                settled = t;
+                break;
+            }
+            assertTrue(shown[t] < last - 1e-6, "tick " + t + ": the ring stood still at " + shown[t] + " mid-drop");
+            last = shown[t];
+        }
+        assertTrue(settled > first, "the ring never came down: " + java.util.Arrays.toString(shown));
+    }
 }
