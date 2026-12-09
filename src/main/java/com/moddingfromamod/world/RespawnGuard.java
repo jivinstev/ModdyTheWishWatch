@@ -151,7 +151,7 @@ public final class RespawnGuard {
             p.sendSystemMessage(Component.literal(NOTHING_TO_RESCUE).withStyle(ChatFormatting.AQUA));
             return 0;
         }
-        WorldModuleHost.goHome(p, b, server.overworld(), base.x() + 0.5, base.homeY(), base.z() + 0.5);
+        WorldModuleHost.tripHome(p, b, server.overworld(), base.x() + 0.5, base.homeY(), base.z() + 0.5);
         grace(p);
         LOOP.forget(p.getUUID());
         p.sendSystemMessage(Component.literal(RESCUED_LINE).withStyle(ChatFormatting.AQUA));

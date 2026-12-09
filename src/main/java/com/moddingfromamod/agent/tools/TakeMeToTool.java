@@ -11,6 +11,7 @@ import com.moddingfromamod.agent.ToolResult;
 import com.moddingfromamod.agent.nav.ArtifactLocator;
 import com.moddingfromamod.agent.nav.ArtifactLocator.Artifact;
 import com.moddingfromamod.builder.BuildRegistry;
+import com.moddingfromamod.wish.reveal.TravelRing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -115,26 +116,26 @@ public final class TakeMeToTool implements McpTool {
     public ToolResult call(JsonObject args) {
         // The trip a branch starts (TravelRing): the teleport waits for the Go somewhere ring, so the answer waits for
         // the landing, and says so when he was not moved after all.
-        com.moddingfromamod.wish.reveal.TravelRing.Trip[] trip = new com.moddingfromamod.wish.reveal.TravelRing.Trip[1];
+        TravelRing.Trip[] trip = new TravelRing.Trip[1];
         ToolResult r = route(args, trip);
         return landed(r, trip[0]);
     }
 
     /** {@code r}, once the trip it started has landed; an error when he was not moved after all. */
-    static ToolResult landed(ToolResult r, com.moddingfromamod.wish.reveal.TravelRing.Trip trip) {
+    static ToolResult landed(ToolResult r, TravelRing.Trip trip) {
         if (trip == null || r == null || r.isError()) {
             return r;
         }
-        trip.await(com.moddingfromamod.wish.reveal.TravelRing.LANDING_WAIT_MS);
+        trip.await(TravelRing.LANDING_WAIT_MS);
         var out = trip.outcome();
-        if (out == com.moddingfromamod.wish.reveal.TravelRing.Outcome.STAYED_UNSAFE
-                || out == com.moddingfromamod.wish.reveal.TravelRing.Outcome.CALLED_OFF) {
+        if (out == TravelRing.Outcome.STAYED_UNSAFE
+                || out == TravelRing.Outcome.CALLED_OFF) {
             return ToolResult.error("He was NOT moved after all: " + trip.why() + ". Tell him so.");
         }
         return r;
     }
 
-    private ToolResult route(JsonObject args, com.moddingfromamod.wish.reveal.TravelRing.Trip[] trip) {
+    private ToolResult route(JsonObject args, TravelRing.Trip[] trip) {
         if (arg(args, "structure") != null) {
             return toStructure(arg(args, "structure"), trip);   // #401: a mod's structure, in the dimension it stands in
         }
@@ -222,7 +223,7 @@ public final class TakeMeToTool implements McpTool {
      * ({@code item/Locate.find}). Refused, unsearched, where a world keeps a wish on his own base (as {@code WishLocate}
      * answers {@code locate}): every place a search finds is off it.
      */
-    private ToolResult toPlace(String place, com.moddingfromamod.wish.reveal.TravelRing.Trip[] trip) {
+    private ToolResult toPlace(String place, TravelRing.Trip[] trip) {
         String word = com.moddingfromamod.wishbuilder.BuilderGoTo.word(
                 com.moddingfromamod.wishbuilder.BuilderGoTo.PREFIX + place.toLowerCase(java.util.Locale.ROOT)
                         .replace(' ', '_').replace("minecraft:", ""));
@@ -257,8 +258,8 @@ public final class TakeMeToTool implements McpTool {
                 }
                 BlockPos at = landing(level, found.get(), t);
                 BlockPos from = p.blockPosition();
-                trip[0] = com.moddingfromamod.wish.reveal.TravelRing.go(p, level, at.getX() + 0.5, at.getY(),
-                        at.getZ() + 0.5, p.getYRot(), p.getXRot(), null, null);
+                trip[0] = TravelRing.go(p, TravelRing.Target.at(
+                        level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getYRot(), p.getXRot()).thisWish());
                 LOGGER.info("took {} to {} at {} (from {})", p.getScoreboardName(), t.word(), at.toShortString(),
                         from.toShortString());
                 return ToolResult.ok("Took him to " + t.said() + ". He is standing at " + at.toShortString()
@@ -274,7 +275,7 @@ public final class TakeMeToTool implements McpTool {
      * The Nether: his own spot scaled down (as a portal would), on the nearest safe ground, or a small obsidian ledge in
      * the air where none is near. The Overworld: the world's spawn, on the ground. The world's base reach refuses it.
      */
-    private ToolResult toDimension(String dimension, com.moddingfromamod.wish.reveal.TravelRing.Trip[] trip) {
+    private ToolResult toDimension(String dimension, TravelRing.Trip[] trip) {
         String d = dimension.toLowerCase(java.util.Locale.ROOT).replace(' ', '_');
         String id = com.moddingfromamod.wishbuilder.BuilderGoTo.DIM + (d.contains(":") ? d : "minecraft:" + d);
         if (com.moddingfromamod.wishbuilder.BuilderGoTo.dimension(id) == null) {
@@ -312,8 +313,8 @@ public final class TakeMeToTool implements McpTool {
                 BlockPos at = arrival(level, p);
                 BlockPos from = p.blockPosition();
                 String fromWorld = p.level().dimension().location().toString();
-                trip[0] = com.moddingfromamod.wish.reveal.TravelRing.go(p, level, at.getX() + 0.5, at.getY(),
-                        at.getZ() + 0.5, p.getYRot(), p.getXRot(), null, null);
+                trip[0] = TravelRing.go(p, TravelRing.Target.at(
+                        level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getYRot(), p.getXRot()).thisWish());
                 LOGGER.info("took {} to {} at {} (from {} in {})", p.getScoreboardName(), level.dimension().location(),
                         at.toShortString(), from.toShortString(), fromWorld);
                 return ToolResult.ok("Took him to " + said + ". He is standing at " + at.toShortString() + ". He came from "
@@ -329,7 +330,7 @@ public final class TakeMeToTool implements McpTool {
      * places it in (from his spot scaled as a portal scales it), and put him on the ground there: the same search and
      * ground {@code locate} answers with ({@link WishLocate}). The world's base reach refuses it.
      */
-    private ToolResult toStructure(String id, com.moddingfromamod.wish.reveal.TravelRing.Trip[] trip) {
+    private ToolResult toStructure(String id, TravelRing.Trip[] trip) {
         String sid = id.toLowerCase(java.util.Locale.ROOT);
         String pick = com.moddingfromamod.wishbuilder.BuilderGoTo.STRUCTURE + sid;
         String said = com.moddingfromamod.wishbuilder.BuilderGoTo.modPlace(pick) != null
@@ -393,8 +394,8 @@ public final class TakeMeToTool implements McpTool {
                 BlockPos land = safeSpotAbove(level, new BlockPos(at.getX(), ground, at.getZ()));
                 BlockPos was = p.blockPosition();
                 String fromWorld = p.level().dimension().location().toString();
-                trip[0] = com.moddingfromamod.wish.reveal.TravelRing.go(p, level, land.getX() + 0.5, land.getY(),
-                        land.getZ() + 0.5, p.getYRot(), p.getXRot(), null, null);
+                trip[0] = TravelRing.go(p, TravelRing.Target.at(
+                        level, land.getX() + 0.5, land.getY(), land.getZ() + 0.5, p.getYRot(), p.getXRot()).thisWish());
                 LOGGER.info("took {} to {} at {} in {} (from {} in {})", p.getScoreboardName(), sid, land.toShortString(),
                         level.dimension().location(), was.toShortString(), fromWorld);
                 return ToolResult.ok("Took him to a " + said + ". He is standing at " + land.toShortString() + " in "
@@ -417,7 +418,7 @@ public final class TakeMeToTool implements McpTool {
      * the other player reads are {@code PlayerVisits.decide}'s, the same a {@code tp} to him answers to, so every path
      * agrees. He lands beside the other player.
      */
-    private ToolResult toPlayer(String name, com.moddingfromamod.wish.reveal.TravelRing.Trip[] trip) {
+    private ToolResult toPlayer(String name, TravelRing.Trip[] trip) {
         try {
             return AgentBridge.onServer(() -> {
                 var server = AgentBridge.serverOrNull();
@@ -455,8 +456,8 @@ public final class TakeMeToTool implements McpTool {
                 String fromWorld = p.level().dimension().location().toString();
                 ServerLevel level = host.level();
                 BlockPos at = safeSpotAbove(level, host.blockPosition().relative(host.getDirection().getOpposite()));
-                trip[0] = com.moddingfromamod.wish.reveal.TravelRing.go(p, level, at.getX() + 0.5, at.getY(),
-                        at.getZ() + 0.5, p.getYRot(), p.getXRot(), host, null);
+                trip[0] = TravelRing.go(p, TravelRing.Target.at(
+                        level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, p.getYRot(), p.getXRot()).following(host).thisWish());
                 LOGGER.info("took {} to {} at {} (from {} in {})", p.getScoreboardName(), host.getScoreboardName(),
                         at.toShortString(), from.toShortString(), fromWorld);
                 return ToolResult.ok("Took him to " + host.getScoreboardName() + ", who was told. He is standing at "
@@ -468,7 +469,7 @@ public final class TakeMeToTool implements McpTool {
     }
 
     /** #401: take him to one of HIS creatures, where it is standing now; the reach rule is {@link #take}'s. */
-    private ToolResult toCreature(String uuid, com.moddingfromamod.wish.reveal.TravelRing.Trip[] trip) {
+    private ToolResult toCreature(String uuid, TravelRing.Trip[] trip) {
         try {
             return AgentBridge.onServer(() -> {
                 var server = AgentBridge.serverOrNull();
@@ -635,12 +636,13 @@ public final class TakeMeToTool implements McpTool {
     }
 
     /**
-     * As above; with {@code trip} (a holder the tool reads) the teleport goes through the Go somewhere ring
-     * ({@code TravelRing}), aimed again at {@code follow} (a creature that walks) until he lands. Without one (the
-     * {@code wishvisit} button, on the server thread) he is teleported at once, as before.
+     * As above. The teleport goes through the Go somewhere ring ({@code TravelRing}), aimed again at {@code follow} (a
+     * creature that walks) until he lands. With {@code trip} (a holder the tool reads, and waits on) it is the wish's
+     * own trip; without one (the {@code wishvisit} button, on the server thread) the trip is under way when this
+     * returns, with no wish's pillar to fold.
      */
     static Went take(net.minecraft.server.MinecraftServer server, ServerPlayer p, Artifact a,
-                     com.moddingfromamod.wish.reveal.TravelRing.Trip[] trip, net.minecraft.world.entity.Entity follow) {
+                     TravelRing.Trip[] trip, net.minecraft.world.entity.Entity follow) {
         // THE REACH RULE'S DESTINATION HALF. On an islands world every child's things
         // are in one list, so "take me to the castle" could land him on a neighbour's island.
         // BaseReach cannot see the destination before this tool resolves it, so the check
@@ -671,12 +673,12 @@ public final class TakeMeToTool implements McpTool {
         // answer rather than a second guess, and it is why this tool is REVERSIBLE in
         // UndoContract: the inverse exists and is in the agent's hands.
         BlockPos from = p.blockPosition();
-        if (trip != null && level != null) {
-            trip[0] = com.moddingfromamod.wish.reveal.TravelRing.go(p, level, at.getX() + 0.5, at.getY(),
-                    at.getZ() + 0.5, p.getYRot(), p.getXRot(), follow, null);
-        } else {
-            com.moddingfromamod.compat.Teleports.player(p, level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5,
-                    p.getYRot(), p.getXRot());
+        TravelRing.Target target = TravelRing.Target.at(level == null ? p.level() : level, at.getX() + 0.5, at.getY(),
+                at.getZ() + 0.5, p.getYRot(), p.getXRot()).following(follow);
+        // the tool's trip is its wish's (the pillar folds into the ring); a wishvisit button's has no wish of its own
+        TravelRing.Trip t = TravelRing.go(p, trip != null ? target.thisWish() : target);
+        if (trip != null) {
+            trip[0] = t;
         }
         LOGGER.info("took {} to {} at {} (from {})", p.getScoreboardName(), a.id(),
                 at.toShortString(), from.toShortString());
@@ -717,8 +719,17 @@ public final class TakeMeToTool implements McpTool {
                                         "That one isn't somewhere I can take you."));
                                 return 0;
                             }
-                            ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(
-                                    "✨ Here's your " + a.name() + "!"), false);
+                            // said when he is there: the ring takes him under a second later (at once, switched off)
+                            var src = ctx.getSource();
+                            TravelRing.Trip trip = TravelRing.lastTrip(p.getUUID());
+                            if (trip != null) {
+                                trip.then(t -> {
+                                    if (t.outcome() == TravelRing.Outcome.WENT) {
+                                        src.sendSuccess(() -> net.minecraft.network.chat.Component.literal(
+                                                "✨ Here's your " + a.name() + "!"), false);
+                                    }
+                                });
+                            }
                             return 1;
                         })));
     }

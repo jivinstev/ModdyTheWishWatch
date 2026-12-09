@@ -40,8 +40,13 @@ import org.slf4j.LoggerFactory;
  * ring drops and he is standing inside it</b> (#3072 in the design tracker; the timing and the landing rules are
  * {@link TravelPlan}'s).
  *
- * <p>Every trip a wish makes ({@code take_me_to}: a place, a dimension, a mod's structure, another player, one of his
- * creatures, something he made) comes through {@link #go}. With the ring on, the teleport waits {@link TravelPlan#GO}
+ * <p><b>Every trip Moddy takes a player on comes through {@link #go(ServerPlayer, Target)}</b>: a wish's
+ * {@code take_me_to} (a place, a dimension, a mod's structure, another player, one of his creatures, something he
+ * made), a taught {@code wishvisit} button, "take me to my wish" and "take me back" ({@code WishGo}), the Go Home
+ * item and {@code /moddy rescue}. A trip that is not a wish's own folds no pillar: the ring forms over him, in his
+ * {@link PillarPalette} colour. Vanilla's own teleports (a pearl, a portal, an operator's {@code /tp}) never come
+ * here. {@code TravelEntryTest} (Gate A) fails a new {@code Teleports.player} call outside the few kept instant on
+ * purpose. With the ring on, the teleport waits {@link TravelPlan#GO}
  * ticks (under a second) while both rings play, each in its own place and dimension, so whoever stands at either end
  * sees that end whole; the tool waits for the landing before it answers. With it off ({@code reveal.travelRing off},
  * the kill switch) {@link #go} teleports at once, as before.
@@ -157,6 +162,7 @@ public final class TravelRing {
         double landedX, landedY, landedZ;
         int depDrawn, arrDrawn;
         volatile boolean over;
+        boolean ringed = true;
 
         Trip(ServerPlayer player, ServerLevel to, double x, double y, double z, float yaw, float pitch,
              Entity follow, PillarPalette palette, double[] pillar, boolean drawn) {
@@ -256,6 +262,66 @@ public final class TravelRing {
         public boolean over() {
             return over;
         }
+
+        /** Did it go through the ring (false: the switch was off, or a stand-in player, and he went at once)? */
+        public boolean ringed() {
+            return ringed;
+        }
+
+        /** The colour both rings are drawn in: the wisher's own {@link PillarPalette}. */
+        public PillarPalette palette() {
+            return palette;
+        }
+
+        /** Did a wish's pillar fold into the departure ring (false: the ring formed over him)? */
+        public boolean foldedAPillar() {
+            return pillar != null;
+        }
+
+        /**
+         * <b>Do {@code then} once the trip has ended</b> (he went, stayed because the landing was unsafe, or it was
+         * called off; read {@link #outcome}), on the server thread: at once when it already has (the switch off). What
+         * a caller used to do straight after its teleport goes here: the arrival grace, the "here it is", the
+         * remembered landing. A {@code then} that throws is logged, never the trip's end.
+         */
+        public Trip then(java.util.function.Consumer<Trip> then) {
+            landed.whenComplete((ok, err) -> {
+                try {
+                    then.accept(this);
+                } catch (RuntimeException e) {
+                    LOGGER.warn("[travel] what was to follow {}'s trip threw", player.getScoreboardName(), e);
+                }
+            });
+            return this;
+        }
+    }
+
+    /**
+     * <b>Where a trip goes</b>: the level and spot, the way he faces on landing, a target that may move (another
+     * player, a creature: aimed at again until he lands; or null) and the wish making the trip, whose pillar folds into
+     * the ring ({@link #thisWish()}: the wish this thread is granting, as {@code take_me_to} does; or none).
+     */
+    public record Target(ServerLevel level, double x, double y, double z, float yaw, float pitch, Entity follow,
+                         boolean wish) {
+
+        /** A spot, with no wish: the ring forms over him (a button, a "take me back", the Go Home item, a rescue). */
+        public static Target at(ServerLevel level, double x, double y, double z, float yaw, float pitch) {
+            return new Target(level, x, y, z, yaw, pitch, null, false);
+        }
+
+        /** The same, aimed again at {@code e} until he lands. */
+        public Target following(Entity e) {
+            return new Target(level, x, y, z, yaw, pitch, e, wish);
+        }
+
+        /**
+         * The same, made by the wish this thread is granting (its pillar folds into the ring, and its end plays no
+         * second burst where he no longer is). Only a wish's own tool asks for this: a trip on the server thread
+         * (a button, a command) has no wish of its own, and "the one live wish" there may be another one of his.
+         */
+        public Target thisWish() {
+            return new Target(level, x, y, z, yaw, pitch, follow, true);
+        }
     }
 
     /** A trip that is already over: he went at once (the switch is off, or a stand-in player). */
@@ -266,28 +332,29 @@ public final class TravelRing {
         t.landedX = x;
         t.landedY = y;
         t.landedZ = z;
+        t.ringed = false;
         t.landed.complete(true);
         t.over = true;
         return t;
     }
 
-    /** {@link #go(ServerPlayer, ServerLevel, double, double, double, float, float, Entity, UUID)} with no target to follow and no wish. */
+    /** {@link #go(ServerPlayer, Target)} to a spot, with no target to follow and no wish. */
     public static Trip go(ServerPlayer p, ServerLevel to, double x, double y, double z, float yaw, float pitch) {
-        return go(p, to, x, y, z, yaw, pitch, null, null);
+        return go(p, to == null ? null : Target.at(to, x, y, z, yaw, pitch));
     }
 
     /**
-     * <b>Take {@code p} to (x, y, z) in {@code to}</b>, with the ring. Server thread.
-     *
-     * @param follow a target that may move (another player, a creature), aimed at again until he lands; or null
-     * @param wishId the wish making the trip, whose pillar folds into the ring (and whose end then plays no second
-     *               moment), or null for the current run, if any
+     * <b>Take {@code p} to {@code target}</b>, with the ring: the one way Moddy moves a player somewhere. Server
+     * thread. The trip it returns is under way; {@link Trip#then} says what follows the landing.
      */
-    public static Trip go(ServerPlayer p, ServerLevel to, double x, double y, double z, float yaw, float pitch,
-                          Entity follow, UUID wishId) {
-        if (p == null || to == null) {
+    public static Trip go(ServerPlayer p, Target target) {
+        if (p == null || target == null || target.level() == null) {
             return null;
         }
+        ServerLevel to = target.level();
+        double x = target.x(), y = target.y(), z = target.z();
+        float yaw = target.yaw(), pitch = target.pitch();
+        Entity follow = target.follow();
         if (!on() || p instanceof net.neoforged.neoforge.common.util.FakePlayer) {
             com.moddingfromamod.compat.Teleports.player(p, to, x, y, z, yaw, pitch);
             Trip t = done(p, to, x, y, z, yaw, pitch);
@@ -302,7 +369,8 @@ public final class TravelRing {
         // the wish's end plays no second moment where he no longer is.
         double[] pillar = null;
         com.moddingfromamod.marshal.WishRun run = null;
-        if (wishId == null) {
+        UUID wishId = null;
+        if (target.wish()) {
             run = com.moddingfromamod.agent.AgentContext.currentRun();
             if (run != null && p.getUUID().equals(run.playerId())) {
                 wishId = run.wishId();

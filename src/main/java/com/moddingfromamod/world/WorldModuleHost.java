@@ -401,6 +401,21 @@ public final class WorldModuleHost {
     /** {@link #goHome}, with the {@link Bases} whose respawn point it may move (a test hands its own). */
     public static void goHome(ServerPlayer p, Bases b, net.minecraft.server.level.ServerLevel level, double x,
                               double y, double z) {
+        goHome(p, b, level, x, y, z, false);
+    }
+
+    /**
+     * {@link #goHome} as a trip he asked for ({@code /moddy rescue}): through the Go somewhere ring
+     * ({@code wish/reveal/TravelRing}), as every Moddy trip goes. A respawn's own correction stays at once (it finishes
+     * vanilla's respawn, which the ring leaves alone).
+     */
+    public static void tripHome(ServerPlayer p, Bases b, net.minecraft.server.level.ServerLevel level, double x,
+                                double y, double z) {
+        goHome(p, b, level, x, y, z, true);
+    }
+
+    private static void goHome(ServerPlayer p, Bases b, net.minecraft.server.level.ServerLevel level, double x,
+                               double y, double z, boolean ring) {
         var home = com.moddingfromamod.vanilla.SafePlacement.safeHome(level, p, x, y, z);
         boolean padded = false;
         if (home.x() == x && home.y() == y && home.z() == z
@@ -413,9 +428,14 @@ public final class WorldModuleHost {
                 padded = true;
             }
         }
-        com.moddingfromamod.compat.Teleports.player(p, level, home.x(), home.y(), home.z(),
-                p.getYRot(), p.getXRot());
-        p.fallDistance = 0;
+        if (ring) {
+            com.moddingfromamod.wish.reveal.TravelRing.go(p, com.moddingfromamod.wish.reveal.TravelRing.Target.at(
+                    level, home.x(), home.y(), home.z(), p.getYRot(), p.getXRot())).then(t -> p.fallDistance = 0);
+        } else {
+            com.moddingfromamod.compat.Teleports.player(p, level, home.x(), home.y(), home.z(),
+                    p.getYRot(), p.getXRot());
+            p.fallDistance = 0;
+        }
         // HIS RESPAWN POINT FOLLOWS (2026-10-30): left on the buried home, vanilla refuses it and
         // respawns him at the world spawn — the arrival island, ~1,450 blocks away — and this then
         // teleports him back: two terrain loads, ~15 s of "loading" on a live server. So the point
