@@ -98,6 +98,7 @@ public final class PillarGameTest {
         double[] c = at(helper, 2, 1, 2);
         String glass = PillarLook.glassOf(PillarPalette.CYAN);
         MockPlayerNetwork.afterTest(helper, () -> WishOrbs.drop(wish));
+        int heldBefore = FxBudget.SHARED.displays();
         WishOrbs.showForTest(level, wish, c[0], c[1], c[2], 1, 0f, 0, PillarLook.Style.EVOLVED,
                 PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
         helper.assertTrue(WishOrbs.displays(wish) == 3, Component.literal("a fresh pillar is a far beam, a column and its core; saw "
@@ -122,8 +123,13 @@ public final class PillarGameTest {
         }
         helper.assertTrue(WishOrbs.displays(wish) == full, Component.literal("an Apprentice pillar grew while it waited"));
         helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == full, Component.literal("displays outside the pillar's own list"));
+        helper.assertTrue(FxBudget.SHARED.displays() - heldBefore == full,
+                Component.literal("the pillar's displays are not counted in the shared FxBudget: "
+                        + (FxBudget.SHARED.displays() - heldBefore) + " of " + full));
         WishOrbs.drop(wish);
         helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == 0, Component.literal("a dropped pillar left displays"));
+        helper.assertTrue(FxBudget.SHARED.displays() == heldBefore,
+                Component.literal("a dropped pillar did not give its displays back to the shared FxBudget"));
         helper.succeed();
     }
 

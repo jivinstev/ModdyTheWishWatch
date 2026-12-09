@@ -108,12 +108,18 @@ class PillarLookTest {
         // a creature: its shards and up to four mobs of three parts, plus the column and core
         assertTrue(PillarLook.SHARDS + PillarLook.MAX_ASSEMBLED * 3 + 2 <= PillarLook.MAX_HANDOFF_DISPLAYS);
         assertTrue(3 * Handoffs.Bolt.PANES + 3 <= PillarLook.MAX_HANDOFF_DISPLAYS);
-        PillarLook.Budget b = new PillarLook.Budget();
+        FxBudget shared = new FxBudget(FxBudget.MAX_DISPLAYS, FxBudget.MAX_PARTICLES_PER_TICK);
+        PillarLook.Budget b = new PillarLook.Budget(shared);
         assertEquals(40, b.take(5, 40));
         assertEquals(PillarLook.MAX_PARTICLES_PER_TICK - 40, b.take(5, 40), "the rest of this tick's allowance");
         assertEquals(0, b.take(5, 1), "nothing more this tick");
         assertEquals(1, b.take(6, 1), "a new tick, a new allowance");
         assertEquals(0, b.take(6, -3));
+        // the shared FxBudget is the server's: two effects together never pass its cap in one tick
+        FxBudget tight = new FxBudget(0, 60);
+        PillarLook.Budget one = new PillarLook.Budget(tight), two = new PillarLook.Budget(tight);
+        assertEquals(PillarLook.MAX_PARTICLES_PER_TICK, one.take(9, 100));
+        assertEquals(60 - PillarLook.MAX_PARTICLES_PER_TICK, two.take(9, 100), "the shared cap trims the second effect");
     }
 
     @Test

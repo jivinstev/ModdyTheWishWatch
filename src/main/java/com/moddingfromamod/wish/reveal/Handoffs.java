@@ -56,17 +56,25 @@ final class Handoffs {
             this.fz = foot[2];
         }
 
+        /** Keep a piece the shared budget has room for ({@link FxBudget#SHARED}); one it refuses is not drawn. */
         Entity keep(Entity e) {
-            if (e != null) {
-                parts.add(e);
+            if (e == null) {
+                return null;
             }
+            if (FxBudget.SHARED.grantDisplays(1) != 1) {
+                e.discard();
+                return null;
+            }
+            parts.add(e);
             return e;
         }
 
         void drop(Entity e) {
             if (e != null) {
                 e.discard();
-                parts.remove(e);
+                if (parts.remove(e)) {
+                    FxBudget.SHARED.giveBack(1);
+                }
             }
         }
 
@@ -75,7 +83,7 @@ final class Handoffs {
         }
 
         int p(int want) {
-            return budget.take(age, want);
+            return budget.take(level.getServer().getTickCount(), want);
         }
 
         /** The commit's ticks: the same for every kind. */
@@ -100,6 +108,7 @@ final class Handoffs {
 
         @Override
         void end() {
+            FxBudget.SHARED.giveBack(parts.size());
             super.end();
             column = null;
             core = null;
@@ -583,7 +592,9 @@ final class Handoffs {
                 for (int i = 0; i < tiles.size(); i++) {
                     double a = Math.PI * 2 * i / tiles.size();
                     double x = fx + (cx + Math.cos(a) * rx - fx) * t, z = fz + (cz + Math.sin(a) * rz - fz) * t;
-                    tiles.get(i).snapTo(x, cy + 0.02, z, 0f, 0f);
+                    if (tiles.get(i) != null) {
+                        tiles.get(i).snapTo(x, cy + 0.02, z, 0f, 0f);
+                    }
                 }
                 Fx.dust(level, pal.halo(), 1.5f, cx, cy + 0.2, cz, p(8), rx * t, 0, rz * t);
             }

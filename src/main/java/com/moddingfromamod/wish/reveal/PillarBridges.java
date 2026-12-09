@@ -46,6 +46,8 @@ public final class PillarBridges {
         final ServerLevel level;
         final List<Entity> parts = new ArrayList<>();
         final PillarLook.Budget budget = new PillarLook.Budget();
+        /** Its strips were taken from {@link FxBudget#SHARED} (else it is motes only). */
+        boolean granted;
 
         Drawn(ServerLevel level) {
             this.level = level;
@@ -198,7 +200,8 @@ public final class PillarBridges {
         if (!d.level.hasChunkAt(net.minecraft.core.BlockPos.containing(a.x(), a.y(), a.z()))) {
             return;
         }
-        if (d.parts.isEmpty()) {
+        if (d.parts.isEmpty() && (d.granted || FxBudget.SHARED.takeDisplays(PillarLook.BRIDGE_DISPLAYS))) {
+            d.granted = true;
             String tag = TAG;
             for (int i = 0; i < PillarLook.BRIDGE_DISPLAYS; i++) {
                 int rgb = i < 2 ? a.rgb() : b.rgb();
@@ -207,7 +210,7 @@ public final class PillarBridges {
                 d.parts.add(e);
             }
         }
-        Entity anchor = d.parts.get(0);
+        Entity anchor = d.parts.isEmpty() ? null : d.parts.get(0);
         if (anchor != null && (Math.abs(anchor.getX() - a.x()) > 1e-3 || Math.abs(anchor.getY() - a.y()) > 1e-3
                 || Math.abs(anchor.getZ() - a.z()) > 1e-3)) {
             for (Entity e : d.parts) {
@@ -246,5 +249,9 @@ public final class PillarBridges {
             }
         }
         d.parts.clear();
+        if (d.granted) {
+            FxBudget.SHARED.giveBack(PillarLook.BRIDGE_DISPLAYS);
+            d.granted = false;
+        }
     }
 }

@@ -43,6 +43,8 @@ final class PillarDraw {
         boolean magician = o.character == PillarLook.Character.MAGICIAN;
         if (fresh) {
             o.rings.clear();
+            // the wish must be seen: these three stand whatever the shared budget says, and are counted in it
+            o.granted += FxBudget.SHARED.grantDisplays(3);
             o.pillar.add(Fx.beam(o.level, o.x, fy, o.z, Fx.FAR * 2, tag, c.haze()));
             o.pillar.add(Fx.glowBlock(o.level, PillarLook.glassOf(c), o.x, fy, o.z, Fx.FAR * 2, tag, c.halo()));
             o.pillar.add(Fx.glowBlock(o.level, "minecraft:sea_lantern", o.x, fy, o.z, Fx.FAR * 2, tag, -1));
@@ -90,7 +92,8 @@ final class PillarDraw {
         PillarPalette c = o.palette;
         double fy = o.foot();
         int want = Math.min(PillarLook.appRingsOn(age), PillarLook.APP_RINGS);
-        while (o.rings.size() < want * PillarLook.APP_TILES) {
+        while (o.rings.size() < want * PillarLook.APP_TILES && FxBudget.SHARED.takeDisplays(PillarLook.APP_TILES)) {
+            o.granted += PillarLook.APP_TILES;
             int k = o.rings.size() / PillarLook.APP_TILES;
             double y = PillarLook.appRingY(k);
             for (int i = 0; i < PillarLook.APP_TILES; i++) {
@@ -122,7 +125,9 @@ final class PillarDraw {
         long seed = o.wishId.getLeastSignificantBits();
         // a ring at a time, so they visibly stack; one already earned comes back at once after a photograph
         boolean rebuilt = o.lastRing == Long.MIN_VALUE && o.lastDone >= 0;
-        while (have < want && (rebuilt || o.lastRing == Long.MIN_VALUE || now - o.lastRing >= PillarLook.MAG_RING_GAP)) {
+        while (have < want && (rebuilt || o.lastRing == Long.MIN_VALUE || now - o.lastRing >= PillarLook.MAG_RING_GAP)
+                && FxBudget.SHARED.takeDisplays(PillarLook.GLYPHS)) {
+            o.granted += PillarLook.GLYPHS;
             int k = have;
             double y = PillarLook.magRingY(k);
             for (int i = 0; i < PillarLook.GLYPHS; i++) {

@@ -129,6 +129,8 @@ public final class WishOrbs {
         int lastDone = -1;
         /** It stands for a live run (not a pin or a test): a run that then fails fizzles. */
         boolean fromRun;
+        /** Displays of this pillar taken from {@link FxBudget#SHARED}, given back when it is taken down. */
+        int granted;
         /** This pillar's particle allowance (the evolved pillar's speed budget). */
         final PillarLook.Budget budget = new PillarLook.Budget();
 
@@ -295,6 +297,7 @@ public final class WishOrbs {
         REVEALED.clear();
         AWAY.clear();
         RELEASED.clear();
+        FxBudget.SHARED.reset();     // everything of a wish's light is swept below: nothing is held
         Reveals.clear();
         PillarBridges.clear();
         SummonWatch.clear();
@@ -803,6 +806,8 @@ public final class WishOrbs {
         o.helix.clear();
         o.arcs.clear();
         o.rings.clear();
+        FxBudget.SHARED.giveBack(o.granted);
+        o.granted = 0;
     }
 
     public static ServerLevel levelOf(MinecraftServer server, String dimension) {

@@ -297,31 +297,26 @@ public final class PillarLook {
     public static final int MAX_PARTICLES_PER_TICK = 48;
 
     /**
-     * A per-tick particle allowance for one pillar, handoff or bridge: {@link #take} hands out what is left of
-     * {@link #MAX_PARTICLES_PER_TICK} this tick and nothing more, so a burst is trimmed rather than a frame dropped.
+     * One pillar's, handoff's or bridge's particles, through {@link FxBudget}: its own ceiling of
+     * {@link #MAX_PARTICLES_PER_TICK} a tick (an {@code FxBudget} of its own), then the server-wide
+     * {@link FxBudget#SHARED} that the Go somewhere ring and the shatter death spend from too. A burst over either is
+     * trimmed rather than a frame dropped. {@code now} is the SERVER tick: the shared count starts again on it.
      */
     public static final class Budget {
-        private final int perTick;
-        private long tick = Long.MIN_VALUE;
-        private int left;
+        private final FxBudget own = new FxBudget(0, MAX_PARTICLES_PER_TICK);
+        private final FxBudget shared;
 
         public Budget() {
-            this(MAX_PARTICLES_PER_TICK);
+            this(FxBudget.SHARED);
         }
 
-        public Budget(int perTick) {
-            this.perTick = perTick;
+        public Budget(FxBudget shared) {
+            this.shared = shared;
         }
 
-        /** Up to {@code want} particles at tick {@code now}: what the allowance still has. */
+        /** Up to {@code want} particles at server tick {@code now}: what both allowances still have. */
         public int take(long now, int want) {
-            if (now != tick) {
-                tick = now;
-                left = perTick;
-            }
-            int got = Math.max(0, Math.min(want, left));
-            left -= got;
-            return got;
+            return shared.particles(now, own.particles(now, want));
         }
     }
 }
