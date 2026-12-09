@@ -164,8 +164,6 @@ class PillarLookTest {
         // a creature: its shards and up to four mobs of three parts, plus the column and core
         assertTrue(PillarLook.SHARDS + PillarLook.MAX_ASSEMBLED * 3 + 2 <= PillarLook.MAX_HANDOFF_DISPLAYS);
         assertTrue(3 * Handoffs.Bolt.PANES + 3 <= PillarLook.MAX_HANDOFF_DISPLAYS);
-        assertTrue(PillarLook.bridgePacketsPerSecond() < 15,
-                "a standing bridge's motes are a few bursts, not ~95 particle packets a second to a Bedrock client");
         FxBudget shared = new FxBudget(FxBudget.MAX_DISPLAYS, FxBudget.MAX_PARTICLES_PER_TICK);
         PillarLook.Budget b = new PillarLook.Budget(shared);
         assertEquals(40, b.take(5, 40));

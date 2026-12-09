@@ -55,11 +55,9 @@ public final class SettingsCatalog {
     /** Go somewhere's ring (#3072 in the design tracker, {@code wish/reveal/TravelRing}): on by default; off teleports at once. */
     public static final String TRAVEL_RING = "reveal.travelRing";
 
-    /** A wished creature falls apart into its parts when it dies ({@code wish/reveal/ShatterDeath}): on by default. */
-    public static final String SHATTER = "reveal.shatter";
     /**
-     * Which wish pillar is drawn: {@code evolved} (who is wishing by shape and pace, a handoff by kind, a bridge
-     * between two wishers) or {@code classic} (the pillar and reveals as they were): the kill switch.
+     * Which wish pillar is drawn: {@code evolved} (who is wishing by shape and pace, a handoff by kind) or
+     * {@code classic} (the pillar and reveals as they were): the kill switch.
      */
     public static final String REVEAL_PILLAR = com.moddingfromamod.wish.reveal.PillarLook.SETTING;
 
@@ -78,7 +76,6 @@ public final class SettingsCatalog {
                     true, true),
             new Setting(HOTBAR_THROW, "throwing a held wish", "on", List.of("on", "off"), true),
             new Setting(TRAVEL_RING, "the Go somewhere ring", "on", List.of("on", "off"), true),
-            new Setting(SHATTER, "creatures falling apart when they die", "on", List.of("on", "off"), true),
             new Setting(REVEAL_PILLAR, "the wish pillar", com.moddingfromamod.wish.reveal.PillarLook.EVOLVED,
                     List.of(com.moddingfromamod.wish.reveal.PillarLook.EVOLVED,
                             com.moddingfromamod.wish.reveal.PillarLook.CLASSIC), true),

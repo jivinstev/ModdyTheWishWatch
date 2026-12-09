@@ -59,7 +59,7 @@ public final class PillarLook {
     /**
      * The beam is light, not a post: two flat, camera-facing bands of light in the wisher's colour (a glow and a thin
      * bright core, see-through, drawn at full brightness), running the whole height of the far beam, so there is no
-     * end partway up. {@link #COLUMN_H} is only how high the busy part (rings, glyphs, the bridge) reaches.
+     * end partway up. {@link #COLUMN_H} is only how high the busy part (rings, glyphs) reaches.
      */
     public static final float COLUMN_H = 9f;
     /** The glow round the core, and the core itself. */
@@ -70,7 +70,7 @@ public final class PillarLook {
     public static final float FAR_W = 0.7f;
     /** The glow and the core: as tall as the far beam, into the sky. */
     public static final float BEAM_H = FAR_H;
-    /** Where the top of a pillar is, for the bridge: just over the busy part. */
+    /** Where the top of a pillar is, for the handoffs: just over the busy part. */
     public static final double TOP = COLUMN_H + 0.2;
 
     /** The glow band: the wisher's halo colour, see-through. */
@@ -412,49 +412,23 @@ public final class PillarLook {
         return out;
     }
 
-    // ---- two pillars at once --------------------------------------------------------------------------------------
-
-    /** Two wishers' pillars this close (horizontally, in one world) are joined by a bridge. */
-    public static final double BRIDGE_RANGE = 24;
-    /** One side of a bridge that committed may re-form within this long and keep its bridge. */
-    public static final int BRIDGE_GRACE = 200;
-    /** Ticks a new bridge takes to draw itself from one top to the other. */
-    public static final int BRIDGE_DRAW = 10;
-    /** At most this many bridges stand at once in a world (a crowd joins the nearest pairs). */
-    public static final int MAX_BRIDGES = 4;
-    /**
-     * A bridge's motes (for a client that cannot see its bands): every {@code BRIDGE_MOTE_EVERY} ticks,
-     * {@code BRIDGE_BURSTS} bursts of {@code BRIDGE_MOTES} dust per colour spread along it, and one end rod. Few packets
-     * ({@link #bridgePacketsPerSecond}): a Bedrock client is sent one per burst.
-     */
-    public static final int BRIDGE_MOTE_EVERY = 8;
-    public static final int BRIDGE_BURSTS = 2;
-    public static final int BRIDGE_MOTES = 8;
-
-    /** Particle packets a standing bridge sends a viewer each second. */
-    public static double bridgePacketsPerSecond() {
-        return (2.0 * BRIDGE_BURSTS + 1) * 20.0 / BRIDGE_MOTE_EVERY;
-    }
-
     // ---- the speed budget -----------------------------------------------------------------------------------------
 
     /**
      * The most display entities one pillar holds while gathering: the far beam, the glow and the core, plus the
      * Magician's ten rings of ten glyphs (the Apprentice's is 3 + 24 = 27). Pillars draw these from their own allowance,
-     * {@link FxBudget#PILLARS}, not the shared one, so a Magician's full column never starves a ring or a shatter.
+     * {@link FxBudget#PILLARS}, not the shared one, so a Magician's full column never starves a ring or a handoff.
      */
     public static final int MAX_PILLAR_DISPLAYS = 3 + MAG_RINGS * GLYPHS;
     /** The most display entities one handoff holds at its peak (a blueprint's ring and grid, or a creature's shards and parts). */
     public static final int MAX_HANDOFF_DISPLAYS = 56;
-    /** The most display entities one bridge holds: one strip per colour, each two crossed bands. */
-    public static final int BRIDGE_DISPLAYS = 4;
-    /** The most particles one pillar, handoff or bridge sends in one tick. */
+    /** The most particles one pillar or handoff sends in one tick. */
     public static final int MAX_PARTICLES_PER_TICK = 48;
 
     /**
-     * One pillar's, handoff's or bridge's particles, through {@link FxBudget}: its own ceiling of
+     * One pillar's or handoff's particles, through {@link FxBudget}: its own ceiling of
      * {@link #MAX_PARTICLES_PER_TICK} a tick (an {@code FxBudget} of its own), then the server-wide
-     * {@link FxBudget#SHARED} that the Go somewhere ring and the shatter death spend from too. A burst over either is
+     * {@link FxBudget#SHARED} that the Go somewhere ring spends from too. A burst over either is
      * trimmed rather than a frame dropped. {@code now} is the SERVER tick: the shared count starts again on it.
      */
     public static final class Budget {

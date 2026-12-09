@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.UUID;
 
 import com.moddingfromamod.ModdingFromAModMod;
-import com.moddingfromamod.wish.reveal.PillarBridges;
 import com.moddingfromamod.wish.reveal.PillarLook;
 import com.moddingfromamod.wish.reveal.PillarPalette;
 import com.moddingfromamod.wish.reveal.Reveals;
@@ -27,10 +26,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * <b>Gate C for the evolved wish pillar: a contact sheet of every piece, on a stock client</b>.
  *
  * <p>Stages, in front of the camera on a flat world at noon: the Apprentice's snap and rings (cyan, his own), the
- * Magician's glyph column (violet) with its rings stacking, the bridge between them, the Apprentice's item handoff,
- * a new Apprentice pillar re-forming the bridge, a snow golem built from its parts, a blueprint, the event bolt and
- * the fizzle; one photograph of each beat in the signal directory. It judges only that every photograph was taken
- * (how it looks is for a person reading the sheet).
+ * Magician's glyph column (violet) with its rings stacking, the Apprentice's item handoff, a new Apprentice pillar,
+ * a snow golem built from its parts, a blueprint, the event bolt and the fizzle; one photograph of each beat in the
+ * signal directory. It judges only that every photograph was taken (how it looks is for a person reading the sheet).
  *
  * <pre>./tools/client-test.sh pillarlook      # photographs in /tmp/moddingfromamod-pillarlook</pre>
  */
@@ -92,7 +90,6 @@ public final class PillarLookClientTest {
                             y = Math.floor(sp.getY());
                             z = Math.floor(sp.getZ()) + 0.5;
                             sp.connection.teleport(x, y, z, 0f, -16f);
-                            PillarBridges.presentForTest(MAGICIAN);
                         });
                         go(Phase.SHOW);
                     }
@@ -122,7 +119,7 @@ public final class PillarLookClientTest {
         }
         shot(mc, t, 23, "01-apprentice-snap.png");
         shot(mc, t, 40, "02-apprentice-rings-magician.png");
-        shot(mc, t, 120, "03-magician-rings-bridge.png");
+        shot(mc, t, 120, "03-magician-rings.png");
         if (t == 125) {
             server(sp -> {
                 double[] orb = WishOrbs.release(A1);
@@ -136,7 +133,7 @@ public final class PillarLookClientTest {
             server(sp -> WishOrbs.pinForFilm(sp.level(), A2, x - 3, y, z + 9, 1, 1f, WishOrbs.paletteOf(sp.getUUID()),
                     PillarLook.Character.APPRENTICE, sp.getUUID()));
         }
-        shot(mc, t, 200, "06-bridge-reformed.png");
+        shot(mc, t, 200, "06-second-apprentice.png");
         if (t == 205) {
             server(sp -> {
                 ServerLevel level = sp.level();
@@ -228,7 +225,6 @@ public final class PillarLookClientTest {
     }
 
     private static void finish(boolean pass, String message) {
-        PillarBridges.absentForTest(MAGICIAN);
         ClientHarness.verdict(SIG, pass, (pass ? "PASS — " : "FAIL — ") + message + "\n" + String.join("\n", NOTES));
         phase = Phase.DONE;
         Minecraft.getInstance().stop();
