@@ -53,6 +53,23 @@ class RewishReaderSyncTest {
         assertTrue(cases.size() >= 1000, "the fixture holds " + cases.size() + " wishes");
     }
 
+    /**
+     * "Take me back" is the way back after Moddy moved him (the automatic save from a death loop offers it): a SURE
+     * {@code back} command, also with "to where I was"; "take me back to my treehouse" is still a trip to his thing.
+     */
+    @Test
+    void takeMeBackIsTheWayBackNotAWish() {
+        RewishReader reader = new RewishReader(BuilderTree.of(BuilderAllowlist.REVIEWED, LibraryPresets.SHIPPED));
+        List<RewishReader.Thing> his = List.of(new RewishReader.Thing("tree1", "building", "Treehouse"));
+        for (String w : List.of("take me back", "Take me back to where I was", "bring me back please")) {
+            RewishReader.Answer a = reader.read(w, his, List.of(), null);
+            assertTrue(a.intent() == RewishReader.Intent.COMMAND && a.verb().equals("back")
+                    && a.band() == RewishReader.Band.SURE, "'" + w + "' read as " + a.intent() + " " + a.verb());
+        }
+        RewishReader.Answer t = reader.read("take me back to my treehouse", his, List.of(), null);
+        assertTrue(!t.verb().equals("back"), "'take me back to my treehouse' is a trip to his treehouse, read as " + t.verb());
+    }
+
     /** Live play (an earlier issue's switch-on, Gate B): "a flying pig…" from a child with a pig named Piggy is a NEW pig. */
     @Test
     void aNameIntroducedByAIsANewThingNeverHis() {

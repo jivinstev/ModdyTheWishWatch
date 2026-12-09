@@ -97,7 +97,6 @@ Every command this build registers. A player only ever needs the watch; the rest
 | `/moddy which <id>` | Your answer when Moddy asks "which one do you mean?". |
 | `/moddy wishes` | The wish bank, where a world has one: how many, and when the next comes. |
 | `/moddy report <player> [what]` | Tell the people who run the world about someone. It does nothing to that player. |
-| `/moddy rescue` | To a safe spot by your home, fireproof for a few seconds. |
 | `/moddy credits` | Who made the world you are standing in. |
 | `/moddy findme [on\|off]` | Whether other players can find you and come to you on this world (off: Moddy can't find you). |
 

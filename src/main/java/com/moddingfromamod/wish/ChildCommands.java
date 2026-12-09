@@ -81,12 +81,6 @@ public final class ChildCommands {
     /** {@code /moddy findme on|off} (#412): whether other players can find and visit him on this world. */
     public static final String FINDME = "findme";
     /**
-     * {@code /moddy rescue}: to a safe spot by his home, fireproof for a few seconds — the link a
-     * child dying in a loop on his own base is offered, since chat works when the watch cannot be reached.
-     * Not in {@link #VERBS}: the offer is how he meets it.
-     */
-    public static final String RESCUE = "rescue";
-    /**
      * {@code /moddy island new [confirm]}: start a fresh island. Bare it asks (a dialog); its button
      * runs {@code confirm}. Registered everywhere; a world with no islands says so. Not in {@link #VERBS}.
      */

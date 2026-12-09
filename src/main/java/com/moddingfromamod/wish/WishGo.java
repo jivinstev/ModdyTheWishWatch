@@ -199,6 +199,21 @@ public final class WishGo {
         return true;
     }
 
+    /**
+     * <b>Moddy moved him without asking</b> (the automatic save from a death loop, {@code world/RespawnGuard}): where
+     * he stood is where "take me back" now leads, whatever it led to before, so going back is his choice and rides the
+     * Go somewhere ring like any trip he asks for. Read before he is moved.
+     */
+    public static void cameFrom(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        HOMES.put(player.getUUID(), new Home(player.level().dimension().location().toString(),
+                player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(),
+                System.currentTimeMillis()));
+        LANDINGS.remove(player.getUUID());
+    }
+
     /** Is the way home still on offer? */
     public static boolean canGoBack(UUID playerId, long nowMs) {
         Home home = playerId == null ? null : HOMES.get(playerId);

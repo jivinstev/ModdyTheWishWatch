@@ -42,9 +42,10 @@ import org.slf4j.LoggerFactory;
  *
  * <p><b>Every trip Moddy takes a player on comes through {@link #go(ServerPlayer, Target)}</b>: a wish's
  * {@code take_me_to} (a place, a dimension, a mod's structure, another player, one of his creatures, something he
- * made), a taught {@code wishvisit} button, "take me to my wish" and "take me back" ({@code WishGo}), the Go Home
- * item and {@code /moddy rescue}. A trip that is not a wish's own folds no pillar: the ring forms over him, in his
- * {@link PillarPalette} colour. Vanilla's own teleports (a pearl, a portal, an operator's {@code /tp}) never come
+ * made), a ready-made Go somewhere ({@code wishvisit}: a watch button, a saved or served wish, which folds its own
+ * pillar like a typed one), "take me to my wish" and "take me back" ({@code WishGo}), and the Go Home item. A trip
+ * that is not a wish's folds no pillar: the ring forms over him, in his {@link PillarPalette} colour. Moddy's
+ * automatic save from a death loop ({@code world/RespawnGuard}) is not a trip he asked for: it is instant, no ring. Vanilla's own teleports (a pearl, a portal, an operator's {@code /tp}) never come
  * here. {@code TravelEntryTest} (Gate A) fails a new {@code Teleports.player} call outside the few kept instant on
  * purpose. With the ring on, the teleport waits {@link TravelPlan#GO}
  * ticks (under a second) while both rings play, each in its own place and dimension, so whoever stands at either end
@@ -299,19 +300,20 @@ public final class TravelRing {
     /**
      * <b>Where a trip goes</b>: the level and spot, the way he faces on landing, a target that may move (another
      * player, a creature: aimed at again until he lands; or null) and the wish making the trip, whose pillar folds into
-     * the ring ({@link #thisWish()}: the wish this thread is granting, as {@code take_me_to} does; or none).
+     * the ring: {@link #thisWish()} (the wish this thread is granting, as {@code take_me_to} does), {@link #ofWish}
+     * (a named wish: a served or saved Go somewhere, a watch button), or none.
      */
     public record Target(ServerLevel level, double x, double y, double z, float yaw, float pitch, Entity follow,
-                         boolean wish) {
+                         boolean wish, UUID wishId) {
 
-        /** A spot, with no wish: the ring forms over him (a button, a "take me back", the Go Home item, a rescue). */
+        /** A spot, with no wish: the ring forms over him (a "take me back", the Go Home item). */
         public static Target at(ServerLevel level, double x, double y, double z, float yaw, float pitch) {
-            return new Target(level, x, y, z, yaw, pitch, null, false);
+            return new Target(level, x, y, z, yaw, pitch, null, false, null);
         }
 
         /** The same, aimed again at {@code e} until he lands. */
         public Target following(Entity e) {
-            return new Target(level, x, y, z, yaw, pitch, e, wish);
+            return new Target(level, x, y, z, yaw, pitch, e, wish, wishId);
         }
 
         /**
@@ -320,7 +322,15 @@ public final class TravelRing {
          * (a button, a command) has no wish of its own, and "the one live wish" there may be another one of his.
          */
         public Target thisWish() {
-            return new Target(level, x, y, z, yaw, pitch, follow, true);
+            return new Target(level, x, y, z, yaw, pitch, follow, true, wishId);
+        }
+
+        /**
+         * The same, made by wish {@code id}: a ready-made Go somewhere (a watch button, a saved or served wish) whose
+         * pillar folds into the ring exactly as a typed one's does. Null leaves it a trip with no wish.
+         */
+        public Target ofWish(UUID id) {
+            return new Target(level, x, y, z, yaw, pitch, follow, wish, id);
         }
     }
 
@@ -369,8 +379,8 @@ public final class TravelRing {
         // the wish's end plays no second moment where he no longer is.
         double[] pillar = null;
         com.moddingfromamod.marshal.WishRun run = null;
-        UUID wishId = null;
-        if (target.wish()) {
+        UUID wishId = target.wishId();
+        if (wishId == null && target.wish()) {
             run = com.moddingfromamod.agent.AgentContext.currentRun();
             if (run != null && p.getUUID().equals(run.playerId())) {
                 wishId = run.wishId();
@@ -391,9 +401,10 @@ public final class TravelRing {
         to.getChunkSource().addTicketWithRadius(TicketType.PORTAL, new ChunkPos(BlockPos.containing(x, y, z)), 3);
         TRIPS.put(p.getUUID(), t);
         LAST.put(p.getUUID(), t);
-        LOGGER.info("[travel] {} sets off to {} {},{},{} (ring {})", p.getScoreboardName(),
+        LOGGER.info("[travel] {} sets off to {} {},{},{} (ring {}, {})", p.getScoreboardName(),
                 to.dimension().location(), (int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z),
-                drawn ? "drawn" : "not drawn: the budget is full");
+                drawn ? "drawn" : "not drawn: the budget is full",
+                pillar != null ? "the wish's pillar folds into it" : "no pillar to fold");
         step(t);
         return t;
     }

@@ -1,6 +1,6 @@
 package com.moddingfromamod.world;
 
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -14,6 +14,9 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.Blocks;
@@ -31,12 +34,16 @@ import org.slf4j.LoggerFactory;
  * world with bases (an island module's islands; nothing here names a module):
  * <ol>
  *   <li><b>A grace</b> after every respawn on his own base: {@value #GRACE_TICKS} ticks of Fire Resistance
- *       and Resistance II, and his fire put out — long enough to open the watch or click a link.</li>
+ *       and Resistance II, and his fire put out: long enough to open the watch.</li>
  *   <li><b>A rescue pad</b> when his home is unsafe and nowhere near is safe either
  *       ({@link #rescuePad}): a 3×3 of glass in clear air above his home, on his own base. Placed only into
  *       air, never over a block.</li>
- *   <li><b>The loop offer</b>: {@link RespawnLoop#DEATHS} deaths on his base inside two minutes, and the
- *       next respawn says so with a link that works without the watch — {@code /moddy rescue}.</li>
+ *   <li><b>The automatic save</b>: {@link RespawnLoop#DEATHS} deaths on his base inside two minutes, and at the next
+ *       respawn Moddy saves him, with nothing for him to run: moved at once (no ring: he did not ask) to the safe
+ *       spot by his home ({@link WorldModuleHost#goHome}, the pad when there is none), protected for what kept
+ *       killing him ({@link RespawnLoop#protectionFor}), and told so, with a one-click way back to where he was
+ *       ({@code /moddy back}: his choice, so that trip rides the Go somewhere ring). Not again for
+ *       {@link RespawnLoop#SAVE_COOLDOWN_MS} ms after a save.</li>
  * </ol>
  */
 @EventBusSubscriber(modid = ModdingFromAModMod.MODID)
@@ -50,14 +57,15 @@ public final class RespawnGuard {
     static final int PAD_REACH_UP = 48;
 
     static final RespawnLoop LOOP = new RespawnLoop();
-    private static final Set<UUID> OFFER = ConcurrentHashMap.newKeySet();
+    /** Who is owed a save at his next respawn, and for what. */
+    private static final Map<UUID, RespawnLoop.Cause> OWED = new ConcurrentHashMap<>();
 
-    /** The line the loop offer says, and the words its link carries (a test reads both). */
-    public static final String LOOP_LINE = "Uh oh, your island keeps hurting you! ";
-    public static final String SAVE_ME = "[Save me]";
-    public static final String RESCUED_LINE = "Moddy pulled you out! Here's a safe spot: you're fireproof for a few seconds.";
+    /** What he is told when Moddy saved him, and the button's words (a test reads both). */
+    public static final String SAVED_LINE = "You kept getting hurt, so I brought you somewhere safe. ";
+    public static final String TAKE_ME_BACK = "[Take me back]";
+    /** The wish words that do the same, said in the line. */
+    public static final String BACK_WORDS = "take me back";
     public static final String PAD_LINE = "Your island isn't safe right now, so Moddy made you a glass platform above it.";
-    public static final String NOTHING_TO_RESCUE = "You're safe here: Moddy has nothing to rescue you from.";
 
     private RespawnGuard() {
     }
@@ -73,7 +81,7 @@ public final class RespawnGuard {
 
     /**
      * After a respawn (WorldModuleHost.onRespawn, once he has been sent home): a grace when he is on his
-     * own base, and the loop offer when one is owed.
+     * own base, and the automatic save when one is owed.
      */
     public static void afterRespawn(ServerPlayer p, Bases b) {
         Base base = b == null ? null : b.baseOf(p.getUUID());
@@ -81,81 +89,116 @@ public final class RespawnGuard {
             return;
         }
         grace(p);
-        if (OFFER.remove(p.getUUID())) {
-            offer(p);
+        RespawnLoop.Cause owed = OWED.remove(p.getUUID());
+        if (owed != null) {
+            save(p, b, owed);
         }
     }
 
-    /** The chat line with the way out. Public for a GameTest. */
-    public static void offer(ServerPlayer p) {
-        MutableComponent link = Component.literal(SAVE_ME).withStyle(Style.EMPTY
-                .withColor(ChatFormatting.GREEN).withUnderlined(true)
-                .withClickEvent(ChatEvents.click(ClickEvent.Action.RUN_COMMAND, rescueCommand()))
-                .withHoverEvent(ChatEvents.hoverText(Component.literal("Moddy moves you somewhere safe"))));
-        p.sendSystemMessage(Component.literal(LOOP_LINE).withStyle(ChatFormatting.GOLD).append(link)
-                .append(Component.literal(" (or type " + rescueCommand() + ")").withStyle(ChatFormatting.GRAY)));
-        WorldModuleHost.sayHelp(p);                                              //: or start over (a module's)
-        LOGGER.info("respawn guard: {} died {} times on their base in {} s; offered the rescue",
-                p.getScoreboardName(), RespawnLoop.DEATHS, RespawnLoop.WINDOW_MS / 1000);
+    /**
+     * <b>Moddy saves him</b>: where he stands is remembered as the way back, he is moved at once to the safe spot by
+     * his home (no ring: an automatic save is not a trip he asked for), protected for {@code cause}, and told. Public
+     * for a GameTest. Returns true when there was a home to save him to.
+     */
+    public static boolean save(ServerPlayer p, Bases b, RespawnLoop.Cause cause) {
+        Base base = b == null ? null : b.baseOf(p.getUUID());
+        var server = p.getServer();
+        if (base == null || server == null) {
+            return false;
+        }
+        com.moddingfromamod.wish.WishGo.cameFrom(p);
+        WorldModuleHost.goHome(p, b, server.overworld(), base.x() + 0.5, base.homeY(), base.z() + 0.5);
+        protect(p, cause);
+        tellSaved(p);
+        LOGGER.info("respawn guard: {} died {} times on their base in {} s ({}); saved them",
+                p.getScoreboardName(), RespawnLoop.DEATHS, RespawnLoop.WINDOW_MS / 1000, cause);
+        return true;
     }
 
-    public static String rescueCommand() {
-        return "/" + com.moddingfromamod.wish.ChildCommands.MODDY + " " + com.moddingfromamod.wish.ChildCommands.RESCUE;
+    /** What keeps him safe after a save, for what kept killing him ({@link RespawnLoop#protectionFor}). */
+    static void protect(ServerPlayer p, RespawnLoop.Cause cause) {
+        RespawnLoop.Protection pr = RespawnLoop.protectionFor(cause);
+        p.clearFire();
+        p.setDeltaMovement(0, 0, 0);
+        p.resetFallDistance();
+        p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, pr.fireTicks(), 0, false, true));
+        // Resistance V is no damage at all; the grace's Resistance II carries on underneath when it ends
+        p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, pr.shieldTicks(), 4, false, true));
+        if (pr.slowFallTicks() > 0) {
+            p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, pr.slowFallTicks(), 0, false, true));
+        }
+        if (pr.breathTicks() > 0) {
+            p.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, pr.breathTicks(), 0, false, true));
+        }
+    }
+
+    /**
+     * The line that says what happened, with the way back: a button that runs {@code /moddy back} (the watch's
+     * "Take me back" tile does the same, on every edition), and the words to wish. Then a world's own help lines
+     * (an island module's "Want to start over?"). Public for a GameTest and a world module's.
+     */
+    public static void tellSaved(ServerPlayer p) {
+        String back = "/" + com.moddingfromamod.wish.ChildCommands.MODDY + " "
+                + com.moddingfromamod.wish.ChildCommands.BACK;
+        MutableComponent link = Component.literal(TAKE_ME_BACK).withStyle(Style.EMPTY
+                .withColor(ChatFormatting.GREEN).withUnderlined(true)
+                .withClickEvent(ChatEvents.click(ClickEvent.Action.RUN_COMMAND, back))
+                .withHoverEvent(ChatEvents.hoverText(Component.literal("Back to where you were"))));
+        p.sendSystemMessage(Component.literal(SAVED_LINE).withStyle(ChatFormatting.GOLD).append(link)
+                .append(Component.literal(" (or wish \"" + BACK_WORDS + "\")").withStyle(ChatFormatting.GRAY)));
+        WorldModuleHost.sayHelp(p);                                              //: or start over (a module's)
     }
 
     /** A death ON his base counts toward the loop. Public so a GameTest drives the event's path. */
-    public static void died(ServerPlayer p, Bases b, long nowMs) {
+    public static void died(ServerPlayer p, Bases b, long nowMs, RespawnLoop.Cause cause) {
         Base base = b == null ? null : b.baseOf(p.getUUID());
         if (base == null || !base.holds(p.level().dimension().location().toString(), p.getX(), p.getZ())) {
             return;
         }
-        if (LOOP.died(p.getUUID(), nowMs)) {
-            OFFER.add(p.getUUID());
+        if (LOOP.died(p.getUUID(), nowMs, cause)) {
+            OWED.put(p.getUUID(), LOOP.loopCause(p.getUUID()));
         }
+    }
+
+    /** What killed him, as the save reads it. */
+    static RespawnLoop.Cause causeOf(DamageSource source) {
+        if (source == null) {
+            return RespawnLoop.Cause.OTHER;
+        }
+        if (source.is(DamageTypeTags.IS_FIRE)) {
+            return RespawnLoop.Cause.FIRE;
+        }
+        if (source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.FELL_OUT_OF_WORLD)) {
+            return RespawnLoop.Cause.FALL;
+        }
+        if (source.is(DamageTypeTags.IS_DROWNING)) {
+            return RespawnLoop.Cause.DROWNING;
+        }
+        return RespawnLoop.Cause.OTHER;
     }
 
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) {
-            died(p, WorldModuleHost.liveBases(), System.currentTimeMillis());
+            died(p, WorldModuleHost.liveBases(), System.currentTimeMillis(), causeOf(event.getSource()));
         }
     }
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         LOOP.forget(event.getEntity().getUUID());
-        OFFER.remove(event.getEntity().getUUID());
+        OWED.remove(event.getEntity().getUUID());
     }
 
     /** Forget a test's player. */
     public static void forgetForTest(UUID id) {
         LOOP.forget(id);
-        OFFER.remove(id);
+        OWED.remove(id);
     }
 
-    // ── /moddy rescue ──────────────────────────────────────────────────────────────────────────
-
-    /**
-     * {@code /moddy rescue}: to the nearest safe spot by his home (a pad when there is none), then the
-     * grace. Returns 1 when he was moved.
-     */
-    public static int rescue(ServerPlayer p) {
-        Bases b = WorldModuleHost.liveBases();
-        return rescue(p, b);
-    }
-
-    public static int rescue(ServerPlayer p, Bases b) {
-        Base base = b == null ? null : b.baseOf(p.getUUID());
-        var server = p.getServer();
-        if (base == null || server == null) {
-            p.sendSystemMessage(Component.literal(NOTHING_TO_RESCUE).withStyle(ChatFormatting.AQUA));
-            return 0;
-        }
-        WorldModuleHost.tripHome(p, b, server.overworld(), base.x() + 0.5, base.homeY(), base.z() + 0.5);
-        grace(p);
-        LOOP.forget(p.getUUID());
-        p.sendSystemMessage(Component.literal(RESCUED_LINE).withStyle(ChatFormatting.AQUA));
-        return 1;
+    /** Is a save owed to {@code id} at his next respawn? (a GameTest reads it) */
+    public static boolean owed(UUID id) {
+        return id != null && OWED.containsKey(id);
     }
 
     // ── the rescue pad ─────────────────────────────────────────────────────────────────────────

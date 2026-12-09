@@ -16,10 +16,6 @@ import com.moddingfromamod.testing.MockPlayerNetwork;
 import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
-import com.moddingfromamod.world.Base;
-import com.moddingfromamod.world.Bases;
-import com.moddingfromamod.world.Region;
-import com.moddingfromamod.world.RespawnGuard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -31,9 +27,11 @@ import net.minecraft.world.phys.Vec3;
 /**
  * <b>Every trip Moddy takes a player on rides the Go somewhere ring</b>, not only a wish's {@code take_me_to}
  * ({@code TravelRingGameTest} has those): "take me to my wish" and "take me back" ({@code WishGo}), the Go Home item
- * ({@code item/GoHome}) and {@code /moddy rescue}; the taught {@code wishvisit} button is {@code WishVisitGameTest}'s.
- * Each one sets off rather than jumping, both rings are drawn in his own {@link PillarPalette} colour with no wish's
- * pillar folded (none of these is a wish's own trip, even with a wish of his live), he lands where he was going, and
+ * ({@code item/GoHome}), and a ready-made Go somewhere (a served {@code wishvisit}), which folds its own pillar; a
+ * {@code wishvisit} typed by hand is {@code WishVisitGameTest}'s, and Moddy's automatic save (instant, no ring)
+ * {@code RespawnGuardGameTest}'s.
+ * Each one sets off rather than jumping, both rings are drawn in his own {@link PillarPalette} colour, with no wish's
+ * pillar folded unless it is a wish's own trip (even with a wish of his live), he lands where he was going, and
  * what followed the teleport (the "here it is", the way home) waits for the landing. With the kill switch off every one
  * of them goes at once, as before. Which files may still move a player at once is {@code TravelEntryTest}'s (Gate A).
  */
@@ -125,28 +123,42 @@ public final class TravelEverywhereGameTest {
                 .thenSucceed();
     }
 
-    /** {@code /moddy rescue}: to the safe spot by his home, through the ring; the grace is his at once. */
-    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 300)
-    public static void aRescueRidesTheRing(GameTestHelper helper) {
-        ServerPlayer p = MockPlayerNetwork.asSurvival(MockPlayerNetwork.inLevel(helper, "gtrescuering"));
-        MockPlayerNetwork.afterTest(helper, () -> {
-            RespawnGuard.forgetForTest(p.getUUID());
-            MockPlayerNetwork.remove(p);
-        });
+    /**
+     * <b>A ready-made Go somewhere folds its own pillar into the ring</b>, as a typed take-me-to does: a served plan
+     * (a watch button, a saved or cached wish) that goes somewhere ({@code wishvisit}) runs while its pillar still
+     * stands, and the trip takes that pillar. He lands at the build.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 400)
+    public static void aServedGoSomewhereFoldsItsPillarIntoTheRing(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer p = MockPlayerNetwork.inLevel(helper, "gtservedgo");
+        MockPlayerNetwork.afterTest(helper, () -> MockPlayerNetwork.remove(p));
         BlockPos start = helper.absolutePos(new BlockPos(1, 2, 1));
-        BlockPos home = helper.absolutePos(new BlockPos(7, 2, 7));
         p.teleportTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
-        Bases mine = baseAt(p, home);
+        String build = TestIds.id("gt_served_go_");
+        BuildRegistry.putInMemoryForProbe(new BuildPlan(build, "Served Go Hut", List.of(
+                new BuildShape(BuildShape.Kind.BOX, 0, 0, 0, 1, 1, 1, "minecraft:stone", false))));
+        BlockPos hut = helper.absolutePos(new BlockPos(7, 2, 6));
+        BuildRegistry.rememberAnchor(build, hut.asLong(), level.dimension());
+        var w = com.moddingfromamod.wish.Wish.create("take me to my hut", com.moddingfromamod.wish.WishSource.PRESET,
+                System.currentTimeMillis(), p.getUUID(), p.getGameProfile().getName(),
+                level.dimension().location().toString(), p.getX(), p.getY(), p.getZ());
+        TravelRing.Trip before = TravelRing.lastTrip(p.getUUID());
         TravelRing.Trip[] trip = new TravelRing.Trip[1];
         helper.startSequence()
-                .thenExecute(() -> {
-                    helper.assertTrue(RespawnGuard.rescue(p, mine) == 1, Component.literal("the rescue refused"));
-                    helper.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE),
-                            Component.literal("the rescue's grace must be his while he waits in the ring"));
-                    trip[0] = setOff(helper, p, start, "rescue");
+                .thenExecute(() -> com.moddingfromamod.wish.WishExecutor.submit(p, w,
+                        new com.moddingfromamod.wish.CommandPlan(List.of(
+                                com.moddingfromamod.agent.tools.TakeMeToTool.VISIT + " " + build), "Off you go!", 1)))
+                .thenWaitUntil(() -> {
+                    TravelRing.Trip t = TravelRing.lastTrip(p.getUUID());
+                    helper.assertTrue(t != null && t != before, Component.literal("the served Go somewhere has not set off"));
+                    trip[0] = t;
                 })
+                .thenExecute(() -> helper.assertTrue(trip[0].ringed() && trip[0].foldedAPillar(),
+                        Component.literal("a served Go somewhere did not fold its pillar into the ring (ringed "
+                                + trip[0].ringed() + ", folded " + trip[0].foldedAPillar() + ")")))
                 .thenWaitUntil(() -> landed(helper, trip[0]))
-                .thenExecute(() -> wentWithBothRings(helper, p, trip[0], Vec3.atBottomCenterOf(home), "rescue"))
+                .thenExecute(() -> wentWithBothRings(helper, p, trip[0], Vec3.atBottomCenterOf(hut), "served go", true))
                 .thenWaitUntil(() -> over(helper, trip[0]))
                 .thenSucceed();
     }
@@ -180,7 +192,6 @@ public final class TravelEverywhereGameTest {
                     level.setBlockAndUpdate(pad.offset(dx, 0, dz), Blocks.AIR.defaultBlockState());
                 }
             }
-            RespawnGuard.forgetForTest(p.getUUID());
             p.setInvulnerable(false);
             MockPlayerNetwork.remove(p);
         });
@@ -202,11 +213,6 @@ public final class TravelEverywhereGameTest {
         atOnce(p, Vec3.atBottomCenterOf(home), "go home", wrong);
 
         p.teleportTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
-        BlockPos base = helper.absolutePos(new BlockPos(7, 2, 7));
-        RespawnGuard.rescue(p, baseAt(p, base));
-        atOnce(p, Vec3.atBottomCenterOf(base), "rescue", wrong);
-
-        p.teleportTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
         level.getServer().getCommands().performPrefixedCommand(
                 p.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "wishvisit " + build);
         atOnce(p, Vec3.atBottomCenterOf(hut), "wishvisit", wrong);
@@ -226,31 +232,6 @@ public final class TravelEverywhereGameTest {
                 anchor.getZ()));
         MockPlayerNetwork.afterTest(helper, () -> Marshal.global().finish(id));
         return run;
-    }
-
-    /** A base round {@code home}, his alone, as an island is. */
-    private static Bases baseAt(ServerPlayer him, BlockPos home) {
-        UUID owner = him.getUUID();
-        int x = home.getX(), y = home.getY(), z = home.getZ();
-        Base base = new Base(owner, Bases.OVERWORLD, x, y, z, y,
-                new Region(x - 48, x + 48, z - 48, z + 48), new Region(x - 40, x + 40, z - 40, z + 40));
-        return new Bases() {
-            @Override public String noun() {
-                return "island";
-            }
-
-            @Override public Base baseOf(UUID player) {
-                return owner.equals(player) ? base : null;
-            }
-
-            @Override public UUID ownerAt(String dimension, double px, double pz) {
-                return base.area().contains(px, pz) ? owner : null;
-            }
-
-            @Override public Bases.Pos positionOf(UUID player) {
-                return new Bases.Pos(Bases.OVERWORLD, him.getX(), him.getY(), him.getZ());
-            }
-        };
     }
 
     /** The trip just started: a ring trip under way, and he has not moved yet. */
@@ -276,6 +257,12 @@ public final class TravelEverywhereGameTest {
     /** He went, both rings were drawn whole in his own colour with no pillar folded, and he is where he was going. */
     private static void wentWithBothRings(GameTestHelper helper, ServerPlayer p, TravelRing.Trip t, Vec3 where,
                                           String what) {
+        wentWithBothRings(helper, p, t, where, what, false);
+    }
+
+    /** As above; {@code folded}: a wish's pillar folded into the departure ring (a served Go somewhere's). */
+    private static void wentWithBothRings(GameTestHelper helper, ServerPlayer p, TravelRing.Trip t, Vec3 where,
+                                          String what, boolean folded) {
         helper.assertTrue(t.outcome() == TravelRing.Outcome.WENT,
                 Component.literal(what + ": the trip ended " + t.outcome() + ": " + t.why()));
         helper.assertTrue(t.drawn() && t.departureDrawn() == TravelPlan.RING_SEGMENTS
@@ -285,8 +272,9 @@ public final class TravelEverywhereGameTest {
         helper.assertTrue(t.palette() == WishOrbs.paletteOf(p.getUUID()),
                 Component.literal(what + ": the ring is " + t.palette().name() + ", not his own "
                         + WishOrbs.paletteOf(p.getUUID()).name()));
-        helper.assertFalse(t.foldedAPillar(),
-                Component.literal(what + ": a wish's pillar was folded into a trip that is not the wish's own"));
+        helper.assertTrue(t.foldedAPillar() == folded, Component.literal(what + (folded
+                ? ": the wish's pillar was not folded into its ring"
+                : ": a wish's pillar was folded into a trip that is not the wish's own")));
         double d = p.position().distanceTo(where);
         helper.assertTrue(d <= 1.2, Component.literal(what + ": he is at " + p.position() + ", " + d + " from " + where));
     }

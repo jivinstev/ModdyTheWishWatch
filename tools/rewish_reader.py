@@ -48,6 +48,8 @@ CHANGE_CUES = {"make", "turn", "give", "change", "let", "can", "should", "needs"
 NEW_CUES = {"new", "like", "build", "summon", "spawn", "create"}
 UNDO = [("undo",), ("take", "it", "back"), ("take", "that", "back"), ("go", "back"), ("undo", "that"),
         ("never", "mind")]
+BACK = [("take", "me", "back"), ("bring", "me", "back"), ("send", "me", "back")]
+BACK_REST = {"to", "where", "i", "was", "were", "before", "please", "again", "there"}
 GO = [("take", "me", "to"), ("where", "is"), ("wheres",), ("show", "me"), ("go", "to"), ("bring", "me", "to"),
       ("teleport", "me", "to"), ("tp", "me", "to"), ("find",)]
 STOP_V = [("stop",), ("make", "it", "stop"), ("turn", "off"), ("end",)]
@@ -522,11 +524,13 @@ def read(wish, things, starters, last):
                    for i, t in enumerate(toks))
     referent = names if names else ([last] if pointing and last else [])
 
-    # ── a command: undo / go / stop, at the START of the wish ──
+    # ── a command: undo / back / go / stop, at the START of the wish ──
     if starts(toks, UNDO):
         rest = toks[starts(toks, UNDO):]
         if not rest or all(t in POINT | STOP | {"wish", "last"} for t in rest):
             return {**out, "intent": "command", "verb": "undo", "band": "SURE"}
+    if starts(toks, BACK) and all(t in BACK_REST for t in toks[starts(toks, BACK):]):
+        return {**out, "intent": "command", "verb": "back", "band": "SURE"}
     if starts(toks, GO):
         rest = toks[starts(toks, GO):]
         if rest and rest[0] not in {"make", "build", "get"} and names:

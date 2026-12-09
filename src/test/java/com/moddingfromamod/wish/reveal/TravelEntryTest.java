@@ -32,8 +32,9 @@ class TravelEntryTest {
     private static final Map<String, String> INSTANT = Map.of(
             "compat/Teleports.java", "the teleport itself",
             "wish/reveal/TravelRing.java", "the ring's own landing, and its kill switch",
-            "world/WorldModuleHost.java", "a respawn's correction to his home (vanilla's respawn, finished); "
-                    + "/moddy rescue goes through tripHome, with the ring",
+            "world/WorldModuleHost.java", "a respawn's correction to his home (vanilla's respawn, finished), and "
+                    + "Moddy's automatic save from a death loop (RespawnGuard.save -> goHome): neither is a trip he "
+                    + "asked for, so no ring; his way back (/moddy back) rides it",
             "vanilla/SafePlacement.java", "a nudge out of a wall or a build that landed on him (safety, a step away)",
             "event/EventAnnounce.java", "turns his camera where he stands (only a teleport carries a rotation)",
             "lite/WatchPinStage.java", "a film stage seats its camera player",

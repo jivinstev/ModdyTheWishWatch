@@ -638,8 +638,8 @@ public final class TakeMeToTool implements McpTool {
     /**
      * As above. The teleport goes through the Go somewhere ring ({@code TravelRing}), aimed again at {@code follow} (a
      * creature that walks) until he lands. With {@code trip} (a holder the tool reads, and waits on) it is the wish's
-     * own trip; without one (the {@code wishvisit} button, on the server thread) the trip is under way when this
-     * returns, with no wish's pillar to fold.
+     * own trip; without one ({@code wishvisit}, on the server thread) the trip is under way when this returns, and
+     * folds the pillar of the served wish running it, if any.
      */
     static Went take(net.minecraft.server.MinecraftServer server, ServerPlayer p, Artifact a,
                      TravelRing.Trip[] trip, net.minecraft.world.entity.Entity follow) {
@@ -675,8 +675,11 @@ public final class TakeMeToTool implements McpTool {
         BlockPos from = p.blockPosition();
         TravelRing.Target target = TravelRing.Target.at(level == null ? p.level() : level, at.getX() + 0.5, at.getY(),
                 at.getZ() + 0.5, p.getYRot(), p.getXRot()).following(follow);
-        // the tool's trip is its wish's (the pillar folds into the ring); a wishvisit button's has no wish of its own
-        TravelRing.Trip t = TravelRing.go(p, trip != null ? target.thisWish() : target);
+        // The tool's trip is its wish's (the pillar folds into the ring). A wishvisit run by a ready-made Go somewhere
+        // (a watch button, a saved or served wish: ServedFanfare runs its plan while its pillar still stands) is that
+        // served wish's, and folds its pillar the same way; typed by hand it has no wish.
+        TravelRing.Trip t = TravelRing.go(p, trip != null ? target.thisWish()
+                : target.ofWish(com.moddingfromamod.wish.WishProgress.servedWish()));
         if (trip != null) {
             trip[0] = t;
         }
