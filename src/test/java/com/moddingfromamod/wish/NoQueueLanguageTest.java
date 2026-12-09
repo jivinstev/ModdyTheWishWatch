@@ -40,6 +40,7 @@ class NoQueueLanguageTest {
             "src/main/java/com/moddingfromamod/wish/WishFeedback.java",
             "src/main/java/com/moddingfromamod/agent/tools/AskWhichTool.java",
             "src/main/java/com/moddingfromamod/wish/WishGo.java",
+            "src/main/java/com/moddingfromamod/wish/reveal/TravelRing.java",   //: an unsafe landing kept him here
             "src/main/java/com/moddingfromamod/wish/GuidePages.java",
             "src/main/java/com/moddingfromamod/wish/WishHotbar.java",   //: the hotbar proxy's lines
             "src/main/java/com/moddingfromamod/wish/RuleSwitch.java",   //: a rule's lamp switched (#203 step 4)
