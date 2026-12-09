@@ -60,7 +60,8 @@ import org.slf4j.LoggerFactory;
  *   <li><b>a moving target</b> (another player, a creature of his): aimed again every step and at the landing, behind
  *   it, so he lands beside where it is then; the arrival ring follows it;</li>
  *   <li><b>an unsafe landing</b> (in a wall, in lava, head under water, on fire or magma, over the void): the nearest
- *   safe spot within {@link TravelPlan#SEARCH_RADIUS}; none, and he is not moved and is told why. A long drop with
+ *   safe spot within {@link TravelPlan#SEARCH_RADIUS}, then a wider look ({@link TravelPlan#WIDE_RADIUS} sideways,
+ *   {@link TravelPlan#WIDE_HEIGHT} up or down); none, and he is not moved and is told why. A long drop with
  *   ground below lands him with a short slow fall;</li>
  *   <li><b>he leaves, dies or changes dimension mid-trip</b>: the trip is called off and both rings go;</li>
  *   <li><b>the server stops</b>: every trip is called off and its displays removed.</li>
@@ -535,13 +536,23 @@ public final class TravelRing {
         BlockPos at = want;
         TravelPlan.Landing judged = judge(t.to, want);
         if (judged == TravelPlan.Landing.UNSAFE) {
+            LOGGER.info("[travel] {}'s landing {} in {} is not safe (feet {}, head {}, below {}); looking near it",
+                    p.getScoreboardName(), want.toShortString(), t.to.dimension().location(),
+                    t.to.getBlockState(want).getBlock(), t.to.getBlockState(want.above()).getBlock(),
+                    t.to.getBlockState(want.below()).getBlock());
             at = null;
-            for (int[] o : TravelPlan.searchOrder(TravelPlan.SEARCH_RADIUS)) {
-                BlockPos c = want.offset(o[0], o[1], o[2]);
-                TravelPlan.Landing j = judge(t.to, c);
-                if (j != TravelPlan.Landing.UNSAFE) {
-                    at = c;
-                    judged = j;
+            for (List<int[]> order : List.of(TravelPlan.searchOrder(TravelPlan.SEARCH_RADIUS),
+                    TravelPlan.wideSearchOrder())) {
+                for (int[] o : order) {
+                    BlockPos c = want.offset(o[0], o[1], o[2]);
+                    TravelPlan.Landing j = judge(t.to, c);
+                    if (j != TravelPlan.Landing.UNSAFE) {
+                        at = c;
+                        judged = j;
+                        break;
+                    }
+                }
+                if (at != null) {
                     break;
                 }
             }

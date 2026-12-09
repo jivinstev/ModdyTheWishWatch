@@ -44,9 +44,10 @@ public final class TravelRingGameTest {
     /**
      * The video's trip, through the real Builder make and {@code take_me_to}: the Overworld to the End and back. Each
      * end is drawn whole in its own dimension (the departure ring where he stood, the arrival ring at the landing), he
-     * stands on the End's platform, and both rings are gone after each trip.
+     * stands on the End's platform, and both rings are gone after each trip. Its own batch: the other trips of this class
+     * at once would hold most of the shared display budget, and a ring with no room is (rightly) not drawn.
      */
-    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 60000)
+    @GameTest(template = "empty_test", batch = "travelRingEnd", timeoutTicks = 60000)
     public static void toTheEndAndBackEachEndIsWholeInItsOwnDimension(GameTestHelper helper) {
         BuilderAllowlist allow = BuilderAllowlist.REVIEWED;
         ServerPlayer p = com.moddingfromamod.testing.MockPlayerNetwork.inLevel(helper, "gtring");
@@ -186,8 +187,8 @@ public final class TravelRingGameTest {
     }
 
     /**
-     * A landing inside a wall is moved to the nearest safe spot; one where nothing within reach is safe (the whole plot
-     * filled with stone) does not move him at all, says so, and leaves nothing behind.
+     * A landing inside a wall is moved to the nearest safe spot; one where nothing within reach is safe (far over the
+     * top of the world) does not move him at all, says so, and leaves nothing behind.
      */
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 400)
     public static void anUnsafeLandingIsMovedToSafetyOrNotTakenAtAll(GameTestHelper helper) {
@@ -203,7 +204,6 @@ public final class TravelRingGameTest {
             level.setBlockAndUpdate(wall.above(), Blocks.AIR.defaultBlockState());
         });
         TravelRing.Trip[] trip = new TravelRing.Trip[2];
-        BlockPos[] box = new BlockPos[2];
         helper.startSequence()
                 .thenExecute(() -> trip[0] = TravelRing.go(p, level, wall.getX() + 0.5, wall.getY(), wall.getZ() + 0.5,
                         0f, 0f))
@@ -219,24 +219,17 @@ public final class TravelRingGameTest {
                     helper.assertTrue(f.distManhattan(wall) <= 3 * TravelPlan.SEARCH_RADIUS,
                             Component.literal("he was put far from where he was aimed: " + f.toShortString()));
                 })
-                // nowhere within reach is safe: fill a box of stone the search cannot get out of
+                // nowhere within reach is safe: aimed far over the top of the world, with nothing to stand on
                 .thenExecute(() -> {
-                    BlockPos c = helper.absolutePos(new BlockPos(4, 4, 4)).offset(0, 40, 0);
-                    box[0] = c.offset(-TravelPlan.SEARCH_RADIUS, -TravelPlan.SEARCH_RADIUS, -TravelPlan.SEARCH_RADIUS);
-                    box[1] = c.offset(TravelPlan.SEARCH_RADIUS, TravelPlan.SEARCH_RADIUS + 1, TravelPlan.SEARCH_RADIUS);
-                    BlockPos.betweenClosed(box[0], box[1]).forEach(b ->
-                            level.setBlock(b, Blocks.STONE.defaultBlockState(), 2));
-                    com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () ->
-                            BlockPos.betweenClosed(box[0], box[1]).forEach(b ->
-                                    level.setBlock(b, Blocks.AIR.defaultBlockState(), 2)));
                     p.teleportTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
-                    trip[1] = TravelRing.go(p, level, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0f, 0f);
+                    int y = level.getMaxY() + 2 * TravelPlan.WIDE_HEIGHT + 8;
+                    trip[1] = TravelRing.go(p, level, wall.getX() + 0.5, y, wall.getZ() + 0.5, 0f, 0f);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(trip[1].outcome() != TravelRing.Outcome.TRAVELLING,
                         Component.literal("still travelling")))
                 .thenExecute(() -> {
                     helper.assertTrue(trip[1].outcome() == TravelRing.Outcome.STAYED_UNSAFE,
-                            Component.literal("inside solid stone: " + trip[1].outcome()));
+                            Component.literal("over the top of the world: " + trip[1].outcome()));
                     helper.assertTrue(p.blockPosition().equals(start),
                             Component.literal("he was moved though nowhere was safe: " + p.blockPosition().toShortString()));
                 })

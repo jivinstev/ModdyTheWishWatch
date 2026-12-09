@@ -102,4 +102,20 @@ class TravelPlanTest {
         int[] first = order.get(0);
         assertEquals(0, first[1], "sideways before up or down");
     }
+
+    @Test
+    void theWiderLookStartsWhereTheFirstEndsAndPrefersALittleHigher() {
+        List<int[]> wide = TravelPlan.wideSearchOrder();
+        for (int[] o : wide) {
+            int d = Math.max(Math.max(Math.abs(o[0]), Math.abs(o[2])), Math.abs(o[1]));
+            assertTrue(d > TravelPlan.SEARCH_RADIUS, "never a spot the first search tried");
+            assertTrue(Math.abs(o[0]) <= TravelPlan.WIDE_RADIUS && Math.abs(o[1]) <= TravelPlan.WIDE_HEIGHT);
+        }
+        int[] first = wide.get(0);
+        assertEquals(0, first[0]);
+        assertEquals(0, first[2]);
+        assertEquals(TravelPlan.SEARCH_RADIUS + 1, first[1], "straight up, one past the first search, comes first");
+        int all = (2 * TravelPlan.WIDE_RADIUS + 1) * (2 * TravelPlan.WIDE_RADIUS + 1) * (2 * TravelPlan.WIDE_HEIGHT + 1);
+        assertEquals(all - 9 * 9 * 9, wide.size());
+    }
 }

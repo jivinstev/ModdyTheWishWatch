@@ -135,6 +135,38 @@ public final class TravelPlan {
     /** How far the search for a safe spot reaches round an unsafe one, sideways and up or down. */
     public static final int SEARCH_RADIUS = 4;
 
+    /** The second, wider look when nothing within {@link #SEARCH_RADIUS} is safe: this far sideways... */
+    public static final int WIDE_RADIUS = 8;
+    /** ...and this far up or down (a landing inside rock often has a cave or the open air a little above it). */
+    public static final int WIDE_HEIGHT = 16;
+
+    private static final List<int[]> WIDE = wide();
+
+    /**
+     * Offsets {dx, dy, dz} for the wider look, outside the first search's cube: nearest first, a step up or down
+     * counting half a step sideways (he would rather land a little higher than far away).
+     */
+    public static List<int[]> wideSearchOrder() {
+        return WIDE;
+    }
+
+    private static List<int[]> wide() {
+        List<int[]> out = new ArrayList<>();
+        for (int dx = -WIDE_RADIUS; dx <= WIDE_RADIUS; dx++) {
+            for (int dz = -WIDE_RADIUS; dz <= WIDE_RADIUS; dz++) {
+                for (int dy = -WIDE_HEIGHT; dy <= WIDE_HEIGHT; dy++) {
+                    if (Math.max(Math.max(Math.abs(dx), Math.abs(dz)), Math.abs(dy)) <= SEARCH_RADIUS) {
+                        continue;
+                    }
+                    out.add(new int[]{dx, dy, dz});
+                }
+            }
+        }
+        out.sort(java.util.Comparator.comparingDouble((int[] o) -> o[0] * o[0] + o[2] * o[2] + o[1] * o[1] / 4.0)
+                .thenComparingInt(o -> -o[1]));
+        return java.util.Collections.unmodifiableList(out);
+    }
+
     /**
      * Offsets {dx, dy, dz} to try round an unsafe landing, nearest first (sideways before up and down at the same
      * distance, up before down), never the spot itself.
