@@ -221,6 +221,21 @@ public final class WishOrbs {
         return false;
     }
 
+    /** Where an evolved pillar stands: its world and its foot. */
+    record Standing(ServerLevel level, double x, double foot, double z) {
+    }
+
+    /** The evolved pillars standing now (a creature that stands up under one waits, unseen, for its handoff). */
+    static java.util.List<Standing> standing() {
+        java.util.List<Standing> out = new java.util.ArrayList<>();
+        for (Orb o : ORBS.values()) {
+            if (o.evolved() && o.shown()) {
+                out.add(new Standing(o.level, o.x, o.foot(), o.z));
+            }
+        }
+        return out;
+    }
+
     public static PillarPalette paletteOf(UUID player) {
         return SLOTS.paletteOf(player);
     }

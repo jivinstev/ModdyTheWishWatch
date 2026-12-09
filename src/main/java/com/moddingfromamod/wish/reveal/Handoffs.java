@@ -1,7 +1,6 @@
 package com.moddingfromamod.wish.reveal;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -12,7 +11,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -21,9 +19,9 @@ import org.joml.Vector3f;
  * the pillar stands again where it was, a white flash and a flare ({@link PillarLook#COMMIT_TICKS}), the colour still
  * the wisher's. Then the KIND shows in the handoff's shape, and the pillar becomes the reveal's origin:
  * <ul>
- *   <li>{@link Assemble} (creature): the column breaks into shards that fly out into an orbit; the creature's parts
- *   orbit with them and lock together, and the creature is shown (a real vanilla mob, built from its own parts, takes
- *   over with its own AI);</li>
+ *   <li>{@link Assemble} (creature): the column breaks into shards that fly out into an orbit and close in; a Moddy
+ *   creature's own parts orbit with them and lock on one by one, and its name shows as a title; then the creature is
+ *   shown (a real vanilla mob takes over with its own AI);</li>
  *   <li>{@link ItemPop} (item): the column shrinks to a point, the item pops out, spins once with its glint, and is
  *   given;</li>
  *   <li>{@link Blueprint} (build): the column sinks, a ring spreads to the build's edge and becomes the blueprint grid,
@@ -168,40 +166,26 @@ final class Handoffs {
     // ---- creature ----------------------------------------------------------------------------------------------
 
     /**
-     * Creature: shards fly out of the column into an orbit; the creature's own parts orbit with them, close in and lock;
-     * the creature is shown at {@link PillarLook#CREATURE_LOCK}. A real mob summoned for the wish was hidden on arrival
-     * ({@link SummonWatch}) and takes over here with its own AI; one that arrives mid-orbit (a served wish's commands
-     * run at the climax) is attached and shown at the lock too. A vanilla mob with a known recipe (a snow golem: two
-     * snow blocks and a carved pumpkin) is built from those; a Moddy creature from the blocks of its own model; anything
-     * else from the shards alone.
+     * Creature: shards fly out of the column into an orbit and close in; the creature is shown at the lock. A Moddy
+     * creature (a rig: a sculpt, an Apprentice body) is built from its own parts ({@link RigAssembly}): they appear
+     * round the spot, orbit with the shards and lock on one by one, then its name shows as a title and it comes to
+     * life. A real vanilla mob summoned for the wish is hidden on arrival ({@link SummonWatch}) and takes over at the
+     * lock with its own AI; one that arrives mid-orbit (a served wish's commands run at the climax) is attached and
+     * shown at the lock too. Every creature gets this same handoff: there is no special case for any kind of mob.
      */
     static final class Assemble extends Handoff {
-        /** One mob's parts: the block, where it ends up (above the mob's feet), and its size there. */
-        record Part(String blockId, BlockState state, double up, float size) {
-        }
-
         final List<Entity> shards = new ArrayList<>();
-        /** Per mob slot, its parts' displays and their final shape. */
-        final List<List<Entity>> slotParts = new ArrayList<>();
-        final List<List<Part>> slotShape = new ArrayList<>();
         /** The real mobs to show at the lock (attached as they arrive). */
         final List<Entity> mobs = new ArrayList<>();
-        final List<String> types;
+        final RigAssembly rigs;
         boolean locked;
 
-        Assemble(ServerLevel level, String tag, PillarPalette pal, double[] foot, List<Entity> arrived, List<String> types) {
+        Assemble(ServerLevel level, String tag, PillarPalette pal, double[] foot, List<Entity> arrived) {
             super(level, tag, pal, foot);
             if (arrived != null) {
                 mobs.addAll(arrived);
             }
-            List<String> t = new ArrayList<>();
-            for (Entity m : mobs) {
-                t.add(Fx.typeId(m));
-            }
-            if (t.isEmpty() && types != null) {
-                t.addAll(types);
-            }
-            this.types = t;
+            this.rigs = new RigAssembly(level, fx, fy, fz, this::p);
         }
 
         /** A mob arrived for this wish mid-handoff: shown at the lock, or at once when the lock has passed. */
@@ -217,81 +201,32 @@ final class Handoffs {
             return locked;
         }
 
-        /** The parts a vanilla mob is built from, by its id; empty when it has no recipe. */
-        static List<Part> recipe(String typeId) {
-            return switch (typeId == null ? "" : typeId) {
-                case "minecraft:snow_golem" -> List.of(
-                        new Part("minecraft:snow_block", null, 0.40, 0.80f),
-                        new Part("minecraft:snow_block", null, 1.02, 0.62f),
-                        new Part("minecraft:carved_pumpkin", null, 1.55, 0.55f));
-                case "minecraft:iron_golem" -> List.of(
-                        new Part("minecraft:iron_block", null, 0.45, 0.70f),
-                        new Part("minecraft:iron_block", null, 1.35, 1.00f),
-                        new Part("minecraft:carved_pumpkin", null, 2.30, 0.55f));
-                default -> List.of();
-            };
+        /** The rigs being built (tests). */
+        RigAssembly rigs() {
+            return rigs;
         }
 
-        private List<Part> sampledParts() {
-            LinkedHashSet<BlockState> states = new LinkedHashSet<>();
-            var box = new net.minecraft.world.phys.AABB(fx - 3.5, fy - 0.5, fz - 3.5, fx + 3.5, fy + 5, fz + 3.5);
-            for (var d : level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class, box)) {
-                if (Fx.has(d, Fx.TAG)) {
-                    continue;
-                }
-                BlockState s = Fx.shownState(d);
-                if (s != null && !s.isAir()) {
-                    states.add(s);
-                }
-                if (states.size() >= 6) {
-                    break;
-                }
-            }
-            List<Part> out = new ArrayList<>();
-            int i = 0;
-            for (BlockState s : states) {
-                out.add(new Part(null, s, 0.6 + 0.35 * i++, 0.45f));
-            }
-            return out;
+        /** The age the creatures are shown at: a rig's own finish when one is being built, else the shards' lock. */
+        int lockAge() {
+            return rigs.any() ? PillarLook.COMMIT_TICKS + rigs.done() : PillarLook.CREATURE_LOCK;
         }
 
-        private void build() {
-            int slots = Math.min(PillarLook.MAX_ASSEMBLED, Math.max(1, types.size()));
-            for (int s = 0; s < slots; s++) {
-                List<Part> shape = s < types.size() ? recipe(types.get(s)) : List.of();
-                if (shape.isEmpty() && s == 0) {
-                    shape = sampledParts();
-                }
-                List<Entity> ds = new ArrayList<>();
-                for (Part pt : shape) {
-                    Entity e = pt.blockId() != null
-                            ? keep(Fx.glowBlock(level, pt.blockId(), fx, fy, fz, Fx.FAR, tag, -1))
-                            : keep(Fx.stateBlock(level, pt.state(), fx, fy, fz, Fx.FAR, tag));
-                    ds.add(e);
-                }
-                slotParts.add(ds);
-                slotShape.add(shape);
+        /** The shards' clock: stretched to end on the lock however long it is. */
+        private double shardAge(int age) {
+            int lock = lockAge();
+            if (lock == PillarLook.CREATURE_LOCK || age <= PillarLook.COMMIT_TICKS) {
+                return age;
             }
-            for (int i = 0; i < PillarLook.SHARDS; i++) {
-                Entity sh = glass(fx, fy + 1 + i * 1.7, fz);
-                Fx.cube(sh, 0.5f, 0.5f, 0.5f, new Quaternionf(), 0);
-                shards.add(sh);
-            }
-        }
-
-        /** Where slot {@code s}'s mob stands now: its own feet once it is here, else the spot. */
-        private double[] feetOf(int s) {
-            if (s < mobs.size() && mobs.get(s) != null && !mobs.get(s).isRemoved()) {
-                Entity m = mobs.get(s);
-                return new double[]{m.getX(), m.getY(), m.getZ()};
-            }
-            double off = s == 0 ? 0 : 1.6;
-            double a = s * 2.1;
-            return new double[]{fx + Math.cos(a) * off, fy, fz + Math.sin(a) * off};
+            return PillarLook.COMMIT_TICKS + (age - PillarLook.COMMIT_TICKS)
+                    * (double) (PillarLook.CREATURE_LOCK - PillarLook.COMMIT_TICKS) / (lock - PillarLook.COMMIT_TICKS);
         }
 
         @Override
         boolean step(int age) {
+            // a rig that stands up before any part can lock is built; the commit hides its parts first
+            if (!locked && age < PillarLook.COMMIT_TICKS + AssemblyPlan.FIRST_LOCK_FROM) {
+                rigs.claim();
+            }
             if (age < PillarLook.COMMIT_TICKS) {
                 commit(age);
                 return false;
@@ -299,70 +234,43 @@ final class Handoffs {
             if (age == PillarLook.COMMIT_TICKS) {
                 drop(column);
                 drop(core);
-                build();
+                for (int i = 0; i < PillarLook.SHARDS; i++) {
+                    Entity sh = glass(fx, fy + 1 + i * 1.7, fz);
+                    Fx.cube(sh, 0.5f, 0.5f, 0.5f, new Quaternionf(), 0);
+                    shards.add(sh);
+                }
                 level.playSound(null, fx, fy, fz, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 3f, 0.8f);
                 level.playSound(null, fx, fy, fz, SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.PLAYERS, 2f, 1.2f);
             }
-            if (age < PillarLook.CREATURE_LOCK) {
+            int lockAt = lockAge();
+            if (age < lockAt) {
+                if (rigs.any()) {
+                    rigs.step(age - PillarLook.COMMIT_TICKS + 1);
+                }
+                double sa = shardAge(age);
                 double t;
                 // shards: out of the column into the orbit, round, then in to the middle
                 for (int i = 0; i < shards.size(); i++) {
-                    double a = Math.PI * 2 * i / shards.size() + age * 0.22;
+                    double a = Math.PI * 2 * i / shards.size() + sa * 0.22;
                     double r, y;
-                    if (age < PillarLook.CREATURE_ORBIT) {
-                        t = (age - PillarLook.COMMIT_TICKS) / (double) (PillarLook.CREATURE_ORBIT - PillarLook.COMMIT_TICKS);
+                    if (sa < PillarLook.CREATURE_ORBIT) {
+                        t = (sa - PillarLook.COMMIT_TICKS) / (double) (PillarLook.CREATURE_ORBIT - PillarLook.COMMIT_TICKS);
                         r = 3 * ease(t);
                         y = fy + (1 + i * 1.7) * (1 - t) + 1.5 * t;
-                    } else if (age < PillarLook.CREATURE_CLOSE) {
-                        t = (age - PillarLook.CREATURE_ORBIT) / (double) (PillarLook.CREATURE_CLOSE - PillarLook.CREATURE_ORBIT);
+                    } else if (sa < PillarLook.CREATURE_CLOSE) {
+                        t = (sa - PillarLook.CREATURE_ORBIT) / (double) (PillarLook.CREATURE_CLOSE - PillarLook.CREATURE_ORBIT);
                         r = 3 - 1.4 * t;
-                        y = fy + 1.5 + 0.3 * Math.sin(age * 0.3 + i);
+                        y = fy + 1.5 + 0.3 * Math.sin(sa * 0.3 + i);
                     } else {
-                        t = (age - PillarLook.CREATURE_CLOSE) / (double) (PillarLook.CREATURE_LOCK - PillarLook.CREATURE_CLOSE);
+                        t = (sa - PillarLook.CREATURE_CLOSE) / (double) (PillarLook.CREATURE_LOCK - PillarLook.CREATURE_CLOSE);
                         r = 1.6 * (1 - ease(t));
                         y = fy + 1.5 - 0.5 * t;
                     }
                     Entity sh = shards.get(i);
                     if (sh != null) {
                         sh.snapTo(fx + Math.cos(a) * r, y, fz + Math.sin(a) * r, 0f, 0f);
-                        float s = (float) (age < PillarLook.CREATURE_CLOSE ? 0.5 : 0.5 * (1 - t) + 0.05);
-                        Fx.cube(sh, s, s, s, new Quaternionf().rotationXYZ(age * 0.3f, age * 0.2f + i, 0), 2);
-                    }
-                }
-                // parts: grow into the orbit, round, then each to its place on its mob, which then locks
-                for (int s = 0; s < slotParts.size(); s++) {
-                    List<Entity> ds = slotParts.get(s);
-                    List<Part> shape = slotShape.get(s);
-                    double[] feet = feetOf(s);
-                    for (int k = 0; k < ds.size(); k++) {
-                        Entity e = ds.get(k);
-                        if (e == null) {
-                            continue;
-                        }
-                        Part pt = shape.get(k);
-                        double a = Math.PI * 2 * (k + s * 0.5) / Math.max(1, ds.size()) - age * 0.25;
-                        double ox, oy, oz;
-                        float size;
-                        if (age < PillarLook.CREATURE_CLOSE) {
-                            double grow = Math.min(1, (age - PillarLook.COMMIT_TICKS) / 6.0);
-                            double r = 2.2 - 1.0 * Math.max(0, (age - PillarLook.CREATURE_ORBIT)
-                                    / (double) (PillarLook.CREATURE_CLOSE - PillarLook.CREATURE_ORBIT));
-                            ox = fx + Math.cos(a) * r;
-                            oz = fz + Math.sin(a) * r;
-                            oy = fy + 1.2 + 0.4 * k + 0.25 * Math.sin(age * 0.25 + k);
-                            size = (float) (pt.size() * grow);
-                        } else {
-                            double u = ease((age - PillarLook.CREATURE_CLOSE)
-                                    / (double) (PillarLook.CREATURE_LOCK - PillarLook.CREATURE_CLOSE));
-                            double r = 1.2 * (1 - u);
-                            ox = feet[0] + Math.cos(a) * r;
-                            oz = feet[2] + Math.sin(a) * r;
-                            oy = feet[1] + pt.up() * u + (1.2 + 0.4 * k) * (1 - u);
-                            size = pt.size();
-                        }
-                        e.snapTo(ox, oy, oz, 0f, 0f);
-                        float spin = age < PillarLook.CREATURE_CLOSE ? age * 0.2f : 0f;
-                        Fx.cube(e, size, size, size, new Quaternionf().rotationY(spin), 2);
+                        float s = (float) (sa < PillarLook.CREATURE_CLOSE ? 0.5 : 0.5 * (1 - t) + 0.05);
+                        Fx.cube(sh, s, s, s, new Quaternionf().rotationXYZ((float) (sa * 0.3), (float) (sa * 0.2 + i), 0), 2);
                     }
                 }
                 if (age % 3 == 0) {
@@ -371,20 +279,20 @@ final class Handoffs {
                 }
                 return false;
             }
-            if (age == PillarLook.CREATURE_LOCK) {
+            if (age == lockAt) {
                 locked = true;
                 for (Entity e : new ArrayList<>(parts)) {
                     drop(e);
                 }
                 shards.clear();
-                slotParts.clear();
                 Fx.flash(level, fx, fy + 1, fz, 1, 0.5);
                 Fx.particles(level, ParticleTypes.TOTEM_OF_UNDYING, fx, fy + 1, fz, p(40), 1.2, 1.2, 1.2, 0.3);
                 Fx.dust(level, pal.halo(), 1.5f, fx, fy + 1, fz, p(8), 0.8, 0.8, 0.8);
                 level.playSound(null, fx, fy, fz, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 2f, 1.2f);
+                rigs.finish();
                 showMobs();
             }
-            return age >= PillarLook.CREATURE_TICKS;
+            return age >= lockAt + (PillarLook.CREATURE_TICKS - PillarLook.CREATURE_LOCK);
         }
 
         private void showMobs() {
@@ -396,6 +304,7 @@ final class Handoffs {
         @Override
         void end() {
             locked = true;
+            rigs.end();         // whatever ended it, every part of a rig is back where it stands and the rig is let go
             showMobs();         // whatever ended it, a hidden mob is never left hidden
             SummonWatch.disarm(wishId);
             super.end();

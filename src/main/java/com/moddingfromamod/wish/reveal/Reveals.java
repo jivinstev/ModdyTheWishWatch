@@ -602,8 +602,7 @@ public final class Reveals {
             Anim h = switch (look) {
                 case CREATURE -> {
                     List<Entity> came = wishId == null ? null : ARRIVED.remove(wishId);
-                    yield new Handoffs.Assemble(level, tag, pal, foot, came,
-                            came == null || came.isEmpty() ? SummonWatch.expected(wishId) : null);
+                    yield new Handoffs.Assemble(level, tag, pal, foot, came);
                 }
                 case ITEM -> new Handoffs.ItemPop(level, tag, pal, foot, player, stack, takeHeld(wishId));
                 case EVENT -> new Handoffs.Bolt(level, tag, pal, foot);

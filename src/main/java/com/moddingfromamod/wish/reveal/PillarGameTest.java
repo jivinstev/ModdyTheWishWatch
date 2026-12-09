@@ -573,15 +573,16 @@ public final class PillarGameTest {
         helper.succeed();
     }
 
-    // ---- the vanilla snow golem --------------------------------------------------------------------------------
+    // ---- a summoned vanilla mob --------------------------------------------------------------------------------
 
     /**
-     * The Apprentice's snow golems: the real {@code minecraft:snow_golem} its make summons is hidden as it
-     * arrives, assembled in front of him from two snow blocks and a carved pumpkin, and shown at the lock with its own
-     * AI. Nothing of the handoff is left, and the golem is never left hidden.
+     * A vanilla mob a wish summons gets the plain handoff, the same for every kind: it is hidden as it arrives, the
+     * pillar's shards orbit and close in, and the real mob is shown at the lock with its own AI. A snow golem, which
+     * once had a hand-written recipe of snow blocks and a pumpkin, gets no parts at all: there is no special case for
+     * any mob. Nothing of the handoff is left, and the mob is never left hidden.
      */
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 100)
-    public static void aSnowGolemIsBuiltFromItsPartsThenTheRealOneTakesOver(GameTestHelper helper) {
+    public static void aSummonedMobGetsThePlainShardsThenTheRealOneTakesOver(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         UUID owner = UUID.randomUUID(), wish = UUID.randomUUID();
         double[] c = at(helper, 3, 1, 3);
@@ -625,8 +626,10 @@ public final class PillarGameTest {
             }
         }
         helper.assertTrue(hiddenUntilLock, Component.literal("the real golem showed before its parts locked"));
-        helper.assertTrue(snow == 2 && pumpkin == 1,
-                Component.literal("a snow golem is two snow blocks and a carved pumpkin; saw " + snow + " and " + pumpkin));
+        helper.assertTrue(snow == 0 && pumpkin == 0,
+                Component.literal("a summoned mob was built from a hand-written recipe: " + snow + " snow blocks and "
+                        + pumpkin + " pumpkins"));
+        helper.assertTrue(peak > 0, Component.literal("the summoned mob had no handoff at all"));
         helper.assertTrue(peak <= PillarLook.MAX_HANDOFF_DISPLAYS, Component.literal("over the budget: " + peak));
         helper.assertTrue(!golem[0].isInvisible() && !((Mob) golem[0]).isNoAi() && !SummonWatch.hidden(golem[0])
                         && !((Mob) golem[0]).hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY),
@@ -640,11 +643,11 @@ public final class PillarGameTest {
 
     /**
      * The same, end to end through a served wish (a watch button, a staged film wish): its plan's
-     * {@code summon minecraft:snow_golem} runs at the reveal's climax, the golem is hidden as it arrives, built from its
-     * parts in the running handoff, and shown at the lock with its AI. Nothing of the handoff is left.
+     * {@code summon minecraft:snow_golem} runs at the reveal's climax, the golem is hidden as it arrives, the handoff's
+     * shards orbit with no parts of any recipe, and it is shown at the lock with its AI. Nothing of the handoff is left.
      */
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 400)
-    public static void aServedSnowGolemIsBuiltFromItsPartsThenTakesOver(GameTestHelper helper) {
+    public static void aServedSummonedMobGetsThePlainShardsThenTakesOver(GameTestHelper helper) {
         if (!PillarLook.evolved()) {
             helper.succeed();      // the classic pillar hides and assembles nothing (by design)
             return;
@@ -660,7 +663,7 @@ public final class PillarGameTest {
                 child.getGameProfile().getName(), level.dimension().location().toString(),
                 child.getX(), child.getY(), child.getZ());
         Mob[] golem = new Mob[1];
-        boolean[] sawHidden = new boolean[1], sawParts = new boolean[1];
+        boolean[] sawHidden = new boolean[1], sawShards = new boolean[1], sawRecipe = new boolean[1];
         MockPlayerNetwork.afterTest(helper, () -> {
             if (golem[0] != null) {
                 golem[0].discard();
@@ -680,14 +683,18 @@ public final class PillarGameTest {
                     sawHidden[0] |= SummonWatch.hidden(m);
                 }
             }
-            sawParts[0] |= showing(level, w.id(), "minecraft:carved_pumpkin") > 0;
+            sawShards[0] |= Fx.count(level, Fx.wishTag(w.id())) > 0;
+            sawRecipe[0] |= showing(level, w.id(), "minecraft:carved_pumpkin") > 0
+                    || showing(level, w.id(), "minecraft:snow_block") > 0;
         });
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(golem[0] != null && sawParts[0] && !SummonWatch.hidden(golem[0])
+                .thenWaitUntil(() -> helper.assertTrue(golem[0] != null && sawShards[0] && !SummonWatch.hidden(golem[0])
                                 && Fx.count(level, Fx.wishTag(w.id())) == 0,
-                        Component.literal("the served snow golem was never built and shown: golem " + (golem[0] != null)
-                                + ", parts " + sawParts[0] + ", displays " + Fx.count(level, Fx.wishTag(w.id())))))
+                        Component.literal("the served snow golem never had its handoff and was shown: golem "
+                                + (golem[0] != null) + ", shards " + sawShards[0] + ", displays "
+                                + Fx.count(level, Fx.wishTag(w.id())))))
                 .thenExecute(() -> {
+                    helper.assertTrue(!sawRecipe[0], Component.literal("the served golem was built from a recipe"));
                     helper.assertTrue(sawHidden[0], Component.literal("the served golem was never hidden for its assembly"));
                     helper.assertTrue(!golem[0].isNoAi() && !golem[0].isInvisible() && golem[0].isAlive(),
                             Component.literal("the served golem did not take over with its own AI"));
