@@ -113,30 +113,62 @@ public final class WishGo {
         if (player == null || thingId == null || thingId.isBlank()) {
             return Result.NOTHING_TO_SEE;
         }
-        var place = com.moddingfromamod.place.PlaceFinder.find(player.getServer(), player, thingId + ":front", "front");
-        if (!place.ok()) {
+        Optional<Arrival> arrival = thingLanding(player, thingId);
+        if (arrival.isEmpty()) {
             return Result.NO_SUCH_WISH;
         }
-        BlockPos at = place.block();
-        land(player, place.level(), at.getX(), at.getY(), at.getZ(), name == null ? "" : name, "thing " + thingId);
+        land(player, arrival.get(), name == null ? "" : name, "thing " + thingId);
         return Result.WENT;
     }
 
+    /** Where a trip puts him down: the level, his feet, and which way he faces (toward the thing). */
+    public record Arrival(ServerLevel level, double x, int y, double z, float yaw, float pitch) {
+    }
+
     /**
-     * Put him down beside a spot: the stand-off, a surface under his feet, then the trip (the Go somewhere ring,
-     * {@link com.moddingfromamod.wish.reveal.TravelRing}); once he is there, the arrival grace and the way home. The
-     * pad and the cleared head-room are made before he sets off, so the ring's landing check finds them.
+     * <b>Where a trip to one of his things puts him down</b>: its front, found the one way the game finds a named thing
+     * ({@code place/PlaceFinder}, {@code <thing>:front}), then {@link #beside}. Every way of going to a thing he made
+     * lands here: his typed "take me to my stone hut", the agent's {@code take_me_to}, and a ready-made Go somewhere
+     * ({@code wishvisit}). Empty when the thing is not found. The pad and head-room {@link #beside} makes are made now.
      */
-    private static void land(ServerPlayer player, ServerLevel level, int x, int y, int z, String subject,
-                             String what) {
-        rememberHome(player);
+    public static Optional<Arrival> thingLanding(ServerPlayer player, String thingId) {
+        if (player == null || thingId == null || thingId.isBlank()) {
+            return Optional.empty();
+        }
+        var place = com.moddingfromamod.place.PlaceFinder.find(player.getServer(), player, thingId + ":front", "front");
+        if (!place.ok() || place.level() == null) {
+            return Optional.empty();
+        }
+        BlockPos at = place.block();
+        return Optional.of(beside(player, place.level(), at.getX(), at.getY(), at.getZ()));
+    }
+
+    /**
+     * Beside a spot: the stand-off, facing it, a surface under his feet. The pad and the cleared head-room are made
+     * before he sets off, so the ring's landing check finds them.
+     */
+    private static Arrival beside(ServerPlayer player, ServerLevel level, int x, int y, int z) {
         var landing = Landing.standOff(x, y, z, player.getX(), player.getZ());
         BlockPos feet = surfaceNear(level, BlockPos.containing(landing.x(), landing.y(), landing.z()));
         standOnSomething(level, feet);
+        return new Arrival(level, landing.x(), feet.getY(), landing.z(), landing.yaw(), landing.pitch());
+    }
 
+    /**
+     * Put him down beside a spot ({@link #beside}), then the trip (the Go somewhere ring,
+     * {@link com.moddingfromamod.wish.reveal.TravelRing}); once he is there, the arrival grace and the way home.
+     */
+    private static void land(ServerPlayer player, ServerLevel level, int x, int y, int z, String subject,
+                             String what) {
+        land(player, beside(player, level, x, y, z), subject, what);
+    }
+
+    private static void land(ServerPlayer player, Arrival arrival, String subject, String what) {
+        rememberHome(player);
+        ServerLevel level = arrival.level();
         var trip = com.moddingfromamod.wish.reveal.TravelRing.go(player,
-                com.moddingfromamod.wish.reveal.TravelRing.Target.at(level, landing.x(), feet.getY(), landing.z(),
-                        landing.yaw(), landing.pitch()));
+                com.moddingfromamod.wish.reveal.TravelRing.Target.at(level, arrival.x(), arrival.y(), arrival.z(),
+                        arrival.yaw(), arrival.pitch()));
         trip.then(t -> {
             if (t.outcome() != com.moddingfromamod.wish.reveal.TravelRing.Outcome.WENT) {
                 return;   // the ring told him why (an unsafe landing), or another trip replaced this one
@@ -145,7 +177,7 @@ public final class WishGo {
             // Where he was put down, so the NEXT hop can tell "still looking at this" from "went off
             // and played somewhere else".
             LANDINGS.put(player.getUUID(), new Home(level.dimension().location().toString(),
-                    at[0], at[1], at[2], landing.yaw(), landing.pitch(), System.currentTimeMillis()));
+                    at[0], at[1], at[2], arrival.yaw(), arrival.pitch(), System.currentTimeMillis()));
             // He may have arrived in the dark, 3,000 blocks from anywhere, beside whatever the wish
             // summoned. The same seam WishCapture already uses for the photograph.
             player.setInvulnerable(true);

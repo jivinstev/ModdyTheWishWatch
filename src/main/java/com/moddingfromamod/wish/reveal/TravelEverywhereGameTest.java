@@ -126,7 +126,7 @@ public final class TravelEverywhereGameTest {
     /**
      * <b>A ready-made Go somewhere folds its own pillar into the ring</b>, as a typed take-me-to does: a served plan
      * (a watch button, a saved or cached wish) that goes somewhere ({@code wishvisit}) runs while its pillar still
-     * stands, and the trip takes that pillar. He lands at the build.
+     * stands, and the trip takes that pillar. He lands beside the build, where his typed take-me-to lands.
      */
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 400)
     public static void aServedGoSomewhereFoldsItsPillarIntoTheRing(GameTestHelper helper) {
@@ -145,6 +145,9 @@ public final class TravelEverywhereGameTest {
                 level.dimension().location().toString(), p.getX(), p.getY(), p.getZ());
         TravelRing.Trip before = TravelRing.lastTrip(p.getUUID());
         TravelRing.Trip[] trip = new TravelRing.Trip[1];
+        // where his typed "take me to my hut" lands from here (its front): the ready-made one lands there too
+        var typed = com.moddingfromamod.wish.WishGo.thingLanding(p, build).orElseThrow();
+        Vec3 front = new Vec3(typed.x(), typed.y(), typed.z());
         helper.startSequence()
                 .thenExecute(() -> com.moddingfromamod.wish.WishExecutor.submit(p, w,
                         new com.moddingfromamod.wish.CommandPlan(List.of(
@@ -158,7 +161,7 @@ public final class TravelEverywhereGameTest {
                         Component.literal("a served Go somewhere did not fold its pillar into the ring (ringed "
                                 + trip[0].ringed() + ", folded " + trip[0].foldedAPillar() + ")")))
                 .thenWaitUntil(() -> landed(helper, trip[0]))
-                .thenExecute(() -> wentWithBothRings(helper, p, trip[0], Vec3.atBottomCenterOf(hut), "served go", true))
+                .thenExecute(() -> wentWithBothRings(helper, p, trip[0], front, "served go", true))
                 .thenWaitUntil(() -> over(helper, trip[0]))
                 .thenSucceed();
     }
@@ -213,9 +216,10 @@ public final class TravelEverywhereGameTest {
         atOnce(p, Vec3.atBottomCenterOf(home), "go home", wrong);
 
         p.teleportTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
+        var typed = com.moddingfromamod.wish.WishGo.thingLanding(p, build).orElseThrow();   // the typed take-me-to's spot
         level.getServer().getCommands().performPrefixedCommand(
                 p.createCommandSourceStack().withPermission(2).withSuppressedOutput(), "wishvisit " + build);
-        atOnce(p, Vec3.atBottomCenterOf(hut), "wishvisit", wrong);
+        atOnce(p, new Vec3(typed.x(), typed.y(), typed.z()), "wishvisit", wrong);
 
         helper.assertTrue(wrong.isEmpty(), Component.literal(String.join("; ", wrong)));
         helper.succeed();
