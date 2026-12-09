@@ -162,6 +162,7 @@ public final class TravelRing {
         final CompletableFuture<Boolean> landed = new CompletableFuture<>();
         double landedX, landedY, landedZ;
         int depDrawn, arrDrawn;
+        int arrGlide = -1;            // the arrival segments' teleport_duration when spawned
         volatile boolean over;
         boolean ringed = true;
 
@@ -257,6 +258,15 @@ public final class TravelRing {
         /** How many segments the arrival ring was drawn with. */
         public int arrivalDrawn() {
             return arrDrawn;
+        }
+
+        /**
+         * How many ticks a client eases each move of the arrival ring, read off its segments as they were spawned (their
+         * {@code teleport_duration}, which the add-entity packet carries): the same on every one, or -1 when they
+         * differed or none was drawn.
+         */
+        public int arrivalGlide() {
+            return arrGlide;
         }
 
         /** Both rings are gone and every display removed. */
@@ -591,17 +601,19 @@ public final class TravelRing {
                     Entity d = segment(t.to, t.glass, t.palette, t.tx + h[0], t.ty + TravelPlan.ARRIVAL_HEIGHT,
                             t.tz + h[1], t.tag);
                     if (d != null) {
+                        // Its glide from the first update: a duration changed in the same tick as a move reaches the
+                        // client after that move, so the drop used to run on the spawn's glide and halt.
+                        Fx.glide(d, TravelPlan.ARRIVAL_GLIDE);
                         t.arr.add(d);
                     }
                 }
                 t.arrDrawn = t.arr.size();
+                t.arrGlide = glideOf(t.arr);
             }
-        } else if (a == start + TravelPlan.ARRIVAL_DROP_AFTER) {
-            moveRing(t.arr, t.tx, t.ty + TravelPlan.DROPPED_HEIGHT, t.tz, TravelPlan.RING_RADIUS,
-                    TravelPlan.ARRIVAL_LEAD - TravelPlan.ARRIVAL_DROP_AFTER);
-        } else if (t.follow != null && a > start && a % 2 == 0) {
-            double y = a < start + TravelPlan.ARRIVAL_DROP_AFTER ? TravelPlan.ARRIVAL_HEIGHT : TravelPlan.DROPPED_HEIGHT;
-            moveRing(t.arr, t.tx, t.ty + y, t.tz, TravelPlan.RING_RADIUS, FxGlide.easeFor(2));   // it follows the target
+        } else if (a > start && (TravelPlan.arrivalDropMove(a - start) || t.follow != null && a % 2 == 0)) {
+            // the drop, on a cadence eased past its gap (#435's glide rule); a moving target is followed on the same one
+            moveRing(t.arr, t.tx, t.ty + TravelPlan.arrivalRingHeight(a - start), t.tz, TravelPlan.RING_RADIUS,
+                    TravelPlan.ARRIVAL_GLIDE);
         }
     }
 
@@ -798,6 +810,22 @@ public final class TravelRing {
         d.setGlowingTag(true);
         Fx.cube(d, 0.4f, 0.12f, 0.4f, new Quaternionf(), 0);
         return d;
+    }
+
+    /** The {@code teleport_duration} every segment carries, or -1 when they differ or there are none. */
+    private static int glideOf(List<Entity> ring) {
+        int glide = -1;
+        for (Entity d : ring) {
+            if (d == null || d.isRemoved()) {
+                continue;
+            }
+            int g = ((com.moddingfromamod.mixin.DisplayPoseInvoker) d).moddingfromamod$getPosRotInterpolationDuration();
+            if (glide >= 0 && g != glide) {
+                return -1;
+            }
+            glide = g;
+        }
+        return glide;
     }
 
     /** Glide a ring's segments to a hoop of radius {@code r} round (x, y, z) over {@code glide} ticks. */
