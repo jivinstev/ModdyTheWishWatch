@@ -246,6 +246,21 @@ public final class WishGo {
         LANDINGS.remove(player.getUUID());
     }
 
+    /**
+     * {@link #cameFrom(ServerPlayer)}, with the spot given instead of where he stands: the automatic save passes where
+     * he last DIED, because by then he has respawned at home, and "take me back" should lead back to what he was doing
+     * (the cliff he was climbing, the build he was working on), not to the home beside the safe spot. The ring finds
+     * the nearest safe spot if that one is not.
+     */
+    public static void cameFrom(ServerPlayer player, String dimension, double x, double y, double z, float yaw,
+                                float pitch) {
+        if (player == null || dimension == null) {
+            return;
+        }
+        HOMES.put(player.getUUID(), new Home(dimension, x, y, z, yaw, pitch, System.currentTimeMillis()));
+        LANDINGS.remove(player.getUUID());
+    }
+
     /** Is the way home still on offer? */
     public static boolean canGoBack(UUID playerId, long nowMs) {
         Home home = playerId == null ? null : HOMES.get(playerId);

@@ -41,8 +41,8 @@ import org.slf4j.LoggerFactory;
  *   <li><b>The automatic save</b>: {@link RespawnLoop#DEATHS} deaths on his base inside two minutes, and at the next
  *       respawn Moddy saves him, with nothing for him to run: moved at once (no ring: he did not ask) to the safe
  *       spot by his home ({@link WorldModuleHost#goHome}, the pad when there is none), protected for what kept
- *       killing him ({@link RespawnLoop#protectionFor}), and told so, with a one-click way back to where he was
- *       ({@code /moddy back}: his choice, so that trip rides the Go somewhere ring). Not again for
+ *       killing him ({@link RespawnLoop#protectionFor}), and told so, with a one-click way back to where he last
+ *       died ({@code /moddy back}: his choice, so that trip rides the Go somewhere ring). Not again for
  *       {@link RespawnLoop#SAVE_COOLDOWN_MS} ms after a save.</li>
  * </ol>
  */
@@ -59,6 +59,11 @@ public final class RespawnGuard {
     static final RespawnLoop LOOP = new RespawnLoop();
     /** Who is owed a save at his next respawn, and for what. */
     private static final Map<UUID, RespawnLoop.Cause> OWED = new ConcurrentHashMap<>();
+    /** Where he last died on his base: where "take me back" leads after a save (what he was doing, not his home). */
+    private static final Map<UUID, DiedAt> DIED_AT = new ConcurrentHashMap<>();
+
+    private record DiedAt(String dimension, double x, double y, double z, float yaw, float pitch) {
+    }
 
     /** What he is told when Moddy saved him, and the button's words (a test reads both). */
     public static final String SAVED_LINE = "You kept getting hurt, so I brought you somewhere safe. ";
@@ -96,7 +101,8 @@ public final class RespawnGuard {
     }
 
     /**
-     * <b>Moddy saves him</b>: where he stands is remembered as the way back, he is moved at once to the safe spot by
+     * <b>Moddy saves him</b>: where he last died on his base is remembered as the way back (where he stands when
+     * no death was seen), he is moved at once to the safe spot by
      * his home (no ring: an automatic save is not a trip he asked for), protected for {@code cause}, and told. Public
      * for a GameTest. Returns true when there was a home to save him to.
      */
@@ -106,7 +112,12 @@ public final class RespawnGuard {
         if (base == null || server == null) {
             return false;
         }
-        com.moddingfromamod.wish.WishGo.cameFrom(p);
+        DiedAt at = DIED_AT.remove(p.getUUID());
+        if (at != null) {
+            com.moddingfromamod.wish.WishGo.cameFrom(p, at.dimension(), at.x(), at.y(), at.z(), at.yaw(), at.pitch());
+        } else {
+            com.moddingfromamod.wish.WishGo.cameFrom(p);
+        }
         WorldModuleHost.goHome(p, b, server.overworld(), base.x() + 0.5, base.homeY(), base.z() + 0.5);
         protect(p, cause);
         tellSaved(p);
@@ -155,6 +166,8 @@ public final class RespawnGuard {
         if (base == null || !base.holds(p.level().dimension().location().toString(), p.getX(), p.getZ())) {
             return;
         }
+        DIED_AT.put(p.getUUID(), new DiedAt(p.level().dimension().location().toString(), p.getX(), p.getY(), p.getZ(),
+                p.getYRot(), p.getXRot()));
         if (LOOP.died(p.getUUID(), nowMs, cause)) {
             OWED.put(p.getUUID(), LOOP.loopCause(p.getUUID()));
         }
@@ -188,12 +201,14 @@ public final class RespawnGuard {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         LOOP.forget(event.getEntity().getUUID());
         OWED.remove(event.getEntity().getUUID());
+        DIED_AT.remove(event.getEntity().getUUID());
     }
 
     /** Forget a test's player. */
     public static void forgetForTest(UUID id) {
         LOOP.forget(id);
         OWED.remove(id);
+        DIED_AT.remove(id);
     }
 
     /** Is a save owed to {@code id} at his next respawn? (a GameTest reads it) */
