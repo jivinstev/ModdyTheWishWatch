@@ -414,17 +414,18 @@ public final class PillarGameTest {
     }
 
     /**
-     * The event handoff plays where the event begins (owner, 2026-12-09): an event staged for the wisher reports its
-     * origin, is held at its first tick, the bolt fires and the sky ripple plays THERE (not over the pillar), and the
-     * event is let out at the ripple's pulse; nothing is left.
+     * The event handoff plays where the event begins (owner, 2026-12-09), and what plays there is the event's build-up
+     * (owner, 2026-12-10): an event staged for the wisher reports its origin and family, is held at its first tick, the
+     * bolt fires and the build-up gathers and holds THERE (not over the pillar), and the event is let out at its pulse,
+     * no sooner; nothing is left.
      */
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 300)
-    public static void anEventsRipplePlaysWhereTheEventBeginsAndLetsItOutAtThePulse(GameTestHelper helper) {
+    public static void anEventsBuildUpPlaysWhereTheEventBeginsAndLetsItOutAtThePulse(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         net.minecraft.server.level.ServerPlayer child = MockPlayerNetwork.inLevel(helper);
         UUID wish = UUID.randomUUID();
         double[] ground = at(helper, 2, 1, 2);
-        String id = "gt_ripple_" + wish.toString().substring(0, 8);
+        String id = "gt_buildup_" + wish.toString().substring(0, 8);
         MockPlayerNetwork.afterTest(helper, () -> {
             Reveals.cut(wish);
             com.moddingfromamod.event.EventDirector.endForTest(level.getServer(), id);
@@ -437,31 +438,96 @@ public final class PillarGameTest {
         for (int t = 0; t < PillarLook.COMMIT_TICKS + 2; t++) {
             Reveals.tick(server);
         }
-        // the event is staged now, 20 blocks off and 18 up (a shower's drop point), as a served wish's command does
+        // the event is staged now, 20 blocks off on the ground (a crack 12 across), as a served wish's command does
         var e = com.moddingfromamod.event.EventDirector.start(level, id, child.getGameProfile().getName(),
                 com.moddingfromamod.event.EventScale.MEDIUM, com.moddingfromamod.event.EventGuard.Policy.INTO_OPEN, true,
                 (w, age) -> true);
-        e.origin(new com.moddingfromamod.event.EventOrigin(ground[0] + 20, ground[1] + 18, ground[2], 6));
+        double ox = ground[0] + 20, oy = ground[1], oz = ground[2];
+        var origin = com.moddingfromamod.event.EventOrigin.flat(ox, oy, oz, 12, null);
+        e.origin(origin);
         EventCue.staged(level, child, e);
         helper.assertTrue(e.held(System.currentTimeMillis()), Component.literal("an event staged for a waiting handoff was not held"));
-        double far = 0;
+        int there = 0, atOrigin = 0;
         boolean released = false;
         for (int t = 0; t < PillarLook.EVENT_TICKS; t++) {
             Reveals.tick(server);
+            int n = 0;
             for (Entity d : level.getAllEntities()) {
-                if (Fx.has(d, Fx.wishTag(wish)) && d instanceof Display.BlockDisplay) {
-                    far = Math.max(far, Math.hypot(d.getX() - ground[0], d.getZ() - ground[2]));
+                if (Fx.has(d, Fx.wishTag(wish)) && d instanceof Display.BlockDisplay && d.isAlive()
+                        && Math.abs(d.getX() - ox) < 0.01 && Math.abs(d.getZ() - oz) < 0.01) {
+                    n++;
                 }
+            }
+            atOrigin = Math.max(atOrigin, n);
+            if (!released && n > 0) {
+                there++;
             }
             if (!released && !e.held(System.currentTimeMillis())) {
                 released = true;
-                helper.assertTrue(far > 15, Component.literal("the event was let out before its ripple played at its origin"));
+                helper.assertTrue(there >= BuildUp.PULSE, Component.literal("the event was let out after its build-up "
+                        + "had played " + there + " ticks at its origin, before the pulse (" + BuildUp.PULSE + ")"));
             }
         }
-        helper.assertTrue(far > 15, Component.literal("the ripple played over the pillar, not where the event begins: "
-                + "its panes were at most " + far + " blocks from the pillar"));
-        helper.assertTrue(released, Component.literal("the ripple never let the event out"));
+        helper.assertTrue(atOrigin >= BuildUp.displays(origin, 1),
+                Component.literal("the build-up's rings and core were not at the event's origin: at most " + atOrigin
+                        + " displays there"));
+        helper.assertTrue(released, Component.literal("the build-up never let the event out"));
         helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == 0, Component.literal("the event handoff left displays"));
+        helper.succeed();
+    }
+
+    /**
+     * An event staged with no pillar up (a schedule, a grown-up's {@code /moddyevent stage}) gets the same build-up
+     * where it begins, without the bolt: a plain event, for the player it was staged for, is held, a ring closes in at
+     * his feet, and the event is let out at its pulse; nothing is left.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 300)
+    public static void anEventStagedWithNoPillarGetsItsBuildUpAloneAndIsLetOutAtThePulse(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer child = MockPlayerNetwork.inLevel(helper);
+        BlockPos spot = helper.absolutePos(new BlockPos(2, 0, 2));
+        child.snapTo(spot.getX() + 0.5, spot.getY() + 1, spot.getZ() + 0.5, 0f, 0f);
+        var server = level.getServer();
+        var parsed = com.moddingfromamod.event.design.EventDesign.parse(
+                "{\"name\":\"gt_alone\",\"motion\":\"none\",\"size\":\"little\",\"seconds\":5}");
+        helper.assertTrue(parsed.ok(), Component.literal("the test's design: " + parsed.errors()));
+        var r = com.moddingfromamod.event.design.EventBuild.stage(level, parsed.design(), spot, 0f, child,
+                child.getGameProfile().getName(), 0);
+        helper.assertTrue(r.ok(), Component.literal("not staged: " + r.error()));
+        MockPlayerNetwork.afterTest(helper, () -> {
+            com.moddingfromamod.event.EventDirector.endForTest(server, r.id());
+            MockPlayerNetwork.remove(child);
+        });
+        var e = com.moddingfromamod.event.EventDirector.get(server, r.id());
+        helper.assertTrue(e != null && e.origin() != null && e.origin().atFeet(),
+                Component.literal("a plain event reported no build-up at his feet"));
+        helper.assertTrue(e.held(System.currentTimeMillis()), Component.literal("an event staged with no pillar was not held"));
+        String tag = Reveals.aloneTag(e);
+        int there = 0, atFeet = 0;
+        boolean released = false;
+        for (int t = 0; t < BuildUp.END + 4; t++) {
+            Reveals.tick(server);
+            int n = 0;
+            for (Entity d : level.getAllEntities()) {
+                if (Fx.has(d, tag) && d instanceof Display.BlockDisplay && d.isAlive()
+                        && Math.abs(d.getX() - child.getX()) < 0.01 && Math.abs(d.getZ() - child.getZ()) < 0.01) {
+                    n++;
+                }
+            }
+            atFeet = Math.max(atFeet, n);
+            if (!released && n > 0) {
+                there++;
+            }
+            if (!released && !e.held(System.currentTimeMillis())) {
+                released = true;
+                helper.assertTrue(there >= BuildUp.PULSE, Component.literal("let out after " + there
+                        + " ticks of its build-up, before the pulse (" + BuildUp.PULSE + ")"));
+            }
+        }
+        helper.assertTrue(atFeet >= 2 * BuildUp.MIN_RING && atFeet <= BuildUp.FLAT_PANES,
+                Component.literal("the rings at his feet had " + atFeet + " panes"));
+        helper.assertTrue(released, Component.literal("the build-up never let the event out"));
+        helper.assertTrue(Fx.count(level, tag) == 0, Component.literal("the build-up left displays"));
         helper.succeed();
     }
 

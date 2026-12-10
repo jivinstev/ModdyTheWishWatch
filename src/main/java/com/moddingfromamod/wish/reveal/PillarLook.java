@@ -265,11 +265,12 @@ public final class PillarLook {
     }
 
     /**
-     * Event (jivinstev/moddy-private#3059, the prototype's {@code spike:reveal/ripple}): after the commit the beam draws
-     * up to a point; it waits for the event to say where it begins ({@link #ORIGIN_WAIT} at most, else over the pillar,
-     * {@link #SKY_POINT} up); a bolt fires from the top of the pillar to that point ({@link #BOLT_TICKS}); there three
-     * rings of glowing panes ripple inward ({@link #RIPPLE_CONV}), a core swells ({@link #RIPPLE_HOLD}), one pulse ring
-     * flies outward and the event pours out of the point ({@link #RIPPLE_PULSE}); the panes fade ({@link #RIPPLE_END}).
+     * Event (#3059, then the build-up, owner 2026-12-10): after the commit the beam draws up to a point; it waits for
+     * the event to say where it begins ({@link #ORIGIN_WAIT} at most, else over the pillar, {@link #SKY_POINT} up); a
+     * bolt fires from the top of the pillar to that point ({@link #BOLT_TICKS}); there the event's {@link BuildUp}
+     * gathers ({@link #RIPPLE_CONV}), holds ({@link #RIPPLE_HOLD}), and pulses, letting the event out
+     * ({@link #RIPPLE_PULSE}); its panes are gone by {@link #RIPPLE_END}. The names are the sky ripple's, whose clock
+     * the build-up kept.
      */
     public static final int EVENT_FIRE = COMMIT_TICKS + 7;
     public static final int ORIGIN_WAIT = 40;
@@ -278,47 +279,13 @@ public final class PillarLook {
     public static final int RIPPLE_HOLD = 14;
     public static final int RIPPLE_PULSE = RIPPLE_CONV + RIPPLE_HOLD;
     public static final int RIPPLE_END = RIPPLE_PULSE + 14;
-    /** The ripple's rings: three of this many panes, starting this far out; its pulse flies out this far. */
-    public static final int RIPPLE_RINGS = 3;
-    public static final int RIPPLE_PANES = 16;
-    public static final double RIPPLE_R0 = 9;
-    public static final double RIPPLE_OUT = 14;
+    /** The build-up's ring over the pillar when an event never says where it begins: this far out. */
+    public static final double SKY_RING = 9;
     /** The pulse when the event's origin is known at once (a served wish: its event is staged right after the commit). */
     public static final int EVENT_PULSE = EVENT_FIRE + BOLT_TICKS + RIPPLE_PULSE;
-    /** The longest an event handoff can last: the longest wait for its origin, then the bolt and the whole ripple. */
+    /** The longest an event handoff can last: the longest wait for its origin, then the bolt and the whole build-up. */
     public static final int EVENT_TICKS = EVENT_FIRE + ORIGIN_WAIT + BOLT_TICKS + RIPPLE_END;
     public static final double SKY_POINT = 13;
-
-    /**
-     * How far out ripple ring {@code k} (of {@link #RIPPLE_RINGS}) is {@code t} ticks into the ripple: each travels in
-     * from the rim to the point and round again, a third of a pass behind the one before, and on the last pass every
-     * ring ends at the point (the prototype's {@code (1 - ph)^1.3}). Pure.
-     */
-    public static double rippleRadius(int k, int t) {
-        double ph = (t / (double) RIPPLE_CONV + k / (double) RIPPLE_RINGS) % 1.0;
-        if (t > RIPPLE_CONV - (RIPPLE_RINGS - 1 - k) * 6 && ph < 0.5) {
-            ph = 1.0;
-        }
-        if (t >= RIPPLE_CONV) {
-            ph = 1.0;
-        }
-        return RIPPLE_R0 * Math.pow(1 - ph, 1.3) + 0.2;
-    }
-
-    /**
-     * How big an event's ripple is, as a share of the prototype's ({@link #RIPPLE_R0}): an event of radius
-     * {@code radius} gets rings about as wide as itself, never smaller than the prototype's and at most 2.6 times it (a big
-     * wave's, 50 blocks off, read as a speck at the prototype's size). Pure.
-     */
-    public static double rippleScale(double radius) {
-        return Math.max(1, Math.min(2.6, radius / RIPPLE_R0));
-    }
-
-    /** How high ripple ring {@code k} bobs over the point {@code t} ticks in (a wave passing through it). */
-    public static double rippleLift(int k, int t) {
-        double ph = (t / (double) RIPPLE_CONV + k / (double) RIPPLE_RINGS) % 1.0;
-        return t >= RIPPLE_CONV ? 0 : 0.4 * Math.sin(ph * Math.PI);
-    }
 
     /** Build: the column sinks, a ring spreads to the build's edge, then the blueprint grid holds for the wave. */
     public static final int BUILD_SINK = COMMIT_TICKS + 6;

@@ -163,7 +163,8 @@ class PillarLookTest {
         assertTrue(PillarLook.GRID_TILES + 2 <= PillarLook.MAX_HANDOFF_DISPLAYS);
         // a creature: its shards and up to four mobs of three parts, plus the column and core
         assertTrue(PillarLook.SHARDS + PillarLook.MAX_ASSEMBLED * 3 + 2 <= PillarLook.MAX_HANDOFF_DISPLAYS);
-        assertTrue(3 * Handoffs.Bolt.PANES + 3 <= PillarLook.MAX_HANDOFF_DISPLAYS);
+        // an event: its build-up's biggest family (the bolt and beam are gone by then)
+        assertTrue(BuildUp.TALL_PANES + 1 <= PillarLook.MAX_HANDOFF_DISPLAYS);
         FxBudget shared = new FxBudget(FxBudget.MAX_DISPLAYS, FxBudget.MAX_PARTICLES_PER_TICK);
         PillarLook.Budget b = new PillarLook.Budget(shared);
         assertEquals(40, b.take(5, 40));
@@ -211,32 +212,26 @@ class PillarLookTest {
     }
 
     @Test
-    void theSkyRippleClosesInOnItsPointLikeThePrototypeAndAnEventIsHeldNoLongerThanItsHandoff() {
-        // three rings, each starting out at the rim at a different third of its pass, all at the point by the end
-        for (int k = 0; k < PillarLook.RIPPLE_RINGS; k++) {
-            assertTrue(PillarLook.rippleRadius(k, PillarLook.RIPPLE_CONV) <= 0.25, "ring " + k + " ends at the point");
-            assertTrue(PillarLook.rippleRadius(k, PillarLook.RIPPLE_CONV + 5) <= 0.25, "and stays there through the hold");
-        }
-        assertTrue(PillarLook.rippleRadius(0, 0) > PillarLook.RIPPLE_R0 * 0.9, "ring 0 starts at the rim");
-        assertTrue(PillarLook.rippleRadius(1, 0) < PillarLook.rippleRadius(0, 0), "ring 1 starts further in");
-        assertTrue(PillarLook.rippleRadius(0, 6) < PillarLook.rippleRadius(0, 2), "rings travel inward");
-        assertEquals(0, PillarLook.rippleLift(0, PillarLook.RIPPLE_CONV), 1e-9, "flat at the point for the hold");
-        assertEquals(1, PillarLook.rippleScale(0), 1e-9, "no size: the prototype's");
-        assertEquals(1, PillarLook.rippleScale(4), 1e-9, "never smaller than the prototype's");
-        assertEquals(2.6, PillarLook.rippleScale(200), 1e-9, "a huge event's is capped");
+    void theBuildUpKeepsTheRipplesClockAndAnEventIsHeldNoLongerThanItsHandoff() {
         assertTrue(PillarLook.RIPPLE_PULSE > PillarLook.RIPPLE_CONV && PillarLook.RIPPLE_END > PillarLook.RIPPLE_PULSE);
-        assertTrue(3 * PillarLook.RIPPLE_PANES + 4 <= PillarLook.MAX_HANDOFF_DISPLAYS, "rings, core, bolt and beam in budget");
-        // a held event is let out by the ripple's pulse long before EventCue's own cap
+        assertEquals(PillarLook.RIPPLE_PULSE, BuildUp.PULSE, "the event is let out when the ripple let it out");
+        assertEquals(PillarLook.RIPPLE_END, BuildUp.END, "and the handoff ends when it did");
+        // a held event is let out by the build-up's pulse long before EventCue's own cap
         assertTrue((PillarLook.EVENT_FIRE + PillarLook.ORIGIN_WAIT + PillarLook.BOLT_TICKS + PillarLook.RIPPLE_PULSE) * 50L
                 <= EventCue.HOLD_MS, "the hold outlasts the longest way to the pulse");
+        assertTrue(BuildUp.PULSE * 50L <= EventCue.HOLD_MS, "and the way to a build-up's pulse with no pillar");
         assertTrue(PillarLook.climax(Reveals.Look.EVENT) < PillarLook.EVENT_FIRE,
-                "a served event is staged right after the commit, so its ripple can meet it");
+                "a served event is staged right after the commit, so its build-up can meet it");
     }
 
     @Test
-    void anEventOriginIsAPointWithASize() {
-        var o = new com.moddingfromamod.event.EventOrigin(1, 2, 3, 0);
-        assertEquals(1, o.radius(), 1e-9, "never smaller than a block");
+    void anEventOriginIsAnEnvelope() {
+        var o = new com.moddingfromamod.event.EventOrigin(1, 2, 3, 3, 4, 0, 0, 5, 0, null, false);
+        assertEquals(1, o.width(), 1e-9, "never narrower than a block");
+        assertEquals(1, o.topScale(), 1e-9, "no top given: as wide as its foot");
+        assertEquals(0.6, o.hx(), 1e-9, "its heading is a unit way");
         assertEquals(5, o.distanceTo(4, 6, 3), 1e-9);
+        assertFalse(com.moddingfromamod.event.EventOrigin.flat(0, 0, 0, 8, null).headed());
+        assertEquals(4, com.moddingfromamod.event.EventOrigin.flat(0, 0, 0, 8, null).radius(), 1e-9);
     }
 }

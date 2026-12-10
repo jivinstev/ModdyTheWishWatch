@@ -80,6 +80,8 @@ public final class Reveals {
 
     private static final ConcurrentLinkedQueue<Pending> QUEUE = new ConcurrentLinkedQueue<>();
     private static final List<Anim> RUNNING = new ArrayList<>();
+    /** Build-ups started since the last tick ({@link #buildUpAlone}): joined to {@link #RUNNING} at the next. */
+    private static final List<Anim> STARTING = new ArrayList<>();
     private static final java.util.Set<String> SEEN = ConcurrentHashMap.newKeySet();
     private static final Map<Object, Dome> DOMES = new ConcurrentHashMap<>();
     /**
@@ -283,6 +285,8 @@ public final class Reveals {
             }
         }
         QUEUE.addAll(later);
+        RUNNING.addAll(STARTING);
+        STARTING.clear();
         for (Iterator<Anim> it = RUNNING.iterator(); it.hasNext(); ) {
             Anim a = it.next();
             boolean done;
@@ -817,6 +821,38 @@ public final class Reveals {
         p.inventoryMenu.broadcastChanges();
     }
 
+    /**
+     * An event staged with no pillar up: its build-up plays where it begins by itself ({@link Handoffs.Alone}), in the
+     * colour of whoever it is for (crimson for nobody's), and lets it out at the pulse. A second event of the same
+     * player staged within {@link Handoffs.Alone#SHARE_MS} joins the first's build-up. Server thread; started on the
+     * next {@link #tick}, so an event staged from inside a reveal's own step never changes the list it walks.
+     */
+    static void buildUpAlone(ServerLevel level, ServerPlayer viewer, com.moddingfromamod.event.StagedEvent e, long nowMs) {
+        UUID who = viewer == null ? null : viewer.getUUID();
+        for (List<Anim> list : List.of(RUNNING, STARTING)) {
+            for (Anim a : list) {
+                if (a instanceof Handoffs.Alone b && b.level == level && java.util.Objects.equals(b.owner, who)
+                        && b.joinable(nowMs)) {
+                    b.join(e);
+                    return;
+                }
+            }
+        }
+        PillarPalette pal = who != null ? WishOrbs.paletteOf(who) : PillarPalette.WORLD;
+        Handoffs.Alone b = new Handoffs.Alone(level, aloneTag(e), pal, e);
+        b.owner = who;
+        STARTING.add(b);
+        var o = e.origin();
+        LOGGER.info("[reveal] build-up {}x{}x{} top x{} for event {} at {} {} {} (no pillar up)", Math.round(o.width()),
+                Math.round(o.depth()), Math.round(o.height()), String.format("%.1f", o.topScale()), e.id(),
+                Math.round(o.x()), Math.round(o.y()), Math.round(o.z()));
+    }
+
+    /** The display tag of the build-up an event staged with no pillar up plays ({@link #buildUpAlone}); for tests. */
+    static String aloneTag(com.moddingfromamod.event.StagedEvent e) {
+        return Fx.TAG + "_lead_" + Integer.toHexString(e.id().hashCode());
+    }
+
     /** Is an event handoff of {@code owner}'s running and still looking for where its event begins? */
     static boolean boltWaitingFor(UUID owner) {
         for (Anim a : RUNNING) {
@@ -826,6 +862,20 @@ public final class Reveals {
         }
         for (Pending p : QUEUE) {
             if (p.look() == Look.EVENT && owner.equals(p.playerId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Is any event handoff in {@code level} still looking for its event within {@code reach} of (x, z)? Such a handoff
+     * takes an event of anyone's staged near its pillar ({@link EventCue#claim}), so that event waits for its bolt
+     * rather than building up by itself.
+     */
+    static boolean boltWaitingNear(ServerLevel level, double x, double z, double reach) {
+        for (Anim a : RUNNING) {
+            if (a instanceof Handoffs.Bolt b && b.level == level && b.waiting() && Math.hypot(b.fx - x, b.fz - z) <= reach) {
                 return true;
             }
         }
@@ -1068,6 +1118,10 @@ public final class Reveals {
             a.end();
         }
         RUNNING.clear();
+        for (Anim a : STARTING) {
+            a.end();
+        }
+        STARTING.clear();
         for (Dome d : DOMES.values()) {
             d.take();
         }
