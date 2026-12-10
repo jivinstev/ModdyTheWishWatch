@@ -337,6 +337,16 @@ public final class Fx {
                 dx, dy, dz, 0);
     }
 
+    /** Crumbs of {@code state} (the ground jumping), {@code count} of them, or none when 0 or less. */
+    public static void crumbs(ServerLevel level, BlockState state, double x, double y, double z, int count,
+                              double dx, double dy, double dz) {
+        if (count <= 0 || state == null) {
+            return;
+        }
+        level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(
+                net.minecraft.core.particles.ParticleTypes.BLOCK, state), x, y, z, count, dx, dy, dz, 0);
+    }
+
     /** Pose a display as a box {@code sx × sy × sz} whose bottom centre is {@code foot} away from the display (a column). */
     public static void column(Entity d, float footY, float w, float h, int ease) {
         if (d == null) {

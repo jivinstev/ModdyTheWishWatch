@@ -10,19 +10,21 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * <b>An event, met by its wish's event handoff where it begins</b> (owner, 2026-12-09).
+ * <b>An event, met by its build-up where it begins</b> (owner, 2026-12-09 and 2026-12-10).
  *
- * <p>Every event reports where its effect begins ({@link EventOrigin}, {@code EventBuild.origin}). When one is staged
- * for a wisher whose evolved pillar is up, or whose event handoff is already waiting, it is noted here and HELD at its
- * first tick ({@link StagedEvent#holdForReveal}, at most {@link #HOLD_MS}); the handoff ({@link Handoffs.Bolt}) claims
- * it, fires its bolt to that point, plays the sky ripple there, and lets the event out at the ripple's pulse, so the
- * weather pours, the meteor comes, the wave rolls from where the ripple was. Nothing is special-cased per wish: the
- * origin is the event's own, and an event that reports none leaves the handoff over the pillar. With the kill switch
- * nothing is held. Server thread.
+ * <p>Every event reports where its effect begins and the shape of its build-up ({@link EventOrigin},
+ * {@code EventBuild.origin}). When one is staged for a wisher whose evolved pillar is up, or whose event handoff is
+ * already waiting, it is noted here and HELD at its first tick ({@link StagedEvent#holdForReveal}, at most
+ * {@link #HOLD_MS}); the handoff ({@link Handoffs.Bolt}) claims it, fires its bolt to that point, plays the event's
+ * {@link BuildUp} there, and lets the event out at its pulse, so the weather pours, the meteor comes, the wave rolls
+ * from where the build-up was. With no pillar up (a schedule, a grown-up's {@code /moddyevent stage}) the same
+ * build-up plays there alone, without the bolt ({@link Handoffs.Alone}), and lets it out the same way. Nothing is
+ * special-cased per wish: the origin is the event's own. An event that reports none (a countdown, a build-up itself)
+ * is never held. With the kill switch nothing is held. Server thread.
  */
 public final class EventCue {
 
-    /** The longest an event waits for its ripple, whatever happens to the reveal. */
+    /** The longest an event waits for its build-up, whatever happens to the reveal. */
     static final long HOLD_MS = 8_000;
     /** A staged event is matched to a handoff for this long. */
     static final long FRESH_MS = 15_000;
@@ -43,13 +45,38 @@ public final class EventCue {
             return;
         }
         UUID who = viewer == null ? null : viewer.getUUID();
-        boolean waiting = who != null && (WishOrbs.evolvedPillarFor(who) || Reveals.boltWaitingFor(who));
+        boolean waiting = who != null && (WishOrbs.evolvedPillarFor(who) || Reveals.boltWaitingFor(who))
+                || Reveals.boltWaitingNear(level, e.origin().x(), e.origin().z(), NEAR);
         long now = System.currentTimeMillis();
         if (waiting && e.notStarted()) {
             e.holdForReveal(now + HOLD_MS);
+        } else if (e.notStarted()) {
+            // no pillar to meet it: its build-up plays where it begins by itself, and lets it out at the pulse
+            e.holdForReveal(now + HOLD_MS);
+            Reveals.buildUpAlone(level, viewer, e, now);
+            return;
         }
         prune(now);
         RECENT.addFirst(new Cue(level, who, e, now, waiting));
+    }
+
+    /**
+     * The other events of {@code first}'s viewer staged within {@link Handoffs.Alone#SHARE_MS} of it, taken: a
+     * handoff lets them out at the same pulse (one build-up for a wish that stages two events at once).
+     */
+    static java.util.List<Cue> claimSiblings(Cue first) {
+        java.util.List<Cue> out = new java.util.ArrayList<>();
+        if (first.viewer() == null) {
+            return out;
+        }
+        for (Cue c : RECENT) {
+            if (c.level() == first.level() && first.viewer().equals(c.viewer())
+                    && Math.abs(c.atMs() - first.atMs()) <= Handoffs.Alone.SHARE_MS) {
+                RECENT.remove(c);
+                out.add(c);
+            }
+        }
+        return out;
     }
 
     /**

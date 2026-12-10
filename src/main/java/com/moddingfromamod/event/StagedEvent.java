@@ -120,8 +120,8 @@ public final class StagedEvent {
     }
 
     /**
-     * Held for the wish's event handoff, separately from the camera's hold: the sky ripple plays where it begins and
-     * lets it out at its pulse ({@link #releaseForReveal}). Never past {@code untilMs}, whatever happens to the reveal.
+     * Held for its build-up, separately from the camera's hold: the build-up plays where it begins (under a wish's
+     * pillar after its bolt, else by itself) and lets it out at its pulse ({@link #releaseForReveal}). Never past {@code untilMs}, whatever happens to the reveal.
      * Not saved.
      */
     transient long revealHeldUntilMs;
@@ -132,7 +132,7 @@ public final class StagedEvent {
         }
     }
 
-    /** The ripple's pulse: the reveal's hold ends now (the camera's own hold, if any, still stands). */
+    /** The build-up's pulse: the reveal's hold ends now (the camera's own hold, if any, still stands). */
     public void releaseForReveal() {
         revealHeldUntilMs = 0;
     }
