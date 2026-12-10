@@ -254,12 +254,14 @@ public final class FightsGameTest {
     public static void watch(GameTestHelper helper, Mob fighter, LivingEntity foe, int after) {
         long[] t = {-after, -1, -1, -1};   // tick, first aim, first hit, last hit
         int[] seenStamp = {foe.getLastHurtByMobTimestamp()};
+        int[] ownStamp = {fighter.getLastHurtMobTimestamp()};
         java.util.Set<java.util.UUID> shots = new java.util.HashSet<>();
         String name = net.minecraft.world.entity.EntityType.getKey(fighter.getType()).toString();
         helper.onEachTick(() -> {
             long now = ++t[0];
             if (now <= 0) {
                 seenStamp[0] = foe.getLastHurtByMobTimestamp();
+                ownStamp[0] = fighter.getLastHurtMobTimestamp();
                 return;
             }
             if (t[1] < 0 && aimedAt(fighter) == foe) {
@@ -268,8 +270,12 @@ public final class FightsGameTest {
             // a ranged attacker's shot at its foe is an attack too, landed or not (an archer misses)
             boolean shot = !fighter.level().getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
                     fighter.getBoundingBox().inflate(24), pr -> pr.getOwner() == fighter && shots.add(pr.getUUID())).isEmpty();
-            if (shot || foe.getLastHurtByMob() == fighter && foe.getLastHurtByMobTimestamp() != seenStamp[0]) {
+            // or a hit it landed, read from either side (a boss may not record who hurt it)
+            boolean hit = foe.getLastHurtByMob() == fighter && foe.getLastHurtByMobTimestamp() != seenStamp[0]
+                    || fighter.getLastHurtMob() == foe && fighter.getLastHurtMobTimestamp() != ownStamp[0];
+            if (shot || hit) {
                 seenStamp[0] = foe.getLastHurtByMobTimestamp();
+                ownStamp[0] = fighter.getLastHurtMobTimestamp();
                 if (t[2] < 0) {
                     t[2] = now;
                 }
