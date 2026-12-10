@@ -85,19 +85,36 @@ public final class ArrivalCues {
 
     /** This creature's arrival is over: what waited for it plays now. */
     static void arrived(Entity creature) {
+        arrived(creature, null);
+    }
+
+    /**
+     * As {@link #arrived(Entity)}, for {@code wisher}'s wish (null: read off the creature). And the result rule of
+     * #3060: a creature that arrives friendly or following him (its species' temper, a pick's "Follows you", whatever
+     * set it) comes to him with hearts now, once ({@link TrustCue#ask} plays a creature's cue at most once).
+     */
+    static void arrived(Entity creature, UUID wisher) {
         if (creature == null) {
             return;
         }
         HELD.remove(creature.getUUID());
         List<Cue> cues = WAITING.remove(creature.getUUID());
-        if (cues == null) {
-            return;
-        }
         if (creature.isRemoved() || !(creature.level() instanceof ServerLevel level) || !level.getServer().isRunning()) {
             return;          // gone, or the world is stopping: nothing to play it on
         }
-        for (Cue c : new ArrayList<>(cues)) {
-            run(creature, c);
+        if (cues != null) {
+            for (Cue c : new ArrayList<>(cues)) {
+                run(creature, c);
+            }
+        }
+        if (creature instanceof net.minecraft.world.entity.Mob mob && creature.isAlive()) {
+            var pet = com.moddingfromamod.mob.PetBehaviours.of(mob);
+            if (Boolean.TRUE.equals(pet.friendly()) || Boolean.TRUE.equals(pet.follow())) {
+                UUID who = wisher != null ? wisher : ShockRing.wisherOf(creature);
+                if (who != null) {
+                    TrustCue.ask(null, who, mob);
+                }
+            }
         }
     }
 

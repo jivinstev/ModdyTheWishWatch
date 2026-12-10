@@ -1017,6 +1017,19 @@ public final class Reveals {
         ENTRANCES.incrementAndGet();
     }
 
+    /** Is a cue of {@code wisher}'s already bringing as many creatures as one run may hold? */
+    static boolean trustFull(ServerLevel level, UUID wisher) {
+        for (List<Anim> list : List.of(RUNNING, STARTING)) {
+            for (Anim a : list) {
+                if (a instanceof TrustCue c && c.level == level && java.util.Objects.equals(c.wisher, wisher)
+                        && c.creatures() >= TrustPlan.MAX_CREATURES) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     /** How many boss entrances have started (tests). */
     static int entrances() {
         return ENTRANCES.get();
@@ -1303,6 +1316,7 @@ public final class Reveals {
         STARTING.clear();
         TRUST.clear();
         ArrivalCues.clear();
+        TrustCue.forgetAsked();
         ShockRing.clearLive();
         Titles.clear();
         for (Dome d : DOMES.values()) {

@@ -174,6 +174,8 @@ final class RigAssembly {
     /** The latest finish of any rig taken over, in orbit ticks. */
     int done;
     boolean over;
+    /** Whose wish builds it (set by its handoff), so a friendly creature knows whom to come to. */
+    UUID owner;
 
     RigAssembly(ServerLevel level, double fx, double fy, double fz, IntUnaryOperator particles) {
         this.level = level;
@@ -385,6 +387,9 @@ final class RigAssembly {
 
     /** As {@link #finish()}, for {@code owner}'s wish (his own title is never replaced by another's, {@link Titles}). */
     void finish(UUID owner) {
+        if (owner != null) {
+            this.owner = owner;
+        }
         if (over) {
             return;
         }
@@ -410,13 +415,13 @@ final class RigAssembly {
         }
         over = true;
         for (Built b : built) {
-            putBack(b);
+            putBack(b, true, owner);
         }
         built.clear();
     }
 
     private static void putBack(Built b) {
-        putBack(b, true);
+        putBack(b, true, null);
     }
 
     /**
@@ -427,6 +432,10 @@ final class RigAssembly {
      * rig's driver puts every part back on the carrier when it is loaded again.
      */
     private static void putBack(Built b, boolean move) {
+        putBack(b, move, null);
+    }
+
+    private static void putBack(Built b, boolean move, UUID owner) {
         if (move) {
             for (Piece p : b.pieces) {
                 p.putBack();
@@ -437,7 +446,7 @@ final class RigAssembly {
         }
         VanillaRigAnimator.release(b.carrier.getUUID());
         BUILDING.remove(b.carrier.getUUID());
-        ArrivalCues.arrived(b.carrier);      // its arrival is over: what waited for it plays now
+        ArrivalCues.arrived(b.carrier, owner);      // its arrival is over: what waited for it plays now
     }
 
     private void dustRing(Built b) {

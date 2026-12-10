@@ -317,6 +317,108 @@ public final class WishCuesGameTest {
         }, null);
     }
 
+    // ---- every route that makes a creature friendly or a pet: the hearts after its arrival --------------------------
+
+    /** The Apprentice's pick for "a wolf pet that follows me": a real wolf, "Follows you", no name. */
+    @GameTest(template = "empty_test", batch = BATCH + "_apppet", timeoutTicks = 12000)
+    public static void anApprenticePetArrivesThenComesToHim(GameTestHelper helper) {
+        madeCreatureComes(helper, "gtwishcueapp", "{\"builder\":1,\"kind\":\"creature\",\"from\":"
+                + "\"mob:minecraft:wolf\",\"opts\":{\"acts\":\"pet\"}}", true, true);
+    }
+
+    /** A ready-made creature with the friendly temper: friendly by its species, no modify_mob at all. */
+    @GameTest(template = "empty_test", batch = BATCH + "_temperfriendly", timeoutTicks = 12000)
+    public static void aFriendlyTemperedCreatureArrivesThenComesToHim(GameTestHelper helper) {
+        madeCreatureComes(helper, "gtwishcuetf", "{\"builder\":1,\"kind\":\"creature\",\"from\":"
+                + "\"preset:species/wolf\",\"temper\":\"friendly\"}", false, false);
+    }
+
+    /** A ready-made creature with the pet temper ("Follows you" on its species). */
+    @GameTest(template = "empty_test", batch = BATCH + "_temperpet", timeoutTicks = 12000)
+    public static void aPetTemperedCreatureArrivesThenComesToHim(GameTestHelper helper) {
+        madeCreatureComes(helper, "gtwishcuetp", "{\"builder\":1,\"kind\":\"creature\",\"from\":"
+                + "\"preset:species/wolf\",\"temper\":\"pet\"}", false, true);
+    }
+
+    /**
+     * Make {@code specJson} (an Apprentice pick when {@code apprentice}) for a child of this test's own; the creature it
+     * made (new near him, a wolf or a Moddy creature) arrives (hidden or assembled) and only then comes to him with the
+     * cue; {@code follows}: it follows him after.
+     */
+    private static void madeCreatureComes(GameTestHelper helper, String who, String specJson, boolean apprentice,
+                                          boolean follows) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, who);
+        BlockPos at = helper.absolutePos(new BlockPos(1, floor(helper) + 1, 1));
+        child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        MockPlayerNetwork.actingChildFor(helper, child);
+        AABB near = new AABB(at).inflate(24);
+        java.util.Set<UUID> before = new java.util.HashSet<>();
+        for (Mob m : level.getEntitiesOfClass(Mob.class, near)) {
+            before.add(m.getUUID());
+        }
+        Mob[] made = new Mob[1];
+        MockPlayerNetwork.afterTest(helper, () -> {
+            if (made[0] != null) {
+                PetBehaviours.cued(made[0], false);
+                made[0].discard();
+            }
+        });
+        BuilderSpec spec = BuilderSpec.read(JsonParser.parseString(specJson).getAsJsonObject());
+        CompletableFuture<BuilderMake.Result> result = new CompletableFuture<>();
+        MinecraftServer server = level.getServer();
+        server.execute(() -> (apprentice
+                ? BuilderMake.runApprentice(server, BuilderMake.Who.of(child), spec, null, protocol(), false, false)
+                : BuilderMake.run(server, BuilderMake.Who.of(child), spec, null, protocol(), false, false, null))
+                .whenComplete((r, err) -> {
+                    if (err != null) {
+                        result.completeExceptionally(err);
+                    } else {
+                        result.complete(r);
+                    }
+                }));
+        boolean[] arriving = new boolean[1], cuedWhileArriving = new boolean[1], cuedAfter = new boolean[1];
+        helper.onEachTick(() -> {
+            if (made[0] == null) {
+                for (Mob m : level.getEntitiesOfClass(Mob.class, near, m -> !before.contains(m.getUUID())
+                        && m.tickCount < 40 && (com.moddingfromamod.mob.WishMobLimit.wishOf(m.getUUID()) != null
+                                || Fx.has(m, com.moddingfromamod.vanilla.DisplayRig.RIG_TAG)))) {
+                    made[0] = m;
+                }
+            }
+            Mob m = made[0];
+            if (m == null) {
+                return;
+            }
+            boolean a = ArrivalCues.arriving(m);
+            arriving[0] |= a;
+            if (a) {
+                cuedWhileArriving[0] |= PetBehaviours.cuedNow(m);
+            } else if (arriving[0]) {
+                cuedAfter[0] |= PetBehaviours.cuedNow(m);
+            }
+        });
+        RealTimeOrTicks.succeedWhen(helper, () -> {
+            helper.assertTrue(result.isDone() && !result.isCompletedExceptionally(), Component.literal("still making"));
+            helper.assertTrue(result.join().outcome() == BuilderMake.Outcome.MADE,
+                    Component.literal("not made: " + result.join()));
+            helper.assertTrue(made[0] != null, Component.literal("no creature appeared near him"));
+            helper.assertTrue(arriving[0], Component.literal("the creature never had its arrival"));
+            helper.assertTrue(!cuedWhileArriving[0], Component.literal("the hearts played during the arrival"));
+            helper.assertTrue(cuedAfter[0], Component.literal("it never came to him with hearts after its arrival: "
+                    + PetBehaviours.of(made[0])));
+            if (follows) {
+                helper.assertTrue(Boolean.TRUE.equals(PetBehaviours.of(made[0]).follow()),
+                        Component.literal("it does not follow him: " + PetBehaviours.of(made[0])));
+            }
+        }, null);
+    }
+
     /**
      * A served wish (a watch button) whose plan summons a boss: the creature handoff starts first and its summon runs at
      * the climax; the warden joins the handoff already running, which becomes its entrance (no shard swirl lock): held
@@ -631,13 +733,19 @@ public final class WishCuesGameTest {
                 + "\"preset:items/lightning_sword_lightning\",\"name\":\"Zappy\"}").getAsJsonObject());
         CompletableFuture<BuilderMake.Result> made = make(level.getServer(), child, spec);
         int[] stars = {0};
+        boolean[] boxed = new boolean[1];
         helper.onEachTick(() -> {
             int n = 0;
             for (Display.TextDisplay d : level.getEntitiesOfClass(Display.TextDisplay.class, new AABB(at).inflate(16),
                     d -> Fx.has(d, Fx.TAG))) {
                 var t = com.moddingfromamod.compat.EntityNbt.save(d);
-                if (t.getIntOr("background", 0) == 0xFFFFFFFF && "center".equals(t.getStringOr("billboard", ""))) {
+                if ("center".equals(t.getStringOr("billboard", "")) && Fx.has(d, Fx.GLYPH)) {
                     n++;
+                    // no box behind the star: a transparent background, no default one, no shadow
+                    if (t.getIntOr("background", -1) != 0 || t.getBooleanOr("default_background", true)
+                            || t.getBooleanOr("shadow", true) || t.getBooleanOr("see_through", true)) {
+                        boxed[0] = true;
+                    }
                 }
             }
             stars[0] = Math.max(stars[0], n);
@@ -645,6 +753,7 @@ public final class WishCuesGameTest {
         RealTimeOrTicks.succeedWhen(helper, () -> {
             helper.assertTrue(made.isDone() && !made.isCompletedExceptionally(), Component.literal("still making"));
             helper.assertTrue(stars[0] >= 2, Component.literal("the glint's star never flashed: " + stars[0] + " bars"));
+            helper.assertTrue(!boxed[0], Component.literal("the star's text displays draw a background box"));
             String title = Titles.lastSent(child.getUUID());
             helper.assertTrue("ZAPPY!".equals(title), Component.literal("his title is not ZAPPY!: " + title));
         }, null);

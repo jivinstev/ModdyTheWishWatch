@@ -51,4 +51,11 @@ class ItemGlintTest {
         assertTrue(ItemGlint.sends(false, now, now - ItemGlint.OWN_TITLE_MS), "another's once his own has had its time");
         assertTrue(ItemGlint.sends(false, now, -1), "another's when he has had none");
     }
+
+    @Test
+    void theStarHasNoBackgroundBox() {
+        assertEquals(0, ItemGlint.STAR_BACKGROUND, "the star's text background must be fully transparent (ARGB 0)");
+        assertEquals("\u2588", ItemGlint.STAR_GLYPH, "the bar is a glyph, not a background");
+        assertEquals(0xFFFFFF, ItemGlint.STAR_RGB);
+    }
 }

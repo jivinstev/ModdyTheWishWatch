@@ -125,7 +125,9 @@ public final class ModifyMobTool implements McpTool {
                         + "'wishmob_turtle_king') — never to the vanilla mob it rides on. Otherwise a "
                         + "type word like 'zombie', which picks the nearest match and is a guess. "
                         + "Leave out for the nearest mob of any kind. '@event:<id>' (stage_event gives "
-                        + "it) is EVERY creature that event brought, wherever each has gone.");
+                        + "it) is EVERY creature that event brought, wherever each has gone. '"
+                        + MADE + "' is the creatures THIS wish itself brought in (a summon earlier in the same "
+                        + "wish), up to count, and nothing else.");
         Schemas.prop(s, "radius", "number",
                 "How far around the child to look, 1 to " + (int) MobTweak.MAX_RADIUS
                         + " blocks (default " + (int) MobTweak.DEFAULT_RADIUS + ").");
@@ -329,6 +331,33 @@ public final class ModifyMobTool implements McpTool {
                             + String.join(" ", new LinkedHashSet<>(notes)));
                 }
 
+                // THE CREATURES THIS WISH MADE: what the Builder's and the Apprentice's "Follows you" or "Friendly" on a
+                // real mob change (a summon, then this, in one wish), by the wish's own record of what it brought in.
+                if (MADE.equalsIgnoreCase(tweak.targetQuery().strip())) {
+                    List<LivingEntity> mine = madeByThisWish(
+                            com.moddingfromamod.mob.Creatures.nearby(level, origin, tweak.radius()), null);
+                    if (mine.isEmpty()) {
+                        return ToolResult.error("This wish has not brought any creature in near him yet: summon it"
+                                + " first, then change it with " + MADE + ".");
+                    }
+                    List<String> notes = new ArrayList<>();
+                    int changed = 0;
+                    for (LivingEntity found : mine) {
+                        if (changed >= Math.max(1, tweak.count())) {
+                            break;
+                        }
+                        String boss = bossCannotBeAPet(tweak, found);
+                        if (boss != null) {
+                            return ToolResult.error(boss);
+                        }
+                        apply(server.getScoreboard(), found, tweak, notes);
+                        changed++;
+                    }
+                    return ToolResult.ok("Changed the " + changed + " creature" + (changed == 1 ? "" : "s")
+                            + " this wish brought in (" + MADE + ") — " + tweak.summary() + "."
+                            + String.join(" ", new LinkedHashSet<>(notes)));
+                }
+
                 // A handle names ONE entity, so resolve it directly and skip the distance sort
                 // entirely. This is the difference between "make it bigger" meaning the boss the
                 // child is looking at and meaning whichever cow wandered closest.
@@ -494,18 +523,18 @@ public final class ModifyMobTool implements McpTool {
 
     /**
      * The creatures among {@code candidates} that the current wish itself brought in ({@code WishMobLimit.wishOf}) and
-     * that wear {@code query} as their name, nearest first. Empty when no wish is running or the words are blank.
+     * that wear {@code query} as their name (any name, for null), nearest first. Empty when no wish is running.
      */
     static List<LivingEntity> madeByThisWish(List<LivingEntity> candidates, String query) {
         List<LivingEntity> out = new ArrayList<>();
         var run = com.moddingfromamod.agent.AgentContext.currentRun();
-        if (run == null || query == null || query.isBlank()) {
+        if (run == null || (query != null && query.isBlank())) {
             return out;
         }
         String wish = run.wishId().toString();
         for (LivingEntity e : candidates) {
-            if (wish.equals(com.moddingfromamod.mob.WishMobLimit.wishOf(e.getUUID())) && e.hasCustomName()
-                    && e.getCustomName() != null && namedAs(e.getCustomName().getString(), query)) {
+            if (wish.equals(com.moddingfromamod.mob.WishMobLimit.wishOf(e.getUUID())) && (query == null
+                    || e.hasCustomName() && e.getCustomName() != null && namedAs(e.getCustomName().getString(), query))) {
                 out.add(e);
             }
         }
@@ -1022,6 +1051,9 @@ public final class ModifyMobTool implements McpTool {
     /** a handle for every creature one staged event brought: {@code @event:<event id>}. */
     public static final String EVENT_HANDLE = "@event:";
 
+    /** The creatures the wish making this call itself brought in ({@link #madeByThisWish}). */
+    public static final String MADE = "@made";
+
     /** The event id an {@code @event:} handle names, or null when it is not one. */
     static String eventHandle(String target) {
         if (target == null) {
@@ -1046,22 +1078,17 @@ public final class ModifyMobTool implements McpTool {
     public static List<String> applyTo(Scoreboard scoreboard, LivingEntity e, MobTweak tweak,
                                        java.util.UUID owner) {
         List<String> notes = new java.util.ArrayList<>();
-        apply(scoreboard, e, tweak, notes, owner, false);
+        apply(scoreboard, e, tweak, notes, owner);
         return notes;
     }
 
-    /** The tool's own change, from a wish: a creature it befriends comes to him with hearts. */
     private static void apply(Scoreboard scoreboard, LivingEntity e, MobTweak tweak, List<String> notes) {
-        apply(scoreboard, e, tweak, notes, null, true);
+        apply(scoreboard, e, tweak, notes, null);
     }
 
-    /**
-     * Apply the tweak to one mob. Anything the mob can't support is reported, never fatal. {@code cue}: this is the
-     * tool's change for a wish, so turning friendly or follow on plays the creature's coming to him (#3060); a
-     * {@code wishsummon} replay or an event's crowd ({@link #applyTo}) does not.
-     */
+    /** Apply the tweak to one mob. Anything the mob can't support is reported, never fatal. */
     private static void apply(Scoreboard scoreboard, LivingEntity e, MobTweak tweak,
-                              List<String> notes, java.util.UUID ownerOverride, boolean cue) {
+                              List<String> notes, java.util.UUID ownerOverride) {
         // PET BEHAVIOUR FIRST, and on the entity whichever route the rest takes: a wish creature
         // saves its numbers to its species below and returns early, but "follow me" is about THIS
         // animal, not every one of its kind.
@@ -1069,16 +1096,9 @@ public final class ModifyMobTool implements McpTool {
             var server = e.getServer();
             ServerPlayer owner = ownerOverride != null || server == null ? null
                     : com.moddingfromamod.agent.ActingChild.person(server);
-            var was = com.moddingfromamod.mob.PetBehaviours.of(e);
+            // turning friendly or follow on plays the creature's coming to him: PetBehaviours.apply's own hook
             notes.addAll(com.moddingfromamod.mob.PetBehaviours.apply(e, tweak.pet(),
                     ownerOverride != null ? ownerOverride : owner == null ? null : owner.getUUID()));
-            var now = com.moddingfromamod.mob.PetBehaviours.of(e);
-            if (cue && owner != null && e instanceof net.minecraft.world.entity.Mob mob
-                    && com.moddingfromamod.wish.reveal.TrustPlan.plays(was.friendly(), was.follow(), now.friendly(),
-                            now.follow(), tweak.pet().asksToStay())) {
-                var run = com.moddingfromamod.agent.AgentContext.currentRun();
-                com.moddingfromamod.wish.reveal.Reveals.trust(run == null ? null : run.wishId(), owner.getUUID(), mob);
-            }
         }
         // Try the persistent route first. A wish creature picks the new numbers up on its next
         // tick via the species revision, so we must not also set them by hand — the species is the

@@ -46,7 +46,7 @@ public final class SummonWatch {
 
     private static final Map<UUID, Watch> ARMED = new ConcurrentHashMap<>();
     /** Each hidden mob: its world and the tick by which it is shown anyway. */
-    private record Hidden(ServerLevel level, long until) {
+    private record Hidden(ServerLevel level, long until, java.util.UUID owner) {
     }
 
     private static final Map<UUID, Hidden> HIDDEN = new ConcurrentHashMap<>();
@@ -276,7 +276,7 @@ public final class SummonWatch {
             // its arrival plays round it while its own animation runs
             boolean own = Fx.ownEntrance(e);
             if (Reveals.arrived(w.wishId(), w.owner(), e, own) && !own) {
-                hide((Mob) e, w.level());
+                hide((Mob) e, w.level(), w.owner());
             }
             return;
         }
@@ -289,13 +289,18 @@ public final class SummonWatch {
      * after {@link #MAX_HIDDEN}, whatever else fails.
      */
     static void hide(Mob m, ServerLevel level) {
+        hide(m, level, null);
+    }
+
+    /** As {@link #hide(Mob, ServerLevel)}, for {@code owner}'s wish. */
+    static void hide(Mob m, ServerLevel level, java.util.UUID owner) {
         m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY,
                 MAX_HIDDEN + 20, 0, false, false));
         m.setInvisible(true);
         m.setNoAi(true);
         m.setSilent(true);
         m.addTag(HIDDEN_TAG);
-        HIDDEN.put(m.getUUID(), new Hidden(level, level.getGameTime() + MAX_HIDDEN));
+        HIDDEN.put(m.getUUID(), new Hidden(level, level.getGameTime() + MAX_HIDDEN, owner));
     }
 
     /** Show a mob that was hidden for its assembly (a no-op for one that was not). */
@@ -310,8 +315,8 @@ public final class SummonWatch {
         }
         e.setInvisible(false);
         e.setSilent(false);
-        HIDDEN.remove(e.getUUID());
-        ArrivalCues.arrived(e);      // its arrival is over: an effect that waited for it plays now
+        Hidden h = HIDDEN.remove(e.getUUID());
+        ArrivalCues.arrived(e, h == null ? null : h.owner());      // its arrival is over: an effect that waited for it plays now
     }
 
     /**

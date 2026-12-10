@@ -17,6 +17,16 @@ public final class ItemGlint {
 
     // ---- the star ---------------------------------------------------------------------------------------------------
 
+    /** The star's bars are this glyph (a full block), white, drawn as text: never a text background. */
+    public static final String STAR_GLYPH = "\u2588";
+    public static final int STAR_RGB = 0xFFFFFF;
+    /** The bars' text background: fully transparent (0), never the client's default translucent grey. */
+    public static final int STAR_BACKGROUND = 0;
+    /** The glyph's size at scale 1, in blocks (4 × 8 pixels at 1/40 of a block), and how far its foot is up the line. */
+    public static final float GLYPH_W = 0.1f;
+    public static final float GLYPH_H = 0.2f;
+    public static final float GLYPH_FOOT = 0.0f;
+
     /** The star's long (across) and short (up) bars, and how thick they are, in blocks: twice the prototype's. */
     public static final float STAR_ACROSS = 3.75f;
     public static final float STAR_UP = 2.5f;

@@ -188,11 +188,25 @@ public final class PetBehaviours {
             // Told to follow, a stayer leaves its spot.
             now = new PetBehaviour(true, now.friendly(), now.rideable(), now.finds(), PetBehaviour.STAY_OFF, null);
         }
+        PetBehaviour was = of(mob);
         restore(mob, now.toStored());
         if (owner != null && now.isActive()) {
             mob.getPersistentData().putString(OWNER, owner.toString());
         }
         track(mob);
+        // THE ONE HOOK for "a wish made it friendly, or made it follow him" (#3060), whatever route set it (the
+        // Magician's modify_mob, the Builder's and the Apprentice's "Follows you" / "Friendly", a button's wishsummon,
+        // an event's crowd): it comes to him with hearts, after its arrival when it is still arriving
+        PetBehaviour after = of(mob);
+        if (owner != null && com.moddingfromamod.wish.reveal.TrustPlan.plays(was.friendly(), was.follow(),
+                after.friendly(), after.follow(), asked.asksToStay())) {
+            var run = com.moddingfromamod.agent.AgentContext.currentRun();
+            // a WISH's doing only: a wish running now, or a creature a wish brought in (a button's wishsummon, an
+            // event's crowd), never a behaviour set by anything else
+            if (run != null || WishMobLimit.wishOf(mob.getUUID()) != null) {
+                com.moddingfromamod.wish.reveal.Reveals.trust(run == null ? null : run.wishId(), owner, mob);
+            }
+        }
         return List.of();
     }
 

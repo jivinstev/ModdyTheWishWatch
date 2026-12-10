@@ -112,7 +112,9 @@ final class TrustCue extends Reveals.Anim {
             if (age < m.start) {
                 continue;
             }
-            if (him == null || !m.mob.isAlive() || m.mob.level() != level || age - m.start > TrustPlan.MAX_TICKS + 20) {
+            // never while someone rides it: a mount he is climbing on is not shoved about
+            if (him == null || !m.mob.isAlive() || m.mob.level() != level || m.mob.isVehicle()
+                    || age - m.start > TrustPlan.MAX_TICKS + 20) {
                 finish(m);
                 continue;
             }
@@ -293,6 +295,16 @@ final class TrustCue extends Reveals.Anim {
         if (mob == null || wisher == null || !PillarLook.evolved() || !(mob.level() instanceof ServerLevel level)) {
             return;
         }
+        // once per creature: every route that sets friendly or follow, and its arrival, may all ask for the same one
+        long now = level.getGameTime();
+        Long last = ASKED.get(mob.getUUID());
+        if (last != null && now - last >= 0 && now - last < ONCE_TICKS) {
+            return;
+        }
+        if (ASKED.size() > 1024) {
+            ASKED.clear();
+        }
+        ASKED.put(mob.getUUID(), now);
         if (ArrivalCues.arriving(mob)) {
             ArrivalCues.after(mob, c -> alone(level, wisher, mob));
             Reveals.LOGGER.info("[reveal] trust cue for {} waits for its arrival", Fx.typeId(mob));
@@ -304,6 +316,15 @@ final class TrustCue extends Reveals.Anim {
         alone(level, wisher, mob);
     }
 
+    /** When each creature's cue was last asked for (game time): a creature comes to him once, not once per route. */
+    private static final java.util.Map<UUID, Long> ASKED = new java.util.concurrent.ConcurrentHashMap<>();
+    /** How long a creature's cue counts as asked: longer than any arrival and cue together. */
+    static final int ONCE_TICKS = 600;
+
+    static void forgetAsked() {
+        ASKED.clear();
+    }
+
     /** Running cues started on their own, by wisher: a second creature joins his cue rather than starting its own. */
     private static void alone(ServerLevel level, UUID wisher, Mob mob) {
         if (!mob.isAlive()) {
@@ -311,6 +332,9 @@ final class TrustCue extends Reveals.Anim {
         }
         if (Reveals.joinTrust(level, wisher, mob)) {
             return;
+        }
+        if (Reveals.trustFull(level, wisher)) {
+            return;          // he already has a full run of creatures coming: the rest are befriended quietly
         }
         TrustCue cue = new TrustCue(level, Fx.TAG + "_trust", wisher, WishOrbs.paletteOf(wisher));
         cue.add(mob);

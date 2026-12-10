@@ -275,6 +275,7 @@ final class Handoffs {
             if (boss != null) {
                 return boss.step(PillarLook.COMMIT_TICKS + age - bossFrom);
             }
+            rigs.owner = owner;
             // a rig that stands up before any part can lock is built; the commit hides its parts first
             if (!locked && age < PillarLook.COMMIT_TICKS + AssemblyPlan.FIRST_LOCK_FROM) {
                 rigs.claim();
@@ -350,7 +351,7 @@ final class Handoffs {
         private void showMobs() {
             for (Entity m : mobs) {
                 SummonWatch.show(m);
-                ArrivalCues.arrived(m);     // its arrival is over (one never hidden too): what waited for it plays now
+                ArrivalCues.arrived(m, owner);  // its arrival is over (one never hidden too): what waited for it plays now
             }
         }
 
@@ -404,8 +405,8 @@ final class Handoffs {
          * the item has a name of its own, that name as a title in his colour ({@link ItemGlint#nameFor}).
          */
         void glint() {
-            Entity across = keep(Fx.facingBar(level, ix, iy, iz, tag, 0xFFFFFFFF));
-            Entity up = keep(Fx.facingBar(level, ix, iy, iz, tag, 0xFFFFFFFF));
+            Entity across = keep(Fx.facingBar(level, ix, iy, iz, tag, ItemGlint.STAR_RGB));
+            Entity up = keep(Fx.facingBar(level, ix, iy, iz, tag, ItemGlint.STAR_RGB));
             Fx.barPose(across, ItemGlint.STAR_ACROSS, ItemGlint.STAR_THICK, 0f, ItemGlint.STAR_ON);
             Fx.barPose(up, ItemGlint.STAR_UP, ItemGlint.STAR_THICK, (float) (Math.PI / 2), ItemGlint.STAR_ON);
             star = new Entity[] {across, up};
@@ -1456,7 +1457,7 @@ final class Handoffs {
                 m.setInvulnerable(b[3] > 0);
             }
             SummonWatch.show(m);
-            ArrivalCues.arrived(m);
+            ArrivalCues.arrived(m, owner);
         }
 
         @Override

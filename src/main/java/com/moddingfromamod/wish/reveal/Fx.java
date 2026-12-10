@@ -260,13 +260,32 @@ public final class Fx {
     }
 
     /**
-     * A bar of light that always faces whoever looks at it (a text display whose only content is its background, with
-     * {@code billboard: center}): the item glint's star is two of them. Born hidden; pose it with {@link #barPose}.
+     * A bar of light that always faces whoever looks at it ({@code billboard: center}): the item glint's star is two of
+     * them. The bar is a GLYPH ({@link ItemGlint#STAR_GLYPH}, a full block) in {@code rgb}, never a text background:
+     * its background is fully transparent ({@link ItemGlint#STAR_BACKGROUND}, 0, not the client's default grey), with no
+     * default background, no shadow and not drawn through walls, so nothing but the bar shows (filmed 2026-12-10: a
+     * background drew a translucent grey box round the star). Born hidden; pose it with {@link #barPose}.
      */
-    public static Entity facingBar(ServerLevel level, double x, double y, double z, String wishTag, int argb) {
-        Entity d = light(level, x, y, z, 2f, wishTag, argb, "center");
-        barPose(d, 0f, 0f, 0f, 0);
-        return d;
+    public static Entity facingBar(ServerLevel level, double x, double y, double z, String wishTag, int rgb) {
+        Entity d = EntityType.TEXT_DISPLAY.create(level, EntitySpawnReason.COMMAND);
+        if (d == null) {
+            return null;
+        }
+        d.snapTo(x, y, z, 0f, 0f);
+        CompoundTag tag = com.moddingfromamod.compat.EntityNbt.save(d);
+        tag.put("text", jsonText("{\"text\":\"" + ItemGlint.STAR_GLYPH + "\",\"color\":\""
+                + String.format("#%06X", rgb & 0xFFFFFF) + "\"}"));
+        tag.putString("billboard", "center");
+        tag.putInt("background", ItemGlint.STAR_BACKGROUND);
+        tag.putBoolean("default_background", false);
+        tag.putBoolean("see_through", false);
+        tag.putBoolean("shadow", false);
+        tag.putInt("line_width", 200);
+        common(tag, 2f);
+        tag.put("transformation", hiddenPose());
+        com.moddingfromamod.compat.EntityNbt.load(d, tag);
+        d.addTag(GLYPH);
+        return add(level, d, wishTag);
     }
 
     /**
@@ -277,9 +296,10 @@ public final class Fx {
         if (d == null) {
             return;
         }
-        float sx = length / BEAM_UNIT_W, sy = thick / BEAM_UNIT_H;
+        float sx = length / ItemGlint.GLYPH_W, sy = thick / ItemGlint.GLYPH_H;
         Quaternionf q = new Quaternionf().rotationZ(turn);
-        Vector3f centre = q.transform(new Vector3f(-BEAM_OFF_X * sx, -thick / 2f, 0f));
+        // the glyph stands on the line's foot, one pixel below its top: centre it on the display
+        Vector3f centre = q.transform(new Vector3f(0f, -(ItemGlint.GLYPH_FOOT + ItemGlint.GLYPH_H / 2f) * sy, 0f));
         pose(d, new Transformation(centre, q, new Vector3f(sx, sy, 1f), new Quaternionf()), ease);
     }
 
