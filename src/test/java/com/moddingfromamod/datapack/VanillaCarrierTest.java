@@ -122,6 +122,32 @@ class VanillaCarrierTest {
     }
 
     @Test
+    @DisplayName("on: a moved give line carries the carrier mark, so right-click still answers it")
+    void aMovedGiveLineCarriesTheMark() {
+        VanillaCarrier.force(true);
+        java.util.List<String> notes = new java.util.ArrayList<>();
+        String mark = com.moddingfromamod.item.WishItem.CARRIER;
+        String out = VanillaCarrier.correctIds(WAND, notes);
+        assertTrue(out.contains("minecraft:custom_data={" + mark + ":true,WishOnUse:\"sparkle_wand:zap\"}"),
+                "without the mark the bridge ignores the wand and it does nothing: " + out);
+        String slushie = "give @s moddingfromamod:wish_item[minecraft:custom_name='{\"text\":\"a [b] {c}\"}',"
+                + "custom_data={WishPlaceTag:\"slushie_new\"}] 1";
+        assertTrue(VanillaCarrier.correctIds(slushie, notes).contains("custom_data={" + mark + ":true,WishPlaceTag:"),
+                "a bracket inside a quoted name must not end the list early");
+        assertTrue(VanillaCarrier.correctIds("give @s moddingfromamod:wish_item[custom_data={}] 1", notes)
+                .contains("custom_data={" + mark + ":true}"));
+        String marked = "give @s moddingfromamod:wish_item[custom_data={" + mark + ":true,X:1}] 1";
+        assertEquals(1, VanillaCarrier.correctIds(marked, notes).split(mark, -1).length - 1, "never stamped twice");
+        String exact = "clear @s moddingfromamod:wish_item[custom_data={WishOnUse:\"z\"}]";
+        assertTrue(VanillaCarrier.correctIds(exact, notes).contains("custom_data={" + mark + ":true,WishOnUse"),
+                "an exact predicate must still match the marked give");
+        String partial = "clear @s moddingfromamod:wish_item[custom_data~{WishOnUse:\"z\"}]";
+        assertFalse(VanillaCarrier.correctIds(partial, notes).contains(mark), "a partial predicate already matches");
+        String bare = "give @s moddingfromamod:wish_item[minecraft:dyed_color=1] 1";
+        assertFalse(VanillaCarrier.correctIds(bare, notes).contains(mark), "no wish data, no behaviour, no mark");
+    }
+
+    @Test
     @DisplayName("only the whole id is swapped; off, nothing is")
     void onlyTheWholeIdAndOnlyWhenOn() {
         VanillaCarrier.force(true);

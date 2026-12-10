@@ -122,6 +122,8 @@ public class StockClientStacksGameTest {
         DyedItemColor colour = wand.get(DataComponents.DYED_COLOR);
         helper.assertTrue(colour != null && colour.rgb() == 3842815,
                 Component.literal("the wand lost its blue: " + colour));
+        helper.assertTrue(VanillaCarrierAbilities.isCarrier(wand),
+                Component.literal("the wand is on the carrier without its mark, so right-click ignores it: " + data));
         helper.succeed();
     }
 
@@ -148,6 +150,8 @@ public class StockClientStacksGameTest {
             List<String> why = unreadable(helper, got);
             helper.assertTrue(why.isEmpty(), Component.literal("a stock client could not read " + name + ": " + why));
         }
+        helper.assertTrue(VanillaCarrierAbilities.isCarrier(named(p, "Sparkly Blue Wand")),
+                Component.literal("the wand moved onto the carrier without its mark, so right-click ignores it"));
         helper.succeed();
     }
 

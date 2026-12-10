@@ -200,6 +200,13 @@ public final class StockClientStacks {
     static ItemStack onCarrier(ItemStack stack) {
         int max = stack.getMaxStackSize();
         ItemStack out = stack.transmuteCopy(Items.LEATHER_HORSE_ARMOR, stack.getCount());
+        // The wish item's behaviour answers on the carrier only through the right-click bridge, which asks for
+        // WishItem.CARRIER (VanillaCarrierAbilities.isCarrier): stamp it, as make_item's give line does, or the item
+        // lands readable and does nothing. Only for a wish item that carries wish data; any other mod item is a keepsake.
+        if (isModWishItem(stack) && out.has(DataComponents.CUSTOM_DATA)) {
+            net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, out,
+                    tag -> tag.putBoolean(WishItem.CARRIER, true));
+        }
         if (out.getMaxStackSize() < max && !out.has(DataComponents.MAX_DAMAGE)) {
             out.set(DataComponents.MAX_STACK_SIZE, Math.min(99, max));
         }
