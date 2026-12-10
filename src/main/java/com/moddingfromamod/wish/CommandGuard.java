@@ -291,7 +291,7 @@ public final class CommandGuard {
                 "re-summons a saved creature; its other branches reload, repaint and export models");
         allow("wishsummon", "a real mob with modify_mob's own spec applied (#572)");
         allow("wishdatapack", "replays a saved action datapack by id");
-        allow("wishvisit", "takes him to something he made, never to coordinates (#1271)");
+        allow("wishvisit", "takes him to something he made or a creature near him, never to coordinates (#1271, #446)");
         allow("wishpaint", "hangs a saved picture (#677)");
         limited("wishspot", Limit.RUN_TAIL_REQUIRED, Set.of(),
                 "one command on a saved building's named spot; the command is checked (#1355)");

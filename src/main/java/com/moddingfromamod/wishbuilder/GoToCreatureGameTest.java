@@ -180,6 +180,95 @@ public final class GoToCreatureGameTest {
         });
     }
 
+    // ── the replay command a taught button or a served wish runs
+
+    @GameTest(template = "empty_test", batch = "goToCreatureWishvisit", timeoutTicks = 60000)
+    public static void wishvisitReplaysACreatureTripTheSameWay(GameTestHelper helper) {
+        ServerPlayer p = MockPlayerNetwork.inLevel(helper, "gtgovisitcmd");
+        ServerPlayer owner = MockPlayerNetwork.inLevel(helper, "gtgovisitown");
+        floor(helper);
+        drive(helper, p, "wishvisit", (server, wrong) -> {
+            for (String cmd : List.of("wishvisit nearby:minecraft:ghast", "wishvisit the iron golem",
+                    "wishvisit 0f6a2c1e-0000-4000-8000-000000000446")) {
+                if (!com.moddingfromamod.wish.CommandGuard.isAllowed(cmd)) {
+                    wrong.add("the command guard refuses '" + cmd + "'");
+                }
+            }
+            // a kind, nearest of it: the ghast twenty up, on a pad at its height
+            Mob ghast = put(helper, server, EntityType.GHAST, new BlockPos(4, 22, 4), 0f);
+            if (!replay(server, p, "nearby:minecraft:ghast", wrong)) {
+                return;
+            }
+            check(server, p, ghast, true, wrong);
+            onServer(server, () -> {
+                ghast.discard();
+                return null;
+            });
+            // words: the iron golem on the ground
+            Mob golem = put(helper, server, EntityType.IRON_GOLEM, new BlockPos(4, 2, 4), 0f);
+            if (!replay(server, p, "the iron golem", wrong)) {
+                return;
+            }
+            check(server, p, golem, false, wrong);
+            onServer(server, () -> {
+                golem.discard();
+                return null;
+            });
+            // another player's wolf by its uuid, where player_reach is off: refused, he stays
+            Mob wolf = put(helper, server, EntityType.WOLF, new BlockPos(4, 2, 4), 0f);
+            onServer(server, () -> {
+                ((net.minecraft.world.entity.animal.wolf.Wolf) wolf).tame(owner);
+                return null;
+            });
+            com.moddingfromamod.world.WorldRulesService.forTest(com.moddingfromamod.world.WorldRules.parse(
+                    "{\"store\":\"world-rules\",\"v\":1,\"world\":\"gt\",\"rules\":[{\"id\":\"r\","
+                            + "\"type\":\"player_reach\",\"params\":{\"mode\":\"off\"}}]}", "gt").rules());
+            BlockPos was = onServer(server, p::blockPosition);
+            int ran = onServer(server, () -> run(server, p, wolf.getStringUUID()));
+            if (ran != 0 || !onServer(server, p::blockPosition).equals(was)
+                    || com.moddingfromamod.wish.reveal.TravelRing.travelling(p.getUUID())) {
+                wrong.add("wishvisit went to another player's wolf where player_reach is off (ran " + ran + ")");
+            }
+            // and his own, by its uuid, once visiting is open again
+            com.moddingfromamod.world.WorldRulesService.forTest(com.moddingfromamod.world.WorldRules.ALLOW_ALL);
+            onServer(server, () -> {
+                ((net.minecraft.world.entity.animal.wolf.Wolf) wolf).tame(p);
+                return null;
+            });
+            if (replay(server, p, wolf.getStringUUID(), wrong)) {
+                check(server, p, wolf, false, wrong);
+            }
+        });
+    }
+
+    /** {@code wishvisit <id>} through the real dispatcher, at a button's permission; its count. Server thread. */
+    private static int run(MinecraftServer server, ServerPlayer p, String id) {
+        var src = p.createCommandSourceStack().withPermission(2).withSuppressedOutput();
+        var parsed = server.getCommands().getDispatcher().parse(com.moddingfromamod.agent.tools.TakeMeToTool.VISIT + " " + id, src);
+        try {
+            return server.getCommands().getDispatcher().execute(parsed);
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            return -1;
+        }
+    }
+
+    /** Replay {@code id} and wait for the ring to land him; false (and why) when he did not go. */
+    private static boolean replay(MinecraftServer server, ServerPlayer p, String id, List<String> wrong) throws Exception {
+        int ran = onServer(server, () -> run(server, p, id));
+        var trip = onServer(server, () -> com.moddingfromamod.wish.reveal.TravelRing.lastTrip(p.getUUID()));
+        if (ran != 1 || trip == null) {
+            wrong.add("wishvisit " + id + " did not set off (ran " + ran + ")");
+            return false;
+        }
+        trip.await(com.moddingfromamod.wish.reveal.TravelRing.LANDING_WAIT_MS);
+        if (trip.outcome() != com.moddingfromamod.wish.reveal.TravelRing.Outcome.WENT || !trip.ringed()) {
+            wrong.add("wishvisit " + id + ": the trip ended " + trip.outcome() + " (" + trip.why() + "), ringed "
+                    + trip.ringed());
+            return false;
+        }
+        return true;
+    }
+
     // ── every size
 
     /** A creature to land beside: its kind, where it is put (relative to the test), and whether it flies. */

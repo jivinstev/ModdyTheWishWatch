@@ -498,21 +498,9 @@ public final class TakeMeToTool implements McpTool {
                             + " anywhere near him now (within " + (int) com.moddingfromamod.wishbuilder.GoToServer.NEARBY_REACH
                             + " blocks, loaded). He was not moved; tell him so.");
                 }
-                java.util.UUID owner = com.moddingfromamod.wishbuilder.GoToServer.ownerOf(m);
-                boolean his = p.getUUID().equals(owner);
-                if (owner != null && !his
-                        && com.moddingfromamod.world.PlayerVisits.mode() != com.moddingfromamod.agent.PlayerReach.Mode.OPEN) {
-                    // another player's creature is a visit: where visiting is off, he is told so, as a visit is
-                    p.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                            com.moddingfromamod.world.PlayerVisits.offLine()));
-                    return ToolResult.error("REFUSED — that creature is another player's, and on this world players do "
-                            + "not visit each other (its player_reach rule). He was told why and was not moved.");
-                }
-                String n = m instanceof net.minecraft.world.entity.Mob mob ? com.moddingfromamod.wishbuilder.GoToServer.name(mob)
-                        : com.moddingfromamod.wishbuilder.GoToServer.kindName(m);
-                BlockPos at = m.blockPosition();
-                Went w = take(server, p, new Artifact("creature", m.getStringUUID(), n, at.getX(), at.getY(), at.getZ(),
-                        m.level().dimension().location().toString()), trip, m);
+                boolean his = p.getUUID().equals(com.moddingfromamod.wishbuilder.GoToServer.ownerOf(m));
+                String n = creatureName(m);
+                Went w = toCreature(server, p, m, trip);
                 if (w.refused() != null) {
                     return ToolResult.error(w.refused());
                 }
@@ -523,6 +511,33 @@ public final class TakeMeToTool implements McpTool {
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage());
         }
+    }
+
+    /**
+     * #446: take {@code p} to creature {@code m}, the one way both the tool and {@code wishvisit} do it: another player's
+     * creature is a visit ({@code player_reach}; off, he is told and stays), then {@link #take}'s base reach, the creature
+     * landing and the ring. With {@code trip} it is the wish's own trip; without, as {@link #take} says. Server thread.
+     */
+    static Went toCreature(net.minecraft.server.MinecraftServer server, ServerPlayer p, net.minecraft.world.entity.Entity m,
+                           TravelRing.Trip[] trip) {
+        java.util.UUID owner = com.moddingfromamod.wishbuilder.GoToServer.ownerOf(m);
+        if (owner != null && !p.getUUID().equals(owner)
+                && com.moddingfromamod.world.PlayerVisits.mode() != com.moddingfromamod.agent.PlayerReach.Mode.OPEN) {
+            // another player's creature is a visit: where visiting is off, he is told so, as a visit is
+            p.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    com.moddingfromamod.world.PlayerVisits.offLine()));
+            return Went.refused("REFUSED — that creature is another player's, and on this world players do "
+                    + "not visit each other (its player_reach rule). He was told why and was not moved.");
+        }
+        BlockPos at = m.blockPosition();
+        return take(server, p, new Artifact("creature", m.getStringUUID(), creatureName(m), at.getX(), at.getY(),
+                at.getZ(), m.level().dimension().location().toString()), trip, m);
+    }
+
+    /** A creature's name as he knows it: a wished one's species or the name it wears, else its kind's. */
+    static String creatureName(net.minecraft.world.entity.Entity m) {
+        return m instanceof net.minecraft.world.entity.Mob mob ? com.moddingfromamod.wishbuilder.GoToServer.name(mob)
+                : com.moddingfromamod.wishbuilder.GoToServer.kindName(m);
     }
 
     /**
@@ -794,12 +809,23 @@ public final class TakeMeToTool implements McpTool {
                             ServerPlayer p = ctx.getSource().getPlayerOrException();
                             String id = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id").trim();
                             Artifact a = byId(everythingWithAPosition(), id);
-                            if (a == null) {
+                            // #446: not a saved place: a creature, as take_me_to's creature finds it (nearby:<kind>, a
+                            // kind or name, his creature's uuid), by the same resolver, reach rules, landing and ring
+                            net.minecraft.world.entity.Entity m = a != null ? null
+                                    : creatureFor(ctx.getSource().getServer(), p, id);
+                            if (a == null && m == null) {
                                 ctx.getSource().sendFailure(net.minecraft.network.chat.Component.literal(
                                         "I can't find '" + id + "' any more."));
                                 return 0;
                             }
-                            if (take(ctx.getSource().getServer(), p, a).refused() != null) {
+                            if (m != null) {
+                                a = new Artifact("creature", m.getStringUUID(), creatureName(m), m.getBlockX(),
+                                        m.getBlockY(), m.getBlockZ(), m.level().dimension().location().toString());
+                            }
+                            String said = m == null || p.getUUID().equals(
+                                    com.moddingfromamod.wishbuilder.GoToServer.ownerOf(m)) ? "your " + a.name() : "the " + a.name();
+                            if ((m != null ? toCreature(ctx.getSource().getServer(), p, m, null)
+                                    : take(ctx.getSource().getServer(), p, a)).refused() != null) {
                                 ctx.getSource().sendFailure(net.minecraft.network.chat.Component.literal(
                                         "That one isn't somewhere I can take you."));
                                 return 0;
@@ -811,7 +837,7 @@ public final class TakeMeToTool implements McpTool {
                                 trip.then(t -> {
                                     if (t.outcome() == TravelRing.Outcome.WENT) {
                                         src.sendSuccess(() -> net.minecraft.network.chat.Component.literal(
-                                                "✨ Here's your " + a.name() + "!"), false);
+                                                "✨ Here's " + said + "!"), false);
                                     }
                                 });
                             }
