@@ -438,13 +438,13 @@ public final class PillarGameTest {
         for (int t = 0; t < PillarLook.COMMIT_TICKS + 2; t++) {
             Reveals.tick(server);
         }
-        // the event is staged now, 20 blocks off on the ground (a crack's centre), as a served wish's command does
+        // the event is staged now, 20 blocks off on the ground (a crack 12 across), as a served wish's command does
         var e = com.moddingfromamod.event.EventDirector.start(level, id, child.getGameProfile().getName(),
                 com.moddingfromamod.event.EventScale.MEDIUM, com.moddingfromamod.event.EventGuard.Policy.INTO_OPEN, true,
                 (w, age) -> true);
         double ox = ground[0] + 20, oy = ground[1], oz = ground[2];
-        e.origin(new com.moddingfromamod.event.EventOrigin(ox, oy, oz, 6,
-                com.moddingfromamod.event.EventOrigin.Family.GROUND));
+        var origin = com.moddingfromamod.event.EventOrigin.flat(ox, oy, oz, 12, null);
+        e.origin(origin);
         EventCue.staged(level, child, e);
         helper.assertTrue(e.held(System.currentTimeMillis()), Component.literal("an event staged for a waiting handoff was not held"));
         int there = 0, atOrigin = 0;
@@ -468,7 +468,7 @@ public final class PillarGameTest {
                         + "had played " + there + " ticks at its origin, before the pulse (" + BuildUp.PULSE + ")"));
             }
         }
-        helper.assertTrue(atOrigin >= BuildUp.displays(com.moddingfromamod.event.EventOrigin.Family.GROUND, 0),
+        helper.assertTrue(atOrigin >= BuildUp.displays(origin, 1),
                 Component.literal("the build-up's rings and core were not at the event's origin: at most " + atOrigin
                         + " displays there"));
         helper.assertTrue(released, Component.literal("the build-up never let the event out"));
@@ -499,8 +499,7 @@ public final class PillarGameTest {
             MockPlayerNetwork.remove(child);
         });
         var e = com.moddingfromamod.event.EventDirector.get(server, r.id());
-        helper.assertTrue(e != null && e.origin() != null
-                        && e.origin().family() == com.moddingfromamod.event.EventOrigin.Family.EVERYWHERE,
+        helper.assertTrue(e != null && e.origin() != null && e.origin().atFeet(),
                 Component.literal("a plain event reported no build-up at his feet"));
         helper.assertTrue(e.held(System.currentTimeMillis()), Component.literal("an event staged with no pillar was not held"));
         String tag = Reveals.aloneTag(e);
@@ -525,8 +524,8 @@ public final class PillarGameTest {
                         + " ticks of its build-up, before the pulse (" + BuildUp.PULSE + ")"));
             }
         }
-        helper.assertTrue(atFeet == BuildUp.FEET_PANES, Component.literal("the ring at his feet had " + atFeet
-                + " panes, not " + BuildUp.FEET_PANES));
+        helper.assertTrue(atFeet >= 2 * BuildUp.MIN_RING && atFeet <= BuildUp.FLAT_PANES,
+                Component.literal("the rings at his feet had " + atFeet + " panes"));
         helper.assertTrue(released, Component.literal("the build-up never let the event out"));
         helper.assertTrue(Fx.count(level, tag) == 0, Component.literal("the build-up left displays"));
         helper.succeed();

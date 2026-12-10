@@ -1,52 +1,51 @@
 package com.moddingfromamod.event;
 
 /**
- * <b>Where an event's effect begins</b>: one point, the size of what starts there, and the shape of the build-up that
- * plays there before it is let out. Pure: no Minecraft.
+ * <b>Where an event's effect begins, and the room it takes there</b>: its envelope. Pure: no Minecraft.
  *
- * <p>Every event reports one, from the same sizes its motion is built from ({@code EventBuild.origin}): a meteor where
- * it comes out of the sky, a wave on the ground under where it is born, a shower where it drops from, a tornado where
- * its foot is when it starts, a flood or a crack or a crowd at its centre on the ground, and an event with no one place
- * it begins at the feet of whoever it is for. The wish's event handoff fires its bolt THERE and plays the event's
- * build-up there ({@code wish/reveal/BuildUp}), so the reveal starts where the event does (owner, 2026-12-09), with no
- * special case for any wish; an event staged with no pillar up gets the same build-up there, without the bolt.
+ * <p>Every event reports one, from the same sizes its motion is built from ({@code EventBuild.origin}): where its foot
+ * is ({@code x, y, z}), the way it travels or faces ({@code hx, hz}; zero when it has none), how wide it is across that
+ * way ({@code width}) and how deep along it ({@code depth}), how tall it stands above its foot ({@code height}: 0 for a
+ * flat thing, negative for one that dips below it), how wide its top is against its foot ({@code topScale}), and what it
+ * is made of ({@code material}, a block id, or null). A meteor is a small round body high in the sky, a shower a flat
+ * disc at its drop height, a crack or a crater or a flood a flat disc on the ground, a tornado its foot's width standing
+ * as tall as its funnel and flaring to its top, a tidal wave a wall as wide and tall as itself facing the way it rolls, a
+ * whirlpool a disc that dips. An event with no one place it begins plays {@code atFeet}: at the feet of whoever is near.
  *
- * @param family the build-up's shape, chosen from the event's motion ({@code EventBuild.family})
- * @param front  a moving front's own shape (the sea's wall); null for every other family
+ * <p>The wish's event handoff fires its bolt to the foot and draws ONE build-up from these numbers
+ * ({@code wish/reveal/BuildUp}), the same code for every event; nothing is typed per event or per motion beyond each
+ * motion reporting its own envelope.
  */
-public record EventOrigin(double x, double y, double z, double radius, Family family, Front front) {
-
-    /**
-     * The build-up's shape, by what kind of thing the event is (never by which event it is):
-     * <ul>
-     *   <li>{@link #SKY}: two flat rings close in mid-air at the point (a meteor, a shower);</li>
-     *   <li>{@link #GROUND}: two flat rings close in on the ground and crumbs of the ground jump (a crack, a crater, a
-     *   flood, a crowd, a transform);</li>
-     *   <li>{@link #VORTEX}: the ground's rings, turning a full turn while the second climbs into a funnel;</li>
-     *   <li>{@link #SEA}: a row of posts stands up across the front's width to wave height, and falls toward him at
-     *   the pulse;</li>
-     *   <li>{@link #EVERYWHERE}: a small ring closes in at the feet of each player near (an event with no one place).</li>
-     * </ul>
-     */
-    public enum Family { SKY, GROUND, VORTEX, SEA, EVERYWHERE }
-
-    /**
-     * A moving front's own shape, for the sea's wall: the unit way it rolls ({@code hx}, {@code hz}, toward him), and
-     * its full width and height in blocks.
-     */
-    public record Front(double hx, double hz, double width, double height) {
-    }
+public record EventOrigin(double x, double y, double z, double hx, double hz, double width, double depth, double height,
+                          double topScale, String material, boolean atFeet) {
 
     public EventOrigin {
-        radius = Math.max(1, radius);
-        if (family == null) {
-            throw new IllegalArgumentException("an origin needs its build-up's family");
-        }
+        width = Math.max(1, width);
+        depth = Math.max(1, depth);
+        topScale = topScale > 0 ? topScale : 1;
+        double len = Math.hypot(hx, hz);
+        hx = len < 1e-9 ? 0 : hx / len;
+        hz = len < 1e-9 ? 0 : hz / len;
     }
 
-    /** An origin with no front (every family but the sea). */
-    public EventOrigin(double x, double y, double z, double radius, Family family) {
-        this(x, y, z, radius, family, null);
+    /** A flat round thing {@code across} blocks wide, with no heading (a crack, a crater, a shower's drop). */
+    public static EventOrigin flat(double x, double y, double z, double across, String material) {
+        return new EventOrigin(x, y, z, 0, 0, across, across, 0, 1, material, false);
+    }
+
+    /** An event with no one place it begins: a small ring at the feet of whoever is near (x, y, z). */
+    public static EventOrigin atFeet(double x, double y, double z) {
+        return new EventOrigin(x, y, z, 0, 0, 1.4, 1.4, 0, 1, null, true);
+    }
+
+    /** Does it face or travel one way? */
+    public boolean headed() {
+        return hx != 0 || hz != 0;
+    }
+
+    /** Half its widest span: how far its foot reaches from (x, z). */
+    public double radius() {
+        return Math.max(width, depth) / 2;
     }
 
     /** How far this origin is from (x, y, z). */

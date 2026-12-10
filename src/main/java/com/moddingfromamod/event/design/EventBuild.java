@@ -461,11 +461,12 @@ public final class EventBuild {
             // where it begins, and its build-up's shape: the wish's event handoff fires its bolt there and plays the
             // build-up, or (no pillar up) the build-up plays there alone; either way the event is held until its pulse
             var o = origin(d, centre, yaw, viewer);
-            if (o != null && o.family() == com.moddingfromamod.event.EventOrigin.Family.VORTEX
+            if (o != null && d.motion() == EventDesign.Motion.VORTEX
                     && level.hasChunkAt(BlockPos.containing(o.x(), o.y(), o.z()))) {
                 // a swath's foot starts off the aimed spot: on the ground THERE, not at the aimed spot's height
                 BlockPos g = ground(level, (int) Math.floor(o.x()), (int) Math.floor(o.z()));
-                o = new com.moddingfromamod.event.EventOrigin(o.x(), g.getY() + 1, o.z(), o.radius(), o.family());
+                o = new com.moddingfromamod.event.EventOrigin(o.x(), g.getY() + 1, o.z(), o.hx(), o.hz(), o.width(),
+                        o.depth(), o.height(), o.topScale(), o.material(), o.atFeet());
             }
             staged.origin(o);
             com.moddingfromamod.wish.reveal.EventCue.staged(level, viewer, staged);
@@ -525,66 +526,68 @@ public final class EventBuild {
     }
 
     /**
-     * <b>Which build-up an event of this motion gets</b> ({@link com.moddingfromamod.event.EventOrigin.Family}): chosen
-     * by what the event does, never by which event it is, so a child's own design gets one too. Pure.
-     */
-    static com.moddingfromamod.event.EventOrigin.Family family(EventDesign.Motion m) {
-        // ⚠ EXHAUSTIVE ON PURPOSE, NO DEFAULT, like origin(): a new motion decides what its build-up looks like.
-        return switch (m) {
-            case FROM_THE_SKY, FALLING_BODY -> com.moddingfromamod.event.EventOrigin.Family.SKY;
-            case IMPACT_STAMP, SPREADING_CRACKS, LAYER, TRANSFORM, CROWD -> com.moddingfromamod.event.EventOrigin.Family.GROUND;
-            case VORTEX -> com.moddingfromamod.event.EventOrigin.Family.VORTEX;
-            case MOVING_FRONT -> com.moddingfromamod.event.EventOrigin.Family.SEA;
-            case SLIDE, COUNTDOWN, NONE -> com.moddingfromamod.event.EventOrigin.Family.EVERYWHERE;
-        };
-    }
-
-    /**
-     * <b>Where this event's effect begins</b> ({@link com.moddingfromamod.event.EventOrigin}), from the same sizes its
-     * motion is built from: a meteor where it comes out of the sky, a wave on the ground under where it is born (with
-     * its own width and height, and the way it rolls), a shower where it drops from, a vortex where its foot is when it
-     * starts (the SAME seeded path the motion walks: a swath starts off to one side and cuts through the aimed spot),
-     * anything else on the ground at its centre, and a slide or a plain event at his feet. Null for a countdown: it is a
-     * build-up itself, so nothing holds it.
+     * <b>Where this event's effect begins, and the room it takes there</b> ({@link com.moddingfromamod.event.EventOrigin}),
+     * from the same sizes its motion is built from: a meteor a round body where it comes out of the sky, a shower a flat
+     * disc where it drops from, a wave a wall as wide and tall as itself on the ground where it is born, facing the way it
+     * rolls, a vortex its own shape (a funnel's foot, height and flare, a whirlpool's dip, a hurricane's arms) where its
+     * foot is when it starts (the SAME seeded path the motion walks: a swath starts off to one side and cuts through the
+     * aimed spot), anything else a flat disc on the ground at its centre, and a slide or a plain event at his feet. Null
+     * for a countdown: it is a build-up itself, so nothing holds it. This switch is the one place motions differ: each
+     * reports its numbers, and one build-up draws them all.
      */
     static com.moddingfromamod.event.EventOrigin origin(EventDesign d, BlockPos centre, float yaw, ServerPlayer viewer) {
-        // ⚠ EXHAUSTIVE ON PURPOSE, NO DEFAULT, like reach(): a new motion decides where its reveal plays.
+        // ⚠ EXHAUSTIVE ON PURPOSE, NO DEFAULT, like reach(): a new motion decides where and how big its build-up is.
         double cx = centre.getX() + 0.5, cz = centre.getZ() + 0.5, gy = centre.getY() + 1;
         int radius = d.scale().radius;
-        var fam = family(d.motion());
+        String made = d.material();
         return switch (d.motion()) {
             case MOVING_FRONT -> {
                 FrontShape w = DesignSizes.wave(d.scale(), d.breaks());
                 double r = Math.toRadians(yaw);
-                yield new com.moddingfromamod.event.EventOrigin(cx, gy, cz, w.width / 2.0, fam,
-                        new com.moddingfromamod.event.EventOrigin.Front(-Math.sin(r), Math.cos(r), w.width, w.height));
+                yield new com.moddingfromamod.event.EventOrigin(cx, gy, cz, -Math.sin(r), Math.cos(r), w.width,
+                        FrontShape.THICKNESS, w.height, 1, made, false);
             }
-            case FROM_THE_SKY -> new com.moddingfromamod.event.EventOrigin(cx, gy + SkyDrop.HEIGHT, cz,
-                    Math.min(radius, DesignSizes.skyRadius(d.scale())), fam);
+            case FROM_THE_SKY -> com.moddingfromamod.event.EventOrigin.flat(cx, gy + SkyDrop.HEIGHT, cz,
+                    2 * Math.min(radius, DesignSizes.skyRadius(d.scale())), made);
             case FALLING_BODY -> {
                 FallShape.Point target = new FallShape.Point(cx, gy, cz);
                 FallShape.Point from = viewer != null
                         ? new FallShape.Point(viewer.getX(), viewer.getEyeY(), viewer.getZ())
                         : new FallShape.Point(cx, gy + 1, cz + FallShape.MIN_AIM);
                 FallShape.Point start = FallShape.start(from, target);
-                yield new com.moddingfromamod.event.EventOrigin(start.x(), start.y(), start.z(),
-                        DesignSizes.bodyRadius(d.scale()) + 1, fam);
+                double body = DesignSizes.bodyRadius(d.scale()) + 1;
+                // a round body: as tall as it is wide, its foot under its centre, heading the way it falls
+                yield new com.moddingfromamod.event.EventOrigin(start.x(), start.y() - body, start.z(),
+                        cx - start.x(), cz - start.z(), 2 * body, 2 * body, 2 * body, 1, made, false);
             }
-            case IMPACT_STAMP -> new com.moddingfromamod.event.EventOrigin(cx, gy, cz, DesignSizes.stampRadius(d.scale()), fam);
-            case LAYER, TRANSFORM, CROWD -> new com.moddingfromamod.event.EventOrigin(cx, gy, cz, radius * 0.5, fam);
-            case SPREADING_CRACKS -> new com.moddingfromamod.event.EventOrigin(cx, gy, cz,
-                    Math.min(radius, DesignSizes.crackLength(d.scale())), fam);
+            case IMPACT_STAMP -> com.moddingfromamod.event.EventOrigin.flat(cx, gy, cz,
+                    2 * DesignSizes.stampRadius(d.scale()), made);
+            case LAYER, TRANSFORM, CROWD -> com.moddingfromamod.event.EventOrigin.flat(cx, gy, cz, radius, made);
+            case SPREADING_CRACKS -> com.moddingfromamod.event.EventOrigin.flat(cx, gy, cz,
+                    2 * Math.min(radius, DesignSizes.crackLength(d.scale())), made);
             case VORTEX -> {
                 // its foot at its first tick, on the first funnel's path (the one the motion walks): a LINE's start, a
                 // CIRCLE's first point on its ring; a STAY, WANDER or FOLLOW starts on the aimed spot
                 int life = com.moddingfromamod.event.shape.Vortex.life(d.scale(), d.seconds());
                 var foot = vortexPaths(d, centre, yaw, subjectBox).get(0).at(0, life);
-                yield new com.moddingfromamod.event.EventOrigin(foot.x(), gy, foot.z(),
-                        com.moddingfromamod.event.shape.Vortex.reach(d.vortexShape(), d.scale()), fam);
+                var z = com.moddingfromamod.event.shape.Vortex.size(d.scale());
+                String stuff = made != null ? made : vortexFamily(d).material;
+                yield switch (d.vortexShape()) {
+                    case FUNNEL -> new com.moddingfromamod.event.EventOrigin(foot.x(), gy, foot.z(), 0, 0, 2 * z.foot(),
+                            2 * z.foot(), z.height(), z.top() / z.foot(), stuff, false);
+                    case DRAIN -> new com.moddingfromamod.event.EventOrigin(foot.x(), gy, foot.z(), 0, 0, 2 * z.top(),
+                            2 * z.top(), -com.moddingfromamod.event.shape.Vortex.drainDepth(z), 0.6 / z.top(), stuff, false);
+                    case SPIRAL -> {
+                        double eye = com.moddingfromamod.event.shape.Vortex.spiralEye(d.scale());
+                        yield new com.moddingfromamod.event.EventOrigin(foot.x(), gy, foot.z(), 0, 0, 2 * eye, 2 * eye,
+                                com.moddingfromamod.event.shape.Vortex.tall(d.vortexShape(), d.scale()),
+                                com.moddingfromamod.event.shape.Vortex.spiralRadius(d.scale()) / eye, stuff, false);
+                    }
+                };
             }
             case SLIDE, NONE -> viewer != null
-                    ? new com.moddingfromamod.event.EventOrigin(viewer.getX(), viewer.getY(), viewer.getZ(), 1, fam)
-                    : new com.moddingfromamod.event.EventOrigin(cx, gy, cz, 1, fam);
+                    ? com.moddingfromamod.event.EventOrigin.atFeet(viewer.getX(), viewer.getY(), viewer.getZ())
+                    : com.moddingfromamod.event.EventOrigin.atFeet(cx, gy, cz);
             case COUNTDOWN -> null;
         };
     }

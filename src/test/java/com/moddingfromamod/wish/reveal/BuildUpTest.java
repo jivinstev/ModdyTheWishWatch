@@ -3,102 +3,107 @@ package com.moddingfromamod.wish.reveal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.moddingfromamod.event.EventOrigin.Family;
+import com.moddingfromamod.event.EventOrigin;
 import org.junit.jupiter.api.Test;
 
-/** The event build-up's shapes, size, clock and budget, decided without a game. */
+/** The one parametric build-up: any envelope drawn by the same rules, its clock and its budget. */
 class BuildUpTest {
+
+    /** A tornado-like envelope: 12 across at its foot, 40 tall, flaring to 16/6 of its foot at the top. */
+    private static final EventOrigin FUNNEL = new EventOrigin(0, 64, 0, 0, 0, 12, 12, 40, 16 / 6.0, null, false);
+    /** A wave-like one: a thin wall 48 wide, 5 deep, 9 tall, rolling north. */
+    private static final EventOrigin WALL = new EventOrigin(0, 64, 0, 0, -1, 48, 5, 9, 1, "minecraft:water", false);
+    private static final EventOrigin DISC = EventOrigin.flat(0, 64, 0, 12, null);
+    private static final EventOrigin DIP = new EventOrigin(0, 64, 0, 0, 0, 22, 22, -6, 0.05, null, false);
 
     private static double flat(double[] q) {
         return Math.hypot(q[0], q[2]);
     }
 
+    /** Where a point is against ring axes {@code ab}: 1 on the outline, more outside. */
+    private static double inside(BuildUp.Shape s, double[] ab, double[] q) {
+        double across = q[0] * s.ax() + q[2] * s.az(), along = q[0] * s.lx() + q[2] * s.lz();
+        return Math.sqrt(Math.pow(across / ab[0], 2) + Math.pow(along / ab[1], 2));
+    }
+
     @Test
-    void theRingsCloseInOnThePointAndEachFamilyHasItsOwnShape() {
-        for (Family f : new Family[] {Family.SKY, Family.GROUND, Family.VORTEX}) {
-            for (int j = 0; j < BuildUp.RINGS; j++) {
-                for (int i = 0; i < BuildUp.RING_PANES; i++) {
-                    assertTrue(flat(BuildUp.ring(f, j, i, 0)) > 5, f + ": ring " + j + " starts out wide");
-                    assertTrue(flat(BuildUp.ring(f, j, i, BuildUp.GATHER)) < 0.6, f + ": and ends at the point");
-                    assertTrue(flat(BuildUp.ring(f, j, i, BuildUp.GATHER / 2)) < flat(BuildUp.ring(f, j, i, 2)),
-                            f + ": travelling inward");
-                    assertTrue(flat(BuildUp.ringOut(f, j, i)) > flat(BuildUp.ring(f, j, i, 0)), f + ": the pulse flies out");
+    void panesStartOutsideAndGatherOntoTheOutline() {
+        for (EventOrigin o : new EventOrigin[] {FUNNEL, WALL, DISC, DIP}) {
+            BuildUp.Shape s = BuildUp.shape(o, 1);
+            for (int k = 0; k < s.rings(); k++) {
+                double[] ab = BuildUp.axes(s, k);
+                for (int i = 0; i < s.perRing(); i++) {
+                    double start = inside(s, ab, BuildUp.pane(s, k, i, 0));
+                    double end = inside(s, ab, BuildUp.pane(s, k, i, BuildUp.GATHER));
+                    assertTrue(start > 1.5, o + " ring " + k + " pane " + i + " starts outside its outline: " + start);
+                    assertEquals(1, end, 1e-6, "and ends on it");
+                    assertTrue(inside(s, ab, BuildUp.out(s, k, i)) > 1.2, "the pulse flies it out");
                 }
             }
         }
-        // sky: wider, bobbing; ground: flat on the ground; vortex: the second ring climbs into a funnel
-        assertTrue(flat(BuildUp.ring(Family.SKY, 0, 0, 0)) > flat(BuildUp.ring(Family.GROUND, 0, 0, 0)));
-        assertTrue(BuildUp.ring(Family.SKY, 0, 0, BuildUp.GATHER / 2)[1] > 0.2, "a sky ring bobs");
-        for (int t = 0; t <= BuildUp.GATHER; t += 6) {
-            assertEquals(0.05, BuildUp.ring(Family.GROUND, 1, 3, t)[1], 1e-9, "a ground ring lies on the ground");
-            assertEquals(0.05, BuildUp.ring(Family.VORTEX, 0, 3, t)[1], 1e-9, "a vortex's first ring too");
-        }
-        assertTrue(BuildUp.ring(Family.VORTEX, 1, 3, BuildUp.GATHER)[1] > 2, "its second ring climbs");
-        // a vortex's rings turn a whole turn together; the sky's counter-turn
-        double a0 = Math.atan2(BuildUp.ring(Family.VORTEX, 0, 0, 0)[2], BuildUp.ring(Family.VORTEX, 0, 0, 0)[0]);
-        double a1 = Math.atan2(BuildUp.ring(Family.VORTEX, 0, 0, BuildUp.GATHER)[2],
-                BuildUp.ring(Family.VORTEX, 0, 0, BuildUp.GATHER)[0]);
-        assertEquals(0, Math.sin(a1 - a0), 1e-6, "a whole turn");
     }
 
     @Test
-    void theSeasWallStandsAcrossTheWavesWidthToItsHeight() {
-        double width = 40, height = 9;
-        double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE, tallest = 0;
-        for (int i = 0; i < BuildUp.SEA_POSTS; i++) {
-            double[] start = BuildUp.post(0, i, 0, width, height, 1.8);
-            assertTrue(start[2] < 0.1, "a post starts flat on the ground");
-            double[] up = BuildUp.post(0, i, BuildUp.GATHER, width, height, 1.8);
-            lo = Math.min(lo, up[0]);
-            hi = Math.max(hi, up[0]);
-            tallest = Math.max(tallest, up[2]);
-            assertTrue(up[2] >= height * 0.5, "at full height a post is near the wave's height: " + up[2]);
-            assertEquals(0, up[1], 1e-9, "the front row stands on the line");
-            assertTrue(BuildUp.post(1, i, BuildUp.GATHER, width, height, 1.8)[1] < 0, "the back row stands behind it");
+    void aFlatEnvelopeIsAFlatRingOnItsFoot() {
+        BuildUp.Shape s = BuildUp.shape(DISC, 1);
+        assertEquals(2, s.rings());
+        for (int k = 0; k < s.rings(); k++) {
+            for (int t = 0; t <= BuildUp.GATHER; t += 6) {
+                assertTrue(Math.abs(BuildUp.pane(s, k, 3, t)[1]) < 0.5, "it lies on its foot");
+            }
         }
-        assertTrue(hi - lo >= width * 0.7, "the wall spans the wave's width: " + (hi - lo));
-        assertTrue(tallest <= height * 1.01 + 0.05, "no taller than the wave");
+        assertEquals(6, flat(BuildUp.pane(s, 0, 0, BuildUp.GATHER)), 1e-6, "as wide as the event");
     }
 
     @Test
-    void everywhereClosesAtEachPlayersFeetAndFliesOut() {
-        for (int i = 0; i < BuildUp.FEET_PANES; i++) {
-            assertTrue(flat(BuildUp.feet(i, 0, false)) > 3, "starts out");
-            assertTrue(flat(BuildUp.feet(i, BuildUp.GATHER, false)) < 0.8, "tight at his feet");
-            assertEquals(6, flat(BuildUp.feet(i, BuildUp.GATHER, true)), 1e-9, "the pulse flies out");
-        }
-        assertEquals(1, BuildUp.feetRings(0), "nobody near: one ring at the spot");
-        assertEquals(BuildUp.MAX_PLAYERS, BuildUp.feetRings(20), "at most four players");
+    void aTallEnvelopeRisesAndWidensToItsRealHeightAndTop() {
+        BuildUp.Shape s = BuildUp.shape(FUNNEL, 1);
+        assertTrue(s.rings() >= 3, "it stands in several rings");
+        int top = s.rings() - 1;
+        assertEquals(0, BuildUp.pane(s, top, 0, 0)[1], 1e-9, "every ring rises from the foot");
+        assertEquals(40, BuildUp.pane(s, top, 0, BuildUp.GATHER)[1], 1e-6, "the top ring reaches its real height");
+        assertEquals(6, flat(BuildUp.pane(s, 0, 0, BuildUp.GATHER)), 1e-6, "the foot ring is its foot's width");
+        assertEquals(16, flat(BuildUp.pane(s, top, 0, BuildUp.GATHER)), 1e-6, "the top ring its top's");
+        assertTrue(BuildUp.paneSize(s, top) >= BuildUp.paneSize(s, 0), "panes fill the wider rings");
     }
 
     @Test
-    void itIsAsBigAsItsEventLikeTheRippleWas() {
-        assertEquals(PillarLook.rippleScale(0), BuildUp.scale(0), 1e-9);
-        assertEquals(1, BuildUp.scale(3), 1e-9, "a meteor's: 1x");
-        assertEquals(PillarLook.rippleScale(16), BuildUp.scale(16), 1e-9, "a wave's: its own");
-        assertTrue(BuildUp.scale(18) >= 2 - 1e-9, "a gigantic tornado's: 2x");
-        assertEquals(2.6, BuildUp.scale(500), 1e-9, "capped");
+    void aWallStandsAcrossItsHeadingAndADipGoesDown() {
+        BuildUp.Shape s = BuildUp.shape(WALL, 1);
+        double xs = 0, zs = 0;
+        for (int i = 0; i < s.perRing(); i++) {
+            double[] q = BuildUp.pane(s, 0, i, BuildUp.GATHER);
+            xs = Math.max(xs, Math.abs(q[0]));
+            zs = Math.max(zs, Math.abs(q[2]));
+        }
+        assertEquals(24, xs, 0.5, "heading north, it spans east to west, its width");
+        assertTrue(zs <= 2.5 + 1e-6, "and is thin along the way it rolls: " + zs);
+        assertEquals(9, BuildUp.pane(s, s.rings() - 1, 0, BuildUp.GATHER)[1], 1e-6, "as tall as the wave");
+        BuildUp.Shape d = BuildUp.shape(DIP, 1);
+        assertEquals(-6, BuildUp.pane(d, d.rings() - 1, 0, BuildUp.GATHER)[1], 1e-6, "a whirlpool's goes down");
+        assertTrue(BuildUp.coreY(d) < 0);
     }
 
     @Test
-    void everyFamilyFitsTheHandoffsBudget() {
-        for (Family f : Family.values()) {
-            int d = BuildUp.displays(f, 99);
-            assertTrue(d > 0, f + " draws something");
-            // under a pillar the bolt and beam are gone before the build-up starts
-            assertTrue(d <= PillarLook.MAX_HANDOFF_DISPLAYS, f + ": " + d + " displays, over a handoff's cap");
+    void oneCapForEveryEventAndTheBudgetHolds() {
+        EventOrigin huge = new EventOrigin(0, 0, 0, 0, 0, 500, 500, 500, 3, null, false);
+        BuildUp.Shape s = BuildUp.shape(huge, 1);
+        assertEquals(BuildUp.MAX_SPAN, s.width(), 1e-9);
+        assertEquals(BuildUp.MAX_TALL, s.height(), 1e-9);
+        for (EventOrigin o : new EventOrigin[] {FUNNEL, WALL, DISC, DIP, huge}) {
+            int n = BuildUp.displays(o, 1);
+            assertTrue(n <= BuildUp.TALL_PANES + 1 && n <= PillarLook.MAX_HANDOFF_DISPLAYS, n + " displays");
+            assertTrue(BuildUp.shape(o, 1).panes() <= PillarLook.MAX_PARTICLES_PER_TICK, "one mote a pane a step fits");
         }
-        assertEquals(25, BuildUp.displays(Family.SKY, 0));
-        assertEquals(24, BuildUp.displays(Family.SEA, 0));
-        assertEquals(32, BuildUp.displays(Family.EVERYWHERE, 4));
-        // its busiest gather step sends one or two particles a pane, within a handoff's own allowance
-        assertTrue(BuildUp.RINGS * BuildUp.RING_PANES <= PillarLook.MAX_PARTICLES_PER_TICK);
-        assertTrue(2 * BuildUp.SEA_ROWS * BuildUp.SEA_POSTS <= PillarLook.MAX_PARTICLES_PER_TICK);
+        EventOrigin feet = EventOrigin.atFeet(0, 0, 0);
+        assertEquals(BuildUp.FLAT_PANES, BuildUp.displays(feet, 1));
+        assertTrue(BuildUp.displays(feet, 4) <= BuildUp.TALL_PANES, "four players' rings share the budget");
+        assertEquals(BuildUp.MAX_PLAYERS, BuildUp.feetRings(20));
+        assertEquals(1, BuildUp.feetRings(0));
+        for (int h = 0; h <= 70; h += 5) {
+            assertTrue(BuildUp.rings(h) >= 2 && BuildUp.rings(h) <= BuildUp.MAX_RINGS);
+        }
         assertTrue(BuildUp.GATHER < BuildUp.PULSE && BuildUp.PULSE < BuildUp.FADE && BuildUp.FADE < BuildUp.END);
-    }
-
-    @Test
-    void theHumRises() {
         assertTrue(BuildUp.humPitch(BuildUp.GATHER) > BuildUp.humPitch(0));
     }
 }

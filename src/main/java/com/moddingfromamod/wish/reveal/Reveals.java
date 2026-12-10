@@ -842,9 +842,10 @@ public final class Reveals {
         Handoffs.Alone b = new Handoffs.Alone(level, aloneTag(e), pal, e);
         b.owner = who;
         STARTING.add(b);
-        LOGGER.info("[reveal] {} build-up for event {} at {} {} {} (no pillar up)",
-                e.origin().family().name().toLowerCase(java.util.Locale.ROOT), e.id(), Math.round(e.origin().x()),
-                Math.round(e.origin().y()), Math.round(e.origin().z()));
+        var o = e.origin();
+        LOGGER.info("[reveal] build-up {}x{}x{} top x{} for event {} at {} {} {} (no pillar up)", Math.round(o.width()),
+                Math.round(o.depth()), Math.round(o.height()), String.format("%.1f", o.topScale()), e.id(),
+                Math.round(o.x()), Math.round(o.y()), Math.round(o.z()));
     }
 
     /** The display tag of the build-up an event staged with no pillar up plays ({@link #buildUpAlone}); for tests. */

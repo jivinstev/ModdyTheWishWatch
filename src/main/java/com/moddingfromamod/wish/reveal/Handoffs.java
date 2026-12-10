@@ -15,7 +15,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -445,9 +444,9 @@ final class Handoffs {
     /**
      * Event (#3059, then the build-up of owner 2026-12-10): the beam draws up to a point and waits for the event to say
      * where it begins ({@link EventCue}); a bolt fires from the pillar's top to THAT point (over the pillar when the
-     * event reports none); there the event's {@link BuildUp} plays in his colour, shaped by what the event is (rings in
-     * the sky, rings on the ground, a turning funnel, a wall standing up, rings at the players' feet), and at its pulse
-     * the event, held until now, is let out.
+     * event reports none); there the event's {@link BuildUp} plays in his colour, drawn from the envelope the event
+     * reports (its own width, depth, height and flare: a flat ring for a crack, a funnel as tall as a tornado, a wall as
+     * wide as a wave), and at its pulse the event, held until now, is let out.
      */
     static final class Bolt extends Handoff {
         Entity boltA, boltB;
@@ -495,17 +494,18 @@ final class Handoffs {
                 }
                 var o = cue == null ? null : cue.event().origin();
                 if (o == null) {
-                    o = new EventOrigin(fx, fy + PillarLook.SKY_POINT, fz, 0, EventOrigin.Family.SKY);
+                    o = EventOrigin.flat(fx, fy + PillarLook.SKY_POINT, fz, 2 * PillarLook.SKY_RING, null);
                 }
                 ox = o.x();
                 oy = o.y();
                 oz = o.z();
                 fired = age;
                 lead = new Lead(this, o, this::letOut);
-                Reveals.LOGGER.info("[reveal] event bolt for wish {} fires to {} {} {} ({}, {} build-up x{})",
+                Reveals.LOGGER.info("[reveal] event bolt for wish {} fires to {} {} {} ({}, build-up {}x{}x{} top x{})",
                         wishId == null ? "-" : wishId.toString().substring(0, 8), Math.round(ox), Math.round(oy),
                         Math.round(oz), cue != null ? "where the event begins" : "over the pillar",
-                        o.family().name().toLowerCase(java.util.Locale.ROOT), String.format("%.1f", lead.scale));
+                        Math.round(o.width()), Math.round(o.depth()), Math.round(o.height()),
+                        String.format("%.1f", o.topScale()));
                 fire();
             }
             int b = age - fired;
@@ -605,38 +605,38 @@ final class Handoffs {
     }
 
     /**
-     * <b>The build-up itself</b>, drawn for a {@link Bolt} or {@link Alone} at an event's {@link EventOrigin}, by its
-     * family ({@link BuildUp}, where every shape and tick is decided). Its displays are all taken from
-     * {@link FxBudget#SHARED} at once or not at all; refused, the sounds and particles still play, and the event is
-     * still held and let out at the pulse. Particles go through the handoff's own allowance ({@link Handoff#p}), the
-     * pulse's burst spread over two ticks.
+     * <b>The build-up itself</b>, drawn for a {@link Bolt} or {@link Alone} from an event's envelope
+     * ({@link EventOrigin}) by the one parametric {@link BuildUp}: the same code for every event. Its particles and
+     * sounds follow what the envelope is made of and where it stands, as data: the event's own block (water splashes,
+     * anything else crumbles), else the world at its foot (in the air: sparks; in water: splashes; on the ground: crumbs
+     * of the ground). Its displays are all taken from {@link FxBudget#SHARED} at once or not at all; refused, the sounds
+     * and particles still play, and the event is still held and let out at the pulse. Particles go through the
+     * handoff's own allowance ({@link Handoff#p}), the pulse's burst spread over two ticks.
      */
     static final class Lead {
+        /** What its particles and sounds are: decided from data, never from what kind of event it is. */
+        enum Surface { SKY, GROUND, WATER }
+
         final Handoff h;
-        final EventOrigin.Family fam;
-        final double ox, oy, oz, scale;
-        final EventOrigin.Front front;
+        final EventOrigin o;
+        final double ox, oy, oz;
         final Runnable onPulse;
-        /** The panes, in the order {@link BuildUp} numbers them; empty when the budget refused them. */
+        /** Each envelope it draws: one, or one at the feet of each player near. */
+        final List<double[]> spots = new ArrayList<>();
+        BuildUp.Shape shape;
+        /** The panes, spot by spot, ring by ring; empty when the budget refused them. */
         final List<Entity> panes = new ArrayList<>();
         Entity heart;
-        /** Everywhere: the feet of each player it plays at. */
-        final List<double[]> spots = new ArrayList<>();
-        /** The sea: how far the ground under each post is from the origin's (row 0's posts, then row 1's). */
-        double[] postDy;
-        /** The sea: the way the wave rolls (toward him), and across it. */
-        double hx, hz, ax, az;
-        BlockState ground;
+        Surface surface = Surface.SKY;
+        BlockState crumbs;
         boolean pulsed;
 
         Lead(Handoff h, EventOrigin o, Runnable onPulse) {
             this.h = h;
-            this.fam = o.family();
+            this.o = o;
             this.ox = o.x();
             this.oy = o.y();
             this.oz = o.z();
-            this.front = o.front();
-            this.scale = BuildUp.scale(o.radius());
             this.onPulse = onPulse;
         }
 
@@ -644,102 +644,83 @@ final class Handoffs {
             return h.level;
         }
 
+        /** What it is made of, as data: the event's own block, else the world at its foot. */
+        private void surface(ServerLevel level) {
+            BlockState own = Fx.blockNamed(o.material());
+            if (own != null) {
+                surface = own.getFluidState().is(net.minecraft.tags.FluidTags.WATER) ? Surface.WATER : Surface.GROUND;
+                crumbs = own.getFluidState().isEmpty() ? own : null;
+                return;
+            }
+            BlockPos at = BlockPos.containing(ox, oy - 0.5, oz);
+            for (int k = 0; k < 3; k++, at = at.below()) {
+                if (!level.hasChunkAt(at)) {
+                    break;
+                }
+                BlockState s = level.getBlockState(at);
+                if (s.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                    surface = Surface.WATER;
+                    return;
+                }
+                if (!s.isAir()) {
+                    surface = Surface.GROUND;
+                    crumbs = s;
+                    return;
+                }
+            }
+            surface = Surface.SKY;           // nothing under it for three blocks: it is in the air
+        }
+
         void start() {
             ServerLevel level = level();
             PillarPalette pal = h.pal;
             String glass = PillarLook.glassOf(pal);
             String white = "minecraft:white_stained_glass";
-            switch (fam) {
-                case EVERYWHERE -> {
-                    List<ServerPlayer> near = new ArrayList<>();
-                    for (ServerPlayer p : level.players()) {
-                        if (!p.isSpectator() && p.distanceToSqr(ox, oy, oz) <= BuildUp.FEET_REACH * BuildUp.FEET_REACH) {
-                            near.add(p);
-                        }
-                    }
-                    near.sort(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(ox, oy, oz)));
-                    for (int k = 0; k < Math.min(BuildUp.MAX_PLAYERS, near.size()); k++) {
-                        ServerPlayer p = near.get(k);
-                        spots.add(new double[] {p.getX(), p.getY(), p.getZ()});
-                    }
-                    if (spots.isEmpty()) {
-                        spots.add(new double[] {ox, oy, oz});
+            if (o.atFeet()) {
+                List<ServerPlayer> near = new ArrayList<>();
+                for (ServerPlayer p : level.players()) {
+                    if (!p.isSpectator() && p.distanceToSqr(ox, oy, oz) <= BuildUp.FEET_REACH * BuildUp.FEET_REACH) {
+                        near.add(p);
                     }
                 }
-                case SEA -> {
-                    double fhx = front == null ? 0 : front.hx(), fhz = front == null ? 1 : front.hz();
-                    double len = Math.hypot(fhx, fhz);
-                    hx = len < 1e-9 ? 0 : fhx / len;
-                    hz = len < 1e-9 ? 1 : fhz / len;
-                    ax = -hz;
-                    az = hx;
-                    double width = front == null ? 12 : front.width(), height = front == null ? 4 : front.height();
-                    postDy = new double[BuildUp.SEA_ROWS * BuildUp.SEA_POSTS];
-                    for (int j = 0; j < BuildUp.SEA_ROWS; j++) {
-                        for (int i = 0; i < BuildUp.SEA_POSTS; i++) {
-                            // each post stands on the ground under it (where it stands at full height)
-                            double[] q = BuildUp.post(j, i, BuildUp.GATHER, width, height, scale);
-                            double x = ox + ax * q[0] + hx * q[1], z = oz + az * q[0] + hz * q[1];
-                            BlockPos col = BlockPos.containing(x, oy, z);
-                            double dy = 0;
-                            if (level.hasChunkAt(col)) {
-                                dy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, col.getX(), col.getZ()) - oy;
-                            }
-                            postDy[j * BuildUp.SEA_POSTS + i] = Math.max(-height, Math.min(height, dy));
-                        }
-                    }
-                }
-                case SKY, GROUND, VORTEX -> {
+                near.sort(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(ox, oy, oz)));
+                for (int k = 0; k < Math.min(BuildUp.MAX_PLAYERS, near.size()); k++) {
+                    spots.add(new double[] {near.get(k).getX(), near.get(k).getY(), near.get(k).getZ()});
                 }
             }
-            if (fam == EventOrigin.Family.GROUND || fam == EventOrigin.Family.VORTEX) {
-                BlockPos at = BlockPos.containing(ox, oy - 0.5, oz);
-                for (int k = 0; k < 4 && level.hasChunkAt(at) && level.getBlockState(at).isAir(); k++) {
-                    at = at.below();
-                }
-                ground = level.hasChunkAt(at) && !level.getBlockState(at).isAir() ? level.getBlockState(at) : null;
+            if (spots.isEmpty()) {
+                spots.add(new double[] {ox, oy, oz});
             }
-            int want = BuildUp.displays(fam, spots.size());
-            if (FxBudget.SHARED.takeDisplays(want)) {
-                switch (fam) {
-                    case SKY, GROUND, VORTEX -> {
-                        for (int j = 0; j < BuildUp.RINGS; j++) {
-                            for (int i = 0; i < BuildUp.RING_PANES; i++) {
-                                panes.add(h.keepTaken(Fx.glowBlock(level, j == 0 ? glass : white, ox, oy, oz,
-                                        Fx.FAR * 2, h.tag, pal.halo())));
-                            }
-                        }
-                        heart = h.keepTaken(Fx.glowBlock(level, glass, ox, oy, oz, Fx.FAR * 2, h.tag, pal.halo()));
-                    }
-                    case SEA -> {
-                        for (int j = 0; j < BuildUp.SEA_ROWS; j++) {
-                            for (int i = 0; i < BuildUp.SEA_POSTS; i++) {
-                                panes.add(h.keepTaken(Fx.glowBlock(level, j == 0 ? glass : white, ox, oy, oz,
-                                        Fx.FAR * 2, h.tag, pal.halo())));
-                            }
+            shape = BuildUp.shape(o, spots.size());
+            surface(level);
+            if (FxBudget.SHARED.takeDisplays(BuildUp.displays(o, spots.size()))) {
+                for (double[] s : spots) {
+                    for (int k = 0; k < shape.rings(); k++) {
+                        for (int i = 0; i < shape.perRing(); i++) {
+                            panes.add(h.keepTaken(Fx.glowBlock(level, k % 2 == 0 ? glass : white, s[0], s[1], s[2],
+                                    Fx.FAR * 2, h.tag, pal.halo())));
                         }
                     }
-                    case EVERYWHERE -> {
-                        for (double[] s : spots) {
-                            for (int i = 0; i < BuildUp.FEET_PANES; i++) {
-                                panes.add(h.keepTaken(Fx.glowBlock(level, glass, s[0], s[1], s[2], Fx.FAR * 2, h.tag,
-                                        pal.halo())));
-                            }
-                        }
-                    }
+                }
+                if (!o.atFeet()) {
+                    heart = h.keepTaken(Fx.glowBlock(level, glass, ox, oy, oz, Fx.FAR * 2, h.tag, pal.halo()));
                 }
             }
             level.playSound(null, ox, oy, oz, SoundEvents.BEACON_AMBIENT, SoundSource.PLAYERS, 3f, 0.5f);
-            switch (fam) {
-                case GROUND, VORTEX -> level.playSound(null, ox, oy, oz, SoundEvents.WARDEN_DIG, SoundSource.PLAYERS, 1.5f, 0.8f);
-                case SEA -> level.playSound(null, ox, oy, oz, SoundEvents.AMBIENT_UNDERWATER_ENTER, SoundSource.PLAYERS, 2f, 0.6f);
-                case EVERYWHERE -> {
-                    for (double[] s : spots) {
-                        level.playSound(null, s[0], s[1], s[2], SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 1.5f, 0.8f);
-                    }
-                }
+            switch (surface) {
+                case GROUND -> level.playSound(null, ox, oy, oz, SoundEvents.WARDEN_DIG, SoundSource.PLAYERS, 1.5f, 0.8f);
+                case WATER -> level.playSound(null, ox, oy, oz, SoundEvents.AMBIENT_UNDERWATER_ENTER, SoundSource.PLAYERS, 2f, 0.6f);
                 case SKY -> {
                 }
+            }
+        }
+
+        /** One particle of its surface at (x, y, z). */
+        private void mote(ServerLevel level, double x, double y, double z) {
+            switch (surface) {
+                case SKY -> Fx.particles(level, ParticleTypes.END_ROD, x, y, z, 1, 0.05, 0.05, 0.05, 0.01);
+                case WATER -> Fx.particles(level, ParticleTypes.SPLASH, x, y + 0.2, z, 1, 0.2, 0.1, 0.2, 0);
+                case GROUND -> Fx.crumbs(level, crumbs, x, y + 0.1, z, 1, 0.15, 0.05, 0.15);
             }
         }
 
@@ -747,56 +728,86 @@ final class Handoffs {
         boolean step(int t) {
             ServerLevel level = level();
             int ease = Fx.easeFor(1);
-            switch (fam) {
-                case SKY, GROUND, VORTEX -> rings(t, ease);
-                case SEA -> wall(t, ease);
-                case EVERYWHERE -> feet(t, ease);
-            }
-            if (t < BuildUp.GATHER && t % 8 == 0) {
-                if (fam == EventOrigin.Family.EVERYWHERE) {
+            int per = shape.rings() * shape.perRing();
+            if (t < BuildUp.GATHER) {
+                int send = t % 2 == 0 ? h.p(per * spots.size()) : 0;
+                int n = 0;
+                for (double[] s : spots) {
+                    for (int k = 0; k < shape.rings(); k++) {
+                        float size = (float) BuildUp.paneSize(shape, k);
+                        for (int i = 0; i < shape.perRing(); i++, n++) {
+                            double[] q = BuildUp.pane(shape, k, i, t + 1);
+                            if (n < panes.size()) {
+                                Fx.cubeAt(panes.get(n), new Vector3f((float) q[0], (float) q[1], (float) q[2]), size,
+                                        0.06f, size, new Quaternionf(), ease);
+                            }
+                            if (n < send) {
+                                mote(level, s[0] + q[0], s[1] + q[1], s[2] + q[2]);
+                            }
+                        }
+                    }
+                }
+                if (t % 8 == 0) {
                     for (double[] s : spots) {
                         level.playSound(null, s[0], s[1], s[2], SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS,
                                 2f, BuildUp.humPitch(t));
                     }
-                } else {
-                    level.playSound(null, ox, oy, oz, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 2f,
-                            BuildUp.humPitch(t));
+                }
+                if (t % 4 == 0 && surface == Surface.GROUND) {
+                    level.playSound(null, ox, oy, oz, SoundEvents.GRAVEL_BREAK, SoundSource.PLAYERS, 1.5f,
+                            (float) (0.5 + 0.3 * t / BuildUp.GATHER));
+                }
+                if (t % 8 == 4 && surface == Surface.WATER) {
+                    level.playSound(null, ox, oy, oz, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.5f, 0.6f);
                 }
             }
+            Vector3f mid = new Vector3f(0f, (float) BuildUp.coreY(shape), 0f);
             if (t == BuildUp.GATHER) {
+                // the hold: the outline stands complete, and a core of his glass swells in its middle
                 level.playSound(null, ox, oy, oz, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 3f, 1.4f);
+                Fx.cubeAt(heart, mid, 0.3f, 0.3f, 0.3f, new Quaternionf(), 0);
+                Fx.particles(level, ParticleTypes.END_ROD, ox, oy + mid.y, oz, h.p(30), 0.3, 0.3, 0.3, 0.02);
+            } else if (t == BuildUp.GATHER + 1) {
+                float c = (float) BuildUp.coreSize(shape);
+                Fx.cubeAt(heart, mid, c, c, c, new Quaternionf(), BuildUp.PULSE - BuildUp.GATHER - 2);
             }
             if (t == BuildUp.PULSE) {
-                // the pulse: a flash, sparks, his colour, and the event is let out
+                // the pulse: a flash, sparks, his colour, the panes fly out, and the event is let out
                 pulsed = true;
                 h.drop(heart);
                 heart = null;
-                double py = oy + 0.6 * scale;
-                Fx.flash(level, ox, py, oz, 1, 0);
-                Fx.particles(level, ParticleTypes.END_ROD, ox, py, oz, h.p(40), 0.2, 0.2, 0.2, 0.5);
+                int n = 0;
+                for (double[] s : spots) {
+                    for (int k = 0; k < shape.rings(); k++) {
+                        float size = (float) (BuildUp.paneSize(shape, k) * 1.3);
+                        for (int i = 0; i < shape.perRing(); i++, n++) {
+                            if (n < panes.size()) {
+                                double[] q = BuildUp.out(shape, k, i);
+                                Fx.cubeAt(panes.get(n), new Vector3f((float) q[0], (float) q[1], (float) q[2]), size,
+                                        0.06f, size, new Quaternionf(), 8);
+                            }
+                        }
+                    }
+                }
+                Fx.flash(level, ox, oy + mid.y, oz, 1, 0);
+                Fx.particles(level, ParticleTypes.END_ROD, ox, oy + mid.y, oz, h.p(40), 0.2, 0.2, 0.2, 0.5);
                 level.playSound(null, ox, oy, oz, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 3f, 0.7f);
                 level.playSound(null, ox, oy, oz, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 3f, 1.2f);
-                if (fam == EventOrigin.Family.SEA) {
+                if (surface == Surface.WATER) {
                     level.playSound(null, ox, oy, oz, SoundEvents.TRIDENT_RIPTIDE_3, SoundSource.PLAYERS, 3f, 0.7f);
                 }
                 onPulse.run();
             }
             if (t == BuildUp.PULSE + 1) {
                 // the rest of the burst, a tick later: inside the handoff's particle allowance
-                Fx.dust(level, h.pal.halo(), 2.0f, ox, oy + 0.5, oz, h.p(24), 1.5 * scale, 0.3, 1.5 * scale);
-                switch (fam) {
-                    case SEA -> {
-                        double half = front == null ? 6 : front.width() / 2;
-                        Fx.particles(level, ParticleTypes.SPLASH, ox + hx, oy + 1, oz + hz, h.p(48),
-                                Math.abs(ax) * half * 0.7 + 1, 1, Math.abs(az) * half * 0.7 + 1, 0);
-                    }
-                    case EVERYWHERE -> {
-                        for (double[] s : spots) {
-                            Fx.particles(level, ParticleTypes.END_ROD, s[0], s[1] + 0.5, s[2], h.p(12), 0.2, 0.2, 0.2, 0.3);
-                        }
-                    }
-                    case SKY, GROUND, VORTEX -> {
-                    }
+                double sx = shape.width() / 2, sz = shape.depth() / 2;
+                for (double[] s : spots) {
+                    Fx.dust(level, h.pal.halo(), 2.0f, s[0], s[1] + 0.5, s[2], h.p(24 / spots.size()),
+                            Math.abs(shape.ax()) * sx + Math.abs(shape.lx()) * sz, 0.3,
+                            Math.abs(shape.az()) * sx + Math.abs(shape.lz()) * sz);
+                }
+                if (surface == Surface.WATER) {
+                    Fx.particles(level, ParticleTypes.SPLASH, ox, oy + 1, oz, h.p(24), sx * 0.7, 1, sz * 0.7, 0);
                 }
             }
             if (t == BuildUp.FADE) {
@@ -805,122 +816,6 @@ final class Handoffs {
                 }
             }
             return t >= BuildUp.END;
-        }
-
-        /** Sky, ground, vortex: two rings close in, the core swells in the hold, the panes fly out at the pulse. */
-        private void rings(int t, int ease) {
-            ServerLevel level = level();
-            float pane = (float) (BuildUp.PANE * scale);
-            if (t < BuildUp.GATHER) {
-                int send = t % 2 == 0 ? h.p(BuildUp.RINGS * BuildUp.RING_PANES) : 0;
-                for (int n = 0; n < BuildUp.RINGS * BuildUp.RING_PANES; n++) {
-                    int j = n / BuildUp.RING_PANES, i = n % BuildUp.RING_PANES;
-                    double[] q = BuildUp.ring(fam, j, i, t + 1);
-                    Vector3f at = new Vector3f((float) (q[0] * scale), (float) (q[1] * scale), (float) (q[2] * scale));
-                    if (n < panes.size()) {
-                        Fx.cubeAt(panes.get(n), at, pane, 0.06f, pane, new Quaternionf(), ease);
-                    }
-                    if (n < send) {
-                        double x = ox + at.x, y = oy + at.y, z = oz + at.z;
-                        if (fam == EventOrigin.Family.SKY) {
-                            Fx.particles(level, ParticleTypes.END_ROD, x, y, z, 1, 0.05, 0.05, 0.05, 0.01);
-                        } else if (ground != null) {
-                            Fx.crumbs(level, ground, x, y + 0.1, z, 1, 0.15, 0.05, 0.15);
-                        }
-                    }
-                }
-                if (fam != EventOrigin.Family.SKY && t % 4 == 0) {
-                    level.playSound(null, ox, oy, oz, SoundEvents.GRAVEL_BREAK, SoundSource.PLAYERS, 1.5f,
-                            (float) (0.5 + 0.3 * t / BuildUp.GATHER));
-                }
-                if (fam == EventOrigin.Family.VORTEX && t % 2 == 0) {
-                    Fx.particles(level, ParticleTypes.CLOUD, ox, oy + scale, oz, h.p(2), scale, scale, scale, 0.02);
-                }
-                return;
-            }
-            float core = (float) (0.3 * scale), swell = (float) (1.4 * scale);
-            Vector3f mid = new Vector3f(0f, (float) (0.6 * scale), 0f);
-            if (t == BuildUp.GATHER) {
-                // the hold: the rings are gone into the point, and a core of his glass swells there
-                for (Entity e : panes) {
-                    Fx.vanish(e, 4);
-                }
-                Fx.cubeAt(heart, mid, core, core, core, new Quaternionf(), 0);
-                Fx.particles(level, ParticleTypes.END_ROD, ox, oy + 0.6 * scale, oz, h.p(30), 0.3, 0.3, 0.3, 0.02);
-            } else if (t == BuildUp.GATHER + 1) {
-                Fx.cubeAt(heart, mid, swell, swell, swell, new Quaternionf(), BuildUp.PULSE - BuildUp.GATHER - 2);
-            } else if (t == BuildUp.PULSE) {
-                float out = (float) (0.9 * scale);
-                for (int n = 0; n < panes.size(); n++) {
-                    int j = n / BuildUp.RING_PANES, i = n % BuildUp.RING_PANES;
-                    double[] q = BuildUp.ringOut(fam, j, i);
-                    Fx.cubeAt(panes.get(n), new Vector3f((float) (q[0] * scale), (float) (q[1] * scale),
-                            (float) (q[2] * scale)), out, 0.06f, out, new Quaternionf(), 8);
-                }
-            }
-        }
-
-        /** The sea: the posts stand up across the wave's width to its height, waving, and fall toward him at the pulse. */
-        private void wall(int t, int ease) {
-            ServerLevel level = level();
-            double width = front == null ? 12 : front.width(), height = front == null ? 4 : front.height();
-            float post = (float) (BuildUp.POST * scale);
-            int n = BuildUp.SEA_ROWS * BuildUp.SEA_POSTS;
-            if (t < BuildUp.PULSE) {
-                int send = t % 2 == 0 ? h.p(2 * n) : 0;
-                for (int k = 0; k < n; k++) {
-                    int j = k / BuildUp.SEA_POSTS, i = k % BuildUp.SEA_POSTS;
-                    double[] q = BuildUp.post(j, i, t + 1, width, height, scale);
-                    double up = postDy[k] + q[2] / 2;
-                    Vector3f at = new Vector3f((float) (ax * q[0] + hx * q[1]), (float) up, (float) (az * q[0] + hz * q[1]));
-                    if (k < panes.size()) {
-                        Fx.cubeAt(panes.get(k), at, post, (float) q[2], post, new Quaternionf(), ease);
-                    }
-                    int c = Math.min(2, send - 2 * k);
-                    if (c > 0) {
-                        Fx.particles(level, ParticleTypes.SPLASH, ox + at.x, oy + postDy[k] + 0.2, oz + at.z, c,
-                                0.2, 0.1, 0.2, 0);
-                    }
-                }
-                if (t % 8 == 0 && t > 0) {
-                    level.playSound(null, ox, oy, oz, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.5f, 0.6f);
-                }
-            } else if (t == BuildUp.PULSE) {
-                for (int k = 0; k < panes.size(); k++) {
-                    int j = k / BuildUp.SEA_POSTS, i = k % BuildUp.SEA_POSTS;
-                    double[] q = BuildUp.post(j, i, BuildUp.PULSE, width, height, scale);
-                    double along = q[1] + height;       // toward him, as far as it was tall
-                    Vector3f at = new Vector3f((float) (ax * q[0] + hx * along), (float) (postDy[k] + 0.025),
-                            (float) (az * q[0] + hz * along));
-                    Fx.cubeAt(panes.get(k), at, post, 0.05f, post, new Quaternionf(), 8);
-                }
-            }
-        }
-
-        /** Everywhere: a small ring closes in at each player's feet, and flies out at the pulse. */
-        private void feet(int t, int ease) {
-            ServerLevel level = level();
-            float pane = (float) (BuildUp.FEET_PANE * scale);
-            if (t < BuildUp.PULSE || t == BuildUp.PULSE) {
-                boolean out = t == BuildUp.PULSE;
-                int send = !out && t % 2 == 0 ? h.p(2 * BuildUp.FEET_PANES * spots.size()) : 0;
-                for (int s = 0; s < spots.size(); s++) {
-                    for (int i = 0; i < BuildUp.FEET_PANES; i++) {
-                        int k = s * BuildUp.FEET_PANES + i;
-                        double[] q = BuildUp.feet(i, Math.min(t + 1, BuildUp.GATHER), out);
-                        Vector3f at = new Vector3f((float) (q[0] * scale), (float) q[1], (float) (q[2] * scale));
-                        if (k < panes.size()) {
-                            Fx.cubeAt(panes.get(k), at, pane, 0.06f, pane, new Quaternionf(), out ? 8 : ease);
-                        }
-                        int c = Math.min(2, send - 2 * k);
-                        if (c > 0) {
-                            double[] sp = spots.get(s);
-                            Fx.particles(level, ParticleTypes.ENCHANT, sp[0] + at.x, sp[1] + 0.3, sp[2] + at.z, c,
-                                    0.1, 0.2, 0.1, 0.3);
-                        }
-                    }
-                }
-            }
         }
     }
 

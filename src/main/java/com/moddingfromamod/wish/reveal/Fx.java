@@ -337,6 +337,20 @@ public final class Fx {
                 dx, dy, dz, 0);
     }
 
+    /** The block named {@code id} ({@code minecraft:sand}), or null for none, a bad name or air. */
+    public static BlockState blockNamed(String id) {
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+        net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+        if (rl == null) {
+            return null;
+        }
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(rl)
+                .map(net.minecraft.world.level.block.Block::defaultBlockState)
+                .filter(s -> !s.isAir()).orElse(null);
+    }
+
     /** Crumbs of {@code state} (the ground jumping), {@code count} of them, or none when 0 or less. */
     public static void crumbs(ServerLevel level, BlockState state, double x, double y, double z, int count,
                               double dx, double dy, double dz) {

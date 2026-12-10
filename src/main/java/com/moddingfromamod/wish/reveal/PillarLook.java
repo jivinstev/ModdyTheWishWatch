@@ -279,22 +279,13 @@ public final class PillarLook {
     public static final int RIPPLE_HOLD = 14;
     public static final int RIPPLE_PULSE = RIPPLE_CONV + RIPPLE_HOLD;
     public static final int RIPPLE_END = RIPPLE_PULSE + 14;
-    /** The size an event's build-up is drawn at 1x for: the sky ripple's rim. */
-    public static final double RIPPLE_R0 = 9;
+    /** The build-up's ring over the pillar when an event never says where it begins: this far out. */
+    public static final double SKY_RING = 9;
     /** The pulse when the event's origin is known at once (a served wish: its event is staged right after the commit). */
     public static final int EVENT_PULSE = EVENT_FIRE + BOLT_TICKS + RIPPLE_PULSE;
     /** The longest an event handoff can last: the longest wait for its origin, then the bolt and the whole build-up. */
     public static final int EVENT_TICKS = EVENT_FIRE + ORIGIN_WAIT + BOLT_TICKS + RIPPLE_END;
     public static final double SKY_POINT = 13;
-
-    /**
-     * How big an event's build-up is, as a share of the prototype's ({@link #RIPPLE_R0}): an event of radius
-     * {@code radius} gets one about as wide as itself, never smaller than the prototype's and at most 2.6 times it (a
-     * big wave's, 50 blocks off, read as a speck at the prototype's size). Pure.
-     */
-    public static double rippleScale(double radius) {
-        return Math.max(1, Math.min(2.6, radius / RIPPLE_R0));
-    }
 
     /** Build: the column sinks, a ring spreads to the build's edge, then the blueprint grid holds for the wave. */
     public static final int BUILD_SINK = COMMIT_TICKS + 6;

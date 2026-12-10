@@ -3,7 +3,6 @@ package com.moddingfromamod.wish.reveal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -165,9 +164,7 @@ class PillarLookTest {
         // a creature: its shards and up to four mobs of three parts, plus the column and core
         assertTrue(PillarLook.SHARDS + PillarLook.MAX_ASSEMBLED * 3 + 2 <= PillarLook.MAX_HANDOFF_DISPLAYS);
         // an event: its build-up's biggest family (the bolt and beam are gone by then)
-        for (var f : com.moddingfromamod.event.EventOrigin.Family.values()) {
-            assertTrue(BuildUp.displays(f, BuildUp.MAX_PLAYERS) <= PillarLook.MAX_HANDOFF_DISPLAYS, f.name());
-        }
+        assertTrue(BuildUp.TALL_PANES + 1 <= PillarLook.MAX_HANDOFF_DISPLAYS);
         FxBudget shared = new FxBudget(FxBudget.MAX_DISPLAYS, FxBudget.MAX_PARTICLES_PER_TICK);
         PillarLook.Budget b = new PillarLook.Budget(shared);
         assertEquals(40, b.take(5, 40));
@@ -216,9 +213,6 @@ class PillarLookTest {
 
     @Test
     void theBuildUpKeepsTheRipplesClockAndAnEventIsHeldNoLongerThanItsHandoff() {
-        assertEquals(1, PillarLook.rippleScale(0), 1e-9, "no size: the prototype's");
-        assertEquals(1, PillarLook.rippleScale(4), 1e-9, "never smaller than the prototype's");
-        assertEquals(2.6, PillarLook.rippleScale(200), 1e-9, "a huge event's is capped");
         assertTrue(PillarLook.RIPPLE_PULSE > PillarLook.RIPPLE_CONV && PillarLook.RIPPLE_END > PillarLook.RIPPLE_PULSE);
         assertEquals(PillarLook.RIPPLE_PULSE, BuildUp.PULSE, "the event is let out when the ripple let it out");
         assertEquals(PillarLook.RIPPLE_END, BuildUp.END, "and the handoff ends when it did");
@@ -231,11 +225,13 @@ class PillarLookTest {
     }
 
     @Test
-    void anEventOriginIsAPointWithASizeAndAFamily() {
-        var o = new com.moddingfromamod.event.EventOrigin(1, 2, 3, 0, com.moddingfromamod.event.EventOrigin.Family.SKY);
-        assertEquals(1, o.radius(), 1e-9, "never smaller than a block");
+    void anEventOriginIsAnEnvelope() {
+        var o = new com.moddingfromamod.event.EventOrigin(1, 2, 3, 3, 4, 0, 0, 5, 0, null, false);
+        assertEquals(1, o.width(), 1e-9, "never narrower than a block");
+        assertEquals(1, o.topScale(), 1e-9, "no top given: as wide as its foot");
+        assertEquals(0.6, o.hx(), 1e-9, "its heading is a unit way");
         assertEquals(5, o.distanceTo(4, 6, 3), 1e-9);
-        assertThrows(IllegalArgumentException.class,
-                () -> new com.moddingfromamod.event.EventOrigin(1, 2, 3, 0, null), "every origin says its build-up");
+        assertFalse(com.moddingfromamod.event.EventOrigin.flat(0, 0, 0, 8, null).headed());
+        assertEquals(4, com.moddingfromamod.event.EventOrigin.flat(0, 0, 0, 8, null).radius(), 1e-9);
     }
 }
