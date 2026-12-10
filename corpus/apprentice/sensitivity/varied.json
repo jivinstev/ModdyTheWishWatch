@@ -1,6 +1,11 @@
 {
  "about": "A third, INDEPENDENT set of modifier clauses for the same picks, written by a different model in a messy child's voice (#2006). NEVER mined for words: it is the tier to trust. The 'varied' tier of apprentice-sensitivity.py.",
  "phrases": {
+  "abilities=ability:fights_monsters": [
+   "that beats up all the zombies and creepers",
+   "and it goes smash on the bad guys",
+   "like a bodyguard that kills mobs for me"
+  ],
   "abilities=ability:fire_breath": [
    "that goes rawr and fire comes out",
    "and it spits hot flames like a lava",

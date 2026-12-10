@@ -2,104 +2,104 @@
  "_comment": "The typo suite's floor (tools/apprentice-typos.py --set-floor), keywords only. Set after a reviewed change; docs/APPRENTICE_REFRESH.md.",
  "all": {
   "ALL": {
-   "cases": 33676,
-   "clean_right": 31174,
-   "kept": 27219,
-   "right": 25195,
-   "sens": 33676,
-   "sure_setting": 50,
-   "sure_wrong": 133
+   "cases": 33728,
+   "clean_right": 31129,
+   "kept": 27258,
+   "right": 25156,
+   "sens": 33728,
+   "sure_setting": 54,
+   "sure_wrong": 139
   },
   "first_letter": {
-   "cases": 1940,
-   "clean_right": 1806,
-   "kept": 1928,
-   "right": 1794,
-   "sens": 1940,
+   "cases": 1879,
+   "clean_right": 1742,
+   "kept": 1866,
+   "right": 1729,
+   "sens": 1879,
    "sure_setting": 0,
    "sure_wrong": 0
   },
   "joiner": {
-   "cases": 2791,
-   "clean_right": 2589,
-   "kept": 2741,
-   "right": 2539,
-   "sens": 2791,
+   "cases": 2819,
+   "clean_right": 2605,
+   "kept": 2775,
+   "right": 2561,
+   "sens": 2819,
    "sure_setting": 0,
    "sure_wrong": 0
   },
   "long": {
-   "cases": 3717,
-   "clean_right": 3441,
-   "kept": 3605,
-   "right": 3337,
-   "sens": 3717,
-   "sure_setting": 0,
+   "cases": 3725,
+   "clean_right": 3439,
+   "kept": 3611,
+   "right": 3335,
+   "sens": 3725,
+   "sure_setting": 1,
    "sure_wrong": 2
   },
   "merge": {
-   "cases": 3704,
-   "clean_right": 3417,
-   "kept": 3214,
-   "right": 2969,
-   "sens": 3704,
-   "sure_setting": 11,
-   "sure_wrong": 16
+   "cases": 3717,
+   "clean_right": 3420,
+   "kept": 3222,
+   "right": 2966,
+   "sens": 3717,
+   "sure_setting": 12,
+   "sure_wrong": 18
   },
   "real_word": {
-   "cases": 3782,
-   "clean_right": 3502,
-   "kept": 657,
-   "right": 602,
-   "sens": 3782,
-   "sure_setting": 26,
-   "sure_wrong": 48
+   "cases": 3799,
+   "clean_right": 3509,
+   "kept": 645,
+   "right": 590,
+   "sens": 3799,
+   "sure_setting": 28,
+   "sure_wrong": 52
   },
   "short": {
-   "cases": 3152,
-   "clean_right": 2916,
-   "kept": 2516,
-   "right": 2342,
-   "sens": 3152,
+   "cases": 3165,
+   "clean_right": 2921,
+   "kept": 2538,
+   "right": 2358,
+   "sens": 3165,
    "sure_setting": 1,
-   "sure_wrong": 13
+   "sure_wrong": 12
   },
   "sound": {
-   "cases": 3797,
-   "clean_right": 3512,
-   "kept": 3117,
-   "right": 2883,
-   "sens": 3797,
+   "cases": 3811,
+   "clean_right": 3516,
+   "kept": 3139,
+   "right": 2900,
+   "sens": 3811,
    "sure_setting": 0,
-   "sure_wrong": 13
+   "sure_wrong": 11
   },
   "split": {
-   "cases": 3333,
-   "clean_right": 3086,
-   "kept": 3074,
-   "right": 2841,
-   "sens": 3333,
+   "cases": 3331,
+   "clean_right": 3070,
+   "kept": 3066,
+   "right": 2819,
+   "sens": 3331,
    "sure_setting": 0,
    "sure_wrong": 2
   },
   "stretch": {
-   "cases": 3851,
-   "clean_right": 3564,
-   "kept": 3832,
-   "right": 3545,
-   "sens": 3851,
+   "cases": 3865,
+   "clean_right": 3568,
+   "kept": 3847,
+   "right": 3550,
+   "sens": 3865,
    "sure_setting": 0,
    "sure_wrong": 0
   },
   "two_edits": {
-   "cases": 3609,
-   "clean_right": 3341,
-   "kept": 2535,
-   "right": 2343,
-   "sens": 3609,
+   "cases": 3617,
+   "clean_right": 3339,
+   "kept": 2549,
+   "right": 2348,
+   "sens": 3617,
    "sure_setting": 12,
-   "sure_wrong": 39
+   "sure_wrong": 42
   }
  },
- "tree": "b07f7ab9a6bd"
+ "tree": "bebdb2c363f1"
 }
