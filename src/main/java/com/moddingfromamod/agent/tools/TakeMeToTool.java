@@ -59,9 +59,11 @@ public final class TakeMeToTool implements McpTool {
                 + "going somewhere changes nothing in the world. "
                 + "To go to a KIND of place instead (\"take me to a jungle\", \"a village\"), pass `place`: "
                 + "the nearest one is found and he is taken there. To go to another dimension (\"take me to "
-                + "the Nether\"), pass `dimension`. To go to a mod's structure, pass `structure` (its id); to one of his "
-                + "creatures, pass `creature` (its uuid, from his \"My things\"). To go to another player (\"take me to Sam\"), "
-                + "pass `player`: never a tp you write yourself.";
+                + "the Nether\"), pass `dimension`. To go to a mod's structure, pass `structure` (its id). To go to a "
+                + "CREATURE near him, his or not (\"take me to the wither storm\", \"take me to that ghast\", \"where's my "
+                + "dragon\"), pass `creature`: its kind or name in his words, another mod's creatures too; he lands in front "
+                + "of it, facing it, on a glass pad at its height if it is flying. To go to another player (\"take me to "
+                + "Sam\"), pass `player`: never a tp you write yourself.";
     }
 
     @Override
@@ -77,8 +79,12 @@ public final class TakeMeToTool implements McpTool {
                 + "The nearest one is found, in the dimension it stands in, and he is put on the ground there.");
         Schemas.prop(s, "player", "string", "Instead of `what`: another player's name. He is taken to that player, where this "
                 + "world lets players visit each other (the same rule a tp to them answers to); the other player is told.");
-        Schemas.prop(s, "creature", "string", "Instead of `what`: the uuid of one of HIS creatures; he is taken to where it "
-                + "is standing now.");
+        Schemas.prop(s, "creature", "string", "Instead of `what`: a creature near him (within about "
+                + (int) com.moddingfromamod.wishbuilder.GoToServer.NEARBY_REACH + " blocks), his or anyone's, any mod's: "
+                + "its kind or name in his words (\"wither storm\", \"ghast\", \"Sir Fluffy\"), an entity id "
+                + "(witherstormmod:wither_storm), nearby:<entity id> for the nearest of that kind, or one of his creatures' "
+                + "uuid. He is taken to where it is now, in front of it, facing it. Another player's creature is a visit: "
+                + "the world's player_reach rule decides.");
         return s;
     }
 
@@ -468,8 +474,13 @@ public final class TakeMeToTool implements McpTool {
         }
     }
 
-    /** #401: take him to one of HIS creatures, where it is standing now; the reach rule is {@link #take}'s. */
-    private ToolResult toCreature(String uuid, TravelRing.Trip[] trip) {
+    /**
+     * #446: take him to a creature near him, his or anyone's, found by {@link #creatureFor}; he lands in front of it,
+     * facing it, on a pad at its height where it flies ({@code WishGo.creatureLanding}). Another player's creature is a
+     * visit: the world's {@code player_reach} rule allows it or not. The base reach is {@link #take}'s. The Builder's
+     * "Creatures near me" and "My things" picks and the Apprentice's typed words lower to this, so every way lands alike.
+     */
+    private ToolResult toCreature(String which, TravelRing.Trip[] trip) {
         try {
             return AgentBridge.onServer(() -> {
                 var server = AgentBridge.serverOrNull();
@@ -481,25 +492,67 @@ public final class TakeMeToTool implements McpTool {
                     return ToolResult.noPlayerOnline(com.moddingfromamod.agent.ActingChild.whyNobody(server, name(),
                             "Nobody is in the world to take anywhere."));
                 }
-                var m = com.moddingfromamod.wishbuilder.GoToServer.creature(server, uuid);
-                if (m == null || !p.getStringUUID().equals(
-                        m.getPersistentData().getStringOr(com.moddingfromamod.mob.PetBehaviours.OWNER, ""))) {
-                    return ToolResult.ok("That creature of his is not anywhere I can find now (it may be far off, or "
-                            + "gone). He was not moved; tell him so.");
+                net.minecraft.world.entity.Entity m = creatureFor(server, p, which);
+                if (m == null) {
+                    return ToolResult.ok("There is no " + which.replaceFirst("^" + com.moddingfromamod.wishbuilder.BuilderGoTo.NEARBY, "")
+                            + " anywhere near him now (within " + (int) com.moddingfromamod.wishbuilder.GoToServer.NEARBY_REACH
+                            + " blocks, loaded). He was not moved; tell him so.");
                 }
-                String n = com.moddingfromamod.wishbuilder.GoToServer.name(m);
+                java.util.UUID owner = com.moddingfromamod.wishbuilder.GoToServer.ownerOf(m);
+                boolean his = p.getUUID().equals(owner);
+                if (owner != null && !his
+                        && com.moddingfromamod.world.PlayerVisits.mode() != com.moddingfromamod.agent.PlayerReach.Mode.OPEN) {
+                    // another player's creature is a visit: where visiting is off, he is told so, as a visit is
+                    p.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                            com.moddingfromamod.world.PlayerVisits.offLine()));
+                    return ToolResult.error("REFUSED — that creature is another player's, and on this world players do "
+                            + "not visit each other (its player_reach rule). He was told why and was not moved.");
+                }
+                String n = m instanceof net.minecraft.world.entity.Mob mob ? com.moddingfromamod.wishbuilder.GoToServer.name(mob)
+                        : com.moddingfromamod.wishbuilder.GoToServer.kindName(m);
                 BlockPos at = m.blockPosition();
-                Went w = take(server, p, new Artifact("creature", uuid, n, at.getX(), at.getY(), at.getZ(),
+                Went w = take(server, p, new Artifact("creature", m.getStringUUID(), n, at.getX(), at.getY(), at.getZ(),
                         m.level().dimension().location().toString()), trip, m);
                 if (w.refused() != null) {
                     return ToolResult.error(w.refused());
                 }
-                return ToolResult.ok("Took him to his " + n + ". He is standing at " + w.at() + ". He came from "
-                        + w.from() + "; if he asks to go back, that is the spot.");
+                return ToolResult.ok("Took him to " + (his ? "his " : "the ") + n + ". He is standing at " + w.at()
+                        + ", in front of it, facing it. He came from " + w.from()
+                        + "; if he asks to go back, that is the spot. Nothing was made or kept.");
             }, 15_000L);
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage());
         }
+    }
+
+    /**
+     * #446: <b>which creature {@code which} means</b>, the one resolver every way of going to a creature uses: a uuid
+     * (one of his on "My things", wherever it is loaded); {@code nearby:<kind>} or a bare entity id (the nearest of that
+     * kind near him, the Builder's "Creatures near me"); otherwise his words, found as an {@code at} finds a creature
+     * ({@code PlaceFinder.creatureNamed}: a wished creature before a real mob, his own first, then the nearest). Null when
+     * none is near. Server thread.
+     */
+    static net.minecraft.world.entity.Entity creatureFor(net.minecraft.server.MinecraftServer server, ServerPlayer p,
+                                                        String which) {
+        String w = which == null ? "" : which.strip();
+        if (w.isEmpty()) {
+            return null;
+        }
+        try {
+            java.util.UUID.fromString(w);
+            return com.moddingfromamod.wishbuilder.GoToServer.creature(server, w);
+        } catch (IllegalArgumentException notAUuid) {
+            // a kind or his words
+        }
+        String kind = com.moddingfromamod.wishbuilder.BuilderGoTo.nearby(w);
+        if (kind == null && w.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) {
+            kind = w;   // an entity id, as the agent may write it
+        }
+        if (kind != null) {
+            return com.moddingfromamod.wishbuilder.GoToServer.nearestOfKind(p, kind);
+        }
+        return com.moddingfromamod.place.PlaceFinder.creatureNamed(p, w,
+                com.moddingfromamod.wishbuilder.GoToServer.NEARBY_REACH);
     }
 
     /** Where he arrives in {@code level} (see {@link #toDimension}). Server thread. */
@@ -681,14 +734,28 @@ public final class TakeMeToTool implements McpTool {
                 ? com.moddingfromamod.wish.WishGo.thingLanding(p, a.id()) : java.util.Optional.empty();
         BlockPos at;
         TravelRing.Target target;
-        if (front.isPresent()) {
+        if (follow != null) {
+            // #446: a creature, any size: in front of it, facing it, on a pad at its height where it flies; landed again
+            // as he arrives if it has moved off since (its own landing, never "the block behind it", which in a big one
+            // is inside it)
+            var c = com.moddingfromamod.wish.WishGo.creatureLanding(p, follow);
+            at = BlockPos.containing(c.x(), c.y(), c.z());
+            double ox = follow.getX(), oy = follow.getY(), oz = follow.getZ();
+            target = TravelRing.Target.at(c.level(), c.x(), c.y(), c.z(), c.yaw(), c.pitch()).following(follow, e -> {
+                if (e.distanceToSqr(ox, oy, oz) < 4) {
+                    return null;   // where it was: the landing made for it stands
+                }
+                var again = com.moddingfromamod.wish.WishGo.creatureLanding(p, e);
+                return new double[] {again.x(), again.y(), again.z(), again.yaw(), again.pitch()};
+            });
+        } else if (front.isPresent()) {
             var f = front.get();
             at = BlockPos.containing(f.x(), f.y(), f.z());
             target = TravelRing.Target.at(f.level(), f.x(), f.y(), f.z(), f.yaw(), f.pitch());
         } else {
             at = safeSpotAbove(level, new BlockPos(a.x(), a.y(), a.z()));
             target = TravelRing.Target.at(level == null ? p.level() : level, at.getX() + 0.5, at.getY(),
-                    at.getZ() + 0.5, p.getYRot(), p.getXRot()).following(follow);
+                    at.getZ() + 0.5, p.getYRot(), p.getXRot());
         }
         // The tool's trip is its wish's (the pillar folds into the ring). A wishvisit run by a ready-made Go somewhere
         // (a watch button, a saved or served wish: ServedFanfare runs its plan while its pillar still stands) is that

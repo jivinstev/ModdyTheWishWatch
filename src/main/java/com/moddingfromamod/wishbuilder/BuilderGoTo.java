@@ -32,6 +32,11 @@ import com.moddingfromamod.item.LocateTargets;
  * lowering is {@code take_me_to} with {@code player}, which the world's {@code player_reach} rule allows or refuses,
  * as it does a {@code tp} to him.
  *
+ * <p>Any creature near him (#446): {@code nearby:<kind>} on the "Creatures near me" page, the kinds loaded near him now
+ * (another mod's by its own name); the lowering is {@code take_me_to} with {@code creature: "nearby:<kind>"}, which takes
+ * him to the nearest of that kind, in front of it, on a pad at its height where it flies. Another player's creature
+ * answers to the world's {@code player_reach}, as a visit does.
+ *
  * <p>Left out, before that: another player (that is the compass's, behind the world's {@code player_reach}), and the places a search
  * of the overworld can never find (a nether fortress, a bastion: another dimension). Pure: no Minecraft type.
  */
@@ -89,6 +94,18 @@ public final class BuilderGoTo {
     public static String creature(String id) {
         String o = own(id);
         return o != null && o.startsWith(CREATURE) && o.length() > CREATURE.length() ? o.substring(CREATURE.length()) : null;
+    }
+
+    /** #446: the nearest creature of a kind near him: {@code nearby:<kind>} ({@code nearby:minecraft:ghast}). */
+    public static final String NEARBY = "nearby:";
+    /** The "Creatures near me" tile on the Where to? page: a page control, never a make. */
+    public static final String CREATURES_ID = "place:creatures";
+    /** Stands for "a creature near him" while the menus are walked with no player ({@code BuilderPageFacts}). */
+    public static final String ANY_NEARBY = NEARBY + "*";
+
+    /** The kind a pick names ({@code nearby:minecraft:ghast} -> {@code minecraft:ghast}), or null. */
+    public static String nearby(String id) {
+        return id != null && id.startsWith(NEARBY) && id.length() > NEARBY.length() ? id.substring(NEARBY.length()) : null;
     }
 
     /** An installed mod's structure: {@code structure:<id>} (#401). */
@@ -220,7 +237,8 @@ public final class BuilderGoTo {
 
     /** True when {@code id} is somewhere a Go-to make can take him. */
     public static boolean offered(String id) {
-        return word(id) != null || dimension(id) != null || own(id) != null || structure(id) != null || player(id) != null;
+        return word(id) != null || dimension(id) != null || own(id) != null || structure(id) != null || player(id) != null
+                || nearby(id) != null;
     }
 
     /** The key of a pick's words in {@link BuilderVocab#PLACES}: the compass's word, or the dimension's path. */
@@ -236,6 +254,9 @@ public final class BuilderGoTo {
         }
         if (player(id) != null) {
             return ANY_PLAYER.equals(id) ? "Another player" : player(id);
+        }
+        if (nearby(id) != null) {
+            return ANY_NEARBY.equals(id) ? "A creature near me" : readable(nearby(id));
         }
         if (DIMS.containsKey(id)) {
             String said = DIMS.get(id)[1];
@@ -266,6 +287,9 @@ public final class BuilderGoTo {
         if (creature(id) != null) {
             return "minecraft:lead";
         }
+        if (CREATURES_ID.equals(id) || nearby(id) != null) {
+            return "minecraft:spyglass";
+        }
         if (own(id) != null) {
             return "minecraft:oak_door";
         }
@@ -288,6 +312,10 @@ public final class BuilderGoTo {
         }
         if (player(id) != null) {
             out.put("player", player(id));
+            return out;
+        }
+        if (nearby(id) != null) {
+            out.put("creature", id);   // #446: take_me_to's creature, as nearby:<kind>
             return out;
         }
         if (own(id) != null) {
@@ -317,6 +345,9 @@ public final class BuilderGoTo {
         }
         if (player(id) != null) {
             return ANY_PLAYER.equals(id) ? "another player" : player(id);
+        }
+        if (nearby(id) != null) {
+            return ANY_NEARBY.equals(id) ? "a creature near you" : "the " + readable(nearby(id)).toLowerCase(Locale.ROOT);
         }
         if (modPlace(id) != null) {
             return modPlace(id).label().toLowerCase(Locale.ROOT);
