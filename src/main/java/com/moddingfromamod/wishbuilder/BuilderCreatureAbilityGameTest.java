@@ -145,6 +145,9 @@ public final class BuilderCreatureAbilityGameTest {
                     case "treats" -> dropped(level, box, "cookie") ? null : "no treat dropped";
                     case "honey" -> dropped(level, box, "honey_bottle") ? null : "no honey dropped";
                     case "spikes" -> blocks(level, b.blockPosition(), Blocks.AMETHYST_BLOCK) > 0 ? null : "no crystal spikes came up";
+                    // told to fight monsters, the cat goes for a zombie and lands a hit (a zombie's attacker is the cat)
+                    case "fights_monsters" -> zs.stream().anyMatch(z -> z.getLastHurtByMob() == b || !z.isAlive())
+                            ? null : "no zombie was attacked";
                     case "knock_away" -> {
                         // Measured as a real horizontal DISTANCE: the old x*1000+z sum could not see a
                         // push along z of under half a block.

@@ -806,6 +806,38 @@
         "a sheep that drops a cookie now and then",
         "a little dragon that leaves fire charges for me"
       ]
+    },
+    {
+      "id": "fights",
+      "ability": "fights",
+      "template": "fights.cbs",
+      "summary": "MAKE IT FIGHT something: this creature goes for a kind of creature and keeps going for it, as long as one is near. 'make my golem fight zombies', 'a wolf that attacks the Frostmaw', 'make the Frostmaw fight the Wither Storm'. It only adds a foe: a friendly creature stays friendly to him, and it is never set on a player. A creature with no attack (a cow, a sheep) cannot fight, and the tool says so: tell him the truth rather than promise a fight.",
+      "who": "the nearest creature FIGHTS names, within RANGE; never a player, never its own kind",
+      "when": "all the time: every two seconds it is told again to go for the nearest one, so it never loses interest; a creature made in the same wish starts after its arrival",
+      "child_when": "${TAG} goes after its foes whenever one is near.",
+      "params": {
+        "TAG": {
+          "type": "string",
+          "doc": "the creature that fights: the same id you gave sculpt_creature, or the tag you summoned a real mob with"
+        },
+        "FIGHTS": {
+          "type": "string",
+          "doc": "WHO it goes for: a kind of creature (zombie, skeleton, a mod's creature by its id like witherstormmod:wither_storm or mowziesmobs:frostmaw, or its name like frostmaw), one of his own wished creatures by its id (spikor), or monsters (every hostile mob). Never players: a creature is never set on him or a friend. NO DEFAULT: read it off his words."
+        },
+        "RANGE": {
+          "type": "number",
+          "default": 32,
+          "doc": "how far away (blocks) a foe can be and still be gone for"
+        }
+      },
+      "derived": [
+        "FOES"
+      ],
+      "wishes": [
+        "make my iron golem fight the zombies",
+        "a wolf that attacks the Frostmaw",
+        "make the Frostmaw fight the Wither Storm"
+      ]
     }
   ],
   "_child_when_note": "The sentence the CHILD is told, spoken at finish_building and derived from what was actually BUILT rather than from what the agent meant to build. Separate from `when`, which is judge-facing and names parameters (`every PERIOD_TICKS ticks`) a seven-year-old cannot read. Required on every entry: an ability nobody can be told how to trigger is an ability the child concludes is broken."
