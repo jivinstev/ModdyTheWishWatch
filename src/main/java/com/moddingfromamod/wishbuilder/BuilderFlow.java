@@ -29,7 +29,8 @@ import java.util.UUID;
  *   picture:  PICT_SUBJECT ─▶ PICT_BACKGROUND (nothing to ask for one that fills its canvas) ─▶ TUNE (frame, colours)
  *   supplies: SUPPLY_CATEGORY ─▶ SUPPLY_WHAT (none to ask for a category of one) ─▶ TUNE (how many)
  *   go to:    GO_WHERE ─▶ TUNE (nothing to tune: a confirm); "My things" ─▶ GO_MINE ─▶ TUNE;
- *             "Places from mods" ─▶ GO_MODS ─▶ TUNE (#401); "Players" ─▶ GO_PLAYERS ─▶ TUNE
+ *             "Places from mods" ─▶ GO_MODS ─▶ TUNE (#401); "Players" ─▶ GO_PLAYERS ─▶ TUNE;
+ *             "Creatures near me" ─▶ GO_CREATURES ─▶ TUNE (#446)
  *   item:     SHAPE ─▶ ITEM_POWER ─▶ TUNE; "Turn things into…" ─▶ TURN_FROM (several) ─▶ TURN_TO ─▶ TUNE
  * </pre>
  * Everything is PICKED from the world's allowlist ({@link BuilderSettings}); the tune dialog adds only
@@ -40,7 +41,8 @@ public final class BuilderFlow {
 
     public enum Step { KIND, FROM, SHAPE, ITEM_POWER, EVENT_MOTION, EVENT_WHAT, SNACK_LOOK, SNACK_POWER, SNACK_INGREDIENT,
         BLOCK_LOOK, BLOCK_WHEN, BLOCK_DOES, BUILD_TYPE, BUILD_ROOF, BUILD_WINDOWS, BUILD_OUTSIDE, PICT_SUBJECT, PICT_BACKGROUND, PARTS, POWERS, ABILITIES, WHEN, WHO, DOES, SUPPLY_CATEGORY, SUPPLY_WHAT, GO_WHERE,
-        TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, ITEM_ANY_GROUP, ITEM_ANY, TUNE, GO_MINE, GO_MODS, GO_PLAYERS
+        TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, ITEM_ANY_GROUP, ITEM_ANY, TUNE, GO_MINE, GO_MODS, GO_PLAYERS,
+        GO_CREATURES
     }
 
     /** What a press did. {@code say} is a line for the child when the press was refused. */
@@ -432,6 +434,7 @@ public final class BuilderFlow {
             case GO_MINE -> BuilderGoTo.own(from) != null ? from : null;
             case GO_MODS -> BuilderGoTo.modPlace(from) != null ? from : null;
             case GO_PLAYERS -> BuilderGoTo.player(from) != null ? from : null;
+            case GO_CREATURES -> BuilderGoTo.nearby(from) != null ? from : null;
             default -> null;
         };
     }
@@ -579,6 +582,7 @@ public final class BuilderFlow {
             case GO_MINE -> PickPage.of("My things", mineTiles(), true);
             case GO_MODS -> PickPage.of("Places from mods", modsTiles(), true);
             case GO_PLAYERS -> PickPage.of("Players", playerTiles(), true);
+            case GO_CREATURES -> PickPage.of("Creatures near me", creatureTiles(), true);
             case TURN_FROM -> multi(BuilderTurnInto.FROM_TITLE, withFind(turnFromTiles()), null);   //
             case TURN_TO -> PickPage.of(BuilderTurnInto.TO_TITLE, withFind(turnToTiles()), true);
             case TUNE -> throw new IllegalStateException("the tune step is a dialog, not a page");
@@ -1010,6 +1014,8 @@ public final class BuilderFlow {
                 List.of("Go to something you built"), false));
         out.add(new PickPage.Tile(BuilderGoTo.PLAYERS_ID, BuilderGoTo.icon(BuilderGoTo.PLAYERS_ID), "Players",
                 List.of("Go to someone playing here"), false));
+        out.add(new PickPage.Tile(BuilderGoTo.CREATURES_ID, BuilderGoTo.icon(BuilderGoTo.CREATURES_ID), "Creatures near me",
+                List.of("Go to a creature you can see"), false));
         if (!modsTiles().isEmpty()) {
             out.add(new PickPage.Tile(BuilderGoTo.MODS_ID, BuilderGoTo.icon(BuilderGoTo.MODS_ID), "Places from mods",
                     List.of("Somewhere a mod added"), false));
@@ -1075,6 +1081,53 @@ public final class BuilderFlow {
             }
         }
         players = out;
+    }
+
+    /**
+     * #446: the "Creatures near me" page, the kinds of creature near him now, nearest first, as the menus handed them in
+     * ({@link #nearbyTo}). Before they have (the menus walked with no player), one stand-in pick, so what lies ahead of
+     * the tile is known to be a trip. None near: one tile saying so, which makes nothing.
+     */
+    List<PickPage.Tile> creatureTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        if (nearby == null) {
+            out.add(PickPage.Tile.of(BuilderGoTo.ANY_NEARBY, BuilderGoTo.icon(BuilderGoTo.ANY_NEARBY), "A creature near me"));
+            return out;
+        }
+        for (String[] k : nearby) {
+            if (out.size() < PickPage.MAX_TILES) {
+                out.add(PickPage.Tile.of(k[0], BuilderGoTo.icon(k[0]), k[1]));
+            }
+        }
+        if (out.isEmpty()) {
+            out.add(new PickPage.Tile(NO_CREATURES_ID, PickPage.BLOCKED_ITEM, "No creatures near",
+                    List.of("When a creature is near you, it shows here"), false));
+        }
+        return out;
+    }
+
+    /** The "No creatures near" tile: a page control, never a make. */
+    public static final String NO_CREATURES_ID = "place:nocreatures";
+
+    private List<String[]> nearby;
+
+    /** #446: does the Creatures page wait for the menus to hand in what is near him? */
+    public boolean wantsNearby() {
+        return nearby == null && (step == Step.GO_WHERE || step == Step.GO_CREATURES);
+    }
+
+    /** #446: the kinds of creature near him, each {@code {nearby:<kind>, its name}}, nearest first. */
+    public void nearbyTo(List<String[]> kinds) {
+        List<String[]> out = new ArrayList<>();
+        if (kinds != null) {
+            for (String[] k : kinds) {
+                if (k != null && k.length >= 2 && BuilderGoTo.nearby(k[0]) != null && !NO_CREATURES_ID.equals(k[0])
+                        && out.stream().noneMatch(o -> o[0].equals(k[0]))) {
+                    out.add(new String[] {k[0], k[1] == null || k[1].isBlank() ? BuilderGoTo.label(k[0]) : k[1].strip()});
+                }
+            }
+        }
+        nearby = out;
     }
 
     /** #401: the "Places from mods" page narrowed to these ({@code BuilderMenus.openModPlaces}); null for all. */
@@ -1832,7 +1885,7 @@ public final class BuilderFlow {
                 case SUPPLY_CATEGORY -> Step.KIND;   //
                 case SUPPLY_WHAT -> Step.SUPPLY_CATEGORY;
                 case GO_WHERE -> Step.KIND;   // A7
-                case GO_MINE, GO_MODS, GO_PLAYERS -> Step.GO_WHERE;
+                case GO_MINE, GO_MODS, GO_PLAYERS, GO_CREATURES -> Step.GO_WHERE;
                 case WHO -> Step.WHEN;
                 case DOES -> mobTrigger() ? Step.WHO : Step.WHEN;
                 default -> step;
@@ -2168,6 +2221,10 @@ public final class BuilderFlow {
                     step = Step.GO_PLAYERS;   // another player
                     break;
                 }
+                if (BuilderGoTo.CREATURES_ID.equals(id)) {
+                    step = Step.GO_CREATURES;   // #446: a creature near him
+                    break;
+                }
                 if (BuilderGoTo.MODS_ID.equals(id) && !modsTiles().isEmpty()) {
                     step = Step.GO_MODS;   // #401: the places mods added
                     break;
@@ -2181,6 +2238,13 @@ public final class BuilderFlow {
             case GO_PLAYERS -> {
                 if (NOBODY_ID.equals(id) || playerTiles().stream().noneMatch(t -> t.id().equals(id))) {
                     return refused("Nobody by that name is playing here now.");
+                }
+                from = id;
+                step = Step.TUNE;
+            }
+            case GO_CREATURES -> {   // #446
+                if (NO_CREATURES_ID.equals(id) || creatureTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("That creature isn't near you now.");
                 }
                 from = id;
                 step = Step.TUNE;

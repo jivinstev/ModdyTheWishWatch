@@ -258,6 +258,9 @@ public final class ApprenticeService {
         if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openPlayers(p, settings, place)) {
             return false;   // "take me to Sam": another player playing here, where he picks and goes
         }
+        if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openCreatures(p, settings, place)) {
+            return false;   // #446: "take me to the wither storm": a creature near him, where he picks it and goes
+        }
         if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openModPlaces(p, settings, place)) {
             return false;   // #401: "take me to the sky temple": a mod's place, where he picks it and goes
         }

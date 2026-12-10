@@ -381,6 +381,8 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
             case GO_TO -> {
                 if (BuilderGoTo.dimension(spec.from()) != null) {
                     a.tags.addAll(List.of(CHANGES_BLOCKS, TRAVELS, OTHER_DIMENSION));
+                } else if (BuilderGoTo.nearby(spec.from()) != null) {
+                    a.tags.addAll(List.of(HARMLESS, TRAVELS));   // #446: a creature near him (another's: player_reach)
                 } else if (BuilderGoTo.player(spec.from()) != null) {
                     a.tags.addAll(List.of(HARMLESS, TRAVELS, VISITS_PLAYER));   // another player: off his base
                 } else if (BuilderGoTo.structure(spec.from()) != null) {
@@ -477,7 +479,7 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
      * {@code Catalogue.PREFIXES} entry: a new catalogue fails {@code MakeFactsTest} by name until it is in one.
      */
     static final List<String> SAYS_NOTHING = List.of("shape", "icon", "when", "preset", "mob", "scheme", "kit", "look",
-            "ingredient", "place", "dimension", "own", "structure", "player");
+            "ingredient", "place", "dimension", "own", "structure", "player", "nearby");
 
     /** Null when the rules here can rate {@code id}; otherwise why not (for the test that rates every entry). */
     static String problem(String id) {

@@ -122,6 +122,112 @@ public final class WishGo {
         return Result.WENT;
     }
 
+    /** Where a trip puts him down: the level, his feet, and which way he faces (toward the thing). */
+    public record Arrival(ServerLevel level, double x, int y, double z, float yaw, float pitch) {
+    }
+
+    /**
+     * <b>Where a trip to a creature puts him down</b> (#446), any creature, his or not: in front of it, facing it, a
+     * stand-off back from its real bounds ({@link #creatureBox}), on the ground at its height or, where it flies or the
+     * spot is over a drop, on a 3×3 glass pad at its height ({@link com.moddingfromamod.marshal.CreatureLanding}). Every
+     * way of going to a creature lands here: the agent's {@code take_me_to creature}, a Builder pick, the Apprentice's
+     * typed words. The pad and head-room are made now, before he is moved. Server thread.
+     */
+    public static Arrival creatureLanding(ServerPlayer player, net.minecraft.world.entity.Entity creature) {
+        ServerLevel level = (ServerLevel) creature.level();
+        var box = creatureBox(creature);
+        var stands = com.moddingfromamod.marshal.CreatureLanding.stands(box, creature.getYRot());
+        var choice = com.moddingfromamod.marshal.CreatureLanding.choose(stands, s -> column(level, s));
+        var s = choice.stand();
+        int y = choice.feet().y();
+        BlockPos feet = BlockPos.containing(s.x(), y, s.z());
+        if (choice.feet().pad() || choice.carve()) {
+            standOnSomething(level, feet);   // the pad under him, and his head cleared
+        }
+        float pitch = com.moddingfromamod.marshal.CreatureLanding.pitchTowards(s.x(), y + 1.62, s.z(), box);
+        LOGGER.info("creature landing: {} bounds {}x{}x{} at {},{},{}: feet {},{},{} ({} blocks from its middle){}{}",
+                net.minecraft.world.entity.EntityType.getKey(creature.getType()),
+                fmt(box.width()), fmt(box.height()), fmt(box.depth()), fmt(box.centreX()), fmt(box.minY()),
+                fmt(box.centreZ()), fmt(s.x()), y, fmt(s.z()),
+                fmt(com.moddingfromamod.marshal.CreatureLanding.distance(s.x(), s.z(), box)),
+                choice.feet().pad() ? ", on a pad" : "", choice.carve() ? ", cleared" : "");
+        return new Arrival(level, s.x(), y, s.z(), s.yaw(), pitch);
+    }
+
+    private static String fmt(double d) {
+        return String.format(java.util.Locale.ROOT, "%.1f", d);
+    }
+
+    /**
+     * A creature's real bounds: its hitbox; for a creature made of parts (NeoForge's {@code getParts()}: the ender
+     * dragon, a mod's multipart boss) the union of every part's, since the main hitbox can be small beside the body.
+     * Never a table of sizes by kind: a creature from any mod is measured the same way. Server thread.
+     */
+    public static com.moddingfromamod.marshal.CreatureLanding.Box creatureBox(net.minecraft.world.entity.Entity e) {
+        var box = box(e.getBoundingBox());
+        if (e.isMultipartEntity() && e.getParts() != null) {
+            for (var part : e.getParts()) {
+                // a part not laid out yet (a creature that has not moved since it was made) still stands where it was
+                // made, often the world's middle: only a part beside its body is part of its size
+                if (part != null && part.distanceToSqr(e) <= PART_REACH * PART_REACH) {
+                    box = box.union(box(part.getBoundingBox()));
+                }
+            }
+        }
+        return box;
+    }
+
+    /** How far from its body a part can be and still be its own (a dragon's wing is a few blocks off; a storm's, tens). */
+    private static final double PART_REACH = 128;
+
+    private static com.moddingfromamod.marshal.CreatureLanding.Box box(net.minecraft.world.phys.AABB a) {
+        return new com.moddingfromamod.marshal.CreatureLanding.Box(a.minX, a.minY, a.minZ, a.maxX, a.maxY, a.maxZ);
+    }
+
+    /** One column of the world at a stand spot, for {@link com.moddingfromamod.marshal.CreatureLanding#feet}. */
+    private static com.moddingfromamod.marshal.CreatureLanding.Column column(ServerLevel level,
+            com.moddingfromamod.marshal.CreatureLanding.Stand s) {
+        int x = (int) Math.floor(s.x());
+        int z = (int) Math.floor(s.z());
+        return new com.moddingfromamod.marshal.CreatureLanding.Column() {
+            private boolean free(int y) {
+                BlockPos at = new BlockPos(x, y, z);
+                return y > level.getMinY() && y + 1 < com.moddingfromamod.compat.LevelHeights.topExclusive(level)
+                        && level.getBlockState(at).getCollisionShape(level, at).isEmpty()
+                        && level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty();
+            }
+
+            private boolean solid(int y) {
+                BlockPos at = new BlockPos(x, y, z);
+                return !level.getBlockState(at).getCollisionShape(level, at).isEmpty();
+            }
+
+            @Override
+            public boolean standable(int y) {
+                BlockPos under = new BlockPos(x, y - 1, z);
+                return free(y) && solid(y - 1) && level.getFluidState(new BlockPos(x, y, z)).isEmpty()
+                        && !level.getBlockState(under).is(Blocks.MAGMA_BLOCK) && !level.getBlockState(under).is(Blocks.CACTUS)
+                        && !level.getBlockState(under).is(Blocks.CAMPFIRE) && !level.getBlockState(under).is(Blocks.FIRE);
+            }
+
+            @Override
+            public boolean open(int y) {
+                return free(y) && level.getFluidState(new BlockPos(x, y, z)).isEmpty()
+                        && level.getFluidState(new BlockPos(x, y + 1, z)).isEmpty();
+            }
+
+            @Override
+            public boolean floorWithin(int y, int n) {
+                for (int k = 1; k <= n; k++) {
+                    if (solid(y - k) || !level.getFluidState(new BlockPos(x, y - k, z)).isEmpty()) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        };
+    }
+
     /** Put him down beside a spot: the stand-off, a surface under his feet, the arrival grace and the way home. */
     private static void land(ServerPlayer player, ServerLevel level, int x, int y, int z, String subject,
                              String what) {
