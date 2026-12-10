@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -54,12 +55,12 @@ public final class FightsGameTest {
 
     @GameTest(template = "empty_test", timeoutTicks = 1400)
     public static void aZombieToldToFightGoesForItsFoe(GameTestHelper helper) {
-        matrix(helper, EntityType.ZOMBIE, m -> m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET)));
+        matrix(helper, EntityTypes.ZOMBIE, m -> m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET)));
     }
 
     @GameTest(template = "empty_test", timeoutTicks = 1400)
     public static void aSkeletonToldToFightGoesForItsFoe(GameTestHelper helper) {
-        matrix(helper, EntityType.SKELETON, m -> {
+        matrix(helper, EntityTypes.SKELETON, m -> {
             m.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
             m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
         });
@@ -67,23 +68,23 @@ public final class FightsGameTest {
 
     @GameTest(template = "empty_test", timeoutTicks = 1400)
     public static void anIronGolemToldToFightGoesForItsFoe(GameTestHelper helper) {
-        matrix(helper, EntityType.IRON_GOLEM, m -> { });
+        matrix(helper, EntityTypes.IRON_GOLEM, m -> { });
     }
 
     @GameTest(template = "empty_test", timeoutTicks = 1400)
     public static void aWolfToldToFightGoesForItsFoe(GameTestHelper helper) {
-        matrix(helper, EntityType.WOLF, m -> { });
+        matrix(helper, EntityTypes.WOLF, m -> { });
     }
 
     @GameTest(template = "empty_test", timeoutTicks = 1400)
     public static void aSnowGolemToldToFightGoesForItsFoe(GameTestHelper helper) {
         // no HurtByTargetGoal at all: only the hook's setTarget can aim it
-        matrix(helper, EntityType.SNOW_GOLEM, m -> { });
+        matrix(helper, EntityTypes.SNOW_GOLEM, m -> { });
     }
 
     @GameTest(template = "empty_test", timeoutTicks = 1400)
     public static void aPiglinToldToFightGoesForItsFoe(GameTestHelper helper) {
-        matrix(helper, EntityType.PIGLIN, m -> {
+        matrix(helper, EntityTypes.PIGLIN, m -> {
             ((Piglin) m).setImmuneToZombification(true);
             m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
         });
@@ -92,7 +93,7 @@ public final class FightsGameTest {
     @GameTest(template = "empty_test", timeoutTicks = 1400)
     public static void aWardenToldToFightGoesForItsFoe(GameTestHelper helper) {
         // what its spawn gives a summoned warden (Warden.finalizeSpawn): it does not dig straight back down
-        matrix(helper, EntityType.WARDEN, m -> m.getBrain().setMemoryWithExpiry(MemoryModuleType.DIG_COOLDOWN,
+        matrix(helper, EntityTypes.WARDEN, m -> m.getBrain().setMemoryWithExpiry(MemoryModuleType.DIG_COOLDOWN,
                 net.minecraft.util.Unit.INSTANCE, 1200L));
     }
 
@@ -100,11 +101,11 @@ public final class FightsGameTest {
     @GameTest(template = "empty_test", timeoutTicks = 100)
     public static void aCowCannotBeToldToFightAndTheWishSaysSo(GameTestHelper helper) {
         String tag = TestIds.id("gtfcow");
-        Mob cow = helper.spawn(EntityType.COW, new BlockPos(2, 2, 2));
+        Mob cow = helper.spawn(EntityTypes.COW, new BlockPos(2, 2, 2));
         cow.addTag(tag);
         cow.setPersistenceRequired();
         helper.assertFalse(Fighters.canAttack(cow), Component.literal("a cow was taken for a fighter"));
-        helper.assertTrue(Fighters.canAttack(helper.spawn(EntityType.WOLF, new BlockPos(5, 2, 5))),
+        helper.assertTrue(Fighters.canAttack(helper.spawn(EntityTypes.WOLF, new BlockPos(5, 2, 5))),
                 Component.literal("a wolf was not taken for a fighter"));
         ToolResult r = new ApplyEffectTool().call(args(tag, "zombie", 6));
         helper.assertTrue(r.isError() && r.text().contains("cannot fight"),
@@ -116,7 +117,7 @@ public final class FightsGameTest {
     @GameTest(template = "empty_test", timeoutTicks = 100)
     public static void aCreatureIsNeverToldToFightAPlayer(GameTestHelper helper) {
         String tag = TestIds.id("gtfwolfp");
-        Mob wolf = helper.spawn(EntityType.WOLF, new BlockPos(2, 2, 2));
+        Mob wolf = helper.spawn(EntityTypes.WOLF, new BlockPos(2, 2, 2));
         wolf.addTag(tag);
         for (String who : List.of("me", "players")) {
             ToolResult r = new ApplyEffectTool().call(args(tag, who, 6));
@@ -141,7 +142,7 @@ public final class FightsGameTest {
         }
         String tag = TestIds.id("gtfwolf");
         String species = TestIds.id("gtfoe");
-        Mob wolf = fighter(helper, EntityType.WOLF, tag, m -> { });
+        Mob wolf = fighter(helper, EntityTypes.WOLF, tag, m -> { });
         LivingEntity pig = foe(helper, com.moddingfromamod.entity.WishMobTags.forSpecies(species));
         ToolResult r = new ApplyEffectTool().call(args(tag, species, 8));
         helper.assertTrue(!r.isError(), Component.literal("apply_effect refused fights: " + r.text()));
@@ -192,7 +193,7 @@ public final class FightsGameTest {
     public static LivingEntity foe(GameTestHelper helper, String tag) {
         // on the ground (y 1 is the floor's top here): with no AI it never falls, and a pig hanging a block up is out
         // of a wolf's reach
-        Mob pig = helper.spawn(EntityType.PIG, new BlockPos(6, 1, 6));
+        Mob pig = helper.spawn(EntityTypes.PIG, new BlockPos(6, 1, 6));
         pig.addTag(tag);
         pig.setNoAi(true);
         pig.setPersistenceRequired();
@@ -226,7 +227,7 @@ public final class FightsGameTest {
     public static void run(GameTestHelper helper, List<String> commands) {
         ServerLevel level = helper.getLevel();
         CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level)
-                .withSuppressedOutput().withPermission(2).withPosition(Vec3.atCenterOf(helper.absolutePos(BlockPos.ZERO)));
+                .withSuppressedOutput().withPermission(net.minecraft.server.permissions.LevelBasedPermissionSet.GAMEMASTER).withPosition(Vec3.atCenterOf(helper.absolutePos(BlockPos.ZERO)));
         for (String c : commands) {
             level.getServer().getCommands().performPrefixedCommand(source, c);
         }
@@ -254,12 +255,14 @@ public final class FightsGameTest {
     public static void watch(GameTestHelper helper, Mob fighter, LivingEntity foe, int after) {
         long[] t = {-after, -1, -1, -1};   // tick, first aim, first hit, last hit
         int[] seenStamp = {foe.getLastHurtByMobTimestamp()};
+        int[] ownStamp = {fighter.getLastHurtMobTimestamp()};
         java.util.Set<java.util.UUID> shots = new java.util.HashSet<>();
         String name = net.minecraft.world.entity.EntityType.getKey(fighter.getType()).toString();
         helper.onEachTick(() -> {
             long now = ++t[0];
             if (now <= 0) {
                 seenStamp[0] = foe.getLastHurtByMobTimestamp();
+                ownStamp[0] = fighter.getLastHurtMobTimestamp();
                 return;
             }
             if (t[1] < 0 && aimedAt(fighter) == foe) {
@@ -268,8 +271,12 @@ public final class FightsGameTest {
             // a ranged attacker's shot at its foe is an attack too, landed or not (an archer misses)
             boolean shot = !fighter.level().getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
                     fighter.getBoundingBox().inflate(24), pr -> pr.getOwner() == fighter && shots.add(pr.getUUID())).isEmpty();
-            if (shot || foe.getLastHurtByMob() == fighter && foe.getLastHurtByMobTimestamp() != seenStamp[0]) {
+            // or a hit it landed, read from either side (a boss may not record who hurt it)
+            boolean hit = foe.getLastHurtByMob() == fighter && foe.getLastHurtByMobTimestamp() != seenStamp[0]
+                    || fighter.getLastHurtMob() == foe && fighter.getLastHurtMobTimestamp() != ownStamp[0];
+            if (shot || hit) {
                 seenStamp[0] = foe.getLastHurtByMobTimestamp();
+                ownStamp[0] = fighter.getLastHurtMobTimestamp();
                 if (t[2] < 0) {
                     t[2] = now;
                 }

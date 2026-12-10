@@ -289,7 +289,7 @@ public final class RigInstincts {
      * lands a hit (the hit this class lands for it); null for anything else, whose own AI decides.
      */
     public static Boolean fights(Mob mob) {
-        if (mob == null || !mob.getTags().contains(DisplayRig.RIG_TAG)) {
+        if (mob == null || !mob.entityTags().contains(DisplayRig.RIG_TAG)) {
             return null;
         }
         if (RigAbilities.ownerOf(mob) != null) {

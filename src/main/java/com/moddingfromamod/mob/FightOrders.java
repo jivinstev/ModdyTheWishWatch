@@ -58,9 +58,9 @@ public final class FightOrders {
         }
         DamageSource source = event.getSource();
         LivingEntity foe = source.getEntity() instanceof LivingEntity l ? l : null;
-        String type = source.typeHolder().unwrapKey().map(k -> k.location().toString()).orElse("");
+        String type = source.typeHolder().unwrapKey().map(k -> k.identifier().toString()).orElse("");
         FightOrder.Answer answer = FightOrder.decide(event.getAmount(), type, foe != null, foe instanceof Player,
-                fighter.getTags(), fighter.isNoAi());
+                fighter.entityTags(), fighter.isNoAi());
         if (answer == FightOrder.Answer.NOT_AN_ORDER) {
             return;
         }
@@ -77,7 +77,7 @@ public final class FightOrders {
         // top of the creature's (RigInstincts says why).
         boolean was = fighter.getTarget() == foe || foe.getUUID().equals(RigInstincts.targetOf(fighter));
         boolean driven = RigInstincts.order(fighter, foe);
-        if (driven && fighter.getTags().contains(CreatureMatch.CARRIER_TAG)) {
+        if (driven && fighter.entityTags().contains(CreatureMatch.CARRIER_TAG)) {
             cue(level, fighter, was);
             return;
         }
@@ -91,7 +91,7 @@ public final class FightOrders {
             brain.setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, foe.getUUID(), ANGER_TICKS);
         }
         if (fighter instanceof NeutralMob angry) {
-            angry.setPersistentAngerTarget(foe.getUUID());
+            angry.setPersistentAngerTarget(net.minecraft.world.entity.EntityReference.<LivingEntity>of(foe.getUUID()));
             angry.startPersistentAngerTimer();
         }
         cue(level, fighter, was);

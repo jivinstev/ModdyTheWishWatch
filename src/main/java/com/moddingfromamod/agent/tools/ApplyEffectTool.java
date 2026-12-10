@@ -1128,7 +1128,7 @@ public final class ApplyEffectTool implements McpTool {
         }
         java.util.List<String> paths = candidates(w);
         String found = null;
-        for (net.minecraft.resources.ResourceLocation rl
+        for (net.minecraft.resources.Identifier rl
                 : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.keySet()) {
             if (paths.contains(rl.getPath()) && (found == null || rl.toString().compareTo(found) < 0)) {
                 found = rl.toString();
