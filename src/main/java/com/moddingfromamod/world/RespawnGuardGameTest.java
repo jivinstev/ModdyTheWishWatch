@@ -142,7 +142,7 @@ public final class RespawnGuardGameTest {
      * to run: moved at once (no ring: he did not ask) to the safe spot by his home, protected for what kept killing him
      * (falls: no damage for a few seconds, fireproof, and slow falling), and told so with a button back. A fourth death
      * straight after is not saved again (the cooldown). Then "take me back", his choice, rides the Go somewhere ring to
-     * where he was.
+     * where he last DIED (what he was doing), not to the respawn spot he was standing on when the save came.
      */
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 300)
     public static void aDeathLoopIsSavedOnceAndHisWayBackRidesTheRing(GameTestHelper helper) {
@@ -154,6 +154,7 @@ public final class RespawnGuardGameTest {
         });
         BlockPos start = helper.absolutePos(new BlockPos(1, 2, 1));
         BlockPos home = helper.absolutePos(new BlockPos(7, 2, 7));
+        BlockPos respawn = helper.absolutePos(new BlockPos(4, 2, 1));
         p.teleportTo(start.getX() + 0.5, start.getY(), start.getZ() + 0.5);
         Bases mine = basesFor(p, home.getX(), home.getY(), home.getZ());
         com.moddingfromamod.wish.reveal.TravelRing.Trip[] back = new com.moddingfromamod.wish.reveal.TravelRing.Trip[1];
@@ -168,6 +169,8 @@ public final class RespawnGuardGameTest {
                             Component.literal("two deaths are not a loop yet, but he was saved"));
                     RespawnGuard.died(p, mine, t + 10_000, RespawnLoop.Cause.FALL);
                     helper.assertTrue(RespawnGuard.owed(p.getUUID()), Component.literal("the third death owes no save"));
+                    // he respawns somewhere else on his base before the save: the way back is where he died, not here
+                    p.teleportTo(respawn.getX() + 0.5, respawn.getY(), respawn.getZ() + 0.5);
                     p.removeAllEffects();
                     RespawnGuard.afterRespawn(p, mine);
 
@@ -215,7 +218,7 @@ public final class RespawnGuardGameTest {
                                     && back[0].departureDrawn() > 0 && back[0].arrivalDrawn() > 0,
                             Component.literal("the way back ended " + back[0].outcome() + " (" + back[0].why() + ")"));
                     helper.assertTrue(p.blockPosition().equals(start),
-                            Component.literal("'take me back' did not take him to where he was: " + p.blockPosition()));
+                            Component.literal("'take me back' did not take him to where he died: " + p.blockPosition()));
                 })
                 .thenSucceed();
     }
