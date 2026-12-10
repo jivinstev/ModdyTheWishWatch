@@ -702,7 +702,9 @@ public final class PetBehaviours {
                 // Unreadable owner: fall back to the nearest player rather than doing nothing.
             }
         }
-        return level.getNearestPlayer(mob, PetMoves.FOLLOW_TELEPORT * 2);
+        // the nearest player who is playing: never a spectator (a camera)
+        return level.getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), PetMoves.FOLLOW_TELEPORT * 2,
+                net.minecraft.world.entity.EntitySelector.NO_SPECTATORS);
     }
 
     private static void walkTo(Mob mob, double x, double y, double z, Entity towards) {

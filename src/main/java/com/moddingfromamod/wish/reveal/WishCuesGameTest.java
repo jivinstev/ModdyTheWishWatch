@@ -317,6 +317,81 @@ public final class WishCuesGameTest {
         }, null);
     }
 
+    /**
+     * The creature goes to the WISHER, never to whoever is nearest: another player (and a spectator camera) stand
+     * much closer to the pet this wish makes, and it still comes to the child who wished, and follows him after.
+     */
+    @GameTest(template = "empty_test", batch = BATCH + "_wisher", timeoutTicks = 800)
+    public static void aPetComesToItsWisherNotTheNearestPlayer(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        int y = floor(helper) + 1;
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcuewisher");
+        BlockPos at = helper.absolutePos(new BlockPos(7, y, 1));
+        child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        MockPlayerNetwork.actingChildFor(helper, child);
+        BlockPos spot = helper.absolutePos(new BlockPos(1, y, 7));
+        double sx = spot.getX() + 0.5, sz = spot.getZ() + 0.5;
+        // the strangers: a playing child two blocks from the pet, and a spectator camera right beside it
+        ServerPlayer other = MockPlayerNetwork.inLevel(helper, "gtwishcueother");
+        other.teleportTo(sx + 2, spot.getY(), sz - 1);
+        ServerPlayer camera = MockPlayerNetwork.inLevel(helper, "gtwishcuecamera");
+        camera.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+        camera.teleportTo(sx + 1, spot.getY() + 1, sz);
+        UUID wish = UUID.randomUUID();
+        Mob[] wolf = new Mob[1];
+        MockPlayerNetwork.afterTest(helper, () -> {
+            SummonWatch.disarm(wish);
+            Reveals.cut(wish);
+            WishOrbs.drop(wish);
+            Marshal.global().finish(wish);
+            MockPlayerNetwork.remove(other);
+            MockPlayerNetwork.remove(camera);
+            if (wolf[0] != null) {
+                PetBehaviours.cued(wolf[0], false);
+                wolf[0].discard();
+            }
+        });
+        WishOrbs.showForTest(level, wish, sx, spot.getY(), sz, 1, 1f, 0, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, null, WishOrbs.paletteOf(child.getUUID()));
+        SummonWatch.arm(wish, child.getUUID(), level, sx, spot.getY(), sz, List.of("summon minecraft:wolf ~ ~ ~"));
+        wolf[0] = EntityType.WOLF.create(level, EntitySpawnReason.COMMAND);
+        wolf[0].snapTo(sx, spot.getY(), sz, 0f, 0f);
+        level.addFreshEntity(wolf[0]);
+        SummonWatch.disarm(wish);
+        AtomicReference<Throwable> err = new AtomicReference<>();
+        AtomicReference<Boolean> done = new AtomicReference<>(false);
+        AtomicReference<ToolResult> out = new AtomicReference<>();
+        asWish(wish, child, "a wolf pet that follows me", () -> out.set(new ModifyMobTool().call(JsonParser.parseString(
+                "{\"scope\":\"one\",\"target\":\"@nearest\",\"follow\":true}").getAsJsonObject())), err, done);
+        boolean[] cued = new boolean[1];
+        double[] toChild = {Double.MAX_VALUE}, toOther = {Double.MAX_VALUE};
+        helper.onEachTick(() -> {
+            if (PetBehaviours.cuedNow(wolf[0])) {
+                cued[0] = true;
+                toChild[0] = Math.min(toChild[0], flat(wolf[0], child));
+            }
+            if (cued[0]) {
+                toOther[0] = Math.min(toOther[0], flat(wolf[0], other));
+            }
+        });
+        double stop = TrustPlan.stopDistance(Fx.size(wolf[0])[0]);
+        RealTimeOrTicks.succeedWhen(helper, () -> {
+            helper.assertTrue(err.get() == null && done.get() && out.get() != null && !out.get().isError(),
+                    Component.literal("the follow change did not go through: " + out.get() + " " + err.get()));
+            helper.assertTrue(cued[0], Component.literal("waiting for the cue"));
+            helper.assertTrue(!PetBehaviours.cuedNow(wolf[0]), Component.literal("waiting for the cue to end"));
+            helper.assertTrue(toChild[0] <= stop + TrustPlan.CLOSE_ENOUGH + 0.8, Component.literal(
+                    "it did not come to the wisher: nearest " + String.format("%.1f", toChild[0])));
+            helper.assertTrue(child.getUUID().toString().equals(PetBehaviours.ownerStored(wolf[0])),
+                    Component.literal("its owner is not the wisher: " + PetBehaviours.ownerStored(wolf[0])));
+        }, null);
+    }
+
     // ---- every route that makes a creature friendly or a pet: the hearts after its arrival --------------------------
 
     /** The Apprentice's pick for "a wolf pet that follows me": a real wolf, "Follows you", no name. */

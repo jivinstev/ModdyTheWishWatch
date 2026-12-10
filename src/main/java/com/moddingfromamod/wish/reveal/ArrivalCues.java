@@ -110,12 +110,34 @@ public final class ArrivalCues {
         if (creature instanceof net.minecraft.world.entity.Mob mob && creature.isAlive()) {
             var pet = com.moddingfromamod.mob.PetBehaviours.of(mob);
             if (Boolean.TRUE.equals(pet.friendly()) || Boolean.TRUE.equals(pet.follow())) {
-                UUID who = wisher != null ? wisher : ShockRing.wisherOf(creature);
+                // the wish's own child (or its pet owner); never the nearest player, never a spectator
+                UUID who = wisher != null ? wisher : petOwnerOrWisher(creature);
                 if (who != null) {
                     TrustCue.ask(null, who, mob);
                 }
             }
         }
+    }
+
+    /** Its pet owner, else the child whose live wish brought it in; null when neither is known. */
+    private static UUID petOwnerOrWisher(Entity e) {
+        String pet = com.moddingfromamod.mob.PetBehaviours.ownerStored(e);
+        if (!pet.isEmpty()) {
+            try {
+                return UUID.fromString(pet);
+            } catch (IllegalArgumentException ignored) {
+                // fall through
+            }
+        }
+        String wish = com.moddingfromamod.mob.WishMobLimit.wishOf(e.getUUID());
+        if (wish != null) {
+            for (var run : com.moddingfromamod.marshal.Marshal.global().all()) {
+                if (run.wishId().toString().equals(wish)) {
+                    return run.playerId();
+                }
+            }
+        }
+        return null;
     }
 
     private static void run(Entity creature, Cue cue) {

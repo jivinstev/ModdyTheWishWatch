@@ -410,7 +410,7 @@ final class Handoffs {
             Fx.barPose(across, ItemGlint.STAR_ACROSS, ItemGlint.STAR_THICK, 0f, ItemGlint.STAR_ON);
             Fx.barPose(up, ItemGlint.STAR_UP, ItemGlint.STAR_THICK, (float) (Math.PI / 2), ItemGlint.STAR_ON);
             star = new Entity[] {across, up};
-            Fx.flash(level, ix, iy, iz, 1, 0);
+            // no FLASH particle here: on 1.21.8 it draws a big grey-white square against the sky; the star is the flash
             Fx.particles(level, ParticleTypes.END_ROD, ix, iy, iz, p(ItemGlint.SPARKS), 0.05, 0.05, 0.05, 0.12);
             Fx.particles(level, ParticleTypes.ELECTRIC_SPARK, ix, iy, iz, p(ItemGlint.ELECTRIC), 0.3, 0.3, 0.3, 0.4);
             Fx.dust(level, pal.halo(), 1.0f, ix, iy, iz, p(ItemGlint.DUST), 0.35, 0.35, 0.35);

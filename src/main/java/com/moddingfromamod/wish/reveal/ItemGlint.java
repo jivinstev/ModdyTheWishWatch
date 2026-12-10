@@ -36,14 +36,14 @@ public final class ItemGlint {
     public static final int STAR_FADE_AT = 3;
     public static final int STAR_FADE = 5;
     public static final int STAR_GONE = 10;
-    /** The glint's particles: one flash, end-rod sparks, electric sparks, the wisher's dust. */
+    /** The glint's particles: end-rod sparks, electric sparks, the wisher's dust (no flash particle: the star is it). */
     public static final int SPARKS = 10;
     public static final int ELECTRIC = 6;
     public static final int DUST = 10;
 
     /** The particles the glint sends in its tick: inside one handoff's allowance. */
     public static int particles() {
-        return 1 + SPARKS + ELECTRIC + DUST;
+        return SPARKS + ELECTRIC + DUST;
     }
 
     // ---- the title --------------------------------------------------------------------------------------------------

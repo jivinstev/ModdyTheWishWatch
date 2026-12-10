@@ -95,8 +95,35 @@ final class TrustCue extends Reveals.Anim {
     }
 
     private ServerPlayer wisherHere() {
-        ServerPlayer p = wisher == null ? null : level.getServer().getPlayerList().getPlayer(wisher);
-        return p != null && p.level() == level && !p.isRemoved() ? p : null;
+        return playerHere(level, wisher);
+    }
+
+    /** {@code id} as a player who can be come to here: online, in this level, not a spectator (a camera); else null. */
+    static ServerPlayer playerHere(ServerLevel level, UUID id) {
+        ServerPlayer p = id == null ? null : level.getServer().getPlayerList().getPlayer(id);
+        return p != null && p.level() == level && !p.isRemoved() && !p.isSpectator() ? p : null;
+    }
+
+    /**
+     * Who a creature comes to: the wish's own child ({@code wisher}) when he is here, else the creature's pet owner
+     * (who it follows); never whoever is nearest, never a spectator (a camera). Null: nobody, no cue.
+     */
+    static UUID whoItComesTo(ServerLevel level, UUID wisher, Mob mob) {
+        if (playerHere(level, wisher) != null) {
+            return wisher;
+        }
+        String pet = PetBehaviours.ownerStored(mob);
+        if (!pet.isEmpty()) {
+            try {
+                UUID owner = UUID.fromString(pet);
+                if (playerHere(level, owner) != null) {
+                    return owner;
+                }
+            } catch (IllegalArgumentException ignored) {
+                // not a player's id
+            }
+        }
+        return null;
     }
 
     @Override
@@ -292,7 +319,14 @@ final class TrustCue extends Reveals.Anim {
      * (or there is no wish), it plays now. Only with the evolved pillar; the classic one (the kill switch) is unchanged.
      */
     static void ask(UUID wishId, UUID wisher, Mob mob) {
-        if (mob == null || wisher == null || !PillarLook.evolved() || !(mob.level() instanceof ServerLevel level)) {
+        if (mob == null || !PillarLook.evolved() || !(mob.level() instanceof ServerLevel level)) {
+            return;
+        }
+        UUID asked = wisher;
+        wisher = whoItComesTo(level, asked, mob);
+        if (wisher == null) {
+            Reveals.LOGGER.info("[reveal] trust cue for {}: nobody to come to ({} is not here as a player)",
+                    Fx.typeId(mob), asked);
             return;
         }
         // once per creature: every route that sets friendly or follow, and its arrival, may all ask for the same one
@@ -305,15 +339,16 @@ final class TrustCue extends Reveals.Anim {
             ASKED.clear();
         }
         ASKED.put(mob.getUUID(), now);
+        final UUID to = wisher;
         if (ArrivalCues.arriving(mob)) {
-            ArrivalCues.after(mob, c -> alone(level, wisher, mob));
+            ArrivalCues.after(mob, c -> alone(level, to, mob));
             Reveals.LOGGER.info("[reveal] trust cue for {} waits for its arrival", Fx.typeId(mob));
             return;
         }
-        if (wishId != null && Reveals.trustAsked(wishId, wisher, mob)) {
+        if (wishId != null && Reveals.trustAsked(wishId, to, mob)) {
             return;          // played as the wish's handoff
         }
-        alone(level, wisher, mob);
+        alone(level, to, mob);
     }
 
     /** When each creature's cue was last asked for (game time): a creature comes to him once, not once per route. */
@@ -339,6 +374,8 @@ final class TrustCue extends Reveals.Anim {
         TrustCue cue = new TrustCue(level, Fx.TAG + "_trust", wisher, WishOrbs.paletteOf(wisher));
         cue.add(mob);
         Reveals.startSoon(cue);
-        Reveals.LOGGER.info("[reveal] trust cue for {} ({})", Fx.typeId(mob), nameOf(mob));
+        ServerPlayer him = playerHere(level, wisher);
+        Reveals.LOGGER.info("[reveal] trust cue for {} ({}): it comes to {}", Fx.typeId(mob), nameOf(mob),
+                him == null ? wisher : him.getGameProfile().getName());
     }
 }
