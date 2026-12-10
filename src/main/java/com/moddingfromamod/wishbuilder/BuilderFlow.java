@@ -40,7 +40,9 @@ public final class BuilderFlow {
 
     public enum Step { KIND, FROM, SHAPE, ITEM_POWER, EVENT_MOTION, EVENT_WHAT, SNACK_LOOK, SNACK_POWER, SNACK_INGREDIENT,
         BLOCK_LOOK, BLOCK_WHEN, BLOCK_DOES, BUILD_TYPE, BUILD_ROOF, BUILD_WINDOWS, BUILD_OUTSIDE, PICT_SUBJECT, PICT_BACKGROUND, PARTS, POWERS, ABILITIES, WHEN, WHO, DOES, SUPPLY_CATEGORY, SUPPLY_WHAT, GO_WHERE,
-        TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, ITEM_ANY_GROUP, ITEM_ANY, TUNE, GO_MINE, GO_MODS, GO_PLAYERS
+        TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, ITEM_ANY_GROUP, ITEM_ANY, TUNE, GO_MINE, GO_MODS, GO_PLAYERS,
+        /** #445: after the special moves, when "Fights…" is one: who it fights ({@link BuilderFights}). */
+        FIGHT_WHO
     }
 
     /** What a press did. {@code say} is a line for the child when the press was refused. */
@@ -69,6 +71,8 @@ public final class BuilderFlow {
     private String does = "";
     /** the mob a mob trigger is about ({@code mob:minecraft:cow}); empty for his own triggers. */
     private String who = "";
+    /** #445: whom its "Fights…" move fights ({@link BuilderFights}: {@code foe:monsters} or {@code mob:<id>}). */
+    private String fightsWho = "";
     /** Which page of the ready-mades is showing: more than a chest holds once the bodies arrived. */
     private int fromPage = 0;
     /** a made-up item's stock item and power ({@link BuilderItemPowers} ids). */
@@ -250,6 +254,7 @@ public final class BuilderFlow {
         f.when = spec.opt("when");
         f.does = spec.opt("does");
         f.who = spec.opt("who");
+        f.fightsWho = spec.opt(BuilderFights.OPT);
         BuilderItemPowers.Stock stock = spec.kind() == BuilderSpec.Kind.ITEM ? BuilderItemPowers.of(spec) : null;
         f.itemShape = stock == null ? "" : stock.id();
         f.anyGroup = stock != null && ItemBases.isItemId(stock.id()) ? ItemBases.groupOf(stock.shape()) : "";
@@ -427,6 +432,7 @@ public final class BuilderFlow {
             case PICT_BACKGROUND -> pictBackground.isEmpty() ? null : "background:" + pictBackground;
             case WHEN -> when.isEmpty() ? null : when;
             case WHO -> who.isEmpty() ? null : who;
+            case FIGHT_WHO -> fightsWho.isEmpty() ? null : fightsWho;
             case DOES -> does.isEmpty() ? null : does;
             case GO_WHERE -> from.isEmpty() || BuilderGoTo.own(from) != null ? null : from;
             case GO_MINE -> BuilderGoTo.own(from) != null ? from : null;
@@ -572,6 +578,7 @@ public final class BuilderFlow {
             case ABILITIES -> multi("Special moves", abilityTiles(), null);
             case WHEN -> PickPage.of("When does it happen?", whenTiles(), true);
             case WHO -> PickPage.of("Which animal or monster?", whoTiles(), true);
+            case FIGHT_WHO -> PickPage.of(BuilderFights.TITLE, withFind(withFoundFoe(fightTiles())), true);
             case DOES -> PickPage.of("What happens?", doesTiles(), true);
             case SUPPLY_CATEGORY -> PickPage.of("What do you need?", withFind(supplyCategoryTiles()), true);
             case SUPPLY_WHAT -> PickPage.of("Which one?", supplyTiles(), true);
@@ -1466,6 +1473,45 @@ public final class BuilderFlow {
         return kind == BuilderSpec.Kind.CREATURE && allow.foundMobOk(id);   // #376: not only where farm animals are
     }
 
+    /** #445: any installed creature found by name as what its "Fights…" move fights (🔍 Find, the Apprentice). */
+    boolean foundFoe(String id) {
+        return (kind == BuilderSpec.Kind.CREATURE || kind == BuilderSpec.Kind.RIDE)
+                && abilities.contains(BuilderFights.ABILITY) && allow.foundMobOk(id);
+    }
+
+    /** Is {@code id} a pick this page takes through its 🔍 Find, though no tile shows it (the editor's question)? */
+    public boolean offersFound(String id) {
+        return step == Step.FIGHT_WHO && foundFoe(id);
+    }
+
+    /** #445: the foes the "Who does it fight?" page lists: Monsters, then the rule page's animals and monsters. */
+    List<String> fightIds() {
+        List<String> out = new ArrayList<>();
+        out.add(BuilderFights.MONSTERS);
+        out.addAll(whoIds());
+        return out;
+    }
+
+    List<PickPage.Tile> fightTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        for (String id : fightIds()) {
+            out.add(new PickPage.Tile(id, id.equals(BuilderFights.MONSTERS) ? BuilderFights.MONSTERS_ICON
+                    : mobIcon(Catalogue.bare(id)), id.equals(BuilderFights.MONSTERS) ? BuilderFights.MONSTERS_LABEL
+                    : whoLabel(id), List.of(), id.equals(fightsWho)));
+        }
+        return out;
+    }
+
+    /** A creature found before (a kept make's mod boss) stays on its page, ticked, so an edit can keep it. */
+    private List<PickPage.Tile> withFoundFoe(List<PickPage.Tile> tiles) {
+        if (fightsWho.isEmpty() || fightIds().contains(fightsWho) || !foundFoe(fightsWho)) {
+            return tiles;
+        }
+        List<PickPage.Tile> out = new ArrayList<>(tiles);
+        out.add(new PickPage.Tile(fightsWho, mobIcon(Catalogue.bare(fightsWho)), whoLabel(fightsWho), List.of(), true));
+        return out;
+    }
+
     /** #377: any installed creature found by name as the mob a rule is about (the WHO page's 🔍 Find, the Apprentice). */
     boolean foundWho(String id) {
         return kind == BuilderSpec.Kind.RULE && mobTrigger() && allow.foundMobOk(id);
@@ -1810,6 +1856,7 @@ public final class BuilderFlow {
                 case PARTS -> Step.FROM;
                 case POWERS -> partTiles().isEmpty() ? Step.FROM : Step.PARTS;
                 case ABILITIES -> Step.POWERS;
+                case FIGHT_WHO -> Step.ABILITIES;
                 case ITEM_POWER -> !itemLook.isEmpty() ? Step.ITEM_LOOK   //: back to the looks
                         : ItemBases.isItemId(itemShape) ? Step.ITEM_ANY : Step.SHAPE;   //: back to the items he chose from
                 case ITEM_ANY -> Step.ITEM_ANY_GROUP;
@@ -2300,9 +2347,13 @@ public final class BuilderFlow {
             }
             case ABILITIES -> {
                 if (PickPage.NEXT_ID.equals(id)) {
-                    step = Step.TUNE;
+                    step = abilities.contains(BuilderFights.ABILITY) ? Step.FIGHT_WHO : Step.TUNE;
                 } else if (abilityTiles().stream().anyMatch(t -> t.id().equals(id))) {
-                    if (!abilities.remove(id)) {
+                    if (abilities.remove(id)) {
+                        if (id.equals(BuilderFights.ABILITY)) {
+                            fightsWho = "";
+                        }
+                    } else {
                         String why = whyNot(id);
                         if (why != null) {
                             return refused(why + ". Tap it to take it off first.");
@@ -2351,6 +2402,13 @@ public final class BuilderFlow {
                 if (!does.isEmpty() && RuleEffects.byId(does) != null && !RuleEffects.byId(does).fits(when)) {
                     does = "";   // a drop cannot follow "when I jump"
                 }
+            }
+            case FIGHT_WHO -> {
+                if (!fightIds().contains(id) && !foundFoe(id)) {
+                    return refused("That isn't on this world's Builder.");
+                }
+                fightsWho = id;
+                step = Step.TUNE;
             }
             case WHO -> {
                 if (!whoIds().contains(id) && !foundWho(id)) {
@@ -2404,6 +2462,7 @@ public final class BuilderFlow {
             case EVENT_WHAT -> dropsCreatures();   //: "it rains slimes"
             case FROM -> kind == BuilderSpec.Kind.CREATURE && allow.offersFoundMobs();   // #376: any creature, a mod's too
             case WHO -> allow.offersFoundMobs();                                         // #377: a rule about any mob
+            case FIGHT_WHO -> allow.offersFoundMobs();                                   // #445: fight any creature
             default -> false;
         };
     }
@@ -2444,7 +2503,7 @@ public final class BuilderFlow {
             return new Outcome(step, false, "");
         }
         findWords = words.length() > BuilderFind.MAX_TYPED ? words.substring(0, BuilderFind.MAX_TYPED) : words;
-        found = step == Step.EVENT_WHAT || step == Step.FROM || step == Step.WHO
+        found = step == Step.EVENT_WHAT || step == Step.FROM || step == Step.WHO || step == Step.FIGHT_WHO
                 ? BuilderFind.searchCreatures(findWords, this::findFits)
                 : BuilderFind.search(findWords, this::findFits);
         return new Outcome(step, false, "");
@@ -2473,6 +2532,7 @@ public final class BuilderFlow {
             case EVENT_WHAT -> dropsCreatures() && BuilderEvents.found(r.id()) != null;   //
             case FROM -> foundMob("mob:" + r.id());   // #376: any installed creature, bosses included
             case WHO -> foundWho("mob:" + r.id());    // #377
+            case FIGHT_WHO -> foundFoe("mob:" + r.id());   // #445
             // #239: an item this world offers, a stock one (by the real item it is) or any other Minecraft item
             case SHAPE, ITEM_ANY_GROUP -> r.item() && (stockFor(r.id()) != null
                     || (step == Step.ITEM_ANY_GROUP || !anyGroupTiles().isEmpty())
@@ -2498,7 +2558,7 @@ public final class BuilderFlow {
         List<PickPage.Tile> tiles = new ArrayList<>();
         for (BuilderFind.Result r : found) {
             // #379: a boss's tile says so: an event (or a creature make) brings just one of it
-            String name = (step == Step.EVENT_WHAT || step == Step.FROM) && BuilderEvents.boss(r.id())
+            String name = (step == Step.EVENT_WHAT || step == Step.FROM || step == Step.FIGHT_WHO) && BuilderEvents.boss(r.id())
                     ? r.name() + BuilderEvents.BOSS_MARK : r.name();
             tiles.add(new PickPage.Tile(BuilderFind.tileId(r), BuilderTurnInto.tile(r), name, List.of(), false));
         }
@@ -2535,7 +2595,7 @@ public final class BuilderFlow {
             case TURN_TO -> press(BuilderTurnInto.TO_PREFIX + BuilderTurnInto.FOUND + r.id());
             case SUPPLY_CATEGORY -> press(BuilderSupplies.FOUND_PREFIX + r.id());
             case EVENT_WHAT -> press("what:" + r.id());   //
-            case FROM, WHO -> press("mob:" + r.id());     // #376, #377: the press a real mob's tile is
+            case FROM, WHO, FIGHT_WHO -> press("mob:" + r.id());     // #376, #377, #445: the press a real mob's tile is
             case SHAPE, ITEM_ANY_GROUP -> {
                 // the same press a tile of the item's own page is, so Back and an edit walk the way a pick does
                 String stock = stockFor(r.id());
@@ -2929,6 +2989,9 @@ public final class BuilderFlow {
         if (supply != null) {   //: how many, as the dialog sets it
             int top = BuilderSupplies.top(supply, allow.supplies());
             opts.putAll(BuilderSupplies.opts(top == 1 ? 1 : BuilderSupplies.fit(num(values.get("amount"), start("amount", supply.dflt(), 1, top)), top)));
+        }
+        if (abilities.contains(BuilderFights.ABILITY)) {
+            opts.put(BuilderFights.OPT, fightsWho.isEmpty() ? BuilderFights.MONSTERS : fightsWho);   // #445
         }
         if (kind == BuilderSpec.Kind.RULE) {
             opts.put("when", when);

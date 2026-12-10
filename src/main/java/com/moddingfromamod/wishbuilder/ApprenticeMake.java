@@ -61,6 +61,9 @@ public final class ApprenticeMake {
                     if (f.step() == BuilderFlow.Step.ABILITIES) {
                         press(f, PickPage.NEXT_ID);
                     }
+                    if (f.step() == BuilderFlow.Step.FIGHT_WHO) {   // #445: whom "Fights…" fights; unnamed, Monsters
+                        press(f, pick.first(BuilderFights.SLOT).isEmpty() ? BuilderFights.MONSTERS : pick.first(BuilderFights.SLOT));
+                    }
                 }
             }
             case "made_up" -> {

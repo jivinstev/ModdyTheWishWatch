@@ -60,11 +60,12 @@ public final class BuilderAbilities {
             new Ability("knock_away", "impulse", "Knocks monsters away", "minecraft:piston",
                     p("TRIGGER", "periodic", "EVERY_SECONDS", "4", "DIRECTION", "away", "STRENGTH", "shove",
                             "TARGET", "monsters"), List.of("knocks monsters away", "knocks back", "knockback", "pushes monsters", "pushes away", "shoves monsters", "bounces monsters", "knocks monsters back")),
-            // "fights" (#445): it goes for monsters and keeps going for them; a friendly one stays friendly to him.
-            new Ability("fights_monsters", "fights", "Fights monsters", "minecraft:iron_sword",
-                    p("FIGHTS", "monsters"), List.of("fights monsters", "attacks monsters", "fights zombies", "attacks zombies",
-                            "fights the monsters", "fights bad guys", "battles monsters", "hunts monsters", "fights skeletons",
-                            "goes after monsters", "fights mobs", "attacks bad guys")));
+            // "Fights…" (#445): whom it fights is the next page's (BuilderFights), lowered as the effect's FIGHTS. It goes
+            // for them and keeps going; a friendly one stays friendly to him.
+            new Ability("fights", "fights", "Fights…", "minecraft:iron_sword", p(),
+                    List.of("fights", "fighter", "a fighter", "fights things", "attacks things", "battles", "fights for me",
+                            "good at fighting", "fights stuff", "goes into battle", "warrior", "fights monsters",
+                            "attacks monsters", "fights bad guys", "battles monsters")));
 
     public static Ability byId(String id) {
         for (Ability a : ALL) {

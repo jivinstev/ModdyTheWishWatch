@@ -587,7 +587,7 @@ public final class BuilderLowering {
         }
         calls.add(new Call("sculpt_creature", a));
         for (String ability : abilities) {
-            calls.add(new Call("apply_effect", abilityArgs(ability, newId)));
+            calls.add(new Call("apply_effect", abilityArgs(ability, newId, spec)));
         }
         if (spec.count() > 1) {
             JsonObject more = new JsonObject();
@@ -879,7 +879,7 @@ public final class BuilderLowering {
         }
         calls.add(new Call("sculpt_creature", a));
         for (String ability : abilities) {
-            calls.add(new Call("apply_effect", abilityArgs(ability, newId)));
+            calls.add(new Call("apply_effect", abilityArgs(ability, newId, spec)));
         }
         if (spec.count() > 1) {
             JsonObject more = new JsonObject();
@@ -1041,10 +1041,15 @@ public final class BuilderLowering {
      * a Builder special move ({@link BuilderAbilities}: an effect with its parameters fixed), or, as before,
      * a bare catalogue effect with the catalogue's defaults.
      */
-    static JsonObject abilityArgs(String ability, String tag) {
+    static JsonObject abilityArgs(String ability, String tag, BuilderSpec spec) {
         BuilderAbilities.Ability a = BuilderAbilities.byId(ability);
         if (a != null) {
-            return BuilderAbilities.args(a, tag);
+            JsonObject args = BuilderAbilities.args(a, tag);
+            if (a.effect().equals("fights")) {   // #445: whom it fights is the spec's, picked on its own page
+                args.getAsJsonObject("params").addProperty("FIGHTS", BuilderFights.param(spec == null ? ""
+                        : spec.opt(BuilderFights.OPT)));
+            }
+            return args;
         }
         JsonObject e = new JsonObject();
         e.addProperty("effect", ability);
