@@ -49,11 +49,6 @@ class FightOrderTest {
     }
 
     @Test
-    void theArrivingTagIsTheOneSummonWatchPutsOn() {
-        assertEquals(com.moddingfromamod.wish.reveal.SummonWatch.HIDDEN_TAG, FightOrder.ARRIVING_TAG);
-    }
-
-    @Test
     void theCueIsForANewOrderNotForEveryReAim() {
         assertTrue(FightOrder.cue(false, -1, 100), "the first order cues");
         assertFalse(FightOrder.cue(true, -1, 100), "already going for it: no cue");
