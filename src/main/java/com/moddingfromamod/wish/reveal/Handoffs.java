@@ -724,6 +724,18 @@ final class Handoffs {
             }
         }
 
+        /**
+         * Pose a pane as its piece of a ring's band: its long side along the ring, its short side ({@link
+         * BuildUp#thickness}) standing up on a standing envelope, lying flat on a flat one.
+         */
+        private void band(Entity pane, BuildUp.Pose q, int ease) {
+            float thick = (float) BuildUp.thickness(shape);
+            float len = (float) q.length();
+            Fx.cubeAt(pane, new Vector3f((float) q.x(), (float) q.y(), (float) q.z()), len,
+                    shape.tall() ? thick : 0.06f, shape.tall() ? 0.06f : thick,
+                    new Quaternionf().rotationY((float) q.yaw()), ease);
+        }
+
         /** {@code t} ticks into the build-up; true when it is over. */
         boolean step(int t) {
             ServerLevel level = level();
@@ -734,15 +746,13 @@ final class Handoffs {
                 int n = 0;
                 for (double[] s : spots) {
                     for (int k = 0; k < shape.rings(); k++) {
-                        float size = (float) BuildUp.paneSize(shape, k);
                         for (int i = 0; i < shape.perRing(); i++, n++) {
-                            double[] q = BuildUp.pane(shape, k, i, t + 1);
+                            BuildUp.Pose q = BuildUp.pane(shape, k, i, t + 1);
                             if (n < panes.size()) {
-                                Fx.cubeAt(panes.get(n), new Vector3f((float) q[0], (float) q[1], (float) q[2]), size,
-                                        0.06f, size, new Quaternionf(), ease);
+                                band(panes.get(n), q, ease);
                             }
                             if (n < send) {
-                                mote(level, s[0] + q[0], s[1] + q[1], s[2] + q[2]);
+                                mote(level, s[0] + q.x(), s[1] + q.y(), s[2] + q.z());
                             }
                         }
                     }
@@ -779,12 +789,9 @@ final class Handoffs {
                 int n = 0;
                 for (double[] s : spots) {
                     for (int k = 0; k < shape.rings(); k++) {
-                        float size = (float) (BuildUp.paneSize(shape, k) * 1.3);
                         for (int i = 0; i < shape.perRing(); i++, n++) {
                             if (n < panes.size()) {
-                                double[] q = BuildUp.out(shape, k, i);
-                                Fx.cubeAt(panes.get(n), new Vector3f((float) q[0], (float) q[1], (float) q[2]), size,
-                                        0.06f, size, new Quaternionf(), 8);
+                                band(panes.get(n), BuildUp.out(shape, k, i), 8);
                             }
                         }
                     }

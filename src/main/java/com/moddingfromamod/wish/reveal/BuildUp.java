@@ -12,9 +12,10 @@ import com.moddingfromamod.event.EventOrigin;
  * stands ({@link #rings}). Each ring is an ellipse as wide and as deep as the envelope, turned to its heading, and
  * widened toward the top by its {@code topScale}. So a crack's is a flat ring on the ground, a tornado's a funnel as tall
  * as the tornado flaring to its top, a wave's a wall as wide and tall as the wave, a whirlpool's a cone dipping into it.
+ * Each pane is stretched along its ring to cover its share of it, so a ring reads as one solid band at any size.
  * <ul>
- *   <li><b>Gather</b> (0 to {@link #GATHER}): every pane starts outside its ring at the foot and closes in onto it,
- *   turning a little and rising to its ring's height, the rings a step behind each other;</li>
+ *   <li><b>Gather</b> (0 to {@link #GATHER}): every pane starts at its ring's height, a bounded way outside its outline
+ *   ({@link #MAX_START} at most), and closes in onto it, turning a little, the rings a step behind each other;</li>
  *   <li><b>Hold</b> ({@link #GATHER} to {@link #PULSE}): the outline stands complete, and a core of his glass swells in
  *   its middle;</li>
  *   <li><b>Pulse</b> ({@link #PULSE}): a white flash, sparks, his colour, and the event is let out; the panes fly out
@@ -50,9 +51,9 @@ public final class BuildUp {
     /** The one cap, for every event alike: no wider than this, no taller (or deeper) than that. */
     public static final double MAX_SPAN = 96;
     public static final double MAX_TALL = 64;
-    /** A pane is sized to fill its share of its ring, within these. */
-    public static final double PANE_MIN = 0.5;
-    public static final double PANE_MAX = 2.5;
+    /** A band's thickness (its short side), within these; its length is its share of the ring. */
+    public static final double PANE_MIN = 0.4;
+    public static final double PANE_MAX = 1.5;
     /** How far a ring turns while it gathers (rings alternate direction). */
     public static final double SPIN = 0.8;
     /** Each ring starts this much of the gather after the one below it. */
@@ -130,9 +131,15 @@ public final class BuildUp {
         return new double[] {s.width() / 2 * grow * inner, s.depth() / 2 * grow * inner};
     }
 
-    /** How far outside its outline a ring starts: half as wide again, and a few blocks more. */
+    /** The farthest outside its outline any pane starts. */
+    public static final double MAX_START = 8;
+
+    /**
+     * How far outside its outline a ring of half-span {@code a} starts: its half-span (2 blocks at least), never more
+     * than {@link #MAX_START}, so a wide event's panes never sweep in past him from far away.
+     */
     static double margin(double a) {
-        return a * 0.5 + Math.min(4, 1 + a);
+        return Math.min(MAX_START, Math.max(2, a));
     }
 
     /** How far ring {@code k} has gathered {@code tick} ticks in: 0 outside, 1 on its outline (by {@link #GATHER}). */
@@ -141,41 +148,64 @@ public final class BuildUp {
         return ease(t * (1 + LAG * (s.rings() - 1)) - LAG * k);
     }
 
-    private static double[] place(Shape s, int i, int k, double a, double b, double y, double turn) {
-        double th = 2 * Math.PI * i / s.perRing() + k * 0.26 + turn;
-        double across = a * Math.cos(th), along = b * Math.sin(th);
-        return new double[] {s.ax() * across + s.lx() * along, y, s.az() * across + s.lz() * along};
+    /** Ring {@code k}'s height above its foot: its level of the envelope's height (a flat one's lie on the foot). */
+    public static double ringY(Shape s, int k) {
+        return s.tall() ? s.height() * level(s, k) : 0.05 + 0.1 * k;
+    }
+
+    /** The length of an ellipse with half-axes a and b (Ramanujan). */
+    public static double around(double a, double b) {
+        double h = Math.pow(a - b, 2) / Math.pow(a + b, 2);
+        return Math.PI * (a + b) * (1 + 3 * h / (10 + Math.sqrt(4 - 3 * h)));
     }
 
     /**
-     * Where pane {@code i} of ring {@code k} is {@code tick} ticks into the gather, from the foot: {x, y, z}. It closes
-     * in from outside onto its ring's outline, turning a little and rising from the foot to its ring's height. From
-     * the hold on it is on the outline.
+     * A pane's pose: {x, y, z} from the foot, {@code yaw} (radians about the vertical, turning the pane's long side
+     * along its ring), and {@code length} (its share of the ring, less a small gap, so a ring reads as one band).
      */
-    public static double[] pane(Shape s, int k, int i, int tick) {
+    public record Pose(double x, double y, double z, double yaw, double length) {
+    }
+
+    private static Pose place(Shape s, int i, int k, double a, double b, double turn) {
+        double th = 2 * Math.PI * i / s.perRing() + k * 0.26 + turn;
+        double c = Math.cos(th), sn = Math.sin(th);
+        double across = a * c, along = b * sn;
+        double x = s.ax() * across + s.lx() * along, z = s.az() * across + s.lz() * along;
+        // the tangent: d/dθ of the point
+        double ta = -a * sn, tl = b * c;
+        double tx = s.ax() * ta + s.lx() * tl, tz = s.az() * ta + s.lz() * tl;
+        double share = around(a, b) / s.perRing();
+        double length = Math.max(PANE_MIN, share - Math.min(0.3, share * 0.1));
+        return new Pose(x, ringY(s, k), z, Math.atan2(-tz, tx), length);
+    }
+
+    /**
+     * Pane {@code i} of ring {@code k} {@code tick} ticks into the gather. It starts at its own ring's height, a bounded
+     * way ({@link #margin}) outside the ring's outline, and closes in onto it, turning a little. From the hold on it is
+     * on the outline.
+     */
+    public static Pose pane(Shape s, int k, int i, int tick) {
         double e = gathered(s, k, tick);
         double[] ab = axes(s, k);
-        double m = margin(Math.max(ab[0], ab[1]));
-        double a = ab[0] + m * (1 - e), b = ab[1] + m * (1 - e);
-        double y = s.tall() ? s.height() * level(s, k) * e : 0.05 + 0.1 * k;
+        double m = margin(Math.max(ab[0], ab[1])) * (1 - e);
         double dir = k % 2 == 0 ? 1 : -1;
-        return place(s, i, k, a, b, y, SPIN * dir * e);
+        return place(s, i, k, ab[0] + m, ab[1] + m, SPIN * dir * e);
     }
 
     /** Where pane {@code i} of ring {@code k} flies to at the pulse: out past where it started, at its ring's height. */
-    public static double[] out(Shape s, int k, int i) {
+    public static Pose out(Shape s, int k, int i) {
         double[] ab = axes(s, k);
         double m = margin(Math.max(ab[0], ab[1])) + 2;
-        double y = s.tall() ? s.height() * level(s, k) : 0.05 + 0.1 * k;
         double dir = k % 2 == 0 ? 1 : -1;
-        return place(s, i, k, ab[0] + m, ab[1] + m, y, SPIN * dir);
+        return place(s, i, k, ab[0] + m, ab[1] + m, SPIN * dir);
     }
 
-    /** How big ring {@code k}'s panes are: filling their share of the ring, within {@link #PANE_MIN}..{@link #PANE_MAX}. */
-    public static double paneSize(Shape s, int k) {
-        double[] ab = axes(s, k);
-        double around = 2 * Math.PI * Math.sqrt((ab[0] * ab[0] + ab[1] * ab[1]) / 2);
-        return Math.max(PANE_MIN, Math.min(PANE_MAX, around / s.perRing() * 0.55));
+    /**
+     * How thick a ring's band is (its short side): 0.4 blocks, growing gently with the envelope to 1.5. A standing
+     * envelope's bands stand up (a hoop seen from the side); a flat one's lie on the foot.
+     */
+    public static double thickness(Shape s) {
+        return Math.max(PANE_MIN, Math.min(PANE_MAX, 0.4 + 0.03 * Math.max(s.width(), Math.abs(s.height()))));
     }
 
     /** The core's height above the foot: the middle of the envelope (below it, for one that dips). */

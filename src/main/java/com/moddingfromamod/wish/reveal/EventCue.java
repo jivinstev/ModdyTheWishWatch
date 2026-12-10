@@ -45,17 +45,17 @@ public final class EventCue {
             return;
         }
         UUID who = viewer == null ? null : viewer.getUUID();
-        boolean waiting = who != null && (WishOrbs.evolvedPillarFor(who) || Reveals.boltWaitingFor(who))
-                || Reveals.boltWaitingNear(level, e.origin().x(), e.origin().z(), NEAR);
+        boolean waiting = who != null && (WishOrbs.evolvedPillarFor(who) || Reveals.boltWaitingFor(who));
         long now = System.currentTimeMillis();
         if (waiting && e.notStarted()) {
             e.holdForReveal(now + HOLD_MS);
-        } else if (e.notStarted()) {
+        } else if (e.notStarted() && !Reveals.boltWaitingNear(level, e.origin().x(), e.origin().z(), NEAR)) {
             // no pillar to meet it: its build-up plays where it begins by itself, and lets it out at the pulse
             e.holdForReveal(now + HOLD_MS);
             Reveals.buildUpAlone(level, viewer, e, now);
             return;
         }
+        // a handoff may claim it: his own (held for it), or someone else's waiting near (unheld, as ever; no second build-up)
         prune(now);
         RECENT.addFirst(new Cue(level, who, e, now, waiting));
     }
