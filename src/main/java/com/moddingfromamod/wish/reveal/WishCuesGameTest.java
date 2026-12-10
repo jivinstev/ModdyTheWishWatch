@@ -1,0 +1,511 @@
+package com.moddingfromamod.wish.reveal;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
+
+import com.google.gson.JsonParser;
+import com.moddingfromamod.ModdingFromAModMod;
+import com.moddingfromamod.agent.AgentContext;
+import com.moddingfromamod.agent.ToolResult;
+import com.moddingfromamod.agent.tools.ModifyMobTool;
+import com.moddingfromamod.marshal.Marshal;
+import com.moddingfromamod.marshal.WishRun;
+import com.moddingfromamod.mob.PetBehaviours;
+import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.TestIds;
+import com.moddingfromamod.testing.gt.GameTest;
+import com.moddingfromamod.testing.gt.GameTestHolder;
+import com.moddingfromamod.wishbuilder.BuilderMake;
+import com.moddingfromamod.wishbuilder.BuilderSpec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * <b>Gate B for the four wish cues of 2026-12-10</b>, through the real wish paths: a creature already in the world
+ * that a wish befriends comes to him with hearts as that wish's handoff (#3060 a); a pet made in the same wish
+ * arrives first and comes after (#3060 b, the "after the arrival" rule, {@link ArrivalCues}); a boss a wish brings
+ * gets its entrance and lands with the shockwave ring (#3063); the ring on its own and its merging (#3065); an item
+ * with a name of its own glints and shows its name as a title, a plain stack glints with no title (#3064).
+ *
+ * <p>How it LOOKS is Gate C's (the film). Each test looks only at what it made: its own wish, its own creature, its own
+ * plot. Creatures move on real ticks, so these wait on the thing ({@code succeedWhen}), with every short-lived piece
+ * of evidence watched on every tick.
+ */
+@GameTestHolder(ModdingFromAModMod.MODID)
+public final class WishCuesGameTest {
+
+    private static final String BATCH = "wishcues";
+
+    /** The plot's floor, found rather than assumed (see PetBehavioursGameTest#floor). */
+    private static int floor(GameTestHelper helper) {
+        return helper.getBlockState(new BlockPos(4, 0, 4)).isAir() ? 1 : 0;
+    }
+
+    /** Run {@code body} as a wish of {@code child}'s on its own thread (the tools hop onto the server thread). */
+    private static WishRun asWish(ServerPlayer child, String text, Runnable body, AtomicReference<Throwable> err,
+                                  AtomicReference<Boolean> done) {
+        return asWish(UUID.randomUUID(), child, text, body, err, done);
+    }
+
+    private static WishRun asWish(UUID wish, ServerPlayer child, String text, Runnable body,
+                                  AtomicReference<Throwable> err, AtomicReference<Boolean> done) {
+        String worker = TestIds.id("gt-wishcues-");
+        WishRun run = Marshal.global().submit(wish, child.getUUID(), text);
+        Marshal.global().assign(worker, wish);
+        Thread th = new Thread(() -> {
+            AgentContext.bind(worker);
+            try {
+                body.run();
+            } catch (Throwable e) {
+                err.set(e);
+            } finally {
+                AgentContext.unbind();
+                done.set(true);
+            }
+        }, "gametest-wishcues");
+        th.setDaemon(true);
+        th.start();
+        return run;
+    }
+
+    private static Mob wolf(GameTestHelper helper, BlockPos rel, String name) {
+        Mob w = EntityType.WOLF.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+        BlockPos at = helper.absolutePos(rel);
+        w.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0f, 0f);
+        w.setCustomName(Component.literal(name));
+        helper.getLevel().addFreshEntity(w);
+        return w;
+    }
+
+    private static double flat(Entity a, Entity b) {
+        return Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ());
+    }
+
+    // ---- #3060 (a): an existing creature ----------------------------------------------------------------------------
+
+    /**
+     * "Make the wolf my friend" about a wolf already standing there: the change waits for the wish's handoff (it is not
+     * played mid-wish), and at the finish the wish's handoff is the creature coming to him, not a summoning circle: the
+     * wolf (friendly only, so nothing else would bring it) comes from about eight blocks to two blocks plus its radius in
+     * front of him, held by the cue (its pet behaviour stands aside) and let go after, its Resistance gone.
+     */
+    @GameTest(template = "empty_test", batch = BATCH + "_trust", timeoutTicks = 600)
+    public static void anExistingCreatureABefriendingWishTouchesComesToHimAsItsHandoff(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcuetrust");
+        int y = floor(helper) + 1;
+        BlockPos here = helper.absolutePos(new BlockPos(7, y, 1));
+        child.teleportTo(here.getX() + 0.5, here.getY(), here.getZ() + 0.5);
+        MockPlayerNetwork.actingChildFor(helper, child);
+        String name = "Trusty" + TestIds.id("").replaceAll("[^0-9a-zA-Z]", "");
+        Mob wolf = wolf(helper, new BlockPos(1, y, 7), name);
+        double start = flat(wolf, child);
+        helper.assertTrue(start > 7, Component.literal("the wolf started too close to prove it came: " + start));
+        AtomicReference<Throwable> err = new AtomicReference<>();
+        AtomicReference<Boolean> done = new AtomicReference<>(false);
+        AtomicReference<ToolResult> out = new AtomicReference<>();
+        WishRun[] run = new WishRun[1];
+        MockPlayerNetwork.afterTest(helper, () -> {
+            if (run[0] != null) {
+                Reveals.cut(run[0].wishId());
+                WishOrbs.drop(run[0].wishId());
+                Marshal.global().finish(run[0].wishId());
+            }
+            PetBehaviours.cued(wolf, false);
+            wolf.discard();
+        });
+        run[0] = asWish(child, "make " + name + " my friend", () -> out.set(new ModifyMobTool().call(JsonParser.parseString(
+                "{\"scope\":\"one\",\"target\":\"@nearest\",\"friendly\":true}").getAsJsonObject())), err, done);
+        boolean[] cuedEarly = new boolean[1], cued = new boolean[1], finaled = new boolean[1];
+        int[] waited = {-1};
+        double[] nearest = {start};
+        helper.onEachTick(() -> {
+            if (!done.get() || run[0] == null) {
+                return;
+            }
+            if (!finaled[0]) {
+                waited[0] = Reveals.trustWaiting(run[0].wishId());
+                cuedEarly[0] |= PetBehaviours.cuedNow(wolf);
+                // the pillar he wished under, then the finish: what finish_wish does (Reveals.finale)
+                WishOrbs.showForTest(level, run[0].wishId(), here.getX() - 1.5, here.getY(), here.getZ() + 2.5, 1, 1f, 0,
+                        PillarLook.Style.EVOLVED, PillarLook.Character.APPRENTICE, null, WishOrbs.paletteOf(child.getUUID()));
+                Reveals.finale(run[0], () -> { });
+                finaled[0] = true;
+                return;
+            }
+            cued[0] |= PetBehaviours.cuedNow(wolf);
+            nearest[0] = Math.min(nearest[0], flat(wolf, child));
+        });
+        double stop = TrustPlan.stopDistance(Fx.size(wolf)[0]);
+        RealTimeOrTicks.succeedWhen(helper, () -> {
+            helper.assertTrue(err.get() == null, Component.literal("the wish threw: " + err.get()));
+            helper.assertTrue(done.get() && out.get() != null && !out.get().isError(),
+                    Component.literal("the befriending wish did not go through: " + out.get()));
+            helper.assertTrue(finaled[0], Component.literal("waiting for the finish"));
+            helper.assertTrue(waited[0] == 1, Component.literal("the existing wolf's cue did not wait for the wish's handoff: "
+                    + waited[0] + " waiting"));
+            helper.assertTrue(!cuedEarly[0], Component.literal("the wolf was moved before the wish's handoff"));
+            helper.assertTrue(cued[0], Component.literal("the wolf never came: nearest " + String.format("%.1f", nearest[0])));
+            helper.assertTrue(nearest[0] <= stop + TrustPlan.CLOSE_ENOUGH + 0.8,
+                    Component.literal("the wolf did not come to him: nearest " + String.format("%.1f", nearest[0])
+                            + " blocks, it stops at " + String.format("%.1f", stop)));
+            helper.assertTrue(nearest[0] >= stop - 1.2, Component.literal("the wolf came into him, not in front of him: "
+                    + String.format("%.1f", nearest[0])));
+            helper.assertTrue(!PetBehaviours.cuedNow(wolf), Component.literal("waiting for the cue to let it go"));
+            var res = wolf.getEffect(net.minecraft.world.effect.MobEffects.RESISTANCE);
+            helper.assertTrue(res == null, Component.literal("the cue's Resistance was left on the wolf"));
+            helper.assertTrue(Reveals.played(Reveals.Look.TRUST) > 0, Component.literal("no trust handoff was played"));
+        }, null);
+    }
+
+    // ---- #3060 (b): a pet made in the same wish ---------------------------------------------------------------------
+
+    /**
+     * "A wolf pet that follows me", the way the Magician and the Builder grant it: under his pillar, run_command's summon
+     * (watched by {@link SummonWatch}) brings a wolf, hidden for its arrival, and modify_mob turns follow on while it is
+     * still hidden. The cue waits for the arrival ({@link ArrivalCues}) and never moves it while hidden; once shown at
+     * its handoff's lock, it comes to him.
+     */
+    @GameTest(template = "empty_test", batch = BATCH + "_pet", timeoutTicks = 800)
+    public static void aPetMadeInTheSameWishArrivesFirstThenComesToHim(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcuepet");
+        int y = floor(helper) + 1;
+        BlockPos at = helper.absolutePos(new BlockPos(7, y, 1));
+        child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        MockPlayerNetwork.actingChildFor(helper, child);
+        BlockPos spot = helper.absolutePos(new BlockPos(1, y, 7));
+        double sx = spot.getX() + 0.5, sz = spot.getZ() + 0.5;
+        UUID wish = UUID.randomUUID();
+        Mob[] wolf = new Mob[1];
+        MockPlayerNetwork.afterTest(helper, () -> {
+            SummonWatch.disarm(wish);
+            Reveals.cut(wish);
+            WishOrbs.drop(wish);
+            Marshal.global().finish(wish);
+            if (wolf[0] != null) {
+                PetBehaviours.cued(wolf[0], false);
+                wolf[0].discard();
+            }
+        });
+        WishOrbs.showForTest(level, wish, sx, spot.getY(), sz, 1, 1f, 0, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, null, WishOrbs.paletteOf(child.getUUID()));
+        SummonWatch.arm(wish, child.getUUID(), level, sx, spot.getY(), sz, List.of("summon minecraft:wolf ~ ~ ~"));
+        wolf[0] = EntityType.WOLF.create(level, EntitySpawnReason.COMMAND);
+        wolf[0].snapTo(sx, spot.getY(), sz, 0f, 0f);
+        level.addFreshEntity(wolf[0]);
+        SummonWatch.disarm(wish);
+        helper.assertTrue(SummonWatch.hidden(wolf[0]), Component.literal("the summoned wolf was not hidden for its arrival"));
+        AtomicReference<Throwable> err = new AtomicReference<>();
+        AtomicReference<Boolean> done = new AtomicReference<>(false);
+        AtomicReference<ToolResult> out = new AtomicReference<>();
+        asWish(wish, child, "a wolf pet that follows me", () -> out.set(new ModifyMobTool().call(JsonParser.parseString(
+                "{\"scope\":\"one\",\"target\":\"@nearest\",\"follow\":true}").getAsJsonObject())), err, done);
+        boolean[] waitedWhileHidden = new boolean[1], cuedWhileHidden = new boolean[1], cuedAfter = new boolean[1];
+        double[] nearest = {Double.MAX_VALUE};
+        helper.onEachTick(() -> {
+            Mob w = wolf[0];
+            if (SummonWatch.hidden(w)) {
+                waitedWhileHidden[0] |= ArrivalCues.waiting(w) > 0;
+                cuedWhileHidden[0] |= PetBehaviours.cuedNow(w);
+            } else if (PetBehaviours.cuedNow(w)) {
+                cuedAfter[0] = true;
+                nearest[0] = Math.min(nearest[0], flat(w, child));
+            }
+        });
+        RealTimeOrTicks.succeedWhen(helper, () -> {
+            helper.assertTrue(err.get() == null, Component.literal("the wish threw: " + err.get()));
+            helper.assertTrue(done.get() && out.get() != null && !out.get().isError(),
+                    Component.literal("the follow change did not go through: " + out.get()));
+            helper.assertTrue(waitedWhileHidden[0], Component.literal("the follow cue did not wait for the arrival"));
+            helper.assertTrue(!cuedWhileHidden[0], Component.literal("the cue moved the wolf during its arrival"));
+            helper.assertTrue(cuedAfter[0], Component.literal("the wolf never came to him after its arrival"));
+            helper.assertTrue(nearest[0] <= TrustPlan.stopDistance(Fx.size(wolf[0])[0]) + TrustPlan.CLOSE_ENOUGH + 0.8,
+                    Component.literal("it did not reach him: " + nearest[0]));
+            helper.assertTrue(!PetBehaviours.cuedNow(wolf[0]), Component.literal("waiting for the cue to let it go"));
+            helper.assertTrue(Boolean.TRUE.equals(PetBehaviours.of(wolf[0]).follow()),
+                    Component.literal("the wolf does not follow"));
+        }, null);
+    }
+
+    private static CompletableFuture<BuilderMake.Result> make(MinecraftServer server, ServerPlayer child, BuilderSpec spec) {
+        CompletableFuture<BuilderMake.Result> r = new CompletableFuture<>();
+        server.execute(() -> BuilderMake.run(server, BuilderMake.Who.of(child), spec, null, protocol(), false, false, null)
+                .whenComplete((res, err) -> {
+                    if (err != null) {
+                        r.completeExceptionally(err);
+                    } else {
+                        r.complete(res);
+                    }
+                }));
+        return r;
+    }
+
+    private static volatile com.moddingfromamod.agent.McpProtocol protocol;
+
+    private static com.moddingfromamod.agent.McpProtocol protocol() {
+        if (protocol == null) {
+            synchronized (WishCuesGameTest.class) {
+                if (protocol == null) {
+                    protocol = new com.moddingfromamod.agent.McpProtocol(com.moddingfromamod.agent.WishAgent.buildTools(),
+                            new com.moddingfromamod.agent.McpSessions());
+                }
+            }
+        }
+        return protocol;
+    }
+
+    // ---- #3063: a boss's entrance -----------------------------------------------------------------------------------
+
+    /**
+     * A Builder make of a giant iron golem (size Giant: big by its own box, not by its kind): it is hidden as it
+     * arrives, then rises out of the ground (seen visible, still held, under where it will stand), and lands where it
+     * was summoned with its AI back; the landing's shockwave ring draws pieces of the ground; nothing is left after.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 12000)
+    public static void aBigCreatureRisesOutOfTheGroundAndLandsWithTheRing(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcueboss");
+        BlockPos at = helper.absolutePos(new BlockPos(1, floor(helper) + 1, 1));
+        child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        MockPlayerNetwork.actingChildFor(helper, child);
+        String name = "Big" + TestIds.id("").replaceAll("[^0-9a-zA-Z]", "");
+        Mob[] golem = new Mob[1];
+        MockPlayerNetwork.afterTest(helper, () -> {
+            for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(40),
+                    m -> m.getCustomName() != null && name.equals(m.getCustomName().getString()))) {
+                m.discard();
+            }
+        });
+        int entrancesBefore = Reveals.entrances();
+        BuilderSpec spec = BuilderSpec.read(JsonParser.parseString("{\"builder\":1,\"kind\":\"creature\",\"from\":"
+                + "\"mob:minecraft:iron_golem\",\"name\":\"" + name + "\",\"opts\":{\"mobsize\":\"7\"}}").getAsJsonObject());
+        CompletableFuture<BuilderMake.Result> made = make(level.getServer(), child, spec);
+        boolean[] hidden = new boolean[1], rising = new boolean[1], landed = new boolean[1], ring = new boolean[1];
+        double[] lowest = {Double.MAX_VALUE}, first = {Double.NaN};
+        String[] wishTag = {null};
+        helper.onEachTick(() -> {
+            if (golem[0] == null) {
+                for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(24),
+                        m -> m.getCustomName() != null && name.equals(m.getCustomName().getString()))) {
+                    golem[0] = m;
+                    first[0] = m.getY();
+                }
+            }
+            Mob g = golem[0];
+            if (g == null) {
+                return;
+            }
+            boolean held = Fx.has(g, SummonWatch.HIDDEN_TAG);
+            hidden[0] |= held && g.isInvisible();
+            if (held && !g.isInvisible() && g.isNoAi()) {
+                rising[0] = true;
+                lowest[0] = Math.min(lowest[0], g.getY());
+            }
+            if (rising[0] && !held && !g.isNoAi()) {
+                landed[0] = true;
+            }
+            // the landing's ring: pieces of the ground under it, block displays of the reveal
+            if (rising[0]) {
+                for (Display.BlockDisplay d : level.getEntitiesOfClass(Display.BlockDisplay.class,
+                        new AABB(g.blockPosition()).inflate(24), d -> Fx.has(d, Fx.TAG))) {
+                    var s = Fx.shownState(d);
+                    if (s != null && !s.getBlock().getDescriptionId().contains("deepslate_tiles") && landed[0]) {
+                        ring[0] = true;
+                        for (String t : d.getTags()) {
+                            if (t.startsWith(Fx.TAG + "_") && !t.equals(Fx.GLYPH)) {
+                                wishTag[0] = t;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        RealTimeOrTicks.succeedWhen(helper, () -> {
+            helper.assertTrue(made.isDone() && !made.isCompletedExceptionally(), Component.literal("still making"));
+            helper.assertTrue(golem[0] != null, Component.literal("no golem named " + name + ": " + made.join()));
+            helper.assertTrue(Reveals.entrances() > entrancesBefore, Component.literal("no entrance was played: " + made.join()
+                    + " golem at " + golem[0].position() + " box " + java.util.Arrays.toString(Fx.size(golem[0]))
+                    + " big " + Handoffs.Entrance.big(golem[0]) + " tags " + golem[0].getTags()));
+            helper.assertTrue(hidden[0], Component.literal("the golem was never held hidden before its entrance"));
+            helper.assertTrue(rising[0], Component.literal("the golem was never seen rising"));
+            helper.assertTrue(lowest[0] < first[0] - 1.5, Component.literal("the golem did not rise out of the ground: lowest "
+                    + String.format("%.1f", lowest[0]) + ", it stands at " + String.format("%.1f", first[0])));
+            helper.assertTrue(landed[0], Component.literal("the golem never landed and took over"));
+            helper.assertTrue(Math.abs(golem[0].getY() - first[0]) < 1.0, Component.literal("it landed away from its spot: "
+                    + String.format("%.1f", golem[0].getY()) + " vs " + String.format("%.1f", first[0])));
+            helper.assertTrue(!golem[0].isInvisible() && !golem[0].isNoAi() && !golem[0].isInvulnerable(),
+                    Component.literal("the golem did not take over as it was"));
+            helper.assertTrue(ring[0], Component.literal("the landing drew no shockwave ring"));
+            helper.assertTrue(wishTag[0] == null || Fx.count(level, wishTag[0]) == 0,
+                    Component.literal("the entrance left displays behind"));
+        }, null);
+    }
+
+    // ---- #3065: the shared ring -------------------------------------------------------------------------------------
+
+    /**
+     * The ring any caller can start ({@link ShockRing#at}): pieces of the ground it stands on fly and sink, a second ring
+     * a block away within a few ticks joins the first, and in a second nothing is left.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
+    public static void theSharedRingThrowsTheGroundMergesAndLeavesNothing(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spot = helper.absolutePos(new BlockPos(4, floor(helper) + 1, 4));
+        net.minecraft.world.level.block.state.BlockState under = level.getBlockState(spot.below());
+        double x = spot.getX() + 0.5, y = spot.getY(), z = spot.getZ() + 0.5;
+        helper.assertTrue(ShockRing.at(level, x, y + 0.6, z, 6, PillarPalette.CYAN, null),
+                Component.literal("the ring did not start"));
+        helper.assertTrue(!ShockRing.at(level, x + 1, y, z, 3, null, null),
+                Component.literal("a second ring a block away in the same tick did not join the first"));
+        AABB box = new AABB(spot).inflate(8);
+        int[] peak = {0};
+        boolean[] ground = new boolean[1];
+        helper.onEachTick(() -> {
+            int n = 0;
+            for (Display.BlockDisplay d : level.getEntitiesOfClass(Display.BlockDisplay.class, box,
+                    d -> Fx.has(d, Fx.TAG + "_ring"))) {
+                n++;
+                var s = Fx.shownState(d);
+                ground[0] |= s != null && s.getBlock() == under.getBlock();
+            }
+            peak[0] = Math.max(peak[0], n);
+        });
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(peak[0] > 0, Component.literal("no pieces yet")))
+                .thenWaitUntil(() -> helper.assertTrue(level.getEntitiesOfClass(Display.BlockDisplay.class, box,
+                        d -> Fx.has(d, Fx.TAG + "_ring")).isEmpty(), Component.literal("the ring's pieces are still there")))
+                .thenExecute(() -> {
+                    helper.assertTrue(peak[0] == RingPlan.Size.MEDIUM.pieces, Component.literal("a radius-6 ring drew "
+                            + peak[0] + " pieces, not " + RingPlan.Size.MEDIUM.pieces));
+                    helper.assertTrue(ground[0], Component.literal("the pieces are not the ground it stands on ("
+                            + under + ")"));
+                })
+                .thenSucceed();
+    }
+
+    // ---- #3064: the item glint and its name ---------------------------------------------------------------------
+
+    /**
+     * A Builder make of a named item ("Zappy", a lightning sword): the real give under the pillar is popped by the item
+     * handoff, the star flashes on it (two bars facing the viewer) and his own title says ZAPPY!, in plain text.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 12000)
+    public static void aNamedItemGlintsAndShowsItsNameAsATitle(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcueitem");
+        BlockPos at = helper.absolutePos(new BlockPos(2, floor(helper) + 1, 2));
+        child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        MockPlayerNetwork.actingChildFor(helper, child);
+        BuilderSpec spec = BuilderSpec.read(JsonParser.parseString("{\"builder\":1,\"kind\":\"item\",\"from\":"
+                + "\"preset:items/lightning_sword_lightning\",\"name\":\"Zappy\"}").getAsJsonObject());
+        CompletableFuture<BuilderMake.Result> made = make(level.getServer(), child, spec);
+        int[] stars = {0};
+        helper.onEachTick(() -> {
+            int n = 0;
+            for (Display.TextDisplay d : level.getEntitiesOfClass(Display.TextDisplay.class, new AABB(at).inflate(16),
+                    d -> Fx.has(d, Fx.TAG))) {
+                var t = com.moddingfromamod.compat.EntityNbt.save(d);
+                if (t.getIntOr("background", 0) == 0xFFFFFFFF && "center".equals(t.getStringOr("billboard", ""))) {
+                    n++;
+                }
+            }
+            stars[0] = Math.max(stars[0], n);
+        });
+        RealTimeOrTicks.succeedWhen(helper, () -> {
+            helper.assertTrue(made.isDone() && !made.isCompletedExceptionally(), Component.literal("still making"));
+            helper.assertTrue(stars[0] >= 2, Component.literal("the glint's star never flashed: " + stars[0] + " bars"));
+            String title = Titles.lastSent(child.getUUID());
+            helper.assertTrue("ZAPPY!".equals(title), Component.literal("his title is not ZAPPY!: " + title));
+        }, null);
+    }
+
+    /** A plain stack (64 arrows): the glint, and no title ("ARROW!" reads as a mistake). */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
+    public static void aPlainStackGlintsWithNoTitle(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcuearrows");
+        BlockPos at = helper.absolutePos(new BlockPos(2, floor(helper) + 1, 2));
+        UUID wish = UUID.randomUUID();
+        MockPlayerNetwork.afterTest(helper, () -> {
+            Reveals.cut(wish);
+            WishOrbs.drop(wish);
+            MockPlayerNetwork.remove(child);
+        });
+        WishOrbs.showForTest(level, wish, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 1, 1f, 0, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
+        var arrows = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW, 64);
+        helper.assertTrue(Reveals.given(wish, child.getUUID(), arrows), Component.literal("the give was not taken"));
+        helper.assertTrue(Handoffs.ItemPop.titleName(arrows) == null, Component.literal("a stack got a title"));
+        var named = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+        named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("Fireball Sword"));
+        helper.assertTrue("Fireball Sword".equals(Handoffs.ItemPop.titleName(named)),
+                Component.literal("a named sword's title: " + Handoffs.ItemPop.titleName(named)));
+        helper.assertTrue(Handoffs.ItemPop.titleName(new net.minecraft.world.item.ItemStack(
+                net.minecraft.world.item.Items.DIAMOND)) == null, Component.literal("one plain diamond got a title"));
+        String before = Titles.lastSent(child.getUUID());
+        int peak = 0;
+        for (int t = 0; t <= PillarLook.ITEM_TICKS + 2; t++) {
+            Reveals.tick(level.getServer());
+            peak = Math.max(peak, Fx.count(level, Fx.wishTag(wish)));
+        }
+        helper.assertTrue(peak >= 3, Component.literal("the item and its star never showed: " + peak));
+        helper.assertTrue(peak <= PillarLook.MAX_HANDOFF_DISPLAYS, Component.literal("over the budget: " + peak));
+        helper.assertTrue(java.util.Objects.equals(before, Titles.lastSent(child.getUUID())),
+                Component.literal("64 arrows got a title: " + Titles.lastSent(child.getUUID())));
+        helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == 0, Component.literal("the item handoff left displays"));
+        helper.succeed();
+    }
+
+    /** Wait on the thing on the real clock, then run {@code then} once on success. */
+    private static final class RealTimeOrTicks {
+        static void succeedWhen(GameTestHelper helper, Runnable check, Runnable then) {
+            com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+                check.run();
+                if (then != null) {
+                    then.run();
+                }
+            });
+        }
+    }
+
+    private WishCuesGameTest() {
+    }
+}

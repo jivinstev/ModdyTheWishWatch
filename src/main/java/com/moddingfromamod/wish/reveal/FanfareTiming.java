@@ -81,7 +81,7 @@ public final class FanfareTiming {
             case EVENT -> 24;      // Launch bursts at 24
             case PICTURE -> 18;    // Frame flashes at 20 (TICKS 26 - 6)
             case ITEM -> 0;        // run at once and held; given at ITEM_HANDOFF
-            case BUILD, BURST -> 2;
+            case BUILD, BURST, TRUST -> 2;
         };
     }
 
@@ -99,7 +99,7 @@ public final class FanfareTiming {
             return 12;            // a building, as wishbuild always placed it
         }
         return switch (look) {
-            case CREATURE -> 5;
+            case CREATURE, TRUST -> 5;
             case PICTURE -> 5;    // PictureCommand.FORWARD
             case EVENT -> 6;
             case ITEM, BUILD, BURST -> 4;

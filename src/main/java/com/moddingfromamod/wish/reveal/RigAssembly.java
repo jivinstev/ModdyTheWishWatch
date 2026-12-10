@@ -16,12 +16,7 @@ import com.moddingfromamod.vanilla.VanillaRigAnimator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Display;
@@ -63,7 +58,7 @@ final class RigAssembly {
     /** How far up a part waits, out of sight, between the commit and its appearing. */
     static final double AWAY = 200;
     /** How far the title is seen. */
-    static final double TITLE_REACH = 48;
+    static final double TITLE_REACH = Titles.REACH;
 
     /** Every rig being built now, by its carrier: a leaving carrier puts its parts back at once. */
     private static final Map<UUID, RigAssembly> BUILDING = new ConcurrentHashMap<>();
@@ -385,6 +380,11 @@ final class RigAssembly {
 
     /** The finish: a flash, its name as a title, and it comes to life. */
     void finish() {
+        finish(null);
+    }
+
+    /** As {@link #finish()}, for {@code owner}'s wish (his own title is never replaced by another's, {@link Titles}). */
+    void finish(UUID owner) {
         if (over) {
             return;
         }
@@ -394,18 +394,7 @@ final class RigAssembly {
             level.playSound(null, b.cx, b.cy, b.cz, SoundEvents.IRON_GOLEM_REPAIR, SoundSource.PLAYERS, 2f, 0.8f);
         }
         String name = built.isEmpty() ? null : built.get(0).name;
-        CreatureTitle.Lines lines = CreatureTitle.of(name);
-        if (lines != null) {
-            for (ServerPlayer pl : level.players()) {
-                if (pl.distanceToSqr(fx, fy, fz) <= TITLE_REACH * TITLE_REACH) {
-                    pl.connection.send(new ClientboundSetTitlesAnimationPacket(5, 40, 10));
-                    // the subtitle first: a client shows it with the next title, and the title is what starts both
-                    pl.connection.send(new ClientboundSetSubtitleTextPacket(
-                            Component.literal(lines.subtitle() == null ? "" : lines.subtitle())));
-                    pl.connection.send(new ClientboundSetTitleTextPacket(Component.literal(lines.title())));
-                }
-            }
-        }
+        Titles.send(level, fx, fy, fz, CreatureTitle.of(name), -1, owner);
         end();
     }
 
@@ -443,6 +432,7 @@ final class RigAssembly {
         }
         VanillaRigAnimator.release(b.carrier.getUUID());
         BUILDING.remove(b.carrier.getUUID());
+        ArrivalCues.arrived(b.carrier);      // its arrival is over: what waited for it plays now
     }
 
     private void dustRing(Built b) {

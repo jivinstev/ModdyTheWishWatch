@@ -1011,17 +1011,22 @@ public final class ModifyMobTool implements McpTool {
     public static List<String> applyTo(Scoreboard scoreboard, LivingEntity e, MobTweak tweak,
                                        java.util.UUID owner) {
         List<String> notes = new java.util.ArrayList<>();
-        apply(scoreboard, e, tweak, notes, owner);
+        apply(scoreboard, e, tweak, notes, owner, false);
         return notes;
     }
 
+    /** The tool's own change, from a wish: a creature it befriends comes to him with hearts. */
     private static void apply(Scoreboard scoreboard, LivingEntity e, MobTweak tweak, List<String> notes) {
-        apply(scoreboard, e, tweak, notes, null);
+        apply(scoreboard, e, tweak, notes, null, true);
     }
 
-    /** Apply the tweak to one mob. Anything the mob can't support is reported, never fatal. */
+    /**
+     * Apply the tweak to one mob. Anything the mob can't support is reported, never fatal. {@code cue}: this is the
+     * tool's change for a wish, so turning friendly or follow on plays the creature's coming to him (#3060); a
+     * {@code wishsummon} replay or an event's crowd ({@link #applyTo}) does not.
+     */
     private static void apply(Scoreboard scoreboard, LivingEntity e, MobTweak tweak,
-                              List<String> notes, java.util.UUID ownerOverride) {
+                              List<String> notes, java.util.UUID ownerOverride, boolean cue) {
         // PET BEHAVIOUR FIRST, and on the entity whichever route the rest takes: a wish creature
         // saves its numbers to its species below and returns early, but "follow me" is about THIS
         // animal, not every one of its kind.
@@ -1029,8 +1034,16 @@ public final class ModifyMobTool implements McpTool {
             var server = e.getServer();
             ServerPlayer owner = ownerOverride != null || server == null ? null
                     : com.moddingfromamod.agent.ActingChild.person(server);
+            var was = com.moddingfromamod.mob.PetBehaviours.of(e);
             notes.addAll(com.moddingfromamod.mob.PetBehaviours.apply(e, tweak.pet(),
                     ownerOverride != null ? ownerOverride : owner == null ? null : owner.getUUID()));
+            var now = com.moddingfromamod.mob.PetBehaviours.of(e);
+            if (cue && owner != null && e instanceof net.minecraft.world.entity.Mob mob
+                    && com.moddingfromamod.wish.reveal.TrustPlan.plays(was.friendly(), was.follow(), now.friendly(),
+                            now.follow(), tweak.pet().asksToStay())) {
+                var run = com.moddingfromamod.agent.AgentContext.currentRun();
+                com.moddingfromamod.wish.reveal.Reveals.trust(run == null ? null : run.wishId(), owner.getUUID(), mob);
+            }
         }
         // Try the persistent route first. A wish creature picks the new numbers up on its next
         // tick via the species revision, so we must not also set them by hand — the species is the

@@ -259,6 +259,127 @@ public final class Fx {
         return add(level, d, wishTag);
     }
 
+    /**
+     * A bar of light that always faces whoever looks at it (a text display whose only content is its background, with
+     * {@code billboard: center}): the item glint's star is two of them. Born hidden; pose it with {@link #barPose}.
+     */
+    public static Entity facingBar(ServerLevel level, double x, double y, double z, String wishTag, int argb) {
+        Entity d = light(level, x, y, z, 2f, wishTag, argb, "center");
+        barPose(d, 0f, 0f, 0f, 0);
+        return d;
+    }
+
+    /**
+     * Pose a {@link #facingBar} as a bar {@code length} long and {@code thick} thick, centred on its display, turned
+     * {@code turn} radians in the viewer's plane (0 across, π/2 upright), eased over {@code ease} ticks.
+     */
+    public static void barPose(Entity d, float length, float thick, float turn, int ease) {
+        if (d == null) {
+            return;
+        }
+        float sx = length / BEAM_UNIT_W, sy = thick / BEAM_UNIT_H;
+        Quaternionf q = new Quaternionf().rotationZ(turn);
+        Vector3f centre = q.transform(new Vector3f(-BEAM_OFF_X * sx, -thick / 2f, 0f));
+        pose(d, new Transformation(centre, q, new Vector3f(sx, sy, 1f), new Quaternionf()), ease);
+    }
+
+    /**
+     * The box a creature fills: its own box, or the union of its parts for a creature made of several (an ender dragon,
+     * a modded giant: NeoForge's {@code getParts}). {@code {width, height}}, the width the wider of x and z. Read from
+     * the game's own data, the same for every creature.
+     */
+    public static double[] size(Entity e) {
+        if (e == null) {
+            return new double[] {0, 0};
+        }
+        net.minecraft.world.phys.AABB box = e.getBoundingBox();
+        if (e.isMultipartEntity() && e.getParts() != null) {
+            for (var part : e.getParts()) {
+                if (part != null) {
+                    box = box.minmax(part.getBoundingBox());
+                }
+            }
+        }
+        return new double[] {Math.max(box.getXsize(), box.getZsize()), box.getYsize()};
+    }
+
+    /** Is this creature's type a boss by the game's own signal (the {@code c:bosses} tag, or a boss's health)? */
+    public static boolean gameBoss(Entity e) {
+        return e != null && com.moddingfromamod.mob.GameBosses.isBoss(typeId(e));
+    }
+
+    /** The entity types that play an entrance of their own ({@code moddingfromamod:own_entrance}, data the owner edits). */
+    static final net.minecraft.tags.TagKey<EntityType<?>> OWN_ENTRANCE = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ENTITY_TYPE,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.moddingfromamod.ModdingFromAModMod.MODID,
+                    "own_entrance"));
+
+    /**
+     * Does a creature that just joined play an entrance of its own (a mod boss's spawn animation, a warden emerging)?
+     * Its type is in {@link #OWN_ENTRANCE}, or it joined in a pose that is not standing.
+     */
+    public static boolean ownEntrance(Entity e) {
+        return e != null && (e.getType().is(OWN_ENTRANCE) || e.getPose() != net.minecraft.world.entity.Pose.STANDING);
+    }
+
+    /** Does it fly (a flying path, a ghast or phantom, or no gravity)? */
+    public static boolean flies(Entity e) {
+        if (e instanceof net.minecraft.world.entity.Mob m) {
+            if (m.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.FlyingPathNavigation
+                    || com.moddingfromamod.compat.Mobs.isFlyingMob(m)) {
+                return true;
+            }
+        }
+        return e != null && e.isNoGravity();
+    }
+
+    /** Does it swim (a water-bound path)? */
+    public static boolean swims(Entity e) {
+        return e instanceof net.minecraft.world.entity.Mob m
+                && m.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+    }
+
+    /** A pillar of dust of {@code state} (the ground rising), or none when 0 or less. */
+    public static void dustPillar(ServerLevel level, BlockState state, double x, double y, double z, int count,
+                                  double dx, double dy, double dz) {
+        if (count <= 0 || state == null) {
+            return;
+        }
+        level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(
+                net.minecraft.core.particles.ParticleTypes.DUST_PILLAR, state), x, y, z, count, dx, dy, dz, 0);
+    }
+
+    /** One particle thrown along (vx, vy, vz) at {@code speed}: the game's directional form (a count of zero). */
+    public static void fling(ServerLevel level, net.minecraft.core.particles.ParticleOptions type, double x, double y,
+                             double z, double vx, double vy, double vz, double speed) {
+        level.sendParticles(type, x, y, z, 0, vx, vy, vz, speed);
+    }
+
+    /** {@code text} on {@code player}'s action bar. */
+    public static void actionBar(net.minecraft.server.level.ServerPlayer player, net.minecraft.network.chat.Component text) {
+        if (player != null) {
+            player.displayClientMessage(text, true);
+        }
+    }
+
+    /**
+     * A title and its subtitle for one player, in {@code rgb} (negative: white): the subtitle first, since a client shows
+     * it with the next title, and the title is what starts both. Plain text, so a stock client draws it.
+     */
+    public static void title(net.minecraft.server.level.ServerPlayer player, String title, String subtitle, int rgb) {
+        if (player == null || title == null) {
+            return;
+        }
+        var t = net.minecraft.network.chat.Component.literal(title);
+        if (rgb >= 0) {
+            t = t.withStyle(s -> s.withColor(rgb & 0xFFFFFF));
+        }
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(5, 40, 10));
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(
+                net.minecraft.network.chat.Component.literal(subtitle == null ? "" : subtitle)));
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(t));
+    }
+
     /** A plain label (a stack's count under its item): {@code text} in {@code rgb} with a shadow, facing the viewer. */
     public static Entity label(ServerLevel level, String text, int rgb, double x, double y, double z, String wishTag) {
         Entity d = EntityType.TEXT_DISPLAY.create(level, EntitySpawnReason.COMMAND);

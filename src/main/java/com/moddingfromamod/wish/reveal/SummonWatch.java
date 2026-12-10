@@ -157,14 +157,16 @@ public final class SummonWatch {
         }
     }
 
-    /** Does a command list hand something over ({@code give}, or {@code execute … run give})? Pure. */
+    /** Does a command list hand something over ({@code give}, {@code execute … run give}, a made item's give)? Pure. */
     static boolean gives(List<String> commands) {
         for (String c : commands) {
             String t = c == null ? "" : c.strip();
             if (t.startsWith("/")) {
                 t = t.substring(1);
             }
-            if (t.startsWith("give ") || t.contains(" run give ")) {
+            // a made item's own hand-over ({@code wishdatapack <id> give}) is a give too: its handoff pops the real thing
+            if (t.startsWith("give ") || t.contains(" run give ")
+                    || (t.startsWith("wishdatapack ") && t.endsWith(" give"))) {
                 return true;
             }
         }
@@ -270,7 +272,10 @@ public final class SummonWatch {
             if (dx * dx + dy * dy + dz * dz > REACH * REACH) {
                 continue;
             }
-            if (Reveals.arrived(w.wishId(), w.owner(), e)) {
+            // a creature with an entrance of its own (a mod boss's spawn animation, a warden emerging) is never hidden:
+            // its arrival plays round it while its own animation runs
+            boolean own = Fx.ownEntrance(e);
+            if (Reveals.arrived(w.wishId(), w.owner(), e, own) && !own) {
                 hide((Mob) e, w.level());
             }
             return;
@@ -306,6 +311,18 @@ public final class SummonWatch {
         e.setInvisible(false);
         e.setSilent(false);
         HIDDEN.remove(e.getUUID());
+        ArrivalCues.arrived(e);      // its arrival is over: an effect that waited for it plays now
+    }
+
+    /**
+     * Let a hidden mob be seen while it stays held (no AI, silent, still this handoff's): an entrance shows it rising
+     * before it lands and takes over ({@link #show}).
+     */
+    static void unveil(Entity e) {
+        if (e instanceof Mob m && Fx.has(e, HIDDEN_TAG)) {
+            m.removeEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY);
+            m.setInvisible(false);
+        }
     }
 
     /** Is this mob hidden for its assembly now (Gate B)? */

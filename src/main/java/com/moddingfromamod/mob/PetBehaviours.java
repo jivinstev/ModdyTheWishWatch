@@ -339,6 +339,9 @@ public final class PetBehaviours {
                     untrack(mob);
                     continue;
                 }
+                if (CUED.contains(mob.getUUID())) {
+                    continue;          // a wish's cue is bringing it to him: it is not also led about here
+                }
                 PetBehaviour pet = of(mob);
                 if (!pet.isActive()) {
                     untrack(mob);
@@ -402,7 +405,35 @@ public final class PetBehaviours {
      */
     public static boolean holding(Mob mob) {
         UUID id = mob.getUUID();
-        return WAITING.contains(id) || RETURNING.contains(id);
+        return WAITING.contains(id) || RETURNING.contains(id) || CUED.contains(id);
+    }
+
+    /**
+     * Creatures a wish's cue is moving right now (a creature coming to him with hearts, {@code wish/reveal/TrustCue}):
+     * their pet behaviour (following, its leash, a hop to him) stands aside until the cue lets them go.
+     */
+    private static final Set<UUID> CUED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** A cue takes this creature ({@code on}) or lets it go. */
+    public static void cued(Mob mob, boolean on) {
+        if (mob == null) {
+            return;
+        }
+        if (on) {
+            CUED.add(mob.getUUID());
+        } else {
+            CUED.remove(mob.getUUID());
+        }
+    }
+
+    /** Is a wish's cue moving this creature right now? */
+    public static boolean cuedNow(Mob mob) {
+        return mob != null && CUED.contains(mob.getUUID());
+    }
+
+    /** Walk (or fly) a creature to (x, y, z) the way a pet goes to its owner: its navigation, or its brain's walk target. */
+    public static void comeTo(Mob mob, double x, double y, double z) {
+        walkTo(mob, x, y, z, null);
     }
 
     /**
