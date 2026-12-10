@@ -203,12 +203,46 @@ final class Handoffs {
             this.rigs = new RigAssembly(level, fx, fy, fz, this::p);
         }
 
+        /**
+         * Once a big creature joins before the lock (a served wish's summon runs at this handoff's climax), the handoff
+         * goes on as that creature's entrance ({@link Entrance}): the shards give way to the rumble, the dark ring and
+         * the rise, and every creature of the wish rises and lands with it.
+         */
+        Entrance boss;
+        int bossFrom;
+
         /** A mob arrived for this wish mid-handoff: shown at the lock, or at once when the lock has passed. */
         boolean attach(Entity mob) {
+            return attach(mob, !Fx.has(mob, SummonWatch.HIDDEN_TAG));
+        }
+
+        /** As {@link #attach(Entity)}; {@code own}: it plays its own entrance (never hidden). */
+        boolean attach(Entity mob, boolean own) {
+            if (boss != null) {
+                return boss.attach(mob, own);
+            }
             if (locked) {
                 return false;
             }
             mobs.add(mob);
+            if (!rigs.any() && Entrance.big(mob) && level.getServer() != null) {
+                // the big creature's entrance takes over the handoff already running: no second reveal
+                for (Entity e : new ArrayList<>(parts)) {
+                    drop(e);
+                }
+                shards.clear();
+                column = core = null;
+                boss = new Entrance(level, tag, pal, new double[] {fx, fy, fz}, null);
+                for (Entity m : mobs) {
+                    boss.attach(m, m == mob ? own : !Fx.has(m, SummonWatch.HIDDEN_TAG));
+                }
+                boss.wishId = wishId;
+                boss.owner = owner;
+                bossFrom = age;
+                Reveals.entranceStarted();
+                Reveals.LOGGER.info("[reveal] a big creature joined wish {}'s creature handoff: it becomes its entrance",
+                        wishId == null ? "-" : wishId.toString().substring(0, 8));
+            }
             return true;
         }
 
@@ -238,6 +272,9 @@ final class Handoffs {
 
         @Override
         boolean step(int age) {
+            if (boss != null) {
+                return boss.step(PillarLook.COMMIT_TICKS + age - bossFrom);
+            }
             // a rig that stands up before any part can lock is built; the commit hides its parts first
             if (!locked && age < PillarLook.COMMIT_TICKS + AssemblyPlan.FIRST_LOCK_FROM) {
                 rigs.claim();
@@ -318,7 +355,15 @@ final class Handoffs {
         }
 
         @Override
+        boolean hiddenFrom(List<ServerPlayer> eyes) {
+            return boss != null ? boss.hiddenFrom(eyes) : super.hiddenFrom(eyes);
+        }
+
+        @Override
         void end() {
+            if (boss != null) {
+                boss.end();
+            }
             locked = true;
             rigs.end();         // whatever ended it, every part of a rig is back where it stands and the rig is let go
             showMobs();         // whatever ended it, a hidden mob is never left hidden
@@ -1155,11 +1200,16 @@ final class Handoffs {
 
         /** A creature of this wish arrived: it rises with the others, or is shown at once when they have landed. */
         boolean attach(Entity m) {
+            return m != null && attach(m, !Fx.has(m, SummonWatch.HIDDEN_TAG));
+        }
+
+        /** As {@link #attach(Entity)}; {@code isOwn}: it plays its own entrance, so it is never hidden or moved. */
+        boolean attach(Entity m, boolean isOwn) {
             if (landed || m == null || mobs.contains(m)) {
                 return false;
             }
             mobs.add(m);
-            if (!Fx.has(m, SummonWatch.HIDDEN_TAG)) {
+            if (isOwn) {
                 own.add(m.getUUID());
                 ArrivalCues.holding(m);
             }

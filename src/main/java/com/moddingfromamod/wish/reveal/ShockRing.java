@@ -28,7 +28,14 @@ import org.joml.Vector3f;
  * {@link FxBudget#SHARED} all at once or not at all (refused, the ring is dust only), its particles through a handoff's
  * own allowance; whatever ends it (done, a stop, its wisher leaving, a server stop) leaves nothing. A handoff can also
  * step one itself as part of its own moment (the boss entrance's landing does).
+ *
+ * <p>Its callers in Core, each a general path: a boss entrance's landing ({@code Handoffs.Entrance}); any creature a
+ * wish brought in landing heavily ({@link #onFall}: at least {@link RingPlan#LANDING_FALL} down and
+ * {@link RingPlan#LANDING_WIDTH} wide, in its wisher's colour); a meteor's impact ({@code DisplayBodyMotion}, beside its
+ * strike); every Moddy creature's slam ({@code RigAbilities.slamLands}, {@code WishMobEntity}), plain dust; and a tall
+ * Moddy creature put together by its handoff ({@link RigAssembly}).
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = com.moddingfromamod.ModdingFromAModMod.MODID)
 public final class ShockRing extends Reveals.Anim {
 
     enum Surface { GROUND, WATER, AIR }
@@ -84,6 +91,74 @@ public final class ShockRing extends Reveals.Anim {
         LIVE.add(r);
         Reveals.startSoon(r);
         return true;
+    }
+
+    /** When each creature last landed with a ring (game time), so the same one never rings twice in a second. */
+    private static final java.util.Map<UUID, Long> LANDED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * <b>A wished creature lands heavily</b>: any creature a wish brought in (a summoned mob, an event's crowd, a Moddy
+     * creature), never a player or a wild mob, at least {@link RingPlan#LANDING_WIDTH} wide (its box, or its parts
+     * together), falling at least {@link RingPlan#LANDING_FALL} blocks. Sized from its width and the fall; in its
+     * wisher's colour when he is known, else plain dust.
+     */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
+        var e = event.getEntity();
+        if (!(e.level() instanceof ServerLevel level) || e instanceof net.minecraft.world.entity.player.Player
+                || event.getDistance() < RingPlan.LANDING_FALL || !PillarLook.evolved()) {
+            return;
+        }
+        double[] size = Fx.size(e);
+        if (!RingPlan.lands(size[0], event.getDistance()) || !wished(e)) {
+            return;
+        }
+        long now = level.getGameTime();
+        Long last = LANDED.get(e.getUUID());
+        if (last != null && now - last < RingPlan.LANDING_GAP) {
+            return;
+        }
+        if (LANDED.size() > 1024) {
+            LANDED.clear();
+        }
+        LANDED.put(e.getUUID(), now);
+        UUID owner = wisherOf(e);
+        at(level, e.getX(), e.getY(), e.getZ(), RingPlan.landingRadius(size[0], event.getDistance()),
+                owner == null ? null : WishOrbs.paletteOf(owner), owner);
+    }
+
+    /** Did a wish bring this creature in (a mob a wish summoned or an event brought, or a Moddy creature)? */
+    static boolean wished(Entity e) {
+        return com.moddingfromamod.mob.WishMobLimit.wishOf(e.getUUID()) != null
+                || Fx.has(e, com.moddingfromamod.vanilla.DisplayRig.RIG_TAG)
+                || e instanceof com.moddingfromamod.entity.WishMobEntity;
+    }
+
+    /** Whose wish brought it: the child its limits are held to, its pet owner, or the wish's own wisher; else null. */
+    static UUID wisherOf(Entity e) {
+        if (e instanceof net.minecraft.world.entity.LivingEntity l) {
+            UUID fit = com.moddingfromamod.wish.LiveFit.fitOwnerOf(l);
+            if (fit != null) {
+                return fit;
+            }
+        }
+        String pet = com.moddingfromamod.mob.PetBehaviours.ownerStored(e);
+        if (!pet.isEmpty()) {
+            try {
+                return UUID.fromString(pet);
+            } catch (IllegalArgumentException ignored) {
+                // not a uuid: fall through
+            }
+        }
+        String wish = com.moddingfromamod.mob.WishMobLimit.wishOf(e.getUUID());
+        if (wish != null) {
+            for (var run : com.moddingfromamod.marshal.Marshal.global().all()) {
+                if (run.wishId().toString().equals(wish)) {
+                    return run.playerId();
+                }
+            }
+        }
+        return null;
     }
 
     /** How many rings started by {@link #at} are playing (tests). */
@@ -248,5 +323,6 @@ public final class ShockRing extends Reveals.Anim {
 
     static void clearLive() {
         LIVE.clear();
+        LANDED.clear();
     }
 }

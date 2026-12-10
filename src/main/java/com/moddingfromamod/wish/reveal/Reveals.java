@@ -713,10 +713,10 @@ public final class Reveals {
         }
         for (Anim a : RUNNING) {
             if (wishId.equals(a.wishId) && a instanceof Handoffs.Assemble as) {
-                return as.attach(mob);
+                return as.attach(mob, ownEntrance);
             }
             if (wishId.equals(a.wishId) && a instanceof Handoffs.Entrance en) {
-                return en.attach(mob);
+                return en.attach(mob, ownEntrance);
             }
         }
         if (ownEntrance && (ARRIVED.containsKey(wishId) || !SEEN.contains(wishId + "/any"))) {
@@ -1010,6 +1010,11 @@ public final class Reveals {
             }
         }
         return false;
+    }
+
+    /** A creature handoff became a big creature's entrance ({@link Handoffs.Assemble#attach}). */
+    static void entranceStarted() {
+        ENTRANCES.incrementAndGet();
     }
 
     /** How many boss entrances have started (tests). */

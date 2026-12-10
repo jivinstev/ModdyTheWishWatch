@@ -392,6 +392,11 @@ final class RigAssembly {
             TravelRing.particles(level, ParticleTypes.END_ROD, b.cx, b.cy + 1.5, b.cz, particles.applyAsInt(120),
                     0.5, 1, 0.5, 0.4);
             level.playSound(null, b.cx, b.cy, b.cz, SoundEvents.IRON_GOLEM_REPAIR, SoundSource.PLAYERS, 2f, 0.8f);
+            if (b.top >= RingPlan.ASSEMBLY_TALL) {
+                // a tall creature put together "lands": the shared shockwave ring (#3065), in his colour
+                ShockRing.at(level, b.cx, b.cy, b.cz, RingPlan.assemblyRadius(b.extent),
+                        owner == null ? null : WishOrbs.paletteOf(owner), owner);
+            }
         }
         String name = built.isEmpty() ? null : built.get(0).name;
         Titles.send(level, fx, fy, fz, CreatureTitle.of(name), -1, owner);

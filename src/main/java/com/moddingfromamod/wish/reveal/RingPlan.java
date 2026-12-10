@@ -118,6 +118,43 @@ public final class RingPlan {
         return (float) Math.max(0.5, 1.1 - radius(r) / 30);
     }
 
+    // ---- who calls it -----------------------------------------------------------------------------------------------
+
+    /** A wished creature's landing rings only from this high... */
+    public static final double LANDING_FALL = 3;
+    /** ...and only when it is this wide (a wolf's landing is not a shockwave). */
+    public static final double LANDING_WIDTH = 1.5;
+    /** The same creature rings at most once in this many ticks. */
+    public static final int LANDING_GAP = 20;
+
+    /** Does a wished creature {@code width} wide that fell {@code fall} blocks land with a ring? */
+    public static boolean lands(double width, double fall) {
+        return width >= LANDING_WIDTH && fall >= LANDING_FALL;
+    }
+
+    /** A landing's radius: from its size and how far it fell (a fall past 20 blocks rings no wider). */
+    public static double landingRadius(double width, double fall) {
+        return radius(1.2 * width + 0.3 * Math.min(20, Math.max(0, fall)) + 1);
+    }
+
+    /** A meteor's impact: the ring runs out past its crater's rim. */
+    public static double impactRadius(double crater) {
+        return radius(2 * crater + 2);
+    }
+
+    /** A creature's slam: out to where the slam reaches ({@code reach} from its middle). */
+    public static double slamRadius(double reach) {
+        return radius(reach);
+    }
+
+    /** A creature at least this tall finishing its assembly lands with a ring. */
+    public static final double ASSEMBLY_TALL = 4;
+
+    /** The ring of a creature {@code extent} across that has just been put together. */
+    public static double assemblyRadius(double extent) {
+        return radius(0.6 * extent + 2);
+    }
+
     // ---- many at once -----------------------------------------------------------------------------------------------
 
     /** Two rings closer than this... */

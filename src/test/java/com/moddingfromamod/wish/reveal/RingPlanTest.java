@@ -82,4 +82,17 @@ class RingPlanTest {
         assertTrue(Math.hypot(sx, sz) < n * 0.15, "spread round, not bunched on one side");
         assertTrue(RingPlan.apexOut(10) < 10 && RingPlan.apexUp(10) > 1);
     }
+
+    @Test
+    void itsCallersSizeItFromTheirOwnData() {
+        assertTrue(RingPlan.lands(5.6, 4), "a giant golem dropping four blocks");
+        assertFalse(RingPlan.lands(0.6, 30), "a wolf is never a shockwave");
+        assertFalse(RingPlan.lands(5.6, 1), "a step down is not a landing");
+        assertTrue(RingPlan.landingRadius(5.6, 10) > RingPlan.landingRadius(5.6, 3), "a longer fall rings wider");
+        assertTrue(RingPlan.landingRadius(5.6, 40) == RingPlan.landingRadius(5.6, 20), "no wider past 20");
+        assertTrue(RingPlan.landingRadius(30, 30) <= RingPlan.MAX_RADIUS);
+        assertTrue(RingPlan.impactRadius(4) > 4, "past the crater's rim");
+        assertEquals(5.5, RingPlan.slamRadius(5.5), 1e-9, "out to the slam's reach");
+        assertTrue(RingPlan.assemblyRadius(12) > RingPlan.assemblyRadius(4));
+    }
 }

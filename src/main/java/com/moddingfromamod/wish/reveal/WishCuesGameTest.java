@@ -250,6 +250,204 @@ public final class WishCuesGameTest {
         }, null);
     }
 
+    /**
+     * The same through the Builder (the bug it fixes: a named real mob with "Follows you" failed with "No mob
+     * matching <name>"): a Builder make of a real wolf named by him with "Follows you" summons it under his pillar,
+     * hidden for its arrival; modify_mob finds it by this wish's own record of what it made; the hearts wait for the
+     * arrival and the wolf comes to him once shown.
+     */
+    @GameTest(template = "empty_test", batch = BATCH + "_builderpet", timeoutTicks = 12000)
+    public static void aBuilderNamedWolfThatFollowsArrivesThenComesToHim(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcuebpet");
+        BlockPos at = helper.absolutePos(new BlockPos(1, floor(helper) + 1, 1));
+        child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        MockPlayerNetwork.actingChildFor(helper, child);
+        String name = "Rex" + TestIds.id("").replaceAll("[^0-9a-zA-Z]", "");
+        Mob[] wolf = new Mob[1];
+        MockPlayerNetwork.afterTest(helper, () -> {
+            for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(40),
+                    m -> m.getCustomName() != null && name.equals(m.getCustomName().getString()))) {
+                PetBehaviours.cued(m, false);
+                m.discard();
+            }
+        });
+        BuilderSpec spec = BuilderSpec.read(JsonParser.parseString("{\"builder\":1,\"kind\":\"creature\",\"from\":"
+                + "\"mob:minecraft:wolf\",\"name\":\"" + name + "\",\"opts\":{\"acts\":\"pet\"}}").getAsJsonObject());
+        CompletableFuture<BuilderMake.Result> made = make(level.getServer(), child, spec);
+        boolean[] hidden = new boolean[1], waitedWhileHidden = new boolean[1], cuedWhileHidden = new boolean[1],
+                cuedAfter = new boolean[1];
+        helper.onEachTick(() -> {
+            if (wolf[0] == null) {
+                for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(24),
+                        m -> m.getCustomName() != null && name.equals(m.getCustomName().getString()))) {
+                    wolf[0] = m;
+                }
+            }
+            Mob w = wolf[0];
+            if (w == null) {
+                return;
+            }
+            boolean h = SummonWatch.hidden(w);
+            hidden[0] |= h;
+            if (h) {
+                waitedWhileHidden[0] |= ArrivalCues.waiting(w) > 0;
+                cuedWhileHidden[0] |= PetBehaviours.cuedNow(w);
+            } else if (hidden[0]) {
+                cuedAfter[0] |= PetBehaviours.cuedNow(w);
+            }
+        });
+        RealTimeOrTicks.succeedWhen(helper, () -> {
+            helper.assertTrue(made.isDone(), Component.literal("still making"));
+            helper.assertTrue(!made.isCompletedExceptionally(), Component.literal("the make threw"));
+            helper.assertTrue(made.join().outcome() == BuilderMake.Outcome.MADE,
+                    Component.literal("the Builder's named wolf that follows was not made: " + made.join()));
+            helper.assertTrue(wolf[0] != null, Component.literal("no wolf named " + name));
+            helper.assertTrue(Boolean.TRUE.equals(PetBehaviours.of(wolf[0]).follow()),
+                    Component.literal("modify_mob did not find the wolf this wish made: it does not follow"));
+            helper.assertTrue(hidden[0], Component.literal("the wolf was never hidden for its arrival"));
+            helper.assertTrue(waitedWhileHidden[0], Component.literal("the hearts did not wait for the arrival"));
+            helper.assertTrue(!cuedWhileHidden[0], Component.literal("the cue moved the wolf during its arrival"));
+            helper.assertTrue(cuedAfter[0], Component.literal("the wolf never came to him after its arrival"));
+        }, null);
+    }
+
+    /**
+     * A served wish (a watch button) whose plan summons a boss: the creature handoff starts first and its summon runs at
+     * the climax; the warden joins the handoff already running, which becomes its entrance (no shard swirl lock): held
+     * hidden, seen rising out of the ground, landing with its AI.
+     */
+    @GameTest(template = "empty_test", batch = BATCH + "_served", timeoutTicks = 800)
+    public static void aServedBossJoinsTheRunningHandoffAsItsEntrance(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcueservedboss");
+        BlockPos here = helper.absolutePos(new BlockPos(1, 2, 1));
+        child.connection.teleport(here.getX() + 0.5, here.getY(), here.getZ() + 0.5, 0f, 0f);
+        BlockPos spot = helper.absolutePos(new BlockPos(5, 2, 5));
+        com.moddingfromamod.wish.Wish w = com.moddingfromamod.wish.Wish.create("a warden",
+                com.moddingfromamod.wish.WishSource.PRESET, System.currentTimeMillis(), child.getUUID(),
+                child.getGameProfile().getName(), level.dimension().location().toString(),
+                child.getX(), child.getY(), child.getZ());
+        Mob[] warden = new Mob[1];
+        boolean[] hidden = new boolean[1], rising = new boolean[1], landed = new boolean[1];
+        double[] first = {Double.NaN}, lowest = {Double.MAX_VALUE};
+        int before = Reveals.entrances();
+        MockPlayerNetwork.afterTest(helper, () -> {
+            if (warden[0] != null) {
+                warden[0].discard();
+            }
+            WishOrbs.drop(w.id());
+            Reveals.cut(w.id());
+            MockPlayerNetwork.remove(child);
+        });
+        com.moddingfromamod.wish.ServedFanfare.stageNext(child.getUUID(), spot, false);
+        com.moddingfromamod.wish.WishExecutor.submit(child, w,
+                new com.moddingfromamod.wish.CommandPlan(List.of("summon minecraft:warden ~ ~ ~"), "Rise!", 1));
+        helper.onEachTick(() -> {
+            if (warden[0] == null) {
+                for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(spot).inflate(6))) {
+                    if ("minecraft:warden".equals(Fx.typeId(m))) {
+                        warden[0] = m;
+                        first[0] = m.getY();
+                    }
+                }
+            }
+            Mob m = warden[0];
+            if (m == null) {
+                return;
+            }
+            boolean held = Fx.has(m, SummonWatch.HIDDEN_TAG);
+            hidden[0] |= held && m.isInvisible();
+            if (held && !m.isInvisible() && m.isNoAi()) {
+                rising[0] = true;
+                lowest[0] = Math.min(lowest[0], m.getY());
+            }
+            landed[0] |= rising[0] && !held && !m.isNoAi();
+        });
+        RealTimeOrTicks.succeedWhen(helper, () -> {
+            helper.assertTrue(warden[0] != null, Component.literal("no warden yet"));
+            helper.assertTrue(landed[0], Component.literal("waiting for the warden to land: hidden " + hidden[0]
+                    + ", rising " + rising[0]));
+            helper.assertTrue(Reveals.entrances() > before, Component.literal("no entrance was played"));
+            helper.assertTrue(hidden[0], Component.literal("the served warden was never held hidden"));
+            helper.assertTrue(lowest[0] < first[0] - 1.5, Component.literal("it did not rise out of the ground: lowest "
+                    + lowest[0] + ", stands at " + first[0]));
+            helper.assertTrue(Math.abs(warden[0].getY() - first[0]) < 1.0 && !warden[0].isInvulnerable(),
+                    Component.literal("it did not land on its spot as it was"));
+        }, null);
+    }
+
+    // ---- #3065's callers: a wished creature landing heavily ----------------------------------------------------
+
+    /**
+     * A big creature a wish brought in lands with the shared ring; the same creature with no wish behind it (the
+     * control, a wild one) does not.
+     */
+    @GameTest(template = "empty_test", batch = BATCH + "_landing", timeoutTicks = 400)
+    public static void aBigWishedCreatureLandsWithTheRingAndAWildOneDoesNot(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        int y = floor(helper) + 1;
+        BlockPos spot = helper.absolutePos(new BlockPos(4, y, 4));
+        AABB box = new AABB(spot).inflate(12);
+        Mob[] golems = new Mob[2];
+        MockPlayerNetwork.afterTest(helper, () -> {
+            for (Mob m : golems) {
+                if (m != null) {
+                    m.discard();
+                }
+            }
+        });
+        java.util.function.Supplier<Mob> giant = () -> {
+            Mob g = EntityType.IRON_GOLEM.create(level, EntitySpawnReason.COMMAND);
+            g.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE).setBaseValue(2.0);
+            g.snapTo(spot.getX() + 0.5, spot.getY() + 7, spot.getZ() + 0.5, 0f, 0f);
+            return g;
+        };
+        // the control: a wild giant golem, dropped first
+        golems[0] = giant.get();
+        level.addFreshEntity(golems[0]);
+        int[] phase = {0};
+        boolean[] wildRang = new boolean[1], wishedRang = new boolean[1];
+        helper.onEachTick(() -> {
+            boolean ring = !level.getEntitiesOfClass(Display.BlockDisplay.class, box,
+                    d -> Fx.has(d, Fx.TAG + "_ring")).isEmpty();
+            if (phase[0] == 0) {
+                wildRang[0] |= ring;
+                if (golems[0].onGround() && golems[0].tickCount > 40) {
+                    golems[0].discard();
+                    phase[0] = 1;
+                }
+            } else if (phase[0] == 1 && !ring) {
+                // then a wished one: brought in by a wish's own spawn scope, as a wish's summon is
+                golems[1] = giant.get();
+                com.moddingfromamod.mob.SpawnScope.during(TestIds.id("gt-ring-landing-"),
+                        com.moddingfromamod.item.delivery.DeliveryPlan.Kind.BEHAVIOUR, () -> level.addFreshEntity(golems[1]));
+                phase[0] = 2;
+            } else if (phase[0] == 2) {
+                wishedRang[0] |= ring;
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(phase[0] == 2, Component.literal("waiting for the wild golem to land"));
+            helper.assertTrue(!wildRang[0], Component.literal("a wild creature's landing rang the wish's ring"));
+            helper.assertTrue(wishedRang[0], Component.literal("the wished giant golem landed with no ring"));
+        });
+    }
+
     private static CompletableFuture<BuilderMake.Result> make(MinecraftServer server, ServerPlayer child, BuilderSpec spec) {
         CompletableFuture<BuilderMake.Result> r = new CompletableFuture<>();
         server.execute(() -> BuilderMake.run(server, BuilderMake.Who.of(child), spec, null, protocol(), false, false, null)

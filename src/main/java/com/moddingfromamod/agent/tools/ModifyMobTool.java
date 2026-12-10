@@ -410,6 +410,14 @@ public final class ModifyMobTool implements McpTool {
                         matching.add(e);
                     }
                 }
+                // THE ONE THIS WISH JUST MADE. A real mob is matched by its type, never its name; but the Builder (and
+                // the Magician) summon a named real mob and then change it by that name in the same wish ("Rex, a wolf
+                // that follows me"), and that name matched nothing. So when the words match nothing, the creatures this
+                // wish itself brought in (WishMobLimit's record of which wish made each one, not a guess by distance)
+                // that carry those words as their name are the ones meant. Never another wish's, never a wild one.
+                if (matching.isEmpty() && !deliberateNearest) {
+                    matching = madeByThisWish(candidates, query);
+                }
                 // HIS OWN FIRST, for "the one": "the dragon" and "my dragon" both mean the
                 // one spawned for him when he has one here, else the nearest. Not for a group, and
                 // not when the agent deliberately asked for the nearest.
@@ -483,6 +491,33 @@ public final class ModifyMobTool implements McpTool {
     }
 
 
+
+    /**
+     * The creatures among {@code candidates} that the current wish itself brought in ({@code WishMobLimit.wishOf}) and
+     * that wear {@code query} as their name, nearest first. Empty when no wish is running or the words are blank.
+     */
+    static List<LivingEntity> madeByThisWish(List<LivingEntity> candidates, String query) {
+        List<LivingEntity> out = new ArrayList<>();
+        var run = com.moddingfromamod.agent.AgentContext.currentRun();
+        if (run == null || query == null || query.isBlank()) {
+            return out;
+        }
+        String wish = run.wishId().toString();
+        for (LivingEntity e : candidates) {
+            if (wish.equals(com.moddingfromamod.mob.WishMobLimit.wishOf(e.getUUID())) && e.hasCustomName()
+                    && e.getCustomName() != null && namedAs(e.getCustomName().getString(), query)) {
+                out.add(e);
+            }
+        }
+        return out;
+    }
+
+    /** Does a creature's own name answer to {@code query} (the same fuzzy reading a creature's species name gets)? */
+    static boolean namedAs(String name, String query) {
+        return name != null && !name.isBlank() && com.moddingfromamod.mob.ContentSearch.matches(
+                com.moddingfromamod.marshal.KidTyping.plain(name).toLowerCase(java.util.Locale.ROOT),
+                query.strip());
+    }
 
     /**
      * <b>Refuse a change that goes the wrong way.</b> an earlier issue's actual defect.
