@@ -102,11 +102,8 @@ public final class ArrivalCues {
         if (creature.isRemoved() || !(creature.level() instanceof ServerLevel level) || !level.getServer().isRunning()) {
             return;          // gone, or the world is stopping: nothing to play it on
         }
-        if (cues != null) {
-            for (Cue c : new ArrayList<>(cues)) {
-                run(creature, c);
-            }
-        }
+        // the arrival's own cue first (the hearts of one that comes to him), then what waited for the arrival: each goes
+        // through after(), so an effect that waits for the hearts too (a fight's charge) plays when they are over
         if (creature instanceof net.minecraft.world.entity.Mob mob && creature.isAlive()) {
             var pet = com.moddingfromamod.mob.PetBehaviours.of(mob);
             if (Boolean.TRUE.equals(pet.friendly()) || Boolean.TRUE.equals(pet.follow())) {
@@ -115,6 +112,11 @@ public final class ArrivalCues {
                 if (who != null) {
                     TrustCue.ask(null, who, mob);
                 }
+            }
+        }
+        if (cues != null) {
+            for (Cue c : new ArrayList<>(cues)) {
+                after(creature, c);
             }
         }
     }
