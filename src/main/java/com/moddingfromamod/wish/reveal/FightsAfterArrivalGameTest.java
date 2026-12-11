@@ -60,4 +60,140 @@ public final class FightsAfterArrivalGameTest {
         // after the arrival: the ordinary matrix watch (it goes for it, hits it, keeps going)
         FightsGameTest.watch(helper, wolf, pig, ARRIVAL);
     }
+
+    /**
+     * <b>The real path, as filmed</b> (a Builder pet that fights): a wolf-bodied Builder creature that follows him and
+     * fights husks, made by the Builder's own make for a child of this test's. Its arrival plays (its parts fly in and
+     * lock on), then its own arrival cue (it comes to him with hearts), and only when that cue is over does it charge:
+     * the queued charge ({@link ArrivalCues#after}) starts it at once, toward a husk 14 blocks away. Never during the
+     * arrival or the hearts.
+     */
+    @GameTest(template = "empty_test", batch = "fightsAfterHearts", timeoutTicks = 12000)
+    public static void aBuilderPetThatFightsChargesRightAfterItsHearts(GameTestHelper helper) {
+        if (!PillarLook.evolved() || !com.moddingfromamod.datapack.CbScriptCompiler.canBuildReadyMades()) {
+            helper.succeed();
+            return;
+        }
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        com.moddingfromamod.testing.MockPlayerNetwork.clearStaleMocks(helper);
+        net.minecraft.server.level.ServerPlayer child = com.moddingfromamod.testing.MockPlayerNetwork.inLevel(helper, "gtfightpet");
+        int floor = helper.getBlockState(new net.minecraft.core.BlockPos(4, 0, 4)).isAir() ? 1 : 0;
+        net.minecraft.core.BlockPos at = helper.absolutePos(new net.minecraft.core.BlockPos(1, floor + 1, 1));
+        child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        com.moddingfromamod.testing.MockPlayerNetwork.actingChildFor(helper, child);
+        // the husk, 14 blocks off on a block of its own (no AI, cannot be hurt: only who hit it is read)
+        net.minecraft.core.BlockPos foeAt = at.offset(14, 0, 0);
+        // a path of ground to it: past the plot's edge the test world may have none
+        for (int dx = -1; dx <= 16; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                net.minecraft.core.BlockPos g = at.offset(dx, -1, dz);
+                if (level.getBlockState(g).isAir()) {
+                    level.setBlockAndUpdate(g, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                }
+                for (int up = 0; up < 3; up++) {
+                    // and nothing standing on it past the plot (its edge's barrier included)
+                    if (!level.getBlockState(g.above(up + 1)).isAir() && dx > 5) {
+                        level.setBlockAndUpdate(g.above(up + 1), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                    }
+                }
+            }
+        }
+        Mob husk = EntityType.HUSK.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        husk.snapTo(foeAt.getX() + 0.5, foeAt.getY(), foeAt.getZ() + 0.5, 0f, 0f);
+        husk.setNoAi(true);
+        husk.setPersistenceRequired();
+        husk.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE,
+                -1, 4, false, false));
+        husk.addTag(TestIds.id("gtfhusk"));
+        level.addFreshEntity(husk);
+        net.minecraft.world.phys.AABB near = new net.minecraft.world.phys.AABB(at).inflate(10);
+        java.util.Set<java.util.UUID> before = new java.util.HashSet<>();
+        for (Mob m : level.getEntitiesOfClass(Mob.class, near)) {
+            before.add(m.getUUID());
+        }
+        Mob[] made = new Mob[1];
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            husk.discard();
+            if (made[0] != null) {
+                com.moddingfromamod.mob.PetBehaviours.cued(made[0], false);
+                made[0].discard();
+            }
+        });
+        String name = "Fang" + TestIds.id("").replaceAll("[^0-9a-zA-Z]", "");
+        com.moddingfromamod.wishbuilder.BuilderSpec spec = com.moddingfromamod.wishbuilder.BuilderSpec.read(
+                com.google.gson.JsonParser.parseString("{\"builder\":1,\"kind\":\"creature\",\"from\":"
+                        + "\"preset:species/wolf\",\"temper\":\"pet\",\"name\":\"" + name + "\",\"powers\":[\""
+                        + com.moddingfromamod.wishbuilder.BuilderFights.ABILITY + "\"],\"opts\":{\"fights\":"
+                        + "\"mob:minecraft:husk\"}}").getAsJsonObject());
+        java.util.concurrent.CompletableFuture<com.moddingfromamod.wishbuilder.BuilderMake.Result> result =
+                new java.util.concurrent.CompletableFuture<>();
+        net.minecraft.server.MinecraftServer server = level.getServer();
+        server.execute(() -> com.moddingfromamod.wishbuilder.BuilderMake.runApprentice(server,
+                com.moddingfromamod.wishbuilder.BuilderMake.Who.of(child), spec, null,
+                com.moddingfromamod.wishbuilder.BuilderMake.protocolForTest(), false, false).whenComplete((r, err) -> {
+                    if (err != null) {
+                        result.completeExceptionally(err);
+                    } else {
+                        result.complete(r);
+                    }
+                }));
+        // the evidence, on every tick: arrival, hearts (its own cue), the cue's end, and the first hit after
+        long[] t = {0, -1, -1, -1, -1};   // tick, arrived (not arriving after it was), hearts began, hearts over, first hit
+        boolean[] arriving = new boolean[1];
+        String[] early = {null};
+        int stamp0 = husk.getLastHurtByMobTimestamp();
+        helper.onEachTick(() -> {
+            long now = ++t[0];
+            if (made[0] == null) {
+                for (Mob m : level.getEntitiesOfClass(Mob.class, near, m -> !before.contains(m.getUUID())
+                        && m != husk && m.tickCount < 60 && Fx.has(m, com.moddingfromamod.vanilla.DisplayRig.RIG_TAG))) {
+                    made[0] = m;
+                }
+            }
+            Mob m = made[0];
+            if (m == null) {
+                return;
+            }
+            boolean a = ArrivalCues.arriving(m);
+            arriving[0] |= a;
+            boolean cued = com.moddingfromamod.mob.PetBehaviours.cuedNow(m);
+            if (cued && t[2] < 0) {
+                t[2] = now;
+            }
+            if (t[2] >= 0 && !cued && t[3] < 0) {
+                t[3] = now;
+            }
+            boolean hit = husk.getLastHurtByMob() == m && husk.getLastHurtByMobTimestamp() != stamp0;
+            if (hit && t[4] < 0) {
+                t[4] = now;
+                if (t[3] < 0 && early[0] == null) {
+                    early[0] = "it hit the husk before its hearts were over (tick " + now + ", hearts from " + t[2] + ")";
+                }
+            }
+        });
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+            helper.assertTrue(early[0] == null, Component.literal(String.valueOf(early[0])));
+            helper.assertTrue(result.isDone() && !result.isCompletedExceptionally(), Component.literal("still making"));
+            helper.assertTrue(result.join().outcome() == com.moddingfromamod.wishbuilder.BuilderMake.Outcome.MADE,
+                    Component.literal("not made: " + result.join()));
+            helper.assertTrue(made[0] != null, Component.literal("no creature appeared near him"));
+            helper.assertTrue(arriving[0], Component.literal("it never had its arrival"));
+            helper.assertTrue(t[2] >= 0, Component.literal("it never came to him with hearts"));
+            helper.assertTrue(t[3] >= 0, Component.literal("its hearts never ended"));
+            helper.assertTrue(t[4] >= 0, Component.literal("no hit on the husk yet; hearts over at tick " + t[3] + ", now "
+                    + t[0] + ", " + String.format(java.util.Locale.ROOT, "%.1f", made[0].distanceTo(husk)) + " blocks off, at "
+                    + made[0].blockPosition().toShortString() + ", husk at " + husk.blockPosition().toShortString()
+                    + ", going for " + com.moddingfromamod.vanilla.RigInstincts.targetOf(made[0]) + " (husk "
+                    + husk.getUUID() + "), fighter tag " + made[0].getTags().contains(com.moddingfromamod.mob.FightOrder.FIGHTER_TAG)
+                    + ", cued " + com.moddingfromamod.mob.FightOrders.cued(made[0].getUUID()) + ", ahead of it "
+                    + level.getBlockState(made[0].blockPosition().east())));
+            helper.assertTrue(t[4] - t[3] <= CHARGE_TICKS, Component.literal("it took " + (t[4] - t[3])
+                    + " ticks after its hearts to hit the husk 14 blocks off (at most " + CHARGE_TICKS + ")"));
+            System.out.println("FIGHTS-AFTER-HEARTS: hearts " + t[2] + "->" + t[3] + ", first hit " + t[4]
+                    + " (" + (t[4] - t[3]) + " ticks after the hearts)");
+        });
+    }
+
+    /** From the hearts' end to the first hit on a foe 14 blocks off: a charge (about 3 s at a run, plus a margin). */
+    static final int CHARGE_TICKS = 100;
 }

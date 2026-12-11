@@ -65,9 +65,42 @@ public final class FightOrders {
             return;
         }
         event.setCanceled(true);
-        if (answer == FightOrder.Answer.AIM && foe != fighter && foe.isAlive()) {
-            aim(level, fighter, foe);
+        if (answer != FightOrder.Answer.AIM || foe == fighter || !foe.isAlive()) {
+            return;
         }
+        if (com.moddingfromamod.wish.reveal.ArrivalCues.arriving(fighter)) {
+            // made in this wish: its arrival (and its own arrival cue, the hearts) plays first; the charge is queued
+            // after it, once, and starts the moment it is over
+            if (QUEUED.add(fighter.getUUID())) {
+                com.moddingfromamod.wish.reveal.ArrivalCues.after(fighter, c -> charge(level, c, foe));
+            }
+            return;
+        }
+        aim(level, fighter, foe);
+    }
+
+    /** Fighters with a charge queued after their arrival. */
+    private static final java.util.Set<UUID> QUEUED = ConcurrentHashMap.newKeySet();
+
+    /**
+     * The charge queued after an arrival. Played a tick later, so a cue the arrival itself starts (the hearts of one
+     * that comes to him) has begun and holds it first; then it waits for that cue too.
+     */
+    private static void charge(ServerLevel level, net.minecraft.world.entity.Entity creature, LivingEntity foe) {
+        level.getServer().execute(() -> {
+            if (!(creature instanceof Mob fighter) || !fighter.isAlive()) {
+                QUEUED.remove(creature.getUUID());
+                return;
+            }
+            if (com.moddingfromamod.wish.reveal.ArrivalCues.arriving(fighter)) {
+                com.moddingfromamod.wish.reveal.ArrivalCues.after(fighter, c -> charge(level, c, foe));
+                return;
+            }
+            QUEUED.remove(fighter.getUUID());
+            if (foe.isAlive() && foe.level() == fighter.level() && !fighter.isNoAi()) {
+                aim(level, fighter, foe);
+            }
+        });
     }
 
     /** Aim {@code fighter} at {@code foe} every general way there is; the cue when it is a new order. */

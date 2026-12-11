@@ -130,6 +130,9 @@ public final class RigInstincts {
                 panicOnly = true;
             }
         }
+        if (PetBehaviours.cuedNow(carrier)) {
+            return;   // its arrival cue (coming to him with hearts) moves it now; its instincts wait
+        }
         long now = level.getGameTime();
         State ordered = realMob ? null : STATE.get(carrier.getUUID());
         if (ordered != null && now < ordered.orderedUntil && !in.fights()) {
@@ -269,7 +272,13 @@ public final class RigInstincts {
     /** Is it chasing or running right now? {@code PetBehaviours} does not follow while it is. */
     public static boolean busy(Mob carrier) {
         State st = STATE.get(carrier.getUUID());
-        return st != null && st.target != null;
+        if (st != null && st.target != null) {
+            return true;
+        }
+        // a real mob going for a creature it was told to fight (#445): its own AI chases; following waits for the fight
+        LivingEntity t = carrier.getTarget();
+        return t != null && t.isAlive() && !(t instanceof Player)
+                && carrier.getTags().contains(com.moddingfromamod.mob.FightOrder.FIGHTER_TAG);
     }
 
     /** Who it is hunting, for a test. */
@@ -319,6 +328,10 @@ public final class RigInstincts {
         st.hurtAt = now;
         st.target = foe.getUUID();
         st.orderedUntil = now + ORDER_HOLD;
+        if (foe.getUUID().equals(st.gaveUp)) {
+            st.gaveUp = null;   // a fresh order is another go: it gave up only while something else held it back
+        }
+        st.chasing = null;
         return true;
     }
 

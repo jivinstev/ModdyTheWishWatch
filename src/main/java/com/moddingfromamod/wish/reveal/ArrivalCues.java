@@ -43,6 +43,11 @@ public final class ArrivalCues {
     private static final Map<UUID, List<Cue>> WAITING = new ConcurrentHashMap<>();
     /** Creatures an entrance holds without hiding them (one that plays its own entrance). */
     private static final Set<UUID> HELD = ConcurrentHashMap.newKeySet();
+    /**
+     * Creatures whose own arrival cue is playing (the hearts of one that comes to him), and the game time by which it is
+     * over whatever happens. The cue is part of the arrival: what waits for it plays when the cue ends ({@link #cueDone}).
+     */
+    private static final Map<UUID, Long> CUEING = new ConcurrentHashMap<>();
 
     /**
      * Play {@code cue} for {@code creature} once its arrival is over: now, when it is not arriving. Server thread.
@@ -67,7 +72,45 @@ public final class ArrivalCues {
         }
         UUID id = creature.getUUID();
         return Fx.has(creature, SummonWatch.HIDDEN_TAG) || HELD.contains(id) || RigAssembly.waiting(id)
-                || RigAssembly.building(id);
+                || RigAssembly.building(id) || cueing(creature);
+    }
+
+    /** Is this creature's own arrival cue playing? One past its time is let go, and what waited for it plays. */
+    private static boolean cueing(Entity creature) {
+        Long until = CUEING.get(creature.getUUID());
+        if (until == null) {
+            return false;
+        }
+        if (creature.level().getGameTime() <= until) {
+            return true;
+        }
+        cueDone(creature);
+        return false;
+    }
+
+    /**
+     * {@code creature}'s own arrival cue starts (the hearts): until {@link #cueDone}, or {@code most} ticks whatever
+     * happens, it counts as still arriving, so an effect queued with {@link #after} plays when the cue is over.
+     */
+    static void cueStarts(Entity creature, int most) {
+        if (creature != null) {
+            CUEING.put(creature.getUUID(), creature.level().getGameTime() + Math.max(1, most));
+        }
+    }
+
+    /** {@code creature}'s own arrival cue is over: what waited for it plays now (no second cue). */
+    static void cueDone(Entity creature) {
+        if (creature == null || CUEING.remove(creature.getUUID()) == null) {
+            return;
+        }
+        List<Cue> cues = WAITING.remove(creature.getUUID());
+        if (cues == null || creature.isRemoved() || !(creature.level() instanceof ServerLevel level)
+                || !level.getServer().isRunning()) {
+            return;
+        }
+        for (Cue c : new ArrayList<>(cues)) {
+            run(creature, c);
+        }
     }
 
     /** How many cues wait for this creature (tests). */
@@ -154,5 +197,6 @@ public final class ArrivalCues {
     static void clear() {
         WAITING.clear();
         HELD.clear();
+        CUEING.clear();
     }
 }
