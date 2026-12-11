@@ -213,6 +213,9 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read   # the pull request's last run record, for a re-run's narrower pick
     steps:
       - uses: actions/checkout@v7
         with:
@@ -226,7 +229,10 @@ jobs:
       - name: Choose the GameTests this change can reach (tools/gate/gate.py select, docs/GATE_B.md)
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "Not a pull request: the ci shard, as before."
@@ -238,8 +244,29 @@ jobs:
           if git fetch --quiet --depth=1 origin gate-map; then
             git show FETCH_HEAD:map.json.gz > covmap.json.gz || rm -f covmap.json.gz
           fi
+          # A RE-RUN (docs/GATE_B.md "Targeted Gate B"): this pull request's last run that got as far as its tests.
+          # Only what changed since the merge it tested (the PR's new commits and main's) and what it left red runs
+          # again; with no such run, or a rewritten branch, the full pick against main, as before.
+          since=()
+          ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=$HEAD_REF&event=pull_request&status=completed&per_page=20" \
+            --jq ".workflow_runs[] | select(.path == \".github/workflows/ci.yml\" and .id != $GITHUB_RUN_ID and .head_repository.full_name == \"$HEAD_REPO\") | .id" || true)"
+          for id in $ids; do
+            rm -rf prev && mkdir prev
+            gh run download "$id" -n gate-run-record -D prev >/dev/null 2>&1 || continue
+            [ -f prev/selection.json ] && [ -f prev/gate-job/job.json ] || continue
+            # a record from before the pick recorded what it tested: its tested commit's two parents, from GitHub
+            if ! python3 -c "import json,sys; sys.exit(0 if json.load(open('prev/selection.json')).get('tested') else 1)"; then
+              commit="$(python3 -c "import json; print(json.load(open('prev/gate-job/job.json')).get('commit', ''))")"
+              parents="$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit" --jq '[.parents[].sha]' 2>/dev/null || true)"
+              [ -n "$parents" ] || continue
+              python3 -c "import json,sys; s=json.load(open('prev/selection.json')); s['tested']=json.loads(sys.argv[1]); json.dump(s, open('prev/selection.json','w'))" "$parents"
+            fi
+            echo "The last run of this pull request with a record: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id"
+            since=(--since prev/selection.json --since-job prev/gate-job/job.json)
+            break
+          done
           python3 tools/gate/gate.py select --base "origin/$BASE_REF" --head "$HEAD_SHA" --map covmap.json.gz \
-            --out selection.json --classes-out classes.txt | tee -a "$GITHUB_STEP_SUMMARY"
+            --tested HEAD "${since[@]}" --out selection.json --classes-out classes.txt | tee -a "$GITHUB_STEP_SUMMARY"
           echo "ci,default" > shard.txt
       - name: Run them (counted; a failure is retried once, by itself)
         env:
