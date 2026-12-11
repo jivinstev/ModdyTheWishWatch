@@ -153,7 +153,9 @@ public final class WishGo {
     public static Arrival creatureLanding(ServerPlayer player, net.minecraft.world.entity.Entity creature) {
         ServerLevel level = (ServerLevel) creature.level();
         var box = creatureBox(creature);
-        var stands = com.moddingfromamod.marshal.CreatureLanding.stands(box, creature.getYRot());
+        float front = com.moddingfromamod.marshal.CreatureLanding.front(box, creature.getYRot(),
+                creature.isMultipartEntity(), player.level() == level, player.getX(), player.getZ());
+        var stands = com.moddingfromamod.marshal.CreatureLanding.stands(box, front);
         var choice = com.moddingfromamod.marshal.CreatureLanding.choose(stands, s -> column(level, s));
         var s = choice.stand();
         int y = choice.feet().y();

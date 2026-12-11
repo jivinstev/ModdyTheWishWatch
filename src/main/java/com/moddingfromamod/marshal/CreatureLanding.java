@@ -11,7 +11,8 @@ import java.util.List;
  * union of every part's, because the main hitbox of a dragon or a storm can be small beside its body):
  *
  * <ul>
- *   <li><b>In front of it, facing it.</b> He lands on the side the creature faces, outside its bounds, a stand-off
+ *   <li><b>In front of it, facing it.</b> He lands on the side the creature faces (for a creature made of parts, the
+ *   side he comes from: {@link #front}), outside its bounds, a stand-off
  *   back from their edge that grows with its size ({@link #gap}): close enough that it is plainly what he asked for,
  *   far enough that a big one is framed rather than filling the screen. Never inside it and never under it: the spot
  *   is outside the bounds on the ground plane, whatever the height.</li>
@@ -126,6 +127,24 @@ public final class CreatureLanding {
         double tx = Math.abs(ux) < 1e-9 ? Double.POSITIVE_INFINITY : hx / Math.abs(ux);
         double tz = Math.abs(uz) < 1e-9 ? Double.POSITIVE_INFINITY : hz / Math.abs(uz);
         return Math.min(tx, tz);
+    }
+
+    /**
+     * <b>Which way counts as its front</b>: the way it faces, except for a creature made of parts (a dragon, a storm).
+     * Their facing is not where their head is (the dragon's points backwards), so their "front" is the side he is
+     * coming from, the yaw from the creature's middle toward him: he lands between where he was and it, it always in
+     * view ahead of him (owner's call, 2026-12-10). When he is in another world, or right at its middle, the facing.
+     */
+    public static float front(Box b, float facingYaw, boolean parts, boolean sameWorld, double fromX, double fromZ) {
+        if (!parts || !sameWorld) {
+            return facingYaw;
+        }
+        double dx = fromX - b.centreX();
+        double dz = fromZ - b.centreZ();
+        if (dx * dx + dz * dz < 1e-6) {
+            return facingYaw;
+        }
+        return Landing.yawTowards(b.centreX(), b.centreZ(), fromX, fromZ);
     }
 
     /** The turns from its front tried in order: the front, then half-left and half-right, and on round. */

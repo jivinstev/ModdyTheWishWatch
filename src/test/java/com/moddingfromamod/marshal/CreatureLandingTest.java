@@ -190,4 +190,25 @@ class CreatureLandingTest {
         assertEquals(List.of(-2.5, 64.0, -2.5, 8.0, 67.0, 7.0),
                 List.of(all.minX(), all.minY(), all.minZ(), all.maxX(), all.maxY(), all.maxZ()));
     }
+
+    @Test
+    void aCreatureOfPartsIsMetFromTheSideHeComesFrom() {
+        var dragon = new CreatureLanding.Box(-8, 70, -8, 8, 78, 8);
+        // he is due north (-z) of it; it faces south (yaw 0), so its own front would put him behind it from his view
+        float front = CreatureLanding.front(dragon, 0f, true, true, 0, -60);
+        var s = CreatureLanding.stands(dragon, front).get(0);
+        assertTrue(s.z() < dragon.minZ(), "on his side of it (north), not its facing side: z " + s.z());
+        assertEquals(0.0, s.x(), 1e-6);
+        // a creature of one piece keeps its own facing; in another world, or at its middle, so does a dragon
+        assertEquals(0f, CreatureLanding.front(dragon, 0f, false, true, 0, -60));
+        assertEquals(0f, CreatureLanding.front(dragon, 0f, true, false, 0, -60));
+        assertEquals(0f, CreatureLanding.front(dragon, 0f, true, true, 0, 0));
+        // every side round: he always lands between where he was and it
+        for (int deg = 0; deg < 360; deg += 30) {
+            double px = 100 * Math.cos(Math.toRadians(deg));
+            double pz = 100 * Math.sin(Math.toRadians(deg));
+            var at = CreatureLanding.stands(dragon, CreatureLanding.front(dragon, 90f, true, true, px, pz)).get(0);
+            assertTrue(at.x() * px + at.z() * pz > 0, "from " + deg + " degrees he lands on his own side");
+        }
+    }
 }
