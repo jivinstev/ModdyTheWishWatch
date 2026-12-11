@@ -177,7 +177,7 @@ public final class ServedFanfare {
             return WishAim.Kind.BUILDING;      // a wishbuild: the builder's whirlwind is its moment
         }
         return switch (look) {
-            case CREATURE -> WishAim.Kind.CREATURE;
+            case CREATURE, TRUST -> WishAim.Kind.CREATURE;
             case PICTURE -> WishAim.Kind.PICTURE;
             case EVENT -> WishAim.Kind.EVENT;
             case ITEM -> WishAim.Kind.ITEM;

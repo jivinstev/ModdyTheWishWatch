@@ -84,6 +84,12 @@ public final class BuilderTree {
                 BuilderEvents.What w = BuilderEvents.found(id.substring("what:".length()));
                 return w == null ? null : new Entry(id, w.label(), w.words(), Map.of("motion", BuilderEvents.dropMotions()), Map.of());
             }
+            if (id != null && this.id.equals(BuilderFights.SLOT) && id.startsWith("mob:") && !entries.isEmpty()) {
+                // #445: it may fight any installed creature, a mod's boss included (the page's 🔍 Find)
+                String name = com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB,
+                        id.substring("mob:".length()));
+                return name == null ? null : new Entry(id, name, List.of(), Map.of(), Map.of());
+            }
             if (id != null && this.id.equals("who") && id.startsWith("mob:") && !entries.isEmpty()) {
                 // #377: a rule may be about any installed creature, after a mob trigger as the listed mobs are
                 String name = com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB,
@@ -441,6 +447,22 @@ public final class BuilderTree {
                     }
                 }
                 slots.add(new Slot("abilities", "Pick special moves", Math.max(1, es.size()), false, "", false, es, moveClashes));
+                if (es.stream().anyMatch(e -> e.id().equals(BuilderFights.ABILITY))) {
+                    // #445: whom "Fights…" fights, asked after the moves; unnamed, Monsters (the page's first). Read only
+                    // after a fight verb ("fights zombies"), so a cow that fights is still a cow.
+                    BuilderFlow g = f2.after(BuilderFights.ABILITY);
+                    g = g == null ? null : g.after(PickPage.NEXT_ID);
+                    List<Entry> foes = new ArrayList<>();
+                    for (PickPage.Tile t : g == null ? List.<PickPage.Tile>of() : g.fightTiles()) {
+                        List<String> names = t.id().equals(BuilderFights.MONSTERS) ? BuilderFights.MONSTER_WORDS
+                                : words(BuilderVocab.RULE_MOBS, t.id().substring("mob:minecraft:".length()));
+                        foes.add(new Entry(t.id(), t.label(), BuilderFights.words(names), Map.of(), Map.of()));
+                    }
+                    if (!foes.isEmpty()) {
+                        slots.add(new Slot(BuilderFights.SLOT, BuilderFights.TITLE, 1, false, BuilderFights.MONSTERS, false,
+                                foes, List.of()));
+                    }
+                }
                 f2.press(PickPage.NEXT_ID);
             }
         }

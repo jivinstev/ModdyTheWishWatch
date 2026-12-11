@@ -46,7 +46,7 @@ public final class SummonWatch {
 
     private static final Map<UUID, Watch> ARMED = new ConcurrentHashMap<>();
     /** Each hidden mob: its world and the tick by which it is shown anyway. */
-    private record Hidden(ServerLevel level, long until) {
+    private record Hidden(ServerLevel level, long until, java.util.UUID owner) {
     }
 
     private static final Map<UUID, Hidden> HIDDEN = new ConcurrentHashMap<>();
@@ -157,14 +157,16 @@ public final class SummonWatch {
         }
     }
 
-    /** Does a command list hand something over ({@code give}, or {@code execute … run give})? Pure. */
+    /** Does a command list hand something over ({@code give}, {@code execute … run give}, a made item's give)? Pure. */
     static boolean gives(List<String> commands) {
         for (String c : commands) {
             String t = c == null ? "" : c.strip();
             if (t.startsWith("/")) {
                 t = t.substring(1);
             }
-            if (t.startsWith("give ") || t.contains(" run give ")) {
+            // a made item's own hand-over ({@code wishdatapack <id> give}) is a give too: its handoff pops the real thing
+            if (t.startsWith("give ") || t.contains(" run give ")
+                    || (t.startsWith("wishdatapack ") && t.endsWith(" give"))) {
                 return true;
             }
         }
@@ -270,8 +272,11 @@ public final class SummonWatch {
             if (dx * dx + dy * dy + dz * dz > REACH * REACH) {
                 continue;
             }
-            if (Reveals.arrived(w.wishId(), w.owner(), e)) {
-                hide((Mob) e, w.level());
+            // a creature with an entrance of its own (a mod boss's spawn animation, a warden emerging) is never hidden:
+            // its arrival plays round it while its own animation runs
+            boolean own = Fx.ownEntrance(e);
+            if (Reveals.arrived(w.wishId(), w.owner(), e, own) && !own) {
+                hide((Mob) e, w.level(), w.owner());
             }
             return;
         }
@@ -284,13 +289,18 @@ public final class SummonWatch {
      * after {@link #MAX_HIDDEN}, whatever else fails.
      */
     static void hide(Mob m, ServerLevel level) {
+        hide(m, level, null);
+    }
+
+    /** As {@link #hide(Mob, ServerLevel)}, for {@code owner}'s wish. */
+    static void hide(Mob m, ServerLevel level, java.util.UUID owner) {
         m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY,
                 MAX_HIDDEN + 20, 0, false, false));
         m.setInvisible(true);
         m.setNoAi(true);
         m.setSilent(true);
         m.addTag(HIDDEN_TAG);
-        HIDDEN.put(m.getUUID(), new Hidden(level, level.getGameTime() + MAX_HIDDEN));
+        HIDDEN.put(m.getUUID(), new Hidden(level, level.getGameTime() + MAX_HIDDEN, owner));
     }
 
     /** Show a mob that was hidden for its assembly (a no-op for one that was not). */
@@ -305,7 +315,19 @@ public final class SummonWatch {
         }
         e.setInvisible(false);
         e.setSilent(false);
-        HIDDEN.remove(e.getUUID());
+        Hidden h = HIDDEN.remove(e.getUUID());
+        ArrivalCues.arrived(e, h == null ? null : h.owner());      // its arrival is over: an effect that waited for it plays now
+    }
+
+    /**
+     * Let a hidden mob be seen while it stays held (no AI, silent, still this handoff's): an entrance shows it rising
+     * before it lands and takes over ({@link #show}).
+     */
+    static void unveil(Entity e) {
+        if (e instanceof Mob m && Fx.has(e, HIDDEN_TAG)) {
+            m.removeEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY);
+            m.setInvisible(false);
+        }
     }
 
     /** Is this mob hidden for its assembly now (Gate B)? */

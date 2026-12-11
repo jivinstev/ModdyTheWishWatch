@@ -930,6 +930,7 @@ def _fill(tree, kind, form, found, kind_hits, toks=()):
     _found_materials(slots, groups, toks)        # §4: "into honey blocks", "turns tuff"
     _found_creatures(tree, slots, groups, toks)  # : "make it rain slimes"
     _found_whos(tree, slots, groups, toks)       # #377: "when a lunarian spawns it glows"
+    _found_foes(kind, form, slots, groups, toks)  # #445: "a wolf that fights the wither storm"
     ranked = sorted(_turn_groups(slots, list(groups.values()), toks),
                     key=lambda g: (g.get("yields", 0), -(g["b"] - g["a"]), -g["q"], g["a"], order[g["slot"]]))
     anchors = ANCHORS.get((kind["id"], form["id"]), ("from",))
@@ -1265,6 +1266,41 @@ def _found_whos(tree, slots, groups, toks):
         elif g["entries"][0][0] not in [e[0] for e in had["entries"]]:
             had["entries"].insert(0, g["entries"][0])
         return
+
+
+FIGHT_VERBS = {"fights", "fight", "attacks", "attack", "battles", "hunts", "kills"}   # Java: Apprentice.FIGHT_VERBS
+FOE_SKIP = {"the", "a", "an"}
+
+
+def _found_foes(kind, form, slots, groups, toks):
+    """#445: whom a "Fights..." move fights, when it is not one the page lists: any installed creature (never Moddy's
+    own), named exactly right after a fight verb ("fights the wither storm"). The group spans the verb too. The first
+    such name in the wish. Java: Apprentice.foundFoes."""
+    if A.FOE_SLOT not in slots:
+        return
+    listed = {e["id"] for e in slots[A.FOE_SLOT]["entries"]}
+    ix = content_index()
+    for v in range(len(toks)):
+        if toks[v] in FIGHT_VERBS:
+            at = v + 1
+        elif toks[v] == "goes" and v + 1 < len(toks) and toks[v + 1] == "after":
+            at = v + 2
+        else:
+            continue
+        while at < len(toks) and toks[at] in FOE_SKIP:
+            at += 1
+        most = 0
+        while most < 3 and at + most < len(toks) and toks[at + most] not in CONNECT:
+            most += 1
+        for n in range(most, 0, -1):
+            for h in ix.named_hits(" ".join(toks[at:at + n]), ("MOB",), 6):
+                eid = "mob:" + h["id"]
+                if eid in listed:
+                    return                       # the page's own tile: the keywords read it
+                if A.found_entry(kind["id"], form["id"], A.FOE_SLOT, eid) is not None:
+                    groups[(v, at + n, A.FOE_SLOT)] = {"a": v, "b": at + n, "slot": A.FOE_SLOT, "q": 3,
+                                                       "entries": [(eid, 0, {}, 3)]}
+                    return
 
 
 def _found_who(toks, covered, at, listed):

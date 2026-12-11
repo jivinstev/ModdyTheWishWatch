@@ -147,7 +147,7 @@ def load_vocab(path=TREE):
     """phrase (tuple of words) -> list of (slot, value, weak) from the Builder's own entries."""
     t = _tree(path)
     slots = {"powers": "powers", "temper": "temper", "abilities": "abilities", "parts": "parts", "scheme": "scheme",
-             "outside": "outside", "roof": "roof", "windows": "windows"}
+             "outside": "outside", "roof": "roof", "windows": "windows", "foe": "foe"}
     out = {}
     for k in t["kinds"]:
         for f in k["forms"]:
@@ -227,7 +227,7 @@ FITS = {"powers": {"creature"}, "temper": {"creature"}, "abilities": {"creature"
         "outside": {"building"}, "strength": {"item", "creature", "machine", "magic_block"}, "itemlook": {"item"},
         "power": {"item", "magic_block"}, "roof": {"building"}, "windows": {"building"}, "floors": {"building"},
         "look": {"machine"}, "ingredient": {"machine"}, "snack_powers": {"machine"}, "fill": {"machine"},
-        "material": {"magic_block"}, "shape": {"item"}}
+        "material": {"magic_block"}, "shape": {"item"}, "foe": {"creature"}}
 FITS["scheme"] = FITS["scheme"] | {"magic_block"}
 # the slots a kind has of its own, read ONLY when every thing the wish names is of that kind, from that kind's own
 # entries ("power" is an item's in one and a magic block's in the other: each reads its own)
@@ -237,7 +237,7 @@ OWN_SLOTS = {"item": {"itemlook", "power", "shape"}, "machine": {"look", "ingred
 ONE_CHOICE = {"itemlook", "power", "shape", "look", "ingredient", "fill", "material"}
 TURN_INTO = "itempower:turn_into"
 # a drawn building's roof and windows: one of each, so a word for one SETS it
-SET_SLOTS = {"roof", "windows"}
+SET_SLOTS = {"roof", "windows", "foe"}   # #445: whom it fights is one
 # a drawn building's floors, said RELATIVE to what it has ("one more floor", "another storey"); a count ("3 floors")
 # depends on how many it has now, which the words do not say, so it is never read (the wish goes on as typed)
 FLOOR_WORDS = {"floor", "floors", "storey", "storeys", "story", "stories", "level", "levels"}
@@ -378,6 +378,26 @@ def shape_cued(toks, i):
     return j >= 0 and toks[j] == "into"
 
 
+FIGHT_VERBS = {"fights", "fight", "attacks", "attack", "battles", "hunts", "kills"}   # Java: RewishReader.FIGHT_VERBS
+
+
+def found_foe(toks, i, read):
+    """#445: (end, "mob:<id>") when a fight verb at i is followed by an installed creature's exact name (a mod's boss
+    too), never Moddy's own; else None. The page's own foes are read by their words. Java: RewishReader.foundFoe."""
+    if toks[i] not in FIGHT_VERBS:
+        return None
+    at = i + 1
+    while at < len(toks) and toks[at] in ("the", "a", "an"):
+        at += 1
+    for n in range(3, 0, -1):
+        if at + n > len(toks) or any(j in read for j in range(at, at + n)):
+            continue
+        for h in am().content_index().named_hits(" ".join(toks[at:at + n]), ("MOB",), 6):
+            if not h["id"].startswith("moddingfromamod:"):
+                return at + n, "mob:" + h["id"]
+    return None
+
+
 def read_ops(toks, used, named, v=None):
     """Every operator the Builder's words read in the wish, and the content words nothing read. A word of the thing it
     names (`named`, the winners' words) is never read; one only a losing thing matched may be, and is never unread."""
@@ -400,6 +420,13 @@ def read_ops(toks, used, named, v=None):
         w = toks[i]
         if hit and hit[1][0] == "shape" and not shape_cued(toks, i):
             hit = None                           # "those boots that make me jump": a noun, never what to turn it into
+        if not hit:
+            foe = found_foe(toks, i, read)       # #445: "fight the wither storm": any installed creature after a fight verb
+            if foe:
+                ops.append({"op": "set", "slot": "foe", "value": foe[1]})
+                read.update(range(i, foe[0]))
+                i = foe[0]
+                continue
         if hit:
             n, (slot, value, _) = hit
             ops.append(op_of(slot, value))

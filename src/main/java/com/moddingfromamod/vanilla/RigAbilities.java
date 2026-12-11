@@ -555,6 +555,9 @@ public final class RigAbilities {
         }
         carrier.swing(InteractionHand.MAIN_HAND);   // its attack clip, if it has one, on the blow
         shockwave(level, carrier);
+        // the shared shockwave ring (#3065) out to the slam's reach: plain dust, a creature's own move is nobody's wish
+        com.moddingfromamod.wish.reveal.ShockRing.at(level, carrier.getX(), carrier.getY(), carrier.getZ(),
+                com.moddingfromamod.wish.reveal.RingPlan.slamRadius(SLAM_RADIUS + carrier.getBbWidth() / 2), null, null);
         return true;
     }
 

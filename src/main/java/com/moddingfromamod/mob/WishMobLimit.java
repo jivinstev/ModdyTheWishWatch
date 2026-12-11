@@ -144,6 +144,19 @@ public final class WishMobLimit {
         }
     }
 
+    /**
+     * The wish that brought this creature in (its wish id, or {@code event:<id>} for an event's crowd), or null for one
+     * no wish made or one this server has forgotten (a restart; it keeps the last 8192).
+     */
+    public static String wishOf(java.util.UUID entity) {
+        if (entity == null) {
+            return null;
+        }
+        synchronized (WISH_OF) {
+            return WISH_OF.get(entity);
+        }
+    }
+
     /** Wished creatures of class {@code k} this level holds right now. */
     public static int live(ResourceKey<Level> level, SpawnBudget.Kind k) {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();

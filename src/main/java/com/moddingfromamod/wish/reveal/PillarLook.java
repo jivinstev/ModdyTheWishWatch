@@ -339,6 +339,7 @@ public final class PillarLook {
         }
         return switch (look) {
             case CREATURE -> CREATURE_CLOSE;        // the mob appears hidden and is shown at the lock
+            case TRUST -> COMMIT_TICKS + 2;          // the creature is already there: it comes to him after the commit
             case EVENT -> COMMIT_TICKS + 2;          // staged at once, held, and let out at the ripple's pulse
             case PICTURE -> COMMIT_TICKS + 18;
             case ITEM -> 0;

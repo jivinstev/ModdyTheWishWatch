@@ -13,6 +13,7 @@ composter
 crit
 dragon_breath
 dust
+dust_pillar
 dust_plume
 egg_crack
 electric_spark

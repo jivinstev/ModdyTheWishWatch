@@ -587,7 +587,7 @@ public final class BuilderLowering {
         }
         calls.add(new Call("sculpt_creature", a));
         for (String ability : abilities) {
-            calls.add(new Call("apply_effect", abilityArgs(ability, newId)));
+            calls.add(new Call("apply_effect", abilityArgs(ability, newId, spec)));
         }
         if (spec.count() > 1) {
             JsonObject more = new JsonObject();
@@ -677,12 +677,15 @@ public final class BuilderLowering {
      */
     static void acts(BuilderSpec spec, List<Call> calls) {
         String acts = spec.opt(BuilderActs.SLOT);
-        if (acts.isEmpty() || acts.equals(BuilderActs.GAME) || spec.name().isEmpty()) {
+        if (acts.isEmpty() || acts.equals(BuilderActs.GAME)) {
             return;
         }
         JsonObject m = new JsonObject();
         m.addProperty("scope", "group");
-        m.addProperty("target", spec.name());
+        // a name he gave it finds the ones he has (an edit too); with none (an Apprentice pick: "a wolf pet that follows
+        // me"), the ones this very wish just summoned, by the wish's own record (modify_mob's @made). It used to do
+        // nothing at all without a name: the Apprentice's pet wolf never followed.
+        m.addProperty("target", spec.name().isEmpty() ? com.moddingfromamod.agent.tools.ModifyMobTool.MADE : spec.name());
         m.addProperty("radius", (int) com.moddingfromamod.mob.MobTweak.MAX_RADIUS);
         m.addProperty("count", Math.max(1, Math.min(spec.count(), com.moddingfromamod.mob.MobTweak.MAX_COUNT)));
         m.addProperty("friendly", true);   // following him or staying put, it is still never against him
@@ -876,7 +879,7 @@ public final class BuilderLowering {
         }
         calls.add(new Call("sculpt_creature", a));
         for (String ability : abilities) {
-            calls.add(new Call("apply_effect", abilityArgs(ability, newId)));
+            calls.add(new Call("apply_effect", abilityArgs(ability, newId, spec)));
         }
         if (spec.count() > 1) {
             JsonObject more = new JsonObject();
@@ -1038,10 +1041,15 @@ public final class BuilderLowering {
      * a Builder special move ({@link BuilderAbilities}: an effect with its parameters fixed), or, as before,
      * a bare catalogue effect with the catalogue's defaults.
      */
-    static JsonObject abilityArgs(String ability, String tag) {
+    static JsonObject abilityArgs(String ability, String tag, BuilderSpec spec) {
         BuilderAbilities.Ability a = BuilderAbilities.byId(ability);
         if (a != null) {
-            return BuilderAbilities.args(a, tag);
+            JsonObject args = BuilderAbilities.args(a, tag);
+            if (a.effect().equals("fights")) {   // #445: whom it fights is the spec's, picked on its own page
+                args.getAsJsonObject("params").addProperty("FIGHTS", BuilderFights.param(spec == null ? ""
+                        : spec.opt(BuilderFights.OPT)));
+            }
+            return args;
         }
         JsonObject e = new JsonObject();
         e.addProperty("effect", ability);

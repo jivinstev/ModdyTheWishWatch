@@ -205,7 +205,9 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
     boolean foundOk(BuilderSpec spec, String id) {
         boolean creature = spec.kind() == BuilderSpec.Kind.CREATURE && id.equals(spec.from());
         boolean rule = spec.kind() == BuilderSpec.Kind.RULE && id.equals(spec.opt("who"));   // #377
-        if ((creature || rule) && Catalogue.prefix(id).equals("mob")) {
+        boolean foe = (spec.kind() == BuilderSpec.Kind.CREATURE || spec.kind() == BuilderSpec.Kind.RIDE)
+                && id.equals(spec.opt(BuilderFights.OPT)) && spec.powers().contains(BuilderFights.ABILITY);   // #445
+        if ((creature || rule || foe) && Catalogue.prefix(id).equals("mob")) {
             return foundMobOk(id);
         }
         if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.own(id) != null) {
