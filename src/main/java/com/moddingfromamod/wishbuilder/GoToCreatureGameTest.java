@@ -303,9 +303,9 @@ public final class GoToCreatureGameTest {
                         wrong.add(s.type().toShortString() + ": " + grew);
                     }
                 }
+                BlockPos from = helper.absolutePos(new BlockPos(1, 2, 1));
                 onServer(server, () -> {
-                    BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
-                    p.teleportTo(at.getX() + 0.5, at.getY() + 100, at.getZ() + 0.5);   // off somewhere, each time
+                    p.teleportTo(from.getX() + 0.5, from.getY() + 100, from.getZ() + 0.5);   // off somewhere, each time
                     return null;
                 });
                 com.google.gson.JsonObject args = new com.google.gson.JsonObject();
@@ -314,7 +314,7 @@ public final class GoToCreatureGameTest {
                 if (r.isError()) {
                     wrong.add(s.type().toShortString() + ": take_me_to refused: " + r);
                 } else {
-                    table.add(check(server, p, m, s.flies(), wrong));
+                    table.add(check(server, p, m, s.flies(), from.getX() + 0.5, from.getZ() + 0.5, wrong));
                 }
                 onServer(server, () -> {
                     m.discard();
@@ -447,6 +447,11 @@ public final class GoToCreatureGameTest {
      */
     private static String check(MinecraftServer server, ServerPlayer p, Mob m, boolean flies, List<String> wrong)
             throws Exception {
+        return check(server, p, m, flies, Double.NaN, Double.NaN, wrong);   // single-body creatures: from is unused
+    }
+
+    private static String check(MinecraftServer server, ServerPlayer p, Mob m, boolean flies, double fromX,
+                                double fromZ, List<String> wrong) throws Exception {
         return onServer(server, () -> {
             var level = p.level();
             String kind = EntityType.getKey(m.getType()).getPath();
@@ -473,10 +478,12 @@ public final class GoToCreatureGameTest {
             if (edge > CreatureLanding.MAX_GAP + 1.5) {
                 wrong.add(kind + ": he is " + (int) edge + " blocks from its edge, too far to look related: " + line);
             }
-            double fx = -Math.sin(Math.toRadians(m.getYRot()));
-            double fz = Math.cos(Math.toRadians(m.getYRot()));
+            // a creature of parts (the dragon) has no front that means much, so he lands on the side he came from
+            double fx = m.isMultipartEntity() ? fromX - b.centreX() : -Math.sin(Math.toRadians(m.getYRot()));
+            double fz = m.isMultipartEntity() ? fromZ - b.centreZ() : Math.cos(Math.toRadians(m.getYRot()));
             if ((x - b.centreX()) * fx + (z - b.centreZ()) * fz <= 0) {
-                wrong.add(kind + ": he is behind it, not in front: " + line);
+                wrong.add(kind + (m.isMultipartEntity() ? ": he is on the far side from where he came: "
+                        : ": he is behind it, not in front: ") + line);
             }
             float want = com.moddingfromamod.marshal.Landing.yawTowards(x, z, b.centreX(), b.centreZ());
             float off = Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot() - want));
