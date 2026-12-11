@@ -88,6 +88,15 @@ OWN = {
 }
 
 
+# A slot no base of its own form can take, with the reason and where it is tested instead. Only for a slot whose picks
+# go with things its form's base list does not hold; each entry names the test that covers it.
+NO_BASE = {
+    ("creature", "animal", "foe"): "#452: whom a game mob fights; the animal form's own bases are farm animals, which "
+                                   "cannot fight, so it is said with a creature found by name ('a wolf that fights "
+                                   "zombies'): GameMobGuardAndFightsTest, ApprenticeReachTest",
+}
+
+
 def uncovered(tree, rows):
     """What the corpus cannot test, by name: a slot a wish can add to that has NO way to be said in its own
     words (no OWN template), and a slot of a form with no case at all. Both were true of every building slot the
@@ -104,7 +113,7 @@ def uncovered(tree, rows):
                 where = f"{kind['id']}/{form['id']}/{sid}"
                 if sid not in OWN:
                     out.append(f"{where}: no OWN template, so its own words are never tested  ->  add \"{sid}\" to OWN in tools/apprentice-sensitivity.py")
-                elif not have[kind["id"], form["id"], sid]:
+                elif not have[kind["id"], form["id"], sid] and (kind["id"], form["id"], sid) not in NO_BASE:
                     out.append(f"{where}: no sensitivity case at all  ->  ./tools/apprentice-refresh.sh --from corpus (or the slot has no base it fits: see `build`)")
     return out
 PER_SLOT = 3          # bases each (kind, slot, entry) is tried on, per tier

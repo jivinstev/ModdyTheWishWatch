@@ -346,7 +346,7 @@ class BuilderTreeTest {
             Set<String> shown = new TreeSet<>();
             for (int p = 0; p < f.fromPages(); p++) {
                 for (PickPage.Tile t : f.page().tiles()) {
-                    if (!t.id().equals(BuilderFlow.MAKE_UP_ID)) {
+                    if (!t.id().equals(BuilderFlow.MAKE_UP_ID) && !t.id().equals(BuilderInWorld.TILE_ID)) {   // #452: a page control
                         shown.add(t.id());
                     }
                 }

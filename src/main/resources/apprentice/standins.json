@@ -163,6 +163,26 @@
     "wont hurt me"
    ]
   },
+  "acts|guard": {
+   "near": [
+    "guard dog",
+    "guards my house"
+   ],
+   "words": [
+    "bodyguard",
+    "defends",
+    "defends me",
+    "fights monsters",
+    "guard",
+    "guard dog",
+    "guards",
+    "guards me",
+    "guards my house",
+    "keeps me safe",
+    "protects",
+    "protects me"
+   ]
+  },
   "acts|pet": {
    "near": [
     "on my team"
@@ -182,12 +202,9 @@
    ]
   },
   "acts|stays": {
-   "near": [
-    "guards"
-   ],
+   "near": [],
    "words": [
     "doesnt move",
-    "guards",
     "stays",
     "stays home",
     "stays put",

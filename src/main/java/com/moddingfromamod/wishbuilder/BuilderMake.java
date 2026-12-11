@@ -263,6 +263,33 @@ public final class BuilderMake {
      */
     public static CompletableFuture<Result> make(ServerPlayer player, BuilderSpec spec, BuilderAllowlist allow,
                                                  String editOf, boolean apprentice) {
+        if (BuilderInWorld.is(spec)) {
+            // #452: the creature already here is the one nearest him of the kind he picked, found now, by its own id;
+            // another player's is never his to change (modify_mob refuses it too)
+            String refused = null;
+            net.minecraft.world.entity.LivingEntity e = spec.opt(BuilderInWorld.UUID).isEmpty()
+                    ? GoToServer.nearestOfKind(player, BuilderGoTo.nearby(spec.from())) : null;
+            if (spec.opt(BuilderInWorld.UUID).isEmpty()) {
+                if (e == null) {
+                    refused = "That creature isn't near you now.";
+                } else {
+                    spec = spec.withOpt(BuilderInWorld.UUID, e.getUUID().toString());
+                }
+            } else {
+                try {
+                    e = player.level().getEntity(java.util.UUID.fromString(spec.opt(BuilderInWorld.UUID)))
+                            instanceof net.minecraft.world.entity.LivingEntity l ? l : null;
+                } catch (IllegalArgumentException notAUuid) {
+                    e = null;
+                }
+            }
+            if (refused == null && e != null && com.moddingfromamod.mob.Whose.of(e, player.getUUID())) {
+                refused = com.moddingfromamod.mob.Whose.said(GoToServer.kindName(e).toLowerCase(java.util.Locale.ROOT));
+            }
+            if (refused != null) {
+                return done(Outcome.REFUSED, null, "", refused);
+            }
+        }
         String text = textOf(spec);
         // THE WORLD'S VIEW FIRST (#14): a make this world hides or keeps locked is said in its words and made nowhere,
         // charged nothing; one it limits is fitted (BuilderAllowlist.capped with the limits, the one fitting path) and
@@ -907,7 +934,7 @@ public final class BuilderMake {
                 FreeEdit.stood(who, wishId, thing);
             }
         } else if (apprentice) {
-            if (ok && !Catalogue.prefix(spec.from()).equals("mob") && !BuilderSupplies.is(spec)
+            if (ok && !BuilderLowering.inWorld(spec) && !BuilderSupplies.is(spec)
                     && spec.kind() != BuilderSpec.Kind.GO_TO) {   //: nothing kept to change
                 FreeEdit.stood(who, wishId, thing);
             } else {
@@ -958,7 +985,7 @@ public final class BuilderMake {
     static boolean keepable(BuilderSpec spec) {
         return switch (spec.kind()) {
             case CREATURE, RIDE, ITEM, MACHINE, MAGIC_BLOCK, BUILDING, EVENT ->
-                    !Catalogue.prefix(spec.from()).equals("mob") && !BuilderSupplies.is(spec);
+                    !BuilderLowering.inWorld(spec) && !BuilderSupplies.is(spec);
             default -> false;
         };
     }
@@ -1018,7 +1045,7 @@ public final class BuilderMake {
      * written.
      */
     private static void keep(UUID who, String id, String ref, BuilderSpec spec, UUID wishId) {
-        if (Catalogue.prefix(spec.from()).equals("mob") || BuilderSupplies.is(spec)
+        if (BuilderLowering.inWorld(spec) || BuilderSupplies.is(spec)
                 || spec.kind() == BuilderSpec.Kind.GO_TO) {   //: supplies are used up; a trip is not a thing
             return;
         }

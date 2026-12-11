@@ -57,7 +57,10 @@ class BuilderAnyMobTest {
         f.find("sky wale");                                   // misspelt, as a child types it
         assertTrue(f.found().stream().anyMatch(r -> r.id().equals(WHALE)), "found: " + f.found());
         f.press(BuilderFind.tileId(f.found().stream().filter(r -> r.id().equals(WHALE)).findFirst().orElseThrow()));
-        assertEquals(BuilderFlow.Step.TUNE, f.step(), "a found creature asks only how many");
+        // #452: a found creature that can fight is first offered its one move, "Fights…"; then only how many
+        assertEquals(BuilderFlow.Step.ABILITIES, f.step(), "a found creature that can fight is offered Fights…");
+        f.press(com.moddingfromamod.ui.PickPage.NEXT_ID);
+        assertEquals(BuilderFlow.Step.TUNE, f.step(), "a found creature asks only Fights… and how many");
         assertEquals("Real Sky Whales", f.pickedLabel());
         BuilderSpec spec = f.spec(Map.of("count", "1"));
         assertEquals("mob:" + WHALE, spec.from());

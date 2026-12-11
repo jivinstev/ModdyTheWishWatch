@@ -77,7 +77,7 @@ public final class FightFoes {
     }
 
     /** {@code minecraft:zombie} as a child says it: "zombies". */
-    static String wordsFor(String id) {
+    public static String wordsFor(String id) {
         String path = id.substring(id.indexOf(':') + 1).replace('_', ' ');
         if (path.endsWith("s") || path.endsWith("sh") || path.endsWith("sheep")) {
             return path;

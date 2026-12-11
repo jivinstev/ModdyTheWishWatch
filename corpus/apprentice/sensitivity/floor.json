@@ -1,8 +1,8 @@
 {
  "_comment": "tools/apprentice-sensitivity.py. The OWN-words tier: a base wish plus one modifier said with a word the Builder lists for that pick. top5 is the gated number (a family word such as 'wings' rightly offers each kind of wing, so the wanted one may be a lower tile); top1 is gated too, a point looser. The paraphrase tiers are not gated. `record` (tools/apprentice-refresh.sh) moves a floor to the measured number after a tree change; a top-tile floor may not fall more than 2 points in one PR, and a ceiling is never raised, without the owner's go (check --set-floor --owner-go WHY).",
  "cases": 3998,
- "own.top1": 0.9762,
- "own.top5": 0.9862,
+ "own.top1": 0.976,
+ "own.top5": 0.986,
  "para": {
   "para fresh": 0.8272,
   "para held": 0.843,
@@ -11,12 +11,12 @@
  },
  "hybrid": {
   "own.changed": 0.0,
-  "own.top1": 0.9762,
-  "own.top5": 0.9862,
+  "own.top1": 0.976,
+  "own.top5": 0.986,
   "varied.base_lost": 0.0048,
   "varied.made_worse": 0.0036,
-  "varied.top1": 0.685,
-  "varied.top5": 0.7101,
+  "varied.top1": 0.684,
+  "varied.top5": 0.7093,
   "varied.wrong_added": 0.0208
  },
  "ownerGo": {

@@ -213,6 +213,9 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
         if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.own(id) != null) {
             return true;   // A7: one of his own things (that it is his and where it stands is take_me_to's to check)
         }
+        if (BuilderInWorld.is(spec) && id.equals(spec.from())) {
+            return offersFoundMobs();   // #452: a creature already here, where this world offers game mobs at all (whose: modify_mob)
+        }
         if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.player(id) != null) {
             return ids.stream().anyMatch(i -> i.startsWith(BuilderGoTo.PREFIX) && !i.equals(BuilderGoTo.MINE_ID));
         }   // another player: where this world offers places to go (who and whether: take_me_to and player_reach)

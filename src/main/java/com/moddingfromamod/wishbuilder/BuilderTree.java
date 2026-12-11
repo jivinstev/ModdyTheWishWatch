@@ -939,6 +939,19 @@ public final class BuilderTree {
         List<Slot> slots = new ArrayList<>();
         slots.add(new Slot("from", "Real farm animals", 1, true, ids.get(0), false, from, List.of()));
         slots.addAll(tuneSlots(g));
+        // #452: whom a game mob that can fight is set on ("a wolf that fights zombies"), the "Fights…" page's own
+        // tiles; read only after a fight verb, and only for a mob that can fight (Apprentice.problems)
+        if (allow.ids().contains(BuilderFights.ABILITY)) {
+            List<Entry> foes = new ArrayList<>();
+            for (PickPage.Tile t : g.fightTiles()) {
+                List<String> names = t.id().equals(BuilderFights.MONSTERS) ? BuilderFights.MONSTER_WORDS
+                        : words(BuilderVocab.RULE_MOBS, t.id().substring("mob:minecraft:".length()));
+                foes.add(new Entry(t.id(), t.label(), BuilderFights.words(names), Map.of(), Map.of()));
+            }
+            if (!foes.isEmpty()) {
+                slots.add(new Slot(BuilderFights.SLOT, BuilderFights.TITLE, 1, false, "", false, foes, List.of()));
+            }
+        }
         return new Form("animal", slots);
     }
 

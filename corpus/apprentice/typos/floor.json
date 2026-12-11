@@ -2,13 +2,13 @@
  "_comment": "The typo suite's floor (tools/apprentice-typos.py --set-floor), keywords only. Set after a reviewed change; docs/APPRENTICE_REFRESH.md.",
  "all": {
   "ALL": {
-   "cases": 35098,
-   "clean_right": 32375,
-   "kept": 28427,
-   "right": 26236,
-   "sens": 35098,
+   "cases": 35100,
+   "clean_right": 32368,
+   "kept": 28428,
+   "right": 26231,
+   "sens": 35100,
    "sure_setting": 53,
-   "sure_wrong": 146
+   "sure_wrong": 148
   },
   "first_letter": {
    "cases": 1995,
@@ -21,34 +21,34 @@
   },
   "joiner": {
    "cases": 2962,
-   "clean_right": 2736,
+   "clean_right": 2735,
    "kept": 2905,
-   "right": 2682,
+   "right": 2681,
    "sens": 2962,
    "sure_setting": 0,
    "sure_wrong": 0
   },
   "long": {
    "cases": 3865,
-   "clean_right": 3567,
+   "clean_right": 3566,
    "kept": 3739,
-   "right": 3451,
+   "right": 3450,
    "sens": 3865,
    "sure_setting": 1,
    "sure_wrong": 4
   },
   "merge": {
-   "cases": 3857,
+   "cases": 3858,
    "clean_right": 3547,
-   "kept": 3370,
-   "right": 3106,
-   "sens": 3857,
+   "kept": 3372,
+   "right": 3107,
+   "sens": 3858,
    "sure_setting": 11,
    "sure_wrong": 19
   },
   "real_word": {
    "cases": 3935,
-   "clean_right": 3632,
+   "clean_right": 3631,
    "kept": 694,
    "right": 635,
    "sens": 3935,
@@ -57,49 +57,49 @@
   },
   "short": {
    "cases": 3281,
-   "clean_right": 3023,
-   "kept": 2622,
+   "clean_right": 3022,
+   "kept": 2623,
    "right": 2436,
    "sens": 3281,
    "sure_setting": 1,
-   "sure_wrong": 14
+   "sure_wrong": 15
   },
   "sound": {
    "cases": 3950,
-   "clean_right": 3642,
-   "kept": 3263,
-   "right": 3011,
+   "clean_right": 3641,
+   "kept": 3261,
+   "right": 3010,
    "sens": 3950,
    "sure_setting": 0,
-   "sure_wrong": 13
+   "sure_wrong": 14
   },
   "split": {
    "cases": 3488,
-   "clean_right": 3217,
+   "clean_right": 3216,
    "kept": 3216,
-   "right": 2959,
+   "right": 2958,
    "sens": 3488,
    "sure_setting": 0,
    "sure_wrong": 2
   },
   "stretch": {
    "cases": 4005,
-   "clean_right": 3695,
+   "clean_right": 3694,
    "kept": 3987,
-   "right": 3677,
+   "right": 3676,
    "sens": 4005,
    "sure_setting": 0,
    "sure_wrong": 0
   },
   "two_edits": {
-   "cases": 3760,
+   "cases": 3761,
    "clean_right": 3470,
    "kept": 2653,
-   "right": 2444,
-   "sens": 3760,
+   "right": 2443,
+   "sens": 3761,
    "sure_setting": 12,
    "sure_wrong": 42
   }
  },
- "tree": "dcd75ba5728f"
+ "tree": "53fb505834a9"
 }

@@ -325,10 +325,11 @@ class Selector:
 
 # ---------------------------------------------------------------------------------------------- git
 
-def changes_between(base: str, head: str, root: str = g.ROOT) -> List[Change]:
+def changes_between(base: str, head: str, root: str = g.ROOT, since: bool = False) -> List[Change]:
     """The changes from the merge base of `base` and `head` to `head` (what the pull request itself changed: main's
-    commits merged into it are not its changes, a file both sides changed is)."""
-    mb = g.git("merge-base", base, head, cwd=root)
+    commits merged into it are not its changes, a file both sides changed is). `since`: from `base` itself, every
+    change between the two trees (a re-run's changes since the last tested merge, main's side included)."""
+    mb = base if since else g.git("merge-base", base, head, cwd=root)
     out = []
     for line in g.git("diff", "--name-status", "-M", mb, head, cwd=root).splitlines():
         parts = line.split("\t")
@@ -382,6 +383,13 @@ def drift_provider(map_commit: Optional[str], merge_base: str, root: str = g.ROO
 
 def report(sel: dict) -> str:
     lines = []
+    since = sel.get("since") or {}
+    if "tested" in since:
+        lines.append("A re-run: only what changed since the merge this pull request's last run tested (main %s, "
+                     "the PR at %s), plus what it left red (%s)." % (since["tested"][0][:9], since["tested"][1][:9],
+                                                                    ", ".join(since["red"]) or "nothing"))
+    elif "none" in since:
+        lines.append("The full pick against main: %s." % since["none"])
     if sel["mode"] == "tier":
         lines.append("Gate B selection: THE WHOLE TIER (%d tests), because:" % sel["tierTests"])
         lines += ["  - " + w for w in sel["why"]]
@@ -393,16 +401,77 @@ def report(sel: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+# ---------------------------------------------------------------------------------------------- re-runs
+
+def tested_sides(rev: str, root: str = g.ROOT) -> Optional[List[str]]:
+    """The two sides of the merge a pull request's run tests (GitHub's refs/pull/N/merge): [main, the PR's head]."""
+    parents = g.git("rev-list", "--parents", "-n", "1", rev, cwd=root).split()[1:]
+    return parents if len(parents) == 2 else None
+
+
+def last_tested(prev_sel: Optional[dict], prev_job: Optional[dict], pr_head: str, root: str = g.ROOT):
+    """The merge the pull request's last run TESTED, rebuilt here, and the classes it left red; or (None, why) when
+    that run cannot stand for anything (none, it ran nothing, it never finished, or the branch was rewritten since).
+    Its main side and its PR side are both still reachable (main's history, the branch's own), so the merge is made
+    again locally with git merge-tree, exactly as tested, and a re-run's changes are everything from it to now:
+    the PR's new commits AND whatever main gained since."""
+    import subprocess
+    if not prev_sel or not prev_job:
+        return None, "no earlier run of this pull request on record"
+    sides = prev_sel.get("tested")
+    if not sides or len(sides) != 2:
+        return None, "the earlier run did not record what it tested"
+    if prev_job.get("verdict") not in ("green", "red") or not prev_job.get("executed"):
+        return None, "the earlier run never got as far as its tests"
+    for rev in sides:
+        if subprocess.run(["git", "cat-file", "-e", rev + "^{commit}"], cwd=root).returncode != 0:
+            return None, "the earlier run's commit %s is gone" % rev[:9]
+    if subprocess.run(["git", "merge-base", "--is-ancestor", sides[1], pr_head], cwd=root).returncode != 0:
+        return None, "the branch was rewritten since the earlier run"
+    mt = subprocess.run(["git", "merge-tree", "--write-tree", sides[0], sides[1]], cwd=root, stdout=subprocess.PIPE)
+    if mt.returncode != 0:
+        return None, "the earlier run's merge cannot be made again"
+    env = dict(os.environ, GIT_AUTHOR_NAME="gate", GIT_AUTHOR_EMAIL="gate@localhost", GIT_COMMITTER_NAME="gate",
+               GIT_COMMITTER_EMAIL="gate@localhost", GIT_AUTHOR_DATE="2000-01-01T00:00:00Z",
+               GIT_COMMITTER_DATE="2000-01-01T00:00:00Z")
+    commit = subprocess.run(["git", "commit-tree", mt.stdout.decode().split()[0], "-p", sides[0], "-p", sides[1],
+                             "-m", "the merge the last run tested"], cwd=root, env=env, stdout=subprocess.PIPE,
+                            check=True).stdout.decode().strip()
+    red = sorted({t["name"].split(".")[0] for t in prev_job.get("tests", [])
+                  if t.get("required") and t.get("outcome") in ("failed", "skipped")})
+    return (commit, red), None
+
+
 def select_cmd(a) -> int:
     import json
     import covmap
     cmap = g.read_json(a.map) if a.map and os.path.exists(a.map) else None
     head = a.head
-    mb = g.git("merge-base", a.base, head)
-    srcs = sources_at(head)
-    tier = g.tier_classes(g.scan_sources(srcs), g.FULL_TIER)
-    sel = Selector(tier, srcs, cmap, covmap.source_blobs(mb), drift=drift_provider(cmap and cmap.get("commit"), mb)) \
-        .select(changes_between(a.base, head))
+    tested = getattr(a, "tested", None)
+    prev, why_full = (None, None)
+    if tested and getattr(a, "since", None):
+        prev, why_full = last_tested(g.read_json(a.since) if os.path.exists(a.since) else None,
+                                     g.read_json(a.since_job) if a.since_job and os.path.exists(a.since_job) else None,
+                                     head)
+    if prev:
+        # a re-run: what changed since the merge the last run tested, and what it left red
+        mb = prev[0]
+        srcs = sources_at(tested)
+        tier = g.tier_classes(g.scan_sources(srcs), g.FULL_TIER)
+        s = Selector(tier, srcs, cmap, covmap.source_blobs(mb), drift=drift_provider(cmap and cmap.get("commit"), mb))
+        for cls in prev[1]:
+            s.add(cls, "red in this pull request's last run")
+        sel = s.select(changes_between(mb, tested, since=True))
+        sel["since"] = {"tested": g.read_json(a.since)["tested"], "red": prev[1]}
+    else:
+        mb = g.git("merge-base", a.base, head)
+        srcs = sources_at(head)
+        tier = g.tier_classes(g.scan_sources(srcs), g.FULL_TIER)
+        sel = Selector(tier, srcs, cmap, covmap.source_blobs(mb), drift=drift_provider(cmap and cmap.get("commit"), mb)) \
+            .select(changes_between(a.base, head))
+        if why_full:
+            sel["since"] = {"none": why_full}
+    sel["tested"] = tested_sides(tested) if tested else None
     sel["base"], sel["mergeBase"], sel["head"] = a.base, mb, g.git("rev-parse", head)
     sel["map"] = {"commit": cmap.get("commit"), "built": cmap.get("built")} if cmap else None
     if a.out:

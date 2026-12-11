@@ -24,8 +24,9 @@ import net.minecraft.server.level.ServerPlayer;
  * <b>"Make X fight Y" on a creature he already has, with no Magician</b> (#445). Typed, read by the local re-wish reader
  * and made by the Builder's own editor: "make Brawler fight the vindicator" turns on his Builder cat's "Fights…" move
  * with the vindicator as its foe (a creature the page lists no tile for, found by name like a mod's boss), and the cat
- * then goes for one. A REAL mob he made ("Goliath", an iron golem) keeps no Builder spec to change, so the same words are
- * never answered here: they go on as typed, to the Magician.
+ * then goes for one. A REAL mob he made ("Goliath", an iron golem) keeps no Builder spec to change, but it is a creature
+ * already in the world (#452): the same words find it by its name and tell it, the way the Builder's "A creature near
+ * me" would, and it charges a zombie.
  */
 @GameTestHolder(ModdingFromAModMod.MODID)
 public final class RewishFightsGameTest {
@@ -125,7 +126,7 @@ public final class RewishFightsGameTest {
         if (fought != null) {
             return "after the change: " + fought;
         }
-        // A real mob he made keeps nothing to change: the same words are never answered here.
+        // A real mob he made keeps nothing to change, but it is standing there (#452): the same words tell IT.
         BuilderSpec golem = BuilderSpec.read(JsonParser.parseString(
                 "{\"builder\":1,\"kind\":\"creature\",\"from\":\"mob:minecraft:iron_golem\",\"size\":2,\"name\":\"Goliath\"}")
                 .getAsJsonObject());
@@ -134,9 +135,20 @@ public final class RewishFightsGameTest {
         if (g.outcome() != BuilderMake.Outcome.MADE && g.outcome() != BuilderMake.Outcome.PARTIAL) {
             return "the golem was not made: " + g.detail();
         }
-        if (onServer(server, () -> Rewish.tryAnswer(p, "make Goliath fight the zombies", WishSource.TYPED, WishRoute.Hint.AUTO))) {
-            return "a real mob's fight was answered by the Builder's editor, which keeps nothing of a real mob to change";
+        if (!onServer(server, () -> Rewish.tryAnswer(p, "make Goliath fight the zombies", WishSource.TYPED, WishRoute.Hint.AUTO))) {
+            return "'make Goliath fight the zombies' was not answered locally (#452: a creature already here is told)";
         }
-        return null;
+        net.minecraft.world.entity.Mob goliath = com.moddingfromamod.wishbuilder.GuardAndFightEditsGameTest.named(server,
+                helper.getLevel(), p, "Goliath");
+        if (goliath == null) {
+            return "no golem called Goliath";
+        }
+        long told = System.currentTimeMillis() + 60_000;
+        while (System.currentTimeMillis() < told
+                && !onServer(server, () -> com.moddingfromamod.wishbuilder.GuardAndFightEditsGameTest.fightTagged(goliath))) {
+            Thread.sleep(250);
+        }
+        String charged = com.moddingfromamod.wishbuilder.GuardAndFightEditsGameTest.charges(helper, server, goliath);
+        return charged == null ? null : "Goliath, told to fight the zombies: " + charged;
     }
 }

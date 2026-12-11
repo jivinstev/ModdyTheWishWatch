@@ -109,7 +109,21 @@ public final class ApprenticeMake {
                     }
                 }
             }
-            case "animal" -> press(f, pick.first("from"));   //: a real farm animal goes straight to how many
+            case "animal" -> {
+                press(f, pick.first("from"));   //: a real farm animal goes straight to how many
+                // #452: a game mob that can fight is asked "Fights…" first; pressed when the words set it on a foe
+                if (f.step() == BuilderFlow.Step.ABILITIES) {
+                    if (!pick.first(BuilderFights.SLOT).isEmpty()) {
+                        press(f, BuilderFights.ABILITY);
+                    }
+                    press(f, PickPage.NEXT_ID);
+                    if (f.step() == BuilderFlow.Step.FIGHT_WHO) {
+                        press(f, pick.first(BuilderFights.SLOT));
+                    }
+                } else if (!pick.first(BuilderFights.SLOT).isEmpty()) {
+                    throw new IllegalArgumentException("a " + pick.first("from") + " has no \"Fights…\" here");
+                }
+            }
             case "composed" -> {   //: the machine kind opens on its looks
                 press(f, pick.first("look"));
                 all(f, pick, "snack_powers");

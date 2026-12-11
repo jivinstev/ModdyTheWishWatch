@@ -105,6 +105,7 @@ public final class WishMobLimit {
                 synchronized (WISH_OF) {
                     WISH_OF.put(e.getUUID(), scope.wishKey());
                 }
+                stampHis(e, scope.wishKey());
             }
             // A `summon` that carried NBT skipped the mob's finalizeSpawn — a warden then burrows
             // away in seconds. Give back the one value that matters, never re-roll the rest.
@@ -119,6 +120,24 @@ public final class WishMobLimit {
             LOG.info("SPAWN-BUDGET {} {} turned away ({}): wish {} has made {}, {} holds {} wished {} (#1265)",
                     typeId, k, stop, scope.wishKey().isEmpty() ? "-" : scope.wishKey(),
                     scope.madeByThisWish(k), level.dimension().location(), live, k);
+        }
+    }
+
+    /**
+     * #452: a game mob a child's wish brought in is HIS, as a sculpted creature a wish spawned is
+     * ({@link Creatures#stampSpawner}): "Goliath", the iron golem he made, is never another player's to order about or to
+     * set a creature on. A staged event's crowd (an {@code event:} key) and anything no running wish owns stay nobody's.
+     */
+    private static void stampHis(Entity e, String wishKey) {
+        if (wishKey.startsWith("event:")) {
+            return;
+        }
+        for (var run : com.moddingfromamod.marshal.Marshal.global().all()) {
+            if (run.wishId() != null && run.wishId().toString().equals(wishKey) && run.playerId() != null
+                    && !com.moddingfromamod.world.WorldOwners.is(run.playerId())) {   // a world's own make is nobody's
+                Creatures.stampSpawner(e, run.playerId().toString());
+                return;
+            }
         }
     }
 
