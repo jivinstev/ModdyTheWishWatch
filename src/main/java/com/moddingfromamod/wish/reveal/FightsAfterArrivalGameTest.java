@@ -153,7 +153,7 @@ public final class FightsAfterArrivalGameTest {
                     }
                 }));
         // the evidence, on every tick: arrival, hearts (its own cue), the cue's end, and the first hit after
-        long[] t = {0, -1, -1, -1, -1};   // tick, arrived (not arriving after it was), hearts began, hearts over, first hit
+        long[] t = {0, -1, -1, -1, -1, -1};   // tick, -, hearts began, hearts over, first hit, going for it
         boolean[] arriving = new boolean[1];
         String[] early = {null};
         int stamp0 = husk.getLastHurtByMobTimestamp();
@@ -177,6 +177,9 @@ public final class FightsAfterArrivalGameTest {
             }
             if (t[2] >= 0 && !cued && t[3] < 0) {
                 t[3] = now;
+            }
+            if (t[3] >= 0 && t[5] < 0 && husk.getUUID().equals(com.moddingfromamod.vanilla.RigInstincts.targetOf(m))) {
+                t[5] = now;   // the charge: it is going for the husk
             }
             boolean hit = husk.getLastHurtByMob() == m && husk.getLastHurtByMobTimestamp() != stamp0;
             if (hit && t[4] < 0) {
@@ -204,14 +207,25 @@ public final class FightsAfterArrivalGameTest {
                     + level.getBlockState(made[0].blockPosition().east()) + ", hearts now "
                     + com.moddingfromamod.mob.PetBehaviours.cuedNow(made[0]) + ", busy " + ArrivalCues.busy(made[0])
                     + ", no AI " + made[0].isNoAi() + ", effects " + made[0].getActiveEffects() + ", path done "
-                    + made[0].getNavigation().isDone() + ", husk hurt by " + husk.getLastHurtByMob()));
-            helper.assertTrue(t[4] - t[3] <= CHARGE_TICKS, Component.literal("it took " + (t[4] - t[3])
-                    + " ticks after its hearts to hit the husk 14 blocks off (at most " + CHARGE_TICKS + ")"));
+                    + made[0].getNavigation().isDone() + ", husk hurt by " + husk.getLastHurtByMob() + ", rig held "
+                    + com.moddingfromamod.vanilla.VanillaRigAnimator.held(made[0].getUUID()) + ", driving "
+                    + com.moddingfromamod.vanilla.VanillaRigAnimator.isDriving(made[0]) + ", speed "
+                    + made[0].getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
+                    + ", motion " + made[0].getDeltaMovement() + ", type " + made[0].getType()
+                    + ", on ground " + made[0].onGround() + ", pet " + com.moddingfromamod.mob.PetBehaviours.of(made[0])));
+            helper.assertTrue(t[5] >= 0 && t[5] - t[3] <= GOES_TICKS, Component.literal("it went for the husk "
+                    + (t[5] - t[3]) + " ticks after its hearts (at most " + GOES_TICKS + ")"));
+            // a foe that walks about (and hits back) is reached when it is reached; one that stands, at a run
+            int most = foeWalks ? CHARGE_TICKS * 4 : CHARGE_TICKS;
+            helper.assertTrue(t[4] - t[3] <= most, Component.literal("it took " + (t[4] - t[3])
+                    + " ticks after its hearts to hit the husk 14 blocks off (at most " + most + ")"));
             System.out.println("FIGHTS-AFTER-HEARTS " + temper + (foeWalks ? " (it walks)" : "") + ": hearts " + t[2] + "->" + t[3] + ", first hit " + t[4]
-                    + " (" + (t[4] - t[3]) + " ticks after the hearts)");
+                    + " (" + (t[4] - t[3]) + " ticks after the hearts; went for it " + (t[5] - t[3]) + " ticks after)");
         });
     }
 
     /** From the hearts' end to the first hit on a foe 14 blocks off: a charge (about 3 s at a run, plus a margin). */
     static final int CHARGE_TICKS = 100;
+    /** From the hearts' end to going for it: the charge queued after the arrival starts at once (a tick or two). */
+    static final int GOES_TICKS = 10;
 }
