@@ -35,14 +35,12 @@ public final class FanfareTiming {
     }
 
     /**
-     * The rise before a Builder or Apprentice make, in ms: {@code setting} when it is 0 or more (a test's), else with the
-     * evolved pillar the Apprentice's quick look ({@link #APPRENTICE_RISE}; speed is his look now that he looks
-     * different from the Magician, owner 2026-12-09) and with the classic pillar (the kill switch) the full three beats.
+     * The rise before a Builder or Apprentice make, in ms: with the evolved pillar the Apprentice's quick look
+     * ({@link #APPRENTICE_RISE}; speed is his look now that he looks different from the Magician, owner 2026-12-09) and
+     * with the classic pillar (the kill switch) the full three beats. A test that skips the rise does so per player
+     * ({@code BuilderMake.noRiseForTest}), not here.
      */
-    public static long makeRiseMillis(long setting, boolean evolved) {
-        if (setting >= 0) {
-            return setting;
-        }
+    public static long makeRiseMillis(boolean evolved) {
         return rise(false, evolved) * 50L;
     }
 

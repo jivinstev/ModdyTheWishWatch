@@ -1,5 +1,6 @@
 package com.moddingfromamod.world;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -135,12 +136,10 @@ public final class WorldRuleWordsGameTest {
         MockPlayerNetwork.actingChildFor(helper, child);
         WorldModuleHost.forTest(SmallBaseCreatureGameTest.arenaBaseAround(child, dz));
         WorldRulesService.forTest(rules());
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, child);
         MockPlayerNetwork.afterTest(helper, () -> {
             WorldModuleHost.forTest(null);
             WorldRulesService.forTest(null);
-            BuilderMake.riseMillis = rise;
         });
         return child;
     }

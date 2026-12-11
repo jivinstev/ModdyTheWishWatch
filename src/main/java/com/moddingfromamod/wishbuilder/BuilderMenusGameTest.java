@@ -2,6 +2,7 @@ package com.moddingfromamod.wishbuilder;
 
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import com.moddingfromamod.ui.MenuKit;
@@ -88,11 +89,8 @@ public final class BuilderMenusGameTest {
         // D3: the menus make the THING here; the wish card needs a camera a GameTest has not got, and waiting
         // for one was ~85 of this test's 94 s. The pillar's rise is BuilderMakeGameTest's.
         BuilderMake.takeCard = false;
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
         MockPlayerNetwork.afterTest(helper, () -> {
             BuilderMake.takeCard = true;
-            BuilderMake.riseMillis = rise;
             if (before == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {
@@ -100,6 +98,7 @@ public final class BuilderMenusGameTest {
             }
         });
         ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtmenus");
+        NoRiseForTest.forPlayer(helper, child);
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         child.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, child);

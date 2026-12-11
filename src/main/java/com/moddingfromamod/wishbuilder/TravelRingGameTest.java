@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -57,9 +58,8 @@ public final class TravelRingGameTest {
         var server = helper.getLevel().getServer();
         List<String> wrong = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean[] done = {false};
+        NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             try {
                 BuilderSpec end = BuilderSpec.read(com.google.gson.JsonParser.parseString(
                         "{\"builder\":1,\"kind\":\"go_to\",\"from\":\"dimension:minecraft:the_end\"}").getAsJsonObject());
@@ -79,7 +79,6 @@ public final class TravelRingGameTest {
             } catch (Throwable e) {
                 wrong.add("threw: " + e);
             } finally {
-                BuilderMake.riseMillis = rise;
                 LOGGER.info("travel ring GT: {}", wrong.isEmpty() ? "OK" : wrong);
                 done[0] = true;
             }

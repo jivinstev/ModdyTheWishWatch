@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.concurrent.TimeUnit;
 
 import com.google.gson.JsonParser;
@@ -46,16 +47,14 @@ public final class RewishFightsGameTest {
         MockPlayerNetwork.actingChildFor(helper, p);
         MinecraftServer server = helper.getLevel().getServer();
         String owner = p.getUUID().toString();
-        long rise = BuilderMake.riseMillis;
         boolean card = BuilderMake.takeCard;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         BuilderMake.takeCard = false;
         String builderWas = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         CrafterService.forgetForTest(p.getUUID());
         Rewish.onForTest(true);
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
             Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             if (builderWas == null) {

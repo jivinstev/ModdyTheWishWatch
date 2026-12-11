@@ -287,6 +287,18 @@ public final class RigInstincts {
         return st == null ? null : st.target;
     }
 
+    /** What its chase holds now, for a test's failure message: target, closest distance and when, a target given up. */
+    public static String chaseState(Mob carrier, long now) {
+        State st = STATE.get(carrier.getUUID());
+        if (st == null) {
+            return "no instinct state";
+        }
+        return "chasing " + st.chasing + ", closest " + (st.best == Double.MAX_VALUE ? "none" : String.format(
+                java.util.Locale.ROOT, "%.2f", st.best)) + " " + (now - st.bestAt) + " ticks ago, last hit "
+                + (now - st.lastHit) + " ticks ago, gave up on " + st.gaveUp + (st.gaveUp == null ? ""
+                : " for " + (st.gaveUpUntil - now) + " more") + ", ordered for " + (st.orderedUntil - now) + " more";
+    }
+
     public static void forget(UUID carrier) {
         STATE.remove(carrier);
     }
