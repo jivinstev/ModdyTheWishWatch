@@ -57,7 +57,7 @@ public final class ArrivalCues {
         if (creature == null || cue == null) {
             return false;
         }
-        if (!arriving(creature)) {
+        if (!busy(creature)) {
             run(creature, cue);
             return false;
         }
@@ -72,10 +72,19 @@ public final class ArrivalCues {
         }
         UUID id = creature.getUUID();
         return Fx.has(creature, SummonWatch.HIDDEN_TAG) || HELD.contains(id) || RigAssembly.waiting(id)
-                || RigAssembly.building(id) || cueing(creature);
+                || RigAssembly.building(id);
+    }
+
+    /**
+     * Is it arriving, or playing its own arrival cue (the hearts of one that comes to him)? What {@link #after} waits
+     * for: an effect queued for a creature plays when both are over.
+     */
+    public static boolean busy(Entity creature) {
+        return creature != null && (arriving(creature) || cueing(creature));
     }
 
     /** Is this creature's own arrival cue playing? One past its time is let go, and what waited for it plays. */
+    // (not part of arriving(): an arrival is hidden or held; its cue plays in the open, after it)
     private static boolean cueing(Entity creature) {
         Long until = CUEING.get(creature.getUUID());
         if (until == null) {

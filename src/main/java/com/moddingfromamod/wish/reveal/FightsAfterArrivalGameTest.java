@@ -70,43 +70,53 @@ public final class FightsAfterArrivalGameTest {
      */
     @GameTest(template = "empty_test", batch = "fightsAfterHearts", timeoutTicks = 12000)
     public static void aBuilderPetThatFightsChargesRightAfterItsHearts(GameTestHelper helper) {
+        chargesAfterHearts(helper, "gtfightpet", "pet", false);
+    }
+
+    /**
+     * As filmed: the Apprentice's "a wolf that fights zombies" is a FRIENDLY wolf-bodied creature (no "Follows you"),
+     * and the foes walk about on their own, coming at him. It still charges right after its hearts.
+     */
+    @GameTest(template = "empty_test", batch = "fightsAfterHeartsFriendly", timeoutTicks = 12000)
+    public static void aFriendlyBuilderCreatureChargesWalkingFoesRightAfterItsHearts(GameTestHelper helper) {
+        chargesAfterHearts(helper, "gtfightfriend", "friendly", true);
+    }
+
+    static void chargesAfterHearts(GameTestHelper helper, String kid, String temper, boolean foeWalks) {
         if (!PillarLook.evolved() || !com.moddingfromamod.datapack.CbScriptCompiler.canBuildReadyMades()) {
             helper.succeed();
             return;
         }
         net.minecraft.server.level.ServerLevel level = helper.getLevel();
         com.moddingfromamod.testing.MockPlayerNetwork.clearStaleMocks(helper);
-        net.minecraft.server.level.ServerPlayer child = com.moddingfromamod.testing.MockPlayerNetwork.inLevel(helper, "gtfightpet");
-        int floor = helper.getBlockState(new net.minecraft.core.BlockPos(4, 0, 4)).isAir() ? 1 : 0;
-        net.minecraft.core.BlockPos at = helper.absolutePos(new net.minecraft.core.BlockPos(1, floor + 1, 1));
-        child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
-        com.moddingfromamod.testing.MockPlayerNetwork.actingChildFor(helper, child);
-        // the husk, 14 blocks off on a block of its own (no AI, cannot be hurt: only who hit it is read)
-        net.minecraft.core.BlockPos foeAt = at.offset(14, 0, 0);
-        // a path of ground to it: past the plot's edge the test world may have none
-        for (int dx = -1; dx <= 16; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                net.minecraft.core.BlockPos g = at.offset(dx, -1, dz);
-                if (level.getBlockState(g).isAir()) {
-                    level.setBlockAndUpdate(g, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
-                }
-                for (int up = 0; up < 3; up++) {
-                    // and nothing standing on it past the plot (its edge's barrier included)
-                    if (!level.getBlockState(g.above(up + 1)).isAir() && dx > 5) {
-                        level.setBlockAndUpdate(g.above(up + 1), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-                    }
+        net.minecraft.server.level.ServerPlayer child = com.moddingfromamod.testing.MockPlayerNetwork.inLevel(helper, kid);
+        // a stage of its own, high over the plot: 14 blocks of open, flat ground from him to the husk (the test world
+        // past a plot's edge has barriers, gaps and other tests' plots in the way)
+        net.minecraft.core.BlockPos at = helper.absolutePos(new net.minecraft.core.BlockPos(1, 14, 4));
+        for (int dx = -17; dx <= 16; dx++) {
+            for (int dz = -9; dz <= 9; dz++) {
+                level.setBlockAndUpdate(at.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                for (int up = 0; up < 4; up++) {
+                    level.setBlockAndUpdate(at.offset(dx, up, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                 }
             }
         }
+        child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        child.setYRot(-90f);   // looking along the stage (+x): his creature arrives on it, the husk is behind him
+        child.setXRot(20f);
+        com.moddingfromamod.testing.MockPlayerNetwork.actingChildFor(helper, child);
+        // the husk, 14 blocks off on his other side: where the creature is after it comes to him (cannot be hurt: only
+        // who hit it is read)
+        net.minecraft.core.BlockPos foeAt = at.offset(-14, 0, 0);
         Mob husk = EntityType.HUSK.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         husk.snapTo(foeAt.getX() + 0.5, foeAt.getY(), foeAt.getZ() + 0.5, 0f, 0f);
-        husk.setNoAi(true);
+        husk.setNoAi(!foeWalks);
         husk.setPersistenceRequired();
         husk.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE,
                 -1, 4, false, false));
         husk.addTag(TestIds.id("gtfhusk"));
         level.addFreshEntity(husk);
-        net.minecraft.world.phys.AABB near = new net.minecraft.world.phys.AABB(at).inflate(10);
+        net.minecraft.world.phys.AABB near = new net.minecraft.world.phys.AABB(at).inflate(24);
         java.util.Set<java.util.UUID> before = new java.util.HashSet<>();
         for (Mob m : level.getEntitiesOfClass(Mob.class, near)) {
             before.add(m.getUUID());
@@ -114,6 +124,11 @@ public final class FightsAfterArrivalGameTest {
         Mob[] made = new Mob[1];
         com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
             husk.discard();
+            for (int dx = -17; dx <= 16; dx++) {
+                for (int dz = -9; dz <= 9; dz++) {
+                    level.setBlockAndUpdate(at.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                }
+            }
             if (made[0] != null) {
                 com.moddingfromamod.mob.PetBehaviours.cued(made[0], false);
                 made[0].discard();
@@ -122,7 +137,7 @@ public final class FightsAfterArrivalGameTest {
         String name = "Fang" + TestIds.id("").replaceAll("[^0-9a-zA-Z]", "");
         com.moddingfromamod.wishbuilder.BuilderSpec spec = com.moddingfromamod.wishbuilder.BuilderSpec.read(
                 com.google.gson.JsonParser.parseString("{\"builder\":1,\"kind\":\"creature\",\"from\":"
-                        + "\"preset:species/wolf\",\"temper\":\"pet\",\"name\":\"" + name + "\",\"powers\":[\""
+                        + "\"preset:species/wolf\",\"temper\":\"" + temper + "\",\"name\":\"" + name + "\",\"powers\":[\""
                         + com.moddingfromamod.wishbuilder.BuilderFights.ABILITY + "\"],\"opts\":{\"fights\":"
                         + "\"mob:minecraft:husk\"}}").getAsJsonObject());
         java.util.concurrent.CompletableFuture<com.moddingfromamod.wishbuilder.BuilderMake.Result> result =
@@ -186,10 +201,13 @@ public final class FightsAfterArrivalGameTest {
                     + ", going for " + com.moddingfromamod.vanilla.RigInstincts.targetOf(made[0]) + " (husk "
                     + husk.getUUID() + "), fighter tag " + made[0].getTags().contains(com.moddingfromamod.mob.FightOrder.FIGHTER_TAG)
                     + ", cued " + com.moddingfromamod.mob.FightOrders.cued(made[0].getUUID()) + ", ahead of it "
-                    + level.getBlockState(made[0].blockPosition().east())));
+                    + level.getBlockState(made[0].blockPosition().east()) + ", hearts now "
+                    + com.moddingfromamod.mob.PetBehaviours.cuedNow(made[0]) + ", busy " + ArrivalCues.busy(made[0])
+                    + ", no AI " + made[0].isNoAi() + ", effects " + made[0].getActiveEffects() + ", path done "
+                    + made[0].getNavigation().isDone() + ", husk hurt by " + husk.getLastHurtByMob()));
             helper.assertTrue(t[4] - t[3] <= CHARGE_TICKS, Component.literal("it took " + (t[4] - t[3])
                     + " ticks after its hearts to hit the husk 14 blocks off (at most " + CHARGE_TICKS + ")"));
-            System.out.println("FIGHTS-AFTER-HEARTS: hearts " + t[2] + "->" + t[3] + ", first hit " + t[4]
+            System.out.println("FIGHTS-AFTER-HEARTS " + temper + (foeWalks ? " (it walks)" : "") + ": hearts " + t[2] + "->" + t[3] + ", first hit " + t[4]
                     + " (" + (t[4] - t[3]) + " ticks after the hearts)");
         });
     }

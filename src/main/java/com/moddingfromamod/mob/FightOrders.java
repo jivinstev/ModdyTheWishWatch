@@ -68,7 +68,7 @@ public final class FightOrders {
         if (answer != FightOrder.Answer.AIM || foe == fighter || !foe.isAlive()) {
             return;
         }
-        if (com.moddingfromamod.wish.reveal.ArrivalCues.arriving(fighter)) {
+        if (com.moddingfromamod.wish.reveal.ArrivalCues.busy(fighter)) {
             // made in this wish: its arrival (and its own arrival cue, the hearts) plays first; the charge is queued
             // after it, once, and starts the moment it is over
             if (QUEUED.add(fighter.getUUID())) {
@@ -92,7 +92,7 @@ public final class FightOrders {
                 QUEUED.remove(creature.getUUID());
                 return;
             }
-            if (com.moddingfromamod.wish.reveal.ArrivalCues.arriving(fighter)) {
+            if (com.moddingfromamod.wish.reveal.ArrivalCues.busy(fighter)) {
                 com.moddingfromamod.wish.reveal.ArrivalCues.after(fighter, c -> charge(level, c, foe));
                 return;
             }
