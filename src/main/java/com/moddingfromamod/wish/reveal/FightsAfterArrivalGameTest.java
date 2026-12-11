@@ -70,7 +70,7 @@ public final class FightsAfterArrivalGameTest {
      */
     @GameTest(template = "empty_test", batch = "fightsAfterHearts", timeoutTicks = CHARGE_TIMEOUT)
     public static void aBuilderPetThatFightsChargesRightAfterItsHearts(GameTestHelper helper) {
-        chargesAfterHearts(helper, "gtfightpet", "pet", false);
+        chargesAfterHearts(helper, "gtfightpet", "pet", false, 0);
     }
 
     /**
@@ -79,10 +79,10 @@ public final class FightsAfterArrivalGameTest {
      */
     @GameTest(template = "empty_test", batch = "fightsAfterHeartsFriendly", timeoutTicks = CHARGE_TIMEOUT)
     public static void aFriendlyBuilderCreatureChargesWalkingFoesRightAfterItsHearts(GameTestHelper helper) {
-        chargesAfterHearts(helper, "gtfightfriend", "friendly", true);
+        chargesAfterHearts(helper, "gtfightfriend", "friendly", true, 1);
     }
 
-    static void chargesAfterHearts(GameTestHelper helper, String kid, String temper, boolean foeWalks) {
+    static void chargesAfterHearts(GameTestHelper helper, String kid, String temper, boolean foeWalks, int site) {
         if (!PillarLook.evolved() || !com.moddingfromamod.datapack.CbScriptCompiler.canBuildReadyMades()) {
             helper.succeed();
             return;
@@ -93,9 +93,11 @@ public final class FightsAfterArrivalGameTest {
         // so his make keeps its rise, its pillar and its reveal; under the old global switch it lost them every run.
         WishCuesGameTest.RevealStart.stageStranger(helper, kid + "x");
         net.minecraft.server.level.ServerPlayer child = com.moddingfromamod.testing.MockPlayerNetwork.inLevel(helper, kid);
-        // a stage of its own, high over the plot: 14 blocks of open, flat ground from him to the husk (the test world
-        // past a plot's edge has barriers, gaps and other tests' plots in the way)
-        net.minecraft.core.BlockPos at = helper.absolutePos(new net.minecraft.core.BlockPos(1, 14, 4));
+        // a stage of its own on a site of its own (TESTING.md rule 14): 14 blocks of open, flat ground from him to the
+        // husk, in chunks kept ticking. Built over the plot it reached 17 blocks out, into chunks nobody ticked: the
+        // husk never ticked once and the creature froze as it walked in, at a distance that moved with the plot.
+        net.minecraft.core.BlockPos at = com.moddingfromamod.testing.TestPlots.FIGHTS_AFTER_ARRIVAL.spot(helper, site, 0,
+                0, STAGE_CHUNKS);
         for (int dx = -17; dx <= 16; dx++) {
             for (int dz = -9; dz <= 9; dz++) {
                 level.setBlockAndUpdate(at.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
@@ -163,6 +165,11 @@ public final class FightsAfterArrivalGameTest {
         int stamp0 = husk.getLastHurtByMobTimestamp();
         helper.onEachTick(() -> {
             long now = ++t[0];
+            if (now == PREMISE_TICKS && husk.tickCount == 0) {   // the premise, said at once (rule 8)
+                throw GameTestCompat.assertion("the husk has not ticked in " + PREMISE_TICKS + " ticks: its chunk at "
+                        + new net.minecraft.world.level.ChunkPos(husk.blockPosition()) + " is not ticking, so nothing "
+                        + "there can move or be judged");
+            }
             if (made[0] == null) {
                 for (Mob m : level.getEntitiesOfClass(Mob.class, near, m -> !before.contains(m.getUUID())
                         && m != husk && m.tickCount < 60 && Fx.has(m, com.moddingfromamod.vanilla.DisplayRig.RIG_TAG))) {
@@ -226,13 +233,22 @@ public final class FightsAfterArrivalGameTest {
                     com.moddingfromamod.vanilla.RigInstinct.REACH, 0, com.moddingfromamod.vanilla.RigInstinct.REACH)
                     .intersects(husk.getBoundingBox()) + ", species " + speciesLine(made[0]) + ", chase "
                     + com.moddingfromamod.vanilla.RigInstincts.chaseState(made[0], level.getGameTime())
-                    + ", difficulty " + level.getDifficulty() + ", between " + between(level, made[0], husk)));
+                    + ", difficulty " + level.getDifficulty() + ", creature " + made[0].getUUID() + " hurt by "
+                    + (husk.getLastHurtByMob() == null ? null : husk.getLastHurtByMob().getUUID()) + " same object "
+                    + (husk.getLastHurtByMob() == made[0]) + " at husk tick " + husk.getLastHurtByMobTimestamp()
+                    + " (before " + stamp0 + ", husk now " + husk.tickCount + "), walking to "
+                    + made[0].getNavigation().getTargetPos() + " path " + (made[0].getNavigation().getPath() == null
+                    ? "none" : made[0].getNavigation().getPath().getEndNode() + " of " + made[0].getNavigation().getPath()
+                    .getNodeCount()) + ", between " + between(level, made[0], husk)));
             helper.assertTrue(t[5] >= 0 && t[5] - t[3] <= GOES_TICKS, Component.literal("it went for the husk "
                     + (t[5] - t[3]) + " ticks after its hearts (at most " + GOES_TICKS + ")"));
-            // a foe that walks about (and hits back) is reached when it is reached; one that stands, at a run
-            int most = foeWalks ? CHARGE_TICKS * 4 : CHARGE_TICKS;
-            helper.assertTrue(t[4] - t[3] <= most, Component.literal("it took " + (t[4] - t[3])
-                    + " ticks after its hearts to hit the husk 14 blocks off (at most " + most + ")"));
+            // one that stands is reached at a run; one that walks about on its own AI is reached when it is reached
+            // (rule 9: an AI mob is not judged against a tight clock; 70 to 911 ticks measured). Either way the claim
+            // is the charge right after the hearts (GOES_TICKS, above) and a hit before the test ends.
+            if (!foeWalks) {
+                helper.assertTrue(t[4] - t[3] <= CHARGE_TICKS, Component.literal("it took " + (t[4] - t[3])
+                        + " ticks after its hearts to hit the husk 14 blocks off (at most " + CHARGE_TICKS + ")"));
+            }
             System.out.println("FIGHTS-AFTER-HEARTS " + temper + (foeWalks ? " (it walks)" : "") + ": hearts " + t[2] + "->" + t[3] + ", first hit " + t[4]
                     + " (" + (t[4] - t[3]) + " ticks after the hearts; went for it " + (t[5] - t[3]) + " ticks after)");
         });
@@ -268,11 +284,16 @@ public final class FightsAfterArrivalGameTest {
     }
 
     /**
-     * The charge tests' timeout: the hearts end about tick 260 and the test allows a walking foe {@code CHARGE_TICKS * 4}
-     * more (about tick 660 at most); measured passes hit at tick 325 to 537. 2400 ticks is over 3.5x what the test's own
-     * bounds allow. A reveal that never starts fails within seconds instead ({@code RevealStart}).
+     * The charge tests' timeout: the hearts end about tick 260; a standing husk is hit about 70 ticks later, a walking
+     * one when it is reached (up to about tick 1170 measured). 2400 ticks is twice that. A reveal that never starts
+     * fails within seconds ({@code RevealStart}), and a husk that is not ticking within {@link #PREMISE_TICKS}.
      */
     static final int CHARGE_TIMEOUT = 2400;
+
+    /** How far round the stage its chunks are kept ticking: the stage reaches 17 blocks from its middle. */
+    static final int STAGE_CHUNKS = 2;
+    /** Long enough for any ticking entity to have ticked many times. */
+    static final int PREMISE_TICKS = 20;
 
     /** From the hearts' end to the first hit on a foe 14 blocks off: a charge (about 3 s at a run, plus a margin). */
     static final int CHARGE_TICKS = 100;

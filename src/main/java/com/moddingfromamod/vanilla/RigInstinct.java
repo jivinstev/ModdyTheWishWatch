@@ -39,37 +39,6 @@ public record RigInstinct(boolean flees, boolean fights, boolean huntsPlayers,
     public static final double FLEE_DISTANCE = 10.0;
     /** A melee mob's reach past its own box, horizontally ({@code Mob.getAttackBoundingBox}). */
     public static final double REACH = 0.828;
-
-    /** An axis-aligned box: {@code min} and {@code max} as x, y, z. */
-    public record Box(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
-    }
-
-    /**
-     * Is {@code target} within a melee reach of this creature's BODY: its carrier or any of its hit proxies? A creature
-     * on a rig is the carrier plus the proxies that make its drawn body solid, and a long body's front proxy touches a
-     * foe first and holds the carrier back. Measured from the carrier alone, a wolf-bodied creature on a llama stood
-     * 3.5 blocks off, pressed against a husk it could never hit.
-     */
-    public static boolean inReach(Box carrier, java.util.List<Box> proxies, Box target) {
-        if (reaches(carrier, target)) {
-            return true;
-        }
-        for (Box p : proxies) {
-            if (reaches(p, target)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean reaches(Box b, Box t) {
-        return b.minX() - REACH < t.maxX() && b.maxX() + REACH > t.minX()
-                && b.minY() < t.maxY() && b.maxY() > t.minY()
-                && b.minZ() - REACH < t.maxZ() && b.maxZ() + REACH > t.minZ();
-    }
-
-    /** How close (flat, from the carrier's middle) a foe must be before its proxies are looked up at all. */
-    public static final double PROXY_LOOK = 8.0;
     /**
      * A target it cannot get to — behind a wall, up a ledge, across a fence — is given up after this
      * long with no step nearer, and left alone for {@link #GIVE_UP_FOR} (a bruiser stood 2 blocks

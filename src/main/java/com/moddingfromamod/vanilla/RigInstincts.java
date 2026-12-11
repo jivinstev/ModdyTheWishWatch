@@ -416,26 +416,6 @@ public final class RigInstincts {
                 || (in.huntsAnimals() && e instanceof Animal);
     }
 
-    /**
-     * Within reach of its whole body: the carrier, or (close by) any hit proxy of its own ({@link RigInstinct#inReach}).
-     */
-    static boolean inReach(Mob carrier, LivingEntity target, double flat) {
-        RigInstinct.Box t = box(target.getBoundingBox());
-        java.util.List<RigInstinct.Box> proxies = new java.util.ArrayList<>();
-        if (flat <= RigInstinct.PROXY_LOOK) {
-            String owner = HitProxies.PROXY_OWNER_PREFIX + carrier.getUUID();
-            for (Mob p : carrier.level().getEntitiesOfClass(Mob.class,
-                    carrier.getBoundingBox().inflate(RigInstinct.PROXY_LOOK), e -> e.getTags().contains(owner))) {
-                proxies.add(box(p.getBoundingBox()));
-            }
-        }
-        return RigInstinct.inReach(box(carrier.getBoundingBox()), proxies, t);
-    }
-
-    private static RigInstinct.Box box(net.minecraft.world.phys.AABB b) {
-        return new RigInstinct.Box(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
-    }
-
     private static void chase(Mob carrier, LivingEntity target, RigInstinct in, State st,
                               long now) {
         carrier.getLookControl().setLookAt(target, 30f, 30f);
@@ -453,7 +433,8 @@ public final class RigInstincts {
         double dx = target.getX() - carrier.getX();
         double dz = target.getZ() - carrier.getZ();
         double flat = Math.sqrt(dx * dx + dz * dz);
-        boolean reach = inReach(carrier, target, flat);
+        boolean reach = carrier.getBoundingBox().inflate(RigInstinct.REACH, 0, RigInstinct.REACH)
+                .intersects(target.getBoundingBox());
         if (!target.getUUID().equals(st.chasing)) {
             st.chasing = target.getUUID();
             st.best = Double.MAX_VALUE;

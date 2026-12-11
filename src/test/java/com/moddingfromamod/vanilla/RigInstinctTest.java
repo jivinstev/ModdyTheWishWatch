@@ -109,32 +109,4 @@ class RigInstinctTest {
         org.junit.jupiter.api.Assertions.assertTrue(RigInstinct.givesUp(2.0, 2.0, 60), "three seconds no nearer: it cannot get there");
         org.junit.jupiter.api.Assertions.assertFalse(RigInstinct.givesUp(6.0, 4.0, 80), "it is closing in");
     }
-
-    /** A box {@code w} wide and {@code h} tall, its feet's middle at (x, 0, z). */
-    private static RigInstinct.Box at(double x, double z, double w, double h) {
-        return new RigInstinct.Box(x - w / 2, 0, z - w / 2, x + w / 2, h, z + w / 2);
-    }
-
-    @Test
-    void aFoeTouchingItsBodysFrontIsInReachThoughItsCarrierIsNot() {
-        // as measured in FightsAfterArrivalGameTest: a wolf-bodied creature on a llama (0.9 wide), its front a goat
-        // proxy, pressed against a husk (0.6 wide) 3.46 blocks from the llama's middle
-        RigInstinct.Box llama = at(0, 0, 0.9, 1.87);
-        RigInstinct.Box front = at(-2.6, 0, 0.9, 1.3);
-        RigInstinct.Box husk = at(-3.46, 0, 0.6, 1.95);
-        assertFalse(RigInstinct.inReach(llama, java.util.List.of(), husk), "the carrier alone cannot reach it");
-        assertTrue(RigInstinct.inReach(llama, java.util.List.of(front), husk), "its body's front can");
-    }
-
-    @Test
-    void aFoeOutOfReachOfEveryPartIsNot() {
-        RigInstinct.Box llama = at(0, 0, 0.9, 1.87);
-        RigInstinct.Box front = at(-2.6, 0, 0.9, 1.3);
-        assertFalse(RigInstinct.inReach(llama, java.util.List.of(front), at(-5, 0, 0.6, 1.95)));
-        assertFalse(RigInstinct.inReach(llama, java.util.List.of(front), at(0, 4, 0.6, 1.95)), "off to its side");
-        // and not one far above it: reach is horizontal, as vanilla's attack box
-        assertFalse(RigInstinct.inReach(llama, java.util.List.of(front),
-                new RigInstinct.Box(-0.3, 5, -0.3, 0.3, 7, 0.3)));
-        assertTrue(RigInstinct.inReach(llama, java.util.List.of(), at(1.2, 0, 0.6, 1.95)), "beside the carrier, as before");
-    }
 }
