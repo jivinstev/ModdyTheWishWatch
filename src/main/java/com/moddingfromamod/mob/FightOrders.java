@@ -152,6 +152,10 @@ public final class FightOrders {
 
     /** Aim {@code fighter} at {@code foe} every general way there is; the cue when it is a new order. */
     static void aim(ServerLevel level, Mob fighter, LivingEntity foe) {
+        if (ORDERED.size() > MAX_REMEMBERED) {
+            ORDERED.clear();
+        }
+        ORDERED.add(fighter.getUUID());
         // A creature this mod drives (a wished creature on its rig, a real mob with a behaviour profile) is aimed through
         // its instincts. A rig's carrier never gets the target itself: an iron golem carrier's own punch would land on
         // top of the creature's (RigInstincts says why).
@@ -190,6 +194,17 @@ public final class FightOrders {
                     fighter.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
             fighter.playAmbientSound();
         }
+    }
+
+    /** Fighters an order was aimed for (bounded like {@link #LAST_CUE}). */
+    private static final java.util.Set<UUID> ORDERED = ConcurrentHashMap.newKeySet();
+
+    /**
+     * Was an order aimed for this fighter, new or renewed (Gate B)? {@link #cued} is only a NEW one: a golem already
+     * going for the zombie by its own nature is ordered, but not cued again.
+     */
+    public static boolean ordered(UUID fighter) {
+        return fighter != null && ORDERED.contains(fighter);
     }
 
     /** Is the order on this fighter's cue clock (Gate B)? */

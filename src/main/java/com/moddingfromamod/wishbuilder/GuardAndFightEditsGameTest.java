@@ -368,12 +368,37 @@ public final class GuardAndFightEditsGameTest {
         return last;
     }
 
-    /** {@link #hits}, and the hit came by OUR order: the angry puff's cue clock has the fighter on it. */
+    /**
+     * It charges: OUR fight order reached it (a golem also goes for a zombie by its own nature, so the order is what is
+     * proved) and it turned on the zombie, aiming at it or hitting it. A blow is not required: a golem that has turned
+     * and is walking at the zombie is charging, and whether its swing lands in the test plot is the game's own.
+     */
     public static String charges(GameTestHelper helper, MinecraftServer server, Mob fighter) throws Exception {
-        String hit = hits(helper, server, fighter);
-        if (hit != null) {
-            return hit;
+        ServerLevel level = helper.getLevel();
+        Mob zombie = onServer(server, () -> {
+            var z = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+            z.setNoAi(true);
+            z.setPersistenceRequired();
+            z.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, -1, 4, false, false));
+            z.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, -1, 0, false, false));
+            z.setPos(fighter.getX() + 2.5, fighter.getY(), fighter.getZ());
+            z.addTag(TAG);
+            level.addFreshEntity(z);
+            return z;
+        });
+        String last = "never checked";
+        long until = System.currentTimeMillis() + 25_000;
+        while (System.currentTimeMillis() < until) {
+            last = onServer(server, () -> !fighter.isAlive() ? "it is gone"
+                    : !FightOrders.ordered(fighter.getUUID()) ? "no fight order ever reached it"
+                    : zombie.getLastHurtByMob() == fighter || fighter.getTarget() == zombie
+                            || zombie.getUUID().equals(com.moddingfromamod.vanilla.RigInstincts.targetOf(fighter)) ? null
+                    : "it was ordered but never turned on the zombie");
+            if (last == null) {
+                break;
+            }
+            Thread.sleep(250);
         }
-        return FightOrders.cued(fighter.getUUID()) ? null : "it hit the zombie, but never by a fight order (no cue)";
+        return last;
     }
 }
