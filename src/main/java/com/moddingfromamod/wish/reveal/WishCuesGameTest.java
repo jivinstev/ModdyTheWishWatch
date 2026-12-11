@@ -981,7 +981,8 @@ public final class WishCuesGameTest {
      *
      * <p>It also stages the stranger (rule 2), a PERMANENT control: another mock player of the test's own who asked
      * for no rise before the subject's make. A no-rise request is per player, so the subject keeps his rise; under the
-     * old global his rise was gone, and this test went red every run.
+     * old global his rise was gone, and this test went red every run on the rise his make was given (checked first:
+     * without the rise the reveal only races the pillar, and a quiet server can still win that race).
      */
     /**
      * The make-reveal tests' timeout: they pass at tick 134 to 211 (1.5 to 2.3 s; measured locally, 18 runs), so 1000
@@ -1078,6 +1079,17 @@ public final class WishCuesGameTest {
          */
         boolean failedFast() {
             if (failed) {
+                return true;
+            }
+            long own = FanfareTiming.makeRiseMillis(PillarLook.evolved());
+            if (riseMs != own) {
+                // The control's verdict, final at once: the stranger's no-rise request reached his make. Without the
+                // rise his tools run at once, and whether his pillar is up before the summon (so SummonWatch arms and
+                // the reveal plays) is a race that a busy server loses.
+                failed = true;
+                helper.testInfo.fail(com.moddingfromamod.testing.gt.GameTestCompat.assertion("his make was given a rise of "
+                        + riseMs + " ms, not the pillar's own " + own + " ms: a no-rise request that is not his reached"
+                        + " his make (he asked for none; the stranger did)"));
                 return true;
             }
             long done = madeAtMs;
