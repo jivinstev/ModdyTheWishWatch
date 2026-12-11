@@ -268,6 +268,41 @@ public final class PlaceFinder {
 
     /** The creature or mob {@code a} names: a wished creature before a real mob, his own first, nearest. */
     static LivingEntity creature(MinecraftServer server, ServerPlayer child, At a) {
+        return creature(child, a, CREATURE_REACH);
+    }
+
+    /**
+     * <b>The creature his words name, near him</b> (#446): "the wither storm", "a ghast", "Sir Fluffy". The same
+     * finding an {@code at} uses (a wished creature before a real mob, his own first, then the nearest; a real mob by
+     * its type, its type's name or the name it wears), within {@code reach}. Null when none is near. Server thread.
+     */
+    public static LivingEntity creatureNamed(ServerPlayer child, String words, double reach) {
+        if (child == null || words == null || words.isBlank()) {
+            return null;
+        }
+        String n = norm(words.replaceFirst("(?i)^\\s*(an?|some)\\s+", ""));
+        if (n.isEmpty()) {
+            return null;
+        }
+        return creature(child, At.parse(n), reach);
+    }
+
+    /** Could a child mean this as a creature near him? Alive, not a player, not a stand, not a rig's machinery. */
+    public static boolean creatureLike(net.minecraft.world.entity.Entity e) {
+        return e instanceof LivingEntity && e.isAlive() && !(e instanceof Player)
+                && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand) && !Creatures.isRigInternal(e);
+    }
+
+    /** The creatures near him, in his level, within {@code reach}: nearest first. Server thread. */
+    public static List<LivingEntity> creaturesNear(ServerPlayer child, double reach) {
+        List<LivingEntity> out = new ArrayList<>(child.level().getEntitiesOfClass(LivingEntity.class,
+                new AABB(child.blockPosition()).inflate(reach), PlaceFinder::creatureLike));
+        out.removeIf(e -> e.distanceToSqr(child) > reach * reach);
+        out.sort(Comparator.comparingDouble(e -> e.distanceToSqr(child)));
+        return out;
+    }
+
+    static LivingEntity creature(ServerPlayer child, At a, double reach) {
         if (child == null) {
             return null;
         }
@@ -275,8 +310,7 @@ public final class PlaceFinder {
         List<LivingEntity> found = new ArrayList<>();
         for (String n : a.lookups()) {
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
-                    new AABB(child.blockPosition()).inflate(CREATURE_REACH),
-                    e -> e.isAlive() && !(e instanceof Player) && !Creatures.isRigInternal(e))) {
+                    new AABB(child.blockPosition()).inflate(reach), PlaceFinder::creatureLike)) {
                 if (Creatures.isCreature(e) ? Creatures.matches(e, n) : realMobIs(e, n)) {
                     found.add(e);
                 }
@@ -314,6 +348,10 @@ public final class PlaceFinder {
      */
     static boolean realMobIs(LivingEntity e, String n) {
         String type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
-        return type.equals(n) || (n.endsWith("s") && type.equals(n.substring(0, n.length() - 1)));
+        String one = n.endsWith("s") ? n.substring(0, n.length() - 1) : n;
+        // its type ("iron_golem"), its type's name as the game says it, or the name it wears (#446: "Sir Fluffy")
+        String said = norm(e.getType().getDescription().getString());
+        String worn = e.getCustomName() == null ? "" : norm(e.getCustomName().getString());
+        return type.equals(n) || type.equals(one) || said.equals(n) || said.equals(one) || (!worn.isEmpty() && worn.equals(n));
     }
 }

@@ -216,6 +216,9 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
         if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.player(id) != null) {
             return ids.stream().anyMatch(i -> i.startsWith(BuilderGoTo.PREFIX) && !i.equals(BuilderGoTo.MINE_ID));
         }   // another player: where this world offers places to go (who and whether: take_me_to and player_reach)
+        if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.nearby(id) != null) {
+            return ids.stream().anyMatch(i -> i.startsWith(BuilderGoTo.PREFIX) && !i.equals(BuilderGoTo.MINE_ID));
+        }   // #446: a creature near him, where this world offers places to go (which one, and whose: take_me_to)
         if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.modPlace(id) != null) {
             return offersModPlace(id);   // #401: an installed mod's place, where this world offers the game's own
         }
