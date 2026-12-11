@@ -67,7 +67,11 @@ public final class BuilderMobSizesGameTest {
                                        BlockPos rel) {
         BuilderFlow f = new BuilderFlow(allow, LibraryPresets.SHIPPED);
         f.press("creature");
-        helper.assertTrue(f.press(mob).say().isEmpty() && f.step() == BuilderFlow.Step.TUNE,
+        boolean took = f.press(mob).say().isEmpty();
+        if (took && f.step() == BuilderFlow.Step.ABILITIES) {
+            f.press(com.moddingfromamod.ui.PickPage.NEXT_ID);   // #452: a game mob that can fight is offered Fights…
+        }
+        helper.assertTrue(took && f.step() == BuilderFlow.Step.TUNE,
                 Component.literal("the creature page takes no " + mob + " (at " + f.step() + ")"));
         BuilderSpec spec = f.spec(Map.of("count", "1", "mobsize", level.id()));
         helper.assertTrue(allow.problems(spec).isEmpty(), Component.literal("the world refuses " + mob + ": " + allow.problems(spec)));
