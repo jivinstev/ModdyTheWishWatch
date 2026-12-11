@@ -47,6 +47,13 @@ public final class FightsGameTest {
     /** How long it must keep going after its first hit: twenty seconds. */
     static final int KEEP_GOING = 400;
 
+    /**
+     * How far off the matrix's foe may be and still be ordered at: the template's own default (catalogue RANGE).
+     * #455: it was 8 against a foe 7.1 blocks off, so a fighter that strolls (a snow golem wanders) could step past
+     * 8 blocks and never be ordered at all. The range is the order's reach, not what the matrix tests.
+     */
+    static final int MATRIX_RANGE = 32;
+
     private FightsGameTest() {
     }
 
@@ -190,7 +197,7 @@ public final class FightsGameTest {
         String foeTag = TestIds.id("gtfoe");
         Mob fighter = fighter(helper, type, tag, setup);
         LivingEntity pig = foe(helper, foeTag);
-        List<String> clock = clockLines(tag, ",tag=" + foeTag, 8);
+        List<String> clock = clockLines(tag, ",tag=" + foeTag, MATRIX_RANGE);
         run(helper, List.of("scoreboard objectives add mfam_fightt dummy"));
         helper.onEachTick(() -> run(helper, clock));
         watch(helper, fighter, pig);
@@ -302,7 +309,8 @@ public final class FightsGameTest {
             }
             String said = name + " (aimed at " + aimedAt(fighter) + ", alive " + fighter.isAlive() + ", "
                     + String.format(java.util.Locale.ROOT, "%.1f", fighter.distanceTo(foe)) + " blocks off, sees it "
-                    + fighter.getSensing().hasLineOfSight(foe) + ", foe last hurt by " + foe.getLastHurtByMob() + ")";
+                    + fighter.getSensing().hasLineOfSight(foe) + ", foe last hurt by " + foe.getLastHurtByMob()
+                    + ", an order reached it " + FightOrders.ordered(fighter.getUUID()) + ")";
             if (!fighter.isAlive()) {
                 throw com.moddingfromamod.testing.gt.GameTestCompat.assertion(said + ": the fighter died");
             }
