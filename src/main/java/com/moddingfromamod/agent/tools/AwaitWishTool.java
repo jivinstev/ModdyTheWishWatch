@@ -800,6 +800,8 @@ public final class AwaitWishTool implements McpTool {
         }
         wishText = world.runText();
         final boolean worldChangedText = world.act() == com.moddingfromamod.world.WorldRulesGate.Act.SPLIT;
+        // finish_wish gives the charge back if the agent, under this note, ends up making nothing
+        com.moddingfromamod.world.WorldRulesGate.markMayDecline(wish.id(), world);
 
         // ── THE WISH BANK'S CHARGE (D18) ──────────────────────────────────────────────────
         //
