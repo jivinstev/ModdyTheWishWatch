@@ -391,8 +391,8 @@
       ],
       "wishes": [
         "i want the giant to WHACK me so hard i go flying",
-        "make the monster launch me way up in the SKY",
-        "my magnet robot should pull all the zombies to him"
+        "make the monster launch me way up in the SKY when it hits me",
+        "my magnet robot should pull all the zombies to him every few seconds"
       ],
       "template": "impulse.cbs",
       "derived": [
