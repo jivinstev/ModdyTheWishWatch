@@ -221,6 +221,12 @@ public final class DisplayBodyMotion implements EventMotion {
         w.level().playSound(null, tx, ty, tz, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.BLOCKS, 3.0f, 0.8f);
         // and it leaves a glowing crater: a ring of hot rock at the rim, burning a while, then cooling away
         com.moddingfromamod.wish.reveal.Reveals.glowingCrater(w.level(), tx, ty, tz, crater);
+        // and the shared shockwave ring (#3065) runs out past the rim, in the colour of whoever it is for
+        java.util.UUID owner = w.ownerId();
+        com.moddingfromamod.wish.reveal.ShockRing.at(w.level(), tx, ty, tz,
+                com.moddingfromamod.wish.reveal.RingPlan.impactRadius(crater),
+                owner == null ? com.moddingfromamod.wish.reveal.PillarPalette.WORLD
+                        : com.moddingfromamod.wish.reveal.WishOrbs.paletteOf(owner), owner);
         if (onArrive != null) {
             onArrive.run();
         }

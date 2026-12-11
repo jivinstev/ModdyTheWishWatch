@@ -131,10 +131,16 @@ public final class ApprenticeMake {
         return f;
     }
 
-    /** The tune dialog's values for {@code pick}: its size, count, strength, fill and colours (the name is the dialog's own). */
+    /**
+     * The tune dialog's values for {@code pick}: its size, count, strength, fill, colours and how a real animal acts (the
+     * name is the dialog's own).
+     */
     public static Map<String, String> values(Apprentice.Pick pick) {
         Map<String, String> out = new LinkedHashMap<>();
-        for (String k : List.of("size", "count", "strength", "fill", "floors", "frame", "amount", "scheme", "path", "wreck", "speed", "mobsize")) {
+        // "acts" too: how a real animal acts ("Follows you", "Friendly"). It was left out, so the Apprentice's "a wolf
+        // pet that follows me" pick made a wild wolf (filmed 2026-12-10)
+        for (String k : List.of("size", "count", "strength", "fill", "floors", "frame", "amount", "scheme", "path", "wreck", "speed", "mobsize",
+                BuilderActs.SLOT)) {
             if (!pick.first(k).isEmpty()) {
                 out.put(k, pick.first(k));
             }

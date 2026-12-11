@@ -203,12 +203,46 @@ final class Handoffs {
             this.rigs = new RigAssembly(level, fx, fy, fz, this::p);
         }
 
+        /**
+         * Once a big creature joins before the lock (a served wish's summon runs at this handoff's climax), the handoff
+         * goes on as that creature's entrance ({@link Entrance}): the shards give way to the rumble, the dark ring and
+         * the rise, and every creature of the wish rises and lands with it.
+         */
+        Entrance boss;
+        int bossFrom;
+
         /** A mob arrived for this wish mid-handoff: shown at the lock, or at once when the lock has passed. */
         boolean attach(Entity mob) {
+            return attach(mob, !Fx.has(mob, SummonWatch.HIDDEN_TAG));
+        }
+
+        /** As {@link #attach(Entity)}; {@code own}: it plays its own entrance (never hidden). */
+        boolean attach(Entity mob, boolean own) {
+            if (boss != null) {
+                return boss.attach(mob, own);
+            }
             if (locked) {
                 return false;
             }
             mobs.add(mob);
+            if (!rigs.any() && Entrance.big(mob) && level.getServer() != null) {
+                // the big creature's entrance takes over the handoff already running: no second reveal
+                for (Entity e : new ArrayList<>(parts)) {
+                    drop(e);
+                }
+                shards.clear();
+                column = core = null;
+                boss = new Entrance(level, tag, pal, new double[] {fx, fy, fz}, null);
+                for (Entity m : mobs) {
+                    boss.attach(m, m == mob ? own : !Fx.has(m, SummonWatch.HIDDEN_TAG));
+                }
+                boss.wishId = wishId;
+                boss.owner = owner;
+                bossFrom = age;
+                Reveals.entranceStarted();
+                Reveals.LOGGER.info("[reveal] a big creature joined wish {}'s creature handoff: it becomes its entrance",
+                        wishId == null ? "-" : wishId.toString().substring(0, 8));
+            }
             return true;
         }
 
@@ -238,6 +272,10 @@ final class Handoffs {
 
         @Override
         boolean step(int age) {
+            if (boss != null) {
+                return boss.step(PillarLook.COMMIT_TICKS + age - bossFrom);
+            }
+            rigs.owner = owner;
             // a rig that stands up before any part can lock is built; the commit hides its parts first
             if (!locked && age < PillarLook.COMMIT_TICKS + AssemblyPlan.FIRST_LOCK_FROM) {
                 rigs.claim();
@@ -304,7 +342,7 @@ final class Handoffs {
                 Fx.particles(level, ParticleTypes.TOTEM_OF_UNDYING, fx, fy + 1, fz, p(40), 1.2, 1.2, 1.2, 0.3);
                 Fx.dust(level, pal.halo(), 1.5f, fx, fy + 1, fz, p(8), 0.8, 0.8, 0.8);
                 level.playSound(null, fx, fy, fz, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS, 2f, 1.2f);
-                rigs.finish();
+                rigs.finish(owner);
                 showMobs();
             }
             return age >= lockAt + (PillarLook.CREATURE_TICKS - PillarLook.CREATURE_LOCK);
@@ -313,11 +351,20 @@ final class Handoffs {
         private void showMobs() {
             for (Entity m : mobs) {
                 SummonWatch.show(m);
+                ArrivalCues.arrived(m, owner);  // its arrival is over (one never hidden too): what waited for it plays now
             }
         }
 
         @Override
+        boolean hiddenFrom(List<ServerPlayer> eyes) {
+            return boss != null ? boss.hiddenFrom(eyes) : super.hiddenFrom(eyes);
+        }
+
+        @Override
         void end() {
+            if (boss != null) {
+                boss.end();
+            }
             locked = true;
             rigs.end();         // whatever ended it, every part of a rig is back where it stands and the rig is let go
             showMobs();         // whatever ended it, a hidden mob is never left hidden
@@ -331,11 +378,13 @@ final class Handoffs {
     /** Item: the column shrinks to a point, the item pops out, spins once with its glint, and is given. */
     static final class ItemPop extends Handoff {
         final ServerPlayer player;
-        final ItemStack stack;
+        ItemStack stack;
         /** What it holds for him (the give already ran and it was taken back): given when it lands, or at its end. */
-        final Reveals.Held held;
+        Reveals.Held held;
         boolean delivered;
         Entity item, count;
+        /** The glint's star: its across and up bars, while it flashes. */
+        Entity[] star;
         double ix, iy, iz;
 
         ItemPop(ServerLevel level, String tag, PillarPalette pal, double[] foot, ServerPlayer player, ItemStack stack) {
@@ -350,8 +399,54 @@ final class Handoffs {
             this.held = held;
         }
 
+        /**
+         * The glint (#3064): the item is at full size, so a white star flashes on it (two bars that always face whoever
+         * looks, twice the prototype's size: "bigger star"), with a flash, sparks and his colour, a high chime; and when
+         * the item has a name of its own, that name as a title in his colour ({@link ItemGlint#nameFor}).
+         */
+        void glint() {
+            Entity across = keep(Fx.facingBar(level, ix, iy, iz, tag, ItemGlint.STAR_RGB));
+            Entity up = keep(Fx.facingBar(level, ix, iy, iz, tag, ItemGlint.STAR_RGB));
+            Fx.barPose(across, ItemGlint.STAR_ACROSS, ItemGlint.STAR_THICK, 0f, ItemGlint.STAR_ON);
+            Fx.barPose(up, ItemGlint.STAR_UP, ItemGlint.STAR_THICK, (float) (Math.PI / 2), ItemGlint.STAR_ON);
+            star = new Entity[] {across, up};
+            // no FLASH particle here: on 1.21.8 it draws a big grey-white square against the sky; the star is the flash
+            Fx.particles(level, ParticleTypes.END_ROD, ix, iy, iz, p(ItemGlint.SPARKS), 0.05, 0.05, 0.05, 0.12);
+            Fx.particles(level, ParticleTypes.ELECTRIC_SPARK, ix, iy, iz, p(ItemGlint.ELECTRIC), 0.3, 0.3, 0.3, 0.4);
+            Fx.dust(level, pal.halo(), 1.0f, ix, iy, iz, p(ItemGlint.DUST), 0.35, 0.35, 0.35);
+            level.playSound(null, ix, iy, iz, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 3f, 2f);
+            level.playSound(null, ix, iy, iz, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.5f, 1.8f);
+            String name = titleName(stack);
+            if (name != null) {
+                Titles.send(level, ix, iy, iz, CreatureTitle.of(name), pal.halo() & 0xFFFFFF, owner);
+            }
+            titled = name;
+        }
+
+        /** The name the glint showed as a title, or null (tests). */
+        String titled;
+
+        /** The item's own name, by {@link ItemGlint#nameFor}: read off its data, the same for every item. */
+        static String titleName(ItemStack stack) {
+            if (stack == null || stack.isEmpty()) {
+                return null;
+            }
+            var custom = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+            var patch = stack.getComponentsPatch().get(net.minecraft.core.component.DataComponents.ITEM_NAME);
+            String setName = patch == null ? null : patch.map(c -> c.getString()).orElse(null);
+            var hover = stack.getItem().getName(stack);
+            String key = hover.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+                    ? tc.getKey() : null;
+            String ns = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
+            return ItemGlint.nameFor(custom == null ? null : custom.getString(), setName, ns, hover.getString(), key,
+                    stack.getCount());
+        }
+
         /** Give what it holds, once. */
         void giveHeld() {
+            if (held == null && !delivered) {
+                held = Reveals.takeHeld(wishId);       // a give that came after the handoff started
+            }
             if (held != null && !delivered) {
                 delivered = true;
                 Reveals.deliver(held);
@@ -376,6 +471,15 @@ final class Handoffs {
                 level.playSound(null, fx, fy, fz, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 3f, 1.4f);
             }
             if (age == PillarLook.ITEM_POP) {
+                // the real thing, when its give came after this handoff started (a made item: make_item queued the
+                // handoff, the give that puts it in his hands runs a moment later): pop THAT, not a stand-in
+                ItemStack late = Reveals.takeGiven(wishId);
+                if (late != null && !late.isEmpty()) {
+                    stack = late;
+                }
+                if (held == null) {
+                    held = Reveals.takeHeld(wishId);
+                }
                 drop(column);
                 ix = fx;
                 iy = fy + 1.5;
@@ -393,6 +497,20 @@ final class Handoffs {
             }
             if (age == PillarLook.ITEM_POP + 1) {
                 Fx.itemPose(item, 1.3f, new Quaternionf().rotationY((float) (Math.PI / 2)), PillarLook.ITEM_SPIN - PillarLook.ITEM_POP - 1);
+            }
+            if (age == PillarLook.ITEM_SPIN) {
+                glint();
+            }
+            if (star != null) {
+                int g = age - PillarLook.ITEM_SPIN;
+                if (g == ItemGlint.STAR_FADE_AT) {
+                    Fx.barPose(star[0], 0f, 0f, 0f, ItemGlint.STAR_FADE);
+                    Fx.barPose(star[1], 0f, 0f, (float) (Math.PI / 2), ItemGlint.STAR_FADE);
+                } else if (g == ItemGlint.STAR_GONE) {
+                    drop(star[0]);
+                    drop(star[1]);
+                    star = null;
+                }
             }
             if (age >= PillarLook.ITEM_SPIN && age < PillarLook.ITEM_SPIN_END && (age - PillarLook.ITEM_SPIN) % 4 == 0) {
                 int q = (age - PillarLook.ITEM_SPIN) / 4 + 2;      // a quarter turn each beat: once round
@@ -1035,6 +1153,376 @@ final class Handoffs {
                 level.playSound(null, fx, fy, fz, SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.PLAYERS, 1.5f, 1.6f);
             }
             return age >= PillarLook.FIZZLE_TICKS;
+        }
+    }
+
+    // ---- boss entrance (#3063) ----------------------------------------------------------------------------------
+
+    /**
+     * <b>A big creature's entrance</b> (private #3063): after the commit the ground rumbles (pebbles of the ground hop,
+     * dust and deep digging), a ring of dark tiles outlined in the wisher's colour slides out round the spot with a dark
+     * column of dust inside, and the creature, held hidden until now ({@link SummonWatch}), rises out of the ground (a
+     * flier comes down from above it, a swimmer up out of the water) and lands: the shared {@link ShockRing} in his
+     * colour, its name as a title, its AI and sound back, the tiles sinking away. {@link BossPlan} decides who is big, the
+     * sizes and the clock, all from the creature's own data. Several big creatures of one wish rise together, the ring
+     * covering their spread; a creature with an entrance of its own ({@link Fx#ownEntrance}) is not hidden and does not
+     * rise: it gets the rumble, the dark ring and the shockwave round its own animation. Every ending shows every
+     * creature where it stands, with its AI, and leaves nothing.
+     */
+    static final class Entrance extends Handoff {
+        final List<Entity> mobs = new ArrayList<>();
+        /** Creatures that play their own entrance: never hidden, never moved. */
+        final java.util.Set<java.util.UUID> own = new java.util.HashSet<>();
+        /** Where each stands when it has risen: {x, y, z, was invulnerable (1/0)}. */
+        final java.util.Map<java.util.UUID, double[]> base = new java.util.HashMap<>();
+        final List<Entity> pebbles = new ArrayList<>();
+        final List<Entity> tiles = new ArrayList<>();
+        double cx, cy, cz, r, depth;
+        double gy;
+        BossPlan.Mode mode = BossPlan.Mode.GROUND;
+        BlockState ground;
+        ShockRing ring;
+        boolean measured, risen, landed;
+
+        /** Is this creature big enough for an entrance ({@link BossPlan#big}, from its own box and kind)? */
+        static boolean big(Entity e) {
+            double[] s = Fx.size(e);
+            return BossPlan.big(Fx.gameBoss(e), s[0], s[1]);
+        }
+
+        Entrance(ServerLevel level, String tag, PillarPalette pal, double[] foot, List<Entity> arrived) {
+            super(level, tag, pal, foot);
+            if (arrived != null) {
+                for (Entity m : arrived) {
+                    attach(m);
+                }
+            }
+        }
+
+        /** A creature of this wish arrived: it rises with the others, or is shown at once when they have landed. */
+        boolean attach(Entity m) {
+            return m != null && attach(m, !Fx.has(m, SummonWatch.HIDDEN_TAG));
+        }
+
+        /** As {@link #attach(Entity)}; {@code isOwn}: it plays its own entrance, so it is never hidden or moved. */
+        boolean attach(Entity m, boolean isOwn) {
+            if (landed || m == null || mobs.contains(m)) {
+                return false;
+            }
+            mobs.add(m);
+            if (isOwn) {
+                own.add(m.getUUID());
+                ArrivalCues.holding(m);
+            }
+            if (measured) {
+                remember(m);
+            }
+            return true;
+        }
+
+        private void remember(Entity m) {
+            base.put(m.getUUID(), new double[] {m.getX(), m.getY(), m.getZ(), m.isInvulnerable() ? 1 : 0});
+        }
+
+        /** Where, how big and how it comes, from the creatures themselves. */
+        private void measure() {
+            measured = true;
+            double sx = 0, sy = 0, sz = 0, w = 0, h = 0;
+            Entity lead = null;
+            for (Entity m : mobs) {
+                remember(m);
+                sx += m.getX();
+                sy += m.getY();
+                sz += m.getZ();
+                double[] s = Fx.size(m);
+                if (lead == null || big(m) && !big(lead)) {
+                    lead = m;
+                }
+                w = Math.max(w, s[0]);
+                h = Math.max(h, s[1]);
+            }
+            int n = Math.max(1, mobs.size());
+            cx = mobs.isEmpty() ? fx : sx / n;
+            cy = mobs.isEmpty() ? fy : sy / n;
+            cz = mobs.isEmpty() ? fz : sz / n;
+            double spread = 0;
+            for (Entity m : mobs) {
+                spread = Math.max(spread, Math.hypot(m.getX() - cx, m.getZ() - cz));
+            }
+            boolean inWater = lead != null && lead.isInWater();
+            mode = BossPlan.mode(lead != null && Fx.flies(lead), lead != null && Fx.swims(lead), inWater);
+            r = BossPlan.radius(w, h, spread);
+            depth = BossPlan.depth(h, mode);
+            // what it comes out of: the first thing under it (for a flier, the ground under it)
+            gy = cy;
+            BlockPos at = BlockPos.containing(cx, cy - 0.5, cz);
+            for (int k = 0; k < 24 && level.hasChunkAt(at); k++, at = at.below()) {
+                BlockState st = level.getBlockState(at);
+                if (st.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                    gy = at.getY() + 1;
+                    if (mode == BossPlan.Mode.GROUND) {
+                        mode = BossPlan.Mode.WATER;
+                    }
+                    break;
+                }
+                if (!st.isAir()) {
+                    ground = st;
+                    gy = at.getY() + 1;
+                    break;
+                }
+            }
+            Reveals.LOGGER.info("[reveal] boss entrance for wish {}: {} creature(s), ring {} blocks, {} {} blocks",
+                    wishId == null ? "-" : wishId.toString().substring(0, 8), mobs.size(), Math.round(r),
+                    mode.name().toLowerCase(java.util.Locale.ROOT), Math.round(depth));
+        }
+
+        @Override
+        boolean step(int age) {
+            if (age < PillarLook.COMMIT_TICKS) {
+                commit(age);
+                return false;
+            }
+            int e = age - PillarLook.COMMIT_TICKS;
+            if (e == 0) {
+                drop(column);
+                drop(core);
+                column = core = null;
+                measure();
+                rumbleStart();
+            }
+            if (e < BossPlan.RING) {
+                rumble(e);
+            }
+            if (e >= BossPlan.RING && e < BossPlan.LAND) {
+                darkRing(e);
+            }
+            if (e >= BossPlan.RISE && e <= BossPlan.LAND) {
+                rise(e);
+            }
+            if (e == BossPlan.LAND) {
+                land();
+            }
+            if (ring != null) {
+                ring.step(e - BossPlan.LAND);
+            }
+            return e >= BossPlan.END;
+        }
+
+        private void rumbleStart() {
+            if (ground != null && mode == BossPlan.Mode.GROUND) {
+                for (int i = 0; i < BossPlan.PEBBLES; i++) {
+                    double a = Math.PI * 2 * i / BossPlan.PEBBLES + 0.3 * (i % 3);
+                    double out = r * (0.3 + 0.5 * ((i * 5) % 7) / 6.0);
+                    Entity pb = keep(Fx.block(level, ground, cx + Math.cos(a) * out, gy, cz + Math.sin(a) * out, Fx.FAR, tag));
+                    Fx.cubeAt(pb, new Vector3f(0f, 0.15f, 0f), 0.3f, 0.3f, 0.3f, new Quaternionf().rotationY((float) a), 0);
+                    if (pb != null) {
+                        pebbles.add(pb);
+                    }
+                }
+            }
+            switch (mode) {
+                case GROUND -> level.playSound(null, cx, gy, cz, SoundEvents.WARDEN_DIG, SoundSource.HOSTILE, 3f, 0.6f);
+                case AIR -> level.playSound(null, cx, gy, cz, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 3f, 0.5f);
+                case WATER -> level.playSound(null, cx, gy, cz, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, SoundSource.HOSTILE,
+                        3f, 0.5f);
+            }
+        }
+
+        private void rumble(int e) {
+            for (int i = 0; i < pebbles.size(); i++) {
+                int k = (e + i) % 4;
+                if (k == 0 || k == 2) {
+                    Fx.cubeAt(pebbles.get(i), new Vector3f(0f, k == 0 ? 0.45f : 0.15f, 0f), 0.3f, 0.3f, 0.3f,
+                            new Quaternionf().rotationXYZ(0.3f * e, i, 0.2f * e), 2);
+                }
+            }
+            if (e % 2 == 0) {
+                double s = r * 0.6;
+                switch (mode) {
+                    case GROUND -> {
+                        Fx.dustPillar(level, ground, cx, gy + 0.1, cz, p(3), s, 0.1, s);
+                        Fx.crumbs(level, ground, cx, gy + 0.2, cz, p(6), s, 0.1, s);
+                        Fx.particles(level, ParticleTypes.POOF, cx, gy + 0.2, cz, p(2), s, 0.05, s, 0.01);
+                    }
+                    case AIR -> {
+                        Fx.particles(level, ParticleTypes.POOF, cx, gy + 0.2, cz, p(6), s, 0.05, s, 0.15);
+                        Fx.particles(level, ParticleTypes.LARGE_SMOKE, cx, cy + depth, cz, p(5), 1.5, 1.0, 1.5, 0.01);
+                    }
+                    case WATER -> {
+                        Fx.particles(level, ParticleTypes.BUBBLE, cx, gy - 0.4, cz, p(6), s, 0.2, s, 0.05);
+                        Fx.particles(level, ParticleTypes.SPLASH, cx, gy + 0.1, cz, p(5), s, 0.1, s, 0);
+                    }
+                }
+            }
+            if (e == 14) {
+                level.playSound(null, cx, gy, cz, mode == BossPlan.Mode.GROUND ? SoundEvents.WARDEN_DIG
+                        : SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 3f, 0.5f);
+            }
+            if ((e == 6 || e == 22) && mode == BossPlan.Mode.GROUND) {
+                level.playSound(null, cx, gy, cz, SoundEvents.DEEPSLATE_BREAK, SoundSource.HOSTILE, 2.5f, 0.5f);
+            }
+            if (e == 20 && mode == BossPlan.Mode.AIR) {
+                level.playSound(null, cx, gy, cz, SoundEvents.ENDER_DRAGON_FLAP, SoundSource.HOSTILE, 3f, 0.45f);
+            }
+        }
+
+        private void darkRing(int e) {
+            int n = BossPlan.tiles(r);
+            float size = BossPlan.tileSize(r);
+            if (e == BossPlan.RING) {
+                for (Entity pb : pebbles) {
+                    drop(pb);
+                }
+                pebbles.clear();
+                for (int i = 0; i < n; i++) {
+                    Entity t = keep(Fx.glowBlock(level, "minecraft:deepslate_tiles", cx, gy + 0.02, cz, Fx.FAR * 2, tag,
+                            pal.halo()));
+                    if (t != null) {
+                        tiles.add(t);
+                    }
+                }
+                level.playSound(null, cx, gy, cz, SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 3f, 0.5f);
+            }
+            if (e == BossPlan.RING + 10) {
+                level.playSound(null, cx, gy, cz, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.HOSTILE, 3f, 0.6f);
+            }
+            if (e < BossPlan.RISE && (e - BossPlan.RING) % 2 == 0) {
+                double out = BossPlan.tileOut(r, e + 2);
+                for (int i = 0; i < tiles.size(); i++) {
+                    double a = Math.PI * 2 * i / n;
+                    Fx.cubeAt(tiles.get(i), new Vector3f((float) (Math.cos(a) * out), 0.06f, (float) (Math.sin(a) * out)),
+                            size * 0.9f, 0.12f, size * 0.55f, new Quaternionf().rotationY((float) (-a + Math.PI / 2)),
+                            Fx.easeFor(2));
+                }
+            }
+            if (e % 2 == 0) {
+                double h = Math.max(2, depth);
+                Fx.dust(level, 0x231A2E, 2.5f, cx, gy + h / 2, cz, p(7), 0.6, h / 2, 0.6);
+                Fx.dust(level, pal.halo(), 1.2f, cx, gy + h / 2, cz, p(3), 0.8, h / 2, 0.8);
+            }
+        }
+
+        private void rise(int e) {
+            if (e == BossPlan.RISE) {
+                risen = true;
+                Fx.particles(level, ParticleTypes.LARGE_SMOKE, cx, gy + 0.5, cz, p(15), r * 0.3, 0.5, r * 0.3, 0.02);
+                Fx.crumbs(level, ground, cx, gy + 0.3, cz, p(20), r * 0.3, 0.3, r * 0.3);
+                Fx.dust(level, pal.halo(), 1.5f, cx, gy + 0.5, cz, p(8), r * 0.3, 0.3, r * 0.3);
+                level.playSound(null, cx, gy, cz, SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 3f, 0.8f);
+            }
+            double off = BossPlan.offset(depth, mode, e);
+            for (Entity m : mobs) {
+                double[] b = base.get(m.getUUID());
+                if (b == null || own.contains(m.getUUID()) || m.isRemoved()) {
+                    continue;
+                }
+                if (e == BossPlan.RISE) {
+                    m.setInvulnerable(true);            // under the ground while it rises: never hurt by the wall
+                    SummonWatch.unveil(m);
+                }
+                m.setPos(b[0], b[1] + off, b[2]);
+                if (e % 2 == 0) {
+                    double[] s = Fx.size(m);
+                    Fx.particles(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, b[0], Math.max(gy, m.getY()) + 0.3, b[2], p(5),
+                            s[0] * 0.5, 0.2, s[0] * 0.5, 0.01);
+                    Fx.crumbs(level, ground, b[0], gy + 0.2, b[2], p(8), s[0] * 0.5, 0.3, s[0] * 0.5);
+                }
+            }
+        }
+
+        private void land() {
+            landed = true;
+            Entity named = null;
+            for (Entity m : mobs) {
+                restore(m);
+                if (named == null || big(m) && !big(named)) {
+                    named = m;
+                }
+            }
+            for (Entity t : tiles) {
+                Fx.vanish(t, BossPlan.SINK);
+            }
+            ring = new ShockRing(level, tag, cx, gy, cz, r, pal);
+            ring.owner = owner;
+            if (named != null) {
+                Titles.send(level, cx, gy, cz, CreatureTitle.of(TrustCue.nameOf(named)), -1, owner);
+            }
+        }
+
+        /** A creature back where it stands, with its AI, sound and protection as they were; its arrival is over. */
+        private void restore(Entity m) {
+            double[] b = base.get(m.getUUID());
+            if (b != null && !own.contains(m.getUUID()) && !m.isRemoved()) {
+                m.setPos(b[0], b[1], b[2]);
+                m.setInvulnerable(b[3] > 0);
+            }
+            SummonWatch.show(m);
+            ArrivalCues.arrived(m, owner);
+        }
+
+        @Override
+        boolean hiddenFrom(List<ServerPlayer> eyes) {
+            return measured ? FxVeil.hiddenAt(eyes, level, cx, cz) : super.hiddenFrom(eyes);
+        }
+
+        @Override
+        void end() {
+            if (!landed) {
+                landed = true;
+                for (Entity m : mobs) {
+                    restore(m);       // whatever ended it, no creature is left hidden, held or under the ground
+                }
+            }
+            if (ring != null) {
+                ring.end();
+            }
+            SummonWatch.disarm(wishId);
+            super.end();
+        }
+    }
+
+    // ---- a creature comes to you (#3060) ------------------------------------------------------------------------
+
+    /**
+     * The handoff of a wish that befriended a creature already in the world (private #3060): the commit, the beam sinks
+     * away, and the creature comes to him with hearts ({@link TrustCue}); it replaces the summoning circle such a wish got
+     * before. It ends when every creature has come.
+     */
+    static final class Trust extends Handoff {
+        final TrustCue cue;
+
+        Trust(ServerLevel level, String tag, PillarPalette pal, double[] foot, TrustCue cue) {
+            super(level, tag, pal, foot);
+            this.cue = cue;
+        }
+
+        @Override
+        boolean step(int age) {
+            if (age < PillarLook.COMMIT_TICKS) {
+                commit(age);
+                return false;
+            }
+            int e = age - PillarLook.COMMIT_TICKS;
+            if (e == 0) {
+                drop(core);
+                core = null;
+                glow(0f, 0.3f, 0f, 6);
+                Fx.dust(level, pal.halo(), 1.2f, fx, fy + 0.5, fz, p(12), 0.6, 0.3, 0.6);
+                level.playSound(null, fx, fy, fz, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 2f, 1.2f);
+            }
+            if (e == 6) {
+                drop(column);
+                column = null;
+            }
+            boolean done = cue.step(e);
+            cue.age = e;
+            return done && e >= 6;
+        }
+
+        @Override
+        void end() {
+            cue.end();
+            super.end();
         }
     }
 

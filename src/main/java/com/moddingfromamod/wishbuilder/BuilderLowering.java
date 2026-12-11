@@ -677,12 +677,15 @@ public final class BuilderLowering {
      */
     static void acts(BuilderSpec spec, List<Call> calls) {
         String acts = spec.opt(BuilderActs.SLOT);
-        if (acts.isEmpty() || acts.equals(BuilderActs.GAME) || spec.name().isEmpty()) {
+        if (acts.isEmpty() || acts.equals(BuilderActs.GAME)) {
             return;
         }
         JsonObject m = new JsonObject();
         m.addProperty("scope", "group");
-        m.addProperty("target", spec.name());
+        // a name he gave it finds the ones he has (an edit too); with none (an Apprentice pick: "a wolf pet that follows
+        // me"), the ones this very wish just summoned, by the wish's own record (modify_mob's @made). It used to do
+        // nothing at all without a name: the Apprentice's pet wolf never followed.
+        m.addProperty("target", spec.name().isEmpty() ? com.moddingfromamod.agent.tools.ModifyMobTool.MADE : spec.name());
         m.addProperty("radius", (int) com.moddingfromamod.mob.MobTweak.MAX_RADIUS);
         m.addProperty("count", Math.max(1, Math.min(spec.count(), com.moddingfromamod.mob.MobTweak.MAX_COUNT)));
         m.addProperty("friendly", true);   // following him or staying put, it is still never against him

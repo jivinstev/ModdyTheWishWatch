@@ -188,11 +188,25 @@ public final class PetBehaviours {
             // Told to follow, a stayer leaves its spot.
             now = new PetBehaviour(true, now.friendly(), now.rideable(), now.finds(), PetBehaviour.STAY_OFF, null);
         }
+        PetBehaviour was = of(mob);
         restore(mob, now.toStored());
         if (owner != null && now.isActive()) {
             mob.getPersistentData().putString(OWNER, owner.toString());
         }
         track(mob);
+        // THE ONE HOOK for "a wish made it friendly, or made it follow him" (#3060), whatever route set it (the
+        // Magician's modify_mob, the Builder's and the Apprentice's "Follows you" / "Friendly", a button's wishsummon,
+        // an event's crowd): it comes to him with hearts, after its arrival when it is still arriving
+        PetBehaviour after = of(mob);
+        if (owner != null && com.moddingfromamod.wish.reveal.TrustPlan.plays(was.friendly(), was.follow(),
+                after.friendly(), after.follow(), asked.asksToStay())) {
+            var run = com.moddingfromamod.agent.AgentContext.currentRun();
+            // a WISH's doing only: a wish running now, or a creature a wish brought in (a button's wishsummon, an
+            // event's crowd), never a behaviour set by anything else
+            if (run != null || WishMobLimit.wishOf(mob.getUUID()) != null) {
+                com.moddingfromamod.wish.reveal.Reveals.trust(run == null ? null : run.wishId(), owner, mob);
+            }
+        }
         return List.of();
     }
 
@@ -339,6 +353,9 @@ public final class PetBehaviours {
                     untrack(mob);
                     continue;
                 }
+                if (CUED.contains(mob.getUUID())) {
+                    continue;          // a wish's cue is bringing it to him: it is not also led about here
+                }
                 PetBehaviour pet = of(mob);
                 if (!pet.isActive()) {
                     untrack(mob);
@@ -402,7 +419,35 @@ public final class PetBehaviours {
      */
     public static boolean holding(Mob mob) {
         UUID id = mob.getUUID();
-        return WAITING.contains(id) || RETURNING.contains(id);
+        return WAITING.contains(id) || RETURNING.contains(id) || CUED.contains(id);
+    }
+
+    /**
+     * Creatures a wish's cue is moving right now (a creature coming to him with hearts, {@code wish/reveal/TrustCue}):
+     * their pet behaviour (following, its leash, a hop to him) stands aside until the cue lets them go.
+     */
+    private static final Set<UUID> CUED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** A cue takes this creature ({@code on}) or lets it go. */
+    public static void cued(Mob mob, boolean on) {
+        if (mob == null) {
+            return;
+        }
+        if (on) {
+            CUED.add(mob.getUUID());
+        } else {
+            CUED.remove(mob.getUUID());
+        }
+    }
+
+    /** Is a wish's cue moving this creature right now? */
+    public static boolean cuedNow(Mob mob) {
+        return mob != null && CUED.contains(mob.getUUID());
+    }
+
+    /** Walk (or fly) a creature to (x, y, z) the way a pet goes to its owner: its navigation, or its brain's walk target. */
+    public static void comeTo(Mob mob, double x, double y, double z) {
+        walkTo(mob, x, y, z, null);
     }
 
     /**
@@ -657,7 +702,9 @@ public final class PetBehaviours {
                 // Unreadable owner: fall back to the nearest player rather than doing nothing.
             }
         }
-        return level.getNearestPlayer(mob, PetMoves.FOLLOW_TELEPORT * 2);
+        // the nearest player who is playing: never a spectator (a camera)
+        return level.getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), PetMoves.FOLLOW_TELEPORT * 2,
+                net.minecraft.world.entity.EntitySelector.NO_SPECTATORS);
     }
 
     private static void walkTo(Mob mob, double x, double y, double z, Entity towards) {

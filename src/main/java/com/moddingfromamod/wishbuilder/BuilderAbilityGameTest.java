@@ -210,6 +210,7 @@ public final class BuilderAbilityGameTest {
         if (made.outcome() != BuilderMake.Outcome.MADE && made.outcome() != BuilderMake.Outcome.PARTIAL) {
             return "not made: " + made.outcome() + " " + made.detail();
         }
+        awaitHandoffs(server, p);
         Supplier<String> proof = BuilderAbilityGameTest.<Supplier<String>>onServer(server, () -> {
             ItemStack item = take(p, c.name());
             if (item == null) {
@@ -852,6 +853,23 @@ public final class BuilderAbilityGameTest {
     }
 
     /** The stack in his bag named {@code name}, taken out of it; null when there is none. */
+    /**
+     * Off the server thread: wait until no item handoff is still carrying something to him (an item given while its
+     * reveal runs is held until it reaches his hands, #3064), at most 20 s. Then the bag holds what he was given.
+     */
+    static void awaitHandoffs(net.minecraft.server.MinecraftServer server, ServerPlayer p) throws Exception {
+        long until = System.currentTimeMillis() + 20_000;
+        while (System.currentTimeMillis() < until) {
+            boolean carrying = onServer(server,
+                    () -> !com.moddingfromamod.wish.reveal.Reveals.heldFor(p.getUUID()).isEmpty())
+                    .get(10, TimeUnit.SECONDS);
+            if (!carrying) {
+                return;
+            }
+            Thread.sleep(100);
+        }
+    }
+
     static ItemStack take(ServerPlayer p, String name) {
         var inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
