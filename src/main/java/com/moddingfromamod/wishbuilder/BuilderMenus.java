@@ -199,6 +199,38 @@ public final class BuilderMenus {
     }
 
     /**
+     * #446: "take me to the wither storm" typed into the wish box, where the words name a kind of creature near him
+     * now: the "Creatures near me" page narrowed to the kinds they name, where he picks it and goes. False when they
+     * name none near (then the words go on: a mod's place, or any other wish). "My" is still his own ({@link #openMine}).
+     */
+    public static boolean openCreatures(ServerPlayer p, BuilderSettings settings, String said) {
+        if (!settings.enabled() || !settings.allow().kinds().contains(BuilderSpec.Kind.GO_TO) || said == null) {
+            return false;
+        }
+        List<String[]> named = new ArrayList<>();
+        for (String[] k : GoToServer.nearbyKinds(p)) {
+            String kind = BuilderGoTo.nearby(k[0]);
+            String path = kind.substring(kind.lastIndexOf(':') + 1).replace('_', ' ');
+            if (ApprenticeVisit.names(said, k[1]) || ApprenticeVisit.names(said, path)) {
+                named.add(k);
+            }
+        }
+        if (named.isEmpty()) {
+            return false;
+        }
+        BuilderFlow flow = new BuilderFlow(settings.allow(), LibraryPresets.SHIPPED);
+        flow.press(BuilderSpec.Kind.GO_TO.id());
+        flow.nearbyTo(named);
+        flow.press(BuilderGoTo.CREATURES_ID);
+        if (flow.step() != BuilderFlow.Step.GO_CREATURES) {
+            return false;
+        }
+        FLOWS.put(p.getUUID(), flow);
+        show(p, flow);
+        return true;
+    }
+
+    /**
      * #401: "take me to the sky temple" typed into the wish box, where the words name an installed mod's place this
      * world offers: the "Places from mods" page narrowed to the ones they name, where he picks it and goes. False when
      * they name none (then the words are read as any other wish: "take me to a jungle" is the game's own place).
@@ -532,6 +564,9 @@ public final class BuilderMenus {
         }
         if (flow.wantsPlayers()) {
             flow.playersTo(othersOf(p));   // the other players online, for "Players"
+        }
+        if (flow.wantsNearby()) {
+            flow.nearbyTo(GoToServer.nearbyKinds(p));   // #446: the kinds of creature near him, for "Creatures near me"
         }
         LOGGER.info("builder page {} {}", flow.step().name().toLowerCase(java.util.Locale.ROOT), p.getGameProfile().getName());
         PickPage page = flow.page();

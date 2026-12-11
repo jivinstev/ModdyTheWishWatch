@@ -141,8 +141,10 @@ public final class TravelRing {
         final ServerLevel from;
         final ServerLevel to;
         double tx, ty, tz;
-        final float yaw, pitch;
+        float yaw, pitch;
         final Entity follow;
+        /** How a moving target is landed beside (a creature's own landing, #446); null: behind it, as before. */
+        java.util.function.Function<Entity, double[]> landing;
         final PillarPalette palette;
         final BlockState glass;
         final double[] pillar;
@@ -314,16 +316,25 @@ public final class TravelRing {
      * (a named wish: a served or saved Go somewhere, a watch button), or none.
      */
     public record Target(ServerLevel level, double x, double y, double z, float yaw, float pitch, Entity follow,
-                         boolean wish, UUID wishId) {
+                         boolean wish, UUID wishId, java.util.function.Function<Entity, double[]> landing) {
 
         /** A spot, with no wish: the ring forms over him (a "take me back", the Go Home item). */
         public static Target at(ServerLevel level, double x, double y, double z, float yaw, float pitch) {
-            return new Target(level, x, y, z, yaw, pitch, null, false, null);
+            return new Target(level, x, y, z, yaw, pitch, null, false, null, null);
         }
 
         /** The same, aimed again at {@code e} until he lands. */
         public Target following(Entity e) {
-            return new Target(level, x, y, z, yaw, pitch, e, wish, wishId);
+            return new Target(level, x, y, z, yaw, pitch, e, wish, wishId, null);
+        }
+
+        /**
+         * The same, landed beside {@code e} by its own landing (#446: a creature's, from its bounds): asked again as he
+         * lands, {@code {x, y, z, yaw, pitch}}, or null to keep the spot it was aimed at. Asked once, at the landing,
+         * since a landing may make a pad.
+         */
+        public Target following(Entity e, java.util.function.Function<Entity, double[]> landing) {
+            return new Target(level, x, y, z, yaw, pitch, e, wish, wishId, landing);
         }
 
         /**
@@ -332,7 +343,7 @@ public final class TravelRing {
          * (a button, a command) has no wish of its own, and "the one live wish" there may be another one of his.
          */
         public Target thisWish() {
-            return new Target(level, x, y, z, yaw, pitch, follow, true, wishId);
+            return new Target(level, x, y, z, yaw, pitch, follow, true, wishId, landing);
         }
 
         /**
@@ -340,7 +351,7 @@ public final class TravelRing {
          * pillar folds into the ring exactly as a typed one's does. Null leaves it a trip with no wish.
          */
         public Target ofWish(UUID id) {
-            return new Target(level, x, y, z, yaw, pitch, follow, wish, id);
+            return new Target(level, x, y, z, yaw, pitch, follow, wish, id, landing);
         }
     }
 
@@ -407,6 +418,7 @@ public final class TravelRing {
         }
         boolean drawn = FxBudget.SHARED.takeDisplays(2 * TravelPlan.RING_SEGMENTS);
         Trip t = new Trip(p, to, x, y, z, yaw, pitch, follow, WishOrbs.paletteOf(p.getUUID()), pillar, drawn);
+        t.landing = target.landing();
         // load the landing (a ticket times out by itself, as a portal's does)
         to.getChunkSource().addTicketWithRadius(TicketType.PORTAL, new ChunkPos(BlockPos.containing(x, y, z)), 3);
         TRIPS.put(p.getUUID(), t);
@@ -502,7 +514,7 @@ public final class TravelRing {
             t.dy = p.getY();
             t.dz = p.getZ();
         }
-        if (t.follow != null && !t.gone) {
+        if (t.follow != null && !t.gone && t.landing == null) {
             aim(t);
         }
         if (t.readyAt < 0) {
@@ -528,6 +540,17 @@ public final class TravelRing {
     private static void aim(Trip t) {
         Entity f = t.follow;
         if (f.isRemoved() || f.level() != t.to) {
+            return;
+        }
+        if (t.landing != null) {   // its own landing (a creature's: in front of it, a pad where it flies)
+            double[] l = t.landing.apply(f);
+            if (l != null) {
+                t.tx = l[0];
+                t.ty = l[1];
+                t.tz = l[2];
+                t.yaw = (float) l[3];
+                t.pitch = (float) l[4];
+            }
             return;
         }
         BlockPos at = f.blockPosition().relative(f.getDirection().getOpposite());
@@ -745,7 +768,7 @@ public final class TravelRing {
     }
 
     /** The world's facts about a landing, handed to {@link TravelPlan#judge}. */
-    static TravelPlan.Landing judge(ServerLevel level, BlockPos at) {
+    public static TravelPlan.Landing judge(ServerLevel level, BlockPos at) {
         if (at.getY() <= level.getMinY() || at.getY() + 1 > level.getMaxY()) {
             return TravelPlan.Landing.UNSAFE;
         }

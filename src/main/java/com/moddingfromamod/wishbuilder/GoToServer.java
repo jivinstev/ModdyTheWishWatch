@@ -102,6 +102,71 @@ public final class GoToServer {
         return null;
     }
 
+    /** How far from him "Creatures near me" looks (#446): about the distance he can see. */
+    public static final double NEARBY_REACH = 128;
+
+    /**
+     * #446: the kinds of creature near him now, in his level, within {@link #NEARBY_REACH}, nearest first, each once:
+     * {@code {nearby:<kind>, its name}}. A kind is its type ({@code minecraft:ghast}, another mod's by its own id), or a
+     * wished creature's species ({@code wishmob:spikor}); its name is the game's for it (another mod's own words).
+     */
+    public static List<String[]> nearbyKinds(net.minecraft.server.level.ServerPlayer p) {
+        List<String[]> out = new ArrayList<>();
+        if (p == null) {
+            return out;
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (var e : com.moddingfromamod.place.PlaceFinder.creaturesNear(p, NEARBY_REACH)) {
+            String kind = com.moddingfromamod.mob.Creatures.kindId(e);
+            if (kind != null && seen.add(kind)) {
+                out.add(new String[] {BuilderGoTo.NEARBY + kind, kindName(e)});
+            }
+        }
+        return out;
+    }
+
+    /** #446: the nearest creature of {@code kind} near him ({@link #nearbyKinds}' kinds); null when none is. */
+    public static net.minecraft.world.entity.LivingEntity nearestOfKind(net.minecraft.server.level.ServerPlayer p,
+                                                                        String kind) {
+        if (p == null || kind == null) {
+            return null;
+        }
+        for (var e : com.moddingfromamod.place.PlaceFinder.creaturesNear(p, NEARBY_REACH)) {
+            if (kind.equals(com.moddingfromamod.mob.Creatures.kindId(e))) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    /** A kind's name as the game says it ("Wither Storm"); a wished creature's species name. */
+    public static String kindName(Entity e) {
+        if (com.moddingfromamod.mob.Creatures.isCreature(e) && e instanceof Mob m) {
+            return name(m);
+        }
+        String said = e.getType().getDescription().getString();
+        if (said == null || said.isBlank() || said.startsWith("entity.")) {   // no words for it on this side
+            said = BuilderGoTo.readable(net.minecraft.world.entity.EntityType.getKey(e.getType()).toString());
+        }
+        return said;
+    }
+
+    /**
+     * Whose creature this is: the player a wish made it for ({@code PetBehaviours.OWNER}), else the one who tamed it;
+     * null for nobody's.
+     */
+    public static UUID ownerOf(Entity e) {
+        String mine = e.getPersistentData().getStringOr(com.moddingfromamod.mob.PetBehaviours.OWNER, "");
+        if (!mine.isBlank()) {
+            try {
+                return UUID.fromString(mine);
+            } catch (IllegalArgumentException ignored) {
+                // not a uuid: nobody's
+            }
+        }
+        return e instanceof net.minecraft.world.entity.OwnableEntity o ? com.moddingfromamod.compat.Owners.uuid(o) : null;
+    }
+
     /** A creature's name as he knows it: its species' name, else the name it wears. */
     public static String name(Mob m) {
         var species = com.moddingfromamod.vanilla.DisplayRig.speciesOn(m);
