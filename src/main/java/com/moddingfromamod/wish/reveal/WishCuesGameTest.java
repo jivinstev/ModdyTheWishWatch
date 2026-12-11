@@ -401,6 +401,73 @@ public final class WishCuesGameTest {
                 + "\"mob:minecraft:wolf\",\"opts\":{\"acts\":\"pet\"}}", true, true);
     }
 
+    /**
+     * The exact route a watch takes for the Apprentice's "a wolf pet that follows me" (and {@code wishstage
+     * apprentice}): its pick {@code creature/animal:acts=pet;from=mob:minecraft:wolf}, pressed on this world's Builder
+     * ({@code BuilderMenus.makeApprentice}, as {@code ApprenticeService.makePick} does). The spec it makes must carry
+     * "Follows you"; the wolf it makes arrives, then comes to him with hearts, and follows him.
+     */
+    @GameTest(template = "empty_test", batch = BATCH + "_apppick", timeoutTicks = 12000)
+    public static void theApprenticesPetPickMakesAFollowerThatComesWithHearts(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcuepick");
+        BlockPos at = helper.absolutePos(new BlockPos(1, floor(helper) + 1, 1));
+        child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        MockPlayerNetwork.actingChildFor(helper, child);
+        var settings = com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(child.getUUID());
+        var tree = com.moddingfromamod.wishbuilder.BuilderTree.of(settings.allow(),
+                com.moddingfromamod.wishbuilder.LibraryPresets.SHIPPED);
+        var pick = new com.moddingfromamod.wishbuilder.Apprentice.Pick("creature", "animal", java.util.Map.of(
+                "acts", List.of("pet"), "from", List.of("mob:minecraft:wolf")));
+        BuilderSpec spec = com.moddingfromamod.wishbuilder.BuilderMenus.apprenticeSpec(child, settings, tree, pick);
+        helper.assertTrue("pet".equals(spec.opt(com.moddingfromamod.wishbuilder.BuilderActs.SLOT)),
+                Component.literal("the Apprentice's pet pick lost \"Follows you\" on its way to the make: " + spec));
+        AABB near = new AABB(at).inflate(24);
+        java.util.Set<UUID> before = new java.util.HashSet<>();
+        for (Mob m : level.getEntitiesOfClass(Mob.class, near)) {
+            before.add(m.getUUID());
+        }
+        Mob[] made = new Mob[1];
+        MockPlayerNetwork.afterTest(helper, () -> {
+            if (made[0] != null) {
+                PetBehaviours.cued(made[0], false);
+                made[0].discard();
+            }
+        });
+        helper.assertTrue(com.moddingfromamod.wishbuilder.BuilderMenus.makeApprentice(child, settings, tree, pick),
+                Component.literal("the pick was not made"));
+        boolean[] arriving = new boolean[1], cuedAfter = new boolean[1];
+        helper.onEachTick(() -> {
+            if (made[0] == null) {
+                for (Mob m : level.getEntitiesOfClass(Mob.class, near, m -> !before.contains(m.getUUID())
+                        && m.tickCount < 40 && "minecraft:wolf".equals(Fx.typeId(m)))) {
+                    made[0] = m;
+                }
+            }
+            if (made[0] != null) {
+                boolean a = ArrivalCues.arriving(made[0]);
+                arriving[0] |= a;
+                cuedAfter[0] |= !a && arriving[0] && PetBehaviours.cuedNow(made[0]);
+            }
+        });
+        RealTimeOrTicks.succeedWhen(helper, () -> {
+            helper.assertTrue(made[0] != null, Component.literal("no wolf yet"));
+            helper.assertTrue(arriving[0], Component.literal("the wolf never had its arrival"));
+            helper.assertTrue(cuedAfter[0], Component.literal("the wolf never came to him with hearts: "
+                    + PetBehaviours.of(made[0])));
+            helper.assertTrue(Boolean.TRUE.equals(PetBehaviours.of(made[0]).follow())
+                            && Boolean.TRUE.equals(PetBehaviours.of(made[0]).friendly()),
+                    Component.literal("the pet does not follow and stay friendly: " + PetBehaviours.of(made[0])));
+            helper.assertTrue(child.getUUID().toString().equals(PetBehaviours.ownerStored(made[0])),
+                    Component.literal("it is not his pet: " + PetBehaviours.ownerStored(made[0])));
+        }, null);
+    }
+
     /** A ready-made creature with the friendly temper: friendly by its species, no modify_mob at all. */
     @GameTest(template = "empty_test", batch = BATCH + "_temperfriendly", timeoutTicks = 12000)
     public static void aFriendlyTemperedCreatureArrivesThenComesToHim(GameTestHelper helper) {
