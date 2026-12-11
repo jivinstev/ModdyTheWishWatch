@@ -44,7 +44,7 @@ class PrecompiledEquivalenceTest {
         for (EffectCatalogue.Effect e : cat.all()) {
             spread.put(e.id(), valueSets(e));
         }
-        assertEquals(16, spread.size(), "the catalogue has a template this test does not know: " + spread.keySet());
+        assertEquals(17, spread.size(), "the catalogue has a template this test does not know: " + spread.keySet());
 
         ExecutorService pool = Executors.newFixedThreadPool(4);
         Map<String, Future<Map<String, String>>> skeletons = new ConcurrentHashMap<>();
@@ -157,6 +157,9 @@ class PrecompiledEquivalenceTest {
         }
         if (e.id().equals("colour_cycle")) {
             m.put("MOB", "axolotl");
+        }
+        if (e.id().equals("fights")) {
+            m.put("FOES", com.moddingfromamod.datapack.FightFoes.of("monsters", w -> null, w -> null, w -> w).clause());
         }
         if (e.id().equals("impulse")) {
             m.put("TRIGGER", "periodic");

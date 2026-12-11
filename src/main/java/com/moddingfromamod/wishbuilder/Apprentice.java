@@ -2893,6 +2893,7 @@ public final class Apprentice {
         foundMaterials(form, groups, toks);   // §4: "into honey blocks", "turns tuff"
         foundCreatures(form, groups, toks);   //: "make it rain slimes"
         foundWhos(form, groups, toks);        // #377: "when a lunarian spawns it glows"
+        foundFoes(form, groups, toks);        // #445: "a wolf that fights the wither storm"
         List<Group> ranked = turnGroups(form, new ArrayList<>(groups.values()), toks);
         ranked.sort(Comparator.<Group>comparingInt(g -> g.yields).thenComparingInt(g -> -(g.b - g.a)).thenComparingInt(g -> -g.q)
                 .thenComparingInt(g -> g.a).thenComparingInt(g -> order.get(g.slot)));
@@ -3445,6 +3446,60 @@ public final class Apprentice {
         }
     }
 
+    /** #445: the one-word fight verbs a foe follows (BuilderFights.VERBS); "goes after" is its two-word one. */
+    static final Set<String> FIGHT_VERBS = Set.of("fights", "fight", "attacks", "attack", "battles", "hunts", "kills");
+    static final Set<String> FOE_SKIP = Set.of("the", "a", "an");
+
+    /**
+     * #445: whom a "Fights…" move fights, when it is not one the page lists: any installed creature (never Moddy's own),
+     * named exactly right after a fight verb ("fights the wither storm", "attacks a naga"). The group spans the verb
+     * too, so it is read as the foe and not as the move alone. The first such name in the wish.
+     * tools/apprentice_match.py {@code _found_foes}.
+     */
+    private static void foundFoes(BuilderTree.Form form, Map<String, Group> groups, List<String> toks) {
+        BuilderTree.Slot foe = form.slot(BuilderFights.SLOT);
+        if (foe == null) {
+            return;
+        }
+        Set<String> listed = new HashSet<>();
+        for (BuilderTree.Entry e : foe.entries()) {
+            listed.add(e.id());
+        }
+        com.moddingfromamod.content.ContentIndex ix = com.moddingfromamod.content.Found.index();
+        for (int v = 0; v < toks.size(); v++) {
+            int at;
+            if (FIGHT_VERBS.contains(toks.get(v))) {
+                at = v + 1;
+            } else if (toks.get(v).equals("goes") && v + 1 < toks.size() && toks.get(v + 1).equals("after")) {
+                at = v + 2;
+            } else {
+                continue;
+            }
+            while (at < toks.size() && FOE_SKIP.contains(toks.get(at))) {
+                at++;
+            }
+            int most = 0;
+            while (most < 3 && at + most < toks.size() && !CONNECT.contains(toks.get(at + most))) {
+                most++;
+            }
+            for (int n = most; n >= 1; n--) {
+                String words = String.join(" ", toks.subList(at, at + n));
+                for (var h : ix.named(words, Set.of(com.moddingfromamod.content.ContentIndex.Kind.MOB), 6)) {
+                    String id = "mob:" + h.entry().id();
+                    if (listed.contains(id)) {
+                        return;   // the page's own tile: the keywords read it
+                    }
+                    if (foe.entry(id) != null) {
+                        Group g = new Group(v, at + n, BuilderFights.SLOT, 3);
+                        g.entries.add(new Hit(id, 0, Map.of(), 3));
+                        groups.put(g.a + ":" + g.b + ":" + g.slot, g);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
     private static Group foundWho(BuilderTree.Slot who, List<String> toks, boolean[] covered, int at, Set<String> listed) {
         if (at >= toks.size() || covered[at] || STOP.contains(toks.get(at))) {
             return null;
@@ -3866,6 +3921,13 @@ public final class Apprentice {
             }
             if (s.id().equals("who") && !mobTrigger(form, out)) {
                 chosen.clear();
+            }
+            if (s.id().equals("abilities") && !pick.picks().getOrDefault(BuilderFights.SLOT, List.of()).isEmpty()
+                    && !chosen.contains(BuilderFights.ABILITY) && s.entry(BuilderFights.ABILITY) != null) {
+                chosen.add(BuilderFights.ABILITY);   // #445: a foe named ("fights zombies") is its "Fights…" move's
+            }
+            if (s.id().equals(BuilderFights.SLOT) && !out.getOrDefault("abilities", List.of()).contains(BuilderFights.ABILITY)) {
+                chosen.clear();   // #445: whom it fights is asked only after its "Fights…" move
             }
             chosen.removeIf(String::isEmpty);
             out.put(s.id(), chosen);

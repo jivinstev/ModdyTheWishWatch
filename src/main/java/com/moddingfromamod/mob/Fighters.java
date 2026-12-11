@@ -1,0 +1,67 @@
+package com.moddingfromamod.mob;
+
+import com.moddingfromamod.agent.AgentBridge;
+import com.moddingfromamod.vanilla.RigInstincts;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.RangedAttackMob;
+
+/**
+ * <b>Can this creature fight at all?</b> The "fights" ability's honest limit (#445): a cow has no attack, so told to
+ * fight it would stand there while the child was told it fights. Asked of the creature itself, by what the game says,
+ * never by a list of names.
+ */
+public final class Fighters {
+
+    private Fighters() {
+    }
+
+    /**
+     * Can {@code mob} attack anything? A creature this mod drives answers by its own instinct
+     * ({@link RigInstincts#fights}); any other mob by whether the game gave it an attack: an attack damage attribute,
+     * or a ranged attack (a snow golem, a llama).
+     */
+    public static boolean canAttack(Mob mob) {
+        Boolean driven = RigInstincts.fights(mob);
+        if (driven != null) {
+            return driven;
+        }
+        return mob instanceof RangedAttackMob || mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE);
+    }
+
+    /**
+     * Why the creature wearing {@code tag} cannot be told to fight, for the agent to tell the child the truth; null
+     * when it can, or when nothing wears the tag yet (it is made after the ability) or there is no world to ask.
+     */
+    public static String cannotFight(String tag) {
+        MinecraftServer srv = AgentBridge.serverOrNull();
+        if (srv == null || tag == null) {
+            return null;
+        }
+        java.util.function.Supplier<String> look = () -> {
+            for (ServerLevel level : srv.getAllLevels()) {
+                for (Entity e : level.getEntities().getAll()) {
+                    if (e instanceof Mob m && m.getTags().contains(tag) && !CreatureMatch.isRigInternal(m.getTags())) {
+                        return canAttack(m) ? null : said(m);
+                    }
+                }
+            }
+            return null;
+        };
+        try {
+            return srv.isSameThread() ? look.get() : AgentBridge.onServer(look::get);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static String said(Mob m) {
+        String name = m.getDisplayName().getString();
+        return "'" + name + "' has no way to attack (it is a gentle creature), so it cannot fight anything and "
+                + "nothing would happen. Tell him so honestly: a " + name + " cannot fight. If he wants a fight, give "
+                + "the order to a creature that can (a wolf, an iron golem, a monster), or make one.";
+    }
+}

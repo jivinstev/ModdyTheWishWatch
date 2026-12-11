@@ -62,6 +62,7 @@ OWN = {
     "ingredient": ["{b} from {w}", "{b} that needs {w}", "{b} made with {w}"],
     "what": ["{b} of {w}", "{b} {w}"],
     "who": ["{b} for {w}", "{b} {w}"],
+    "foe": ["{b} that {w}", "{b} and it {w}"],   # #445: its words carry the fight verb ("fights zombies")
     "material": ["{b} made of {w}", "{w} {b}", "{b} that is {w}"],
     "outside": ["{b} with {w}", "{b} and {w}", "{b} that has {w}"],
     "roof": ["{b} with {w}", "{b} and {w}", "{b} that has {w}"],

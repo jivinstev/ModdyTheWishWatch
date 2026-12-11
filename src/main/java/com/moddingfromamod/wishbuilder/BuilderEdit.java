@@ -117,6 +117,7 @@ public final class BuilderEdit {
         } catch (RuntimeException e) {
             return Result.no("the Builder cannot reopen it: " + e.getMessage());
         }
+        ops = withFightMove(ops, prior);
         List<Op> page = new ArrayList<>();
         List<Op> tune = new ArrayList<>();
         String name = null;
@@ -162,6 +163,23 @@ public final class BuilderEdit {
             spec = spec.withName(name);
         }
         return new Result(spec, null);
+    }
+
+    /**
+     * #445: whom it fights is asked only after its "Fights…" move, so a change that names a foe ("make it fight
+     * zombies") also turns that move on, the way a child must press it to reach the page.
+     */
+    static List<Op> withFightMove(List<Op> ops, BuilderSpec prior) {
+        boolean foe = ops.stream().anyMatch(o -> o.slot().equals(BuilderFights.SLOT) && o.verb() == Verb.SET);
+        boolean has = prior.powers().contains(BuilderFights.ABILITY)
+                || ops.stream().anyMatch(o -> o.verb() == Verb.ADD && o.value().equals(BuilderFights.ABILITY));
+        if (!foe || has) {
+            return ops;
+        }
+        List<Op> out = new ArrayList<>();
+        out.add(Op.add("abilities", BuilderFights.ABILITY));
+        out.addAll(ops);
+        return out;
     }
 
     /**
@@ -274,7 +292,7 @@ public final class BuilderEdit {
     /** Is {@code tile} on the page the flow is showing now? */
     private static boolean offered(BuilderFlow f, String tile) {
         try {
-            return f.page().tiles().stream().anyMatch(t -> t.id().equals(tile));
+            return f.page().tiles().stream().anyMatch(t -> t.id().equals(tile)) || f.offersFound(tile);
         } catch (RuntimeException e) {
             return false;
         }

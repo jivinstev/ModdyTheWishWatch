@@ -57,6 +57,7 @@ public final class BuilderPaths {
         row("creature/animal/mobsize", false, true, "a real farm animal is a real mob: nothing of it is kept to change");
         row("creature/animal/acts", false, false, "a real farm animal is a real mob: nothing of it is kept to change; how it acts is read when it is made");
         row("creature/ready/abilities", true, true, "");
+        row("creature/ready/foe", true, true, "");   // #445: whom "Fights…" fights
         row("creature/ready/count", false, false, "not on the make dialog since #103 (How strong took its place); said in typed words at make time (the Apprentice); how many to make is a new make, never a change of the ones he has");
         row("creature/ready/from", true, false, "a new make, not a change of his");
         row("creature/ready/mobsize", true, true, "");
@@ -95,6 +96,7 @@ public final class BuilderPaths {
         row("picture/ready/from", true, false, "a new make, not a change of his");
         row("picture/ready/scheme", true, true, "");
         row("ride/ready/abilities", true, true, "");
+        row("ride/ready/foe", true, true, "");
         row("ride/ready/from", true, false, "a new make, not a change of his");
         row("ride/ready/mobsize", true, true, "");
         row("ride/ready/parts", true, true, "");

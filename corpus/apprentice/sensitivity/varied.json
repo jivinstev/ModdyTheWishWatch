@@ -1,6 +1,11 @@
 {
  "about": "A third, INDEPENDENT set of modifier clauses for the same picks, written by a different model in a messy child's voice (#2006). NEVER mined for words: it is the tier to trust. The 'varied' tier of apprentice-sensitivity.py.",
  "phrases": {
+  "abilities=ability:fights": [
+   "that beats up all the zombies and creepers",
+   "and it goes smash on the bad guys",
+   "like a bodyguard that kills mobs for me"
+  ],
   "abilities=ability:fire_breath": [
    "that goes rawr and fire comes out",
    "and it spits hot flames like a lava",
@@ -574,6 +579,56 @@
    "three floors stacked up tall",
    "with a downstairs middle and top bit",
    "tall like three boxes on each other"
+  ],
+  "foe=foe:monsters": [
+   "that beats up all the bad mobs",
+   "and it smashes scary monsters at night",
+   "who protecs me from the monstrs"
+  ],
+  "foe=mob:minecraft:chicken": [
+   "that chases the chickens around and bonks them",
+   "and it attaks chikens like a fox does",
+   "who fights the clucky birds"
+  ],
+  "foe=mob:minecraft:cow": [
+   "that goes after the moo moos",
+   "and it battles cows in the field",
+   "who fights all the cows lol"
+  ],
+  "foe=mob:minecraft:creeper": [
+   "that kills the green exploding guys",
+   "and it fights creepers before they go boom",
+   "who stops the hissing creepers"
+  ],
+  "foe=mob:minecraft:pig": [
+   "that fights the pink oinky pigs",
+   "and it chases piggys and bonks em",
+   "who attacks pigs in the mud"
+  ],
+  "foe=mob:minecraft:rabbit": [
+   "that hunts the little hoppy bunnys",
+   "and it chases rabbits super fast",
+   "who fights the bunnies with long ears"
+  ],
+  "foe=mob:minecraft:sheep": [
+   "that fights the fluffy wool ones",
+   "and it attacks sheeps that go baa",
+   "who battles the sheep in the farm"
+  ],
+  "foe=mob:minecraft:skeleton": [
+   "that smashes the bony guys with bows",
+   "and it breaks skeletons into bones",
+   "who fights the skelitons that shoot arrows"
+  ],
+  "foe=mob:minecraft:spider": [
+   "that squishes the big creepy spiders",
+   "and it fights the red eye spiders",
+   "who beats up spidrs on the walls"
+  ],
+  "foe=mob:minecraft:zombie": [
+   "that fights the green walking dead guys",
+   "and it beats up zombies that go uuurgh",
+   "who kills all the zombeis at night"
   ],
   "frame=1": [
    "make it super tiny like one block",

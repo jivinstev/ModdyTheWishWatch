@@ -17,6 +17,9 @@
   },
   "motion": {
    "why": "How an event moves (11: rain, flood, quake, meteor…): what an event wish starts from, like `from`. The trained layer only fills a slot of a make the keywords already found, and an event make is only ever found through its motion words, which the keywords read even when loose ('cookies falling from the sky' is rain). Measured 2026-12-01: with no motion word, no event is offered at all ('a cookie disaster' is read as supplies), so a class here would have no wish to help."
+  },
+  "foe": {
+   "why": "Whom a creature's \"Fights...\" move fights (#445): read only right after a fight verb (\"fights zombies\", \"attacks the wither storm\"), so a creature named anywhere else in the wish is never taken for its foe. Its words are those phrases, which the keywords read exactly, and a mod's creature is read by name from the installed content (Apprentice.foundFoes). Unnamed it is Monsters, the page's first."
   }
  }
 }

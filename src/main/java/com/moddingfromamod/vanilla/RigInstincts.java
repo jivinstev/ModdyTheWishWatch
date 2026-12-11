@@ -82,6 +82,8 @@ public final class RigInstincts {
         /** A target it gave up on, and until when it leaves it alone. */
         UUID gaveUp;
         long gaveUpUntil;
+        /** Until when an order to fight ({@link #order}) holds: it fights its foe even if its species never fights. */
+        long orderedUntil = Long.MIN_VALUE / 2;
     }
 
     private static final Map<UUID, State> STATE = new ConcurrentHashMap<>();
@@ -128,11 +130,19 @@ public final class RigInstincts {
                 panicOnly = true;
             }
         }
+        if (PetBehaviours.cuedNow(carrier)) {
+            return;   // its arrival cue (coming to him with hearts) moves it now; its instincts wait
+        }
+        long now = level.getGameTime();
+        State ordered = realMob ? null : STATE.get(carrier.getUUID());
+        if (ordered != null && now < ordered.orderedUntil && !in.fights()) {
+            // told to fight (#445): a gentle creature goes for its foe and nothing else; it still never hunts him
+            in = new RigInstinct(false, true, false, false, false, in.leaps());
+        }
         if (in.isEmpty()) {
             return;
         }
         State st = STATE.computeIfAbsent(carrier.getUUID(), k -> new State());
-        long now = level.getGameTime();
         PetBehaviour pet = PetBehaviours.of(carrier);
         boolean friendly = Boolean.TRUE.equals(pet.friendly());
         boolean follows = Boolean.TRUE.equals(pet.follow());
@@ -262,7 +272,13 @@ public final class RigInstincts {
     /** Is it chasing or running right now? {@code PetBehaviours} does not follow while it is. */
     public static boolean busy(Mob carrier) {
         State st = STATE.get(carrier.getUUID());
-        return st != null && st.target != null;
+        if (st != null && st.target != null) {
+            return true;
+        }
+        // a real mob going for a creature it was told to fight (#445): its own AI chases; following waits for the fight
+        LivingEntity t = carrier.getTarget();
+        return t != null && t.isAlive() && !(t instanceof Player)
+                && carrier.getTags().contains(com.moddingfromamod.mob.FightOrder.FIGHTER_TAG);
     }
 
     /** Who it is hunting, for a test. */
@@ -273,6 +289,50 @@ public final class RigInstincts {
 
     public static void forget(UUID carrier) {
         STATE.remove(carrier);
+    }
+
+    // ── an order to fight ("fights", #445) ─────────────────────────────────────────────────────
+
+    /**
+     * <b>Can this wished creature fight at all, if it is told to?</b> For a creature on a rig: whether its species
+     * lands a hit (the hit this class lands for it); null for anything else, whose own AI decides.
+     */
+    public static Boolean fights(Mob mob) {
+        if (mob == null || !mob.getTags().contains(DisplayRig.RIG_TAG)) {
+            return null;
+        }
+        if (RigAbilities.ownerOf(mob) != null) {
+            return true;   // a summoned helper always fights beside its summoner
+        }
+        Species sp = DisplayRig.speciesOn(mob);
+        // told to fight, any creature with a hit fights (a friendly one too: it only gains a foe); one with none cannot
+        return sp == null ? null : RigInstinct.hit(sp.damage()) > 0;
+    }
+
+    /** How long one order holds (ticks): longer than the two seconds between orders, so it never lapses between them. */
+    static final int ORDER_HOLD = 100;
+
+    /**
+     * <b>An order to go for {@code foe}</b>, as if it had just hurt this creature: it hits back the way a fighter
+     * does, and a wished creature whose species never fights fights this foe while the orders keep coming (only this
+     * foe: it hunts nothing new). Only for a creature this class drives; false otherwise.
+     */
+    public static boolean order(Mob carrier, LivingEntity foe) {
+        if (carrier == null || foe == null || carrier == foe
+                || !(VanillaRigAnimator.isDriving(carrier) || com.moddingfromamod.mob.RealMobBehaviours.isDriven(carrier))) {
+            return false;
+        }
+        State st = STATE.computeIfAbsent(carrier.getUUID(), k -> new State());
+        long now = carrier.level().getGameTime();
+        st.hurtBy = foe.getUUID();
+        st.hurtAt = now;
+        st.target = foe.getUUID();
+        st.orderedUntil = now + ORDER_HOLD;
+        if (foe.getUUID().equals(st.gaveUp)) {
+            st.gaveUp = null;   // a fresh order is another go: it gave up only while something else held it back
+        }
+        st.chasing = null;
+        return true;
     }
 
     // ── hunting ────────────────────────────────────────────────────────────────────────────────

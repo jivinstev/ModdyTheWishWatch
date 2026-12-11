@@ -83,6 +83,8 @@ final class TrustCue extends Reveals.Anim {
         int at = Math.max(clock, lastStart + TrustPlan.QUEUE_GAP);
         lastStart = at;
         movers.add(new Mover(mob, at, TrustPlan.hearts(movers.size())));
+        // from now its cue is part of its arrival: what waits for it (a fight's charge) plays when the cue is over
+        ArrivalCues.cueStarts(mob, at - clock + TrustPlan.MAX_TICKS + 60);
         return true;
     }
 
@@ -159,6 +161,7 @@ final class TrustCue extends Reveals.Anim {
             m.size = TrustPlan.size(m.width, m.height);
             m.stop = TrustPlan.stopDistance(m.width);
             PetBehaviours.cued(mob, true);
+            ArrivalCues.cueStarts(mob, TrustPlan.MAX_TICKS + 20);   // what waits for it (a fight's charge) plays after
             mob.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, TrustPlan.MAX_TICKS + 20, 255, false, false));
             face(mob, him);
             Fx.particles(level, ParticleTypes.END_ROD, mob.getX(), mob.getY() + TrustPlan.headHeight(m.height), mob.getZ(),
@@ -278,7 +281,13 @@ final class TrustCue extends Reveals.Anim {
             if (r != null && r.getAmplifier() == 255 && !r.isVisible()) {
                 m.mob.removeEffect(MobEffects.RESISTANCE);
             }
+            // its hold is over with the cue: the cue's own Slowness goes too, so what comes next moves at once
+            MobEffectInstance s = m.mob.getEffect(MobEffects.SLOWNESS);
+            if (s != null && s.getAmplifier() == 6 && !s.isVisible()) {
+                m.mob.removeEffect(MobEffects.SLOWNESS);
+            }
         }
+        ArrivalCues.cueDone(m.mob);
     }
 
     /** What to call it on his action bar: the name he gave it, a Moddy creature's own name, else its kind's name. */
