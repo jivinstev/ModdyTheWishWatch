@@ -6,7 +6,7 @@
  "vocabSha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
  "dim": 384,
  "classes": [
-  "abilities=ability:fights_monsters",
+  "abilities=ability:fights",
   "abilities=ability:fire_breath",
   "abilities=ability:flower_trail",
   "abilities=ability:frost_breath",
@@ -434,7 +434,7 @@
  ],
  "threshold": 0.7,
  "trained": "2026-12-10",
- "tree": "bebdb2c363f1",
+ "tree": "dcd75ba5728f",
  "examples": 131943,
  "perPick": 300,
  "perPickMore": {
@@ -466,15 +466,15 @@
  "ignoredExamples": 70336,
  "falsePositives": {
   "unseenTrainingSide": {
-   "0.2": 0.0944,
-   "0.3": 0.0828,
-   "0.4": 0.0661,
-   "0.5": 0.0552,
-   "0.6": 0.034,
+   "0.2": 0.0911,
+   "0.3": 0.0809,
+   "0.4": 0.0655,
+   "0.5": 0.0539,
+   "0.6": 0.0347,
    "0.7": 0.025
   },
-  "heldOutNegatives": 0.0358
+  "heldOutNegatives": 0.0326
  },
- "binSha256": "1e551451df83d686c14fb716ffd930310dde0dc17892b212180873c2783cebfb",
- "inputs": "1e2766d1e8f4d21ecae1666f622c2db2c4d485520f41a72332a6e7fa50616784"
+ "binSha256": "6757f50ed048251e7b9e8d3da9934128606db7739ee9103e6991079044e420be",
+ "inputs": "8e9c2ee6231b10d37c6fbaf5e2b4b98f61f4ae5c8ebdbeac84347c48544eca76"
 }
