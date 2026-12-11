@@ -56,6 +56,8 @@ public final class BuilderPaths {
         row("creature/animal/from", false, false, "a real creature (a farm animal, or any installed one found by name, #376) is a real mob: nothing of it is kept to change");
         row("creature/animal/mobsize", false, true, "a real farm animal is a real mob: nothing of it is kept to change");
         row("creature/animal/acts", false, false, "a real farm animal is a real mob: nothing of it is kept to change; how it acts is read when it is made");
+        row("creature/animal/foe", false, true, "a real mob is not kept to change; whom one already here fights is a "
+                + "change of that creature (#452: the Builder's \"A creature near me\" and typed \"make that golem fight…\")");
         row("creature/ready/abilities", true, true, "");
         row("creature/ready/foe", true, true, "");   // #445: whom "Fights…" fights
         row("creature/ready/count", false, false, "not on the make dialog since #103 (How strong took its place); said in typed words at make time (the Apprentice); how many to make is a new make, never a change of the ones he has");

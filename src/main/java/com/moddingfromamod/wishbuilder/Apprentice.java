@@ -2362,8 +2362,12 @@ public final class Apprentice {
             kept.add(Integer.parseInt(n[1]));
         }
         // "a giant skeleton" is a skeleton at Giant; "wolves that are my friends" are friendly
-        for (String slot : mob ? List.of("mobsize", BuilderActs.SLOT) : List.<String>of()) {
+        for (String slot : mob ? List.of("mobsize", BuilderActs.SLOT, BuilderFights.SLOT) : List.<String>of()) {   // #452: its foe
             Found size = foundSize(toks, slot);
+            if (size != null && slot.equals(BuilderFights.SLOT) && !(FIGHT_VERBS.contains(toks.get(size.a()))
+                    || toks.get(size.a()).equals("goes"))) {
+                size = null;   // #452: a foe is read only after a fight verb ("a sickly zombie" is no foe)
+            }
             if (size != null) {
                 picks.put(slot, List.of(size.ref().entry()));
                 for (int j = size.a(); j < size.b(); j++) {
@@ -3926,8 +3930,10 @@ public final class Apprentice {
                     && !chosen.contains(BuilderFights.ABILITY) && s.entry(BuilderFights.ABILITY) != null) {
                 chosen.add(BuilderFights.ABILITY);   // #445: a foe named ("fights zombies") is its "Fights…" move's
             }
-            if (s.id().equals(BuilderFights.SLOT) && !out.getOrDefault("abilities", List.of()).contains(BuilderFights.ABILITY)) {
-                chosen.clear();   // #445: whom it fights is asked only after its "Fights…" move
+            if (s.id().equals(BuilderFights.SLOT) && form.slot("abilities") != null
+                    && !out.getOrDefault("abilities", List.of()).contains(BuilderFights.ABILITY)) {
+                chosen.clear();   // #445: whom it fights is asked only after its "Fights…" move (#452: a game mob's
+                                  // form has no moves slot: its foe IS the move)
             }
             chosen.removeIf(String::isEmpty);
             out.put(s.id(), chosen);
@@ -4068,6 +4074,11 @@ public final class Apprentice {
         }
         List<String> out = new ArrayList<>();
         Map<String, List<String>> full = filled(tree, pick).picks();
+        // #452: a game mob is set on a foe, or made a guard, only where it can fight (a cow cannot)
+        if (pick.form().equals("animal") && (!pick.first(BuilderFights.SLOT).isEmpty()
+                || BuilderActs.fights(pick.first(BuilderActs.SLOT))) && !BuilderFlow.canFight(Catalogue.bare(pick.first("from")))) {
+            out.add(BuilderFights.SLOT + ": a " + Catalogue.bare(pick.first("from")) + " cannot fight");
+        }
         for (String sid : pick.picks().keySet()) {
             if (form.slot(sid) == null) {
                 out.add(sid + ": this form has no such slot");

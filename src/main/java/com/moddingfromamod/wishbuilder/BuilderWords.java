@@ -18,6 +18,9 @@ public final class BuilderWords {
 
     /** Said when Make is pressed. */
     public static String making(BuilderSpec spec, boolean edit) {
+        if (BuilderInWorld.is(spec)) {
+            return BuilderInWorld.making(spec);   // #452: "Telling the wolf to guard you..."
+        }
         if (spec.kind() == BuilderSpec.Kind.GO_TO) {
             return "Finding " + BuilderGoTo.said(spec.from()) + "...";   // A7: "Finding a jungle..."
         }
@@ -32,6 +35,9 @@ public final class BuilderWords {
 
     /** Said when it has arrived. */
     public static String ready(BuilderSpec spec) {
+        if (BuilderInWorld.is(spec)) {
+            return BuilderInWorld.ready(spec);   // #452
+        }
         return switch (spec.kind()) {
             case EVENT -> eventWords(spec);
             case RULE -> "Your " + thing(spec) + " is on!";
@@ -44,6 +50,9 @@ public final class BuilderWords {
 
     /** Said when it could not be made. */
     public static String failed(BuilderSpec spec) {
+        if (BuilderInWorld.is(spec)) {
+            return BuilderInWorld.failed(spec);   // #452
+        }
         if (spec.kind() == BuilderSpec.Kind.EVENT) {
             return "That one didn't happen this time: " + eventWords(spec);
         }
@@ -61,6 +70,9 @@ public final class BuilderWords {
      * thing that is his, as {@link #failed} says it; an event or supplies are "That one" and "Those supplies".
      */
     public static String subject(BuilderSpec spec) {
+        if (BuilderInWorld.is(spec)) {
+            return "That creature";   // #452: not his
+        }
         if (spec.kind() == BuilderSpec.Kind.EVENT) {
             return "That one";
         }
@@ -75,6 +87,9 @@ public final class BuilderWords {
 
     /** The plan's one step, as a wish's plan reads ("make a Cozy House"). */
     public static String step(BuilderSpec spec, boolean edit) {
+        if (BuilderInWorld.is(spec)) {
+            return BuilderInWorld.step(spec);   // #452: "tell the wolf to guard him"
+        }
         String what = spec.kind() == BuilderSpec.Kind.EVENT ? eventWords(spec) : thing(spec);
         if (spec.kind() == BuilderSpec.Kind.SUPPLIES) {
             return "give him " + what;   //

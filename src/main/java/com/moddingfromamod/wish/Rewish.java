@@ -65,6 +65,11 @@ public final class Rewish {
         forTest = on;
     }
 
+    /** Test seam: back to the knob. */
+    public static void resetForTest() {
+        forTest = null;
+    }
+
     static RewishReader reader(BuilderAllowlist allow) {
         return READERS.computeIfAbsent(allow, a -> new RewishReader(BuilderTree.of(a, LibraryPresets.SHIPPED)));
     }
@@ -114,7 +119,7 @@ public final class Rewish {
         return com.moddingfromamod.marshal.LocalOnly.during(() -> {
             Reading r = reading(p, text, source, hint);
             return r != null && on() && (r.answer().band() == RewishReader.Band.SURE
-                    || r.answer().band() == RewishReader.Band.CLOSE);
+                    || r.answer().band() == RewishReader.Band.CLOSE || worldOrder(p, text) != null);
         });
     }
 
@@ -184,6 +189,13 @@ public final class Rewish {
         String outcome = !on() ? "passed"
                 : a.band() == RewishReader.Band.SURE ? act(p, text, settings, a, mine)
                 : a.band() == RewishReader.Band.CLOSE ? offer(p, text, settings, a, mine, crafter) : "passed";
+        if (outcome.equals("passed") && on()) {
+            // #452: "make that golem fight the zombies": a creature already here, not one of his kept makes
+            WorldOrder w = worldOrder(p, text);
+            if (w != null) {
+                outcome = order(p, settings, w);
+            }
+        }
         if (outcome.equals("passed") && crafter && a.intent() == RewishReader.Intent.EDIT && a.label() != null) {
             // A Crafter has no Magician to pass it to, and his words were never a NEW make: say what he can do.
             p.sendSystemMessage(Component.literal(a.band() == RewishReader.Band.NOTHING ? CANT : CHANGE_IT_HERE)
@@ -193,6 +205,107 @@ public final class Rewish {
         com.moddingfromamod.agent.ActionLog.rewish(p.getUUID().toString(), a.intent().name(), a.band().name(), a.verb(),
                 a.ops().stream().map(BuilderEdit.Op::slot).toList(), outcome);
         return !outcome.equals("passed");
+    }
+
+    /**
+     * #452: typed words that tell a creature already in the world what to do ({@link
+     * com.moddingfromamod.wishbuilder.CreatureOrders}), with the creature they mean found near him: by its name first
+     * ("Goliath"), then by what it is ("that golem"), his own first, nearest first, within the Builder's "Creatures near
+     * me" reach. {@code spec} is the Builder's own change of it ({@link com.moddingfromamod.wishbuilder.BuilderInWorld}),
+     * or {@code refusal} is what he is told instead (another player's creature, a player as the foe, a creature that
+     * cannot fight). Null when the words are no such order, or name no creature here (they go on as typed), or name a
+     * sculpted creature of his own (its design is the re-wish reader's).
+     */
+    record WorldOrder(net.minecraft.world.entity.LivingEntity creature, com.moddingfromamod.wishbuilder.BuilderSpec spec,
+                      String refusal) {
+    }
+
+    static WorldOrder worldOrder(ServerPlayer p, String text) {
+        var o = com.moddingfromamod.wishbuilder.CreatureOrders.read(text);
+        if (o == null) {
+            return null;
+        }
+        var near = com.moddingfromamod.place.PlaceFinder.creaturesNear(p,
+                com.moddingfromamod.wishbuilder.GoToServer.NEARBY_REACH);
+        List<net.minecraft.world.entity.LivingEntity> named = new ArrayList<>();
+        List<net.minecraft.world.entity.LivingEntity> kinds = new ArrayList<>();
+        for (var e : near) {
+            if (e.hasCustomName() && e.getCustomName() != null
+                    && com.moddingfromamod.agent.tools.ModifyMobTool.namedAs(e.getCustomName().getString(), o.who())) {
+                named.add(e);
+            } else if (com.moddingfromamod.mob.Creatures.matches(e, o.who())) {
+                kinds.add(e);
+            }
+        }
+        List<net.minecraft.world.entity.LivingEntity> found = named.isEmpty() ? kinds : named;
+        if (found.isEmpty()) {
+            return null;
+        }
+        found = com.moddingfromamod.mob.Creatures.hisFirst(found, p.getUUID().toString());
+        var e = found.get(0);
+        String name = com.moddingfromamod.wishbuilder.GoToServer.kindName(e).toLowerCase(java.util.Locale.ROOT);
+        boolean others = com.moddingfromamod.mob.Whose.of(e, p.getUUID());
+        if (com.moddingfromamod.mob.Creatures.isCreature(e) && !others) {
+            return null;   // his own sculpted creature: changed by its design, the re-wish reader's way
+        }
+        if (others) {
+            return new WorldOrder(e, null, com.moddingfromamod.mob.Whose.said(name));
+        }
+        boolean fights = !o.foe().isEmpty();
+        if ((fights || com.moddingfromamod.wishbuilder.BuilderActs.fights(o.act()))
+                && e instanceof net.minecraft.world.entity.Mob m && com.moddingfromamod.mob.Fighters.cannotFight(m) != null) {
+            return new WorldOrder(e, null, "A " + name + " can't fight anything.");
+        }
+        Map<String, String> opts = new java.util.LinkedHashMap<>();
+        if (!o.act().isEmpty()) {
+            opts.put(com.moddingfromamod.wishbuilder.BuilderActs.SLOT, o.act());
+        }
+        if (fights) {
+            var foes = com.moddingfromamod.agent.tools.ApplyEffectTool.fightFoes(o.foe());
+            if (!foes.ok()) {
+                return new WorldOrder(e, null, com.moddingfromamod.datapack.EffectVictims.PLAYERS.contains(o.foe())
+                        || foes.refusal().contains("never set on a player") ? "Moddy never sets a creature on a player."
+                        : "Moddy doesn't know a creature called '" + o.foe() + "'.");
+            }
+            String foe;
+            if (foes.words().equals("monsters")) {
+                foe = com.moddingfromamod.wishbuilder.BuilderFights.MONSTERS;
+            } else {
+                String id = com.moddingfromamod.agent.tools.ApplyEffectTool.fightMobId(o.foe());
+                if (id == null) {
+                    return new WorldOrder(e, null, "Moddy doesn't know a creature called '" + o.foe() + "'.");
+                }
+                foe = "mob:" + id;
+            }
+            opts.put(com.moddingfromamod.wishbuilder.BuilderFights.OPT, foe);
+        }
+        opts.put(com.moddingfromamod.wishbuilder.BuilderInWorld.UUID, e.getUUID().toString());
+        String kind = com.moddingfromamod.mob.Creatures.kindId(e);
+        var spec = new com.moddingfromamod.wishbuilder.BuilderSpec(com.moddingfromamod.wishbuilder.BuilderSpec.CURRENT,
+                com.moddingfromamod.wishbuilder.BuilderSpec.Kind.CREATURE,
+                com.moddingfromamod.wishbuilder.BuilderGoTo.NEARBY + kind, "", 2,
+                fights ? List.of(com.moddingfromamod.wishbuilder.BuilderFights.ABILITY) : List.of(), "", 1, "",
+                e.hasCustomName() && e.getCustomName() != null ? e.getCustomName().getString() : "", opts);
+        return new WorldOrder(e, spec, null);
+    }
+
+    /** Carry out a world order: the Builder's own make of the change, or his answer when it is refused. */
+    private static String order(ServerPlayer p, BuilderSettings settings, WorldOrder w) {
+        if (w.refusal() != null) {
+            p.sendSystemMessage(Component.literal(w.refusal()).withStyle(ChatFormatting.AQUA));
+            return "world:refused";
+        }
+        p.sendSystemMessage(Component.literal("✨ " + com.moddingfromamod.wishbuilder.BuilderWords.making(w.spec(), false))
+                .withStyle(ChatFormatting.AQUA));
+        BuilderMake.make(p, w.spec(), settings.allow(), null, false).thenAccept(r -> {
+            if (r.outcome() == BuilderMake.Outcome.REFUSED || r.outcome() == BuilderMake.Outcome.BUSY
+                    || r.outcome() == BuilderMake.Outcome.BANK_EMPTY || r.outcome() == BuilderMake.Outcome.NOT_HERE) {
+                p.getServer().execute(() -> p.sendSystemMessage(Component.literal(
+                        r.outcome() == BuilderMake.Outcome.REFUSED && !r.detail().isBlank() ? r.detail() : why(r))));
+            }
+        });
+        return "world:" + (w.spec().opt(com.moddingfromamod.wishbuilder.BuilderActs.SLOT).isEmpty() ? "fights"
+                : w.spec().opt(com.moddingfromamod.wishbuilder.BuilderActs.SLOT));
     }
 
     /** Do the SURE answer the instant way; "passed" when there is no such way for this thing (it goes on as typed). */

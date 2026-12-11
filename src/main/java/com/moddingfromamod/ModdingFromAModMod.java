@@ -62,6 +62,8 @@ public class ModdingFromAModMod {
         // ── Registration (mod bus) ────────────────────────────────────────────
         com.moddingfromamod.content.Found.use(com.moddingfromamod.content.ContentIndexes::live);
         com.moddingfromamod.content.Found.useFacts(com.moddingfromamod.content.ContentIndexes::facts);   // #399
+        // #452: the Builder offers Guard and "Fights…" only to a kind of mob that can attack, by the game's own answer
+        com.moddingfromamod.wishbuilder.BuilderFlow.fightersFrom(com.moddingfromamod.mob.Fighters::canKind);
         com.moddingfromamod.mob.SpawnBudget.useGameBoss(com.moddingfromamod.mob.GameBosses::isBoss);   // #379: a mod's boss is one
         ModItems.register(modEventBus);
         // The GameTest harness (GameTests, per-test timings, the behaviour exercise) when this build carries it; a shipped

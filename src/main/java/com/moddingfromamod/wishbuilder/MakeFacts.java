@@ -400,7 +400,7 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
             default -> {
             }
         }
-        boolean realMob = creature && Catalogue.prefix(spec.from()).equals("mob");
+        boolean realMob = creature && BuilderLowering.inWorld(spec);   // #452: a game mob, new or already here
         for (String id : BuilderLowering.ids(spec)) {
             idTags(a, k, id, realMob && id.equals(spec.from()));
         }
@@ -422,6 +422,9 @@ public record MakeFacts(String kind, Map<String, Double> numbers, Set<String> ta
             if (!BuilderFlow.FARM_ANIMALS.contains(mob) && (acts.isEmpty() || acts.equals(BuilderActs.GAME))) {
                 a.tags.add(HOSTILE);
                 a.tags.add(FIGHTS);
+            }
+            if (BuilderActs.fights(acts) || spec.powers().contains(BuilderFights.ABILITY)) {
+                a.tags.add(FIGHTS);   // #452: a guard, or "Fights…", goes for other creatures
             }
             // #178: a real mob made stronger or faster states the numbers it is made at, the same reading its lowering
             // summons (BuilderRealMobs), so a world's limits see it (a plain mob: none, as before)

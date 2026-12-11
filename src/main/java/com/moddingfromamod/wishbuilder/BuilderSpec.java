@@ -134,6 +134,13 @@ public record BuilderSpec(int version, Kind kind, String from, String scheme, in
         return new BuilderSpec(version, kind, from, scheme, size, powers, temper, count, at, newName, opts);
     }
 
+    /** This spec with one more opt (or that opt changed). */
+    public BuilderSpec withOpt(String key, String value) {
+        java.util.Map<String, String> more = new java.util.LinkedHashMap<>(opts);
+        more.put(key, value);
+        return new BuilderSpec(version, kind, from, scheme, size, powers, temper, count, at, name, more);
+    }
+
     public String opt(String key) {
         return opts.getOrDefault(key, "");
     }

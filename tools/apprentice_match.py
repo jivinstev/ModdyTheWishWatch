@@ -1975,8 +1975,10 @@ def _found_pick(tree, toks, h, kept, said, others=()):
         if n:
             pick["picks"]["count"] = [n]
             kept.add(at)
-        for slot in ("mobsize", "acts"):   # "a giant skeleton" "wolves that are my friends"
+        for slot in ("mobsize", "acts", A.FOE_SLOT):   # "a giant skeleton" "wolves that are my friends", #452 its foe
             got_ = _found_size(tree, toks, slot)
+            if got_ and slot == A.FOE_SLOT and not (toks[got_[1]] in FIGHT_VERBS or toks[got_[1]] == "goes"):
+                got_ = None                      # #452: a foe only after a fight verb ("a sickly zombie" is no foe)
             if got_:
                 pick["picks"][slot] = [got_[0]]
                 kept |= set(range(got_[1], got_[2]))
