@@ -152,6 +152,7 @@ public final class BuilderSnackGameTest {
             return "the make did not settle DONE: " + (w == null ? "no wish" : w.status() + " " + w.result());
         }
         BlockPos[] lever = {null};
+        BuilderAbilityGameTest.awaitHandoffs(server, child);
         BlockPos floor = onServer(server, () -> {
             ItemStack machine = takeExact(child, MACHINE);
             if (machine == null) {

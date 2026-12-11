@@ -90,6 +90,7 @@ public final class BuilderItemSchemeGameTest {
                     if (made.outcome() != BuilderMake.Outcome.MADE && made.outcome() != BuilderMake.Outcome.PARTIAL) {
                         r = "not made: " + made.outcome() + " " + made.detail();
                     } else {
+                        BuilderAbilityGameTest.awaitHandoffs(server, p);
                         r = onServer(server, () -> {
                             ItemStack s = take(p, c.name());
                             String got = s == null ? null : BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
