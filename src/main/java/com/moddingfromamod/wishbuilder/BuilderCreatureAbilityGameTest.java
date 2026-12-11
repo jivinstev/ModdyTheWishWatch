@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -52,9 +53,8 @@ public final class BuilderCreatureAbilityGameTest {
         List<String> wrong = java.util.Collections.synchronizedList(new ArrayList<>());
         List<String> results = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean[] done = {false};
+        NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             try {
                 for (BuilderAbilities.Ability a : BuilderAbilities.ALL) {
                     String r = runOne(helper, server, p, a);
@@ -67,7 +67,6 @@ public final class BuilderCreatureAbilityGameTest {
             } catch (Throwable e) {
                 wrong.add("threw: " + e);
             } finally {
-                BuilderMake.riseMillis = rise;
                 done[0] = true;
             }
         }, "builder-moves-gt");

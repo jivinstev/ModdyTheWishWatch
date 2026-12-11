@@ -5,6 +5,7 @@ import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.agent.McpProtocol;
 import com.moddingfromamod.agent.McpSessions;
 import com.moddingfromamod.agent.WishAgent;
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import java.util.ArrayList;
@@ -59,9 +60,7 @@ public class BuilderEditGameTest {
         var who = BuilderMake.Who.of(child);
         var server = helper.getLevel().getServer();
         String owner = child.getUUID().toString();
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
-        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        NoRiseForTest.forPlayer(helper, child);
         BuilderSpec cat = BuilderSpec.read(JsonParser.parseString(
                 "{\"builder\":1,\"kind\":\"creature\",\"from\":\"preset:species/cat\",\"size\":2,\"name\":\"Opsy\"}")
                 .getAsJsonObject());
@@ -126,9 +125,7 @@ public class BuilderEditGameTest {
         com.moddingfromamod.testing.MockPlayerNetwork.actingChildFor(helper, child);
         var who = BuilderMake.Who.of(child);
         var server = helper.getLevel().getServer();
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
-        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        NoRiseForTest.forPlayer(helper, child);
         BuilderSpec pet = BuilderSpec.read(JsonParser.parseString("{\"builder\":1,\"kind\":\"creature\","
                 + "\"from\":\"preset:species/cat\",\"temper\":\"pet\",\"count\":2,\"name\":\"Taggy the Cat\"}").getAsJsonObject());
         BuilderSpec stay = BuilderSpec.read(JsonParser.parseString("{\"builder\":1,\"kind\":\"creature\","
@@ -181,13 +178,11 @@ public class BuilderEditGameTest {
         com.moddingfromamod.testing.MockPlayerNetwork.actingChildFor(helper, child);
         var who = BuilderMake.Who.of(child);
         var server = helper.getLevel().getServer();
-        long rise = BuilderMake.riseMillis;
         boolean card = BuilderMake.takeCard;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, child);
         BuilderMake.takeCard = false;
         com.moddingfromamod.wish.NextWish.forget(child.getUUID());
         com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
             com.moddingfromamod.wish.NextWish.forget(child.getUUID());
             com.moddingfromamod.wish.NextWish.randomForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
@@ -244,12 +239,10 @@ public class BuilderEditGameTest {
         com.moddingfromamod.testing.MockPlayerNetwork.actingChildFor(helper, child);
         var who = BuilderMake.Who.of(child);
         var server = helper.getLevel().getServer();
-        long rise = BuilderMake.riseMillis;
         boolean card = BuilderMake.takeCard;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, child);
         BuilderMake.takeCard = false;
         com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
             com.moddingfromamod.wish.NextWish.forget(child.getUUID());
         });
@@ -308,9 +301,7 @@ public class BuilderEditGameTest {
         var who = BuilderMake.Who.of(child);
         var server = helper.getLevel().getServer();
         String owner = child.getUUID().toString();
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
-        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        NoRiseForTest.forPlayer(helper, child);
         java.util.Map<String, String> ids = new java.util.concurrent.ConcurrentHashMap<>();
         BuilderMakeGameTest.takeDownWhenDone(helper, () -> ids.containsKey("building") ? List.of(ids.get("building")) : List.of());
         String[][] cases = {
@@ -391,9 +382,7 @@ public class BuilderEditGameTest {
         var who = BuilderMake.Who.of(child);
         var server = helper.getLevel().getServer();
         String owner = child.getUUID().toString();
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
-        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        NoRiseForTest.forPlayer(helper, child);
         BuilderSpec cat = BuilderSpec.read(JsonParser.parseString("{\"builder\":1,\"kind\":\"creature\","
                 + "\"from\":\"preset:species/cat\",\"powers\":[\"power:glowing\"],\"name\":\"Wizzy\"}").getAsJsonObject());
         AtomicReference<String> id = new AtomicReference<>();

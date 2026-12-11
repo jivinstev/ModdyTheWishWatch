@@ -24,9 +24,9 @@ class FanfareTimingTest {
     void aServedWishIsTheApprenticesAndRisesInHisTime() {
         // owner 2026-12-10: a served wish draws the Apprentice's snap, so it waits his 1 s, as a make does
         assertEquals(FanfareTiming.APPRENTICE_RISE, FanfareTiming.rise(false, true));
-        assertEquals(FanfareTiming.makeRiseMillis(-1, true), FanfareTiming.rise(false, true) * 50L,
+        assertEquals(FanfareTiming.makeRiseMillis(true), FanfareTiming.rise(false, true) * 50L,
                 "a served wish and a Builder or Apprentice make rise alike");
-        assertEquals(FanfareTiming.makeRiseMillis(-1, false), FanfareTiming.rise(false, false) * 50L,
+        assertEquals(FanfareTiming.makeRiseMillis(false), FanfareTiming.rise(false, false) * 50L,
                 "and alike under the kill switch");
         assertTrue(FanfareTiming.rise(true, true) <= FanfareTiming.rise(false, true), "a second tap is never slower");
         float last = -1;
@@ -91,9 +91,8 @@ class FanfareTimingTest {
 
     @Test
     void anApprenticeMakeRisesInAboutASecondAndTheClassicPillarKeepsItsThreeBeats() {
-        assertEquals(1000, FanfareTiming.makeRiseMillis(-1, true), "the evolved pillar: the Apprentice's quick look");
-        assertEquals(FanfareTiming.FULL_RISE * 50L, FanfareTiming.makeRiseMillis(-1, false), "the kill switch: as before");
-        assertEquals(0, FanfareTiming.makeRiseMillis(0, true), "a test's own setting wins");
+        assertEquals(1000, FanfareTiming.makeRiseMillis(true), "the evolved pillar: the Apprentice's quick look");
+        assertEquals(FanfareTiming.FULL_RISE * 50L, FanfareTiming.makeRiseMillis(false), "the kill switch: as before");
         org.junit.jupiter.api.Assertions.assertTrue(
                 FanfareTiming.APPRENTICE_RISE * 50L > PillarLook.snapRingTick(PillarLook.APP_RINGS - 1) * 50L,
                 "the make waits until his three rings are on");

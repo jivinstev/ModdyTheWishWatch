@@ -12,6 +12,7 @@ import static com.moddingfromamod.wishbuilder.BuilderAbilityGameTest.use;
 
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import com.moddingfromamod.ui.MenuKit;
@@ -63,10 +64,7 @@ public final class BuilderSnackGameTest {
         }
         String before = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;   // the pillar's rise is BuilderMakeGameTest's; this test is about the machine
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             if (before == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {
@@ -74,6 +72,7 @@ public final class BuilderSnackGameTest {
             }
         });
         ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtsnack");
+        NoRiseForTest.forPlayer(helper, child);
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         child.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, child);

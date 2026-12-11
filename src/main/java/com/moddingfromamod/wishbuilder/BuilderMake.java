@@ -104,12 +104,36 @@ public final class BuilderMake {
     }
 
     /**
-     * How long the pillar stands before the make's first tool runs, in ms; below zero (the default) means "by the
-     * pillar in force" ({@link com.moddingfromamod.wish.reveal.FanfareTiming#makeRiseMillis}: about 1 s for the
-     * Apprentice's quick snap, the classic three beats with the kill switch). A test that is not about the look sets 0
-     * for its own run and puts it back.
+     * The players whose makes skip the pillar's rise (a test that is not about the look). Every other make stands its
+     * pillar for {@link com.moddingfromamod.wish.reveal.FanfareTiming#makeRiseMillis} first: about 1 s for the
+     * Apprentice's quick snap, the classic three beats with the kill switch. PER PLAYER, never a global: this was one
+     * process-wide number that each test saved, set to 0 and put back; two tests that overlapped restored each
+     * other's 0, the rise stayed off for the rest of the run, and every later reveal test waited out its timeout.
+     * A GameTest registers its own players through {@code testing/NoRiseForTest}, which takes them out again when the
+     * test ends.
      */
-    public static volatile long riseMillis = -1;
+    private static final Set<UUID> NO_RISE = ConcurrentHashMap.newKeySet();
+
+    /** This player's makes skip the pillar's rise, until {@link #riseAgainForTest}. */
+    public static void noRiseForTest(UUID player) {
+        NO_RISE.add(player);
+    }
+
+    /** This player's makes stand the pillar's rise again (the default). */
+    public static void riseAgainForTest(UUID player) {
+        NO_RISE.remove(player);
+    }
+
+    /** Does this player's make skip the rise? (A test's failure message names it.) */
+    public static boolean skipsRise(UUID player) {
+        return NO_RISE.contains(player);
+    }
+
+    /** The rise before this player's make, in ms: 0 when he is registered to skip it, else the pillar's own. */
+    public static long riseMillisFor(UUID player) {
+        return NO_RISE.contains(player) ? 0
+                : com.moddingfromamod.wish.reveal.FanfareTiming.makeRiseMillis(com.moddingfromamod.wish.reveal.PillarLook.evolved());
+    }
 
     /**
      * What happened. {@code calls} is each tool called, in order, with {@code !} after a refused one;
@@ -754,8 +778,7 @@ public final class BuilderMake {
         // so no pillar, and a picture aimed at a lake was built on its bed), the sparkles' focus there, and its own
         // bar. The pillar (WishOrbs) follows from the anchor; the reveal (Reveals) from the making tools, as for any wish.
         ServerPlayer wisher = server.getPlayerList().getPlayer(who);
-        final long rise = wisher == null ? 0 : com.moddingfromamod.wish.reveal.FanfareTiming.makeRiseMillis(riseMillis,
-                com.moddingfromamod.wish.reveal.PillarLook.evolved());
+        final long rise = wisher == null ? 0 : riseMillisFor(who);
         if (wisher != null) {
             net.minecraft.core.BlockPos aim = com.moddingfromamod.wish.WishAimer.lockAtWishTime(wisher, run, wish.shortId());
             WishProgress.defaultAnchor(wisher, aim);

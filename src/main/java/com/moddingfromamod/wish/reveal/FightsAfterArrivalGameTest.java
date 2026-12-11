@@ -68,7 +68,7 @@ public final class FightsAfterArrivalGameTest {
      * the queued charge ({@link ArrivalCues#after}) starts it at once, toward a husk 14 blocks away. Never during the
      * arrival or the hearts.
      */
-    @GameTest(template = "empty_test", batch = "fightsAfterHearts", timeoutTicks = 12000)
+    @GameTest(template = "empty_test", batch = "fightsAfterHearts", timeoutTicks = CHARGE_TIMEOUT)
     public static void aBuilderPetThatFightsChargesRightAfterItsHearts(GameTestHelper helper) {
         chargesAfterHearts(helper, "gtfightpet", "pet", false);
     }
@@ -77,7 +77,7 @@ public final class FightsAfterArrivalGameTest {
      * As filmed: the Apprentice's "a wolf that fights zombies" is a FRIENDLY wolf-bodied creature (no "Follows you"),
      * and the foes walk about on their own, coming at him. It still charges right after its hearts.
      */
-    @GameTest(template = "empty_test", batch = "fightsAfterHeartsFriendly", timeoutTicks = 12000)
+    @GameTest(template = "empty_test", batch = "fightsAfterHeartsFriendly", timeoutTicks = CHARGE_TIMEOUT)
     public static void aFriendlyBuilderCreatureChargesWalkingFoesRightAfterItsHearts(GameTestHelper helper) {
         chargesAfterHearts(helper, "gtfightfriend", "friendly", true);
     }
@@ -89,6 +89,9 @@ public final class FightsAfterArrivalGameTest {
         }
         net.minecraft.server.level.ServerLevel level = helper.getLevel();
         com.moddingfromamod.testing.MockPlayerNetwork.clearStaleMocks(helper);
+        // A PERMANENT CONTROL (TESTING.md rule 2): a stranger asked for no rise before his make. The skip is per player,
+        // so his make keeps its rise, its pillar and its reveal; under the old global switch it lost them every run.
+        WishCuesGameTest.RevealStart.stageStranger(helper, kid + "x");
         net.minecraft.server.level.ServerPlayer child = com.moddingfromamod.testing.MockPlayerNetwork.inLevel(helper, kid);
         // a stage of its own, high over the plot: 14 blocks of open, flat ground from him to the husk (the test world
         // past a plot's edge has barriers, gaps and other tests' plots in the way)
@@ -152,6 +155,7 @@ public final class FightsAfterArrivalGameTest {
                         result.complete(r);
                     }
                 }));
+        WishCuesGameTest.RevealStart reveal = WishCuesGameTest.RevealStart.of(helper, child, result);
         // the evidence, on every tick: arrival, hearts (its own cue), the cue's end, and the first hit after
         long[] t = {0, -1, -1, -1, -1, -1};   // tick, -, hearts began, hearts over, first hit, going for it
         boolean[] arriving = new boolean[1];
@@ -166,6 +170,7 @@ public final class FightsAfterArrivalGameTest {
                 }
             }
             Mob m = made[0];
+            reveal.tick(m, arriving[0] || m != null && ArrivalCues.arriving(m));
             if (m == null) {
                 return;
             }
@@ -190,6 +195,9 @@ public final class FightsAfterArrivalGameTest {
             }
         });
         com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+            if (reveal.failedFast()) {
+                return;
+            }
             helper.assertTrue(early[0] == null, Component.literal(String.valueOf(early[0])));
             helper.assertTrue(result.isDone() && !result.isCompletedExceptionally(), Component.literal("still making"));
             helper.assertTrue(result.join().outcome() == com.moddingfromamod.wishbuilder.BuilderMake.Outcome.MADE,
@@ -223,6 +231,13 @@ public final class FightsAfterArrivalGameTest {
                     + " (" + (t[4] - t[3]) + " ticks after the hearts; went for it " + (t[5] - t[3]) + " ticks after)");
         });
     }
+
+    /**
+     * The charge tests' timeout: the hearts end about tick 260 and the test allows a walking foe {@code CHARGE_TICKS * 4}
+     * more (about tick 660 at most); measured passes hit at tick 325 to 537. 2400 ticks is over 3.5x what the test's own
+     * bounds allow. A reveal that never starts fails within seconds instead ({@code RevealStart}).
+     */
+    static final int CHARGE_TIMEOUT = 2400;
 
     /** From the hearts' end to the first hit on a foe 14 blocks off: a charge (about 3 s at a run, plus a margin). */
     static final int CHARGE_TICKS = 100;

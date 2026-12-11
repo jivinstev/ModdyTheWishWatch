@@ -1,5 +1,6 @@
 package com.moddingfromamod.test.contract;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,15 +59,13 @@ public final class ContractWorldGameTest {
         String before = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         BuilderMake.takeCard = false;
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         Plugins mine = new Plugins();
         new ContractWorld().register(mine);
         Plugins.shared().replaceForTest(WorldMakes.class, mine.first(WorldMakes.class).orElseThrow());
         MockPlayerNetwork.afterTest(helper, () -> {
             Plugins.shared().replaceForTest(WorldMakes.class, null);
             BuilderMake.takeCard = true;
-            BuilderMake.riseMillis = rise;
             if (before == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {

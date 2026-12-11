@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -41,9 +42,8 @@ public final class BuilderEventBossGameTest {
         var server = helper.getLevel().getServer();
         List<String> wrong = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean[] done = {false};
+        NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             String madeId = null;
             try {
                 BuilderFlow f = new BuilderFlow(BuilderAllowlist.REVIEWED, LibraryPresets.SHIPPED);
@@ -102,7 +102,6 @@ public final class BuilderEventBossGameTest {
                 } catch (Exception ignored) {
                     // the test's verdict is already written
                 }
-                BuilderMake.riseMillis = rise;
                 LOGGER.info("builder event boss GT: {}", wrong.isEmpty() ? "OK" : wrong);
                 done[0] = true;
             }
