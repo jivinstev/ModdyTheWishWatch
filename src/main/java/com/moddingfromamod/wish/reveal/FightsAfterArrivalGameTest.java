@@ -220,7 +220,13 @@ public final class FightsAfterArrivalGameTest {
                     + com.moddingfromamod.vanilla.VanillaRigAnimator.isDriving(made[0]) + ", speed "
                     + made[0].getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
                     + ", motion " + made[0].getDeltaMovement() + ", type " + made[0].getType()
-                    + ", on ground " + made[0].onGround() + ", pet " + com.moddingfromamod.mob.PetBehaviours.of(made[0])));
+                    + ", on ground " + made[0].onGround() + ", pet " + com.moddingfromamod.mob.PetBehaviours.of(made[0])
+                    + ", husk alive " + husk.isAlive() + " removed " + husk.getRemovalReason() + " in level "
+                    + (level.getEntity(husk.getUUID()) != null) + ", in reach " + made[0].getBoundingBox().inflate(
+                    com.moddingfromamod.vanilla.RigInstinct.REACH, 0, com.moddingfromamod.vanilla.RigInstinct.REACH)
+                    .intersects(husk.getBoundingBox()) + ", species " + speciesLine(made[0]) + ", chase "
+                    + com.moddingfromamod.vanilla.RigInstincts.chaseState(made[0], level.getGameTime())
+                    + ", difficulty " + level.getDifficulty() + ", between " + between(level, made[0], husk)));
             helper.assertTrue(t[5] >= 0 && t[5] - t[3] <= GOES_TICKS, Component.literal("it went for the husk "
                     + (t[5] - t[3]) + " ticks after its hearts (at most " + GOES_TICKS + ")"));
             // a foe that walks about (and hits back) is reached when it is reached; one that stands, at a run
@@ -230,6 +236,35 @@ public final class FightsAfterArrivalGameTest {
             System.out.println("FIGHTS-AFTER-HEARTS " + temper + (foeWalks ? " (it walks)" : "") + ": hearts " + t[2] + "->" + t[3] + ", first hit " + t[4]
                     + " (" + (t[4] - t[3]) + " ticks after the hearts; went for it " + (t[5] - t[3]) + " ticks after)");
         });
+    }
+
+    /** Every solid block (feet to head) and every other entity on the line from the creature to the husk. */
+    private static String between(net.minecraft.server.level.ServerLevel level, Mob m, Mob husk) {
+        java.util.Set<String> seen = new java.util.LinkedHashSet<>();
+        net.minecraft.world.phys.Vec3 a = m.position();
+        net.minecraft.world.phys.Vec3 b = husk.position();
+        for (int i = 0; i <= 40; i++) {
+            net.minecraft.world.phys.Vec3 p = a.lerp(b, i / 40.0);
+            for (int up = -1; up <= 2; up++) {
+                net.minecraft.core.BlockPos bp = net.minecraft.core.BlockPos.containing(p.x, p.y + up, p.z);
+                var st = level.getBlockState(bp);
+                if (up >= 0 ? !st.getCollisionShape(level, bp).isEmpty() : st.isAir()) {
+                    seen.add((up < 0 ? "hole " : "") + st.getBlock() + "@" + bp.toShortString());
+                }
+            }
+        }
+        for (var e : level.getEntities(m, m.getBoundingBox().minmax(husk.getBoundingBox()).inflate(1))) {
+            if (e != husk) {
+                seen.add(e.getType().toShortString() + (e.getTags().isEmpty() ? "" : e.getTags().toString()) + "@"
+                        + e.blockPosition().toShortString());
+            }
+        }
+        return seen.size() > 30 ? new java.util.ArrayList<>(seen).subList(0, 30) + "…" : seen.toString();
+    }
+
+    private static String speciesLine(Mob m) {
+        var sp = com.moddingfromamod.mob.RealMobBehaviours.speciesFor(m);
+        return sp == null ? "none" : sp.id() + " damage " + sp.damage();
     }
 
     /**

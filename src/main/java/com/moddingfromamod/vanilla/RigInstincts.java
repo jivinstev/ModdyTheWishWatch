@@ -287,6 +287,18 @@ public final class RigInstincts {
         return st == null ? null : st.target;
     }
 
+    /** What its chase holds now, for a test's failure message: target, closest distance and when, a target given up. */
+    public static String chaseState(Mob carrier, long now) {
+        State st = STATE.get(carrier.getUUID());
+        if (st == null) {
+            return "no instinct state";
+        }
+        return "chasing " + st.chasing + ", closest " + (st.best == Double.MAX_VALUE ? "none" : String.format(
+                java.util.Locale.ROOT, "%.2f", st.best)) + " " + (now - st.bestAt) + " ticks ago, last hit "
+                + (now - st.lastHit) + " ticks ago, gave up on " + st.gaveUp + (st.gaveUp == null ? ""
+                : " for " + (st.gaveUpUntil - now) + " more") + ", ordered for " + (st.orderedUntil - now) + " more";
+    }
+
     public static void forget(UUID carrier) {
         STATE.remove(carrier);
     }
@@ -404,6 +416,26 @@ public final class RigInstincts {
                 || (in.huntsAnimals() && e instanceof Animal);
     }
 
+    /**
+     * Within reach of its whole body: the carrier, or (close by) any hit proxy of its own ({@link RigInstinct#inReach}).
+     */
+    static boolean inReach(Mob carrier, LivingEntity target, double flat) {
+        RigInstinct.Box t = box(target.getBoundingBox());
+        java.util.List<RigInstinct.Box> proxies = new java.util.ArrayList<>();
+        if (flat <= RigInstinct.PROXY_LOOK) {
+            String owner = HitProxies.PROXY_OWNER_PREFIX + carrier.getUUID();
+            for (Mob p : carrier.level().getEntitiesOfClass(Mob.class,
+                    carrier.getBoundingBox().inflate(RigInstinct.PROXY_LOOK), e -> e.getTags().contains(owner))) {
+                proxies.add(box(p.getBoundingBox()));
+            }
+        }
+        return RigInstinct.inReach(box(carrier.getBoundingBox()), proxies, t);
+    }
+
+    private static RigInstinct.Box box(net.minecraft.world.phys.AABB b) {
+        return new RigInstinct.Box(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
+    }
+
     private static void chase(Mob carrier, LivingEntity target, RigInstinct in, State st,
                               long now) {
         carrier.getLookControl().setLookAt(target, 30f, 30f);
@@ -421,8 +453,7 @@ public final class RigInstincts {
         double dx = target.getX() - carrier.getX();
         double dz = target.getZ() - carrier.getZ();
         double flat = Math.sqrt(dx * dx + dz * dz);
-        boolean reach = carrier.getBoundingBox().inflate(RigInstinct.REACH, 0, RigInstinct.REACH)
-                .intersects(target.getBoundingBox());
+        boolean reach = inReach(carrier, target, flat);
         if (!target.getUUID().equals(st.chasing)) {
             st.chasing = target.getUUID();
             st.best = Double.MAX_VALUE;
