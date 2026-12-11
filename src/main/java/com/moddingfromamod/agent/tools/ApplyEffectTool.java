@@ -230,12 +230,7 @@ public final class ApplyEffectTool implements McpTool {
         // never on a creature that has no attack (it would stand there, and the child would be told it fights).
         String foeWords = null;
         if ("fights".equals(effect)) {
-            com.moddingfromamod.datapack.FightFoes.Foes foes = com.moddingfromamod.datapack.FightFoes.of(
-                    params.remove("FIGHTS"), ApplyEffectTool::fightMobId,
-                    w -> WorldTags.wornSomewhere(WishMobTags.forSpecies(w))
-                            || com.moddingfromamod.species.SpeciesRegistry.get(w) != null
-                            ? java.util.Objects.requireNonNullElse(speciesName(w), w) : null,
-                    WishMobTags::forSpecies);
+            com.moddingfromamod.datapack.FightFoes.Foes foes = fightFoes(params.remove("FIGHTS"));
             if (!foes.ok()) {
                 return ToolResult.error(foes.refusal());
             }
@@ -1114,7 +1109,20 @@ public final class ApplyEffectTool implements McpTool {
      * name alone ({@code frostmaw} is {@code mowziesmobs:frostmaw}), and an id given in full only when the game has it.
      * Null when this game has no such creature.
      */
-    static String fightMobId(String word) {
+    /**
+     * Whom a "fights" order goes for, read the one way for every tool that gives one ({@code apply_effect}'s
+     * {@code FIGHTS}, {@code modify_mob}'s {@code fights}): a kind of creature, one of his wished creatures, or monsters;
+     * never a player ({@link com.moddingfromamod.datapack.FightFoes}).
+     */
+    public static com.moddingfromamod.datapack.FightFoes.Foes fightFoes(String words) {
+        return com.moddingfromamod.datapack.FightFoes.of(words, ApplyEffectTool::fightMobId,
+                w -> WorldTags.wornSomewhere(WishMobTags.forSpecies(w))
+                        || com.moddingfromamod.species.SpeciesRegistry.get(w) != null
+                        ? java.util.Objects.requireNonNullElse(speciesName(w), w) : null,
+                WishMobTags::forSpecies);
+    }
+
+    public static String fightMobId(String word) {
         String w = word.trim().toLowerCase(java.util.Locale.ROOT).replace(' ', '_');
         if (!registryAvailable()) {
             return mobId(word);

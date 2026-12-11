@@ -58,6 +58,36 @@ public final class Fighters {
         }
     }
 
+    /**
+     * #452: can a KIND of mob attack anything, asked before one exists (the Builder's menus hide Guard and "Fights…" for
+     * one that cannot)? By the game's own default attributes: an attack damage attribute. A kind the game knows no
+     * attributes for, or an id it does not know, is given the benefit of the doubt; {@link #cannotFight(Mob)} on the
+     * creature itself is the tool's answer.
+     */
+    public static boolean canKind(String id) {
+        try {
+            var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(
+                    net.minecraft.resources.ResourceLocation.parse(id)).orElse(null);
+            if (type == null) {
+                return true;
+            }
+            @SuppressWarnings("unchecked")
+            var living = (net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.LivingEntity>) type;
+            if (!net.minecraft.world.entity.ai.attributes.DefaultAttributes.hasSupplier(living)) {
+                return true;
+            }
+            return net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(living)
+                    .hasAttribute(Attributes.ATTACK_DAMAGE);
+        } catch (RuntimeException e) {
+            return true;
+        }
+    }
+
+    /** Why {@code mob} cannot be told to fight, for the agent to tell the child the truth; null when it can. */
+    public static String cannotFight(Mob mob) {
+        return mob == null || canAttack(mob) ? null : said(mob);
+    }
+
     private static String said(Mob m) {
         String name = m.getDisplayName().getString();
         return "'" + name + "' has no way to attack (it is a gentle creature), so it cannot fight anything and "

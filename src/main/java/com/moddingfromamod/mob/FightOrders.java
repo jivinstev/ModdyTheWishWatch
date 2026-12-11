@@ -1,5 +1,7 @@
 package com.moddingfromamod.mob;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -68,6 +70,9 @@ public final class FightOrders {
         if (answer != FightOrder.Answer.AIM || foe == fighter || !foe.isAlive()) {
             return;
         }
+        if (othersCreature(fighter, foe)) {
+            return;   // #452: never set on another player's pet or creature; the order is dropped, nothing is aimed
+        }
         if (com.moddingfromamod.wish.reveal.ArrivalCues.busy(fighter)) {
             // made in this wish: its arrival (and its own arrival cue, the hearts) plays first; the charge is queued
             // after it, once, and starts the moment it is over
@@ -78,6 +83,48 @@ public final class FightOrders {
         }
         aim(level, fighter, foe);
     }
+
+    /**
+     * #452: is {@code foe} a creature that belongs to a player other than the one {@code fighter} belongs to (his pet, a
+     * creature a wish made for him)? A fighter that is nobody's is never set on anybody's creature.
+     */
+    public static boolean othersCreature(Mob fighter, LivingEntity foe) {
+        if (!Whose.of(foe, null)) {
+            return false;   // nobody's: a wild zombie, a village's golem
+        }
+        // the players the fighter is for: whoever ordered it (modify_mob's fights), its pet owner, who tamed it, whose
+        // design it wears; the foe may be one of THEIR creatures ("make my golem fight my Spikor")
+        List<String> mine = new ArrayList<>();
+        mine.add(fighter.getPersistentData().getStringOr(ORDERED_BY, ""));
+        mine.add(PetBehaviours.ownerStored(fighter));
+        if (fighter instanceof net.minecraft.world.entity.OwnableEntity o && com.moddingfromamod.compat.Owners.uuid(o) != null) {
+            mine.add(com.moddingfromamod.compat.Owners.uuid(o).toString());
+        }
+        var species = Creatures.speciesOf(fighter);
+        if (species != null) {
+            mine.add(species.ownerId());
+        }
+        for (String t : fighter.getTags()) {
+            if (t.startsWith(CreatureMatch.SPAWNER_PREFIX) && foe.getTags().contains(t)) {
+                return false;   // a wish spawned both for the same child
+            }
+        }
+        for (String who : mine) {
+            if (who != null && !who.isBlank()) {
+                try {
+                    if (!Whose.of(foe, UUID.fromString(who.strip()))) {
+                        return false;
+                    }
+                } catch (IllegalArgumentException notAUuid) {
+                    // nobody's
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Who told this creature to fight ({@code modify_mob}'s {@code fights}): saved with it, a player's uuid. */
+    public static final String ORDERED_BY = "mfam_fights_for";
 
     /** Fighters with a charge queued after their arrival. */
     private static final java.util.Set<UUID> QUEUED = ConcurrentHashMap.newKeySet();
