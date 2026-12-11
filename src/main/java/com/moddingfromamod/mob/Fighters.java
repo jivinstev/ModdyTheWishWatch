@@ -60,9 +60,11 @@ public final class Fighters {
 
     /**
      * #452: can a KIND of mob attack anything, asked before one exists (the Builder's menus hide Guard and "Fights…" for
-     * one that cannot)? By the game's own default attributes: an attack damage attribute. A kind the game knows no
-     * attributes for, or an id it does not know, is given the benefit of the doubt; {@link #cannotFight(Mob)} on the
-     * creature itself is the tool's answer.
+     * one that cannot)? The same two answers as {@link #canAttack}: an attack damage attribute (the game's default
+     * attributes), or a ranged attack (#457: a snow golem, a llama, which have no attack damage). A ranged attack is a
+     * kind of class, not an attribute, and the game's {@code EntityType} does not say its class, so one is made for the
+     * question and never added to a world (cached per kind). A kind the game knows no attributes for, or an id it does
+     * not know, is given the benefit of the doubt; {@link #cannotFight(Mob)} on the creature itself is the tool's answer.
      */
     public static boolean canKind(String id) {
         try {
@@ -77,10 +79,30 @@ public final class Fighters {
                 return true;
             }
             return net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(living)
-                    .hasAttribute(Attributes.ATTACK_DAMAGE);
+                    .hasAttribute(Attributes.ATTACK_DAMAGE) || ranged(type);
         } catch (RuntimeException e) {
             return true;
         }
+    }
+
+    private static final java.util.Map<net.minecraft.world.entity.EntityType<?>, Boolean> RANGED =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** #457: is a mob of this kind a ranged attacker? Asked of one made for the question, never added to a world. */
+    static boolean ranged(net.minecraft.world.entity.EntityType<?> type) {
+        Boolean known = RANGED.get(type);
+        if (known != null) {
+            return known;
+        }
+        MinecraftServer srv = AgentBridge.serverOrNull();
+        if (srv == null) {
+            return false;   // no world to make one in: the attribute's answer stands, and the tool asks the creature
+        }
+        java.util.function.Supplier<Boolean> look = () -> type.create(srv.overworld(),
+                net.minecraft.world.entity.EntitySpawnReason.LOAD) instanceof RangedAttackMob;
+        boolean answer = srv.isSameThread() ? look.get() : AgentBridge.onServer(look);
+        RANGED.put(type, answer);
+        return answer;
     }
 
     /** Why {@code mob} cannot be told to fight, for the agent to tell the child the truth; null when it can. */

@@ -119,6 +119,25 @@ public final class FightsGameTest {
         helper.succeed();
     }
 
+    /**
+     * #457: the Builder's menus offer Guard and "Fights…" by the KIND of mob, before one exists
+     * ({@code BuilderFlow.canFight}, what every menu asks). A ranged attacker with no attack damage (a snow golem, a
+     * llama, a trader llama) can fight; a villager (no attack of any kind) and a farm animal cannot.
+     */
+    @GameTest(template = "empty_test", timeoutTicks = 40)
+    public static void aRangedKindIsOfferedFightingAndAGentleOneIsNot(GameTestHelper helper) {
+        for (String id : List.of("minecraft:snow_golem", "minecraft:llama", "minecraft:trader_llama",
+                "minecraft:skeleton", "minecraft:wolf")) {
+            helper.assertTrue(com.moddingfromamod.wishbuilder.BuilderFlow.canFight(id),
+                    Component.literal(id + " was not offered Guard or Fights… in the Builder's menus"));
+        }
+        for (String id : List.of("minecraft:villager", "minecraft:cow")) {
+            helper.assertFalse(com.moddingfromamod.wishbuilder.BuilderFlow.canFight(id),
+                    Component.literal(id + " was offered Guard or Fights…, but it has no attack"));
+        }
+        helper.succeed();
+    }
+
     /** Never on a player, whatever the words. */
     @GameTest(template = "empty_test", timeoutTicks = 100)
     public static void aCreatureIsNeverToldToFightAPlayer(GameTestHelper helper) {
