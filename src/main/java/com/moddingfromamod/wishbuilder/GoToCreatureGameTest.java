@@ -342,15 +342,13 @@ public final class GoToCreatureGameTest {
             com.moddingfromamod.world.WorldRulesService.forTest(com.moddingfromamod.world.WorldRules.ALLOW_ALL);
             MockPlayerNetwork.afterTest(helper, () -> com.moddingfromamod.world.WorldRulesService.forTest(null));
         }
+        com.moddingfromamod.testing.NoRiseForTest.forPlayer(helper, p);   // the pillar's rise is BuilderMakeGameTest's
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             try {
                 body.run(server, wrong);
             } catch (Throwable e) {
                 wrong.add("threw: " + e);
             } finally {
-                BuilderMake.riseMillis = rise;
                 LOGGER.info("go-to creature GT {}: {}", name, wrong.isEmpty() ? "OK" : wrong);
                 done[0] = true;
             }

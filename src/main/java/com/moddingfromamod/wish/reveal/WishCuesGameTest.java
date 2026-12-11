@@ -256,7 +256,7 @@ public final class WishCuesGameTest {
      * hidden for its arrival; modify_mob finds it by this wish's own record of what it made; the hearts wait for the
      * arrival and the wolf comes to him once shown.
      */
-    @GameTest(template = "empty_test", batch = BATCH + "_builderpet", timeoutTicks = 12000)
+    @GameTest(template = "empty_test", batch = BATCH + "_builderpet", timeoutTicks = REVEAL_TIMEOUT)
     public static void aBuilderNamedWolfThatFollowsArrivesThenComesToHim(GameTestHelper helper) {
         if (!PillarLook.evolved()) {
             helper.succeed();
@@ -264,6 +264,7 @@ public final class WishCuesGameTest {
         }
         ServerLevel level = helper.getLevel();
         MockPlayerNetwork.clearStaleMocks(helper);
+        RevealStart.stageStranger(helper, "gtwishcuebpetx");
         ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcuebpet");
         BlockPos at = helper.absolutePos(new BlockPos(1, floor(helper) + 1, 1));
         child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
@@ -280,6 +281,7 @@ public final class WishCuesGameTest {
         BuilderSpec spec = BuilderSpec.read(JsonParser.parseString("{\"builder\":1,\"kind\":\"creature\",\"from\":"
                 + "\"mob:minecraft:wolf\",\"name\":\"" + name + "\",\"opts\":{\"acts\":\"pet\"}}").getAsJsonObject());
         CompletableFuture<BuilderMake.Result> made = make(level.getServer(), child, spec);
+        RevealStart reveal = RevealStart.of(helper, child, made);
         boolean[] hidden = new boolean[1], waitedWhileHidden = new boolean[1], cuedWhileHidden = new boolean[1],
                 cuedAfter = new boolean[1];
         helper.onEachTick(() -> {
@@ -290,6 +292,7 @@ public final class WishCuesGameTest {
                 }
             }
             Mob w = wolf[0];
+            reveal.tick(w, w != null && (hidden[0] || SummonWatch.hidden(w)));
             if (w == null) {
                 return;
             }
@@ -303,6 +306,9 @@ public final class WishCuesGameTest {
             }
         });
         RealTimeOrTicks.succeedWhen(helper, () -> {
+            if (reveal.failedFast()) {
+                return;
+            }
             helper.assertTrue(made.isDone(), Component.literal("still making"));
             helper.assertTrue(!made.isCompletedExceptionally(), Component.literal("the make threw"));
             helper.assertTrue(made.join().outcome() == BuilderMake.Outcome.MADE,
@@ -314,7 +320,7 @@ public final class WishCuesGameTest {
             helper.assertTrue(waitedWhileHidden[0], Component.literal("the hearts did not wait for the arrival"));
             helper.assertTrue(!cuedWhileHidden[0], Component.literal("the cue moved the wolf during its arrival"));
             helper.assertTrue(cuedAfter[0], Component.literal("the wolf never came to him after its arrival"));
-        }, null);
+        }, reveal::passed);
     }
 
     /**
@@ -395,7 +401,7 @@ public final class WishCuesGameTest {
     // ---- every route that makes a creature friendly or a pet: the hearts after its arrival --------------------------
 
     /** The Apprentice's pick for "a wolf pet that follows me": a real wolf, "Follows you", no name. */
-    @GameTest(template = "empty_test", batch = BATCH + "_apppet", timeoutTicks = 12000)
+    @GameTest(template = "empty_test", batch = BATCH + "_apppet", timeoutTicks = REVEAL_TIMEOUT)
     public static void anApprenticePetArrivesThenComesToHim(GameTestHelper helper) {
         madeCreatureComes(helper, "gtwishcueapp", "{\"builder\":1,\"kind\":\"creature\",\"from\":"
                 + "\"mob:minecraft:wolf\",\"opts\":{\"acts\":\"pet\"}}", true, true);
@@ -407,7 +413,7 @@ public final class WishCuesGameTest {
      * ({@code BuilderMenus.makeApprentice}, as {@code ApprenticeService.makePick} does). The spec it makes must carry
      * "Follows you"; the wolf it makes arrives, then comes to him with hearts, and follows him.
      */
-    @GameTest(template = "empty_test", batch = BATCH + "_apppick", timeoutTicks = 12000)
+    @GameTest(template = "empty_test", batch = BATCH + "_apppick", timeoutTicks = REVEAL_TIMEOUT)
     public static void theApprenticesPetPickMakesAFollowerThatComesWithHearts(GameTestHelper helper) {
         if (!PillarLook.evolved()) {
             helper.succeed();
@@ -415,6 +421,7 @@ public final class WishCuesGameTest {
         }
         ServerLevel level = helper.getLevel();
         MockPlayerNetwork.clearStaleMocks(helper);
+        RevealStart.stageStranger(helper, "gtwishcuepickx");
         ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcuepick");
         BlockPos at = helper.absolutePos(new BlockPos(1, floor(helper) + 1, 1));
         child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
@@ -439,6 +446,7 @@ public final class WishCuesGameTest {
                 made[0].discard();
             }
         });
+        RevealStart reveal = RevealStart.ofPick(helper, child);
         helper.assertTrue(com.moddingfromamod.wishbuilder.BuilderMenus.makeApprentice(child, settings, tree, pick),
                 Component.literal("the pick was not made"));
         boolean[] arriving = new boolean[1], cuedAfter = new boolean[1];
@@ -449,6 +457,7 @@ public final class WishCuesGameTest {
                     made[0] = m;
                 }
             }
+            reveal.tick(made[0], arriving[0] || made[0] != null && ArrivalCues.arriving(made[0]));
             if (made[0] != null) {
                 boolean a = ArrivalCues.arriving(made[0]);
                 arriving[0] |= a;
@@ -456,6 +465,9 @@ public final class WishCuesGameTest {
             }
         });
         RealTimeOrTicks.succeedWhen(helper, () -> {
+            if (reveal.failedFast()) {
+                return;
+            }
             helper.assertTrue(made[0] != null, Component.literal("no wolf yet"));
             helper.assertTrue(arriving[0], Component.literal("the wolf never had its arrival"));
             helper.assertTrue(cuedAfter[0], Component.literal("the wolf never came to him with hearts: "
@@ -465,18 +477,18 @@ public final class WishCuesGameTest {
                     Component.literal("the pet does not follow and stay friendly: " + PetBehaviours.of(made[0])));
             helper.assertTrue(child.getUUID().toString().equals(PetBehaviours.ownerStored(made[0])),
                     Component.literal("it is not his pet: " + PetBehaviours.ownerStored(made[0])));
-        }, null);
+        }, reveal::passed);
     }
 
     /** A ready-made creature with the friendly temper: friendly by its species, no modify_mob at all. */
-    @GameTest(template = "empty_test", batch = BATCH + "_temperfriendly", timeoutTicks = 12000)
+    @GameTest(template = "empty_test", batch = BATCH + "_temperfriendly", timeoutTicks = REVEAL_TIMEOUT)
     public static void aFriendlyTemperedCreatureArrivesThenComesToHim(GameTestHelper helper) {
         madeCreatureComes(helper, "gtwishcuetf", "{\"builder\":1,\"kind\":\"creature\",\"from\":"
                 + "\"preset:species/wolf\",\"temper\":\"friendly\"}", false, false);
     }
 
     /** A ready-made creature with the pet temper ("Follows you" on its species). */
-    @GameTest(template = "empty_test", batch = BATCH + "_temperpet", timeoutTicks = 12000)
+    @GameTest(template = "empty_test", batch = BATCH + "_temperpet", timeoutTicks = REVEAL_TIMEOUT)
     public static void aPetTemperedCreatureArrivesThenComesToHim(GameTestHelper helper) {
         madeCreatureComes(helper, "gtwishcuetp", "{\"builder\":1,\"kind\":\"creature\",\"from\":"
                 + "\"preset:species/wolf\",\"temper\":\"pet\"}", false, true);
@@ -495,6 +507,7 @@ public final class WishCuesGameTest {
         }
         ServerLevel level = helper.getLevel();
         MockPlayerNetwork.clearStaleMocks(helper);
+        RevealStart.stageStranger(helper, who + "x");
         ServerPlayer child = MockPlayerNetwork.inLevel(helper, who);
         BlockPos at = helper.absolutePos(new BlockPos(1, floor(helper) + 1, 1));
         child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
@@ -524,6 +537,7 @@ public final class WishCuesGameTest {
                         result.complete(r);
                     }
                 }));
+        RevealStart reveal = RevealStart.of(helper, child, result);
         boolean[] arriving = new boolean[1], cuedWhileArriving = new boolean[1], cuedAfter = new boolean[1];
         helper.onEachTick(() -> {
             if (made[0] == null) {
@@ -534,6 +548,7 @@ public final class WishCuesGameTest {
                 }
             }
             Mob m = made[0];
+            reveal.tick(m, arriving[0] || m != null && ArrivalCues.arriving(m));
             if (m == null) {
                 return;
             }
@@ -546,6 +561,9 @@ public final class WishCuesGameTest {
             }
         });
         RealTimeOrTicks.succeedWhen(helper, () -> {
+            if (reveal.failedFast()) {
+                return;
+            }
             helper.assertTrue(result.isDone() && !result.isCompletedExceptionally(), Component.literal("still making"));
             helper.assertTrue(result.join().outcome() == BuilderMake.Outcome.MADE,
                     Component.literal("not made: " + result.join()));
@@ -558,7 +576,7 @@ public final class WishCuesGameTest {
                 helper.assertTrue(Boolean.TRUE.equals(PetBehaviours.of(made[0]).follow()),
                         Component.literal("it does not follow him: " + PetBehaviours.of(made[0])));
             }
-        }, null);
+        }, reveal::passed);
     }
 
     /**
@@ -726,7 +744,7 @@ public final class WishCuesGameTest {
      * arrives, then rises out of the ground (seen visible, still held, under where it will stand), and lands where it
      * was summoned with its AI back; the landing's shockwave ring draws pieces of the ground; nothing is left after.
      */
-    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 12000)
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = REVEAL_TIMEOUT)
     public static void aBigCreatureRisesOutOfTheGroundAndLandsWithTheRing(GameTestHelper helper) {
         if (!PillarLook.evolved()) {
             helper.succeed();
@@ -734,6 +752,7 @@ public final class WishCuesGameTest {
         }
         ServerLevel level = helper.getLevel();
         MockPlayerNetwork.clearStaleMocks(helper);
+        RevealStart.stageStranger(helper, "gtwishcuebossx");
         ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcueboss");
         BlockPos at = helper.absolutePos(new BlockPos(1, floor(helper) + 1, 1));
         child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
@@ -750,6 +769,7 @@ public final class WishCuesGameTest {
         BuilderSpec spec = BuilderSpec.read(JsonParser.parseString("{\"builder\":1,\"kind\":\"creature\",\"from\":"
                 + "\"mob:minecraft:iron_golem\",\"name\":\"" + name + "\",\"opts\":{\"mobsize\":\"7\"}}").getAsJsonObject());
         CompletableFuture<BuilderMake.Result> made = make(level.getServer(), child, spec);
+        RevealStart reveal = RevealStart.of(helper, child, made);
         boolean[] hidden = new boolean[1], rising = new boolean[1], landed = new boolean[1], ring = new boolean[1];
         double[] lowest = {Double.MAX_VALUE}, first = {Double.NaN};
         String[] wishTag = {null};
@@ -762,6 +782,8 @@ public final class WishCuesGameTest {
                 }
             }
             Mob g = golem[0];
+            reveal.tick(g, hidden[0] || Reveals.entrances() > entrancesBefore
+                    || g != null && Fx.has(g, SummonWatch.HIDDEN_TAG) && g.isInvisible());
             if (g == null) {
                 return;
             }
@@ -791,6 +813,9 @@ public final class WishCuesGameTest {
             }
         });
         RealTimeOrTicks.succeedWhen(helper, () -> {
+            if (reveal.failedFast()) {
+                return;
+            }
             helper.assertTrue(made.isDone() && !made.isCompletedExceptionally(), Component.literal("still making"));
             helper.assertTrue(golem[0] != null, Component.literal("no golem named " + name + ": " + made.join()));
             helper.assertTrue(Reveals.entrances() > entrancesBefore, Component.literal("no entrance was played: " + made.join()
@@ -808,7 +833,7 @@ public final class WishCuesGameTest {
             helper.assertTrue(ring[0], Component.literal("the landing drew no shockwave ring"));
             helper.assertTrue(wishTag[0] == null || Fx.count(level, wishTag[0]) == 0,
                     Component.literal("the entrance left displays behind"));
-        }, null);
+        }, reveal::passed);
     }
 
     // ---- #3065: the shared ring -------------------------------------------------------------------------------------
@@ -941,6 +966,149 @@ public final class WishCuesGameTest {
                 Component.literal("64 arrows got a title: " + Titles.lastSent(child.getUUID())));
         helper.assertTrue(Fx.count(level, Fx.wishTag(wish)) == 0, Component.literal("the item handoff left displays"));
         helper.succeed();
+    }
+
+    /**
+     * <b>The reveal starts, or the verdict is final</b> (TESTING.md rule 8), for a test of a Builder or Apprentice
+     * make's reveal (its arrival, its hearts, a boss's entrance).
+     *
+     * <p>Those reveals ride on the make's pillar: a make that skips the rise never raises it, so {@link SummonWatch}
+     * never arms and no reveal plays. When that happened (a no-rise request was one global switch, and two overlapping
+     * tests left it off), each reveal test polled to its full timeout, 2 to 3.7 minutes, and reported only its last
+     * tick. This fails as soon as the make has finished and the reveal has still not started {@link #BOUND_MS} later,
+     * naming whether his pillar showed, whether SummonWatch held his creature hidden, the rise his make was given, and
+     * the make's result.
+     *
+     * <p>It also stages the stranger (rule 2), a PERMANENT control: another mock player of the test's own who asked
+     * for no rise before the subject's make. A no-rise request is per player, so the subject keeps his rise; under the
+     * old global his rise was gone, and this test went red every run on the rise his make was given (checked first:
+     * without the rise the reveal only races the pillar, and a quiet server can still win that race).
+     */
+    /**
+     * The make-reveal tests' timeout: measured locally they pass at tick 134 to 211 (1.5 to 2.3 s) when their class
+     * runs alone, and at tick 732 (6.1 s) beside other classes' makes. 2400 ticks is over 3x the slowest; its wall-clock
+     * floor is the 60 s cap, where 12000 ticks ran 2 to 3.7 minutes. A reveal that never starts fails long before
+     * ({@link RevealStart#BOUND_MS}).
+     */
+    static final int REVEAL_TIMEOUT = 2400;
+
+    static final class RevealStart {
+        /**
+         * From the make finishing to the reveal starting, at most, in real ms. Measured locally: with its class alone
+         * the reveal started about 1 s into the make, before the make finished; beside other classes' makes it once
+         * started 5 s after the make finished. 20 s is 4x that, against the 2 to 3.7 minutes a reveal that never
+         * started used to poll.
+         */
+        static final long BOUND_MS = 20_000;
+
+        private final GameTestHelper helper;
+        private final ServerPlayer child;
+        private final CompletableFuture<BuilderMake.Result> made;
+        private final long riseMs;
+        private final long startMs = System.currentTimeMillis();
+        private volatile long madeAtMs = -1;
+        private volatile long startedAtMs = -1;
+        private final boolean byRuns;
+        private boolean live;
+        private boolean pillar;
+        private boolean held;
+        private boolean failed;
+
+        private RevealStart(GameTestHelper helper, ServerPlayer child, CompletableFuture<BuilderMake.Result> made,
+                            boolean byRuns) {
+            this.helper = helper;
+            this.child = child;
+            this.made = made;
+            this.byRuns = byRuns;
+            this.riseMs = BuilderMake.riseMillisFor(child.getUUID());
+            made.whenComplete((r, e) -> madeAtMs = System.currentTimeMillis());
+        }
+
+        /**
+         * The stranger: a mock player of this test's own, registered for no rise, BEFORE the subject's make. Call it
+         * after {@code clearStaleMocks}.
+         */
+        static ServerPlayer stageStranger(GameTestHelper helper, String name) {
+            ServerPlayer stranger = MockPlayerNetwork.inLevel(helper, name);
+            com.moddingfromamod.testing.NoRiseForTest.forPlayer(helper, stranger);
+            return stranger;
+        }
+
+        /** Watch {@code made} (the subject's make, just started). */
+        static RevealStart of(GameTestHelper helper, ServerPlayer child, CompletableFuture<BuilderMake.Result> made) {
+            return new RevealStart(helper, child, made, false);
+        }
+
+        /**
+         * Watch a make started on a path that hands back no result (an Apprentice pick pressed through the menus):
+         * it counts as finished once his wish run, seen live, is live no more.
+         */
+        static RevealStart ofPick(GameTestHelper helper, ServerPlayer child) {
+            return new RevealStart(helper, child, new CompletableFuture<>(), true);
+        }
+
+        /** Every tick: his pillar, whether {@code mob} (or null) is held hidden, and whether the reveal has started. */
+        void tick(Entity mob, boolean started) {
+            List<WishRun> runs = Marshal.global().liveFor(child.getUUID());
+            for (WishRun r : runs) {
+                pillar |= WishOrbs.shown(r.wishId());
+            }
+            if (byRuns) {
+                if (!runs.isEmpty()) {
+                    live = true;
+                } else if (live && !made.isDone()) {
+                    made.complete(null);
+                }
+            }
+            held |= mob != null && SummonWatch.hidden(mob);
+            if (started && startedAtMs < 0) {
+                startedAtMs = System.currentTimeMillis();
+                System.out.println("REVEAL-START " + helper.testInfo.id() + ": started at tick " + helper.getTick() + ", "
+                        + (startedAtMs - startMs)
+                        + " ms after the make began; the make " + (madeAtMs < 0 ? "still running"
+                        : "finished " + (madeAtMs - startMs) + " ms after it began"));
+            }
+        }
+
+        /** On success: what this run needed, in ticks and real ms (the numbers its timeout is set from). */
+        void passed() {
+            System.out.println("REVEAL-PASS " + helper.testInfo.id() + ": tick " + helper.getTick() + ", "
+                    + (System.currentTimeMillis() - startMs) + " ms after the make began");
+        }
+
+        /**
+         * True once the test has been failed: the make finished, and {@link #BOUND_MS} later the reveal had not
+         * started. Call first in the {@code succeedWhen} check, and return when it is true.
+         */
+        boolean failedFast() {
+            if (failed) {
+                return true;
+            }
+            long own = FanfareTiming.makeRiseMillis(PillarLook.evolved());
+            if (riseMs != own) {
+                // The control's verdict, final at once: the stranger's no-rise request reached his make. Without the
+                // rise his tools run at once, and whether his pillar is up before the summon (so SummonWatch arms and
+                // the reveal plays) is a race that a busy server loses.
+                failed = true;
+                helper.testInfo.fail(com.moddingfromamod.testing.gt.GameTestCompat.assertion("his make was given a rise of "
+                        + riseMs + " ms, not the pillar's own " + own + " ms: a no-rise request that is not his reached"
+                        + " his make (he asked for none; the stranger did)"));
+                return true;
+            }
+            long done = madeAtMs;
+            if (startedAtMs >= 0 || done < 0 || System.currentTimeMillis() - done <= BOUND_MS) {
+                return false;
+            }
+            failed = true;
+            String result = made.isCompletedExceptionally() ? "threw"
+                    : byRuns ? "(a pick's make hands back no result; its wish run ended)" : String.valueOf(made.join());
+            helper.testInfo.fail(com.moddingfromamod.testing.gt.GameTestCompat.assertion("the reveal never started: "
+                    + (System.currentTimeMillis() - done) + " ms after the make finished (bound " + BOUND_MS
+                    + " ms); his pillar showed " + pillar + "; SummonWatch held his creature hidden " + held
+                    + " (it arms only under a shown pillar); the rise his make was given " + riseMs
+                    + " ms; the make took " + (done - startMs) + " ms and returned " + result));
+            return true;
+        }
     }
 
     /** Wait on the thing on the real clock, then run {@code then} once on success. */

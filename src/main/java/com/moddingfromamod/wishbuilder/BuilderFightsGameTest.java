@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
@@ -96,16 +97,14 @@ public final class BuilderFightsGameTest {
         MinecraftServer server = helper.getLevel().getServer();
         String[] verdict = {null};
         boolean[] done = {false};
+        NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             try {
                 verdict[0] = watch(helper, server, p, BuilderAbilityGameTest.onServer(server, spec)
                         .get(30, TimeUnit.SECONDS));
             } catch (Throwable e) {
                 verdict[0] = "threw: " + e;
             } finally {
-                BuilderMake.riseMillis = rise;
                 done[0] = true;
             }
         }, "builder-fights-gt");

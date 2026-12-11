@@ -36,7 +36,9 @@ after it was written.
    anonymous one ⚙ (`SourceRuleSweepTest`): an anonymous listener outlives its test and the heap grows until the run
    dies.
 4. **Use the per-test seams.** Species `SpeciesForTest.put` ⚙ (`SpeciesCleanupRuleTest`); events
-   `EventsForTest.endsWithTheTest`; builds `BuilderMakeGameTest.takeDownWhenDone`; your own wish `Marshal.forTest`.
+   `EventsForTest.endsWithTheTest`; builds `BuilderMakeGameTest.takeDownWhenDone`; your own wish `Marshal.forTest`;
+   a make without the pillar's rise `NoRiseForTest.forPlayer` (per player: a global switch, saved and restored by
+   overlapping tests, once stayed off and left every later reveal test waiting out its timeout).
    Never wipe a global ⚙ (`SourceRuleSweepTest`). A test that wants an empty table calls that table's test method
    (e.g. `EntityHandles.clearTable()`), not a `clear()` meant for world close.
 5. **Bind the player and the wish explicitly.** "The current wish", "the child" and "the first player" fall back to

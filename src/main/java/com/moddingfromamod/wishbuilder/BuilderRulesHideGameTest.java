@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -43,9 +44,8 @@ public final class BuilderRulesHideGameTest {
         List<String> built = java.util.Collections.synchronizedList(new ArrayList<>());
         BuilderMakeGameTest.takeDownWhenDone(helper, () -> built);
         boolean[] done = {false};
+        NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             try {
                 // ── a building of his, made with no rules in force
                 BuilderSpec house = BuilderSpec.read(com.google.gson.JsonParser.parseString(BuilderExamples.ONE_PER_KIND
@@ -127,7 +127,6 @@ public final class BuilderRulesHideGameTest {
                 wrong.add("threw: " + e);
             } finally {
                 WorldRulesService.forTest(null);
-                BuilderMake.riseMillis = rise;
                 LOGGER.info("builder rules-hide GT: {}", wrong.isEmpty() ? "OK" : wrong);
                 done[0] = true;
             }

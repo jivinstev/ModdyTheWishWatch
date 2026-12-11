@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.TestIds;
 import com.google.gson.JsonParser;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -156,16 +157,14 @@ public final class RouteRecheckGameTest {
         p.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, p);
         var server = helper.getLevel().getServer();
-        long rise = BuilderMake.riseMillis;
         boolean card = BuilderMake.takeCard;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         BuilderMake.takeCard = false;
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         System.setProperty(WorldCrafters.OPEN_PROPERTY, "true");   // the door open: a Crafter
         CrafterService.forgetForTest(p.getUUID());
         SafetyGrader.transportForTest((prompt, text, schema, timeout) -> null);
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
             Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
