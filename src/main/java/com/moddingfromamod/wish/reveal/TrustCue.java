@@ -322,14 +322,6 @@ final class TrustCue extends Reveals.Anim {
         if (mob == null || !PillarLook.evolved() || !(mob.level() instanceof ServerLevel level)) {
             return;
         }
-        // Made by this same wish and not yet seen arriving (its change came in the tick it was summoned, before the
-        // summon watch hid it): it is a NEW creature, not one befriended. Its arrival plays first, and the arrival's own
-        // rule brings it to him with hearts ({@link ArrivalCues#arrived}); taking it as befriended here skipped the arrival.
-        if (wishId != null && !ArrivalCues.arriving(mob) && mob.tickCount < NEW_TICKS
-                && wishId.toString().equals(com.moddingfromamod.mob.WishMobLimit.wishOf(mob.getUUID()))) {
-            Reveals.LOGGER.info("[reveal] trust cue for {} plays after its arrival (made by this wish)", Fx.typeId(mob));
-            return;
-        }
         UUID asked = wisher;
         wisher = whoItComesTo(level, asked, mob);
         if (wisher == null) {
@@ -358,9 +350,6 @@ final class TrustCue extends Reveals.Anim {
         }
         alone(level, to, mob);
     }
-
-    /** A creature this young, made by the asking wish, has not had its arrival yet: the arrival brings the cue. */
-    static final int NEW_TICKS = 40;
 
     /** When each creature's cue was last asked for (game time): a creature comes to him once, not once per route. */
     private static final java.util.Map<UUID, Long> ASKED = new java.util.concurrent.ConcurrentHashMap<>();
