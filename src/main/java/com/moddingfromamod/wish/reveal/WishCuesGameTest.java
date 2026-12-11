@@ -985,18 +985,21 @@ public final class WishCuesGameTest {
      * without the rise the reveal only races the pillar, and a quiet server can still win that race).
      */
     /**
-     * The make-reveal tests' timeout: they pass at tick 134 to 211 (1.5 to 2.3 s; measured locally, 18 runs), so 1000
-     * ticks is about 5x the slowest. A reveal that never starts fails long before ({@link RevealStart#BOUND_MS}).
+     * The make-reveal tests' timeout: measured locally they pass at tick 134 to 211 (1.5 to 2.3 s) when their class
+     * runs alone, and at tick 732 (6.1 s) beside other classes' makes. 2400 ticks is over 3x the slowest; its wall-clock
+     * floor is the 60 s cap, where 12000 ticks ran 2 to 3.7 minutes. A reveal that never starts fails long before
+     * ({@link RevealStart#BOUND_MS}).
      */
-    static final int REVEAL_TIMEOUT = 1000;
+    static final int REVEAL_TIMEOUT = 2400;
 
     static final class RevealStart {
         /**
-         * From the make finishing to the reveal starting, at most, in real ms. Measured locally (Apple M-series,
-         * gate.py run, three repeats): the reveal had always started before the make finished (a summon is hidden as
-         * it joins the world, while the make's tools are still running). 5 s is a generous margin over that.
+         * From the make finishing to the reveal starting, at most, in real ms. Measured locally: with its class alone
+         * the reveal started about 1 s into the make, before the make finished; beside other classes' makes it once
+         * started 5 s after the make finished. 20 s is 4x that, against the 2 to 3.7 minutes a reveal that never
+         * started used to poll.
          */
-        static final long BOUND_MS = 5_000;
+        static final long BOUND_MS = 20_000;
 
         private final GameTestHelper helper;
         private final ServerPlayer child;
