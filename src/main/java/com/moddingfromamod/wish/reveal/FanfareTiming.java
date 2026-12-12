@@ -11,7 +11,7 @@ package com.moddingfromamod.wish.reveal;
  * version: a second's pillar, because the full rise every time would turn a button into a wait.
  *
  * <p>Under the evolved pillar a served wish is the Apprentice's (it already draws his snap), so it rises in his time,
- * {@link #APPRENTICE_RISE}, like a Builder or Apprentice make (owner 2026-12-10); the classic pillar (the kill switch)
+ * {@link #APPRENTICE_RISE}, like a Builder or Apprentice make; the classic pillar (the kill switch)
  * keeps the full three beats ({@link #rise(boolean, boolean)}).
  */
 public final class FanfareTiming {
@@ -36,7 +36,7 @@ public final class FanfareTiming {
 
     /**
      * The rise before a Builder or Apprentice make, in ms: with the evolved pillar the Apprentice's quick look
-     * ({@link #APPRENTICE_RISE}; speed is his look now that he looks different from the Magician, owner 2026-12-09) and
+     * ({@link #APPRENTICE_RISE}; speed is his look now that he looks different from the Magician) and
      * with the classic pillar (the kill switch) the full three beats. A test that skips the rise does so per player
      * ({@code BuilderMake.noRiseForTest}), not here.
      */

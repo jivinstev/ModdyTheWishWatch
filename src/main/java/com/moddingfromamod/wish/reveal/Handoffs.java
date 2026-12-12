@@ -565,7 +565,7 @@ final class Handoffs {
     // ---- event -------------------------------------------------------------------------------------------------
 
     /**
-     * Event (#3059, then the build-up of owner 2026-12-10): the beam draws up to a point and waits for the event to say
+     * Event (#3059, then the event's build-up): the beam draws up to a point and waits for the event to say
      * where it begins ({@link EventCue}); a bolt fires from the pillar's top to THAT point (over the pillar when the
      * event reports none); there the event's {@link BuildUp} plays in his colour, drawn from the envelope the event
      * reports (its own width, depth, height and flare: a flat ring for a crack, a funnel as tall as a tornado, a wall as
@@ -1164,7 +1164,7 @@ final class Handoffs {
     // ---- boss entrance (#3063) ----------------------------------------------------------------------------------
 
     /**
-     * <b>A big creature's entrance</b> (private #3063): after the commit the ground rumbles (pebbles of the ground hop,
+     * <b>A big creature's entrance</b>: after the commit the ground rumbles (pebbles of the ground hop,
      * dust and deep digging), a ring of dark tiles outlined in the wisher's colour slides out round the spot with a dark
      * column of dust inside, and the creature, held hidden until now ({@link SummonWatch}), rises out of the ground (a
      * flier comes down from above it, a swimmer up out of the water) and lands: the shared {@link ShockRing} in his
@@ -1489,7 +1489,7 @@ final class Handoffs {
     // ---- a creature comes to you (#3060) ------------------------------------------------------------------------
 
     /**
-     * The handoff of a wish that befriended a creature already in the world (private #3060): the commit, the beam sinks
+     * The handoff of a wish that befriended a creature already in the world: the commit, the beam sinks
      * away, and the creature comes to him with hearts ({@link TrustCue}); it replaces the summoning circle such a wish got
      * before. It ends when every creature has come.
      */

@@ -330,7 +330,7 @@ public final class PillarGameTest {
     }
 
     /**
-     * Pop, spin, then give (owner, 2026-12-09): a stack a give handed over under the evolved pillar is taken back and
+     * Pop, spin, then give: a stack a give handed over under the evolved pillar is taken back and
      * held, so it is NOT in his inventory while it pops, spins and flies; it lands in the very slot it came from when
      * the handoff reaches his hands. A handoff cut short (a stop, his leaving, a server stop) still gives it, and while
      * it is held a claim check still counts it as his.
@@ -383,7 +383,7 @@ public final class PillarGameTest {
     }
 
     /**
-     * The Apprentice's "no match" (owner, 2026-12-09): where the pillar would have stood, a brief snap in his colour,
+     * The Apprentice's "no match": where the pillar would have stood, a brief snap in his colour,
      * then the fizzle, and nothing is left.
      */
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
@@ -414,8 +414,8 @@ public final class PillarGameTest {
     }
 
     /**
-     * The event handoff plays where the event begins (owner, 2026-12-09), and what plays there is the event's build-up
-     * (owner, 2026-12-10): an event staged for the wisher reports its origin and family, is held at its first tick, the
+     * The event handoff plays where the event begins, and what plays there is the event's build-up:
+     * an event staged for the wisher reports its origin and family, is held at its first tick, the
      * bolt fires and the build-up gathers and holds THERE (not over the pillar), and the event is let out at its pulse,
      * no sooner; nothing is left.
      */

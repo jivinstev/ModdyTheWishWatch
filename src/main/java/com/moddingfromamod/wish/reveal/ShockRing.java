@@ -15,7 +15,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * <b>The shared dust shockwave ring</b> (private #3065): one ring of dust and pieces of the ground for any heavy moment
+ * <b>The shared dust shockwave ring</b>: one ring of dust and pieces of the ground for any heavy moment
  * (a stomp, a landing, a strike), sized only by its radius ({@link RingPlan}). One second: a thud and a puff of the
  * ground at the spot, pieces of the ground block thrown up and out that drop onto the rim and sink away, and a circle
  * of dust running out to the radius. Part of a wish, a thin seam of the wisher's colour runs in the wave; a ring nobody

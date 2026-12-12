@@ -191,7 +191,7 @@ class PillarLookTest {
 
     @Test
     void thePlayersAreTheSevenColoursAndNoneIsWhite() {
-        // owner 2026-12-10: no white player colour; the world keeps crimson
+        // no white player colour; the world keeps crimson
         assertEquals(List.of("cyan", "violet", "lime", "gold", "pink", "orange", "blue"),
                 PillarPalette.PLAYERS.stream().map(PillarPalette::name).toList());
         for (PillarPalette p : PillarPalette.PLAYERS) {

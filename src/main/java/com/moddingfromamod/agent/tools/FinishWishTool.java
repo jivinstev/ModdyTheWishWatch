@@ -506,7 +506,7 @@ public final class FinishWishTool implements McpTool {
                 // ── DECLINED UNDER THE WORLD'S RULES: GIVE THE WISH BACK ───────────────────────
                 // Charged at pickup; a non-granted end is refunded where the status moves, but a "done"
                 // that made nothing is not. Live (2026-12-11, the Isle): "make it night", UNSURE, the agent
-                // said kindly it works in the Workshop and ended it done; two halves gone for nothing. Given
+                // said kindly it works in another world and ended it done; two halves gone for nothing. Given
                 // back through the charge's own refund, BEFORE the book moves, so the settle finds nothing
                 // left to pay (the same order 👎's undo uses).
                 boolean worldMayDecline = com.moddingfromamod.world.WorldRulesGate.takeMayDecline(wish.id());

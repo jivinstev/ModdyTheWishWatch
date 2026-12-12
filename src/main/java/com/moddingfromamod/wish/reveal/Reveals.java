@@ -1108,7 +1108,7 @@ public final class Reveals {
     }
 
     /**
-     * The Apprentice found nothing for these words (owner, 2026-12-09): where his pillar would have stood (where the wish
+     * The Apprentice found nothing for these words: where his pillar would have stood (where the wish
      * would have aimed), a brief snap, then the fizzle, in his colour. Nothing else happens; only with the evolved
      * pillar (the kill switch keeps "no match" as it was, a line in chat). Server thread.
      */
@@ -1125,7 +1125,7 @@ public final class Reveals {
     }
 
     /**
-     * A meteor's glowing crater (jivinstev/moddy-private#3058, the prototype's {@code crater_glow}): ten lumps of hot rock
+     * A meteor's glowing crater (the prototype's {@code crater_glow}): ten lumps of hot rock
      * round the rim of a crater of {@code radius} at (x, y, z), lit, with flames, for {@link #CRATER_GLOW_TICKS}, then
      * cooling away. Display entities only (the crater's blocks are the event's own). Server thread.
      */
