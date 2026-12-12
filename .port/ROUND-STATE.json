@@ -394,20 +394,20 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
-    "finished": "2026-12-12T20:45:25Z",
+    "finished": "2026-12-12T22:18:56Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:gates",
     "kind": "tool",
     "lock": true,
-    "note": "runs again: code committed after the gated commit f7ad0a152a43 (src/main/java/com/moddingfromamod/agent/tools/FinishWishTool.java, src/main/java/com/moddingfromamod/event/motion/DisplayBodyMotion.java, src/main/java/com/moddingfromamod/mob/FightOrders.java, src/main/java/com/moddingfromamod/wish/reveal/BossPlan.java): the gates run again before the push",
+    "note": "ci-gates build and Gate A green (full and minimal); Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`)",
     "phase": "overhead",
     "result": {
      "ci_record": true,
      "flaky": "passed on its one retry, after: rk's gate of record: run in place of the built-in client phases (--gatec `none` does not skip it) | | | Gate B -- baseline exemptions (`.port/1.21.8/baseline-exempt.txt`) | REPORT | moddingfromamod:wish_mob: a bare wish mob is a stand-in: vanilla/VanillaRigBridge.onJoin cancels its join and builds the creature as a vanilla display rig | |  | Not covered by any automated gate: gameplay by a person.",
-     "gated_at": 1797106488.9799135,
-     "gated_head": "f7ad0a152a4389d625e9eaa0f05b27a6a9ec37a7",
-     "head_after": "f7ad0a152a4389d625e9eaa0f05b27a6a9ec37a7",
+     "gated_at": 1797111966.0529237,
+     "gated_head": "dde810891a342dd5b32911f482f5bce97ee67892",
+     "head_after": "dde810891a342dd5b32911f482f5bce97ee67892",
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.8_gates.log",
      "regated_for": "dde810891a342dd5b32911f482f5bce97ee67892",
      "regated_from": "f7ad0a152a4389d625e9eaa0f05b27a6a9ec37a7"
@@ -424,8 +424,8 @@
       "what": "ModdyTheWishWatch@1.21.8:gates: green on its retry, recorded flaky"
      }
     ],
-    "started": "2026-12-12T20:14:29Z",
-    "status": "pending",
+    "started": "2026-12-12T21:45:41Z",
+    "status": "ok",
     "step": "gates",
     "version": "1.21.8"
    },
@@ -2561,5 +2561,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-12T21:45:39Z"
+ "updated_at": "2026-12-12T22:18:56Z"
 }
