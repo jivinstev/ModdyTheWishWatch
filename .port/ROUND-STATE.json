@@ -166,7 +166,7 @@
      "recorded": {}
     },
     "name": "ModdyTheWishWatch",
-    "pins_installed": "c587d9db5d46eb72d7d6941669bda11e416fdc770129cb55c483f6ce67082846",
+    "pins_installed": "8011b8ecc52030ce91cf6e9def0c58d01972512a320e9bfbda13d42dc42b5588",
     "shared": {
      "1.21.10": {
       "adopt": [],
@@ -357,6 +357,7 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch"
     ],
+    "dispatched": "2026-12-12T19:32:33Z",
     "extra": {
      "upstream": "https://github.com/jivinstev/ModdyTheWishWatch.git",
      "upstream_branch": "main",
@@ -364,12 +365,15 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:authors",
     "kind": "agent",
     "lock": false,
     "phase": "upstream",
+    "pstart": "55184",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-12T19:32:33Z",
+    "status": "running",
     "step": "authors",
     "version": "1.21.8"
    },
@@ -2458,5 +2462,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-12T19:32:31Z"
+ "updated_at": "2026-12-12T19:32:54Z"
 }
