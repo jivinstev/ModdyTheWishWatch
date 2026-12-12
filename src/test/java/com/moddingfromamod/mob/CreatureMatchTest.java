@@ -160,4 +160,15 @@ class CreatureMatchTest {
         assertEquals("", CreatureMatch.spawnerTag(""));
         assertFalse(CreatureMatch.spawnedBy(java.util.Set.of(tag), BOB));
     }
+
+    /** #453: "that wolf" names a kind; a wolf called "Noodle the Wolf" is a wolf by kind, and a name is not a kind. */
+    @Test
+    void aKindIsReadOffWhatItIsNeverOffTheNameItWasGiven() {
+        Seen noodle = new Seen("minecraft:wolf", null, null, List.of(), "Noodle the Wolf");
+        assertTrue(CreatureMatch.matches(noodle, "wolf"));
+        assertTrue(CreatureMatch.matchesKind(noodle, "wolf"), "a wolf is a wolf whatever it is called");
+        assertFalse(CreatureMatch.matchesKind(noodle, "noodle"), "Noodle is its name, not its kind");
+        assertTrue(CreatureMatch.matchesKind(SPIKOR, "spikor"), "a creature's species is its kind");
+        assertFalse(CreatureMatch.matchesKind(null, "wolf"));
+    }
 }

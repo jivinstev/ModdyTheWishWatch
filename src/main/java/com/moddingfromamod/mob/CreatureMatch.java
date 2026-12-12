@@ -144,6 +144,14 @@ public final class CreatureMatch {
         // …and deliberately NOT s.typeId(): that is the carrier, and "llama" is a real llama.
     }
 
+    /**
+     * {@link #matches} on what the creature IS, never on the name it was given: does {@code query} name its kind?
+     * "that wolf" names a kind, so a wolf called "Noodle the Wolf" is one more wolf, not a wolf he named (#453).
+     */
+    public static boolean matchesKind(Seen s, String query) {
+        return s != null && matches(new Seen(s.typeId(), s.speciesId(), s.speciesName(), s.tags(), null), query);
+    }
+
     private static boolean matchesName(String name, String q) {
         if (name == null || name.isBlank()) {
             return false;
