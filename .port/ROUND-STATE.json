@@ -394,16 +394,20 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
-    "finished": "2026-12-12T20:14:25Z",
+    "finished": "2026-12-12T20:45:25Z",
     "fixes": 0,
-    "flaky_retry": "rk's gate of record: run in place of the built-in client phases (--gatec `none` does not skip it) | | | Gate B -- baseline exemptions (`.port/1.21.8/baseline-exempt.txt`) | REPORT | moddingfromamod:wish_mob: a bare wish mob is a stand-in: vanilla/VanillaRigBridge.onJoin cancels its join and builds the creature as a vanilla display rig | |  | Not covered by any automated gate: gameplay by a person.",
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:gates",
     "kind": "tool",
     "lock": true,
-    "note": "runs once more (standing answer: flaky on retry): ci-gates.py exit 1: ng(s) | | | Gate B -- headless server loads the mod, GameTests | elsewhere | the PR's CI is its gate of record (the fork's `gates: ci`) | | | Gate C -- fork's own (`tools/gate-c-rig.sh`, full set) | FAIL | `tools/gate-c-rig.sh --targeted` (args) exited 2 after 16.6 min; last output: vanillalegs        PASS / vanillastate       PASS / vanillalight       PASS / vanillatwo         PASS / vanillascale       PASS / logs: /tmp/port-ci-_qf0jwrx/gate-c-out; declared in `.port/1.21.8/gate-c.json`, the fork's gate of record: run in place of the built-in client phases (--gatec `none` does not skip it) | | | Gate B -- baseline exemptions (`.port/1.21.8/baseline-exempt.txt`) | REPORT | moddingfromamod:wish_mob: a bare wish mob is a stand-in: vanilla/VanillaRigBridge.onJoin cancels its join and builds the creature as a vanilla display rig | |  | Not covered by any automated gate: gameplay by a person.",
+    "note": "ci-gates build and Gate A green (full and minimal); Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`)",
     "phase": "overhead",
     "result": {
+     "ci_record": true,
+     "flaky": "passed on its one retry, after: rk's gate of record: run in place of the built-in client phases (--gatec `none` does not skip it) | | | Gate B -- baseline exemptions (`.port/1.21.8/baseline-exempt.txt`) | REPORT | moddingfromamod:wish_mob: a bare wish mob is a stand-in: vanilla/VanillaRigBridge.onJoin cancels its join and builds the creature as a vanilla display rig | |  | Not covered by any automated gate: gameplay by a person.",
+     "gated_at": 1797106488.9799135,
+     "gated_head": "f7ad0a152a4389d625e9eaa0f05b27a6a9ec37a7",
+     "head_after": "f7ad0a152a4389d625e9eaa0f05b27a6a9ec37a7",
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.8_gates.log"
     },
     "standing_calls": [
@@ -411,10 +415,15 @@
       "answer": "flaky_on_retry",
       "at": "2026-12-12T20:14:25Z",
       "what": "ModdyTheWishWatch@1.21.8:gates failed (sh_mob: a bare wish mob is a stand-in: vanilla/VanillaRigBridge.onJoin cancels its join and builds the creature as a vanilla display rig | |  | Not covered by any automated gate: gameplay by a person.): run once more, no fixer"
+     },
+     {
+      "answer": "flaky_on_retry",
+      "at": "2026-12-12T20:45:25Z",
+      "what": "ModdyTheWishWatch@1.21.8:gates: green on its retry, recorded flaky"
      }
     ],
-    "started": "2026-12-12T19:50:22Z",
-    "status": "pending",
+    "started": "2026-12-12T20:14:29Z",
+    "status": "ok",
     "step": "gates",
     "version": "1.21.8"
    },
@@ -2483,5 +2492,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-12T20:14:25Z"
+ "updated_at": "2026-12-12T20:45:25Z"
 }
