@@ -234,4 +234,22 @@ class PillarLookTest {
         assertFalse(com.moddingfromamod.event.EventOrigin.flat(0, 0, 0, 8, null).headed());
         assertEquals(4, com.moddingfromamod.event.EventOrigin.flat(0, 0, 0, 8, null).radius(), 1e-9);
     }
+
+    @Test
+    void aServedModdyCreatureRunsAsItsHandoffStartsSoItIsBuiltFromItsParts() {
+        // the handoff takes a rig over only until its first part could lock: a wishmob spawn at the climax stood up
+        // after the handoff had ended (a served pet dragon appeared unbuilt and never came to him with hearts)
+        assertEquals(0, PillarLook.climax(Reveals.Look.CREATURE, List.of("wishmob spawn pet_dragon")));
+        assertEquals(0, PillarLook.climax(Reveals.Look.CREATURE,
+                List.of("execute at @p run wishmob spawn pet_dragon ~ ~ ~", "summon minecraft:wolf ~ ~ ~")));
+        assertTrue(0 < AssemblyPlan.FIRST_LOCK_FROM + PillarLook.COMMIT_TICKS);
+        // a vanilla mob is hidden as it joins and shown at the lock: still the climax
+        assertEquals(PillarLook.climax(Reveals.Look.CREATURE),
+                PillarLook.climax(Reveals.Look.CREATURE, List.of("summon minecraft:wolf ~ ~ ~")));
+        assertEquals(PillarLook.climax(Reveals.Look.CREATURE),
+                PillarLook.climax(Reveals.Look.CREATURE, List.of("wishmob list")));
+        assertEquals(PillarLook.climax(Reveals.Look.EVENT),
+                PillarLook.climax(Reveals.Look.EVENT, List.of("wishmob spawn pet_dragon")));
+        assertEquals(PillarLook.climax(Reveals.Look.CREATURE), PillarLook.climax(Reveals.Look.CREATURE, null));
+    }
 }

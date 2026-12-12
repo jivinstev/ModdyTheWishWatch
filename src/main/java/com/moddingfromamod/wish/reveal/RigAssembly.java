@@ -293,7 +293,9 @@ final class RigAssembly {
                 }
             }
         }
-        List<WishOrbs.Standing> tops = WishOrbs.standing();
+        // under a standing pillar, or beside a creature handoff that can still build it (a served creature)
+        List<WishOrbs.Standing> tops = new ArrayList<>(WishOrbs.standing());
+        tops.addAll(Reveals.claiming());
         if (tops.isEmpty() || !PillarLook.evolved()) {
             return;
         }

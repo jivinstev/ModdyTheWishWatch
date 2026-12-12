@@ -294,7 +294,7 @@ public final class ServedFanfare {
                 catchItem(server, f, server.getPlayerList().getPlayer(f.playerId), level, fx, fy, fz);
             }
             case REVEAL -> {
-                if (f.age++ >= (f.evolved ? com.moddingfromamod.wish.reveal.PillarLook.climax(f.look)
+                if (f.age++ >= (f.evolved ? com.moddingfromamod.wish.reveal.PillarLook.climax(f.look, f.job.plan.commands())
                         : FanfareTiming.climax(f.look))) {
                     WishExecutor.enqueue(f.job);
                     f.phase = Phase.DONE;

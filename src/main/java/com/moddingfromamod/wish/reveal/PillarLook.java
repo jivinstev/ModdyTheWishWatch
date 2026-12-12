@@ -348,6 +348,36 @@ public final class PillarLook {
     }
 
     /**
+     * As {@link #climax(Reveals.Look)}, for a served plan's own {@code commands}. A Moddy creature ({@code wishmob
+     * spawn}) is built from its own parts by the creature handoff, which takes a rig over only until its first part could
+     * lock ({@code RigAssembly}): run at the climax, it stood up after the handoff had ended, so it simply appeared,
+     * unbuilt and with no arrival (a served pet dragon never came to him with hearts). Its commands run as the handoff
+     * starts, so its parts fly in from the commit. A vanilla mob is hidden as it joins and shown at the lock: the climax.
+     */
+    public static int climax(Reveals.Look look, java.util.List<String> commands) {
+        return look == Reveals.Look.CREATURE && makesRig(commands) ? 0 : climax(look);
+    }
+
+    /** Pure: does any of these commands stand up a Moddy creature ({@code wishmob spawn ...})? */
+    public static boolean makesRig(java.util.List<String> commands) {
+        for (String raw : commands == null ? java.util.List.<String>of() : commands) {
+            String c = raw == null ? "" : raw.strip();
+            if (c.startsWith("/")) {
+                c = c.substring(1);
+            }
+            int run = c.lastIndexOf(" run ");
+            if (run >= 0) {
+                c = c.substring(run + 5).strip();
+            }
+            String[] w = c.split("\\s+");
+            if (w.length >= 2 && "wishmob".equals(w[0]) && "spawn".equals(w[1])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * The mob types a list of commands summons, in order, one entry per summon ({@code summon snow_golem ~ ~ ~} gives
      * {@code minecraft:snow_golem}). Moddy's own creatures are not here: they stand as rigs, revealed by
      * {@code WishEarlyReveal}. Pure.
