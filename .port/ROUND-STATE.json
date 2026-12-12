@@ -511,15 +511,19 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch"
     ],
+    "dispatched": "2026-12-12T21:45:13Z",
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:recheck",
     "kind": "agent",
     "lock": false,
     "phase": "review",
+    "pstart": "867995",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-12T21:45:13Z",
+    "status": "running",
     "step": "recheck",
     "version": "1.21.8"
    },
@@ -2530,5 +2534,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-12T21:45:10Z"
+ "updated_at": "2026-12-12T21:45:33Z"
 }
