@@ -9,11 +9,21 @@ package com.moddingfromamod.wish.reveal;
  * spot it will land, its helix climbs in three beats, the reveal plays, and the thing itself appears
  * at the reveal's climax, never before. Tapping again while one is on its way gets the quick
  * version: a second's pillar, because the full rise every time would turn a button into a wait.
+ *
+ * <p>Under the evolved pillar a served wish is the Apprentice's (it already draws his snap), so it rises in his time,
+ * {@link #APPRENTICE_RISE}, like a Builder or Apprentice make (owner 2026-12-10); the classic pillar (the kill switch)
+ * keeps the full three beats ({@link #rise(boolean, boolean)}).
  */
 public final class FanfareTiming {
 
     /** The full rise: three beats of helix, then the reveal. 3 s. */
     public static final int FULL_RISE = 60;
+    /**
+     * The Apprentice's rise under the evolved pillar, for a Builder or Apprentice make ({@link #makeRiseMillis}) and a
+     * served wish ({@link #rise(boolean, boolean)}) alike: the snap and its three rings (0.4 s) and a beat to see them,
+     * 1 s in all, where the classic pillar took the full three beats.
+     */
+    public static final int APPRENTICE_RISE = 20;
     /** The quick rise, for a tap that follows another. Under a second. */
     public static final int QUICK_RISE = 16;
     /** A tap this soon after the last reveal started still counts as "again" (4 s). */
@@ -24,14 +34,27 @@ public final class FanfareTiming {
     private FanfareTiming() {
     }
 
-    /** Ticks from the pillar appearing to the reveal starting. */
-    public static int rise(boolean quick) {
-        return quick ? QUICK_RISE : FULL_RISE;
+    /**
+     * The rise before a Builder or Apprentice make, in ms: with the evolved pillar the Apprentice's quick look
+     * ({@link #APPRENTICE_RISE}; speed is his look now that he looks different from the Magician, owner 2026-12-09) and
+     * with the classic pillar (the kill switch) the full three beats. A test that skips the rise does so per player
+     * ({@code BuilderMake.noRiseForTest}), not here.
+     */
+    public static long makeRiseMillis(boolean evolved) {
+        return rise(false, evolved) * 50L;
+    }
+
+    /**
+     * Ticks from a served wish's pillar appearing to the reveal starting: the quick rise for a tap that follows
+     * another, else the Apprentice's 1 s under the evolved pillar and the full three beats under the classic one.
+     */
+    public static int rise(boolean quick, boolean evolved) {
+        return quick ? QUICK_RISE : evolved ? APPRENTICE_RISE : FULL_RISE;
     }
 
     /** How full the helix is {@code age} ticks into the rise: three beats, then whole. */
-    public static float fraction(int age, boolean quick) {
-        int rise = rise(quick);
+    public static float fraction(int age, boolean quick, boolean evolved) {
+        int rise = rise(quick, evolved);
         if (age >= rise) {
             return 1f;
         }
@@ -56,7 +79,7 @@ public final class FanfareTiming {
             case EVENT -> 24;      // Launch bursts at 24
             case PICTURE -> 18;    // Frame flashes at 20 (TICKS 26 - 6)
             case ITEM -> 0;        // run at once and held; given at ITEM_HANDOFF
-            case BUILD, BURST -> 2;
+            case BUILD, BURST, TRUST -> 2;
         };
     }
 
@@ -74,7 +97,7 @@ public final class FanfareTiming {
             return 12;            // a building, as wishbuild always placed it
         }
         return switch (look) {
-            case CREATURE -> 5;
+            case CREATURE, TRUST -> 5;
             case PICTURE -> 5;    // PictureCommand.FORWARD
             case EVENT -> 6;
             case ITEM, BUILD, BURST -> 4;

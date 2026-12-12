@@ -329,6 +329,13 @@ neoForge.runs {
         if (project.hasProperty('gatenotclasses')) {
             systemProperty "${project.mod_id}.gameTestNotClasses", project.property('gatenotclasses').toString()
         }
+        // `./gradlew refreshContentIndex` (.port/GENERATED.json): ContentIndexGameTest alone, in the mode that writes the
+        // live index into corpus/apprentice/content-index.json instead of failing on a difference. The port tooling runs it
+        // at every Minecraft version, so each version's snapshot is the creatures, items and blocks that version registers.
+        if (refreshingContentIndex()) {
+            systemProperty "${project.mod_id}.gameTestClasses", 'ContentIndexGameTest'
+            systemProperty "${project.mod_id}.contentIndexWrite", 'true'
+        }
         // G2: the branch's gate-relevant patch id (gate-select.py --patch-id), recorded so a
         // green run of the same patch is REUSED after a base merge instead of re-run.
         // The flake register's tests, left out of a release/main run (tools/gate-flakes.py, GameTestClassFilter.EXCLUDE).
@@ -987,6 +994,33 @@ def deployedJarName() {
 // is the right answer on a machine with no Minecraft install (CI, a fresh clone) where the task only
 // ran as somebody's dependency; it is the WRONG answer when the whole point of the command was to
 // deploy. So an explicit `./gradlew deployToMods` fails loudly, and an incidental one stays quiet.
+boolean refreshingContentIndex() {
+    gradle.startParameter.taskNames.any { it == 'refreshContentIndex' || it.endsWith(':refreshContentIndex') }
+}
+
+// The snapshot of what this Minecraft registers (corpus/apprentice/content-index.json), remade from a real server:
+// runGameTestServer with ContentIndexGameTest alone in its write mode (the gameTestServer run above). Declared in
+// .port/GENERATED.json, so the port tooling remakes it at every version instead of a release failing on a stale copy.
+// The test writes build/content-index.json in either mode; it is removed first, so a server that never ran the test
+// (runGameTestServer exits 0 then) fails this task rather than passing over an old snapshot.
+tasks.register('refreshContentIndex') {
+    group = 'moddy'
+    description = 'Remake corpus/apprentice/content-index.json from what this Minecraft version registers'
+    dependsOn 'runGameTestServer'
+    doLast {
+        def live = file('build/content-index.json')
+        if (!live.isFile()) {
+            throw new GradleException('refreshContentIndex: ContentIndexGameTest did not run (no build/content-index.json)')
+        }
+        logger.lifecycle("refreshContentIndex: corpus/apprentice/content-index.json remade from this version's registries")
+    }
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    if (refreshingContentIndex()) {
+        doFirst { file('build/content-index.json').delete() }
+    }
+}
+
 tasks.register('deployToMods') {
     dependsOn 'build'
     doLast {

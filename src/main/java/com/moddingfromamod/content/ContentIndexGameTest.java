@@ -17,7 +17,10 @@ import java.util.List;
  * {@code tools/content_search.py} search {@code corpus/apprentice/content-index.json} because a unit test has no
  * registry; this holds that file equal to {@link ContentIndexes#entries()} in a real server, so the tests can never
  * search a different game from the one children play. It writes the live entries to {@code build/content-index.json};
- * after a version bump or a new item, {@code python3 tools/content_search.py accept} copies them over.
+ * after a version bump or a new item, {@code python3 tools/content_search.py accept} copies them over, or
+ * {@code ./gradlew refreshContentIndex} runs this test alone in its write mode ({@code moddingfromamod.contentIndexWrite}),
+ * which writes the snapshot itself. That task is declared in {@code .port/GENERATED.json}, so the port tooling remakes the
+ * snapshot at every Minecraft version.
  */
 @GameTestHolder(ModdingFromAModMod.MODID)
 public final class ContentIndexGameTest {
@@ -33,6 +36,11 @@ public final class ContentIndexGameTest {
             Files.createDirectories(repo.resolve("build"));
             Files.writeString(repo.resolve("build/content-index.json"), live, StandardCharsets.UTF_8);
             Path snap = repo.resolve("corpus/apprentice/content-index.json");
+            if (Boolean.getBoolean(ModdingFromAModMod.MODID + ".contentIndexWrite")) {    // ./gradlew refreshContentIndex
+                Files.writeString(snap, live, StandardCharsets.UTF_8);
+                helper.succeed();
+                return;
+            }
             String kept = Files.exists(snap) ? Files.readString(snap, StandardCharsets.UTF_8) : "";
             helper.assertTrue(live.equals(kept), Component.literal("corpus/apprentice/content-index.json is not what this "
                     + "game registers (a new item, a renamed block, a version bump). Run: python3 tools/content_search.py accept"));
@@ -70,6 +78,38 @@ public final class ContentIndexGameTest {
         helper.assertTrue("minecraft:warden_spawn_egg".equals(com.moddingfromamod.wishbuilder.BuilderFlow.mobIconOf("minecraft:warden")),
                 Component.literal("a found warden's tile icon"));
         helper.succeed();
+    }
+
+    /**
+     * #425: the creature facts are built on the server thread, never by a thread off it. Building makes one of every
+     * creature, and from 1.21.10 a zombie villager reads its biome as it is made, which waits for a chunk only the
+     * server thread loads; the Apprentice's warm-up building them under a lock the server thread also took hung the
+     * server. Here a thread off the server asks first, and must get the facts the server thread built, not build them.
+     */
+    @GameTest(template = "empty_test", timeoutTicks = 1200)
+    public static void theCreatureFactsAreBuiltOnTheServerThread(GameTestHelper helper) {
+        Thread server = Thread.currentThread();
+        ContentIndexes.forgetFactsForTest();
+        java.util.concurrent.atomic.AtomicReference<ContentFacts> got = new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
+        Thread off = new Thread(() -> {
+            try {
+                got.set(ContentIndexes.facts());
+            } finally {
+                done.set(true);
+            }
+        }, "moddy-test-off-thread-facts");
+        off.setDaemon(true);
+        off.start();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(done.get(), Component.literal("the off-thread caller is still waiting for the facts"));
+            helper.assertTrue(got.get() != null && got.get().mob("minecraft:zombie_villager") != null,
+                    Component.literal("the off-thread caller got no facts: " + got.get()));
+            helper.assertTrue(ContentIndexes.builtOn == server, Component.literal("the facts were built on "
+                    + ContentIndexes.builtOn + ", not on the server thread"));
+            helper.assertTrue(ContentIndexes.facts() == got.get(),
+                    Component.literal("the server thread and the off-thread caller read different facts"));
+        });
     }
 
     /** One entry a line, [id, kind, name], so a change reads as a diff. */

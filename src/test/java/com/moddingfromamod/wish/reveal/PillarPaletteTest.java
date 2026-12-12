@@ -47,13 +47,25 @@ class PillarPaletteTest {
     }
 
     @Test
-    void aNinthPlayerSharesRatherThanFails() {
+    void anEighthPlayerSharesRatherThanFails() {
+        assertEquals(7, PillarPalette.PLAYERS.size(), "seven player colours: no white (owner 2026-12-10)");
         PillarPalette.Slots s = new PillarPalette.Slots();
         for (int i = 0; i < PillarPalette.PLAYERS.size(); i++) {
             s.slotOf(UUID.randomUUID());
         }
-        int ninth = s.slotOf(UUID.randomUUID());
-        assertEquals(true, ninth >= 0 && ninth < PillarPalette.PLAYERS.size());
+        for (int i = 0; i < 20; i++) {
+            int shared = s.slotOf(UUID.randomUUID());
+            assertEquals(true, shared >= 0 && shared < PillarPalette.PLAYERS.size(), "the rotation stays on the seven");
+        }
+    }
+
+    @Test
+    void theOldWhiteSlotOrAnyOtherNumberFoldsOntoASlotThatExists() {
+        assertEquals(PillarPalette.PLAYERS.get(0), PillarPalette.player(7), "the old white slot is cyan's again");
+        assertEquals(PillarPalette.PLAYERS.get(6), PillarPalette.player(-1));
+        for (int i = -16; i < 16; i++) {
+            assertNotEquals("white", PillarPalette.player(i).name());
+        }
     }
 
     @Test

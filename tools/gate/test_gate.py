@@ -1035,5 +1035,74 @@ class Probes(unittest.TestCase):
         self.assertEqual(run.repeat_tally([mk("passed"), mk("failed"), mk("passed")]), ["  2/3  A.t", "  3/3  A.u"])
 
 
+
+class ReRun(unittest.TestCase):
+    """A pull request's re-run picks only what changed since the merge its last run tested, plus what it left red."""
+
+    def setUp(self):
+        import selection
+        self.sel = selection
+        self.root = tempfile.mkdtemp()
+        self.env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+                        GIT_COMMITTER_EMAIL="t@t")
+        self.git("init", "-q", "-b", "main")
+        self.a = self.commit("a.txt", "main")
+
+    def git(self, *args):
+        import subprocess
+        return subprocess.run(["git", *args], cwd=self.root, env=self.env, check=True,
+                              stdout=subprocess.PIPE).stdout.decode().strip()
+
+    def commit(self, path, text):
+        with open(os.path.join(self.root, path), "w") as f:
+            f.write(text)
+        self.git("add", path)
+        self.git("commit", "-q", "-m", path)
+        return self.git("rev-parse", "HEAD")
+
+    def merge(self, main, pr):
+        """GitHub's refs/pull/N/merge: main and the PR's head, merged."""
+        tree = self.git("merge-tree", "--write-tree", main, pr).split()[0]
+        return self.git("commit-tree", tree, "-p", main, "-p", pr, "-m", "merge")
+
+    RED = {"verdict": "red", "executed": 9, "tests": [
+        {"name": "FooGameTest.amethod", "required": True, "outcome": "failed"},
+        {"name": "BarGameTest.amethod", "required": True, "outcome": "flaky"},
+        {"name": "BazGameTest.amethod", "required": True, "outcome": "passed"}]}
+
+    def test_changes_since_the_tested_merge_on_both_sides_and_what_was_red(self):
+        self.git("checkout", "-q", "-b", "pr")
+        p1 = self.commit("p.txt", "one")
+        m1 = self.merge(self.a, p1)
+        self.assertEqual([self.a, p1], self.sel.tested_sides(m1, root=self.root))
+        p2 = self.commit("q.txt", "the fix")
+        self.git("checkout", "-q", "main")
+        a2 = self.commit("c.txt", "main moved")
+        m2 = self.merge(a2, p2)
+        got, why = self.sel.last_tested({"tested": [self.a, p1]}, self.RED, p2, root=self.root)
+        self.assertIsNone(why)
+        since, red = got
+        self.assertEqual(["FooGameTest"], red, "only a test that stayed red is run again for that alone")
+        paths = sorted(c.path for c in self.sel.changes_between(since, m2, root=self.root, since=True))
+        self.assertEqual(["c.txt", "q.txt"], paths, "the PR's new commit AND main's, not p.txt again")
+
+    def test_a_rewritten_branch_or_a_run_that_never_ran_gets_the_full_pick(self):
+        self.git("checkout", "-q", "-b", "pr")
+        p1 = self.commit("p.txt", "one")
+        self.git("checkout", "-q", "main")
+        self.git("checkout", "-q", "-b", "pr2")
+        p1b = self.commit("p.txt", "rewritten")
+        got, why = self.sel.last_tested({"tested": [self.a, p1]}, self.RED, p1b, root=self.root)
+        self.assertIsNone(got)
+        self.assertIn("rewritten", why)
+        got, why = self.sel.last_tested({"tested": [self.a, p1]}, {"verdict": "error", "executed": 0}, p1,
+                                        root=self.root)
+        self.assertIsNone(got)
+        self.assertIn("never got as far", why)
+        got, why = self.sel.last_tested({}, self.RED, p1, root=self.root)
+        self.assertIsNone(got)
+        got, why = self.sel.last_tested(None, None, p1, root=self.root)
+        self.assertIn("no earlier run", why)
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

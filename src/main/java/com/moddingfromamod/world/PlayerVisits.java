@@ -110,6 +110,12 @@ public final class PlayerVisits {
                     host.getScoreboardName(), "", others);
             return false;
         }
+        if (Findable.hidden(host)) {   // #412: the host turned "Moddy can't find me" on
+            say(mover, Findable.cantFind(host.getScoreboardName()));
+            com.moddingfromamod.agent.ActionLog.reach("visit", "refused", "findme_off",
+                    host.getScoreboardName(), "", others);
+            return false;
+        }
         long wait = VisitCooldown.SHARED.tryVisit(mover.getUUID(), host.getUUID());
         if (wait > 0) {
             say(mover, cooldownLine(host.getScoreboardName(), wait));

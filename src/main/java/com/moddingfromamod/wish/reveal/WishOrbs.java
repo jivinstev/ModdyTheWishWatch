@@ -113,6 +113,30 @@ public final class WishOrbs {
         PillarPalette palette = PillarPalette.CYAN;
         /** The beam only (#178): a crowd's pillar, about 3 displays where a full one is about 53. */
         boolean slim;
+        /** Which pillar it is drawn as: taken from the setting when it is first stood up. */
+        PillarLook.Style style = PillarLook.Style.CLASSIC;
+        /** Who is wishing: the Apprentice's snap or the Magician's slow column. */
+        PillarLook.Character character = PillarLook.Character.APPRENTICE;
+        /** Whose wish it is (null for a world's or a test's). */
+        UUID owner;
+        /** The evolved pillar's rings (tiles or glyphs), ring by ring. */
+        final List<Entity> rings = new ArrayList<>();
+        /** The tick it was first drawn, whether its beam has snapped (or risen), and when its last ring came. */
+        long born = Long.MIN_VALUE;
+        boolean snapped;
+        long lastRing = Long.MIN_VALUE;
+        /** The tick its beam started to rise or snap (the Magician's rings stack from then). */
+        long risen = Long.MIN_VALUE;
+        /** The plan steps done when last drawn, so each step done sends a pulse up the rings. */
+        int lastDone = -1;
+        /** The tick the last plan-step pulse started at the foot ({@code MIN_VALUE}: none yet). */
+        long pulse = Long.MIN_VALUE;
+        /** It stands for a live run (not a pin or a test): a run that then fails fizzles. */
+        boolean fromRun;
+        /** Displays of this pillar taken from {@link FxBudget#PILLARS}, given back when it is taken down. */
+        int granted;
+        /** This pillar's particle allowance (the evolved pillar's speed budget). */
+        final PillarLook.Budget budget = new PillarLook.Budget();
 
         Orb(UUID wishId, ServerLevel level, double x, double y, double z) {
             this.wishId = wishId;
@@ -169,7 +193,12 @@ public final class WishOrbs {
             List<Entity> out = new ArrayList<>(pillar);
             out.addAll(helix);
             out.addAll(arcs);
+            out.addAll(rings);
             return out;
+        }
+
+        boolean evolved() {
+            return style == PillarLook.Style.EVOLVED && !slim;
         }
     }
 
@@ -179,6 +208,34 @@ public final class WishOrbs {
     private static final PillarPalette.Slots SLOTS = new PillarPalette.Slots();
 
     /** The colour {@code player}'s pillars are drawn in. */
+    /** Does {@code owner} have an evolved pillar standing (or waiting to stand) for a wish right now? */
+    static boolean evolvedPillarFor(UUID owner) {
+        if (owner == null) {
+            return false;
+        }
+        for (Orb o : ORBS.values()) {
+            if (owner.equals(o.owner) && o.evolved()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Where an evolved pillar stands: its world and its foot. */
+    record Standing(ServerLevel level, double x, double foot, double z) {
+    }
+
+    /** The evolved pillars standing now (a creature that stands up under one waits, unseen, for its handoff). */
+    static java.util.List<Standing> standing() {
+        java.util.List<Standing> out = new java.util.ArrayList<>();
+        for (Orb o : ORBS.values()) {
+            if (o.evolved() && o.shown()) {
+                out.add(new Standing(o.level, o.x, o.foot(), o.z));
+            }
+        }
+        return out;
+    }
+
     public static PillarPalette paletteOf(UUID player) {
         return SLOTS.paletteOf(player);
     }
@@ -186,12 +243,63 @@ public final class WishOrbs {
     @SubscribeEvent
     public static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
         SLOTS.slotOf(event.getEntity().getUUID());
+        back(event.getEntity().getUUID());
+    }
+
+    /** {@code who} is back: their pillars stand again on the next pass. */
+    static void back(UUID who) {
+        if (who != null) {
+            AWAY.remove(who);
+        }
     }
 
     @SubscribeEvent
     public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
-        SLOTS.release(event.getEntity().getUUID());
+        UUID who = event.getEntity().getUUID();
+        SLOTS.release(who);
+        leave(who);
     }
+
+    /**
+     * Cleanup: a player who leaves takes everything of theirs with them: their pillars come down (and stay down
+     * until they are back), and a handoff flying to them ends.
+     */
+    public static void leave(UUID who) {
+        if (who == null) {
+            return;
+        }
+        AWAY.add(who);
+        for (Orb o : ORBS.values()) {
+            if (who.equals(o.owner)) {
+                take(o);
+            }
+        }
+        Reveals.cutFor(who);
+    }
+
+    /** A player changed worlds: a handoff flying to them ends. */
+    @SubscribeEvent
+    public static void onChangedDimension(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event) {
+        UUID who = event.getEntity().getUUID();
+        Reveals.cutFor(who);
+    }
+
+    /** The server is stopping: nothing of a wish's light is left for a chunk to save. */
+    @SubscribeEvent
+    public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        for (Orb o : ORBS.values()) {
+            take(o);
+        }
+        ORBS.clear();
+        PINS.clear();
+        HELD.clear();
+        AWAY.clear();
+        Reveals.clear();
+        SummonWatch.clear();
+    }
+
+    /** Players who left with a pillar up: theirs stays down until they are back. */
+    private static final Set<UUID> AWAY = ConcurrentHashMap.newKeySet();
 
     /** Films only: orbs held up with no run behind them, and the progress each should show. */
     private static final Map<UUID, float[]> PINS = new ConcurrentHashMap<>();
@@ -216,7 +324,12 @@ public final class WishOrbs {
         HELD.clear();
         SLOTS.clear();
         REVEALED.clear();
+        AWAY.clear();
+        RELEASED.clear();
+        FxBudget.SHARED.reset();     // everything of a wish's light is swept below: nothing is held
+        FxBudget.PILLARS.reset();
         Reveals.clear();
+        SummonWatch.clear();
         for (ServerLevel level : event.getServer().getAllLevels()) {
             Fx.sweep(level, Fx.TAG);
         }
@@ -279,6 +392,11 @@ public final class WishOrbs {
                 if (o == null) {
                     o = new Orb(run.wishId(), level, x, y, z);
                     o.palette = SLOTS.paletteOf(run.playerId());
+                    o.owner = run.playerId();
+                    o.fromRun = true;
+                    o.style = PillarLook.current();
+                    // the Magician plans; a Builder or Apprentice make knows its picks at once
+                    o.character = run.builderMade() ? PillarLook.Character.APPRENTICE : PillarLook.Character.MAGICIAN;
                     ORBS.put(run.wishId(), o);
                 } else if (o.tx != x || o.ty != y || o.tz != z) {
                     // the spot was corrected. The pillar GLIDES there, visibly, rather than
@@ -286,7 +404,7 @@ public final class WishOrbs {
                     o.glideTo(x, y, z, now);
                 }
                 keep.add(run.wishId());
-                if (hold(o, eyes)) {
+                if (hold(o, eyes) || away(o)) {
                     continue;
                 }
                 WishPlan plan = WishProgress.planFor(run.wishId());
@@ -299,16 +417,44 @@ public final class WishOrbs {
                 continue;
             }
             keep.add(pin.getKey());
-            if (!hold(o, eyes)) {
+            if (!hold(o, eyes) && !away(o)) {
                 animate(o, (int) pin.getValue()[0], pin.getValue()[1], now);
             }
         }
         for (UUID id : new ArrayList<>(ORBS.keySet())) {
             if (!keep.contains(id)) {
-                take(ORBS.remove(id));
+                Orb gone = ORBS.remove(id);
+                // A run that FAILED fizzles: gentle, never a dead end. Stopped or done: it simply goes.
+                if (gone != null && gone.evolved() && gone.fromRun && gone.shown() && failed(server, id)) {
+                    Reveals.fizzle(gone.level, id, gone.owner, gone.x, gone.foot(), gone.z, gone.palette);
+                }
+                take(gone);
                 HELD.remove(id);
             }
         }
+    }
+
+    /** Did this wish end FAILED (or timed out)? Its pillar fizzles rather than vanishing. */
+    private static boolean failed(MinecraftServer server, UUID wishId) {
+        try {
+            return com.moddingfromamod.wish.WishBook.get(server).byId(wishId)
+                    .map(w -> w.status() == com.moddingfromamod.wish.WishStatus.FAILED
+                            || w.status() == com.moddingfromamod.wish.WishStatus.TIMED_OUT)
+                    .orElse(false);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** Is this pillar's wisher away (left the game)? It stays down until they are back. */
+    private static boolean away(Orb o) {
+        if (o.owner != null && AWAY.contains(o.owner)) {
+            if (o.shown()) {
+                take(o);
+            }
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -352,7 +498,26 @@ public final class WishOrbs {
             return null;
         }
         take(o);
+        RELEASED.put(wishId, new Released(o.palette, o.style == PillarLook.Style.EVOLVED, o.owner, o.level, o.x, o.foot(), o.z));
         return new double[]{o.x, o.y, o.z};
+    }
+
+    /** How a released pillar looked, for the handoff that starts from it. */
+    record Released(PillarPalette palette, boolean evolved, UUID owner, ServerLevel level, double x, double foot, double z) {
+    }
+
+    /** The pillars released lately, by wish (bounded: a handoff reads its own at once). */
+    private static final Map<UUID, Released> RELEASED = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<>() {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<UUID, Released> e) {
+                    return size() > 64;
+                }
+            });
+
+    /** How this wish's pillar looked when a reveal took it, or null (taken once). */
+    static Released takeReleased(UUID wishId) {
+        return wishId == null ? null : RELEASED.remove(wishId);
     }
 
     /** Test seam: show an orb, standing on the foot {@code (x, y, z)}, for a wish with no run. */
@@ -360,6 +525,39 @@ public final class WishOrbs {
                                    int steps, float fraction, long now) {
         Orb o = ORBS.computeIfAbsent(wishId, id -> new Orb(id, level, x, y + OrbShape.ORB_HEIGHT, z));
         animate(o, steps, fraction, now);
+    }
+
+    /**
+     * Test seam: as above, drawn as {@code style} for {@code character}, owned by {@code owner} (who may be
+     * nobody), in {@code palette}. The style is the test's own, so the kill switch is proven without touching the
+     * shared setting.
+     */
+    public static void showForTest(ServerLevel level, UUID wishId, double x, double y, double z, int steps,
+                                   float fraction, long now, PillarLook.Style style, PillarLook.Character character,
+                                   UUID owner, PillarPalette palette) {
+        Orb o = ORBS.computeIfAbsent(wishId, id -> {
+            Orb n = new Orb(id, level, x, y + OrbShape.ORB_HEIGHT, z);
+            n.style = style;
+            n.character = character;
+            n.owner = owner;
+            n.palette = palette == null ? PillarPalette.CYAN : palette;
+            return n;
+        });
+        animate(o, steps, fraction, now);
+    }
+
+    /** How many displays this wish's pillar holds now (Gate B's budget check), or 0 with none. */
+    public static int displays(UUID wishId) {
+        Orb o = wishId == null ? null : ORBS.get(wishId);
+        int n = 0;
+        if (o != null) {
+            for (Entity e : o.all()) {
+                if (e != null && !e.isRemoved()) {
+                    n++;
+                }
+            }
+        }
+        return n;
     }
 
     /**
@@ -393,6 +591,42 @@ public final class WishOrbs {
             Orb o = new Orb(id, level, x, y + OrbShape.ORB_HEIGHT, z);
             o.palette = palette == null ? PillarPalette.CYAN : palette;
             o.slim = slim;
+            o.style = PillarLook.current();      // a world's own wish snaps up like a served one (a crowd's stays slim)
+            return o;
+        });
+        PINS.put(wishId, new float[]{steps, fraction});
+    }
+
+    /**
+     * As above, for {@code owner}'s served wish: an Apprentice-paced pillar in the style in force.
+     */
+    public static void pinServed(ServerLevel level, UUID wishId, double x, double y, double z,
+                                 int steps, float fraction, PillarPalette palette, boolean slim, UUID owner) {
+        ORBS.computeIfAbsent(wishId, id -> {
+            Orb o = new Orb(id, level, x, y + OrbShape.ORB_HEIGHT, z);
+            o.palette = palette == null ? PillarPalette.CYAN : palette;
+            o.slim = slim;
+            o.owner = owner;
+            o.style = PillarLook.current();
+            o.character = PillarLook.Character.APPRENTICE;
+            return o;
+        });
+        PINS.put(wishId, new float[]{steps, fraction});
+    }
+
+    /**
+     * Film seam (a Gate C film, a promo insert): hold up an evolved pillar drawn as {@code character}, owned by
+     * {@code owner}, in {@code palette}; call again to move its plan on ({@code steps} at {@code fraction}).
+     * {@link #release} hands it to a handoff, {@link #drop} takes it away.
+     */
+    public static void pinForFilm(ServerLevel level, UUID wishId, double x, double y, double z, int steps,
+                                  float fraction, PillarPalette palette, PillarLook.Character character, UUID owner) {
+        ORBS.computeIfAbsent(wishId, id -> {
+            Orb o = new Orb(id, level, x, y + OrbShape.ORB_HEIGHT, z);
+            o.palette = palette == null ? PillarPalette.CYAN : palette;
+            o.owner = owner;
+            o.style = PillarLook.Style.EVOLVED;
+            o.character = character;
             return o;
         });
         PINS.put(wishId, new float[]{steps, fraction});
@@ -464,6 +698,10 @@ public final class WishOrbs {
             }
         }
         double fy = o.foot();
+        if (o.evolved()) {
+            PillarDraw.draw(o, steps, fraction, now);
+            return;
+        }
         if (!o.shown()) {
             // Pillar: the beam's three layers, and the two squares of the star. All stand at the foot.
             // (Tried and dropped, both from the film: a glass sheath tinted the core grey-blue, and
@@ -516,7 +754,7 @@ public final class WishOrbs {
             float hx = (float) Math.cos(a) * OrbShape.STAR / 2, hz = (float) Math.sin(a) * OrbShape.STAR / 2;
             float y = 0.05f + k * 0.01f;
             Fx.ribbon(o.pillar.get(3 + k), new Vector3f(-hx, y, -hz), new Vector3f(hx, y, hz), OrbShape.STAR,
-                    (float) (Math.PI / 2));
+                    (float) (Math.PI / 2), Fx.easeFor(2));       // eased past the next pillar tick (FxGlide)
         }
 
         Vector3f[] at = new Vector3f[o.helix.size()];
@@ -525,7 +763,7 @@ public final class WishOrbs {
             at[k] = new Vector3f((float) p[0], (float) p[1], (float) p[2]);
             Quaternionf spin = new Quaternionf().rotationXYZ((float) (now * 0.05 + k), (float) (now * 0.07), 0f);
             Fx.cubeAt(o.helix.get(k), at[k], OrbShape.HELIX_BLOCK, OrbShape.HELIX_BLOCK, OrbShape.HELIX_BLOCK,
-                    spin, 2);
+                    spin, Fx.easeFor(2));
         }
 
         // Arcs: re-drawn every fourth tick to new blocks, so they flicker rather than glide. Each runs
@@ -578,6 +816,9 @@ public final class WishOrbs {
         o.pillar.clear();
         o.helix.clear();
         o.arcs.clear();
+        o.rings.clear();
+        FxBudget.PILLARS.giveBack(o.granted);
+        o.granted = 0;
     }
 
     public static ServerLevel levelOf(MinecraftServer server, String dimension) {
