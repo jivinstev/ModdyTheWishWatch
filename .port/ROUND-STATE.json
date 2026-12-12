@@ -648,14 +648,22 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
+    "finished": "2026-12-12T23:35:35Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:release",
     "kind": "tool",
     "lock": false,
+    "note": "the release run on neoforge-1.21.8: Port CI (NeoForge 21.8.57 (Minecraft 1.21.8)) workflow_dispatch failure https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/49038719226",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "after_merge": [],
+     "from_run": null,
+     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.8_release.log",
+     "released_sha": "848e6ae56b5e0fce577f92f21612ceb873986e9b"
+    },
+    "started": "2026-12-12T23:11:54Z",
+    "status": "failed",
     "step": "release",
     "version": "1.21.8"
    },
@@ -2586,5 +2594,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-12T23:11:51Z"
+ "updated_at": "2026-12-12T23:35:35Z"
 }
