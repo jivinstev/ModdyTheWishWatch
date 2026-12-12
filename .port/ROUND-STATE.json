@@ -231,17 +231,28 @@
       }
      ]
     },
+    "finished": "2026-12-12T19:23:37Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:lowest",
     "kind": "agent",
     "lock": false,
+    "note": "no fix moves",
     "phase": "backlog",
-    "pstart": "55184",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "fixed": [],
+     "lowest": [
+      [
+       "KI-48",
+       "1.21.11"
+      ]
+     ],
+     "summary": "/home/user/round/round/summaries/ModdyTheWishWatch@1.21.8_lowest.md"
+    },
     "started": "2026-12-12T19:22:54Z",
-    "status": "running",
+    "status": "ok",
     "step": "lowest",
     "version": "1.21.8"
    },
@@ -2426,5 +2437,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-12T19:23:14Z"
+ "updated_at": "2026-12-12T19:23:37Z"
 }
