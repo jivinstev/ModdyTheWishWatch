@@ -83,8 +83,9 @@ public final class ModifyMobTool implements McpTool {
         return "Change a mob that is ALREADY in the world — make it bigger, give it a glowing "
                 + "colour, rename it, or make it tougher. Works on ANY mob, including bosses from "
                 + "other mods. AND MAKE IT A PET: `follow` (it keeps to him), `friendly` (it never "
-                + "attacks a player, even a blaze or a warden), `rideable` (he climbs on by using it and steers where he looks) and "
-                + "`finds` ('diamonds', 'carrots', 'treasure': it shows him where they are). So 'a "
+                + "attacks a player, even a blaze or a warden), `rideable` (he climbs on by using it and steers where he looks), "
+                + "`finds` ('diamonds', 'carrots', 'treasure': it shows him where they are) and `fights` ('zombies', "
+                + "'monsters': it goes for them and keeps going for them). So 'a "
                 + "<mob> pet that follows me' is summon + ONE modify_mob with follow:true. A mob "
                 + "you only SUMMON does none of this: no vanilla mob follows him, and a dolphin, a "
                 + "cow or a ravager cannot be ridden until modify_mob says rideable. Do NOT write a "
@@ -125,7 +126,11 @@ public final class ModifyMobTool implements McpTool {
                         + "'wishmob_turtle_king') — never to the vanilla mob it rides on. Otherwise a "
                         + "type word like 'zombie', which picks the nearest match and is a guess. "
                         + "Leave out for the nearest mob of any kind. '@event:<id>' (stage_event gives "
-                        + "it) is EVERY creature that event brought, wherever each has gone.");
+                        + "it) is EVERY creature that event brought, wherever each has gone. '"
+                        + MADE + "' is the creatures THIS wish itself brought in (a summon earlier in the same "
+                        + "wish), up to count, and nothing else. '" + UUID_HANDLE + "<uuid>' is the one creature with that id, if it "
+                        + "is within " + (int) com.moddingfromamod.wishbuilder.GoToServer.NEARBY_REACH + " blocks of him "
+                        + "(the Builder's \"Creatures near me\").");
         Schemas.prop(s, "radius", "number",
                 "How far around the child to look, 1 to " + (int) MobTweak.MAX_RADIUS
                         + " blocks (default " + (int) MobTweak.DEFAULT_RADIUS + ").");
@@ -177,6 +182,14 @@ public final class ModifyMobTool implements McpTool {
                         + "wander again. Not with follow: a pet cannot follow him AND stay. A creature "
                         + "that stays SITS DOWN while it stays (\"sit, puppy!\" is stay: 0), and "
                         + "lies down after a long sit.");
+        Schemas.prop(s, "fights", "string",
+                "Make it FIGHT something, from now on: who it goes for, the same words apply_effect's 'fights' takes — "
+                        + "a kind of creature ('zombies', 'skeleton', a mod's creature like "
+                        + "'witherstormmod:wither_storm'), one of his own wished creatures by its id, or 'monsters'. "
+                        + "Never players: a creature is never set on him or a friend, and never on another player's "
+                        + "pet. It keeps going for the nearest one while one is near; a friendly creature stays "
+                        + "friendly to him. A creature with no attack (a cow) cannot fight and the call says so. "
+                        + "'none' stops it. 'make that iron golem fight the zombies' is scope one + fights: 'zombies'.");
         // the SAME temperament, powers and moves a sculpted creature takes, with the same
         // words — on a real mob (a vanilla enderman, a modded mob) they are run by the code a
         // sculpted creature's are; on a sculpted creature they are saved to its design.
@@ -230,16 +243,27 @@ public final class ModifyMobTool implements McpTool {
             return ToolResult.error("Nothing was changed: " + behavesRefused);
         }
         MobTweak tweak = MobTweak.fromJson(args);
+        // #452: who it fights, read the one way apply_effect reads it (never a player); a word that names nobody is
+        // said back, and nothing is changed
+        String fightsArg = str(args, "fights");
+        final String fights = fightsArg == null || fightsArg.isBlank() ? null : fightsArg.strip();
+        final boolean stopFights = fights != null && STOP_FIGHTS.contains(fights.toLowerCase(java.util.Locale.ROOT));
+        if (fights != null && !stopFights) {
+            com.moddingfromamod.datapack.FightFoes.Foes foes = ApplyEffectTool.fightFoes(fights);
+            if (!foes.ok()) {
+                return ToolResult.error("Nothing was changed: " + foes.refusal());
+            }
+        }
         // a word that means nothing is said back, never dropped — "fights" is not a base.
         List<String> unknown = com.moddingfromamod.mob.BehaviourProfile.unknownWords(args);
         if (!unknown.isEmpty()) {
             return ToolResult.error("Not a known " + String.join(", ", unknown) + ". base is one of: wild, "
                     + "guardian, hunter, coward, companion; abilities: " + SculptCreatureTool.ABILITIES);
         }
-        if (tweak.isEmpty()) {
+        if (tweak.isEmpty() && fights == null) {
             return ToolResult.error("Nothing to change. Pass at least one of: scale, glow, name, "
                     + "health, damage, speed, invulnerable, persistent, follow, friendly, rideable, "
-                    + "finds, stay, base, powers, abilities, behaves_like.");
+                    + "finds, stay, fights, base, powers, abilities, behaves_like.");
         }
         if (Boolean.TRUE.equals(tweak.pet().follow()) && tweak.pet().asksToStay()) {
             // the two are opposites. Say so rather than pick one silently.
@@ -266,6 +290,9 @@ public final class ModifyMobTool implements McpTool {
         // what persistToSpecies wrote to a creature's design, recorded on the way out.
         final List<com.moddingfromamod.agent.CreatureEdits.Edit> edits =
                 java.util.Collections.synchronizedList(new ArrayList<>());
+        // the creatures this call changed, for its fights order once they are changed
+        final List<LivingEntity> touched = java.util.Collections.synchronizedList(new ArrayList<>());
+        final java.util.UUID[] asker = {null};
         try {
             // SETTLE FIRST, OFF THE SERVER THREAD -- the same reason look_around does. `origin`
             // below is the child's live body, and a capture session outlives the photograph call
@@ -289,6 +316,9 @@ public final class ModifyMobTool implements McpTool {
                 // PERSON, not world (decision 1): "the nearest mob" is measured from HIM,
                 // so if he has left it is measured from spawn, never from another child.
                 ServerPlayer player = com.moddingfromamod.agent.ActingChild.person(server);
+                asker[0] = player == null ? null : player.getUUID();
+                final Check check = new Check(tweak, fights != null && !stopFights, fights != null,
+                        player == null ? null : player.getUUID());
                 // Mirror RunCommandTool: with nobody online, work at world spawn rather than
                 // refusing, so the agent isn't sent round a pointless retry loop.
                 ServerLevel level = player != null ? player.level() : server.overworld();
@@ -317,11 +347,12 @@ public final class ModifyMobTool implements McpTool {
                         if (changed >= com.moddingfromamod.mob.MobTweak.MAX_COUNT) {
                             break;
                         }
-                        String boss = bossCannotBeAPet(tweak, found);
+                        String boss = check.refuse(found, false);
                         if (boss != null) {
                             return ToolResult.error(boss);
                         }
                         apply(server.getScoreboard(), found, tweak, notes);
+                        touched.add(found);
                         changed++;
                     }
                     return ToolResult.ok("Changed " + changed + " of the " + brought.size() + " creatures the event "
@@ -329,9 +360,67 @@ public final class ModifyMobTool implements McpTool {
                             + String.join(" ", new LinkedHashSet<>(notes)));
                 }
 
+                // THE CREATURES THIS WISH MADE: what the Builder's and the Apprentice's "Follows you" or "Friendly" on a
+                // real mob change (a summon, then this, in one wish), by the wish's own record of what it brought in.
+                if (MADE.equalsIgnoreCase(tweak.targetQuery().strip())) {
+                    List<LivingEntity> mine = madeByThisWish(
+                            com.moddingfromamod.mob.Creatures.nearby(level, origin, tweak.radius()), null);
+                    if (mine.isEmpty()) {
+                        return ToolResult.error("This wish has not brought any creature in near him yet: summon it"
+                                + " first, then change it with " + MADE + ".");
+                    }
+                    List<String> notes = new ArrayList<>();
+                    int changed = 0;
+                    for (LivingEntity found : mine) {
+                        if (changed >= Math.max(1, tweak.count())) {
+                            break;
+                        }
+                        String boss = check.refuse(found, false);
+                        if (boss != null) {
+                            return ToolResult.error(boss);
+                        }
+                        apply(server.getScoreboard(), found, tweak, notes);
+                        touched.add(found);
+                        changed++;
+                    }
+                    return ToolResult.ok("Changed the " + changed + " creature" + (changed == 1 ? "" : "s")
+                            + " this wish brought in (" + MADE + ") — " + tweak.summary() + "."
+                            + String.join(" ", new LinkedHashSet<>(notes)));
+                }
+
                 // A handle names ONE entity, so resolve it directly and skip the distance sort
                 // entirely. This is the difference between "make it bigger" meaning the boss the
                 // child is looking at and meaning whichever cow wandered closest.
+                // #452: ONE EXACT CREATURE by its id, the one the Builder's "Creatures near me" or the Apprentice's
+                // "make that golem…" picked: never a nearer one of its kind, and only within that page's reach of him.
+                java.util.UUID exact = uuidHandle(tweak.targetQuery());
+                if (exact != null || tweak.targetQuery().startsWith(UUID_HANDLE)) {
+                    net.minecraft.world.entity.Entity e = exact == null ? null : level.getEntity(exact);
+                    if (!(e instanceof LivingEntity found) || !found.isAlive() || e instanceof net.minecraft.world.entity.player.Player
+                            || com.moddingfromamod.mob.Creatures.isRigInternal(e)) {
+                        return ToolResult.error("That creature is not here any more (" + tweak.targetQuery()
+                                + "): it died, went away, or is in another place. Nothing was changed.");
+                    }
+                    if (found.position().distanceTo(origin) > com.moddingfromamod.wishbuilder.GoToServer.NEARBY_REACH) {
+                        return ToolResult.error("That " + com.moddingfromamod.mob.Creatures.word(found) + " is too far "
+                                + "from him now (more than " + (int) com.moddingfromamod.wishbuilder.GoToServer.NEARBY_REACH
+                                + " blocks). Nothing was changed.");
+                    }
+                    String no = check.refuse(found, true);
+                    if (no != null) {
+                        return ToolResult.error(no);
+                    }
+                    List<String> notes = new ArrayList<>();
+                    com.moddingfromamod.mob.MobState before =
+                            com.moddingfromamod.mob.MobStates.read(server.getScoreboard(), found);
+                    apply(server.getScoreboard(), found, tweak, notes);
+                    touched.add(found);
+                    made[0] = markAsWhatHeIsTalkingAbout(found, tweak, before);
+                    return ToolResult.ok("Changed the " + com.moddingfromamod.mob.Creatures.word(found) + " ("
+                            + tweak.targetQuery() + ")" + (tweak.isEmpty() ? "." : " — " + tweak.summary() + ".")
+                            + String.join(" ", new LinkedHashSet<>(notes)));
+                }
+
                 boolean deliberateNearest = NEAREST.equals(tweak.targetQuery());
                 // …but a SELECTOR is not a handle: the creature tools hand the agent
                 // `@e[tag=wishmob_spikor]`, and that is answered by the matcher below.
@@ -360,11 +449,12 @@ public final class ModifyMobTool implements McpTool {
                     if (backwards != null) {
                         return ToolResult.error(backwards);
                     }
-                    String boss = bossCannotBeAPet(tweak, found);
+                    String boss = check.refuse(found, true);
                     if (boss != null) {
                         return ToolResult.error(boss);
                     }
                     apply(server.getScoreboard(), found, tweak, notes);
+                    touched.add(found);
                     made[0] = markAsWhatHeIsTalkingAbout(found, tweak, before);
                     return ToolResult.ok("Changed " + handle.get().label() + " ("
                             + tweak.targetQuery() + ") — " + tweak.summary() + "."
@@ -383,7 +473,7 @@ public final class ModifyMobTool implements McpTool {
                 // wish's conversation has a cow in it, a bare "cow" means THAT cow.
                 if (referentWins && scope == com.moddingfromamod.mob.MobScope.Scope.ONE
                         && !deliberateNearest) {
-                    ToolResult settled = useTheOneHeIsTalkingAbout(server, tweak, made);
+                    ToolResult settled = useTheOneHeIsTalkingAbout(server, tweak, made, check, touched);
                     if (settled != null) {
                         return settled;
                     }
@@ -410,6 +500,14 @@ public final class ModifyMobTool implements McpTool {
                         matching.add(e);
                     }
                 }
+                // THE ONE THIS WISH JUST MADE. A real mob is matched by its type, never its name; but the Builder (and
+                // the Magician) summon a named real mob and then change it by that name in the same wish ("Rex, a wolf
+                // that follows me"), and that name matched nothing. So when the words match nothing, the creatures this
+                // wish itself brought in (WishMobLimit's record of which wish made each one, not a guess by distance)
+                // that carry those words as their name are the ones meant. Never another wish's, never a wild one.
+                if (matching.isEmpty() && !deliberateNearest) {
+                    matching = madeByThisWish(candidates, query);
+                }
                 // HIS OWN FIRST, for "the one": "the dragon" and "my dragon" both mean the
                 // one spawned for him when he has one here, else the nearest. Not for a group, and
                 // not when the agent deliberately asked for the nearest.
@@ -435,11 +533,12 @@ public final class ModifyMobTool implements McpTool {
                     if (backwards != null) {
                         return ToolResult.error(backwards);
                     }
-                    String boss = bossCannotBeAPet(tweak, e);
+                    String boss = check.refuse(e, true);
                     if (boss != null) {
                         return ToolResult.error(boss);
                     }
                     apply(server.getScoreboard(), e, tweak, notes);
+                    touched.add(e);
                     changed.add(com.moddingfromamod.mob.Creatures.word(e));
                     String handle = markAsWhatHeIsTalkingAbout(e, tweak, before);
                     handles.add(handle);
@@ -454,7 +553,7 @@ public final class ModifyMobTool implements McpTool {
                 StringBuilder sb = new StringBuilder("Changed ").append(targets.size()).append(' ')
                         .append(String.join(", ", changed))
                         .append(targets.size() == 1 ? "" : "s")
-                        .append(" — ").append(tweak.summary()).append('.');
+                        .append(tweak.isEmpty() ? "." : " — " + tweak.summary() + ".");
                 for (String note : new LinkedHashSet<>(notes)) {
                     sb.append(' ').append(note);
                 }
@@ -476,6 +575,12 @@ public final class ModifyMobTool implements McpTool {
             if (!out.isError()) {
                 com.moddingfromamod.agent.CreatureEdits.record(edits);
             }
+            if (!out.isError() && fights != null) {
+                // #452: the creatures changed go for their foe from now on, by the fights ability every fighter has
+                String fought = orderFights(new ArrayList<>(touched), fights, stopFights, asker[0]);
+                out = fought.startsWith(FIGHT_FAILED) ? ToolResult.error(out.text() + " " + fought)
+                        : ToolResult.ok(out.text() + " " + fought);
+            }
             return out;
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage());
@@ -483,6 +588,33 @@ public final class ModifyMobTool implements McpTool {
     }
 
 
+
+    /**
+     * The creatures among {@code candidates} that the current wish itself brought in ({@code WishMobLimit.wishOf}) and
+     * that wear {@code query} as their name (any name, for null), nearest first. Empty when no wish is running.
+     */
+    static List<LivingEntity> madeByThisWish(List<LivingEntity> candidates, String query) {
+        List<LivingEntity> out = new ArrayList<>();
+        var run = com.moddingfromamod.agent.AgentContext.currentRun();
+        if (run == null || (query != null && query.isBlank())) {
+            return out;
+        }
+        String wish = run.wishId().toString();
+        for (LivingEntity e : candidates) {
+            if (wish.equals(com.moddingfromamod.mob.WishMobLimit.wishOf(e.getUUID())) && (query == null
+                    || e.hasCustomName() && e.getCustomName() != null && namedAs(e.getCustomName().getString(), query))) {
+                out.add(e);
+            }
+        }
+        return out;
+    }
+
+    /** Does a creature's own name answer to {@code query} (the same fuzzy reading a creature's species name gets)? */
+    public static boolean namedAs(String name, String query) {
+        return name != null && !name.isBlank() && com.moddingfromamod.mob.ContentSearch.matches(
+                com.moddingfromamod.marshal.KidTyping.plain(name).toLowerCase(java.util.Locale.ROOT),
+                query.strip());
+    }
 
     /**
      * <b>Refuse a change that goes the wrong way.</b> an earlier issue's actual defect.
@@ -499,6 +631,105 @@ public final class ModifyMobTool implements McpTool {
      *
      * @return the refusal, or null to go ahead
      */
+    /** {@code @uuid:<id>}: one exact creature, by its id (#452). */
+    public static final String UUID_HANDLE = "@uuid:";
+
+    /** The words that stop a fight order. */
+    static final Set<String> STOP_FIGHTS = Set.of("none", "nothing", "nobody", "no one", "stop", "off");
+
+    /** The start of what is said when the fight could not be set (the rest of the change stood). */
+    static final String FIGHT_FAILED = "But it was not told to fight:";
+
+    /** The tag a fight order of this call puts on the creatures it changed; its pack is {@code fights_<tag>}. */
+    static final String FIGHT_TAG = "mfam_fights_";
+
+    /** The id an {@code @uuid:} handle names, or null when it is not one (or not a uuid). */
+    static java.util.UUID uuidHandle(String target) {
+        if (target == null || !target.startsWith(UUID_HANDLE)) {
+            return null;
+        }
+        try {
+            return java.util.UUID.fromString(target.substring(UUID_HANDLE.length()).strip());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /**
+     * What a creature must be for this change (#452): never a boss made a pet; able to attack when it is told to fight;
+     * and, when the change is about whom it obeys or fights, never another player's pet or creature.
+     */
+    record Check(MobTweak tweak, boolean fights, boolean fightOrder, java.util.UUID child) {
+
+        /** The refusal for {@code e}, or null. {@code whose}: ask whose it is (not for this wish's own creatures). */
+        String refuse(LivingEntity e, boolean whose) {
+            String boss = bossCannotBeAPet(tweak, e);
+            if (boss != null) {
+                return boss;
+            }
+            String label = com.moddingfromamod.mob.Creatures.word(e).replace('_', ' ');
+            if (fights) {
+                String unarmed = e instanceof Mob m ? com.moddingfromamod.mob.Fighters.cannotFight(m)
+                        : "'" + label + "' cannot fight anything.";
+                if (unarmed != null) {
+                    return "Nothing was changed: " + unarmed;
+                }
+            }
+            boolean obeys = fightOrder || !tweak.pet().isEmpty() || !tweak.behaviour().isEmpty();
+            if (whose && obeys && child != null && com.moddingfromamod.mob.Whose.of(e, child)) {
+                return "Nothing was changed: " + com.moddingfromamod.mob.Whose.said(label)
+                        + " Tell him so kindly; he can change his own creatures, or ones that are nobody's.";
+            }
+            return null;
+        }
+    }
+
+    /**
+     * #452: the creatures this call changed go for {@code fights} from now on: each wears this order's tag (an earlier
+     * order's is taken off, so one creature has one foe), and the {@code fights} ability is given to that tag, the same
+     * one {@code apply_effect} gives a sculpted creature. "none" takes the order off. Off the server thread.
+     */
+    static String orderFights(List<LivingEntity> fighters, String fights, boolean stop, java.util.UUID child) {
+        if (fighters.isEmpty()) {
+            return FIGHT_FAILED + " nothing was changed to give the order to.";
+        }
+        String tag = FIGHT_TAG + fighters.get(0).getUUID().toString().replace("-", "").substring(0, 12);
+        try {
+            AgentBridge.onServer(() -> {
+                for (LivingEntity e : fighters) {
+                    for (String t : new ArrayList<>(e.getTags())) {
+                        if (t.startsWith(FIGHT_TAG)) {
+                            e.removeTag(t);
+                        }
+                    }
+                    if (!stop) {
+                        e.addTag(tag);
+                        if (child != null) {
+                            e.getPersistentData().putString(com.moddingfromamod.mob.FightOrders.ORDERED_BY, child.toString());
+                        }
+                        if (e instanceof Mob m) {
+                            m.setPersistenceRequired();   // a guard that despawns at dusk is no guard
+                        }
+                    }
+                }
+                return null;
+            });
+        } catch (AgentBridge.Unavailable e) {
+            return FIGHT_FAILED + " " + e.getMessage();
+        }
+        if (stop) {
+            return "It no longer fights anything.";
+        }
+        JsonObject a = new JsonObject();
+        a.addProperty("effect", "fights");
+        a.addProperty("tag", tag);
+        JsonObject params = new JsonObject();
+        params.addProperty("FIGHTS", fights);
+        a.add("params", params);
+        ToolResult r = new ApplyEffectTool().call(a);
+        return r.isError() ? FIGHT_FAILED + " " + r.text() : r.text();
+    }
+
     /**
      * <b>A boss is never a pet or a mount</b> (2026-10-11). "A baby ender dragon I can ride" was
      * granted by summoning a real ender dragon and making it rideable, follow and friendly; its own
@@ -603,7 +834,8 @@ public final class ModifyMobTool implements McpTool {
      * @return the finished result, or null to fall through to the distance sort
      */
     private static ToolResult useTheOneHeIsTalkingAbout(net.minecraft.server.MinecraftServer server,
-                                                        MobTweak tweak, String[] made) {
+                                                        MobTweak tweak, String[] made, Check check,
+                                                        List<LivingEntity> touched) {
         var handles = com.moddingfromamod.mob.EntityHandles.global();
         List<com.moddingfromamod.mob.EntityHandles.Handle> established = new ArrayList<>();
         for (var h : handles.targetedRecently(com.moddingfromamod.mob.EntityHandles.MAX_HANDLES)) {
@@ -651,11 +883,12 @@ public final class ModifyMobTool implements McpTool {
         if (backwards != null) {
             return ToolResult.error(backwards);
         }
-        String boss = bossCannotBeAPet(tweak, found);
+        String boss = check.refuse(found, true);
         if (boss != null) {
             return ToolResult.error(boss);
         }
         apply(server.getScoreboard(), found, tweak, notes);
+        touched.add(found);
         made[0] = markAsWhatHeIsTalkingAbout(found, tweak, before);
         return ToolResult.ok("Changed " + h.label() + " (" + h.name() + ") — " + tweak.summary()
                 + ". " + String.join(" ", new LinkedHashSet<>(notes))
@@ -987,6 +1220,9 @@ public final class ModifyMobTool implements McpTool {
     /** a handle for every creature one staged event brought: {@code @event:<event id>}. */
     public static final String EVENT_HANDLE = "@event:";
 
+    /** The creatures the wish making this call itself brought in ({@link #madeByThisWish}). */
+    public static final String MADE = "@made";
+
     /** The event id an {@code @event:} handle names, or null when it is not one. */
     static String eventHandle(String target) {
         if (target == null) {
@@ -1029,6 +1265,7 @@ public final class ModifyMobTool implements McpTool {
             var server = e.getServer();
             ServerPlayer owner = ownerOverride != null || server == null ? null
                     : com.moddingfromamod.agent.ActingChild.person(server);
+            // turning friendly or follow on plays the creature's coming to him: PetBehaviours.apply's own hook
             notes.addAll(com.moddingfromamod.mob.PetBehaviours.apply(e, tweak.pet(),
                     ownerOverride != null ? ownerOverride : owner == null ? null : owner.getUUID()));
         }

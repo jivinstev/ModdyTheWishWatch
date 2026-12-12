@@ -7,6 +7,7 @@ import static com.moddingfromamod.wishbuilder.BuilderAbilityGameTest.take;
 
 import com.google.gson.JsonParser;
 import com.moddingfromamod.ModdingFromAModMod;
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import java.util.ArrayList;
@@ -76,9 +77,8 @@ public final class BuilderItemSchemeGameTest {
         var server = helper.getLevel().getServer();
         List<String> wrong = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean[] done = {false};
+        NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             try {
                 for (Case c : CASES) {
                     BuilderSpec spec = BuilderSpec.read(JsonParser.parseString(c.spec()).getAsJsonObject());
@@ -90,6 +90,7 @@ public final class BuilderItemSchemeGameTest {
                     if (made.outcome() != BuilderMake.Outcome.MADE && made.outcome() != BuilderMake.Outcome.PARTIAL) {
                         r = "not made: " + made.outcome() + " " + made.detail();
                     } else {
+                        BuilderAbilityGameTest.awaitHandoffs(server, p);
                         r = onServer(server, () -> {
                             ItemStack s = take(p, c.name());
                             String got = s == null ? null : BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
@@ -120,7 +121,6 @@ public final class BuilderItemSchemeGameTest {
             } catch (Throwable e) {
                 wrong.add("threw: " + e);
             } finally {
-                BuilderMake.riseMillis = rise;
                 done[0] = true;
             }
         }, "builder-scheme-gt");

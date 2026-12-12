@@ -143,6 +143,9 @@ public final class ApprenticeService {
         BuilderSettings s = BuilderSettings.current();
         if (s.enabled()) {
             WarmUp.load(); // on the server thread, while the jar is open: the warm-up thread may outlive both
+            // #425: the creature facts the tree reads are built here, on the server thread (the warm-up would hand
+            // the build back to it and wait).
+            com.moddingfromamod.content.ContentIndexes.facts();
             Thread t = new Thread(() -> WarmUp.run("the Apprentice's matcher", running, () -> matcher(s.allow()),
                     WARM_LOG), "moddy-apprentice-warm");
             t.setDaemon(true);
@@ -258,6 +261,9 @@ public final class ApprenticeService {
         if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openPlayers(p, settings, place)) {
             return false;   // "take me to Sam": another player playing here, where he picks and goes
         }
+        if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openCreatures(p, settings, place)) {
+            return false;   // #446: "take me to the wither storm": a creature near him, where he picks it and goes
+        }
         if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openModPlaces(p, settings, place)) {
             return false;   // #401: "take me to the sky temple": a mod's place, where he picks it and goes
         }
@@ -337,6 +343,8 @@ public final class ApprenticeService {
             PENDING.remove(p.getUUID());
             p.closeContainer();
             p.sendSystemMessage(Component.literal(ApprenticeWords.OUT).withStyle(ChatFormatting.AQUA));
+            // seen, not only read: a brief snap where it would have stood, then the fizzle (no-op with the kill switch)
+            com.moddingfromamod.wish.reveal.Reveals.noMatch(p);
             if (crafter) {
                 nudge(p);
                 return false;

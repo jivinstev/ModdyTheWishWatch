@@ -45,10 +45,16 @@ public final class GoalGuide {
         static final Answer NO_TREE = new Answer(false, null);
     }
 
-    /** His next goal on this world's tree. Server thread. */
+    /**
+     * His next goal: on this world's tree; or, where the world names none (#402), on an installed mod's own advancement
+     * tree that he has started (the one he has done most of; never vanilla's or Moddy's own). Server thread.
+     */
     public static Answer next(ServerPlayer player, WorldGuide guide) {
-        if (player == null || guide == null || !guide.hasGoals()) {
+        if (player == null) {
             return Answer.NO_TREE;
+        }
+        if (guide == null || !guide.hasGoals()) {
+            return fromMods(player);
         }
         ResourceLocation rootId = ResourceLocation.tryParse(guide.goals().root());
         if (rootId == null) {
@@ -58,9 +64,45 @@ public final class GoalGuide {
         if (root == null) {
             return Answer.NO_TREE;
         }
+        return walk(player, root, guide.goals().order(), guide.goals().skip(), guide.goals()::helpFor).answer();
+    }
+
+    /** One tree walked: his next goal on it, and how many of its goals he has done. */
+    private record Walked(Answer answer, int done) {
+    }
+
+    /**
+     * #402: no goal list here, so an installed mod's own tree he has STARTED (at least one goal done, the root
+     * included). Among those, the one he has done most of, then the lowest id; its next goal is the answer, with the
+     * tree's own words. None started: no tree (the "be creative" page). Reads only.
+     */
+    static Answer fromMods(ServerPlayer player) {
+        Walked best = null;
+        String bestId = null;
+        for (AdvancementNode root : player.getServer().getAdvancements().tree().roots()) {
+            String id = root.holder().id().toString();
+            String ns = root.holder().id().getNamespace();
+            if (ns.equals("minecraft") || ns.equals(com.moddingfromamod.ModdingFromAModMod.MODID)) {
+                continue;
+            }
+            Walked w = walk(player, root, List.of(), List.of(), x -> WorldGuide.Help.NONE);
+            if (w.done() == 0 || w.answer().goal() == null) {
+                continue;
+            }
+            if (best == null || w.done() > best.done() || (w.done() == best.done() && id.compareTo(bestId) < 0)) {
+                best = w;
+                bestId = id;
+            }
+        }
+        return best == null ? Answer.NO_TREE : best.answer();
+    }
+
+    private static Walked walk(ServerPlayer player, AdvancementNode root, List<String> order, List<String> skipped,
+                               java.util.function.Function<String, WorldGuide.Help> helpFor) {
+        ResourceLocation rootId = root.holder().id();
         Map<String, String> parentOf = new HashMap<>();
         Set<String> done = new HashSet<>();
-        List<String> skip = new ArrayList<>(guide.goals().skip());
+        List<String> skip = new ArrayList<>(skipped);
         Map<String, AdvancementHolder> holders = new HashMap<>();
         Deque<AdvancementNode> queue = new ArrayDeque<>();
         queue.add(root);
@@ -86,17 +128,18 @@ public final class GoalGuide {
                 queue.add(c);
             }
         }
-        Optional<String> next = NextGoal.next(rootId.toString(), parentOf, done, guide.goals().order(), skip);
+        Optional<String> next = NextGoal.next(rootId.toString(), parentOf, done, order, skip);
         if (next.isEmpty()) {
-            return new Answer(true, null);
+            return new Walked(new Answer(true, null), done.size());
         }
         AdvancementHolder h = holders.get(next.get());
         DisplayInfo d = h.value().display().orElse(null);
         String title = d == null ? next.get() : d.getTitle().getString();
-        WorldGuide.Help help = guide.goals().helpFor(next.get());
+        WorldGuide.Help help = helpFor.apply(next.get());
         String hint = !help.hint().isEmpty() ? help.hint()
                 : d == null ? "" : d.getDescription().getString().replaceAll("\\s+", " ").strip();
-        return new Answer(true, new GuidePanel.Goal(next.get(), title, hint, NextGoal.helpWish(help, title)));
+        return new Walked(new Answer(true, new GuidePanel.Goal(next.get(), title, hint, NextGoal.helpWish(help, title))),
+                done.size());
     }
 
     /** One goal on the list: its title, what to do, whether he has done it, and its own icon. */

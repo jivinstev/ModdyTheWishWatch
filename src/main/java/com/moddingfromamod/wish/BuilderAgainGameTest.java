@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -117,19 +118,16 @@ public final class BuilderAgainGameTest {
         return ItemStack.EMPTY;
     }
 
-    /** Builder on, no card, no rise; a recording charge in force. Undone after the test. */
+    /** Builder on, no card; a recording charge in force. Undone after the test. Each test skips the rise for its own child (NoRiseForTest). */
     private static Recording setUp(GameTestHelper helper) {
         String before = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         BuilderMake.takeCard = false;
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
         Recording charge = new Recording();
         Plugins.shared().replaceForTest(WishCharge.class, charge);
         MockPlayerNetwork.afterTest(helper, () -> {
             Plugins.shared().replaceForTest(WishCharge.class, null);
             BuilderMake.takeCard = true;
-            BuilderMake.riseMillis = rise;
             if (before == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {
@@ -184,6 +182,7 @@ public final class BuilderAgainGameTest {
     public static void aBuilderMakeGoesOnTheHotbarAndFiresAnotherOne(GameTestHelper helper) {
         Recording charge = setUp(helper);
         ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtagain");
+        NoRiseForTest.forPlayer(helper, child);
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         child.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, child);
@@ -248,6 +247,7 @@ public final class BuilderAgainGameTest {
     public static void anApprenticeMakeGoesOnTheHotbarAndFiresAnotherOne(GameTestHelper helper) {
         Recording charge = setUp(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper, "gtagainappr");
+        NoRiseForTest.forPlayer(helper, p);
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         p.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, p);
@@ -309,6 +309,7 @@ public final class BuilderAgainGameTest {
     public static void anotherChildsMakeAndAGoneOneAreRefused(GameTestHelper helper) throws Exception {
         Recording charge = setUp(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper, "gtagainno");
+        NoRiseForTest.forPlayer(helper, p);
         WishService.forget(p);
         String brother = UUID.randomUUID().toString();
         String hisId = "gt2803_brothers_cat_" + brother.substring(0, 6);
@@ -349,6 +350,7 @@ public final class BuilderAgainGameTest {
     public static void aBrothersWishHandedOverIsHisToCast(GameTestHelper helper) throws Exception {
         setUp(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper, "gtagainhand");
+        NoRiseForTest.forPlayer(helper, p);
         WishService.forget(p);
         long refusedBefore = com.moddingfromamod.marshal.LocalOnly.refusedSoFar();
         String brother = UUID.randomUUID().toString();

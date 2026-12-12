@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -65,9 +66,8 @@ public final class BuilderSpikesGameTest {
         String[] ids = new String[herds.length];
         List<String> wrong = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean[] made = {false};
+        NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             try {
                 for (int i = 0; i < herds.length; i++) {
                     String json = "{\"builder\":1,\"kind\":\"creature\",\"from\":\"preset:species/cat\",\"size\":1,"
@@ -84,7 +84,6 @@ public final class BuilderSpikesGameTest {
             } catch (Throwable e) {
                 wrong.add("threw: " + e);
             } finally {
-                BuilderMake.riseMillis = rise;
                 made[0] = true;
             }
         }, "builder-spikes-gt");

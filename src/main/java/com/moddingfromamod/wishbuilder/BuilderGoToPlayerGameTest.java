@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -43,9 +44,8 @@ public final class BuilderGoToPlayerGameTest {
                 () -> com.moddingfromamod.world.WorldRulesService.forTest(null));
         List<String> wrong = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean[] done = {false};
+        NoRiseForTest.forPlayer(helper, sam);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             try {
                 // ── the Magician's path: Ava's wish calls take_me_to {player: gtsam}
                 BuilderAbilityGameTest.onServer(server, () -> {
@@ -133,7 +133,6 @@ public final class BuilderGoToPlayerGameTest {
             } catch (Throwable e) {
                 wrong.add("threw: " + e);
             } finally {
-                BuilderMake.riseMillis = rise;
                 LOGGER.info("builder go-to player GT: {}", wrong.isEmpty() ? "OK" : wrong);
                 done[0] = true;
             }

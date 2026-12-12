@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -111,16 +112,13 @@ public final class WishChargeAskGameTest {
         return charge;
     }
 
-    /** The Builder on, no card, no rise; put back after the test. */
+    /** The Builder on, no card; put back after the test. Each test skips the rise for its own child (NoRiseForTest). */
     private static void builderOn(GameTestHelper helper) {
         String before = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         BuilderMake.takeCard = false;
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
         MockPlayerNetwork.afterTest(helper, () -> {
             BuilderMake.takeCard = true;
-            BuilderMake.riseMillis = rise;
             if (before == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {
@@ -225,6 +223,7 @@ public final class WishChargeAskGameTest {
         Told charge = standIn(helper, new Told(a -> a.source() == WishSource.TYPED ? Optional.of(line) : Optional.empty()));
         builderOn(helper);
         ServerPlayer p = child(helper, "gtcharge1");
+        NoRiseForTest.forPlayer(helper, p);
         apprenticeAnswers(helper, p);
         int mark = MockPlayerNetwork.chat(p).size();
 
@@ -298,6 +297,7 @@ public final class WishChargeAskGameTest {
         standIn(helper, new Told(a -> Optional.of(flagged)));
         builderOn(helper);
         ServerPlayer p = child(helper, "gtcharge3");
+        NoRiseForTest.forPlayer(helper, p);
         apprenticeAnswers(helper, p);
         int mark = MockPlayerNetwork.chat(p).size();
 
@@ -319,6 +319,7 @@ public final class WishChargeAskGameTest {
                 : Optional.empty()));
         builderOn(helper);
         ServerPlayer p = child(helper, "gtcharge5");
+        NoRiseForTest.forPlayer(helper, p);
         Set<String> had = Set.copyOf(BuilderSpecStore.all(RuntimeConfig.playersDir(), p.getStringUUID()).keySet());
         int mark = MockPlayerNetwork.chat(p).size();
 
@@ -343,6 +344,7 @@ public final class WishChargeAskGameTest {
         OldStyle charge = standIn(helper, new OldStyle());
         builderOn(helper);
         ServerPlayer p = child(helper, "gtcharge6");
+        NoRiseForTest.forPlayer(helper, p);
         apprenticeAnswers(helper, p);
         int mark = MockPlayerNetwork.chat(p).size();
 
@@ -380,6 +382,7 @@ public final class WishChargeAskGameTest {
                 : Optional.empty()));
         builderOn(helper);
         ServerPlayer p = child(helper, "gtcharge7");
+        NoRiseForTest.forPlayer(helper, p);
         apprenticeAnswers(helper, p);
 
         run(helper, p, "moddy wishbox a green dino i can ride");
@@ -450,6 +453,7 @@ public final class WishChargeAskGameTest {
                 : Optional.empty()));
         builderOn(helper);
         ServerPlayer p = child(helper, "gtcharge9");
+        NoRiseForTest.forPlayer(helper, p);
         Set<String> had = Set.copyOf(BuilderSpecStore.all(RuntimeConfig.playersDir(), p.getStringUUID()).keySet());
         makeACat(helper, p);
         AtomicReference<String> recipe = new AtomicReference<>();

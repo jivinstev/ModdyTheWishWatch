@@ -1,0 +1,61 @@
+{
+ "_comment": "The modded bank's fleet: eight public content mods, each a PUBLIC build fetched at run time from its site's CDN and checked by sha1 (tools/modded_bank.py fetch). Only each jar's English lang file is read, so the Minecraft version and loader do not matter. Nothing of a mod is committed here: no jar and no lang file.",
+ "mods": [
+  {
+   "modid": "ad_astra",
+   "site": "modrinth",
+   "project": "ad-astra",
+   "url": "https://cdn.modrinth.com/data/3ufwT9JF/versions/Pl56bqmV/adastra-neoforge-1.20.4-1.16.5.jar",
+   "sha1": "bd73649dddf8bc81c79563af8b8203020e380f2c"
+  },
+  {
+   "modid": "bosses_of_mass_destruction",
+   "site": "modrinth",
+   "project": "bosses-of-mass-destruction",
+   "url": "https://cdn.modrinth.com/data/du3UfiLL/versions/aSCbUUL1/BOMD-1.10.2-1.21.1.jar",
+   "sha1": "98d20fba57e2ecbf309e15285449cb91eee19bda"
+  },
+  {
+   "modid": "cataclysm",
+   "site": "modrinth",
+   "project": "l_enders-cataclysm",
+   "url": "https://cdn.modrinth.com/data/46KJle7n/versions/PsPYpoCC/L_Ender%27s%20Cataclysm%201.21.1-3.33.jar",
+   "sha1": "f0310277167c82fd16a5c2bab220b5c5c262f133"
+  },
+  {
+   "modid": "chargedmobs",
+   "site": "modrinth",
+   "project": "charged-mobs",
+   "url": "https://cdn.modrinth.com/data/nF9f1obu/versions/E5SzZ9M5/chargedmobs-1.21.6-neoforge-2.1.1.jar",
+   "sha1": "f7ddfa447dca46db48b694d32547777e6b8116a1"
+  },
+  {
+   "modid": "dungeons_mobs",
+   "site": "curseforge",
+   "project": "dungeons-mobs (428883)",
+   "url": "https://edge.forgecdn.net/files/4501/524/dungeons_mobs-1.19.2-4.0.8-beta.jar",
+   "sha1": "5f2f20abd0da40801802895fac76e4d499dbfd47"
+  },
+  {
+   "modid": "mowziesmobs",
+   "site": "modrinth",
+   "project": "mowzies-mobs",
+   "url": "https://cdn.modrinth.com/data/BFbX9xcm/versions/xgAXTl17/mowziesmobs-1.21.1-1.8.2.jar",
+   "sha1": "d64475cd77444b056ece6472c79d40293dc63c6c"
+  },
+  {
+   "modid": "themutantmobsmod",
+   "site": "curseforge",
+   "project": "mutant-mobs-mod (907562)",
+   "url": "https://edge.forgecdn.net/files/8078/46/TheMutantMobsModV1.1.1%5bMC1.20.1%5d.jar",
+   "sha1": "671e7db5522e2856478500b2f1348debaa44b13b"
+  },
+  {
+   "modid": "witherstormmod",
+   "site": "modrinth",
+   "project": "crackers-wither-storm-mod",
+   "url": "https://cdn.modrinth.com/data/kWjNGDUH/versions/nY68hRY1/witherstormmod-1.20.1-4.2.1-all.jar",
+   "sha1": "bd32ea3f44812b6b1744739633ea25d32197f4b8"
+  }
+ ]
+}

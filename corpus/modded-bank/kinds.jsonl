@@ -1,0 +1,30 @@
+{"id": "gt-01", "mod": "vanilla", "cat": "goto_biome", "split": "dev", "text": "take me to a jungle", "find": "jungle", "page": "goto", "accept": ["place:jungle"]}
+{"id": "gt-02", "mod": "vanilla", "cat": "goto_biome", "split": "dev", "text": "teleport me to the desert", "find": "desert", "page": "goto", "accept": ["place:desert"]}
+{"id": "gt-03", "mod": "vanilla", "cat": "goto_biome", "split": "dev", "text": "i want to go to a snowy place", "find": "snowy", "page": "goto", "accept": ["place:snow"]}
+{"id": "gt-04", "mod": "vanilla", "cat": "goto_biome", "split": "dev", "text": "bring me to a mushroom island", "find": "mushroom", "page": "goto", "accept": ["place:mushroom_island"]}
+{"id": "gt-05", "mod": "vanilla", "cat": "goto_biome", "split": "dev", "text": "go to the ocean", "find": "ocean", "page": "goto", "accept": ["place:ocean"]}
+{"id": "gt-06", "mod": "vanilla", "cat": "goto_biome", "split": "dev", "text": "tp me to a cherry grove", "find": "cherry grove", "page": "goto", "accept": ["place:cherry_grove"]}
+{"id": "gt-07", "mod": "vanilla", "cat": "goto_misspelt", "split": "dev", "text": "take me to a jungel", "find": "jungel", "page": "goto", "accept": ["place:jungle"]}
+{"id": "gt-08", "mod": "vanilla", "cat": "goto_dimension", "split": "dev", "text": "take me to the nether", "find": "nether", "page": "goto", "accept": ["dimension:minecraft:the_nether"]}
+{"id": "gt-09", "mod": "vanilla", "cat": "goto_dimension", "split": "dev", "text": "i want to go to the end", "find": "end", "page": "goto", "accept": ["dimension:minecraft:the_end"]}
+{"id": "gt-10", "mod": "vanilla", "cat": "goto_structure", "split": "dev", "text": "take me to a village", "find": "village", "page": "goto", "accept": ["place:village"]}
+{"id": "gt-11", "mod": "vanilla", "cat": "goto_structure", "split": "dev", "text": "find me a desert temple and take me there", "find": "desert temple", "page": "goto", "accept": ["place:desert_temple"]}
+{"id": "gt-12", "mod": "vanilla", "cat": "goto_out", "split": "dev", "text": "take me to my moms house", "find": "", "page": "goto", "accept": []}
+{"id": "gt-13", "mod": "vanilla", "cat": "not_goto", "split": "dev", "text": "a jungle temple made of gold", "find": "", "page": "goto", "accept": []}
+{"id": "nx-01", "mod": "vanilla", "cat": "next", "split": "dev", "text": "what do i do now", "find": "", "page": "next", "accept": ["guide:next"]}
+{"id": "nx-02", "mod": "vanilla", "cat": "next", "split": "dev", "text": "whats next", "find": "", "page": "next", "accept": ["guide:next"]}
+{"id": "nx-03", "mod": "vanilla", "cat": "next", "split": "dev", "text": "what should i do next", "find": "", "page": "next", "accept": ["guide:next"]}
+{"id": "nx-04", "mod": "vanilla", "cat": "next", "split": "dev", "text": "what am i supposed to do", "find": "", "page": "next", "accept": ["guide:next"]}
+{"id": "nx-05", "mod": "vanilla", "cat": "next", "split": "dev", "text": "im stuck what do i do", "find": "", "page": "next", "accept": ["guide:next"]}
+{"id": "nx-06", "mod": "vanilla", "cat": "next_misspelt", "split": "dev", "text": "wat do i do now", "find": "", "page": "next", "accept": ["guide:next"]}
+{"id": "nx-07", "mod": "vanilla", "cat": "not_next", "split": "dev", "text": "whats a creeper", "find": "", "page": "next", "accept": []}
+{"id": "gm-01", "mod": "vanilla", "cat": "goto_mine", "split": "dev", "text": "take me to my castle", "find": "", "page": "mine", "accept": ["castle"]}
+{"id": "gm-02", "mod": "vanilla", "cat": "goto_mine", "split": "dev", "text": "tp me to my house", "find": "", "page": "mine", "accept": ["house"]}
+{"id": "gm-03", "mod": "vanilla", "cat": "goto_mine", "split": "dev", "text": "teleport me back to my treehouse", "find": "", "page": "mine", "accept": ["treehouse"]}
+{"id": "gm-04", "mod": "vanilla", "cat": "goto_mine", "split": "dev", "text": "go to my big tower", "find": "", "page": "mine", "accept": ["big tower"]}
+{"id": "gm-05", "mod": "vanilla", "cat": "goto_mine", "split": "dev", "text": "bring me to my secret base", "find": "", "page": "mine", "accept": ["secret base"]}
+{"id": "gm-06", "mod": "vanilla", "cat": "goto_mine", "split": "dev", "text": "i want to go to my farm", "find": "", "page": "mine", "accept": ["farm"]}
+{"id": "gm-07", "mod": "vanilla", "cat": "goto_mine_misspelt", "split": "dev", "text": "tak me to my castel", "find": "", "page": "mine", "accept": ["castel"]}
+{"id": "gm-08", "mod": "vanilla", "cat": "not_mine", "split": "dev", "text": "make me a castle", "find": "", "page": "mine", "accept": []}
+{"id": "gm-09", "mod": "vanilla", "cat": "not_mine", "split": "dev", "text": "my castle needs a tower", "find": "", "page": "mine", "accept": []}
+{"id": "gm-10", "mod": "vanilla", "cat": "not_mine", "split": "dev", "text": "take me to a castle", "find": "", "page": "mine", "accept": []}
