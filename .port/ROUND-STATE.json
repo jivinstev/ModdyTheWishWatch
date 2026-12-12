@@ -557,20 +557,32 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
-    "finished": "2026-12-12T21:45:39Z",
+    "finished": "2026-12-12T22:19:06Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:pr",
     "kind": "tool",
     "lock": false,
-    "note": "code committed after the gated commit f7ad0a152a43 (src/main/java/com/moddingfromamod/agent/tools/FinishWishTool.java, src/main/java/com/moddingfromamod/event/motion/DisplayBodyMotion.java, src/main/java/com/moddingfromamod/mob/FightOrders.java, src/main/java/com/moddingfromamod/wish/reveal/BossPlan.java): the gates run again before the push",
+    "note": "#468 (keep-current/2026-12-12 -> neoforge-1.21.8); the ledger change outside the driver (f7ad0a15 Known issues: the 2026-12-12 authors' merge (3a5a9499) reconciled at 1.21.8: KI-9, KI-10, KI-11 kept open) was taken out by the driver; dropped (changes to rows already there): KI-9, KI-10, KI-11",
     "phase": "overhead",
     "resets": 1,
     "result": {
-     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.8_pr.log"
+     "findings": [],
+     "ledger_commits": [
+      "cd933d70cd5a25a438a4d8fee14662a491315f56"
+     ],
+     "ledger_dropped": [
+      "KI-9",
+      "KI-10",
+      "KI-11"
+     ],
+     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.8_pr.log",
+     "pr": 468,
+     "sha": "cd933d70cd5a25a438a4d8fee14662a491315f56",
+     "work": "keep-current/2026-12-12"
     },
-    "started": "2026-12-12T21:45:38Z",
-    "status": "pending",
+    "started": "2026-12-12T22:18:59Z",
+    "status": "ok",
     "step": "pr",
     "version": "1.21.8"
    },
@@ -2561,5 +2573,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-12T22:18:56Z"
+ "updated_at": "2026-12-12T22:19:06Z"
 }
