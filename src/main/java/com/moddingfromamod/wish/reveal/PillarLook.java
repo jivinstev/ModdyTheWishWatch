@@ -265,7 +265,7 @@ public final class PillarLook {
     }
 
     /**
-     * Event (#3059, then the build-up, owner 2026-12-10): after the commit the beam draws up to a point; it waits for
+     * Event (#3059, then the event's build-up): after the commit the beam draws up to a point; it waits for
      * the event to say where it begins ({@link #ORIGIN_WAIT} at most, else over the pillar, {@link #SKY_POINT} up); a
      * bolt fires from the top of the pillar to that point ({@link #BOLT_TICKS}); there the event's {@link BuildUp}
      * gathers ({@link #RIPPLE_CONV}), holds ({@link #RIPPLE_HOLD}), and pulses, letting the event out

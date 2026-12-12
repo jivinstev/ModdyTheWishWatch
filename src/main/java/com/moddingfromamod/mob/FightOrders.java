@@ -37,7 +37,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  * that answers a hit in its own {@code hurtServer} after vanilla's (the warden's anger) still hears it: dropping the
  * hit only ends vanilla's part.
  *
- * <p><b>The only cue</b> (owner, 2026-12-10: no overlay, no target box) is the creature really going for the foe, plus,
+ * <p><b>The only cue</b> (no overlay, no target box) is the creature really going for the foe, plus,
  * when a new order lands, one angry-villager puff over its head and its own ambient sound.
  */
 @EventBusSubscriber(modid = ModdingFromAModMod.MODID)

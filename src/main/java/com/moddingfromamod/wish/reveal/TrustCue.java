@@ -18,7 +18,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * <b>A creature comes to you with hearts</b> (private #3060): the cue {@link TrustPlan} decides, carried out on real
+ * <b>A creature comes to you with hearts</b>: the cue {@link TrustPlan} decides, carried out on real
  * creatures. Each turns to the wisher, comes to him in its own moves (leaps for a small or medium one, heavy steps for a
  * large or giant one, each move re-aimed at him, on its own navigation so it goes round what is in the way), stops two
  * blocks plus its radius in front of him, faces him and holds still; five hearts rise at eye height, and his action bar

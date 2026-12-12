@@ -48,7 +48,7 @@ class PillarPaletteTest {
 
     @Test
     void anEighthPlayerSharesRatherThanFails() {
-        assertEquals(7, PillarPalette.PLAYERS.size(), "seven player colours: no white (owner 2026-12-10)");
+        assertEquals(7, PillarPalette.PLAYERS.size(), "seven player colours: no white");
         PillarPalette.Slots s = new PillarPalette.Slots();
         for (int i = 0; i < PillarPalette.PLAYERS.size(); i++) {
             s.slotOf(UUID.randomUUID());

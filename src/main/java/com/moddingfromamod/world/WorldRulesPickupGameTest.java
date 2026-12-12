@@ -251,7 +251,7 @@ public class WorldRulesPickupGameTest {
             try {
                 com.moddingfromamod.agent.AgentContext.with(worker, () -> {
                     picked.set(new AwaitWishTool(w.queue()).call(new JsonObject()));
-                    // the agent says no, kindly (it works in the Workshop), builds nothing, and calls it done
+                    // the agent says no, kindly (it works in another world), builds nothing, and calls it done
                     JsonObject f = new JsonObject();
                     f.addProperty("id", w.wish().shortId());
                     f.addProperty("verdict", "done");

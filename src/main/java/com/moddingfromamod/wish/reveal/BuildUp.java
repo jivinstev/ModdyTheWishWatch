@@ -3,7 +3,7 @@ package com.moddingfromamod.wish.reveal;
 import com.moddingfromamod.event.EventOrigin;
 
 /**
- * <b>The event build-up, decided without a game</b> (owner, 2026-12-10): ONE parametric shape, drawn from the envelope
+ * <b>The event build-up, decided without a game</b>: ONE parametric shape, drawn from the envelope
  * every event reports ({@link EventOrigin}: its foot, heading, width, depth, height and top), with nothing typed per
  * event or per kind of event. Pure: no Minecraft, so its shapes, its clock and its budget are unit-tested.
  *

@@ -51,7 +51,7 @@ public final class DisplayBodyMotion implements EventMotion {
     private final Vector3f spinAxis;
     private final List<Entity> displays = new ArrayList<>();
     private Runnable onArrive;
-    /** Its shadow on the ground at the target, growing as it comes (jivinstev/moddy-private#3058). */
+    /** Its shadow on the ground at the target, growing as it comes. */
     private Entity shadow;
     /** How wide the crater it leaves is, for the shadow's last size and the glowing rim. */
     private double crater = 3;

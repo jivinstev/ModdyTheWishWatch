@@ -17,7 +17,7 @@ import java.util.UUID;
  * leave; every slot is let go when the server stops, so a colour never follows anyone into another world. Session-scoped by design: on a busy server the same child can be blue today and lime tomorrow; with one or two
  * players it is stable. An eighth player shares a slot (by join order modulo the slots).
  *
- * <p>Seven player colours: there is no white slot (owner 2026-12-10), so a pillar is always somebody's colour. Slots
+ * <p>Seven player colours: there is no white slot, so a pillar is always somebody's colour. Slots
  * live only in memory, and a slot number from anywhere ({@link #player(int)}) is folded onto the seven, so nothing that
  * held the old eighth slot can ask for one that is gone.
  */

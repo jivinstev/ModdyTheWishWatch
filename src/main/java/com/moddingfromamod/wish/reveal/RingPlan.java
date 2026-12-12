@@ -1,7 +1,7 @@
 package com.moddingfromamod.wish.reveal;
 
 /**
- * <b>The shared dust shockwave ring</b> (private #3065), decided without a game. Pure: no Minecraft, so its sizes, its
+ * <b>The shared dust shockwave ring</b>, decided without a game. Pure: no Minecraft, so its sizes, its
  * clock and its budget are unit-tested ({@code RingPlanTest}); {@link ShockRing} draws it.
  *
  * <p>One ring for every heavy moment (a stomp, a landing, a strike, a boss's landing): a thud and a puff of the ground
