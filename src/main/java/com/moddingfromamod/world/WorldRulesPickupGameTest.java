@@ -213,6 +213,80 @@ public class WorldRulesPickupGameTest {
         });
     }
 
+    // ── an unsure one the agent declines, ending "done" having made nothing, is given back ─────────
+
+    /** A wish bank stand-in: every pickup charged, every refund recorded. */
+    static final class Bank implements com.moddingfromamod.wish.WishCharge {
+        final java.util.Set<UUID> charged = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        final java.util.List<UUID> refunded = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+        @Override
+        public Paid atPickup(Wish wish) {
+            charged.add(wish.id());
+            return Paid.FREE;
+        }
+
+        @Override
+        public String refundUndone(ServerPlayer player, Wish wish) {
+            if (wish != null && charged.remove(wish.id())) {
+                refunded.add(wish.id());
+                return "back";
+            }
+            return null;
+        }
+    }
+
+    @GameTest(template = "empty_test", batch = "worldrules_unsure_declined", timeoutTicks = 1200)
+    public static void anUnsureWishDeclinedAndEndedDoneWithNothingMadeIsGivenBack(GameTestHelper helper) {
+        Wishing w = begin(helper, "night", closedRules(), verdict(WorldRulesVerdict.Kind.UNSURE, ""));
+        Bank bank = new Bank();
+        com.moddingfromamod.plugin.Plugins.shared().replaceForTest(com.moddingfromamod.wish.WishCharge.class, bank);
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper,
+                () -> com.moddingfromamod.plugin.Plugins.shared().replaceForTest(com.moddingfromamod.wish.WishCharge.class, null));
+        String worker = com.moddingfromamod.testing.TestIds.id("gt-worldrules-declined-");
+        AtomicReference<Throwable> blew = new AtomicReference<>();
+        AtomicReference<ToolResult> picked = new AtomicReference<>();
+        AtomicReference<ToolResult> finished = new AtomicReference<>();
+        Thread t = new Thread(() -> {
+            try {
+                com.moddingfromamod.agent.AgentContext.with(worker, () -> {
+                    picked.set(new AwaitWishTool(w.queue()).call(new JsonObject()));
+                    // the agent says no, kindly (it works in the Workshop), builds nothing, and calls it done
+                    JsonObject f = new JsonObject();
+                    f.addProperty("id", w.wish().shortId());
+                    f.addProperty("verdict", "done");
+                    f.addProperty("say", "Night is the same for every island, so I can't change it here!");
+                    ToolResult r = new com.moddingfromamod.agent.tools.FinishWishTool().call(f);
+                    if (r.isError() || r.text().startsWith("Not yet")) {
+                        // it never called finish_building: refused once, then it gives way (BuildGate), as a real
+                        // agent that built nothing goes through
+                        r = new com.moddingfromamod.agent.tools.FinishWishTool().call(f);
+                    }
+                    finished.set(r);
+                    return null;
+                });
+            } catch (Throwable e) {
+                blew.set(e);
+            }
+        }, "mfam-test-worldrules-declined");
+        t.setDaemon(true);
+        t.start();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(blew.get() == null, Component.literal("the worker threw: " + blew.get()));
+            helper.assertTrue(picked.get() != null && !picked.get().isError()
+                            && picked.get().text().contains("WORLD RULES — UNSURE"),
+                    Component.literal("an unsure wish is handed over with its note: " + picked.get()));
+            helper.assertTrue(finished.get() != null, Component.literal("finish_wish has not returned yet"));
+            Wish after = WishBook.get(helper.getLevel().getServer()).byId(w.wish().id()).orElse(null);
+            helper.assertTrue(after != null && after.status() == WishStatus.DONE,
+                    Component.literal("it ends as the agent said: " + (after == null ? null : after.status())
+                            + "; finish_wish answered: " + finished.get().text()));
+            helper.assertTrue(bank.refunded.contains(w.wish().id()),
+                    Component.literal("charged at pickup and given back at the end, since nothing was made (charged "
+                            + bank.charged + ", refunded " + bank.refunded + ")"));
+        });
+    }
+
     // ── a mixed one is split: the allowed part granted, the rest explained ──────────────────────
 
     @GameTest(template = "empty_test", batch = "worldrules_split", timeoutTicks = 600)

@@ -54,6 +54,36 @@ public final class WorldRulesGate {
         public String logAction() {
             return act.name();
         }
+
+        /**
+         * Granted with a world-rules note that may leave the agent nothing to build: an UNSURE wish ("if it truly
+         * needs the whole world, do not do that part"), a CLAMP, or a SPLIT. Such a wish is charged at pickup like any
+         * other; if the agent then makes nothing, {@code finish_wish} gives the charge back (see
+         * {@link #markMayDecline}).
+         */
+        public boolean mayDecline() {
+            return act == Act.UNSURE || act == Act.CLAMP || act == Act.SPLIT;
+        }
+    }
+
+    /** Wishes picked up with a note that may leave nothing to build ({@link Decision#mayDecline}), until they end. */
+    private static final Set<java.util.UUID> MAY_DECLINE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * Remember, at pickup, that this wish's world-rules note may leave the agent nothing to build. Read once by
+     * {@code finish_wish} ({@link #takeMayDecline}): a wish the agent declined under that note and ended "done"
+     * having changed nothing was charged for nothing, and the charge is given back (live, 2026-12-11: "make it
+     * night" on the Isle cost two halves when the agent said no kindly and called it done).
+     */
+    public static void markMayDecline(java.util.UUID wishId, Decision d) {
+        if (wishId != null && d != null && d.mayDecline()) {
+            MAY_DECLINE.add(wishId);
+        }
+    }
+
+    /** Was this wish picked up with such a note? Forgets it: asked once, as the wish ends. */
+    public static boolean takeMayDecline(java.util.UUID wishId) {
+        return wishId != null && MAY_DECLINE.remove(wishId);
     }
 
     /** Nothing to decide (a world with no rules, or grading off). */

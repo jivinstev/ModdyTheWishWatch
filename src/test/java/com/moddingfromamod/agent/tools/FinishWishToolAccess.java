@@ -12,6 +12,10 @@ public final class FinishWishToolAccess {
         return FinishWishTool.gaveNoVerdict(args);
     }
 
+    public static boolean refundsDeclined(WishVerdict v, boolean nothing, boolean mayDecline) {
+        return FinishWishTool.refundsDeclined(v, nothing, mayDecline);
+    }
+
     public static WishVerdict nothingChanged(WishVerdict v, boolean noVerdict, boolean nothing) {
         return FinishWishTool.nothingChanged(v, noVerdict, nothing);
     }

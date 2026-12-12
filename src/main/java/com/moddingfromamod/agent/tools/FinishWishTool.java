@@ -102,6 +102,16 @@ public final class FinishWishTool implements McpTool {
     }
 
     /**
+     * Give the charge back? A wish granted under a world-rules note that may leave nothing to build (UNSURE, CLAMP,
+     * SPLIT: {@code WorldRulesGate.Decision#mayDecline}) and that changed nothing was declined, kindly, by the agent:
+     * the child got nothing, so it costs nothing, whatever verdict the agent named. Every other wish keeps its
+     * charge as before ("he said thanks" is a real done that changes nothing; a wish that made something was granted).
+     */
+    static boolean refundsDeclined(WishVerdict verdict, boolean changedNothing, boolean worldMayDecline) {
+        return verdict.granted() && changedNothing && worldMayDecline;
+    }
+
+    /**
      * The verdict that will actually be recorded, given what the mod knows: a creature this wish
      * SPAWNED that is standing nowhere is not granted, whatever the verdict said —
      * ROUGH would still file the wish as DONE, and there is nothing for him to see, rough or
@@ -493,6 +503,19 @@ public final class FinishWishTool implements McpTool {
                 // Idempotent (RigReveal.reveal returns immediately on a sha1 already
                 // released), so on the ordinary path this costs nothing and the child freezes once.
                 com.moddingfromamod.vanilla.RigReveal.reveal(server);
+                // ── DECLINED UNDER THE WORLD'S RULES: GIVE THE WISH BACK ───────────────────────
+                // Charged at pickup; a non-granted end is refunded where the status moves, but a "done"
+                // that made nothing is not. Live (2026-12-11, the Isle): "make it night", UNSURE, the agent
+                // said kindly it works in the Workshop and ended it done; two halves gone for nothing. Given
+                // back through the charge's own refund, BEFORE the book moves, so the settle finds nothing
+                // left to pay (the same order 👎's undo uses).
+                boolean worldMayDecline = com.moddingfromamod.world.WorldRulesGate.takeMayDecline(wish.id());
+                if (refundsDeclined(verdict, changedNothing, worldMayDecline)) {
+                    String back = com.moddingfromamod.wish.WishCharge.get().refundUndone(
+                            server.getPlayerList().getPlayer(wish.playerId()), wish);
+                    LOGGER.info("wish {}: granted under a world-rules note and changed nothing — charge given back: {}",
+                            wish.shortId(), back != null);
+                }
                 book.complete(wish.id(),
                         verdict.granted() ? WishStatus.DONE : WishStatus.FAILED, note);
                 // TOO SPECIAL TO SAVE —. Read BEFORE Marshal.finish() below, which releases
