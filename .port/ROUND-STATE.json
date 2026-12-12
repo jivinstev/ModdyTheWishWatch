@@ -2487,14 +2487,28 @@
     ],
     "extra": {},
     "final": true,
+    "finished": "2026-12-12T21:00:16Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
+    "note": "0 status update(s), no version merged; NOT merged this round: 1.21.8, 1.21.10, 1.21.11, 26.1.2, 26.2, 26.3",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "added": [],
+     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.8_ledger.log",
+     "refused": [],
+     "unmerged": [
+      "1.21.8",
+      "1.21.10",
+      "1.21.11",
+      "26.1.2",
+      "26.2",
+      "26.3"
+     ]
+    },
+    "status": "ok",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -2543,5 +2557,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-12T21:00:11Z"
+ "updated_at": "2026-12-12T21:00:16Z"
 }
