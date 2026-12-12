@@ -1,7 +1,7 @@
 package com.moddingfromamod.wish.reveal;
 
 /**
- * <b>The item's glint and its name as a title</b> (private #3064), decided without a game. Pure: no Minecraft, so which
+ * <b>The item's glint and its name as a title</b>, decided without a game. Pure: no Minecraft, so which
  * items get a title, the star's size and who sees whose title are unit-tested ({@code ItemGlintTest}).
  *
  * <p>The item handoff ({@code Handoffs.ItemPop}) keeps its pop, spin and flight. At the moment the item reaches full

@@ -22,7 +22,7 @@ class FanfareTimingTest {
 
     @Test
     void aServedWishIsTheApprenticesAndRisesInHisTime() {
-        // owner 2026-12-10: a served wish draws the Apprentice's snap, so it waits his 1 s, as a make does
+        // a served wish draws the Apprentice's snap, so it waits his 1 s, as a make does
         assertEquals(FanfareTiming.APPRENTICE_RISE, FanfareTiming.rise(false, true));
         assertEquals(FanfareTiming.makeRiseMillis(true), FanfareTiming.rise(false, true) * 50L,
                 "a served wish and a Builder or Apprentice make rise alike");

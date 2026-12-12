@@ -1,7 +1,7 @@
 package com.moddingfromamod.wish.reveal;
 
 /**
- * <b>A creature comes to you with hearts</b> (private #3060, rescoped by the owner 2026-12-10), decided without a game.
+ * <b>A creature comes to you with hearts</b>, decided without a game.
  * Pure: no Minecraft, so who it plays for, how a creature of each size comes, where it stops and when the hearts and the
  * words come are unit-tested ({@code TrustPlanTest}); {@link TrustCue} only carries the result out.
  *

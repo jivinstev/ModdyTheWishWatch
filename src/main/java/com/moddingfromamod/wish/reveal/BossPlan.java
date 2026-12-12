@@ -1,7 +1,7 @@
 package com.moddingfromamod.wish.reveal;
 
 /**
- * <b>The boss entrance</b> (private #3063), decided without a game. Pure: no Minecraft, so which creatures get it, how
+ * <b>The boss entrance</b>, decided without a game. Pure: no Minecraft, so which creatures get it, how
  * big its ring is, how far it rises and its clock are unit-tested ({@code BossPlanTest}); {@code Handoffs.Entrance}
  * carries it out.
  *

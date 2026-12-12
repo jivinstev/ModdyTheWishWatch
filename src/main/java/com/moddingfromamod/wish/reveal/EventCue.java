@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * <b>An event, met by its build-up where it begins</b> (owner, 2026-12-09 and 2026-12-10).
+ * <b>An event, met by its build-up where it begins</b>.
  *
  * <p>Every event reports where its effect begins and the shape of its build-up ({@link EventOrigin},
  * {@code EventBuild.origin}). When one is staged for a wisher whose evolved pillar is up, or whose event handoff is

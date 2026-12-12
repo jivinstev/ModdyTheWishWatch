@@ -141,7 +141,7 @@ public final class SummonWatch {
                         got = contents.isEmpty() ? got : contents.get(0).copy();
                         bag = !got.isEmpty();
                     }
-                    // POP, SPIN, THEN GIVE (owner, 2026-12-09): the stack is taken back out of his inventory (or bag)
+                    // POP, SPIN, THEN GIVE: the stack is taken back out of his inventory (or bag)
                     // the moment it lands there and held by the item handoff, which gives it when it reaches his
                     // hands; whatever ends the handoff first (a cut, his leaving, a server stop) gives it too.
                     if (!got.isEmpty() && Reveals.given(run.wishId(), run.playerId(), got)) {
