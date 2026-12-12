@@ -210,7 +210,7 @@ public final class Rewish {
     /**
      * #452: typed words that tell a creature already in the world what to do ({@link
      * com.moddingfromamod.wishbuilder.CreatureOrders}), with the creature they mean found near him: by its name first
-     * ("Goliath"), then by what it is ("that golem"), his own first, nearest first, within the Builder's "Creatures near
+     * ("Goliath"), then by what it is ("that golem", a kind even where its name has the kind in it), his own first, nearest first, within the Builder's "Creatures near
      * me" reach. {@code spec} is the Builder's own change of it ({@link com.moddingfromamod.wishbuilder.BuilderInWorld}),
      * or {@code refusal} is what he is told instead (another player's creature, a player as the foe, a creature that
      * cannot fight). Null when the words are no such order, or name no creature here (they go on as typed), or name a
@@ -230,8 +230,11 @@ public final class Rewish {
         List<net.minecraft.world.entity.LivingEntity> named = new ArrayList<>();
         List<net.minecraft.world.entity.LivingEntity> kinds = new ArrayList<>();
         for (var e : near) {
+            // by its NAME only when the words are not also its kind: "that wolf" is a kind even where a wolf is called
+            // "Noodle the Wolf", and he means the wolf in front of him, not the one with "wolf" in its name (#453)
             if (e.hasCustomName() && e.getCustomName() != null
-                    && com.moddingfromamod.agent.tools.ModifyMobTool.namedAs(e.getCustomName().getString(), o.who())) {
+                    && com.moddingfromamod.agent.tools.ModifyMobTool.namedAs(e.getCustomName().getString(), o.who())
+                    && !com.moddingfromamod.mob.Creatures.matchesKind(e, o.who())) {
                 named.add(e);
             } else if (com.moddingfromamod.mob.Creatures.matches(e, o.who())) {
                 kinds.add(e);

@@ -36,12 +36,37 @@ public final class RealTime {
         });
     }
 
-    /** Hold this tick back a little, so the next check is later in real time. */
+    /**
+     * Hold this tick back a little, so the next check is later in real time: ONCE per server tick, however many tests
+     * are waiting in it. Every waiting test used to sleep its own {@link #PACE_MS}, so a batch of fifty waiting tests
+     * (the Bedrock batch, 2026-12-12) slept 250 ms a tick: the server ran at 15 ticks a second, every animation in it
+     * played in slow motion, and a case timed in seconds ran out before what it waited for (hearts after a creature's
+     * arrival). One sleep per tick keeps every test's budget what it was designed to be: its ticks x {@link #PACE_MS}.
+     */
     public static void pace() {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (!PACER.shouldSleep(server == null ? -1 : server.getTickCount())) {
+            return;
+        }
         try {
             Thread.sleep(PACE_MS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+        }
+    }
+
+    private static final Pacer PACER = new Pacer();
+
+    /** Does this tick still owe its one sleep? A tick of -1 (no server) always sleeps. Pure. */
+    static final class Pacer {
+        private long paced = Long.MIN_VALUE;
+
+        synchronized boolean shouldSleep(long tick) {
+            if (tick >= 0 && tick == paced) {
+                return false;
+            }
+            paced = tick;
+            return true;
         }
     }
 }

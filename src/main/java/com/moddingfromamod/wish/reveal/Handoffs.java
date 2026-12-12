@@ -250,6 +250,11 @@ final class Handoffs {
             return locked;
         }
 
+        /** Can it still take over a rig that stands up beside it (no part can have locked yet)? */
+        boolean claiming() {
+            return boss == null && !locked && !rigs.over && age < PillarLook.COMMIT_TICKS + AssemblyPlan.FIRST_LOCK_FROM;
+        }
+
         /** The rigs being built (tests). */
         RigAssembly rigs() {
             return rigs;

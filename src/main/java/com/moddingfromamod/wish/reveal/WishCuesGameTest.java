@@ -580,6 +580,66 @@ public final class WishCuesGameTest {
     }
 
     /**
+     * The starter pet dragon (a watch button: {@code wishmob spawn pet_dragon}): a friendly companion species, so once
+     * it has arrived it comes to him with hearts. Its wish mob is REPLACED by the rig's carrier while its handoff plays
+     * (VanillaRigBridge), and the handoff's arrival was told about the old, removed mob, so no cue ever played for the
+     * creature he can see (the animation validation of 2026-12-12, on a real Bedrock and Java client).
+     */
+    @GameTest(template = "empty_test", batch = BATCH + "_servedpet", timeoutTicks = REVEAL_TIMEOUT)
+    public static void aServedStarterPetArrivesThenComesToHim(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcueservedpet");
+        BlockPos here = helper.absolutePos(new BlockPos(1, floor(helper) + 1, 1));
+        child.connection.teleport(here.getX() + 0.5, here.getY(), here.getZ() + 0.5, 0f, 0f);
+        BlockPos spot = helper.absolutePos(new BlockPos(5, floor(helper) + 1, 6));
+        com.moddingfromamod.wish.Wish w = com.moddingfromamod.wish.Wish.create("a pet dragon",
+                com.moddingfromamod.wish.WishSource.PRESET, System.currentTimeMillis(), child.getUUID(),
+                child.getGameProfile().getName(), level.dimension().location().toString(),
+                child.getX(), child.getY(), child.getZ());
+        AABB near = new AABB(spot).inflate(24);
+        java.util.Set<UUID> before = new java.util.HashSet<>();
+        for (Mob m : level.getEntitiesOfClass(Mob.class, near)) {
+            before.add(m.getUUID());
+        }
+        Mob[] made = new Mob[1];
+        boolean[] cued = new boolean[1];
+        MockPlayerNetwork.afterTest(helper, () -> {
+            if (made[0] != null) {
+                PetBehaviours.cued(made[0], false);
+                made[0].discard();
+            }
+            WishOrbs.drop(w.id());
+            Reveals.cut(w.id());
+            MockPlayerNetwork.remove(child);
+        });
+        com.moddingfromamod.wish.ServedFanfare.stageNext(child.getUUID(), spot, false);
+        com.moddingfromamod.wish.WishExecutor.submit(child, w,
+                new com.moddingfromamod.wish.CommandPlan(List.of("wishmob spawn pet_dragon"), "Here it comes!", 1));
+        helper.onEachTick(() -> {
+            // the creature he sees: the rig's carrier, which replaced the wish mob the command spawned
+            if (made[0] == null || made[0].isRemoved()) {
+                made[0] = null;
+                for (Mob m : level.getEntitiesOfClass(Mob.class, near, m -> !before.contains(m.getUUID())
+                        && Fx.has(m, com.moddingfromamod.vanilla.DisplayRig.RIG_TAG))) {
+                    made[0] = m;
+                }
+            }
+            cued[0] |= made[0] != null && PetBehaviours.cuedNow(made[0]);
+        });
+        RealTimeOrTicks.succeedWhen(helper, () -> {
+            helper.assertTrue(made[0] != null, Component.literal("no pet dragon appeared"));
+            helper.assertTrue(Boolean.TRUE.equals(PetBehaviours.of(made[0]).friendly()),
+                    Component.literal("the pet dragon is not friendly: " + PetBehaviours.of(made[0])));
+            helper.assertTrue(cued[0], Component.literal("the pet dragon never came to him with hearts after its arrival"));
+        }, null);
+    }
+
+    /**
      * A served wish (a watch button) whose plan summons a boss: the creature handoff starts first and its summon runs at
      * the climax; the warden joins the handoff already running, which becomes its entrance (no shard swirl lock): held
      * hidden, seen rising out of the ground, landing with its AI.

@@ -422,6 +422,23 @@ public final class Reveals {
         }
     }
 
+    /**
+     * Where a creature handoff can still take over a rig that stands up beside it (a served wish's creature stands up
+     * as its handoff starts): {@link RigAssembly} takes such a rig out of sight before anything of it is sent, as it does
+     * under a standing pillar. Server thread.
+     */
+    static List<WishOrbs.Standing> claiming() {
+        List<WishOrbs.Standing> out = new ArrayList<>();
+        for (List<Anim> l : List.of(RUNNING, STARTING)) {
+            for (Anim a : l) {
+                if (a instanceof Handoffs.Assemble h && h.claiming()) {
+                    out.add(new WishOrbs.Standing(h.level, h.fx, h.fy, h.fz));
+                }
+            }
+        }
+        return out;
+    }
+
     /** Is a reveal for this wish queued, playing, or a whirlwind still up? */
     private static boolean pendingFor(UUID wishId) {
         for (Pending p : QUEUE) {
