@@ -437,17 +437,64 @@
     ],
     "dispatched": "2026-12-12T20:45:28Z",
     "extra": {},
+    "finished": "2026-12-12T21:00:11Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:review",
     "kind": "agent",
     "lock": false,
+    "note": "blocked: What I did (reviewer only, nothing fixed):",
     "phase": "review",
-    "pstart": "55184",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "eab22a7d"
+     ],
+     "findings": [
+      {
+       "failure": "cosmetic",
+       "files": [
+        "src/main/java/com/moddingfromamod/agent/tools/FinishWishTool.java",
+        "src/main/java/com/moddingfromamod/mob/FightOrders.java",
+        "src/main/java/com/moddingfromamod/wish/reveal/BuildUp.java",
+        "src/main/java/com/moddingfromamod/wish/reveal/EventCue.java",
+        "src/main/java/com/moddingfromamod/wish/reveal/FanfareTiming.java",
+        "src/main/java/com/moddingfromamod/wish/reveal/Handoffs.java",
+        "src/main/java/com/moddingfromamod/wish/reveal/PillarGameTest.java",
+        "src/main/java/com/moddingfromamod/wish/reveal/PillarLook.java",
+        "src/main/java/com/moddingfromamod/wish/reveal/PillarPalette.java",
+        "src/main/java/com/moddingfromamod/wish/reveal/Reveals.java",
+        "src/main/java/com/moddingfromamod/wish/reveal/SummonWatch.java",
+        "src/main/java/com/moddingfromamod/wish/reveal/TrustPlan.java",
+        "src/main/java/com/moddingfromamod/world/WorldRulesPickupGameTest.java",
+        "src/test/java/com/moddingfromamod/wish/reveal/FanfareTimingTest.java",
+        "src/test/java/com/moddingfromamod/wish/reveal/PillarLookTest.java",
+        "src/test/java/com/moddingfromamod/wish/reveal/PillarPaletteTest.java"
+       ],
+       "lowest": "1.21.8",
+       "reach": "latent",
+       "title": "Comments merged from main (16 files, 20 lines) carry phrases the maintainer's forbidden-names list flags (operational attributions / a private server's name); new in this merge",
+       "visibility": "invisible",
+       "workaround": "yes"
+      },
+      {
+       "failure": "cosmetic",
+       "files": [
+        "build.gradle"
+       ],
+       "lowest": "1.21.8",
+       "reach": "latent",
+       "title": "build.gradle: refreshingContentIndex() and its task sit between the deployToMods guards' comment (990-996) and tasks.register('deployToMods') (1024), orphaning that comment",
+       "visibility": "invisible",
+       "workaround": "yes"
+      }
+     ],
+     "fixed": [],
+     "not_ok": 17,
+     "summary": "/home/user/round/round/summaries/ModdyTheWishWatch@1.21.8_review.md"
+    },
     "started": "2026-12-12T20:45:28Z",
-    "status": "running",
+    "status": "blocked",
     "step": "review",
     "version": "1.21.8"
    },
@@ -2496,5 +2543,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-12T20:45:48Z"
+ "updated_at": "2026-12-12T21:00:11Z"
 }
