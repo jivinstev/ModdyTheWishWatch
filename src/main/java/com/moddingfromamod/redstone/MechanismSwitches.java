@@ -135,10 +135,10 @@ public final class MechanismSwitches {
         String label = label(e.kind());
         ItemStack s = stack(st, mech, (Integer) w[1], label);
         Player p = event.getPlayer();
-        if (p.isCreative()) {
-            if (!p.getInventory().add(s)) {
-                p.drop(s, false);
-            }
+        if (p.isCreative() && p instanceof net.minecraft.server.level.ServerPlayer sp) {
+            // his own doing, as breaking any block is: the hotbar, his inventory, then his feet; no undo, no Moddy line
+            com.moddingfromamod.item.delivery.WishDelivery.give(sp, s, "",
+                    com.moddingfromamod.item.delivery.DeliveryPlan.Kind.BEHAVIOUR, false);
         } else {
             Block.popResource(level, pos, s);
         }
