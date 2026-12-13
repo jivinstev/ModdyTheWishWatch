@@ -3447,26 +3447,23 @@
     "dirs": [],
     "dispatched": "2026-12-13T09:16:49Z",
     "extra": {},
-    "finished": "2026-12-13T09:16:46Z",
+    "finished": "2026-12-13T09:18:31Z",
     "fixes": 0,
     "fork": "",
-    "host": "vm",
     "id": "round:review",
     "kind": "agent",
     "lock": false,
-    "note": "re-queued: a release was retried while it ran (blocked)",
+    "note": "ok",
     "phase": "overhead",
-    "pstart": "5032389",
     "result": {
      "blocking": [],
      "commits": [],
      "fixed": [],
-     "not_ok": 5,
      "summary": "/home/user/round/round/summaries/round_review.md"
     },
     "review": true,
     "started": "2026-12-13T09:16:49Z",
-    "status": "running",
+    "status": "ok",
     "step": "promote-review",
     "version": ""
    },
@@ -3507,5 +3504,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T09:17:09Z"
+ "updated_at": "2026-12-13T09:18:31Z"
 }
