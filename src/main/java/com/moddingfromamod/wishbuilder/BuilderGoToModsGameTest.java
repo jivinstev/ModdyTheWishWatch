@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -44,9 +45,8 @@ public final class BuilderGoToModsGameTest {
         List<String> wrong = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean[] done = {false};
         net.minecraft.world.entity.Mob[] pet = {null};
+        NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             BuilderGoTo.Place fortress = new BuilderGoTo.Place("structure:minecraft:fortress", "Fortress", "minecraft:the_nether");
             try {
                 // ── his creature, forty blocks off
@@ -148,7 +148,6 @@ public final class BuilderGoToModsGameTest {
             } finally {
                 BuilderGoTo.installed(GoToServer::places);
                 com.moddingfromamod.agent.tools.TakeMeToTool.structureSearch = com.moddingfromamod.item.Locate::find;
-                BuilderMake.riseMillis = rise;
                 if (pet[0] != null) {
                     server.execute(() -> pet[0].discard());
                 }

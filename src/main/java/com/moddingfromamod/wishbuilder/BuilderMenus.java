@@ -159,7 +159,8 @@ public final class BuilderMenus {
     public static List<String> othersOf(ServerPlayer p) {
         List<String> out = new ArrayList<>();
         for (ServerPlayer o : p.level().getServer().getPlayerList().getPlayers()) {
-            if (!o.getUUID().equals(p.getUUID()) && com.moddingfromamod.marshal.PlayerKind.isChild(o.getUUID())) {
+            if (!o.getUUID().equals(p.getUUID()) && com.moddingfromamod.marshal.PlayerKind.isChild(o.getUUID())
+                    && !com.moddingfromamod.world.Findable.hidden(o)) {   // #412: never listed
                 out.add(o.getScoreboardName());
             }
         }
@@ -190,6 +191,38 @@ public final class BuilderMenus {
         flow.playersTo(named);
         flow.press(BuilderGoTo.PLAYERS_ID);
         if (flow.step() != BuilderFlow.Step.GO_PLAYERS) {
+            return false;
+        }
+        FLOWS.put(p.getUUID(), flow);
+        show(p, flow);
+        return true;
+    }
+
+    /**
+     * #446: "take me to the wither storm" typed into the wish box, where the words name a kind of creature near him
+     * now: the "Creatures near me" page narrowed to the kinds they name, where he picks it and goes. False when they
+     * name none near (then the words go on: a mod's place, or any other wish). "My" is still his own ({@link #openMine}).
+     */
+    public static boolean openCreatures(ServerPlayer p, BuilderSettings settings, String said) {
+        if (!settings.enabled() || !settings.allow().kinds().contains(BuilderSpec.Kind.GO_TO) || said == null) {
+            return false;
+        }
+        List<String[]> named = new ArrayList<>();
+        for (String[] k : GoToServer.nearbyKinds(p)) {
+            String kind = BuilderGoTo.nearby(k[0]);
+            String path = kind.substring(kind.lastIndexOf(':') + 1).replace('_', ' ');
+            if (ApprenticeVisit.names(said, k[1]) || ApprenticeVisit.names(said, path)) {
+                named.add(k);
+            }
+        }
+        if (named.isEmpty()) {
+            return false;
+        }
+        BuilderFlow flow = new BuilderFlow(settings.allow(), LibraryPresets.SHIPPED);
+        flow.press(BuilderSpec.Kind.GO_TO.id());
+        flow.nearbyTo(named);
+        flow.press(BuilderGoTo.CREATURES_ID);
+        if (flow.step() != BuilderFlow.Step.GO_CREATURES) {
             return false;
         }
         FLOWS.put(p.getUUID(), flow);
@@ -532,6 +565,9 @@ public final class BuilderMenus {
         if (flow.wantsPlayers()) {
             flow.playersTo(othersOf(p));   // the other players online, for "Players"
         }
+        if (flow.wantsNearby()) {
+            flow.nearbyTo(GoToServer.nearbyKinds(p));   // #446: the kinds of creature near him, for "Creatures near me"
+        }
         LOGGER.info("builder page {} {}", flow.step().name().toLowerCase(java.util.Locale.ROOT), p.getGameProfile().name());
         PickPage page = flow.page();
         if (com.moddingfromamod.wish.MakeGate.anyWorld()) {
@@ -559,7 +595,9 @@ public final class BuilderMenus {
      * counts as his). Where each stands and whether he may go there is {@code take_me_to}'s to check when he goes.
      */
     public static List<String[]> mineOf(String uuid) {
-        List<String[]> out = new ArrayList<>();
+        // #401: his creatures first (where each stands now; few, and a page holds 45), then his buildings, newest first
+        List<String[]> out = new ArrayList<>(
+                GoToServer.creaturesOf(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), uuid));
         List<String> ids = new ArrayList<>(com.moddingfromamod.builder.BuildRegistry.standingIds());
         java.util.Collections.reverse(ids);
         for (String id : ids) {
@@ -569,8 +607,6 @@ public final class BuilderMenus {
                 out.add(new String[] {id, plan.name()});
             }
         }
-        // #401: his creatures, where one is standing now
-        out.addAll(GoToServer.creaturesOf(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), uuid));
         return out;
     }
 

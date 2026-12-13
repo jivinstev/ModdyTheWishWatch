@@ -1,0 +1,163 @@
+{
+ "_comment": "The modded bank's floor: tools/modded_bank.py check fails a change whose core reaches fewer of these. Measured on the public fleet (fleet.json) at the commit that moved this check here. Raise a number when a change earns it; lower one only with the maintainer's decision.",
+ "dev": {
+  "by_cat": {
+   "collision": {
+    "any@1": 7,
+    "page@1": 6
+   },
+   "crossmod": {
+    "any@1": 3,
+    "page@1": 3
+   },
+   "descriptive": {
+    "any@1": 4,
+    "page@1": 4
+   },
+   "exact": {
+    "any@1": 15,
+    "page@1": 15
+   },
+   "fit_event": {
+    "any@1": 7,
+    "page@1": 7
+   },
+   "fit_item": {
+    "any@1": 5,
+    "page@1": 0
+   },
+   "fit_rule": {
+    "any@1": 7,
+    "page@1": 7
+   },
+   "fit_supplies": {
+    "any@1": 7,
+    "page@1": 7
+   },
+   "fit_turn": {
+    "any@1": 3,
+    "page@1": 2
+   },
+   "misspelt": {
+    "any@1": 7,
+    "page@1": 7
+   },
+   "out": {
+    "any@1": 0,
+    "clean@1": 7,
+    "page@1": 0
+   },
+   "partial": {
+    "any@1": 8,
+    "page@1": 8
+   },
+   "qualifier": {
+    "any@1": 7,
+    "page@1": 7
+   }
+  },
+  "by_mod": {
+   "ad_astra": {
+    "any@1": 11,
+    "clean@1": 1,
+    "page@1": 9
+   },
+   "bosses_of_mass_destruction": {
+    "any@1": 11,
+    "clean@1": 1,
+    "page@1": 9
+   },
+   "cataclysm": {
+    "any@1": 10,
+    "clean@1": 1,
+    "page@1": 9
+   },
+   "chargedmobs": {
+    "any@1": 4,
+    "clean@1": 1,
+    "page@1": 4
+   },
+   "dungeons_mobs": {
+    "any@1": 11,
+    "clean@1": 1,
+    "page@1": 11
+   },
+   "mowziesmobs": {
+    "any@1": 12,
+    "page@1": 11
+   },
+   "themutantmobsmod": {
+    "any@1": 11,
+    "clean@1": 1,
+    "page@1": 10
+   },
+   "witherstormmod": {
+    "any@1": 10,
+    "clean@1": 1,
+    "page@1": 10
+   }
+  },
+  "total": {
+   "any@1": 80,
+   "clean@1": 7,
+   "page@1": 73,
+   "page@5": 74
+  }
+ },
+ "kinds_dev": {
+  "TOTAL": {
+   "clean@1": 6,
+   "hit@1": 24,
+   "hit@5": 24
+  },
+  "goto_biome": {
+   "hit@1": 6,
+   "hit@5": 6
+  },
+  "goto_dimension": {
+   "hit@1": 2,
+   "hit@5": 2
+  },
+  "goto_mine": {
+   "hit@1": 6,
+   "hit@5": 6
+  },
+  "goto_mine_misspelt": {
+   "hit@1": 1,
+   "hit@5": 1
+  },
+  "goto_misspelt": {
+   "hit@1": 1,
+   "hit@5": 1
+  },
+  "goto_out": {
+   "clean@1": 1
+  },
+  "goto_structure": {
+   "hit@1": 2,
+   "hit@5": 2
+  },
+  "next": {
+   "hit@1": 5,
+   "hit@5": 5
+  },
+  "next_misspelt": {
+   "hit@1": 1,
+   "hit@5": 1
+  },
+  "not_goto": {
+   "clean@1": 1
+  },
+  "not_mine": {
+   "clean@1": 3
+  },
+  "not_next": {
+   "clean@1": 1
+  }
+ },
+ "metrics": [
+  "any@1",
+  "page@1",
+  "clean@1"
+ ]
+}

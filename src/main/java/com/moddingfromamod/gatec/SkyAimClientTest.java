@@ -90,10 +90,11 @@ public final class SkyAimClientTest {
                         var server = mc.getSingleplayerServer();
                         BlockPos feet = mc.player.blockPosition();
                         o = new BlockPos(feet.getX(), feet.getY() - 1, feet.getZ());
+                        java.util.UUID me = mc.player.getUUID();   // the integrated server's player is the same id
                         server.execute(() -> {
                             System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
                             BuilderMake.takeCard = false;
-                            BuilderMake.riseMillis = 0;
+                            BuilderMake.noRiseForTest(me);   // this film's own player; it ends with the client
                             var level = server.overworld();
                             for (int x = 0; x <= 4; x++) {
                                 for (int z = 0; z <= 4; z++) {
