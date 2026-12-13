@@ -2905,20 +2905,24 @@
       }
      ]
     },
-    "finished": "2026-12-13T04:23:53Z",
+    "finished": "2026-12-13T04:46:32Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@26.3_mergeup+fix; runs again",
+    "note": "26.2 merged into neoforge-26.3, A/B green; post-merge ran bash -c 'tools/refresh-cbscript-bundle.sh --ref \"$1\" && tools/precompile-ready-mades.sh --store' refresh-cbscript java-port-26.3, committed 55f0eefac528",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_mergeup.log",
-     "pre_merge": "1f32cf0b25ba45f8bf232b56cb583c05aae1f277"
+     "post_merge": [
+      "bash -c 'tools/refresh-cbscript-bundle.sh --ref \"$1\" && tools/precompile-ready-mades.sh --store' refresh-cbscript java-port-26.3"
+     ],
+     "post_merge_commit": "55f0eefac5284ad73c2d5e407a6c8d6e3e2cf2de",
+     "pre_merge": null
     },
-    "started": "2026-12-13T04:23:55Z",
-    "status": "pending",
+    "started": "2026-12-13T04:34:01Z",
+    "status": "ok",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -3257,5 +3261,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T04:33:58Z"
+ "updated_at": "2026-12-13T04:46:32Z"
 }
