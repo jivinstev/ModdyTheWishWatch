@@ -1872,14 +1872,21 @@
       }
      ]
     },
+    "finished": "2026-12-13T03:10:37Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:resync",
     "kind": "tool",
     "lock": false,
+    "note": "neoforge-1.21.10 brought up again: nothing shipped changed; post-merge: nothing to run (java-port-1.21.11 is still at f9b9aa5f9b77)",
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.11_resync.log",
+     "moved": [],
+     "pre_merge": null
+    },
+    "started": "2026-12-13T03:10:35Z",
+    "status": "ok",
     "step": "resync",
     "version": "1.21.11"
    },
@@ -2340,6 +2347,7 @@
      "jivinstev/ModdyTheWishWatch#26.2",
      "jivinstev/ModdyTheWishWatch!git"
     ],
+    "dispatched": "2026-12-13T03:10:35Z",
     "extra": {
      "decisions_file": true,
      "from": "26.1.2",
@@ -2388,7 +2396,8 @@
      ]
     },
     "finished": "2026-12-13T03:10:33Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:mergeup",
     "kind": "tool",
@@ -2399,8 +2408,8 @@
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.2_mergeup.log",
      "pre_merge": "1b75be9f1ebed1c4fb1e98706dc9c39be1e941f9"
     },
-    "started": "2026-12-13T02:57:06Z",
-    "status": "failed",
+    "started": "2026-12-13T03:10:36Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -3121,5 +3130,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T03:10:33Z"
+ "updated_at": "2026-12-13T03:10:37Z"
 }
