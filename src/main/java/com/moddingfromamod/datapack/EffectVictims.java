@@ -44,7 +44,7 @@ public final class EffectVictims {
 
     static final Set<String> EVERYONE = Set.of("everyone", "everybody", "everything", "all", "anyone",
             "anything");
-    static final Set<String> PLAYERS = Set.of("players", "player", "me", "kids", "child", "the child",
+    public static final Set<String> PLAYERS = Set.of("players", "player", "me", "kids", "child", "the child",
             "people", "him", "her", "them");
     static final Set<String> MOBS = Set.of("mobs", "mob", "creatures", "others", "not players",
             "everyone else", "non-players", "not me");

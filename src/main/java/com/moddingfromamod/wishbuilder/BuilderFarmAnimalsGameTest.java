@@ -5,6 +5,7 @@ import com.moddingfromamod.agent.McpProtocol;
 import com.moddingfromamod.agent.McpSessions;
 import com.moddingfromamod.agent.WishAgent;
 import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import java.util.HashSet;
@@ -55,9 +56,7 @@ public final class BuilderFarmAnimalsGameTest {
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         child.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, child);
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;   // the pillar's rise is BuilderMakeGameTest's
-        MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        NoRiseForTest.forPlayer(helper, child);   // the pillar's rise is BuilderMakeGameTest's
         MinecraftServer server = helper.getLevel().getServer();
         // HIS cows are the ones his make brought, never every cow round him: each batch's tests stand on the
         // same ground (the grid starts again at its first corner), so in a long run a cow an earlier test made and
