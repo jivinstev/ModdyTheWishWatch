@@ -710,7 +710,7 @@ public final class BuildMechanismTool implements McpTool {
         for (String[] c : asked) {
             // a switch for something IN or ON a building (lights, cannons, bells), asked at that building's front door,
             // goes inside it: the front is the way in, and a switch there was measured on the grass beside a ship's hull
-            if (!isDoor && place.buildId() != null && c[1].equals(place.buildId() + ":front")) {
+            if (!isDoor && !c[0].equals("logic") && place.buildId() != null && c[1].equals(place.buildId() + ":front")) {
                 c = c.clone();
                 c[1] = place.buildId() + ":inside";
             }
@@ -734,7 +734,25 @@ public final class BuildMechanismTool implements McpTool {
                     : ControlSpots.around(spot.up(-1));
             if (c[0].equals("logic")) {
                 JsonObject when = com.google.gson.JsonParser.parseString(c[4]).getAsJsonObject();
-                LogicParts lp = logicParts(level, view, spot.up(-1), when);
+                // never on another mechanism's control or logic: two rules in one cell and the second never fired
+                // its own mechanism (measured, t012: a bell's clock and the classroom doors' clock in one cell)
+                java.util.Set<RsPos> usedSpots = new java.util.HashSet<>();
+                for (MechanismStore.Entry e : MechanismStore.all(level)) {
+                    e.controls().forEach(b -> usedSpots.add(LevelView.rs(b)));
+                }
+                for (MechanismPlanner.ControlAsk a : chosen) {
+                    usedSpots.add(a.ground().up(1));
+                }
+                RsPos lground = spot.up(-1);
+                if (usedSpots.contains(lground.up(1)) || usedSpots.contains(lground)) {
+                    for (RsPos r : Devices.groundRing(view, lground, 12, 2)) {
+                        if (!usedSpots.contains(r.up(1)) && !usedSpots.contains(r) && !foreign.contains(r.up(1))) {
+                            lground = r;
+                            break;
+                        }
+                    }
+                }
+                LogicParts lp = logicParts(level, view, lground, when);
                 List<MechanismPlanner.ControlAsk> withIt = new ArrayList<>(chosen);
                 withIt.add(new MechanismPlanner.ControlAsk("logic", lp.sensorGround, null, false));
                 MechanismPlan p = planIt(spec.linked(), view, module, withIt, foreign);

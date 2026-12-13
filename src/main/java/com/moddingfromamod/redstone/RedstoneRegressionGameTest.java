@@ -192,6 +192,27 @@ public class RedstoneRegressionGameTest {
         return best;
     }
 
+    /**
+     * Two mechanisms, each with a clock asked at the same spot (t012: a school bell and its classroom doors): the second
+     * logic must not share the first one's cell, or its own mechanism never fires and its proof takes it down.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress4", timeoutTicks = 6000)
+    public static void twoClocksAskedAtOneSpotBothWork(GameTestHelper helper) {
+        String id = "gt_rs_two_clocks";
+        site(helper, 200, HOUSE.replace("ID", id));
+        drive(helper, id, "gt-rs-two-clocks", () -> {
+            String clock = "\"controls\":[{\"kind\":\"logic\",\"at\":\"" + id
+                    + ":inside\",\"when\":{\"if\":\"every\",\"seconds\":60,\"for_seconds\":5}}]";
+            ToolResult a = mech("{\"mechanism\":\"note_blocks\",\"at\":\"" + id + ":inside\",\"instrument\":\"bell\","
+                    + "\"notes\":[12,16]," + clock + "}");
+            if (a.isError()) {
+                return "the bell: " + a.text();
+            }
+            ToolResult b = mech("{\"mechanism\":\"lamps\",\"count\":2,\"at\":\"" + id + ":inside\"," + clock + "}");
+            return b.isError() ? "the lamps on a second clock: " + b.text() : "";
+        });
+    }
+
     /** The same house, lamps only (no door wired first), to tell the two apart. */
     @GameTest(template = "empty_test", batch = "redstone_regress3", timeoutTicks = 4000)
     public static void lampsAloneInAHouseWithAnOverhang(GameTestHelper helper) {
