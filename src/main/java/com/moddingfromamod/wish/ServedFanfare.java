@@ -27,10 +27,11 @@ import org.slf4j.LoggerFactory;
 /**
  * A served wish's moment. A button, a cached wish or a starter has no agent and so
  * no wait, and it used to land the instant he tapped: a dragon simply there, a sword simply in his
- * hand. Now it gets what an agent wish gets, compressed to about four seconds:
+ * hand. Now it gets what an agent wish gets, compressed to a few seconds:
  *
  * <ol>
- *   <li>the pillar rises at the spot locked when he tapped, its helix climbing in three beats;</li>
+ *   <li>the pillar rises at the spot locked when he tapped, its helix climbing in three beats: the Apprentice's 1 s
+ *       under the evolved pillar, 3 s under the classic one ({@link FanfareTiming#rise(boolean, boolean)});</li>
  *   <li>the reveal for what the plan makes plays from the pillar ({@link Reveals#lookForCommands});</li>
  *   <li>the plan's commands run at the reveal's CLIMAX ({@link FanfareTiming#climax}), at that spot
  *       (via {@link WishProgress#withServedSpot}), so the thing appears in the flash, never before.</li>
@@ -40,7 +41,8 @@ import org.slf4j.LoggerFactory;
  * commands run first, what they put in his inventory is taken back out (as soon as it lands: a
  * starter's datapack gives a tick or two late, {@link #CATCH_TICKS}) and held, flown in, and given
  * back when the Spiral reaches him. A BUILDING runs straight after the pillar, because the builder's
- * whirlwind is its moment. A second tap while one is on its way gets the quick pillar and waits its turn.
+ * whirlwind is its moment. A GO SOMEWHERE ({@code wishvisit}) runs straight after the pillar too, while it still stands,
+ * so the trip folds the pillar into the Go somewhere ring as a typed take-me-to does. A second tap while one is on its way gets the quick pillar and waits its turn.
  * {@code /moddy stop} before the climax stops it with nothing run.
  */
 public final class ServedFanfare {
@@ -67,6 +69,8 @@ public final class ServedFanfare {
         final BlockPos spot;
         Phase phase = Phase.WAIT;
         boolean quick;
+        /** Drawn as the evolved pillar, decided when its pillar first stood: its climax follows that look. */
+        boolean evolved;
         /** staged by a film's timeline at an exact spot; never waits on his other fanfares. */
         boolean staged;
         boolean stagedQuick;
@@ -103,9 +107,9 @@ public final class ServedFanfare {
     /**
      * <b> (Moddy Media): the next served plan for this player rises HERE.</b> A film stages several
      * pillars at once at spots chosen on the set, each timed to a word of the narration, so a staged
-     * fanfare skips the aim and does not wait its turn behind his others; its rise is the full one
-     * unless asked otherwise. One-shot: consumed by the next {@link #submit} for him. Nothing else
-     * about the wish changes; it is the same served path a button press takes.
+     * fanfare skips the aim and does not wait its turn behind his others; its rise is a served wish's full one
+     * ({@link FanfareTiming#rise(boolean, boolean)}) unless asked for the quick one. One-shot: consumed by the next
+     * {@link #submit} for him. Nothing else about the wish changes; it is the same served path a button press takes.
      */
     private record Stage(BlockPos spot, boolean quick) {
     }
@@ -173,7 +177,7 @@ public final class ServedFanfare {
             return WishAim.Kind.BUILDING;      // a wishbuild: the builder's whirlwind is its moment
         }
         return switch (look) {
-            case CREATURE -> WishAim.Kind.CREATURE;
+            case CREATURE, TRUST -> WishAim.Kind.CREATURE;
             case PICTURE -> WishAim.Kind.PICTURE;
             case EVENT -> WishAim.Kind.EVENT;
             case ITEM -> WishAim.Kind.ITEM;
@@ -220,15 +224,16 @@ public final class ServedFanfare {
                 LOGGER.info("[reveal] served {} for wish {} ({})",
                         f.look == null ? "build" : f.look.name().toLowerCase(),
                         f.job.wish.shortId(), f.quick ? "quick" : "full");
-                // stood up in its wisher's colour (#178); the calls below only move its progress on
-                WishOrbs.pinServed(level, f.wishId(), fx, fy, fz, 3, FanfareTiming.fraction(0, f.quick),
-                        WishOrbs.paletteOf(f.playerId), false);
+                // stood up in its wisher's colour (#178), as his; the calls below only move its progress on
+                f.evolved = com.moddingfromamod.wish.reveal.PillarLook.evolved();
+                WishOrbs.pinServed(level, f.wishId(), fx, fy, fz, 3, FanfareTiming.fraction(0, f.quick, f.evolved),
+                        WishOrbs.paletteOf(f.playerId), false, f.playerId);
             }
             case RISE -> {
                 f.age++;
-                if (f.age < FanfareTiming.rise(f.quick)) {
+                if (f.age < FanfareTiming.rise(f.quick, f.evolved)) {
                     WishOrbs.pinServed(level, f.wishId(), fx, fy, fz, 3,
-                            FanfareTiming.fraction(f.age, f.quick));
+                            FanfareTiming.fraction(f.age, f.quick, f.evolved));
                     return;
                 }
                 LAST_REVEAL.put(f.playerId, now);
@@ -247,6 +252,20 @@ public final class ServedFanfare {
                     catchItem(server, f, player, level, fx, fy, fz);
                     return;
                 }
+                if (travels(f.job.plan.commands())) {
+                    // A ready-made Go somewhere: its plan runs now, while the pillar still stands, so the trip folds
+                    // it into the Go somewhere ring exactly as a typed take-me-to does (TravelRing takes the pillar and
+                    // marks the wish's end as played elsewhere). A plan that went nowhere gets the plain burst.
+                    f.job.runAll(server);
+                    f.job.finish(server);
+                    double[] left = WishOrbs.release(f.wishId());
+                    if (left != null) {
+                        Reveals.play(level, Reveals.Look.BURST, f.wishId(), left, new double[]{fx, fy, fz}, player,
+                                ItemStack.EMPTY);
+                    }
+                    f.phase = Phase.DONE;
+                    return;
+                }
                 double[] orb = release(f, fx, fy, fz);
                 if (f.look == null) {
                     // A building: its whirlwind is the moment, and it goes up the instant he is told.
@@ -261,6 +280,12 @@ public final class ServedFanfare {
                     f.phase = Phase.DONE;
                     return;
                 }
+                if (f.look == Reveals.Look.CREATURE) {
+                    // its plan's real mobs are built from their parts and shown at the lock: the watch hides
+                    // each as its command runs at the climax, and the handoff knows their parts before they exist
+                    com.moddingfromamod.wish.reveal.SummonWatch.expect(f.wishId(), f.playerId, level, fx, fy, fz,
+                            f.job.plan.commands());
+                }
                 Reveals.play(level, f.look, f.wishId(), orb, new double[]{fx, fy, fz}, player, ItemStack.EMPTY);
                 f.phase = Phase.REVEAL;
             }
@@ -269,13 +294,16 @@ public final class ServedFanfare {
                 catchItem(server, f, server.getPlayerList().getPlayer(f.playerId), level, fx, fy, fz);
             }
             case REVEAL -> {
-                if (f.age++ >= FanfareTiming.climax(f.look)) {
+                if (f.age++ >= (f.evolved ? com.moddingfromamod.wish.reveal.PillarLook.climax(f.look, f.job.plan.commands())
+                        : FanfareTiming.climax(f.look))) {
                     WishExecutor.enqueue(f.job);
                     f.phase = Phase.DONE;
                 }
             }
             case HANDOFF -> {
-                if (f.age++ >= FanfareTiming.ITEM_HANDOFF) {
+                // the evolved item handoff flies it to him for longer than the classic spiral: given when it lands
+                if (f.age++ >= (f.evolved ? com.moddingfromamod.wish.reveal.PillarLook.ITEM_TICKS
+                        : FanfareTiming.ITEM_HANDOFF)) {
                     give(f, server.getPlayerList().getPlayer(f.playerId));
                     f.job.finish(server);
                     f.phase = Phase.DONE;
@@ -313,6 +341,20 @@ public final class ServedFanfare {
         return false;
     }
 
+    /** Does a served plan take him somewhere ({@code wishvisit}, the replay form of {@code take_me_to})? Pure. */
+    static boolean travels(List<String> commands) {
+        for (String raw : commands == null ? List.<String>of() : commands) {
+            String c = raw.strip();
+            if (c.startsWith("/")) {
+                c = c.substring(1);
+            }
+            if (c.split("\\s+", 2)[0].equals(com.moddingfromamod.agent.tools.TakeMeToTool.VISIT)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Take down the pillar; where its orb was, for the reveal to start from. */
     private static double[] release(Fanfare f, double fx, double fy, double fz) {
         double[] orb = WishOrbs.release(f.wishId());
@@ -343,8 +385,9 @@ public final class ServedFanfare {
         }
         if (!shown.isEmpty()) {
             double[] orb = release(f, fx, fy, fz);
+            // the whole stack (a stack of 64 pops out as one item with its count); a display shows its one model
             Reveals.play(level, Reveals.Look.ITEM, f.wishId(), orb, new double[]{fx, fy, fz},
-                    player, shown.copyWithCount(1));
+                    player, shown.copy());
             f.phase = Phase.HANDOFF;
             f.age = 0;
             return;

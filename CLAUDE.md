@@ -199,6 +199,12 @@ or internal-seam row in `docs/EXTENDING.md` in the same change, and so does a ne
   Example: going to another player is `take_me_to`'s `player` argument, which applies the world's `player_reach` rule
   (`PlayerVisits.decide`); the Builder's Players page lowers to it, and a `visits_player` make fact hides the page where
   that rule is not open.
+- **Changing a creature offers what making one offers, and a game mob gets what a sculpted (Moddy-built) creature
+  gets.** When a creature ability, temper or act lands for new creatures, it lands in the same change for: a creature
+  already in the world (the Builder's re-wish and the Apprentice's "make that wolf…"), and both kinds of creature, game
+  mobs (vanilla or another mod's) and sculpted ones. Leave one out only where the game itself cannot do it, and say
+  why in the PR. Example: "Fights…" and the Guard temper work on a new sculpted creature, a new wolf, and a wolf
+  already standing in the world.
 - **A Builder or Apprentice make is local only: no model and no web call.** Every make, the Apprentice's reading of
   typed words and the re-wish reader run inside `marshal/LocalOnly`, which refuses and records any such call (only
   the hand-off to the Magician steps outside); `BuilderMakeGameTest` and `ApprenticeGameTest` require none. Code that opens an HTTP connection, starts a process or calls a model asks `LocalOnly.refuse(…)` first or

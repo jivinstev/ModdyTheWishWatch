@@ -5,6 +5,7 @@ import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.agent.WishAgent;
 import com.moddingfromamod.agent.McpProtocol;
 import com.moddingfromamod.agent.McpSessions;
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
@@ -56,9 +57,7 @@ public class MagicianItemGameTest {
         var who = BuilderMake.Who.of(child);
         var server = helper.getLevel().getServer();
         String owner = child.getUUID().toString();
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
-        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        NoRiseForTest.forPlayer(helper, child);
         BuilderSpec sword = BuilderSpec.read(JsonParser.parseString(
                 "{\"builder\":1,\"kind\":\"item\",\"from\":\"preset:items/lightning_sword_lightning\",\"name\":\"Magi Zap\"}")
                 .getAsJsonObject());

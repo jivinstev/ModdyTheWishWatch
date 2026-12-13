@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -231,11 +232,10 @@ public final class ReadyMadePrecompileGameTest {
         int[] doneCount = {0};
         boolean[] done = {false};
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
             String py = System.getProperty(PY);
             String si = System.getProperty(SKIP_ITEM);
             String se = System.getProperty(SKIP_EFFECT);
-            BuilderMake.riseMillis = 0;
+            NoRiseForTest.forPlayer(helper, p);
             if (!recording && !verifying) {
                 // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
                 System.setProperty(PY, "off");   // no compiler: only the precompiled store can build a pack
@@ -268,7 +268,6 @@ public final class ReadyMadePrecompileGameTest {
             } catch (Throwable e) {
                 wrong.add("threw: " + e);
             } finally {
-                BuilderMake.riseMillis = rise;
                 restore(PY, py);
                 restore(SKIP_ITEM, si);
                 restore(SKIP_EFFECT, se);

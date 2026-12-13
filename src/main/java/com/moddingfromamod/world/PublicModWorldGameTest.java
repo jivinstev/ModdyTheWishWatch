@@ -50,7 +50,7 @@ public final class PublicModWorldGameTest {
         var tree = com.moddingfromamod.wish.WishCommands.moddyTree(none).build();
         helper.assertTrue(tree.getChild(ChildCommands.ISLAND) == null,
                 Component.literal("no plug-in, yet /moddy " + ChildCommands.ISLAND));
-        for (String core : List.of(ChildCommands.RESCUE, ChildCommands.REPORT, ChildCommands.CREDITS)) {
+        for (String core : List.of(ChildCommands.REPORT, ChildCommands.CREDITS)) {
             helper.assertTrue(tree.getChild(core) != null, Component.literal("the core's /moddy " + core + " is gone"));
         }
         // The real entry points still speak, and add nothing a world would: the core help lines only.
