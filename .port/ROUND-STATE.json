@@ -1377,27 +1377,24 @@
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
     "extra": {},
-    "finished": "2026-12-13T01:13:59Z",
+    "finished": "2026-12-13T01:29:43Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:gates",
     "kind": "tool",
     "lock": true,
-    "note": "runs again: ModdyTheWishWatch@1.21.10_freeze+fix may have changed the code it gated",
+    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 782978507206",
     "phase": "overhead",
-    "pid": 14602,
-    "pstart": "1572601",
     "result": {
      "ci_record": true,
      "gate_b": "the PR's CI",
-     "gated_at": 1797123688.2539973,
-     "gated_head": "9d86886fba2bb5c0c88888d683cc94593be0a864",
-     "head_after": "c63098d7e7b9e4f3958e8198cb838ec0e535597a",
+     "gated_at": 1797124552.8928468,
+     "gated_head": "11d8ff0e43cbc009001cc133918b509213ba194f",
+     "head_after": "782978507206c3a154cea66ddb28eabfc07dc720",
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.10_gates.log"
     },
     "started": "2026-12-13T01:15:28Z",
-    "status": "running",
+    "status": "ok",
     "step": "gates",
     "version": "1.21.10"
    },
@@ -1520,7 +1517,7 @@
      "jivinstev/ModdyTheWishWatch#1.21.11",
      "jivinstev/ModdyTheWishWatch!git"
     ],
-    "dispatched": "2026-12-13T01:01:50Z",
+    "dispatched": "2026-12-13T01:20:58Z",
     "extra": {
      "decisions_file": true,
      "from": "1.21.10",
@@ -1569,7 +1566,8 @@
      ]
     },
     "finished": "2026-12-13T01:20:55Z",
-    "fixes": 1,
+    "fixes": 2,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
@@ -1580,8 +1578,8 @@
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.11_mergeup.log",
      "pre_merge": "7052c9eafb914a16e044ef6c96ca2b24dba574fc"
     },
-    "started": "2026-12-13T01:05:13Z",
-    "status": "failed",
+    "started": "2026-12-13T01:20:58Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -3024,5 +3022,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T01:20:55Z"
+ "updated_at": "2026-12-13T01:29:43Z"
 }
