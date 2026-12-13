@@ -448,8 +448,12 @@ public final class Fx {
             return null;
         }
         CompoundTag tag = com.moddingfromamod.compat.EntityNbt.save(e);
-        var lookup = e.level().holderLookup(net.minecraft.core.registries.Registries.BLOCK);
-        return tag.getCompound("block_state").map(s -> NbtUtils.readBlockState(lookup, s)).orElse(null);
+        // 26.3: a display saves its state through BlockState.CODEC, which writes a block's DEFAULT state as the bare
+        // block id (a string) and only any other state as a compound, so read it back with that codec, never as a
+        // compound (a glowstone or a polished andesite piece read as nothing).
+        var saved = tag.get("block_state");
+        return saved == null ? null
+                : BlockState.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, saved).result().orElse(null);
     }
 
     /**

@@ -39,7 +39,7 @@ public final class TakeMeToLandingGameTest {
         BlockPos far = new BlockPos(plot.getX(), 0, plot.getZ() - 30_000);   // this test's own far column
         ChunkPos chunk = ChunkPos.containing(far);
         int bottom = level.getMinY() + 1;
-        int top = bottom + COLUMN;
+        int[] topAt = {bottom + COLUMN};
         var mansion = new LocateTargets.Target("woodland_mansion", LocateTargets.Kind.STRUCTURE,
                 List.of("minecraft:woodland_mansion"), "woodland mansion");
         BlockPos[] landed = new BlockPos[1];
@@ -48,6 +48,13 @@ public final class TakeMeToLandingGameTest {
                     level.setChunkForced(chunk.x(), chunk.z(), true);
                     com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper,
                             () -> level.setChunkForced(chunk.x(), chunk.z(), false));
+                    // The column's top must be the highest block there, above the test world's own ground: 26.3's
+                    // test world is a desert of sandstone up to y 2 (its surface y 3), far above the old flat grass.
+                    level.getChunk(chunk.x(), chunk.z());
+                    int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                            far.getX(), far.getZ());
+                    topAt[0] = Math.max(bottom + COLUMN, ground + 4);
+                    int top = topAt[0];
                     for (int y = bottom; y < top; y++) {
                         level.setBlock(new BlockPos(far.getX(), y, far.getZ()), Blocks.STONE.defaultBlockState(), 2);
                     }
@@ -60,6 +67,7 @@ public final class TakeMeToLandingGameTest {
                         Component.literal("the far chunk is still loaded")))
                 .thenExecute(() -> {
                     landed[0] = TakeMeToTool.landing(level, new BlockPos(far.getX(), 0, far.getZ()), mansion);
+                    int top = topAt[0];
                     helper.assertTrue(landed[0].getY() == top,
                             Component.literal("landed at y " + landed[0].getY() + ", not on the column's top at y " + top
                                     + " (the bottom of the world is y " + level.getMinY() + ")"));
