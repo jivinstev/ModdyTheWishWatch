@@ -46,6 +46,15 @@ public final class TrustPlan {
     /** Only the first this many of a run get hearts (six wolves with five hearts each is a fountain). */
     public static final int HEARTED = 2;
 
+    /**
+     * The cue tick a creature added to a run starts on: {@link #QUEUE_GAP} after the one before ({@code lastStart}), and
+     * never on a tick the cue has already stepped ({@code stepped}, the last tick it stepped; -1 before its first), so
+     * the creature's first step, the one that sizes it, is one the cue still takes.
+     */
+    public static int startAt(int stepped, int lastStart) {
+        return Math.max(stepped + 1, lastStart + QUEUE_GAP);
+    }
+
     /** Does the {@code index}th creature of a run (0 the first) get hearts? */
     public static boolean hearts(int index) {
         return index >= 0 && index < HEARTED;
