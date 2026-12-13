@@ -3300,19 +3300,19 @@
     ],
     "dispatched": "2026-12-13T06:23:35Z",
     "extra": {},
-    "finished": "2026-12-13T06:23:32Z",
+    "finished": "2026-12-13T06:36:33Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:pr",
     "kind": "tool",
     "lock": false,
-    "note": "runs again: ModdyTheWishWatch@26.3_pr+fix may have changed the code it gated",
+    "note": "push neoforge-26.3 -> keep-current/2026-12-12-26.3: EFUSED. A commit above adds private work or code under a licence off the allow-list (or a scan\npre-push: could not run). Fix the commit itself:\npre-push: a later commit that deletes it still leaves it in the history.\nerror: failed to push some refs to 'https://github.com/jivinstev/ModdyTheWishWatch'",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_pr.log"
     },
-    "started": "2026-12-13T06:23:35Z",
-    "status": "pending",
+    "started": "2026-12-13T06:36:30Z",
+    "status": "failed",
     "step": "pr",
     "version": "26.3"
    },
@@ -3443,5 +3443,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T06:36:28Z"
+ "updated_at": "2026-12-13T06:36:33Z"
 }
