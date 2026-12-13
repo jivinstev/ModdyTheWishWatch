@@ -1594,23 +1594,24 @@
       }
      ]
     },
-    "finished": "2026-12-13T02:08:03Z",
+    "finished": "2026-12-13T02:22:31Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@1.21.11_mergeup+fix; runs again",
+    "note": "1.21.10 merged into neoforge-1.21.11, A/B green; post-merge ran bash -c 'tools/refresh-cbscript-bundle.sh --ref \"$1\" && tools/precompile-ready-mades.sh --store' refresh-cbscript java-port-1.21.11, committed e2907df8144e",
     "phase": "upstream",
-    "pid": 20844,
-    "pstart": "2256852",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.11_mergeup.log",
-     "pre_merge": "7052c9eafb914a16e044ef6c96ca2b24dba574fc"
+     "post_merge": [
+      "bash -c 'tools/refresh-cbscript-bundle.sh --ref \"$1\" && tools/precompile-ready-mades.sh --store' refresh-cbscript java-port-1.21.11"
+     ],
+     "post_merge_commit": "e2907df8144e10b9c543767fe158db8c6ce1d6b4",
+     "pre_merge": null
     },
     "started": "2026-12-13T02:09:08Z",
-    "status": "running",
+    "status": "ok",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -3053,5 +3054,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T02:19:05Z"
+ "updated_at": "2026-12-13T02:22:31Z"
 }
