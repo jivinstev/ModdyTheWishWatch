@@ -340,7 +340,7 @@
   "week": "2026-12-12"
  },
  "host": "vm",
- "pid": 20844,
+ "pid": 7358,
  "schema": 1,
  "state": {
   "allow": [
@@ -980,6 +980,7 @@
    },
    {
     "arg": "",
+    "attempts": 0,
     "deps": [
      "ModdyTheWishWatch@1.21.8:merge"
     ],
@@ -989,21 +990,16 @@
     "dispatched": "2026-12-12T23:35:38Z",
     "extra": {},
     "finished": "2026-12-12T23:47:12Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:release",
     "kind": "tool",
     "lock": false,
-    "note": "ModdyTheWishWatch@1.21.8_release+fix: blocked: What failed",
+    "note": "retried at 2026-12-13T03:17:06Z: by the session",
     "phase": "overhead",
-    "result": {
-     "after_merge": [],
-     "from_run": null,
-     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.8_release.log",
-     "released_sha": "848e6ae56b5e0fce577f92f21612ceb873986e9b"
-    },
+    "result": {},
     "started": "2026-12-12T23:35:38Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "release",
     "version": "1.21.8"
    },
@@ -2410,17 +2406,20 @@
     "finished": "2026-12-13T03:10:33Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:mergeup",
     "kind": "tool",
     "lock": false,
     "note": "fixed by ModdyTheWishWatch@26.2_mergeup+fix; runs again",
     "phase": "upstream",
+    "pid": 20844,
+    "pstart": "2256852",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.2_mergeup.log",
      "pre_merge": "1b75be9f1ebed1c4fb1e98706dc9c39be1e941f9"
     },
-    "started": "2026-12-13T03:10:36Z",
-    "status": "pending",
+    "started": "2026-12-13T03:13:11Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -3141,5 +3140,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T03:13:09Z"
+ "updated_at": "2026-12-13T03:17:06Z"
 }
