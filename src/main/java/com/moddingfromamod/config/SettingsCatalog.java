@@ -52,6 +52,15 @@ public final class SettingsCatalog {
     /** A held wish is thrown and made where it lands (#203 step 4, {@code wish/WishThrow}): on by default. */
     public static final String HOTBAR_THROW = "hotbar.throw";
 
+    /** Go somewhere's ring (#3072 in the design tracker, {@code wish/reveal/TravelRing}): on by default; off teleports at once. */
+    public static final String TRAVEL_RING = "reveal.travelRing";
+
+    /**
+     * Which wish pillar is drawn: {@code evolved} (who is wishing by shape and pace, a handoff by kind) or
+     * {@code classic} (the pillar and reveals as they were): the kill switch.
+     */
+    public static final String REVEAL_PILLAR = com.moddingfromamod.wish.reveal.PillarLook.SETTING;
+
     public static final List<Setting> ALL = List.of(
             new Setting(MAGICIAN, "Magician mode", "off", List.of("on", "off"), true),
             new Setting(MODEL, "the model", null, List.of("opus", "default"), true),
@@ -66,6 +75,10 @@ public final class SettingsCatalog {
             new Setting(CHEAP_FALLBACK, "the helper model's fallbacks", "none", entries(SupportedModels.Role.CHEAP),
                     true, true),
             new Setting(HOTBAR_THROW, "throwing a held wish", "on", List.of("on", "off"), true),
+            new Setting(TRAVEL_RING, "the Go somewhere ring", "on", List.of("on", "off"), true),
+            new Setting(REVEAL_PILLAR, "the wish pillar", com.moddingfromamod.wish.reveal.PillarLook.EVOLVED,
+                    List.of(com.moddingfromamod.wish.reveal.PillarLook.EVOLVED,
+                            com.moddingfromamod.wish.reveal.PillarLook.CLASSIC), true),
             route(HelperRoute.Job.DESCRIBER, "the picture describer's route"),
             route(HelperRoute.Job.RESEARCHER, "the reference researcher's route"),
             route(HelperRoute.Job.PLAN, "the plan grader's route"),

@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -37,9 +38,8 @@ public final class BuilderGoToGameTest {
         var server = helper.getLevel().getServer();
         List<String> wrong = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean[] done = {false};
+        NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             try {
                 BuilderFlow f = new BuilderFlow(allow, LibraryPresets.SHIPPED);
                 f.press("go_to");
@@ -90,7 +90,6 @@ public final class BuilderGoToGameTest {
             } catch (Throwable e) {
                 wrong.add("threw: " + e);
             } finally {
-                BuilderMake.riseMillis = rise;
                 LOGGER.info("builder go-to GT: {}", wrong.isEmpty() ? "OK" : wrong);
                 done[0] = true;
             }

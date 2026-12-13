@@ -6,6 +6,7 @@ import com.moddingfromamod.agent.McpSessions;
 import com.moddingfromamod.agent.WishAgent;
 import com.moddingfromamod.bag.WishBagService;
 import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import java.util.ArrayList;
@@ -82,12 +83,10 @@ public final class BuilderLooksGameTest {
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         child.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, child);
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, child);
         boolean card = BuilderMake.takeCard;
         BuilderMake.takeCard = false;
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
         });
         MinecraftServer server = helper.getLevel().getServer();
@@ -145,12 +144,10 @@ public final class BuilderLooksGameTest {
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         child.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, child);
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, child);
         boolean card = BuilderMake.takeCard;
         BuilderMake.takeCard = false;
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
         });
         MinecraftServer server = helper.getLevel().getServer();

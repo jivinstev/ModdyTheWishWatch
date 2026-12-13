@@ -7,6 +7,7 @@ import com.moddingfromamod.agent.WishAgent;
 import com.moddingfromamod.builder.BuildPlan;
 import com.moddingfromamod.builder.BuildRegistry;
 import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import java.util.ArrayDeque;
@@ -64,9 +65,7 @@ public final class BuilderWorkingBuildsGameTest {
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         child.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, child);
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;   // the pillar's rise is BuilderMakeGameTest's
-        MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        NoRiseForTest.forPlayer(helper, child);   // the pillar's rise is BuilderMakeGameTest's
         MinecraftServer server = helper.getLevel().getServer();
         var who = BuilderMake.Who.of(child);
         Map<String, String> made = new java.util.concurrent.ConcurrentHashMap<>();
