@@ -970,9 +970,18 @@ public final class AgentSession {
             if (d.exhausted()) {
                 String why = "wish agent " + worker + " not started: every model in the chain is unavailable ("
                         + String.join("; ", d.passed().stream().map(ModelFallback.Passed::why).toList()) + ")";
-                LOGGER.warn(why);
-                com.moddingfromamod.health.AgentWarnings.note(why);
+                // NO WISH MODEL: Moddy is over quota until the soonest skip ends, so a typed wish goes to the
+                // Apprentice rather than waiting for a worker that cannot start (WishService). Said once per episode.
+                if (com.moddingfromamod.health.ModdyTired.global().chainExhausted(true, why, d.retryAtMs(),
+                        System.currentTimeMillis())) {
+                    LOGGER.warn(why);
+                    com.moddingfromamod.health.AgentWarnings.note(why);
+                }
                 return;
+            }
+            if (com.moddingfromamod.health.ModdyTired.global().chainExhausted(false, null, 0L,
+                    System.currentTimeMillis())) {
+                LOGGER.info("wish agent {}: a model in the chain is available again", worker);
             }
             entry = d.entry();
             ModelFallbackRuntime.launched(name, entry.get());

@@ -373,6 +373,13 @@ public final class WishFeedback {
                         .setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)), true);
     }
 
+    /** Moddy has no wish model right now and the Apprentice answers instead ({@code OpsWords.sayApprenticeInstead}). */
+    public static void apprenticeInstead(ServerPlayer player) {
+        show(player,
+                Component.literal(com.moddingfromamod.health.OpsWords.sayApprenticeInstead())
+                        .setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)), true);
+    }
+
     /**
      * The same, found out at the DEQUEUE — the grade for this wish never came back. <b>Chat</b>,
      * for {@link #blockedAfterThinking}'s reason: he has already read {@link #notYet}'s opener.

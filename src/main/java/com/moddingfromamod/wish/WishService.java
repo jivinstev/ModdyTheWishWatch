@@ -486,6 +486,24 @@ public final class WishService {
         // than being told "Moddy's on it" and then — two minutes later, or forty
         // seconds later at the dequeue — "Moddy fell asleep". The lexicon has ALREADY graded this
         // wish above (a CLEARLY never gets this far), so L0 grades every input throughout.
+        // ── NO WISH MODEL (quota spent, or the day's cap): THE APPRENTICE ANSWERS INSTEAD (owner, 2026-12-13).
+        // Only a cause that means "no model can grant right now" (Cause.apprenticeServes); a grader that cannot be
+        // reached or an agent that does not answer still refuses below. A question is not a make: it keeps the
+        // tired line. The Apprentice never hands these words back to the Magician while this lasts
+        // (ApprenticeService.magicianAnswers asks outOfWishModel), so this cannot loop.
+        if (tired.isPresent() && tired.get().cause().apprenticeServes() && !question) {
+            WishBook.get(player.getServer()).complete(wish.id(), WishStatus.REJECTED,
+                    "Moddy had no wish model (" + tired.get().cause().wire() + ") — the Apprentice answered instead. "
+                            + tired.get().detail());
+            WishFeedback.apprenticeInstead(player);
+            LOGGER.info("wish {} handed to the Apprentice — no wish model ({})", wish.shortId(),
+                    tired.get().cause().wire());
+            boolean crafter = CrafterService.isCrafter(player);
+            com.moddingfromamod.agent.ActionLog.wish(crafter ? "" : text, "APPRENTICE", source.name(), wish.shortId(),
+                    player.getStringUUID());
+            ApprenticeService.offer(player, text, source);
+            return Outcome.APPRENTICE;
+        }
         if (tired.isPresent()) {
             WishBook.get(player.getServer()).complete(wish.id(), WishStatus.REJECTED,
                     "Moddy was tired (" + tired.get().cause().wire() + ") — this new wish was "
@@ -856,6 +874,15 @@ public final class WishService {
      *: it is an undo + refund done here, with no agent,
      * so a tired Moddy still takes the thing away and gives the wish back.
      */
+    /**
+     * True while no model can grant a wish (Moddy is tired for a cause the Apprentice serves: quota spent, or the
+     * day's cap). The Apprentice asks it before handing words to the Magician, so a hand-off cannot come straight
+     * back to it.
+     */
+    public static boolean outOfWishModel() {
+        return tiredNow(System.currentTimeMillis()).map(t -> t.cause().apprenticeServes()).orElse(false);
+    }
+
     public static Optional<com.moddingfromamod.health.ModdyTired.Tired> tiredNow(long now) {
         return com.moddingfromamod.health.ModdyTired.armed()
                 ? com.moddingfromamod.health.ModdyTired.global().current(now,
