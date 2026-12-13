@@ -71,7 +71,9 @@ public final class SelectorTags {
      */
     public static final Set<String> HOST_TAGS = Set.of(VEILED_TAG, BLIND_TAG,
             // A creature's hit boxes, which every victim-picking effect leaves out (chunk 2).
-            EffectVictims.PROXY_TAG);
+            EffectVictims.PROXY_TAG,
+            // A wished mob hidden while its arrival plays (SummonWatch.HIDDEN_TAG): "fights" never picks one as a foe.
+            com.moddingfromamod.mob.FightOrder.ARRIVING_TAG);
 
     /** Every tag this program puts on something, however it does it. */
     public static Set<String> introduced(String source) {

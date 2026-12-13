@@ -306,6 +306,21 @@ naming its class), a path with no rule, and no map or a map older than ten days.
 but the compiler bundle, `third_party/`'s licence texts, the gate tools' own `corpus/gate-*` files, the port ledger
 `.port/`, and the top-level `*.md` files.
 
+### A re-run of the same pull request
+
+A pull request's next push does not start over. Its run is GitHub's merge of the branch with `main`, and the pick
+records the two sides it tested (`selection.json`'s `tested`; an older record's are read from GitHub, its tested
+commit's parents). The next run of the same pull request finds the last one that got as far as its tests, makes that
+merge again locally (`git merge-tree`) and picks, by the rules above, only **what changed from it to the merge it now
+tests**, the PR's new commits and whatever `main` gained since alike, **plus every class it left red**. The `ci` shard
+and the classes the map has not placed run every time, as always. A one-line test fix runs that test's class and them
+(about 6% of the tier), not the whole pick again.
+
+It falls back to the full pick against `main` when there is no earlier run with a record, that run never reached its
+tests (a build error, a cancelled run), the branch was rewritten since (the old PR side is no longer in it), or the
+old merge cannot be made again. The step summary's first line says which. `test_gate.py`'s `ReRun` pins the rules
+(`selection.last_tested`).
+
 **Measured** (`gate.py backtest`, every pull request merged since the move, 65, against a full map of the tier):
 see the pull request that switched CI to it for the numbers, and re-run it with
 `gate.py backtest --prs <list> --map <map>` to see them for any set of changes.

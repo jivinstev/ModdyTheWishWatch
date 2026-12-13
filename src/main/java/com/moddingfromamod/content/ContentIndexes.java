@@ -89,26 +89,63 @@ public final class ContentIndexes {
 
     private static volatile ContentFacts facts;
 
+    /** The thread the facts were last built on (a GameTest holds it to the server thread, #425). */
+    static volatile Thread builtOn;
+
+    /** How long an off-thread caller waits for the server thread to build the facts before it goes on without them. */
+    static final long OFF_THREAD_WAIT_MS = 30_000;
+
     /**
      * #399, #400: each living creature's facts (its spawn egg, boss, hostile, tameable) and each namespace's mod display
      * name, read from the registries; built once a server runs (tameable needs a level to make one in and look at).
      * Null before then.
+     *
+     * <p>#425: built ONLY on the server thread, and with no lock. Building makes one of every creature, and from 1.21.10
+     * making a zombie villager reads its biome, which waits for a chunk only the server thread loads; a build off the
+     * thread under a lock the server thread also wanted hung the server. So off the thread (the Apprentice's warm-up, the
+     * Builder's page facts) the build is handed to the server and waited for, holding nothing, for at most
+     * {@link #OFF_THREAD_WAIT_MS}; if the server cannot answer in that time (it is stopping, or busy waiting for this
+     * very thread) the caller goes on with none, as before a server runs. The server thread builds it at start
+     * ({@code ApprenticeService}), so a wait is rare.
      */
     public static ContentFacts facts() {
         ContentFacts c = facts;
-        if (c == null) {
-            synchronized (ContentIndexes.class) {
-                if (facts == null) {
-                    net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-                    if (server == null || server.overworld() == null) {
-                        return null;
-                    }
-                    facts = build(server.overworld());
-                }
-                c = facts;
-            }
+        if (c != null) {
+            return c;
+        }
+        net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) {
+            return null;
+        }
+        if (server.isSameThread()) {
+            return buildHere(server);
+        }
+        try {
+            return server.submit(() -> buildHere(server)).get(OFF_THREAD_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException
+                 | java.util.concurrent.RejectedExecutionException e) {
+            return null;
+        }
+    }
+
+    /** On the server thread only: the one thread that builds, so it needs no lock. */
+    private static ContentFacts buildHere(net.minecraft.server.MinecraftServer server) {
+        ContentFacts c = facts;
+        if (c == null && server.overworld() != null) {
+            c = build(server.overworld());
+            builtOn = Thread.currentThread();
+            facts = c;
         }
         return c;
+    }
+
+    /** Forget the facts, so a GameTest can watch the next build. */
+    static void forgetFactsForTest() {
+        facts = null;
+        builtOn = null;
     }
 
     @SuppressWarnings("unchecked")

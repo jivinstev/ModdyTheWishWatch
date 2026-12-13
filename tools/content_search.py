@@ -3,6 +3,7 @@
 
     content_search.py search "honny blok" [--kinds ITEM,BLOCK] [--limit 9]   # over the committed snapshot
     content_search.py accept                                                   # build/content-index.json -> the snapshot
+    (or ./gradlew refreshContentIndex: a real server writes the snapshot itself; .port/GENERATED.json declares it)
     content_search.py sync build/content-search-java.json                      # Java = this, on the fixed queries
 
 The Magician's find_content, the Builder's 🔍 Find and the Apprentice all rank installed items, blocks and creatures

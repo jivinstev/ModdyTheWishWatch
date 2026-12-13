@@ -55,15 +55,16 @@ public final class ServedFanfareGameTest {
         WishExecutor.submit(child, wish(helper, child, "a gold block please"),
                 new CommandPlan(List.of("setblock ~1 ~1 ~ minecraft:gold_block"), "Ta-da!", 1));
         helper.assertTrue(ServedFanfare.pending() >= 1, Component.literal("the served wish never reached its fanfare"));
-        // Half way up the pillar: nothing may have landed yet.
-        helper.runAfterDelay(FanfareTiming.FULL_RISE / 2, () -> helper.assertTrue(
+        // Half way up the pillar (the rise in force: the Apprentice's 1 s, or the classic 3 s): nothing has landed yet.
+        int rise = FanfareTiming.rise(false, com.moddingfromamod.wish.reveal.PillarLook.evolved());
+        helper.runAfterDelay(rise / 2, () -> helper.assertTrue(
                 !helper.getLevel().getBlockState(gold).is(Blocks.GOLD_BLOCK),
                 Component.literal("the served wish landed while its pillar was still rising, which is the instant "
                         + "no-fanfare behaviour the served fanfare exists to remove")));
         // Then it lands: waited for, not looked for at a guessed tick. After the climax its
         // commands go to the executor's drip, which every served wish on the server shares.
         helper.startSequence()
-                .thenExecuteAfter(FanfareTiming.FULL_RISE / 2 + 1, () -> { })
+                .thenExecuteAfter(rise / 2 + 1, () -> { })
                 .thenWaitUntil(() -> helper.assertTrue(
                         helper.getLevel().getBlockState(gold).is(Blocks.GOLD_BLOCK),
                         Component.literal("the served wish never landed after its reveal")))

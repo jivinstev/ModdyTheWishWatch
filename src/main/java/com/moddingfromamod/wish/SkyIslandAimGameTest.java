@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -77,8 +78,7 @@ public final class SkyIslandAimGameTest {
         String before = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         BuilderMake.takeCard = false;
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         MockPlayerNetwork.afterTest(helper, () -> {
             // Nothing stays hanging in the sky for the plots beside this one (the runner never clears them).
             for (int x = 0; x <= 4; x++) {
@@ -92,7 +92,6 @@ public final class SkyIslandAimGameTest {
                 }
             }
             BuilderMake.takeCard = true;
-            BuilderMake.riseMillis = rise;
             if (before == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {
