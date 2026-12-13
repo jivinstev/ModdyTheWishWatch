@@ -501,6 +501,7 @@ public final class WishService {
             boolean crafter = CrafterService.isCrafter(player);
             com.moddingfromamod.agent.ActionLog.wish(crafter ? "" : text, "APPRENTICE", source.name(), wish.shortId(),
                     player.getStringUUID());
+            com.moddingfromamod.health.WishSweeper.announceTiredness(now);   // the operator still hears it
             ApprenticeService.offer(player, text, source);
             return Outcome.APPRENTICE;
         }
