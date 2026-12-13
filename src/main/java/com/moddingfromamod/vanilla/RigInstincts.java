@@ -474,7 +474,9 @@ public final class RigInstincts {
             return;
         }
         if (now % STEP == 0) {
-            walk(carrier, target.position(), target, RigInstinct.CHASE_SPEED);
+            // into its block when a stop one block short could leave it out of reach (MeleeAttackGoal paths to 0)
+            walk(carrier, target.position(), target, RigInstinct.CHASE_SPEED,
+                    RigInstinct.chasePathAccuracy(carrier.getBbWidth(), target.getBbWidth()));
         }
     }
 
@@ -499,6 +501,11 @@ public final class RigInstincts {
     }
 
     private static void walk(Mob carrier, Vec3 to, Entity towards, double speed) {
+        walk(carrier, to, towards, speed, 1);
+    }
+
+    /** {@code accuracy}: how many blocks short of {@code towards}' block its path may end (vanilla's moveTo is 1). */
+    private static void walk(Mob carrier, Vec3 to, Entity towards, double speed, int accuracy) {
         if (RigPowers.flies(carrier)) {
             // A bat ignores navigation; a flier is flown there.
             Vec3 aim = towards != null ? towards.position() : to;
@@ -520,7 +527,12 @@ public final class RigInstincts {
                     : new WalkTarget(to, (float) speed, 0));
         }
         if (towards != null) {
-            carrier.getNavigation().moveTo(towards, speed);
+            var nav = carrier.getNavigation();
+            var path = nav.createPath(towards, accuracy);
+            if (path == null && accuracy < 1) {
+                path = nav.createPath(towards, 1);   // no way into its block: as near as vanilla's moveTo would go
+            }
+            nav.moveTo(path, speed);
         } else {
             carrier.getNavigation().moveTo(to.x, to.y, to.z, speed);
         }

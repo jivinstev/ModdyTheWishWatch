@@ -208,6 +208,8 @@ def check_attempt(a: dict, expect: List[str], known: List[str]) -> List[str]:
         problems.append("the job's time limit ended the server before it finished")
     if log["oom"]:
         problems.append("the server ran out of memory (OutOfMemoryError)")
+    if log.get("crash"):
+        problems.append("the server crashed: %s" % log["crash"])
     if log["result"] is None:
         problems.append("the server never printed `N required tests passed|failed`: it did not finish its tests")
     if rec is None:
