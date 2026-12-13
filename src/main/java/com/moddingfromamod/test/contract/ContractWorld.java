@@ -76,9 +76,9 @@ public final class ContractWorld implements ModdyPlugin {
      * Start round {@code round} for {@code player} (1 is the first) and tell the core, as a world does when what it
      * answers changes: from round 2 his creatures may have {@link #TOUGHEST_LATER} health and size step {@link #BIGGEST_STEP_LATER}.
      */
-    public static void round(UUID player, int round) {
+    public static com.moddingfromamod.wish.LiveFit.Refit round(UUID player, int round) {
         ROUNDS.put(player, round);
-        WorldMakes.limitsChanged(player);
+        return WorldMakes.limitsChanged(player);
     }
 
     /** This world's limits for {@code player}, in the round he is in. */
@@ -106,6 +106,14 @@ public final class ContractWorld implements ModdyPlugin {
         }
     }
 
+    private static final java.util.List<com.moddingfromamod.world.NotKept> NOT_KEPT =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** Every make it asked to keep that the core did not, for {@code player}, oldest first. */
+    public static java.util.List<com.moddingfromamod.world.NotKept> notKept(UUID player) {
+        return NOT_KEPT.stream().filter(h -> h.player().equals(player)).toList();
+    }
+
     /** Every hand-over the core told this world of, for {@code player}, oldest first. */
     public static java.util.List<com.moddingfromamod.world.HandedOver> handedOver(UUID player) {
         return HANDED.stream().filter(h -> h.player().equals(player)).toList();
@@ -130,18 +138,20 @@ public final class ContractWorld implements ModdyPlugin {
     }
 
     /**
-     * This world's own rating (the toy formula the docs' example shows): a point for fighting, one for changing blocks,
-     * two for a world rule, one each for a big creature (scale 1.6+), a tough one (health 60+), a strong one (damage 8+),
-     * a crowd (5+ at once), and the Builder's top strength.
+     * This world's own rating (the toy formula the docs' example shows): a point for fighting (never for a vehicle,
+     * which this world leaves out of a fight), one for changing blocks, two for a world rule, one each for a big creature
+     * (scale 1.6+), a tough one (health 60+), a strong one (a bite of 8+, or 8+ a second with its moves: #102 reads what
+     * its breath, slam or charge does, not its bite alone), a crowd (5+ at once), and the Builder's top strength.
      */
     public static int rating(MakeFacts f) {
         int r = 0;
-        r += f.has(MakeFacts.FIGHTS) ? 1 : 0;
+        r += f.has(MakeFacts.FIGHTS) && !f.has(MakeFacts.VEHICLE) ? 1 : 0;
         r += f.has(MakeFacts.CHANGES_BLOCKS) ? 1 : 0;
         r += f.has(MakeFacts.WORLD_RULE) ? 2 : 0;
         r += f.number(MakeFacts.SCALE_TIMES).orElse(1) >= 1.6 ? 1 : 0;
         r += f.number(MakeFacts.HEALTH_HALF_HEARTS).orElse(0) >= 60 ? 1 : 0;
-        r += f.number(MakeFacts.ATTACK_DAMAGE_HALF_HEARTS).orElse(0) >= 8 ? 1 : 0;
+        r += f.number(MakeFacts.ATTACK_DAMAGE_HALF_HEARTS).orElse(0) >= 8
+                || f.number(MakeFacts.EFFECTIVE_DAMAGE_HALF_HEARTS_PER_SECOND).orElse(0) >= 8 ? 1 : 0;
         r += f.number(MakeFacts.COUNT_MADE).orElse(1) >= 5 ? 1 : 0;
         r += f.number(MakeFacts.BUILDER_STRENGTH_STEP).orElse(1) >= 3 ? 1 : 0;
         return r;
@@ -175,6 +185,11 @@ public final class ContractWorld implements ModdyPlugin {
         @Override
         public void handedOver(com.moddingfromamod.world.HandedOver what) {
             HANDED.add(what);
+        }
+
+        @Override
+        public void notKept(com.moddingfromamod.world.NotKept what) {
+            NOT_KEPT.add(what);
         }
 
         @Override

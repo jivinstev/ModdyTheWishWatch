@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -75,7 +76,7 @@ public final class GrappleGameTest {
         }
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = him(helper, feet);
-        String name = "Grapple Ball " + helper.getLevel().getGameTime();
+        String name = TestIds.id("Grapple Ball ");
         JsonObject o = new JsonObject();
         o.addProperty("name", name);
         o.addProperty("icon", "orb");

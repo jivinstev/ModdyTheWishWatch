@@ -121,9 +121,10 @@ public final class WishCommands {
         // watch shows (WatchMenu.hide re-checks); a string, because a creation id carries `:`/`~`.
         // THE WISH BUILDER: its menus, the tune dialog's Make, and "change one thing".
         moddy.then(com.moddingfromamod.wishbuilder.BuilderMenus.childBranch());
-        //, the text-first watch's buttons: "📚 My wishes" (the library chest) and "📖 What do I do now?".
+        // the text-first watch's buttons: "🎒 My Wish Bag" (its verb is still `library`, so an older button opens the
+        // bag) and "📖 What do I do now?".
         moddy.then(Commands.literal(WatchHome.LIBRARY_VERB)
-                .executes(ctx -> WatchMenu.openLibrary(ctx.getSource().getPlayerOrException()) ? 1 : 0));
+                .executes(ctx -> com.moddingfromamod.bag.WishBagMenu.open(ctx.getSource().getPlayerOrException()) ? 1 : 0));
         moddy.then(Commands.literal(WatchHome.NOW_VERB)
                 .executes(ctx -> WatchHome.openNow(ctx.getSource().getPlayerOrException()) ? 1 : 0));
         // THE WISH BOX'S SUBMIT (D2): the dialog's button runs `/moddy wishbox <words>`, which
@@ -256,9 +257,6 @@ public final class WishCommands {
                                         ctx.getSource().getPlayerOrException(),
                                         StringArgumentType.getString(ctx, "player"),
                                         StringArgumentType.getString(ctx, "what")) ? 1 : 0))));
-        // GET ME OUT: to a safe spot by his home, and a few fireproof seconds.
-        moddy.then(Commands.literal(ChildCommands.RESCUE).executes(ctx ->
-                com.moddingfromamod.world.RespawnGuard.rescue(ctx.getSource().getPlayerOrException())));
         // THE SETTINGS: the one action that changes one, refusing what a player may not change.
         moddy.then(com.moddingfromamod.config.SettingsCommand.branch());
         moddy.then(com.moddingfromamod.config.MagicianSetup.branch());   //: the host's Magician setup
@@ -266,6 +264,11 @@ public final class WishCommands {
         for (ChildBranch b : plugins.all(ChildBranch.class)) {
             moddy.then(b.branch());
         }
+        // #412: "Moddy can't find me" — anyone, for themselves, on this world
+        moddy.then(Commands.literal(ChildCommands.FINDME)
+                .executes(ctx -> findme(ctx.getSource(), null))
+                .then(Commands.literal("off").executes(ctx -> findme(ctx.getSource(), true)))
+                .then(Commands.literal("on").executes(ctx -> findme(ctx.getSource(), false))));
                 // WHO MADE THIS: the SkyBlock packs' credit, shown only where they run.
         moddy.then(Commands.literal(ChildCommands.CREDITS).executes(ctx -> {
             for (String line : Credits.lines(ctx.getSource().getServer().getPackRepository().getSelectedIds())) {
@@ -274,6 +277,20 @@ public final class WishCommands {
             return 1;
         }));
         return moddy;
+    }
+
+    /** {@code /moddy findme [on|off]}: set (or say) whether other players can find and visit him here. */
+    static int findme(net.minecraft.commands.CommandSourceStack src, Boolean hide) {
+        ServerPlayer p = src.getPlayer();
+        if (p == null) {
+            return 0;
+        }
+        if (hide != null) {
+            com.moddingfromamod.world.Findable.hide(p, hide);
+        }
+        boolean now = com.moddingfromamod.world.Findable.hidden(p);
+        src.sendSuccess(() -> Component.literal(com.moddingfromamod.world.Findable.said(now)), false);
+        return 1;
     }
 
     /**

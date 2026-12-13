@@ -1,5 +1,6 @@
 package com.moddingfromamod.paint;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.Arrays;
 import java.util.List;
@@ -130,7 +131,7 @@ public final class PictureForkGameTest {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer alice = child(helper, new BlockPos(1, 2, 1), 0f);      // faces south
         ServerPlayer bob = child(helper, new BlockPos(1, 2, 1), 180f);      // faces north
-        String id = "gt_sun_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_sun_");
         AtomicReference<String> done = new AtomicReference<>();
         AtomicReference<java.util.Map<Long, Integer>> before = new AtomicReference<>();
         AtomicReference<String> bobSaid = new AtomicReference<>();
@@ -201,7 +202,7 @@ public final class PictureForkGameTest {
     public static void aShelfPictureWithNoPlacementHereIsHungFresh(GameTestHelper helper) {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer kid = child(helper, new BlockPos(1, 2, 1), 0f);
-        String id = "gt_shelf_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_shelf_");
         PictureStore.put(new PictureStore.Picture(id, kid.getUUID().toString(),
                 PaintRecipe.parse(com.google.gson.JsonParser.parseString(
                         "{\"size\":64,\"rects\":[" + SUN + "]}").getAsJsonObject()), 2, 2));

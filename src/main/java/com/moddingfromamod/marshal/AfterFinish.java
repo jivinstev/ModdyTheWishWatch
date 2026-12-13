@@ -66,7 +66,7 @@ public final class AfterFinish {
             "inspect_item",
             "inspect_painting",
             "inspect_player",
-            "find_content",
+            "find_content", "mod_facts",
             "look_around",
             "cbscript_help");
 

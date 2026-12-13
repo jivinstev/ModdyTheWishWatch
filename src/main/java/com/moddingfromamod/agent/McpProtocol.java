@@ -609,6 +609,19 @@ public final class McpProtocol {
                         ActionLog.toolCall(name, args, out, 0, wishId);
                         return HttpReply.json(200, rpcResult(id, toolContent(out)), sessionId);
                     }
+                    // #70: A WISH THIS WORLD KEEPS. Decided ONCE, at its first plan (WorldMakes.landing, asked with
+                    // the plan's kind), and locked on the run like its aim; then every placing call is refused here,
+                    // in the one dispatch, so nothing a Magician does can place it. A Builder make decides its own.
+                    if ("plan_wish".equals(name) && !runNow.builderMade() && runNow.landing() == null) {
+                        decideLanding(runNow, args, wishId);
+                    }
+                    String keptNo = KeptWish.refusal(name, args, runNow.landing());
+                    if (keptNo != null) {
+                        LOGGER.info("[kept] wish {}: {} refused (it would place)", wishId, name);
+                        out = ToolResult.error(keptNo);
+                        ActionLog.toolCall(name, args, out, 0, wishId);
+                        return HttpReply.json(200, rpcResult(id, toolContent(out)), sessionId);
+                    }
                 }
                 // Where the record of creatures standing in the world is, before the call (the early
                 // reveal, 2026-10-21): afterwards, anything newer stood up DURING it.
@@ -636,8 +649,13 @@ public final class McpProtocol {
                     // The world-rules grader decided the WISH at pickup; this judges what the
                     // agent actually DOES, so every refusal here is a wish the grader let through —
                     // counted as a grader miss (WorldRulesLog.backstop), per rule.
-                    com.moddingfromamod.world.WorldRules inForce = rules.get();
-                    com.moddingfromamod.world.Bases bases = islands.get();
+                    // #182: a caster standing in a region, or aiming into one from none, is judged by that
+                    // region's bases and reach rules (WorldRegions)
+                    com.moddingfromamod.world.Regions.Reach where = com.moddingfromamod.world.Regions.reachFor(
+                            runNow == null ? null : runNow.playerId(), runNow == null ? null : runNow.anchor(),
+                            islands.get(), rules.get());
+                    com.moddingfromamod.world.WorldRules inForce = where.rules();
+                    com.moddingfromamod.world.Bases bases = where.bases();
                     com.moddingfromamod.world.BaseReach.Refusal reach = runNow == null ? null
                             : com.moddingfromamod.world.BaseReach.judge(name, args, runNow.playerId(),
                                     runNow.anchor(), bases, inForce);
@@ -797,8 +815,11 @@ public final class McpProtocol {
                                 }
                                 // …and FOR WHICH WISH, so a photograph it takes is filed under that
                                 // wish for the operator's tools (WishShots).
-                                out = com.moddingfromamod.wish.WishShots.during(wishId,
-                                        () -> AgentContext.with(sessionId, () -> called.call(args)));
+                                // …and, for a summon under an evolved pillar, with the watch that hides the real mob
+                                // until its creature handoff builds it from its parts (wish/reveal/SummonWatch).
+                                out = com.moddingfromamod.wish.reveal.SummonWatch.during(runNow, name, args,
+                                        () -> com.moddingfromamod.wish.WishShots.during(wishId,
+                                                () -> AgentContext.with(sessionId, () -> called.call(args))));
                                 if (asyncPlan) {
                                     if (out.isError()) {
                                         com.moddingfromamod.marshal.PlanDeferral.global().forget(runNow.wishId());
@@ -807,6 +828,16 @@ public final class McpProtocol {
                                         planGradeLater(marshal, runNow, args.deepCopy(), wishId, sessionId);
                                         out = new ToolResult(out.text() + "\n\n" + PLAN_BEING_CHECKED,
                                                 false, out.imageBase64(), out.imageMime());
+                                    }
+                                }
+                                if (runNow != null && !runNow.kept() && !out.isError() && "add_template".equals(name)) {
+                                    pinTaught(runNow, args);
+                                }
+                                if (runNow != null && runNow.kept() && !out.isError()) {
+                                    afterKept(runNow, name, args, wishId);
+                                    if ("plan_wish".equals(name)) {
+                                        out = new ToolResult(out.text() + KeptWish.brief(runNow.landing()), false,
+                                                out.imageBase64(), out.imageMime());
                                     }
                                 }
                                 // The note only on a result that stood. The non-live arguments were already fitted
@@ -1166,4 +1197,79 @@ public final class McpProtocol {
         return out;
     }
 
+
+    /**
+     * #70: where this Magician wish's make goes, asked of the world ONCE, at its first {@code plan_wish}, with the plan's
+     * kind ({@code MakeFacts.cautious}: nothing is made yet) and locked on the run. A kind with no replay recipe, or an
+     * edit of his thing, lands: when the world asked otherwise, that is logged as a warning, never dropped silently.
+     */
+    private static void decideLanding(com.moddingfromamod.marshal.WishRun run, JsonObject args, String wishId) {
+        if (!com.moddingfromamod.wish.MakeGate.anyWorld()) {
+            run.lockLanding(com.moddingfromamod.world.Landing.LANDS);   // the plain game: nothing asked
+            return;
+        }
+        String kind = args != null && args.has("kind") && args.get("kind").isJsonPrimitive()
+                ? args.get("kind").getAsString() : null;
+        String about = args != null && args.has("about") && args.get("about").isJsonPrimitive()
+                ? args.get("about").getAsString().strip() : "";
+        boolean isNew = "new".equalsIgnoreCase(about);
+        String k = KeptWish.kindOf(kind);
+        // asked on the server thread, as every WorldMakes question is (this is the MCP dispatch thread)
+        com.moddingfromamod.world.Landing asked;
+        try {
+            asked = AgentBridge.onServer(() -> com.moddingfromamod.wish.MakeGate.landing(
+                    com.moddingfromamod.wishbuilder.MakeFacts.cautious(k),
+                    com.moddingfromamod.wish.WishAsk.of(run.playerId(), com.moddingfromamod.wish.WishSource.TYPED,
+                            com.moddingfromamod.wish.WishAsk.Magic.MAGICIAN)));
+        } catch (RuntimeException e) {
+            LOGGER.warn("[kept] wish {}: the world could not be asked where it goes ({}); it lands", wishId, e.toString());
+            asked = com.moddingfromamod.world.Landing.LANDS;
+        }
+        var decided = KeptWish.decide(k, isNew, asked);
+        if (asked != com.moddingfromamod.world.Landing.LANDS && decided == com.moddingfromamod.world.Landing.LANDS) {
+            LOGGER.warn("[kept] wish {}: this world asked {} for a {} ({}); it lands: only a new creature, building, "
+                    + "event or item has a recipe to hand over", wishId, asked, k, isNew ? "new" : "a change");
+            var told = new com.moddingfromamod.world.NotKept(run.playerId(), k, asked, isNew
+                    ? com.moddingfromamod.world.NotKept.Why.NO_REPLAY_RECIPE : com.moddingfromamod.world.NotKept.Why.A_CHANGE);
+            AgentBridge.onServerRun(() -> com.moddingfromamod.wish.MakeGate.notKept(told));
+        }
+        if (run.lockLanding(decided, k)
+                && decided != com.moddingfromamod.world.Landing.LANDS) {
+            LOGGER.info("[kept] wish {}: kept by this world ({}, a {})", wishId, decided, kind);
+        }
+    }
+
+    /**
+     * A wish that is not kept taught a recipe (add_template): it is also a hotbar wish in his Wish Bag, so he can make
+     * it again any time without finding the menu ({@code WishHotbar.pinToBag}). A kept wish is handed over at its
+     * finish instead ({@link #afterKept}).
+     */
+    private static void pinTaught(com.moddingfromamod.marshal.WishRun run, JsonObject args) {
+        if (args == null || !args.has("id") || !args.get("id").isJsonPrimitive() || run.playerId() == null) {
+            return;
+        }
+        String id = args.get("id").getAsString();
+        String named = args.has("icon") && args.get("icon").isJsonPrimitive() ? args.get("icon").getAsString() : "";
+        AgentBridge.onServerRun(() -> {
+            var server = AgentBridge.serverOrNull();
+            if (server != null) {
+                // no icon named: the picture of what the recipe makes, as the watch draws it (#311), else its kind's
+                String made = named.isBlank() ? com.moddingfromamod.wish.PresetIcons.forRecipe(id, "") : named;
+                String icon = !made.isBlank() ? made : com.moddingfromamod.marshal.WatchIcons.forKind(
+                        run.plannedKind() == null ? "other" : run.plannedKind());
+                com.moddingfromamod.wish.WishHotbar.pinToBag(server, run.playerId(), id,
+                        com.moddingfromamod.wish.WishPresets.labelFor(id), icon);
+            }
+        });
+    }
+
+    /** #70, after a kept wish's call stood: a taught recipe is remembered; finishing hands it over, once. */
+    private static void afterKept(com.moddingfromamod.marshal.WishRun run, String name, JsonObject args, String wishId) {
+        if ("add_template".equals(name) && args != null && args.has("id") && args.get("id").isJsonPrimitive()) {
+            run.taught(args.get("id").getAsString());
+        } else if ("finish_wish".equals(name) && run.handOverOnce()) {
+            LOGGER.info("[kept] wish {}: finished; handing over {}", wishId, run.taughtIds());
+            com.moddingfromamod.wish.KeptHandOver.magician(run);
+        }
+    }
 }

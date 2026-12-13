@@ -14,7 +14,7 @@ import java.util.List;
  * line, and <b>that argv is a security boundary</b>: {@code --tools} {@value #BUILT_INS} is what
  * takes Bash, Read, Write, WebFetch and the sub-agent out of the agent's hands (—
  * before it, {@code --permission-mode dontAsk} plus an MCP-only {@code --allowed-tools} was believed
- * to, and did not), and {@code dontAsk} is what stops a detached session parking on a prompt. Two copies of a permission set is the shape this repo's standing rule is about — a
+ * to, and did not), and {@code dontAsk} is what stops an unattended worker parking on a prompt. Two copies of a permission set is the shape this repo's standing rule is about — a
  * defect found in one copy is a defect CLASS found — so there is one builder and both callers use
  * it: {@code AgentSession.startOne} in the server, {@link WorkerMain} in the worker container.
  *
@@ -118,32 +118,38 @@ public final class WorkerArgv {
     }
 
     /**
-     * Build the command line.
+     * Build the command line of a worker that is its launcher's <b>own child process</b>: {@code claude -p}, its
+     * session id chosen by the launcher ({@code --session-id}), and its prompt written on STDIN by the caller, which
+     * then closes stdin ({@code -p} reads it to the end and starts).
      *
-     * <p>The order matters and is not cosmetic: {@code --bg} takes its prompt POSITIONALLY, so the
-     * prompt follows the name immediately and the cache flags go LAST — nothing may come between
-     * {@code --bg} and its positional argument.
+     * <p>Why not {@code claude --bg}, which this used to build: a {@code --bg} session is an INTERACTIVE session, and
+     * an interactive session ignores {@code ANTHROPIC_API_KEY} unless the key was approved in the CLI's own settings,
+     * so on an API key every worker logged "Not logged in" and never claimed a wish (#353; a windows-latest runner,
+     * Claude Code 2.1.337, 2026-12-05). It also detached, so a launcher had to scrape its id from the output, stop it
+     * through the CLI and hunt down the daemon it brought up. A {@code -p} child uses the key, is stopped by
+     * destroying its process tree and dies with its launcher, and a prompt on stdin has no length limit, where Windows
+     * caps a whole command line at 32,767 characters and the prompt alone is over 33 KB. The cost: a worker no longer
+     * appears in {@code claude agents} or the Claude app.
      *
      * @param claudeCli   the CLI binary
-     * @param name        the session name, which is what {@code claude agents} and the phone show
-     * @param prompt      the worker's opening prompt
+     * @param name        the session name ({@code -n}), the name its transcript carries
+     * @param sessionId   a fresh UUID: the worker's id in the pool and the name of its transcript
      * @param mcpConfig   path to the {@code mcp.json} that points at the wish server
      * @param allowedTools comma-separated, already {@link #safe}
      * @param model       {@code ""} for the CLI's own default
      * @param effort      {@code ""} for the CLI's own default
      * @param cacheFlags  {@code PromptCache.flags()} — conditional, so possibly empty
      */
-    public static List<String> build(String claudeCli, String name, String prompt, String mcpConfig,
+    public static List<String> build(String claudeCli, String name, String sessionId, String mcpConfig,
                                      String allowedTools, String model, String effort,
                                      List<String> cacheFlags) {
         List<String> cmd = new ArrayList<>(List.of(
-                claudeCli, "--bg", "-n", name, prompt,
+                claudeCli, "-p", "-n", name, "--session-id", sessionId,
                 "--mcp-config", mcpConfig, "--strict-mcp-config",
                 // Auto-DENY anything that would otherwise prompt. --allowed-tools only
-                // PRE-APPROVES; it does not restrict, and a prompt in a detached session with
-                // stdin on /dev/null is a prompt nobody can ever answer — the agent parks
-                // blocked FOREVER and every later wish sits PENDING while the child watches a
-                // ticker run on.
+                // PRE-APPROVES; it does not restrict, and a permission prompt in an unattended
+                // worker is a prompt nobody can ever answer: the agent parks blocked FOREVER and
+                // every later wish sits PENDING while the child watches a ticker run on.
                 "--permission-mode", "dontAsk",
                 "--allowed-tools", safe(allowedTools),
                 // THE BUILT-IN SET, which is what actually bounds the worker. See

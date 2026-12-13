@@ -243,6 +243,25 @@ public final class BuilderLowering {
         return List.of("friendly", "shy", "wild", "guard", "boss", "pet", "stays");
     }
 
+    /**
+     * <b>Whose side it is on</b> (Moddy-Worlds#61). A spec that asks for {@code power:hostile} is hostile: the
+     * temperament's {@code friendly} (an empty temperament means friendly) and {@code skittish} are dropped, and so is a
+     * ready-made body's {@code guardian} base, which fights monsters. Before this a world's champion built on the rock
+     * golem was friendly, hostile and a guardian at once, and hunted the wave it was part of. Otherwise a guard is
+     * given the guardian base, as before.
+     */
+    static void sideOf(BuilderSpec spec, List<String> powers, JsonObject a) {
+        if (powers.contains("hostile")) {
+            powers.remove("friendly");
+            powers.remove("skittish");
+            if ("guardian".equals(str(a, "base"))) {
+                a.remove("base");
+            }
+        } else if ("guard".equals(spec.temper())) {
+            a.addProperty("base", "guardian");
+        }
+    }
+
     static List<String> temperPowers(String temper) {
         return switch (temper == null ? "" : temper) {
             case "", "friendly" -> List.of("friendly");
@@ -302,11 +321,14 @@ public final class BuilderLowering {
         if (limit != null) {
             throw new IllegalArgumentException(limit);
         }
-        if (edit != null && Catalogue.prefix(spec.from()).equals("mob")) {
+        if (edit != null && inWorld(spec)) {
             throw new IllegalArgumentException("a real mob is not kept, so there is nothing to change: make a new one");
         }
         if (edit != null && spec.kind() == BuilderSpec.Kind.SUPPLIES) {
             throw new IllegalArgumentException("supplies are not kept, so there is nothing to change: make some more");
+        }
+        if (edit != null && spec.kind() == BuilderSpec.Kind.GO_TO) {
+            throw new IllegalArgumentException("going somewhere is not kept, so there is nothing to change: go again");
         }
         List<Call> calls = new ArrayList<>();
         calls.add(plan(spec, edit));
@@ -319,6 +341,12 @@ public final class BuilderLowering {
             case RULE -> rule(spec, newId, calls);
             // a bundle of a vanilla thing — give_items, the wish worker's own tool, which caps its own count.
             case SUPPLIES -> calls.add(new Call("give_items", BuilderSupplies.args(spec)));
+            // A7: go somewhere — take_me_to searches for the nearest place of that kind and moves him; builds nothing.
+            case GO_TO -> {
+                JsonObject a = new JsonObject();
+                BuilderGoTo.args(spec.from()).forEach(a::addProperty);
+                calls.add(new Call("take_me_to", a));
+            }
             default -> throw new IllegalArgumentException("no lowering for " + spec.kind());
         }
         if (edit != null) {
@@ -429,11 +457,29 @@ public final class BuilderLowering {
 
     // ------------------------------------------------------------------ creatures and rides
 
+    /**
+     * Is this make a game mob, summoned or already standing in the world (#452), rather than a sculpted creature? Neither
+     * is kept on his shelf: the game keeps the mob.
+     */
+    public static boolean inWorld(BuilderSpec spec) {
+        return Catalogue.prefix(spec.from()).equals("mob") || BuilderInWorld.is(spec);
+    }
+
     private static void creature(BuilderSpec spec, String newId, Presets presets, List<Call> calls) {
+        if (BuilderInWorld.is(spec)) {
+            // #452: a creature already in the world, changed where it stands: one modify_mob on exactly that creature
+            if (!spec.scheme().isEmpty() || spec.powers().stream().anyMatch(p -> !p.equals(BuilderFights.ABILITY))) {
+                throw new IllegalArgumentException("a creature already here takes only Guard, Fights…, Friendly, "
+                        + "Follows you or Stays put in the Builder");
+            }
+            calls.add(new Call("modify_mob", BuilderInWorld.args(spec)));
+            return;
+        }
         if (Catalogue.prefix(spec.from()).equals("mob")) {
-            // A real mob: summoned as it is. Powers belong to sculpted creatures only (v1).
-            if (!spec.powers().isEmpty() || !spec.scheme().isEmpty()) {
-                throw new IllegalArgumentException("a real mob takes no powers or colours in the Builder");
+            // A real mob: summoned as it is. Its one power is "Fights…" (#452: what a sculpted creature gets, a game mob
+            // gets, where the game can); a body's powers and colours belong to sculpted creatures.
+            if (!spec.scheme().isEmpty() || spec.powers().stream().anyMatch(p -> !p.equals(BuilderFights.ABILITY))) {
+                throw new IllegalArgumentException("a real mob takes no powers or colours in the Builder, only Fights…");
             }
             // up to a hundred, in run_command's batches; its spawn scope makes what the world allows and says the rest
             List<JsonArray> batches = new ArrayList<>();
@@ -442,8 +488,25 @@ public final class BuilderLowering {
             if (!spec.name().isEmpty()) {
                 nbt.add("CustomName:\"" + nbtSafe(spec.name()) + "\",PersistenceRequired:1b");
             }
-            if (!spec.opt("mobsize").isEmpty()) {   //: a named size is the game's own scale attribute
-                nbt.add("attributes:[{id:\"minecraft:scale\",base:" + BuilderMobSizes.of(spec.opt("mobsize")).scale() + "d}]");
+            // a named size is the game's own scale attribute; How strong and fast (#178) are its health, attack
+            // damage and speed, by the Builder's own table on the mob's own numbers (BuilderRealMobs)
+            List<String> attrs = new ArrayList<>();
+            if (!spec.opt("mobsize").isEmpty()) {
+                attrs.add("{id:\"minecraft:scale\",base:" + BuilderMobSizes.of(spec.opt("mobsize")).scale() + "d}");
+            }
+            BuilderRealMobs.Numbers stats = BuilderRealMobs.numbers(spec);
+            if (stats != null) {
+                attrs.add("{id:\"minecraft:max_health\",base:" + stats.health() + "d}");
+                if (stats.damage() > 0) {
+                    attrs.add("{id:\"minecraft:attack_damage\",base:" + stats.damage() + "d}");
+                }
+                if (stats.speed() > 0) {
+                    attrs.add("{id:\"minecraft:movement_speed\",base:" + stats.speed() + "d}");
+                }
+                nbt.add("Health:" + (float) stats.health() + "f");
+            }
+            if (!attrs.isEmpty()) {
+                nbt.add("attributes:[" + String.join(",", attrs) + "]");
             }
             String nameTag = nbt.isEmpty() ? "" : " {" + String.join(",", nbt) + "}";
             for (int i = 0; i < spec.count(); i++) {
@@ -476,7 +539,7 @@ public final class BuilderLowering {
         a.addProperty("note", "Builder make: " + label(spec) + " from the ready-made "
                 + Catalogue.bare(preset) + ".");
         a.addProperty("scale", creatureScale(spec, sculpt));
-        Schemes.Scheme scheme = Schemes.byId(spec.scheme());
+        Schemes.Scheme scheme = Schemes.resolve(spec);
         if (scheme != null) {
             JsonObject recolour = Schemes.recolour(sculpt.getAsJsonArray("parts"), scheme);
             if (recolour.size() > 0) {
@@ -493,6 +556,8 @@ public final class BuilderLowering {
                 a.add(k, shipped.get(k).deepCopy());
             }
         }
+        defence(shipped, a);
+        strength(spec, a, sculpt.getAsJsonArray("parts"), BuilderParts.vehicle(preset, shipped));
         List<String> powers = new ArrayList<>(temperPowers(spec.temper()));
         // what the starter does by being itself (a dragon flies and never burns, a T-Rex pounces). The lowering's
         // list replaces the starter's own file, so before this a Builder pet dragon walked and burned.
@@ -516,17 +581,16 @@ public final class BuilderLowering {
                 default -> throw new IllegalArgumentException("'" + p + "' is not a creature power");
             }
         }
+        sideOf(spec, powers, a);
         JsonArray pw = new JsonArray();
         powers.forEach(pw::add);
         a.add("powers", pw);
-        if ("guard".equals(spec.temper())) {
-            a.addProperty("base", "guardian");
-        }
         // how it LIVES, chosen from the picks (BehaviourChoice). A ready-made species named none, so it lived
         // its carrier's life: a flying cat fluttered like the bat it rides.
         a.addProperty(com.moddingfromamod.species.BehavesLike.ARG, behaviourOf(spec, sculpt));
         speed(spec, a);
-        a.addProperty("spawn", true);
+        // opts "spawn":"no": the design alone (#178: a world makes a champion once and spawns copies itself)
+        a.addProperty("spawn", !"no".equals(spec.opt("spawn")));
         at(spec, a);
         // the parts he added, hung on the ready-made's own head or body.
         List<String> kits = BuilderParts.chosen(spec);
@@ -541,7 +605,7 @@ public final class BuilderLowering {
         }
         calls.add(new Call("sculpt_creature", a));
         for (String ability : abilities) {
-            calls.add(new Call("apply_effect", abilityArgs(ability, newId)));
+            calls.add(new Call("apply_effect", abilityArgs(ability, newId, spec)));
         }
         if (spec.count() > 1) {
             JsonObject more = new JsonObject();
@@ -552,6 +616,62 @@ public final class BuilderLowering {
             calls.add(new Call("run_command", more));
         }
         withYou(spec, newId, calls);
+    }
+
+    /**
+     * #101: a ready-made's shipped armour and knockback resistance (a turtle's shell, a rock golem that is never pushed),
+     * sent with its sculpt now that the tool takes them; only where it has some, so every other make is unchanged.
+     */
+    static void defence(JsonObject shipped, JsonObject sculptArgs) {
+        if (shipped == null) {
+            return;
+        }
+        for (String[] k : new String[][] {{"armor", "armor"}, {"knockbackResistance", "knockback_resistance"}}) {
+            if (shipped.has(k[0]) && shipped.get(k[0]).isJsonPrimitive() && shipped.get(k[0]).getAsDouble() > 0) {
+                sculptArgs.add(k[1], shipped.get(k[0]).deepCopy());
+            }
+        }
+    }
+
+    /**
+     * #103: its size and How strong move its health and attack damage ({@link BuilderCreatureStrength}), and a guard
+     * always hits for at least its size band's damage, measured on the body it is made with ({@code parts}) at the
+     * scale it is made at. A number the sculpt does not carry is left to the tool (its band's default, #100), except a
+     * guard's damage, which it always carries.
+     */
+    static void strength(BuilderSpec spec, JsonObject sculptArgs, JsonArray parts, boolean vehicle) {
+        BuilderMobSizes.Level size = BuilderCreatureStrength.sizeOf(spec);
+        int st = BuilderCreatureStrength.strengthOf(spec);
+        boolean guard = "guard".equals(spec.temper());
+        if (sculptArgs.has("health") && sculptArgs.get("health").isJsonPrimitive()) {
+            sculptArgs.addProperty("health", BuilderCreatureStrength.health(sculptArgs.get("health").getAsDouble(), size, st));
+        }
+        if (sculptArgs.has("damage") && sculptArgs.get("damage").isJsonPrimitive() || guard) {
+            double body = sculptArgs.has("damage") && sculptArgs.get("damage").isJsonPrimitive()
+                    ? sculptArgs.get("damage").getAsDouble() : 0;
+            double scale = sculptArgs.has("scale") ? sculptArgs.get("scale").getAsDouble() : 1.0;
+            double band = com.moddingfromamod.species.PowerBand.forVolume(
+                    com.moddingfromamod.species.PowerBand.volume(boxes(parts), scale)).damage();
+            sculptArgs.addProperty("damage", BuilderCreatureStrength.damage(body, size, st, guard, band, vehicle));
+        }
+    }
+
+    /** A sculpt's parts as boxes ({@code from} and {@code to} in pixels), for measuring its solid volume. */
+    static List<double[]> boxes(JsonArray parts) {
+        List<double[]> out = new ArrayList<>();
+        if (parts == null) {
+            return out;
+        }
+        for (JsonElement e : parts) {
+            JsonObject p = e.getAsJsonObject();
+            if (p.has("from") && p.has("to")) {
+                JsonArray f = p.getAsJsonArray("from");
+                JsonArray t = p.getAsJsonArray("to");
+                out.add(new double[] {f.get(0).getAsDouble(), f.get(1).getAsDouble(), f.get(2).getAsDouble(),
+                        t.get(0).getAsDouble(), t.get(1).getAsDouble(), t.get(2).getAsDouble()});
+            }
+        }
+        return out;
     }
 
     /** step 6: the tune dialog's "How fast" (1 slow, 2 its own pace, 3 fast) as sculpt_creature's speed. */
@@ -574,22 +694,45 @@ public final class BuilderLowering {
      * answer to the name Moddy gave them): never attacks him, follows him, or stays where it is.
      */
     static void acts(BuilderSpec spec, List<Call> calls) {
-        String acts = spec.opt(BuilderActs.SLOT);
-        if (acts.isEmpty() || acts.equals(BuilderActs.GAME) || spec.name().isEmpty()) {
-            return;
-        }
         JsonObject m = new JsonObject();
         m.addProperty("scope", "group");
-        m.addProperty("target", spec.name());
+        // a name he gave it finds the ones he has (an edit too); with none (an Apprentice pick: "a wolf pet that follows
+        // me"), the ones this very wish just summoned, by the wish's own record (modify_mob's @made). It used to do
+        // nothing at all without a name: the Apprentice's pet wolf never followed.
+        m.addProperty("target", spec.name().isEmpty() ? com.moddingfromamod.agent.tools.ModifyMobTool.MADE : spec.name());
         m.addProperty("radius", (int) com.moddingfromamod.mob.MobTweak.MAX_RADIUS);
         m.addProperty("count", Math.max(1, Math.min(spec.count(), com.moddingfromamod.mob.MobTweak.MAX_COUNT)));
-        m.addProperty("friendly", true);   // following him or staying put, it is still never against him
-        if (acts.equals("pet")) {
-            m.addProperty("follow", true);
-        } else if (acts.equals("stays")) {
-            m.addProperty("stay", WITH_YOU_STAY);
+        if (actsArgs(m, spec)) {
+            calls.add(new Call("modify_mob", m));
         }
-        calls.add(new Call("modify_mob", m));
+    }
+
+    /**
+     * How a game mob acts and whom it fights, as {@code modify_mob}'s own fields (a new one just summoned, or one
+     * already in the world, #452): friendly, follow, stay, Guard (friendly + the {@code guardian} base, the Guard temper
+     * a sculpted creature has) and "Fights…" ({@code fights}). False when the spec asks none of them.
+     */
+    static boolean actsArgs(JsonObject m, BuilderSpec spec) {
+        String acts = spec.opt(BuilderActs.SLOT);
+        boolean asIs = acts.isEmpty() || acts.equals(BuilderActs.GAME);
+        boolean fights = spec.powers().contains(BuilderFights.ABILITY);
+        if (asIs && !fights) {
+            return false;
+        }
+        if (!asIs) {
+            m.addProperty("friendly", true);   // following him, staying put or guarding him, it is never against him
+            switch (acts) {
+                case "pet" -> m.addProperty("follow", true);
+                case "stays" -> m.addProperty("stay", WITH_YOU_STAY);
+                case BuilderActs.GUARD -> m.addProperty("base", "guardian");   // it goes for the monsters near him
+                default -> {
+                }
+            }
+        }
+        if (fights) {
+            m.addProperty("fights", BuilderFights.param(spec.opt(BuilderFights.OPT)));   // #452: "Fights…" on a game mob
+        }
+        return true;
     }
 
     static void withYou(BuilderSpec spec, String id, List<Call> calls) {
@@ -691,7 +834,7 @@ public final class BuilderLowering {
         a.addProperty("id", newId);
         a.addProperty("name", spec.name().isEmpty() ? str(sculpt, "name") : spec.name());
         JsonArray parts = sculpt.getAsJsonArray("parts").deepCopy();
-        Schemes.Scheme scheme = Schemes.byId(spec.scheme());
+        Schemes.Scheme scheme = Schemes.resolve(spec);
         if (scheme != null) {
             JsonObject recolour = Schemes.recolour(parts, scheme);
             for (JsonElement e : parts) {
@@ -724,6 +867,8 @@ public final class BuilderLowering {
                 a.add(k, sculpt.get(k).deepCopy());
             }
         }
+        defence(LibraryPresets.SHIPPED.species(Catalogue.bare(preset)), a);
+        strength(spec, a, parts, BuilderParts.vehicle(preset, LibraryPresets.SHIPPED.species(Catalogue.bare(preset))));
         List<String> powers = new ArrayList<>(temperPowers(spec.temper()));
         // (was an earlier issue's flies alone): a body brings what it does by being itself (a plane flies, a rabbit hops, a
         // phoenix glows and never burns, BuilderNatural); every other power is his pick on the powers page. A make saved
@@ -748,17 +893,16 @@ public final class BuilderLowering {
                 default -> throw new IllegalArgumentException("'" + p + "' is not a creature power");
             }
         }
+        sideOf(spec, powers, a);
         JsonArray pw = new JsonArray();
         powers.forEach(pw::add);
         a.add("powers", pw);
-        if ("guard".equals(spec.temper())) {
-            a.addProperty("base", "guardian");
-        }
         // how it LIVES, chosen from the picks (BehaviourChoice). A ready-made species named none, so it lived
         // its carrier's life: a flying cat fluttered like the bat it rides.
         a.addProperty(com.moddingfromamod.species.BehavesLike.ARG, behaviourOf(spec, sculpt));
         speed(spec, a);
-        a.addProperty("spawn", true);
+        // opts "spawn":"no": the design alone (#178: a world makes a champion once and spawns copies itself)
+        a.addProperty("spawn", !"no".equals(spec.opt("spawn")));
         at(spec, a);
         // the parts he added, hung on the ready-made's own head or body.
         List<String> kits = BuilderParts.chosen(spec);
@@ -773,7 +917,7 @@ public final class BuilderLowering {
         }
         calls.add(new Call("sculpt_creature", a));
         for (String ability : abilities) {
-            calls.add(new Call("apply_effect", abilityArgs(ability, newId)));
+            calls.add(new Call("apply_effect", abilityArgs(ability, newId, spec)));
         }
         if (spec.count() > 1) {
             JsonObject more = new JsonObject();
@@ -910,7 +1054,7 @@ public final class BuilderLowering {
             // missing base. make_item's real-item hint is for the Magician; without this it refuses the tile.
             a.addProperty("only_looks_like", true);
         }
-        Schemes.Scheme scheme = Schemes.byId(spec.scheme());
+        Schemes.Scheme scheme = Schemes.resolve(spec);
         if (scheme != null) {
             a.addProperty("colour", scheme.main());
             a.addProperty("accent", scheme.accent());
@@ -935,10 +1079,15 @@ public final class BuilderLowering {
      * a Builder special move ({@link BuilderAbilities}: an effect with its parameters fixed), or, as before,
      * a bare catalogue effect with the catalogue's defaults.
      */
-    static JsonObject abilityArgs(String ability, String tag) {
+    static JsonObject abilityArgs(String ability, String tag, BuilderSpec spec) {
         BuilderAbilities.Ability a = BuilderAbilities.byId(ability);
         if (a != null) {
-            return BuilderAbilities.args(a, tag);
+            JsonObject args = BuilderAbilities.args(a, tag);
+            if (a.effect().equals("fights")) {   // #445: whom it fights is the spec's, picked on its own page
+                args.getAsJsonObject("params").addProperty("FIGHTS", BuilderFights.param(spec == null ? ""
+                        : spec.opt(BuilderFights.OPT)));
+            }
+            return args;
         }
         JsonObject e = new JsonObject();
         e.addProperty("effect", ability);
@@ -993,8 +1142,9 @@ public final class BuilderLowering {
         BuilderBuildings.Type body = parts ? null : BuilderBuildings.type(preset);
         boolean working = body != null && body.working();
         double f = parts || working ? 1.0 : BUILDING_SCALE[spec.size() - 1];   // floors are a simple building's size
-        Schemes.Scheme scheme = working ? null : Schemes.byId(spec.scheme());
-        java.util.Map<String, String> reblock = scheme == null ? java.util.Map.of() : Schemes.reblock(shapes, scheme);
+        Schemes.Scheme scheme = working ? null : Schemes.resolve(spec);
+        java.util.Map<String, String> reblock = scheme == null || scheme.mainBlock() == null ? java.util.Map.of()
+                : Schemes.reblock(shapes, scheme);   // a world's colours-only palette keeps a building's own blocks
         if (f != 1.0) {
             scaleAll(shapes, f);
         }
@@ -1032,7 +1182,7 @@ public final class BuilderLowering {
         JsonObject pic = new JsonObject();
         pic.add("size", stored.get("size"));
         JsonArray rects = stored.getAsJsonArray("rects").deepCopy();
-        Schemes.Scheme scheme = Schemes.byId(spec.scheme());
+        Schemes.Scheme scheme = Schemes.resolve(spec);
         if (scheme != null) {
             java.util.Map<String, String> to = Schemes.recolourRects(rects, scheme);
             for (JsonElement e : rects) {
@@ -1195,6 +1345,9 @@ public final class BuilderLowering {
     }
 
     static String label(BuilderSpec spec) {
+        if (spec.kind() == BuilderSpec.Kind.GO_TO) {
+            return BuilderGoTo.label(spec.from());   // A7: "A jungle"
+        }
         if (BuilderSupplies.is(spec) && BuilderSupplies.supply(spec.from()) != null) {
             return BuilderSupplies.words(BuilderSupplies.supply(spec.from()), BuilderSupplies.amount(spec));   //: "16 oak logs"
         }

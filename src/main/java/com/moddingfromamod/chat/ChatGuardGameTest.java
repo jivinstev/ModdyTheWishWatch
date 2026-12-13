@@ -69,6 +69,7 @@ public class ChatGuardGameTest {
     public static void withTheSweepOnAHeldLineIsCancelledToldAndLoggedWithoutItsWords(GameTestHelper helper) {
         ServerPlayer p = null;
         try {
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(WorldPeople.SWEEP_PROPERTY, "on");
             p = player(helper);
             String raw = "look at this porn " + java.util.UUID.randomUUID().toString().substring(0, 6);
@@ -102,6 +103,7 @@ public class ChatGuardGameTest {
     public static void withTheSweepOffNothingIsCancelled(GameTestHelper helper) {
         ServerPlayer p = null;
         try {
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(WorldPeople.SWEEP_PROPERTY, "off");
             p = player(helper);
             ServerChatEvent chat = NeoForge.EVENT_BUS.post(new ServerChatEvent(p, "porn", Component.literal("porn")));

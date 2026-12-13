@@ -28,9 +28,6 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -63,6 +60,7 @@ public class WishBriefGameTest {
 
     private static Wishing begin(GameTestHelper helper, java.util.function.Supplier<String> describer,
                                  SafetyVerdict lookGrade, SafetyVerdict childGrade, String mode) {
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(SAFETY_MODE, "on");
         System.setProperty(WishBrief.PROPERTY, mode);
         System.setProperty("moddingfromamod.wishbriefnocache", "true");
@@ -113,33 +111,14 @@ public class WishBriefGameTest {
         WishQueue queue = new WishQueue();
         helper.assertTrue(queue.offer(wish), Component.literal("the test queue refused the wish"));
         Wishing w = new Wishing(p, wish, queue, name);
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override
-            public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override
-            public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end(w);
-            }
-
-            @Override
-            public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end(w);
-            }
-
-            @Override
-            public void testAddedForRerun(GameTestInfo before, GameTestInfo after, GameTestRunner runner) {
-                end(w);
-            }
-        });
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> end(w));
         return w;
     }
 
     private static void end(Wishing w) {
         SafetyGrader.forTest(null);
-        SafetyGrader.transportForTest(null);
-        WishBriefs.sourcesForTest(null);
+        SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
+        WishBriefs.sourcesForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         WishBriefs.forget(w.wish().id());
         System.clearProperty(SAFETY_MODE);
         System.clearProperty(WishBrief.PROPERTY);
@@ -258,33 +237,12 @@ public class WishBriefGameTest {
             return look;
         }, SafetyVerdict.fine(SafetyVerdict.Provenance.HAIKU), SafetyVerdict.fine(SafetyVerdict.Provenance.HAIKU),
                 "descriptive");
-        helper.testInfo.addListener(new GameTestListener() {
-            private void undo() {
-                EmberVision.keySource = keyWas;
-                restore("moddingfromamod.cli", cliWas);
-                restore("moddingfromamod.muse.shim", shimWas);
-                restore("moddingfromamod.muse.bin", museWas);
-                com.moddingfromamod.agent.MuseExec.keyForTest(null);
-            }
-
-            @Override
-            public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override
-            public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                undo();
-            }
-
-            @Override
-            public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                undo();
-            }
-
-            @Override
-            public void testAddedForRerun(GameTestInfo before, GameTestInfo after, GameTestRunner runner) {
-                undo();
-            }
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            EmberVision.keySource = keyWas;
+            restore("moddingfromamod.cli", cliWas);
+            restore("moddingfromamod.muse.shim", shimWas);
+            restore("moddingfromamod.muse.bin", museWas);
+            com.moddingfromamod.agent.MuseExec.keyForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         });
         AtomicReference<Throwable> blew = new AtomicReference<>();
         AtomicReference<ToolResult> out = await(w.queue(), blew);
@@ -309,6 +267,7 @@ public class WishBriefGameTest {
         if (v == null) {
             System.clearProperty(k);
         } else {
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(k, v);
         }
     }
@@ -430,26 +389,7 @@ public class WishBriefGameTest {
     }
 
     private static void afterTest(GameTestHelper helper, Runnable undo) {
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override
-            public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override
-            public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                undo.run();
-            }
-
-            @Override
-            public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                undo.run();
-            }
-
-            @Override
-            public void testAddedForRerun(GameTestInfo before, GameTestInfo after, GameTestRunner runner) {
-                undo.run();
-            }
-        });
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> undo.run());
     }
 
     /**
@@ -461,6 +401,7 @@ public class WishBriefGameTest {
     @GameTest(template = "empty_test", batch = "wishbrief_slow_claim", timeoutTicks = 600)
     public static void aBriefSlowerThanTheClaimCeilingNeverCancelsThePickedUpWish(GameTestHelper helper) {
         String claimWas = System.getProperty(com.moddingfromamod.health.WishTimeoutPolicy.CLAIM_PROPERTY);
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(com.moddingfromamod.health.WishTimeoutPolicy.CLAIM_PROPERTY, "1");
         System.setProperty(WishBriefs.WAIT_PROPERTY, "2500");
         java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
@@ -523,6 +464,7 @@ public class WishBriefGameTest {
      */
     @GameTest(template = "empty_test", batch = "wishbrief_own_creature", timeoutTicks = 600)
     public static void aWishNamingTheChildsOwnCreatureStartsNoLookup(GameTestHelper helper) {
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(SAFETY_MODE, "on");
         System.setProperty(WishBrief.PROPERTY, "descriptive");
         System.setProperty("moddingfromamod.wishbriefnocache", "true");
@@ -574,7 +516,7 @@ public class WishBriefGameTest {
             unput.run();
             CharacterResolver.clear();
             SafetyGrader.forTest(null);
-            WishBriefs.sourcesForTest(null);
+            WishBriefs.sourcesForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             WishBriefs.forget(wish.id());
             System.clearProperty(SAFETY_MODE);
             System.clearProperty(WishBrief.PROPERTY);

@@ -149,7 +149,12 @@ public final class StarterEventsGameTest {
         String fall = wish(helper, x, "starter_meteor", child).get(0);
         BlockPos centre = EventBuild.ground(level, x, LANE_Z);
         String[] crater = {null};
-        boolean[] undone = {false};
+        boolean[] undone = {false}, ring = {false};
+        // the impact's shared shockwave ring (#3065), beside the strike: pieces of the ground, alive about a second
+        net.minecraft.world.phys.AABB near = new net.minecraft.world.phys.AABB(centre).inflate(40);
+        helper.onEachTick(() -> ring[0] |= !level.getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,
+                near, d -> com.moddingfromamod.wish.reveal.Fx.has(d,
+                        com.moddingfromamod.wish.reveal.Fx.TAG + "_ring")).isEmpty());
         helper.succeedWhen(() -> {
             if (crater[0] == null) {
                 helper.assertTrue(EventDirector.get(server, fall) == null, Component.literal("the meteor is still falling"));
@@ -161,6 +166,8 @@ public final class StarterEventsGameTest {
                 helper.assertTrue(crater[0] != null, Component.literal("the meteor landed on grass and no crater followed "
                         + "(a splash would mean it thought it hit water)"));
             }
+            helper.assertTrue(ring[0] || !com.moddingfromamod.wish.reveal.PillarLook.evolved(),
+                    Component.literal("the meteor's impact had no shockwave ring"));
             StagedEvent c = EventDirector.get(server, crater[0]);
             if (!undone[0]) {
                 helper.assertTrue(c != null && c.changed() > 200, Component.literal("the crater is still being dug: "

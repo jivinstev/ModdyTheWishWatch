@@ -32,9 +32,13 @@ import java.util.Locale;
  * <table border="1">
  *   <caption>the routing rule, and it is the whole of it</caption>
  *   <tr><th>connection</th><th>what it is sent</th><th>where its artwork comes from</th></tr>
- *   <tr><td>has our jar ({@code Send.hasOurJar})</td><td>nothing</td>
+ *   <tr><td>has our jar ({@code Send.hasOurJar}: the plug-in's channels)</td><td>nothing</td>
  *       <td>the carrier's item definitions the mod ships in its own jar — the same bindings the
  *       join-time item pack carries, including the atom cube ({@code CarrierModelDriftTest})</td></tr>
+ *   <tr><td>runs this Moddy jar, no plug-in ({@code ModdyPresence}: a friend on a world opened to
+ *       LAN, or hosted through a relay mod)</td><td>no item pack (the rig is veiled as for a stock
+ *       client: its veil is a camera's rule, {@code RigVeil})</td>
+ *       <td>the same: the jar's own assets, exactly as the host's game draws them (D32)</td></tr>
  *   <tr><td>no channel (stock)</td><td>{@code ClientboundResourcePackPushPacket}</td>
  *       <td>the vanilla resource-pack reload, ONCE, at join</td></tr>
  * </table>
@@ -153,16 +157,24 @@ public final class PackDelivery {
     }
 
     /**
-     * <b>Does this player need the ITEM pack pushed?</b> (D32,
-     * docs/public-repo/DECISIONS.md.) Not if the connection has our jar ({@link #routeFor}), and not
-     * if the player is the HOST of the integrated server (single-player, or the one who opened a
-     * world to LAN): their game is the one running the mod, so it already draws Moddy's art from the
-     * jar's own assets, and a push would only put Minecraft's "this server requires a custom resource
-     * pack" prompt in front of someone opening their own world. The public mod has no client channel
-     * at all, so without this every single-player host was asked. A LAN guest on a stock client is
-     * not the host and still gets it; a dedicated server has no host, so it is unchanged.
+     * <b>Does this player need the ITEM pack pushed?</b> (D32, and its extension to guests.) Not if
+     * the client draws Moddy's art from its own jar, and not if the player is the HOST of the
+     * integrated server (single-player, or the one who opened a world to LAN): their game is the one
+     * running the mod, so it already draws Moddy's art from the jar's own assets, and a push would
+     * only put Minecraft's "this server requires a custom resource pack" prompt in front of someone
+     * opening their own world.
      *
-     * @param hasModChannel   {@code Send.hasOurJar}
+     * <p>A GUEST whose game runs this Moddy jar (a friend who joined a world opened to LAN, or one
+     * hosted through a relay mod) is treated exactly as the host: his client advertises the core's
+     * own presence channel ({@code ModdyPresence}), so {@code Send.drawsArtFromJar} is true and he is
+     * pushed nothing. Before, the public mod had no channel a client without the plug-in could
+     * advertise, so such a guest read as stock and was pushed a required pack whose URL named the
+     * host's loopback, an address that on his machine is his own computer. A guest on a stock client
+     * is still pushed it, from the LAN address when the world is open to LAN
+     * ({@code PackHostConfig.endpoint}); a dedicated server has no host, so it is unchanged.
+     *
+     * @param hasModChannel   {@code Send.drawsArtFromJar}: the plug-in's channels or this jar's
+     *                        presence channel
      * @param integratedHost  the player owns the integrated server this is ({@code
      *                        MinecraftServer.isSingleplayerOwner}, never true on a dedicated one)
      */

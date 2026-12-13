@@ -68,6 +68,9 @@ public final class WishThrowImpact {
         }
     }
 
+    private static final org.slf4j.Logger LOGGER =
+            org.slf4j.LoggerFactory.getLogger(ModdingFromAModMod.MODID);
+
     @SubscribeEvent
     public static void onImpact(ProjectileImpactEvent event) {
         Projectile projectile = event.getProjectile();
@@ -106,7 +109,15 @@ public final class WishThrowImpact {
         if (owner != null) {
             LAST.put(owner.getUUID(), new Landing(at, level.getGameTime()));
         }
-        server.getFunctions().get(id).ifPresent(f -> server.getFunctions().execute(f, source));
+        var landFn = server.getFunctions().get(id);
+        if (landFn.isEmpty()) {
+            // A one-shot: the projectile is gone and this landing will never come again, so say it.
+            // Silent here, a pack that was not live when it landed read as "the wish never came".
+            LOGGER.warn("a thrown {} landed at {} but its wish's function {} is not loaded (wish pack '{}' "
+                    + "is not live); nothing happened", projectile.getType().builtInRegistryHolder().key().location(),
+                    at, id, id.getNamespace());
+        }
+        landFn.ifPresent(f -> server.getFunctions().execute(f, source));
         // AN ARROW STICKS AROUND: it can hit again as it settles, and a piercing one hits
         // several things. The wish happens once, where it first landed — a snowball is gone anyway.
         if (projectile instanceof net.minecraft.world.entity.projectile.AbstractArrow) {

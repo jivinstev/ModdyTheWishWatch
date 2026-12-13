@@ -1,5 +1,6 @@
 package com.moddingfromamod.agent;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -87,7 +88,7 @@ public class AfterFinishGameTest {
         WishRun run = marshal.claim(session);
         helper.assertTrue(run != null, Component.literal("the wish was not claimed"));
         helper.assertTrue(ran(call(protocol, session, "plan_wish", "{}")), Component.literal("the plan failed"));
-        String species = "gt_after_finish_" + helper.getLevel().getGameTime();
+        String species = TestIds.id("gt_after_finish_");
         run.made(MadeKind.CREATURE, species);
         BuildGate.forWish(run.wishId()).markFinishBuildingCalled();
         ran.clear();

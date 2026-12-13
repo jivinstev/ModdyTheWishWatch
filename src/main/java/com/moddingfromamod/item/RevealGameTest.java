@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -99,7 +100,7 @@ public final class RevealGameTest {
         JsonObject props = new JsonObject();
         props.add(ItemProperties.REVEALS_KEY, r);
         JsonObject o = new JsonObject();
-        o.addProperty("name", "Gem Map " + helper.getLevel().getGameTime());
+        o.addProperty("name", TestIds.id("Gem Map "));
         o.addProperty("icon", "wand");
         o.addProperty("colour", "#40C0E0");
         o.addProperty("shape", "plain");

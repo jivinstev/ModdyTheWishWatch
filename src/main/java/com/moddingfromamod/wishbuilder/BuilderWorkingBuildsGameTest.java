@@ -7,6 +7,7 @@ import com.moddingfromamod.agent.WishAgent;
 import com.moddingfromamod.builder.BuildPlan;
 import com.moddingfromamod.builder.BuildRegistry;
 import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import java.util.ArrayDeque;
@@ -64,9 +65,7 @@ public final class BuilderWorkingBuildsGameTest {
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         child.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, child);
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;   // the pillar's rise is BuilderMakeGameTest's
-        MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        NoRiseForTest.forPlayer(helper, child);   // the pillar's rise is BuilderMakeGameTest's
         MinecraftServer server = helper.getLevel().getServer();
         var who = BuilderMake.Who.of(child);
         Map<String, String> made = new java.util.concurrent.ConcurrentHashMap<>();
@@ -181,9 +180,27 @@ public final class BuilderWorkingBuildsGameTest {
         }
         // The control, which the bug would also be true of if the check could not tell: a dry farmland with no crop.
         BlockPos dry = anchor.offset(0, 0, -20);
+        // Own the control's cell: vanilla keeps farmland wet from water within x/z +-4 and y 0..+1, and the runner
+        // never clears a finished plot, so the plot beside this one (a swimmer's pool, say) can be in reach.
+        for (int dx = -5; dx <= 5; dx++) {
+            for (int dz = -5; dz <= 5; dz++) {
+                for (int dy = -1; dy <= 2; dy++) {
+                    level.setBlockAndUpdate(dry.offset(dx, dy, dz), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
         level.setBlockAndUpdate(dry.below(), Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(dry, Blocks.FARMLAND.defaultBlockState());
         level.setBlockAndUpdate(dry.above(), Blocks.AIR.defaultBlockState());
+        // Premise of the control: no water in vanilla's reach, and no rain.
+        for (BlockPos w : BlockPos.betweenClosed(dry.offset(-4, 0, -4), dry.offset(4, 1, 4))) {
+            if (level.getFluidState(w).is(net.minecraft.tags.FluidTags.WATER)) {
+                return "control premise: water at " + w.toShortString() + " (" + level.getBlockState(w) + ") is within reach of the dry farmland";
+            }
+        }
+        if (level.isRainingAt(dry.above())) {
+            return "control premise: it is raining at the dry farmland";
+        }
         for (int i = 0; i < 3; i++) {
             if (level.getBlockState(dry).is(Blocks.FARMLAND)) {
                 level.getBlockState(dry).randomTick(level, dry, level.random);

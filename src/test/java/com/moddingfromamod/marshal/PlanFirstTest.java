@@ -40,7 +40,7 @@ class PlanFirstTest {
 
     @Test
     void readingAndTalkingNeverNeedAPlan() {
-        for (String t : List.of("look_around", "find_content", "notify_player", "set_status",
+        for (String t : List.of("look_around", "find_content", "mod_facts", "notify_player", "set_status",
                 "plan_wish", "finish_building", "finish_wish", "photograph", "await_wish")) {
             assertNull(PlanFirst.refusal(t, true, false, true), t + " changes nothing he sees");
         }

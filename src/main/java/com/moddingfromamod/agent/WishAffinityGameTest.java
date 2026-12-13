@@ -1,5 +1,6 @@
 package com.moddingfromamod.agent;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.Map;
@@ -173,7 +174,7 @@ public class WishAffinityGameTest {
     @GameTest(template = "empty_test", batch = "wishAffinityResolve")
     public static void aRefinementResolvesToWhatTheChildLastFinished(GameTestHelper helper) {
         java.util.UUID child = java.util.UUID.nameUUIDFromBytes("gt-resolve-child".getBytes());
-        String artifact = "gt_resolve_" + helper.getLevel().getGameTime();
+        String artifact = TestIds.id("gt_resolve_");
         java.util.UUID first = java.util.UUID.randomUUID();
         Marshal.global().submit(first, child, "make a " + artifact + " mob next to me");
         var run = Marshal.global().assign("gt-resolve-w1", first);

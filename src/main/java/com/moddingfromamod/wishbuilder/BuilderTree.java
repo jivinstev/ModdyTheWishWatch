@@ -71,7 +71,8 @@ public final class BuilderTree {
 
         /**
          *: besides the picks it lists, a real animal's From takes any installed creature
-         * ({@code mob:<id>}) and a Supplies' From any installed item ({@code item:<id>}), as
+         * ({@code mob:<id>}), a rule's Who any installed creature (#377) and a Supplies' From any installed item
+         * ({@code item:<id>}), as
          * {@link com.moddingfromamod.content.Found} finds them. The entry is made up: its label is the thing's
          * English name. tools/apprentice_lib.py {@code found_entry} is the twin.
          */
@@ -82,6 +83,18 @@ public final class BuilderTree {
             if (id != null && this.id.equals("what") && id.startsWith("what:")) {   //: "it rains slimes"
                 BuilderEvents.What w = BuilderEvents.found(id.substring("what:".length()));
                 return w == null ? null : new Entry(id, w.label(), w.words(), Map.of("motion", BuilderEvents.dropMotions()), Map.of());
+            }
+            if (id != null && this.id.equals(BuilderFights.SLOT) && id.startsWith("mob:") && !entries.isEmpty()) {
+                // #445: it may fight any installed creature, a mod's boss included (the page's 🔍 Find)
+                String name = com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB,
+                        id.substring("mob:".length()));
+                return name == null ? null : new Entry(id, name, List.of(), Map.of(), Map.of());
+            }
+            if (id != null && this.id.equals("who") && id.startsWith("mob:") && !entries.isEmpty()) {
+                // #377: a rule may be about any installed creature, after a mob trigger as the listed mobs are
+                String name = com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB,
+                        id.substring("mob:".length()));
+                return name == null ? null : new Entry(id, name, List.of(), entries.get(0).only(), Map.of());
             }
             if (!this.id.equals("from") || id == null) {
                 return null;
@@ -232,6 +245,7 @@ public final class BuilderTree {
                     case BUILDING -> simpleBuilding(allow, presets);   //: built from parts
                     case EVENT -> madeUpEvent(allow, presets);
                     case SUPPLIES -> supplies(allow, presets);   //
+                    case GO_TO -> goTo(allow, presets);          // A7: go somewhere
                     case CREATURE -> animals(allow, presets);   //: real farm animals
                     default -> null;
                 };
@@ -241,7 +255,94 @@ public final class BuilderTree {
             }
             kinds.add(new Kind(kt.id(), kt.label(), words(BuilderVocab.KINDS, kt.id()), forms));
         }
-        return new BuilderTree(kinds);
+        return new BuilderTree(itemsKeepToTheirOwnWords(kinds));
+    }
+
+    /**
+     * #234: a Minecraft item beyond the stock ones never takes a word that names one of the Builder's own whole makes. The
+     * chicken creature keeps "chicken" (raw chicken is no answer to "a chicken"), the heart picture keeps "heart" (the
+     * creaking heart keeps "creaking heart"). An item left with no word of its own is not read by name at all; it is
+     * still on the Builder's "Any Minecraft item" pages.
+     */
+    static List<Kind> itemsKeepToTheirOwnWords(List<Kind> kinds) {
+        if (ItemBases.all().isEmpty()) {
+            return kinds;   //: no Minecraft items handed over (a unit test, a tool): the tree as the menus build it
+        }
+        java.util.Set<String> taken = new java.util.HashSet<>();
+        for (Kind k : kinds) {
+            k.words().forEach(w -> taken.add(plainWord(w)));
+            for (Form f : k.forms()) {
+                // only what names a WHOLE make: the first slot of a form (a body, a building, a picture, an item, an
+                // event). A part's word ("horns" on a creature) or a power's is no rival: it is never a wish alone.
+                if (f.slots().isEmpty()) {
+                    continue;
+                }
+                for (Entry e : f.slots().get(0).entries()) {
+                    if (!isDerived(e.id())) {
+                        e.words().forEach(w -> taken.add(plainWord(w)));
+                    }
+                }
+            }
+        }
+        java.util.Set<String> dropped = new java.util.HashSet<>();
+        List<Kind> out = new ArrayList<>();
+        for (Kind k : kinds) {
+            List<Form> forms = new ArrayList<>();
+            for (Form f : k.forms()) {
+                List<Slot> slots = new ArrayList<>();
+                for (Slot s : f.slots()) {
+                    List<Entry> es = new ArrayList<>();
+                    for (Entry e : s.entries()) {
+                        if (!isDerived(e.id())) {
+                            es.add(e);
+                            continue;
+                        }
+                        List<String> own = e.words().stream().filter(w -> !taken.contains(plainWord(w))).toList();
+                        if (own.isEmpty()) {
+                            dropped.add(e.id());
+                        } else {
+                            es.add(new Entry(e.id(), e.label(), own, e.only(), e.facts()));
+                        }
+                    }
+                    slots.add(new Slot(s.id(), s.label(), s.most(), s.required(), s.dflt(), s.steps(), es, s.clashes()));
+                }
+                forms.add(new Form(f.id(), slots));
+            }
+            out.add(new Kind(k.id(), k.label(), k.words(), forms));
+        }
+        if (dropped.isEmpty()) {
+            return out;
+        }
+        // ...and a power no longer lists an item that is not read by name
+        List<Kind> clean = new ArrayList<>();
+        for (Kind k : out) {
+            List<Form> forms = new ArrayList<>();
+            for (Form f : k.forms()) {
+                List<Slot> slots = new ArrayList<>();
+                for (Slot s : f.slots()) {
+                    List<Entry> es = new ArrayList<>();
+                    for (Entry e : s.entries()) {
+                        Map<String, List<String>> only = new LinkedHashMap<>();
+                        e.only().forEach((slot, ids) -> only.put(slot, ids.stream().filter(id -> !dropped.contains(id)).toList()));
+                        es.add(only.equals(e.only()) ? e : new Entry(e.id(), e.label(), e.words(), only, e.facts()));
+                    }
+                    slots.add(new Slot(s.id(), s.label(), s.most(), s.required(), s.dflt(), s.steps(), es, s.clashes()));
+                }
+                forms.add(new Form(f.id(), slots));
+            }
+            clean.add(new Kind(k.id(), k.label(), k.words(), forms));
+        }
+        return clean;
+    }
+
+    private static boolean isDerived(String entryId) {
+        return entryId.startsWith(BuilderFlow.STOCK_PREFIX) && ItemBases.isItemId(entryId.substring(BuilderFlow.STOCK_PREFIX.length()));
+    }
+
+    /** A word as the matcher compares it: lower case, no marker ("horns~"), one plural "s" off. */
+    private static String plainWord(String w) {
+        String p = w.toLowerCase(java.util.Locale.ROOT).replace("~", "").trim();
+        return p.length() > 3 && p.endsWith("s") && !p.endsWith("ss") ? p.substring(0, p.length() - 1) : p;
     }
 
     private static BuilderFlow at(BuilderAllowlist allow, LibraryPresets presets, BuilderSpec.Kind kind) {
@@ -346,6 +447,22 @@ public final class BuilderTree {
                     }
                 }
                 slots.add(new Slot("abilities", "Pick special moves", Math.max(1, es.size()), false, "", false, es, moveClashes));
+                if (es.stream().anyMatch(e -> e.id().equals(BuilderFights.ABILITY))) {
+                    // #445: whom "Fights…" fights, asked after the moves; unnamed, Monsters (the page's first). Read only
+                    // after a fight verb ("fights zombies"), so a cow that fights is still a cow.
+                    BuilderFlow g = f2.after(BuilderFights.ABILITY);
+                    g = g == null ? null : g.after(PickPage.NEXT_ID);
+                    List<Entry> foes = new ArrayList<>();
+                    for (PickPage.Tile t : g == null ? List.<PickPage.Tile>of() : g.fightTiles()) {
+                        List<String> names = t.id().equals(BuilderFights.MONSTERS) ? BuilderFights.MONSTER_WORDS
+                                : words(BuilderVocab.RULE_MOBS, t.id().substring("mob:minecraft:".length()));
+                        foes.add(new Entry(t.id(), t.label(), BuilderFights.words(names), Map.of(), Map.of()));
+                    }
+                    if (!foes.isEmpty()) {
+                        slots.add(new Slot(BuilderFights.SLOT, BuilderFights.TITLE, 1, false, BuilderFights.MONSTERS, false,
+                                foes, List.of()));
+                    }
+                }
                 f2.press(PickPage.NEXT_ID);
             }
         }
@@ -376,6 +493,27 @@ public final class BuilderTree {
             if (tune == null && !g.itemPowerTiles().isEmpty()) {
                 g.press(g.itemPowerTiles().get(0).id());
                 tune = tuneSlots(g);
+            }
+        }
+        // every other Minecraft item this world offers (#234), behind "🧰 Any Minecraft item…": an entry like a stock
+        // item's, its words its own name, and each power that fits it lists it.
+        for (BuilderItemPowers.Stock listed : ItemBases.all()) {
+            BuilderItemPowers.Stock st = BuilderItemPowers.tiered(listed, allow.itemTier());
+            if (st == null || !allow.ids().contains("shape:" + st.shape())) {
+                continue;
+            }
+            List<BuilderItemPowers.Power> fitting = BuilderItemPowers.fitting(st).stream().filter(allow::offers)
+                    .filter(w -> !w.id().equals(BuilderTurnInto.POWER))   //: its From/To pages are the stock items' (below)
+                    .toList();
+            if (fitting.isEmpty()) {
+                continue;
+            }
+            String sid = BuilderFlow.STOCK_PREFIX + st.id();
+            shapes.add(new Entry(sid, st.label(), st.words(), Map.of(), Map.of("trigger", st.shape())));
+            for (BuilderItemPowers.Power w : fitting) {
+                String pid = "itempower:" + w.id();
+                fits.computeIfAbsent(pid, k -> new ArrayList<>()).add(sid);
+                powers.putIfAbsent(pid, new Entry(pid, w.label(), w.words(), Map.of(), Map.of()));
             }
         }
         List<Entry> ps = new ArrayList<>();
@@ -728,6 +866,22 @@ public final class BuilderTree {
      * group them: each entry says its category in {@code facts}), then the tune dialog's how many. Its form is "ready",
      * so its anchor is the supply itself, as a ready-made's was.
      */
+    /**
+     * A7: going somewhere, its own form ("place"): one "from" slot of the places this world lets a make take him
+     * ({@link BuilderGoTo}, the finding compass's), each with its own words ({@link BuilderVocab#PLACES}). Nothing to tune.
+     */
+    private static Form goTo(BuilderAllowlist allow, LibraryPresets presets) {
+        BuilderFlow f = at(allow, presets, BuilderSpec.Kind.GO_TO);
+        List<Entry> from = new ArrayList<>();
+        for (PickPage.Tile t : f.goToTiles()) {
+            from.add(new Entry(t.id(), t.label(), words(BuilderVocab.PLACES, BuilderGoTo.key(t.id())), Map.of(), Map.of()));
+        }
+        if (from.isEmpty()) {
+            return null;
+        }
+        return new Form("place", List.of(new Slot("from", "Where to?", 1, true, from.get(0).id(), false, from, List.of())));
+    }
+
     private static Form supplies(BuilderAllowlist allow, LibraryPresets presets) {
         BuilderFlow f = at(allow, presets, BuilderSpec.Kind.SUPPLIES);
         List<Entry> from = new ArrayList<>();
@@ -785,6 +939,19 @@ public final class BuilderTree {
         List<Slot> slots = new ArrayList<>();
         slots.add(new Slot("from", "Real farm animals", 1, true, ids.get(0), false, from, List.of()));
         slots.addAll(tuneSlots(g));
+        // #452: whom a game mob that can fight is set on ("a wolf that fights zombies"), the "Fights…" page's own
+        // tiles; read only after a fight verb, and only for a mob that can fight (Apprentice.problems)
+        if (allow.ids().contains(BuilderFights.ABILITY)) {
+            List<Entry> foes = new ArrayList<>();
+            for (PickPage.Tile t : g.fightTiles()) {
+                List<String> names = t.id().equals(BuilderFights.MONSTERS) ? BuilderFights.MONSTER_WORDS
+                        : words(BuilderVocab.RULE_MOBS, t.id().substring("mob:minecraft:".length()));
+                foes.add(new Entry(t.id(), t.label(), BuilderFights.words(names), Map.of(), Map.of()));
+            }
+            if (!foes.isEmpty()) {
+                slots.add(new Slot(BuilderFights.SLOT, BuilderFights.TITLE, 1, false, "", false, foes, List.of()));
+            }
+        }
         return new Form("animal", slots);
     }
 
@@ -927,7 +1094,25 @@ public final class BuilderTree {
         if (atTune.step() != BuilderFlow.Step.TUNE) {
             throw new IllegalStateException("the walk did not reach the tune dialog (at " + atTune.step() + ")");
         }
-        for (TuneDialog.Input in : atTune.tune().inputs()) {
+        List<TuneDialog.Input> inputs = new ArrayList<>(atTune.tune().inputs());
+        if (atTune.typedOnlyCount() != null) {
+            inputs.add(atTune.typedOnlyCount());   // #103: not on the dialog, still said in typed words
+        }
+        for (TuneDialog.Input in : inputs) {
+            if (in instanceof TuneDialog.Choice c && c.key().equals("strength")) {
+                // #103: a creature's strength, its three steps in his words and the strength words items use
+                List<Entry> es = new ArrayList<>();
+                for (TuneDialog.Option o : c.options()) {
+                    List<String> said = new ArrayList<>(BuilderVocab.STEPS.getOrDefault("strength:" + o.id(), List.of()));
+                    String own = o.display().toLowerCase(java.util.Locale.ROOT);
+                    if (!said.contains(own)) {
+                        said.add(0, own);
+                    }
+                    es.add(new Entry(o.id(), o.display(), said, Map.of(), Map.of()));
+                }
+                out.add(new Slot("strength", c.label(), 1, false, c.initial(), true, es, List.of()));
+                continue;
+            }
             if (in instanceof TuneDialog.Slider s) {
                 // a ready-made building's size slider is cut to the sizes that work FOR THAT TYPE, and the tree
                 // is one per kind — so the words keep every size, and the flow moves the size he named into the ones

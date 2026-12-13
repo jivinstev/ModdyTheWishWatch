@@ -51,12 +51,9 @@ class BuilderFlowMagicianTest {
     }
 
     @Test
-    void noDialogLineCarriesTheMarkAndTheVerbIsShort() {
+    void noDialogLineCarriesTheMark() {
         // a form label holding ✪ draws its whole line in Bedrock's small fallback font; the title carries it.
         MagicianCreature.DIALOG_LINES.forEach(l -> assertTrue(!l.contains(MagicianCreature.MARK), l));
-        // the thing page's verb fits a Pocket grid tile like the page's other verbs; the mark still goes LAST.
-        assertTrue(MagicianCreature.VERB_LABEL.endsWith(MagicianCreature.MARK), MagicianCreature.VERB_LABEL);
-        assertTrue(MagicianCreature.VERB_LABEL.length() <= "🎁 Give me one".length(), MagicianCreature.VERB_LABEL);
     }
 
     @Test

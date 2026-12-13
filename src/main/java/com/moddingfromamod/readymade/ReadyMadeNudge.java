@@ -337,7 +337,7 @@ public final class ReadyMadeNudge {
                     cmd.add("--effort");
                     cmd.add(effort);
                 }
-                ProcessBuilder pb = new ProcessBuilder(cmd);
+                ProcessBuilder pb = new ProcessBuilder(com.moddingfromamod.agent.WindowsArgs.forProcess(cmd));
                 if (!com.moddingfromamod.config.HelperRoute.claudeEnv(step, pb.environment())) {
                     return null;                 // a key step with no key: the route's next step
                 }

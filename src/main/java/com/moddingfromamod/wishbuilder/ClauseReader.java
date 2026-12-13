@@ -23,4 +23,12 @@ public interface ClauseReader {
 
     /** Best first; at most {@link Apprentice#LAYER_READS} are looked at. Empty reads as {@link #NONE}. */
     List<Guess> read(String clause);
+
+    /**
+     * How like the whole wish each tile's words are (cosine, -1 to 1), in the tiles' order, for reordering an unsure
+     * page (#275, {@link Apprentice#reranked}); null when this reader cannot say, and the page keeps its order.
+     */
+    default double[] similar(String text, List<String> tiles) {
+        return null;
+    }
 }

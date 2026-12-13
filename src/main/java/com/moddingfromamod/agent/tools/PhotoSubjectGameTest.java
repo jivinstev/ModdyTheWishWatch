@@ -1,5 +1,6 @@
 package com.moddingfromamod.agent.tools;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
@@ -106,7 +107,7 @@ public class PhotoSubjectGameTest {
      */
     @GameTest(template = "empty_test", timeoutTicks = 200, batch = "photoSubject")
     public static void theCreatureFramedIsTheOneThisWishSpawned(GameTestHelper helper) {
-        String species = "gt_pony_" + helper.getLevel().getGameTime();
+        String species = TestIds.id("gt_pony_");
         Player camera = helper.makeMockPlayer(GameType.CREATIVE);
         camera.snapTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(0.5, 2, 0.5)));
         LivingEntity old = creature(helper, species, new BlockPos(1, 2, 0));

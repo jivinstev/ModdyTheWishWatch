@@ -135,8 +135,8 @@ class BuilderLoweringTest {
     @Test
     void anEditUsesEachToolsOwnChangeFormAndSpawnsPlacesOrHandsOverNothing() {
         for (String spec : ONE_PER_KIND) {
-            if (spec.contains("\"mob:") || spec.contains("\"supplies\"")) {
-                continue;   // a real mob and supplies are not kept: there is nothing to change (below)
+            if (spec.contains("\"mob:") || spec.contains("\"supplies\"") || spec.contains("\"go_to\"")) {
+                continue;   // a real mob, supplies and a trip are not kept: there is nothing to change (below)
             }
             List<BuilderLowering.Call> calls = edit(spec);
             assertFalse(tools(calls).contains("run_command"), "no extra spawns: " + spec);
@@ -291,6 +291,31 @@ class BuilderLoweringTest {
         assertThrows(IllegalArgumentException.class, () -> BuilderLowering.lower(BuilderSpec.read(j("{\"builder\":1,"
                 + "\"kind\":\"creature\",\"from\":\"preset:species/cat\",\"powers\":[\"ability:fire_breath\","
                 + "\"ability:frost_breath\"]}")), "cat_1", LibraryPresets.SHIPPED), "two breaths: apply_effect would keep one");
+    }
+
+    // ── Moddy-Worlds#61: a hostile power wins ──────────────────────────────────────────────────────────
+
+    @Test
+    void aHostileChampionOnTheRockGolemIsNeitherFriendlyNorAGuardian() {
+        for (String temper : new String[] {"", "wild"}) {
+            List<BuilderLowering.Call> calls = lower("{\"builder\":1,\"kind\":\"creature\","
+                    + "\"from\":\"preset:bodies/rock_golem\",\"temper\":\"" + temper + "\","
+                    + "\"powers\":[\"power:hostile\",\"power:glowing\"]}");
+            JsonObject sculpt = call(calls, "sculpt_creature").args();
+            String powers = sculpt.get("powers").toString();
+            assertTrue(powers.contains("hostile"), temper + ": " + powers);
+            assertFalse(powers.contains("friendly"), temper + ": friendly and hostile at once: " + powers);
+            assertFalse(sculpt.has("base") && "guardian".equals(sculpt.get("base").getAsString()),
+                    temper + ": a guardian base fights the monsters it is one of: " + sculpt);
+        }
+    }
+
+    @Test
+    void theRockGolemWithoutHostileIsStillTheFriendlyGuardian() {
+        JsonObject sculpt = call(lower("{\"builder\":1,\"kind\":\"creature\","
+                + "\"from\":\"preset:bodies/rock_golem\"}"), "sculpt_creature").args();
+        assertTrue(sculpt.get("powers").toString().contains("friendly"), sculpt.toString());
+        assertEquals("guardian", sculpt.get("base").getAsString(), sculpt.toString());
     }
 
     // ── step 6: "Follows you", "Stays put" and "How fast" ─────────────────────────────────────────────

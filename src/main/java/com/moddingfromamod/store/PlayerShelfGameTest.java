@@ -1,5 +1,6 @@
 package com.moddingfromamod.store;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -63,7 +64,7 @@ public class PlayerShelfGameTest {
         MinecraftServer server = helper.getLevel().getServer();
         UUID child = UUID.randomUUID();
         UUID wish = UUID.randomUUID();
-        String tag = Long.toString(System.nanoTime(), 36);
+        String tag = TestIds.id("t");
         String creature = "shelf_beast_" + tag;
         String building = "shelf_tower_" + tag;
         String recipe = "shelf_recipe_" + tag;
@@ -139,7 +140,7 @@ public class PlayerShelfGameTest {
     public static void aGrantsModelStampGoesOnTheChildsShelf(GameTestHelper helper) {
         UUID child = UUID.randomUUID();
         UUID wish = UUID.randomUUID();
-        String creature = "stamped_beast_" + Long.toString(System.nanoTime(), 36);
+        String creature = TestIds.id("stamped_beast_");
         String worker = startWishing(child, wish);
         try {
             AgentContext.bind(worker);
@@ -169,7 +170,7 @@ public class PlayerShelfGameTest {
     public static void whatHeMadeOnTheOtherServerIsHereWhenHeJoins(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
         UUID child = UUID.randomUUID();
-        String creature = "creative_dragon_" + Long.toString(System.nanoTime(), 36);
+        String creature = TestIds.id("creative_dragon_");
         Path shelf = RuntimeConfig.playersDir().resolve(child.toString());
         try {
             Files.createDirectories(shelf);

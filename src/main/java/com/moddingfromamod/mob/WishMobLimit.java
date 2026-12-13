@@ -99,11 +99,13 @@ public final class WishMobLimit {
         if (stop == SpawnBudget.Stop.NONE) {
             e.addTag(WISHED_TAG);
             joined(level, k);
+            com.moddingfromamod.wish.LiveFitWatch.admitted(e);   // held to the world's limits when its command ends
             scope.admitted(k, typeId);
             if (!scope.wishKey().isEmpty()) {
                 synchronized (WISH_OF) {
                     WISH_OF.put(e.getUUID(), scope.wishKey());
                 }
+                stampHis(e, scope.wishKey());
             }
             // A `summon` that carried NBT skipped the mob's finalizeSpawn — a warden then burrows
             // away in seconds. Give back the one value that matters, never re-roll the rest.
@@ -118,6 +120,24 @@ public final class WishMobLimit {
             LOG.info("SPAWN-BUDGET {} {} turned away ({}): wish {} has made {}, {} holds {} wished {} (#1265)",
                     typeId, k, stop, scope.wishKey().isEmpty() ? "-" : scope.wishKey(),
                     scope.madeByThisWish(k), level.dimension().location(), live, k);
+        }
+    }
+
+    /**
+     * #452: a game mob a child's wish brought in is HIS, as a sculpted creature a wish spawned is
+     * ({@link Creatures#stampSpawner}): "Goliath", the iron golem he made, is never another player's to order about or to
+     * set a creature on. A staged event's crowd (an {@code event:} key) and anything no running wish owns stay nobody's.
+     */
+    private static void stampHis(Entity e, String wishKey) {
+        if (wishKey.startsWith("event:")) {
+            return;
+        }
+        for (var run : com.moddingfromamod.marshal.Marshal.global().all()) {
+            if (run.wishId() != null && run.wishId().toString().equals(wishKey) && run.playerId() != null
+                    && !com.moddingfromamod.world.WorldOwners.is(run.playerId())) {   // a world's own make is nobody's
+                Creatures.stampSpawner(e, run.playerId().toString());
+                return;
+            }
         }
     }
 
@@ -140,6 +160,19 @@ public final class WishMobLimit {
                 wish = WISH_OF.remove(e.getUUID());
             }
             SpawnScope.released(wish, k);
+        }
+    }
+
+    /**
+     * The wish that brought this creature in (its wish id, or {@code event:<id>} for an event's crowd), or null for one
+     * no wish made or one this server has forgotten (a restart; it keeps the last 8192).
+     */
+    public static String wishOf(java.util.UUID entity) {
+        if (entity == null) {
+            return null;
+        }
+        synchronized (WISH_OF) {
+            return WISH_OF.get(entity);
         }
     }
 

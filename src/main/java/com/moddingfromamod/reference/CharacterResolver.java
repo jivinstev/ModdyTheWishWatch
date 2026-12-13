@@ -192,13 +192,13 @@ public final class CharacterResolver {
         }
         Process p = null;
         try {
-            ProcessBuilder pb = new ProcessBuilder(List.of(
+            ProcessBuilder pb = new ProcessBuilder(com.moddingfromamod.agent.WindowsArgs.forProcess(List.of(
                     cli, "-p", prompt(wish),
                     "--model", FAST_MODEL,
                     // No tools at all. This is a text classification; anything else it could reach
                     // would be a liability with no upside.
                     "--allowed-tools", "",
-                    "--permission-mode", "dontAsk"));
+                    "--permission-mode", "dontAsk")));
             pb.redirectErrorStream(true);
             if (!com.moddingfromamod.config.HelperRoute.claudeEnv(step, pb.environment())) {
                 return null;
@@ -206,7 +206,7 @@ public final class CharacterResolver {
             if (afterMuse) {
                 LOGGER.info("character resolve: Muse gave no answer; asking {} instead", FAST_MODEL);
             }
-            pb.redirectInput(new File("/dev/null"));
+            pb.redirectInput(com.moddingfromamod.agent.WindowsArgs.nullFile());
             // A clean cwd, as the researcher has: started in a checkout of this repo the CLI
             // read its CLAUDE.md and, measured, answered nothing parseable for 10 of 20
             // subjects inside the 15 s budget -- every one of which reads as "not a character".

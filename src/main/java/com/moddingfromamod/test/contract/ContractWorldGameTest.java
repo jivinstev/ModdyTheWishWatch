@@ -1,5 +1,7 @@
 package com.moddingfromamod.test.contract;
 
+import com.moddingfromamod.testing.NoRiseForTest;
+import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -57,15 +59,13 @@ public final class ContractWorldGameTest {
         String before = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         BuilderMake.takeCard = false;
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         Plugins mine = new Plugins();
         new ContractWorld().register(mine);
         Plugins.shared().replaceForTest(WorldMakes.class, mine.first(WorldMakes.class).orElseThrow());
         MockPlayerNetwork.afterTest(helper, () -> {
             Plugins.shared().replaceForTest(WorldMakes.class, null);
             BuilderMake.takeCard = true;
-            BuilderMake.riseMillis = rise;
             if (before == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {
@@ -279,6 +279,31 @@ public final class ContractWorldGameTest {
                     Component.literal("drawn from its facts"));
             org.slf4j.LoggerFactory.getLogger(ModdingFromAModMod.MODID).info("[contract world] a page draw took {} ms",
                     String.format("%.2f", took / 1e6));
+        });
+    }
+
+    /**
+     * The Builder's page facts are ready before anyone opens the Builder: once a world answers makes, the trees in play
+     * are warmed ({@code BuilderPageWarm}, from the server's tick), so the first Builder page this player opens is drawn
+     * READY, though no page was asked for and nothing here calls {@code forWorld}.
+     */
+    @GameTest(template = "empty_test", batch = "contract_world_pages_warm", timeoutTicks = 40000)
+    public static void theFirstBuilderPageIsReadyBeforeAnyPageIsAskedFor(GameTestHelper helper) {
+        ServerPlayer p = setUp(helper, "gtcontractwarm");
+        var allow = BuilderSettings.forPlayer(p.getUUID()).allow();
+        var flow = new com.moddingfromamod.wishbuilder.BuilderFlow(allow, com.moddingfromamod.wishbuilder.LibraryPresets.SHIPPED);
+        String first = com.moddingfromamod.wishbuilder.BuilderPageFacts.stateKey(flow);
+        com.moddingfromamod.wishbuilder.BuilderPageFacts.forgetForTest();   // no tree walked, no page asked for
+        helper.assertTrue(com.moddingfromamod.wishbuilder.BuilderPageFacts.peek(allow) == null,
+                Component.literal("a tree is still known after forgetting"));
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+            var index = com.moddingfromamod.wishbuilder.BuilderPageFacts.peek(allow);   // looks, starts nothing
+            helper.assertTrue(index != null && index.page(first) != null,
+                    Component.literal("the first page was not worked out before it was asked for"));
+            var drawn = com.moddingfromamod.wishbuilder.BuilderPageFit.draw(flow, flow.page(), index,
+                    com.moddingfromamod.wishbuilder.BuilderMenus.world(p, flow));
+            helper.assertTrue(!com.moddingfromamod.wishbuilder.BuilderPageFit.gettingReady(drawn),
+                    Component.literal("the first Builder page was drawn getting ready"));
         });
     }
 
@@ -523,13 +548,17 @@ public final class ContractWorldGameTest {
         });
     }
 
-    /** The bodies near {@code p} that {@link com.moddingfromamod.world.Wished} says a wish made, by entity id. */
+    /**
+     * The bodies THIS test's plot holds that {@link com.moddingfromamod.world.Wished} says a wish made, by entity id.
+     * By the plot, never by a radius round the player: the plots of ~20 earlier tests stand within 48 blocks and are
+     * never cleared, so their wished leftovers, loading or walking in late, were counted as "the Builder's cat"
+     * (2026-11-30 17 of them, 2026-12-03 three).
+     */
     private static Set<java.util.UUID> wishedNear(GameTestHelper helper, ServerPlayer p) {
         Set<java.util.UUID> out = new java.util.HashSet<>();
-        for (var e : helper.getLevel().getAllEntities()) {
-            if (e.distanceTo(p) < 48 && com.moddingfromamod.world.Wished.isWished(e)) {
-                out.add(e.getUUID());
-            }
+        for (var e : helper.getLevel().getEntities((net.minecraft.world.entity.Entity) null,
+                helper.getBounds().inflate(2), com.moddingfromamod.world.Wished::isWished)) {
+            out.add(e.getUUID());
         }
         return out;
     }
@@ -558,7 +587,7 @@ public final class ContractWorldGameTest {
         final net.minecraft.world.entity.Entity naturalPig = natural;
         helper.assertFalse(com.moddingfromamod.world.Wished.isWished(naturalPig), Component.literal("a natural pig is nobody's wish"));
         // the Magician: a plain mob its command summons, inside its wish's scope
-        String wish = "gtcontract-wished-" + System.nanoTime();
+        String wish = TestIds.id("gtcontract-wished-");
         Set<java.util.UUID> before = wishedNear(helper, p);
         com.moddingfromamod.mob.SpawnScope.during(wish, com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, () ->
                 com.moddingfromamod.wish.WishExecutor.runOne(server, level, at, null, "summon minecraft:pig ~2 ~ ~ {NoAI:1b}"));
@@ -572,6 +601,10 @@ public final class ContractWorldGameTest {
         AtomicReference<Set<java.util.UUID>> replay = new AtomicReference<>();
         AtomicReference<Set<java.util.UUID>> apprentice = new AtomicReference<>();
         Set<java.util.UUID> beforeBuilder = wishedNear(helper, p);
+        // PERMANENT CONTROL: a stranger's wished body 30 blocks off, as a leftover of an earlier test is, appearing
+        // after the snapshot. It is not this test's cat, so no count below may include it.
+        com.moddingfromamod.mob.SpawnScope.during(wish + "-stranger", com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, () ->
+                com.moddingfromamod.wish.WishExecutor.runOne(server, level, at.add(30, 0, 0), null, "summon minecraft:pig ~ ~ ~ {NoAI:1b}"));
         Set<String> speciesHad = new java.util.HashSet<>();
         SpeciesRegistry.all().forEach(sp -> speciesHad.add(sp.id()));
         BuilderMake.make(p, one, BuilderAllowlist.REVIEWED).thenAcceptAsync(made::set);
@@ -882,6 +915,240 @@ public final class ContractWorldGameTest {
         });
     }
 
+    /** The first example spec of this kind (BuilderExamples), as the Builder's tests make it. */
+    private static BuilderSpec example(BuilderSpec.Kind kind) {
+        for (String json : com.moddingfromamod.wishbuilder.BuilderExamples.ONE_PER_KIND) {
+            BuilderSpec s = BuilderSpec.read(com.google.gson.JsonParser.parseString(json).getAsJsonObject());
+            if (s.kind() == kind) {
+                return s;
+            }
+        }
+        throw new IllegalStateException("no example " + kind);
+    }
+
+    @GameTest(template = "empty_test", batch = "contract_world_kept_build_event", timeoutTicks = 40000)
+    public static void aKeptBuildingAndEventAreSavedNotPlacedAndHandedOver(GameTestHelper helper) {
+        ServerPlayer p = setUp(helper, "gtcontractkeptbuild");
+        ContractWorld.keepFor(p.getUUID(), com.moddingfromamod.world.Landing.KEPT);
+        MockPlayerNetwork.afterTest(helper, () -> ContractWorld.keepFor(p.getUUID(), null));
+        p.getInventory().clearContent();
+        var server = helper.getLevel().getServer();
+        AtomicReference<BuilderMake.Result> building = new AtomicReference<>();
+        AtomicReference<BuilderMake.Result> event = new AtomicReference<>();
+        AtomicReference<BuilderMake.Result> picture = new AtomicReference<>();
+        // Each make starts exactly once. Its result arrives asynchronously (thenAcceptAsync), a moment after
+        // making() turns false, so "no result yet and not making" was true for a tick after a make finished
+        // and started a second one: the world was then told of the event or the picture twice (#163, #244).
+        java.util.concurrent.atomic.AtomicBoolean eventStarted = new java.util.concurrent.atomic.AtomicBoolean();
+        java.util.concurrent.atomic.AtomicBoolean pictureStarted = new java.util.concurrent.atomic.AtomicBoolean();
+        BuilderMake.make(p, example(BuilderSpec.Kind.BUILDING), BuilderAllowlist.REVIEWED).thenAcceptAsync(building::set);
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+            BuilderMake.Result b = building.get();
+            helper.assertTrue(b != null && b.outcome() == BuilderMake.Outcome.MADE, Component.literal("the building: " + b));
+            if (!BuilderMake.making(p.getUUID()) && eventStarted.compareAndSet(false, true)) {
+                // one make at a time: the event after the building
+                BuilderMake.make(p, example(BuilderSpec.Kind.EVENT), BuilderAllowlist.REVIEWED, null, true)
+                        .thenAcceptAsync(r -> event.compareAndSet(null, r));
+            }
+            BuilderMake.Result e = event.get();
+            helper.assertTrue(e != null && e.outcome() == BuilderMake.Outcome.MADE, Component.literal("the event: " + e));
+            helper.assertTrue(com.moddingfromamod.builder.BuildRegistry.get(b.madeId()) != null
+                            && !com.moddingfromamod.builder.BuildRegistry.standing(b.madeId()),
+                    Component.literal("the kept building is saved and not built"));
+            helper.assertTrue(com.moddingfromamod.event.design.EventDesigns.get(server, e.madeId()) != null
+                            && com.moddingfromamod.event.EventDirector.all(server).stream()
+                            .noneMatch(x -> x.id().equals(e.madeId()) || x.id().startsWith(e.madeId() + "_")),
+                    Component.literal("the kept event's design is kept and nothing is staged"));
+            for (String id : List.of(b.madeId(), e.madeId())) {
+                helper.assertTrue(hotbarSlotOf(p, com.moddingfromamod.wishbuilder.BuilderAgain.recipeId(id)) >= 0,
+                        Component.literal(id + " is a wish on his hotbar"));
+            }
+            var told = ContractWorld.handedOver(p.getUUID());
+            helper.assertTrue(told.size() == 2 && told.get(0).kind().equals("building") && told.get(1).kind().equals("event"),
+                    Component.literal("the world is told of both: " + told));
+            // a picture has no replay the world may keep it by: it lands, and the world is told so
+            if (!BuilderMake.making(p.getUUID()) && pictureStarted.compareAndSet(false, true)) {
+                BuilderMake.make(p, example(BuilderSpec.Kind.PICTURE), BuilderAllowlist.REVIEWED)
+                        .thenAcceptAsync(r -> picture.compareAndSet(null, r));
+            }
+            BuilderMake.Result pic = picture.get();
+            helper.assertTrue(pic != null && pic.outcome() == BuilderMake.Outcome.MADE, Component.literal("the picture: " + pic));
+            var notKept = ContractWorld.notKept(p.getUUID());
+            helper.assertTrue(notKept.size() == 1 && notKept.get(0).kind().equals("picture")
+                            && notKept.get(0).why() == com.moddingfromamod.world.NotKept.Why.NO_REPLAY_RECIPE
+                            && hotbarSlotOf(p, com.moddingfromamod.wishbuilder.BuilderAgain.recipeId(pic.madeId())) < 0,
+                    Component.literal("the picture landed, and the world is told it was not kept: " + notKept));
+        });
+    }
+
+    /** A world that limits only how big a creature is (scaleTimes), as an arena does; its stamp may stay the same. */
+    static final class ScaleWorld implements WorldMakes {
+        volatile double most;
+        volatile String stamp;
+
+        ScaleWorld(double most, String stamp) {
+            this.most = most;
+            this.stamp = stamp;
+        }
+
+        @Override
+        public com.moddingfromamod.world.WorldLimits limits(java.util.UUID player) {
+            return new com.moddingfromamod.world.WorldLimits(
+                    Map.of(com.moddingfromamod.wishbuilder.MakeFacts.SCALE_TIMES, most), stamp);
+        }
+    }
+
+    private static ScaleWorld scaleWorld(GameTestHelper helper, double most, String stamp) {
+        ScaleWorld w = new ScaleWorld(most, stamp);
+        Plugins.shared().replaceForTest(WorldMakes.class, w);   // setUp's afterTest puts the registered ones back
+        return w;
+    }
+
+    private static BuilderSpec golem() {
+        return new BuilderSpec(BuilderSpec.CURRENT, BuilderSpec.Kind.CREATURE, "preset:bodies/rock_golem", "", 2, List.of(),
+                "friendly", 1, "", "", Map.of());
+    }
+
+    /**
+     * A kept make over this world's size limit, fired again (from his hotbar, through the real proxy; then "Make another
+     * one"), is MADE and stands at
+     * the size this world allows, never refused for being big; a later round with a higher limit fired again gives it
+     * its full size; nothing is persisted (his shelf keeps it as asked). Arena playtests found it refused ("too much
+     * for this world right now") once a make was kept as asked.
+     */
+    @GameTest(template = "empty_test", batch = "contract_world_fire_oversize", timeoutTicks = 40000)
+    public static void anOversizeCreatureFiredAgainIsMadeSmallerNotRefused(GameTestHelper helper) {
+        ServerPlayer p = setUp(helper, "gtcontractfirebig");
+        ScaleWorld world = scaleWorld(helper, 1.0, "scale-1");   // a rock golem stands 2.2 times its body's size
+        Set<String> had = Set.copyOf(BuilderSpecStore.all(RuntimeConfig.playersDir(), p.getStringUUID()).keySet());
+        AtomicReference<BuilderMake.Result> made = new AtomicReference<>();
+        BuilderMake.make(p, golem(), BuilderAllowlist.REVIEWED).thenAcceptAsync(made::set);
+        AtomicReference<String> id = new AtomicReference<>();
+        AtomicReference<Map<java.util.UUID, Double>> seen = new AtomicReference<>();
+        AtomicReference<Integer> step = new AtomicReference<>(0);
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+            BuilderMake.Result r = made.get();
+            helper.assertTrue(r != null && r.outcome() == BuilderMake.Outcome.MADE, Component.literal("the golem: " + r));
+            if (id.get() == null) {
+                var kept = newest(p, had);
+                helper.assertTrue(kept != null, Component.literal("the golem is on his shelf"));
+                id.set(kept.id());
+            }
+            Map<java.util.UUID, Double> now = rigScales(helper, p, id.get());
+            var species = SpeciesRegistry.get(id.get());
+            helper.assertTrue(species != null, Component.literal("its species"));
+            switch (step.get()) {
+                case 0 -> {
+                    helper.assertTrue(now.size() == 1, Component.literal("one cat stands: " + now));
+                    seen.set(Map.copyOf(now));
+                    // the first round: fired from his HOTBAR, the real proxy and the real use, over the size limit as
+                    // he asked it: made and fitted where it stands, not LOCKED
+                    String recipe = com.moddingfromamod.wishbuilder.BuilderAgain.recipeId(id.get());
+                    var proxy = com.moddingfromamod.wish.WishHotbar.proxy(new com.moddingfromamod.marshal.WatchPanel.Cell(0,
+                            com.moddingfromamod.marshal.WatchPanel.Family.CREATION, com.moddingfromamod.marshal.WatchPanel.Action.CARD,
+                            "Rock Golem", "Rock Golem", recipe, "Rock Golem", com.moddingfromamod.marshal.WatchIcons.UNKNOWN,
+                            List.of()), p.getUUID());
+                    var fired = com.moddingfromamod.wish.WishHotbar.use(p, proxy);
+                    helper.assertTrue(fired.used() == com.moddingfromamod.wish.WishHotbar.Used.WISHED
+                                    && fired.outcome() == WishService.Outcome.FULFILLING,
+                            Component.literal("fired from the hotbar over the size limit, it is made, not refused: " + fired));
+                    step.set(1);
+                    helper.fail(Component.literal("waiting for the second cat"));
+                }
+                case 1 -> {
+                    helper.assertTrue(now.size() == 2, Component.literal("the cat fired again stands: " + now));
+                    double small = seen.get().values().iterator().next();
+                    for (var e : now.entrySet()) {
+                        // the drawn size is inside the limit; its carrier's own scale attribute is the carrier fitted under
+                        // the body (DisplayRig: the hit-proxy plan), not the drawn size, so it may read more
+                        var carrier = helper.getLevel().getEntity(e.getKey());
+                        var attr = carrier instanceof net.minecraft.world.entity.LivingEntity le
+                                ? le.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE) : null;
+                        org.slf4j.LoggerFactory.getLogger("moddingfromamod/contract").info(
+                                "fire-oversize: drawn {} under a limit of {}; carrier {} scale attribute {}", e.getValue(),
+                                world.most, carrier == null ? "?" : carrier.getType().toShortString(),
+                                attr == null ? "none" : attr.getValue());
+                        helper.assertTrue(e.getValue() <= world.most + 1e-6,
+                                Component.literal("drawn inside this world's most size: " + e.getValue()));
+                        if (!seen.get().containsKey(e.getKey())) {
+                            helper.assertTrue(Math.abs(e.getValue() - small) < 1e-6 && e.getValue() < species.scale() - 1e-6,
+                                    Component.literal("it stands at this world's size, smaller than asked: " + e.getValue()
+                                            + " (asked " + species.scale() + ")"));
+                        }
+                    }
+                    seen.set(Map.copyOf(now));
+                    world.most = 8;   // every size from here
+                    world.stamp = "scale-8";
+                    WorldMakes.limitsChanged(p.getUUID());
+                    WishService.Outcome o = WishService.submit(p, "gt contract fire big again", WishSource.PRESET,
+                            com.moddingfromamod.wishbuilder.BuilderAgain.recipeId(id.get()));
+                    helper.assertTrue(o == WishService.Outcome.FULFILLING, Component.literal("fired again: " + o));
+                    step.set(2);
+                    helper.fail(Component.literal("waiting for the third cat"));
+                }
+                default -> {
+                    // the golem fired after the raise: a carrier not standing before it (an older one may be gone)
+                    Double fresh = null;
+                    for (var e : now.entrySet()) {
+                        if (!seen.get().containsKey(e.getKey())) {
+                            fresh = e.getValue();
+                        }
+                    }
+                    helper.assertTrue(fresh != null, Component.literal("the golem fired after the raise stands: " + now));
+                    helper.assertTrue(Math.abs(fresh - species.scale()) < 1e-6,
+                            Component.literal("after the limit rose it is its full asked size: " + fresh + " of " + species.scale()));
+                    for (double standing : now.values()) {
+                        helper.assertTrue(Math.abs(standing - species.scale()) < 1e-6,
+                                Component.literal("and the ones standing grew too: " + now));
+                    }
+                    var kept = BuilderSpecStore.get(p.getStringUUID(), id.get());
+                    helper.assertTrue(kept != null && kept.read().size() == golem().size() && kept.read().opt("mobsize").isEmpty()
+                                    && kept.read().from().equals(golem().from()),
+                            Component.literal("nothing was persisted: still kept as asked: " + (kept == null ? null : kept.spec())));
+                }
+            }
+        });
+    }
+
+    /**
+     * A world that does not change its stamp when its limits change (the core cannot rely on it): told its limits
+     * changed, a standing creature's SIZE is drawn again too, not only its health (arena: a rock golem's health went
+     * 40, 60, 80 while it stood at the size of the first step).
+     */
+    @GameTest(template = "empty_test", batch = "contract_world_redraw_samestamp", timeoutTicks = 40000)
+    public static void aStandingCreatureGrowsEvenWhenTheWorldsStampStaysTheSame(GameTestHelper helper) {
+        ServerPlayer p = setUp(helper, "gtcontractsamestamp");
+        ScaleWorld world = scaleWorld(helper, 1.0, "the-same-stamp");
+        Set<String> had = Set.copyOf(BuilderSpecStore.all(RuntimeConfig.playersDir(), p.getStringUUID()).keySet());
+        AtomicReference<BuilderMake.Result> made = new AtomicReference<>();
+        BuilderMake.make(p, golem(), BuilderAllowlist.REVIEWED).thenAcceptAsync(made::set);
+        AtomicReference<String> id = new AtomicReference<>();
+        AtomicReference<Integer> step = new AtomicReference<>(0);
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+            BuilderMake.Result r = made.get();
+            helper.assertTrue(r != null && r.outcome() == BuilderMake.Outcome.MADE, Component.literal("the golem: " + r));
+            if (id.get() == null) {
+                var kept = newest(p, had);
+                helper.assertTrue(kept != null, Component.literal("the golem is on his shelf"));
+                id.set(kept.id());
+            }
+            Map<java.util.UUID, Double> now = rigScales(helper, p, id.get());
+            helper.assertTrue(now.size() == 1, Component.literal("one golem stands: " + now));
+            double scale = now.values().iterator().next();
+            var species = SpeciesRegistry.get(id.get());
+            if (step.get() == 0) {
+                helper.assertTrue(scale < species.scale() - 1e-6, Component.literal("first round: smaller: " + scale));
+                world.most = 8;   // every size, the same stamp
+                WorldMakes.limitsChanged(p.getUUID());
+                step.set(1);
+                helper.fail(Component.literal("waiting for it to grow"));
+            }
+            helper.assertTrue(Math.abs(scale - species.scale()) < 1e-6,
+                    Component.literal("raised with the same stamp, it still grows to its asked size: " + scale + " of "
+                            + species.scale()));
+        });
+    }
+
     @GameTest(template = "empty_test", batch = "contract_world_redraw", timeoutTicks = 40000)
     public static void aStandingCreatureGrowsOnARaiseAndShrinksBackOnALower(GameTestHelper helper) {
         ServerPlayer p = setUp(helper, "gtcontractredraw");
@@ -892,7 +1159,7 @@ public final class ContractWorldGameTest {
         AtomicReference<String> id = new AtomicReference<>();
         AtomicReference<Double> small = new AtomicReference<>();
         AtomicReference<Integer> step = new AtomicReference<>(0);
-        StringBuilder chat = new StringBuilder();
+        AtomicReference<com.moddingfromamod.wish.LiveFit.Refit> refit = new AtomicReference<>();
         AtomicReference<Integer> toldBefore = new AtomicReference<>(0);
         com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
             BuilderMake.Result r = made.get();
@@ -915,9 +1182,8 @@ public final class ContractWorldGameTest {
                     helper.assertTrue(scale < species.scale() - 1e-6,
                             Component.literal("the first round: it stands at size step 3, smaller than asked: " + scale));
                     small.set(scale);
-                    said(p, chat);
-                    toldBefore.set(count(chat.toString(), com.moddingfromamod.wish.LiveFit.UNLEASHED));
-                    ContractWorld.round(p.getUUID(), 2);   // RAISE: every size
+                    toldBefore.set(count(told(p), com.moddingfromamod.wish.LiveFit.UNLEASHED));
+                    refit.set(ContractWorld.round(p.getUUID(), 2));   // RAISE: every size
                     step.set(1);
                     helper.fail(Component.literal("waiting for it to grow"));
                 }
@@ -925,18 +1191,26 @@ public final class ContractWorldGameTest {
                     helper.assertTrue(Math.abs(scale - species.scale()) < 1e-6,
                             Component.literal("raised, the cat standing there grows to its asked size: " + scale + " of "
                                     + species.scale()));
-                    helper.assertTrue(count(said(p, chat), com.moddingfromamod.wish.LiveFit.UNLEASHED) == toldBefore.get() + 1,
-                            Component.literal("told once: " + chat));
-                    toldBefore.set(count(chat.toString(), com.moddingfromamod.wish.LiveFit.HELD_DOWN));
-                    ContractWorld.round(p.getUUID(), 1);   // LOWER: back to size step 3
+                    // PROBE (a 1-in-95 flake: the cat grew, yet "told once" read the shrink line only). Say first what
+                    // the refit counted, from the in-memory chat list, so the next failure names which of
+                    // "the refit saw the cat as unchanged" / "the player was not told" / "the line was swept" it was.
+                    helper.assertTrue(refit.get() != null && refit.get().raised() >= 1,
+                            Component.literal("the raise's refit counted the cat as raised: " + refit.get()
+                                    + " (same = the refit did not see it as moved); chat: " + MockPlayerNetwork.chat(p)));
+                    helper.assertTrue(count(told(p), com.moddingfromamod.wish.LiveFit.UNLEASHED) == toldBefore.get() + 1,
+                            Component.literal("told once: " + MockPlayerNetwork.chat(p) + " (refit " + refit.get() + ")"));
+                    toldBefore.set(count(told(p), com.moddingfromamod.wish.LiveFit.HELD_DOWN));
+                    refit.set(ContractWorld.round(p.getUUID(), 1));   // LOWER: back to size step 3
                     step.set(2);
                     helper.fail(Component.literal("waiting for it to shrink"));
                 }
                 default -> {
                     helper.assertTrue(Math.abs(scale - small.get()) < 1e-6,
                             Component.literal("lowered, it shrinks back: " + scale + ", was " + small.get()));
-                    helper.assertTrue(count(said(p, chat), com.moddingfromamod.wish.LiveFit.HELD_DOWN) == toldBefore.get() + 1,
-                            Component.literal("told once: " + chat));
+                    helper.assertTrue(refit.get() != null && refit.get().lowered() >= 1,
+                            Component.literal("the lower's refit counted the cat as lowered: " + refit.get()));
+                    helper.assertTrue(count(told(p), com.moddingfromamod.wish.LiveFit.HELD_DOWN) == toldBefore.get() + 1,
+                            Component.literal("told once: " + MockPlayerNetwork.chat(p) + " (refit " + refit.get() + ")"));
                 }
             }
         });
@@ -1120,7 +1394,7 @@ public final class ContractWorldGameTest {
                                 Component.literal("Give me one is stamped as the kept thing given again: " + now.keySet()));
                         before.set(now.keySet());
                         // the Magician's hand-over: a made item handed over by its give command inside its wish's scope
-                        String magicianWish = "gt-contract-magician-" + System.nanoTime();
+                        String magicianWish = TestIds.id("gt-contract-magician-");
                         var ran = com.moddingfromamod.mob.SpawnScope.during(magicianWish,
                                 com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER,
                                 () -> com.moddingfromamod.wish.WishExecutor.runOne(server, level, p.position(), p,
@@ -1130,7 +1404,7 @@ public final class ContractWorldGameTest {
                         helper.assertTrue(now.containsKey(magicianWish), Component.literal("the Magician's hand-over says its wish: "
                                 + now.keySet()));
                         // a plain vanilla gift handed over the same way is NOT stamped: it keeps stacking with his own
-                        String giftWish = "gt-contract-gift-" + System.nanoTime();
+                        String giftWish = TestIds.id("gt-contract-gift-");
                         com.moddingfromamod.mob.SpawnScope.during(giftWish,
                                 com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER,
                                 () -> com.moddingfromamod.wish.WishExecutor.runOne(server, level, p.position(), p,
@@ -1162,11 +1436,96 @@ public final class ContractWorldGameTest {
         });
     }
 
+    /**
+     * #102: this world reads what a creature's moves do and whether it is a vehicle, through the live store. A friendly
+     * creature whose attack is all moves (no bite) reads as strong by its a-second number, which its bite number alone
+     * never showed; a vehicle never takes this world's point for fighting.
+     */
+    @GameTest(template = "empty_test", batch = "contract_world_move_facts", timeoutTicks = 200)
+    public static void theWorldReadsWhatACreaturesMovesDoAndLeavesAVehicleOutOfAFight(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        Species mover = Species.fromJson(com.google.gson.JsonParser.parseString("{\"id\":\"gt_contract_mover\","
+                + "\"powers\":[\"friendly\"],\"health\":20,\"damage\":20,\"abilities\":[\"ranged\",\"slam\",\"charge\"]}")
+                .getAsJsonObject());
+        Species car = Species.fromJson(com.google.gson.JsonParser.parseString("{\"id\":\"gt_contract_car\","
+                + "\"powers\":[\"friendly\",\"rideable\"],\"behaves\":\"vehicle\",\"health\":40,\"damage\":0,"
+                + "\"abilities\":[\"charge\"]}").getAsJsonObject());
+        com.moddingfromamod.testing.SpeciesForTest.put(helper, mover);
+        com.moddingfromamod.testing.SpeciesForTest.put(helper, car);
+        var m = com.moddingfromamod.wish.MakeFactsLookup.forThing(server, "creature", mover.id());
+        helper.assertTrue(m.known() && m.number(com.moddingfromamod.wishbuilder.MakeFacts.ATTACK_DAMAGE_HALF_HEARTS)
+                        .orElse(-1) == 20, Component.literal("its bite number keeps its meaning: " + m));
+        double eff = m.number(com.moddingfromamod.wishbuilder.MakeFacts.EFFECTIVE_DAMAGE_HALF_HEARTS_PER_SECOND).orElse(-1);
+        helper.assertTrue(Math.abs(eff - (5 + 2.5 + 4)) < 1e-6,
+                Component.literal("a friendly creature's moves, a second (no bite): " + eff + " in " + m));
+        var c = com.moddingfromamod.wish.MakeFactsLookup.forThing(server, "ride", car.id());
+        helper.assertTrue(c.has(com.moddingfromamod.wishbuilder.MakeFacts.VEHICLE) && c.has(com.moddingfromamod.wishbuilder.MakeFacts.FIGHTS),
+                Component.literal("a car with a charge is a vehicle (and its move is a fight the world can see): " + c));
+        // this world's own rating reads them: no point for a vehicle's fight; a strong point for 8+ a second of moves
+        int carRating = ContractWorld.rating(c);
+        int sameAsAFighter = ContractWorld.rating(new com.moddingfromamod.wishbuilder.MakeFacts(c.kind(), c.numbers(),
+                Set.of(com.moddingfromamod.wishbuilder.MakeFacts.FIGHTS), true));
+        helper.assertTrue(carRating == sameAsAFighter - 1, Component.literal("a vehicle takes no point for fighting: "
+                + carRating + " vs " + sameAsAFighter));
+        helper.assertTrue(ContractWorld.rating(m) >= 2, Component.literal("fights + strong by its moves: " + ContractWorld.rating(m)));
+        helper.succeed();
+    }
+
+    /** Every chat line this mock was sent, from the in-memory list (not the channel, which a flush can miss). */
+    private static String told(ServerPlayer p) {
+        return String.join("\n", MockPlayerNetwork.chat(p));
+    }
+
     private static int count(String in, String what) {
         int n = 0;
         for (int i = in.indexOf(what); i >= 0; i = in.indexOf(what, i + 1)) {
             n++;
         }
         return n;
+    }
+
+    /** Run {@code lines} as a datapack function in {@code namespace}, the way a tick or a schedule runs one. */
+    private static void runFunction(net.minecraft.server.MinecraftServer server, String namespace, List<String> lines) {
+        var source = server.createCommandSourceStack().withSuppressedOutput().withPermission(4);
+        var fn = net.minecraft.commands.functions.CommandFunction.fromLines(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(namespace, "gt_spawn"),
+                server.getCommands().getDispatcher(), source, lines);
+        server.getFunctions().execute(fn, source);
+    }
+
+    /**
+     * #80: "wished" means a wish made it. A creeper this world's OWN datapack function spawns is not wished and is not
+     * counted against the wishes' budget; one a wish's datapack function spawns is both. Through the real
+     * {@code ServerFunctionManager.execute}, as a tick or a schedule runs a function.
+     */
+    @GameTest(template = "empty_test", batch = "contract_world_function_spawns", timeoutTicks = 400)
+    public static void aWorldsOwnFunctionSpawnsNothingWishedAndAWishPackDoes(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        BlockPos p = helper.absolutePos(new BlockPos(1, 2, 1));
+        com.moddingfromamod.datapack.WishPacks.forceForTest("gt_wishpack_80", true);
+        MockPlayerNetwork.afterTest(helper, () -> com.moddingfromamod.datapack.WishPacks.forceForTest("gt_wishpack_80", false));
+        var kind = com.moddingfromamod.mob.SpawnBudget.Kind.EXPLOSIVE;
+        int liveBefore = com.moddingfromamod.mob.WishMobLimit.live(level.dimension(), kind);
+        String at = p.getX() + " " + p.getY() + " " + p.getZ();
+        runFunction(server, "gt_worldpack_80", List.of("summon minecraft:creeper " + at + " {NoAI:1b,Tags:[\"gt80_world\"]}",
+                "summon minecraft:creeper " + at + " {NoAI:1b,Tags:[\"gt80_world\"]}"));
+        runFunction(server, "gt_wishpack_80", List.of("summon minecraft:creeper " + at + " {NoAI:1b,Tags:[\"gt80_wish\"]}",
+                "summon minecraft:creeper " + at + " {NoAI:1b,Tags:[\"gt80_wish\"]}"));
+        var box = new net.minecraft.world.phys.AABB(p).inflate(4);
+        var world = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Creeper.class, box,
+                c -> c.getTags().contains("gt80_world"));
+        var wish = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Creeper.class, box,
+                c -> c.getTags().contains("gt80_wish"));
+        int counted = com.moddingfromamod.mob.WishMobLimit.live(level.dimension(), kind) - liveBefore;
+        world.forEach(net.minecraft.world.entity.Entity::discard);
+        wish.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.assertTrue(world.size() == 2 && world.stream().noneMatch(com.moddingfromamod.world.Wished::isWished),
+                Component.literal("the world's own function: its creepers stand and none is wished: " + world.size()));
+        helper.assertTrue(wish.size() == 2 && wish.stream().allMatch(com.moddingfromamod.world.Wished::isWished),
+                Component.literal("a wish pack's function: both creepers are wished: " + wish.size()));
+        helper.assertTrue(counted == 2, Component.literal("the wishes' budget counts only the wish pack's two, counted "
+                + counted));
+        helper.succeed();
     }
 }

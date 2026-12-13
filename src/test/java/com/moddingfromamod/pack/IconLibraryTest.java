@@ -155,7 +155,7 @@ class IconLibraryTest {
     void theMenuListsEverything() {
         String menu = ItemCatalogue.iconMenu();
         for (String icon : ItemCatalogue.ICONS.keySet()) {
-            assertTrue(menu.contains(icon), icon);
+            assertTrue(menu.contains(icon) != ItemCatalogue.menuOnly(icon), icon + " (a menu's picture is never offered)");
         }
         assertTrue(menu.contains("strawberry*"), "a fixed icon is marked so the agent knows its colour is ignored");
         assertTrue(menu.contains("animals:"), menu);

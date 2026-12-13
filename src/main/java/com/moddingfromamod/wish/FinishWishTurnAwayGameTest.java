@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -42,7 +43,7 @@ public class FinishWishTurnAwayGameTest {
     public static void theRefusalNamesTheShortPathAndNotABypass(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         UUID player = UUID.nameUUIDFromBytes(
-                ("gt-turnaway-" + helper.getLevel().getGameTime()).getBytes());
+                (TestIds.id("gt-turnaway-")).getBytes());
 
         Wish wish = WishBook.get(server).add(Wish.create(
                 "make me a castle", WishSource.TYPED, System.currentTimeMillis(), player,

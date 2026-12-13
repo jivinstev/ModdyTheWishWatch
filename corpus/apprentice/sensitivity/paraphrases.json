@@ -1,0 +1,882 @@
+{
+ "model": "claude-sonnet-5-5",
+ "about": "Modifier clauses written by a model that was shown each pick's label and question only, never the Builder's word lists. The 'para' tier of apprentice-sensitivity.py.",
+ "phrases": {
+  "abilities=ability:fire_breath": [
+   "that breathes fire",
+   "that can shoot fire",
+   "with fire coming from its mouth",
+   "that spits flames"
+  ],
+  "abilities=ability:flower_trail": [
+   "that leaves flowers behind",
+   "that grows flowers where it walks",
+   "with flowers following it",
+   "that makes flowers"
+  ],
+  "abilities=ability:frost_breath": [
+   "that has frosty breath",
+   "that breathes ice",
+   "with cold icy breath",
+   "that blows frost"
+  ],
+  "abilities=ability:honey": [
+   "that makes honey",
+   "that gives me honey",
+   "with sticky honey",
+   "that can produce honey"
+  ],
+  "abilities=ability:knock_away": [
+   "that knocks monsters away",
+   "that pushes monsters back",
+   "that bounces monsters off",
+   "that sends monsters flying"
+  ],
+  "abilities=ability:snow_trail": [
+   "that leaves snow behind",
+   "that makes snow where it walks",
+   "with snow following it",
+   "that drops snow"
+  ],
+  "abilities=ability:spikes": [
+   "with crystal spikes",
+   "that has sharp crystals",
+   "with pointy crystals sticking out",
+   "covered in crystal spikes"
+  ],
+  "abilities=ability:treats": [
+   "that drops treats",
+   "that gives me yummy treats",
+   "that makes treats fall out",
+   "and it gives snacks"
+  ],
+  "count=2": [
+   "but two of them",
+   "make it a pair",
+   "i want 2",
+   "give me two"
+  ],
+  "count=3": [
+   "but three of them",
+   "make it a trio",
+   "i want 3",
+   "give me three"
+  ],
+  "count=4": [
+   "but four of them",
+   "i want 4",
+   "give me four",
+   "make a group of four"
+  ],
+  "count=5": [
+   "but five of them",
+   "i want 5",
+   "give me five",
+   "make it a bunch of five"
+  ],
+  "ingredient=ingredient:minecraft:amethyst_shard": [
+   "that uses amethyst shards",
+   "with an amethyst shard inside",
+   "put a purple crystal in it",
+   "that runs on amethyst"
+  ],
+  "ingredient=ingredient:minecraft:apple": [
+   "that uses apples",
+   "with an apple inside",
+   "put a red apple in it",
+   "that runs on apples"
+  ],
+  "ingredient=ingredient:minecraft:bamboo": [
+   "that uses bamboo",
+   "with bamboo inside",
+   "put bamboo sticks in it",
+   "that runs on bamboo"
+  ],
+  "ingredient=ingredient:minecraft:beef": [
+   "that uses beef",
+   "with beef inside",
+   "put steak in it",
+   "that runs on beef"
+  ],
+  "ingredient=ingredient:minecraft:beetroot": [
+   "that uses beetroot",
+   "with beetroot inside",
+   "put a red beet in it",
+   "that runs on beetroot"
+  ],
+  "ingredient=ingredient:minecraft:bone": [
+   "that uses bones",
+   "with a bone inside",
+   "put a skeleton bone in it",
+   "that runs on bones"
+  ],
+  "ingredient=ingredient:minecraft:bread": [
+   "that uses bread",
+   "with bread inside",
+   "put a loaf of bread in it",
+   "that runs on bread"
+  ],
+  "ingredient=ingredient:minecraft:brown_mushroom": [
+   "that uses brown mushrooms",
+   "with a brown mushroom inside",
+   "put a brown mushroom in it",
+   "that runs on brown mushrooms"
+  ],
+  "ingredient=ingredient:minecraft:cactus": [
+   "that uses cactus",
+   "with a cactus inside",
+   "put a prickly cactus in it",
+   "that runs on cactus"
+  ],
+  "ingredient=ingredient:minecraft:carrot": [
+   "that uses carrots",
+   "with a carrot inside",
+   "put an orange carrot in it",
+   "that runs on carrots"
+  ],
+  "ingredient=ingredient:minecraft:chicken": [
+   "that uses chicken",
+   "with chicken inside",
+   "put chicken meat in it",
+   "that runs on chicken"
+  ],
+  "ingredient=ingredient:minecraft:coal": [
+   "that uses coal",
+   "with coal inside",
+   "put black coal in it",
+   "that runs on coal"
+  ],
+  "ingredient=ingredient:minecraft:cocoa_beans": [
+   "that uses cocoa beans",
+   "with cocoa beans inside",
+   "put chocolate beans in it",
+   "that runs on cocoa"
+  ],
+  "ingredient=ingredient:minecraft:cod": [
+   "that uses cod",
+   "with a cod fish inside",
+   "put a cod in it",
+   "that runs on cod"
+  ],
+  "ingredient=ingredient:minecraft:dandelion": [
+   "that uses dandelions",
+   "with a dandelion inside",
+   "put a yellow flower in it",
+   "that runs on dandelions"
+  ],
+  "ingredient=ingredient:minecraft:diamond": [
+   "that uses diamonds",
+   "with a diamond inside",
+   "put a shiny diamond in it",
+   "that runs on diamonds"
+  ],
+  "ingredient=ingredient:minecraft:egg": [
+   "that uses eggs",
+   "with an egg inside",
+   "put an egg in it",
+   "that runs on eggs"
+  ],
+  "ingredient=ingredient:minecraft:emerald": [
+   "that uses emeralds",
+   "with an emerald inside",
+   "put a green gem in it",
+   "that runs on emeralds"
+  ],
+  "ingredient=ingredient:minecraft:feather": [
+   "that uses feathers",
+   "with a feather inside",
+   "put a feather in it",
+   "that runs on feathers"
+  ],
+  "ingredient=ingredient:minecraft:glow_berries": [
+   "that uses glow berries",
+   "with glowing berries inside",
+   "put cave berries in it",
+   "that runs on glow berries"
+  ],
+  "ingredient=ingredient:minecraft:glowstone_dust": [
+   "that uses glowstone dust",
+   "with glowstone dust inside",
+   "put yellow glow dust in it",
+   "that runs on glowstone"
+  ],
+  "ingredient=ingredient:minecraft:gold_ingot": [
+   "that uses gold ingots",
+   "with a gold ingot inside",
+   "put gold bars in it",
+   "that runs on gold"
+  ],
+  "ingredient=ingredient:minecraft:honey_bottle": [
+   "that uses a honey bottle",
+   "with honey inside",
+   "put a bottle of honey in it",
+   "that runs on honey"
+  ],
+  "ingredient=ingredient:minecraft:ice": [
+   "that uses ice",
+   "with ice inside",
+   "put ice cubes in it",
+   "that runs on frozen ice"
+  ],
+  "ingredient=ingredient:minecraft:iron_ingot": [
+   "that uses iron ingots",
+   "with an iron ingot inside",
+   "put iron bars in it",
+   "that runs on iron"
+  ],
+  "ingredient=ingredient:minecraft:kelp": [
+   "that uses kelp",
+   "with kelp inside",
+   "put seaweed in it",
+   "that runs on kelp"
+  ],
+  "ingredient=ingredient:minecraft:lapis_lazuli": [
+   "that uses lapis lazuli",
+   "with blue gems inside",
+   "powered by lapis",
+   "put blue stones in it"
+  ],
+  "ingredient=ingredient:minecraft:melon_slice": [
+   "that uses melon slices",
+   "with a melon slice inside",
+   "put a slice of melon in it",
+   "that runs on melon"
+  ],
+  "ingredient=ingredient:minecraft:milk_bucket": [
+   "that uses a milk bucket",
+   "with milk in a bucket",
+   "put a milk bucket in it",
+   "that runs on milk"
+  ],
+  "ingredient=ingredient:minecraft:poppy": [
+   "that uses poppies",
+   "with a poppy inside",
+   "put a red flower in it",
+   "that runs on poppies"
+  ],
+  "ingredient=ingredient:minecraft:porkchop": [
+   "that uses porkchops",
+   "with a porkchop inside",
+   "put pork in it",
+   "that runs on porkchops"
+  ],
+  "ingredient=ingredient:minecraft:potato": [
+   "that uses potatoes",
+   "with a potato inside",
+   "put a potato in it",
+   "that runs on potatoes"
+  ],
+  "ingredient=ingredient:minecraft:pumpkin": [
+   "that uses pumpkins",
+   "with a pumpkin inside",
+   "put a big pumpkin in it",
+   "that runs on pumpkin"
+  ],
+  "ingredient=ingredient:minecraft:red_mushroom": [
+   "that uses red mushrooms",
+   "with a red mushroom inside",
+   "put a spotty mushroom in it",
+   "that runs on red mushrooms"
+  ],
+  "ingredient=ingredient:minecraft:redstone": [
+   "that uses redstone",
+   "with redstone inside",
+   "put red dust in it",
+   "that runs on redstone"
+  ],
+  "ingredient=ingredient:minecraft:salmon": [
+   "that uses salmon",
+   "with salmon inside",
+   "put a pink fish in it",
+   "that runs on salmon"
+  ],
+  "ingredient=ingredient:minecraft:sea_pickle": [
+   "that uses sea pickles",
+   "with a sea pickle inside",
+   "put a sea pickle in it",
+   "that runs on sea pickles"
+  ],
+  "ingredient=ingredient:minecraft:slime_ball": [
+   "that uses slime balls",
+   "with a slime ball inside",
+   "put green slime in it",
+   "that runs on slime"
+  ],
+  "ingredient=ingredient:minecraft:snowball": [
+   "that uses snowballs",
+   "with a snowball inside",
+   "put snowballs in it",
+   "that runs on snow"
+  ],
+  "ingredient=ingredient:minecraft:sugar": [
+   "made with sugar",
+   "that uses sugar",
+   "with sugar in it",
+   "put sweet sugar inside"
+  ],
+  "ingredient=ingredient:minecraft:sugar_cane": [
+   "that uses sugar cane",
+   "with sugar cane inside",
+   "put sugar cane in it",
+   "that runs on sugar cane"
+  ],
+  "ingredient=ingredient:minecraft:sweet_berries": [
+   "that uses sweet berries",
+   "with sweet berries inside",
+   "put red berries in it",
+   "that runs on berries"
+  ],
+  "ingredient=ingredient:minecraft:wheat": [
+   "made with wheat",
+   "that uses wheat",
+   "with wheat in it",
+   "put wheat inside"
+  ],
+  "ingredient=ingredient:minecraft:wheat_seeds": [
+   "made with wheat seeds",
+   "that uses seeds",
+   "with wheat seeds in it",
+   "put little seeds inside"
+  ],
+  "parts=kit:antlers": [
+   "with antlers",
+   "with big antlers like a deer",
+   "and give it antlers",
+   "with branchy horns on its head"
+  ],
+  "parts=kit:bat_wings": [
+   "with bat wings",
+   "and give it bat wings",
+   "with wings like a bat",
+   "with spooky leathery wings"
+  ],
+  "parts=kit:beak": [
+   "with a beak",
+   "and give it a beak",
+   "with a beak like a bird",
+   "with a pointy beak"
+  ],
+  "parts=kit:bunny_ears": [
+   "with bunny ears",
+   "and give it bunny ears",
+   "with long ears like a rabbit",
+   "with tall bunny ears"
+  ],
+  "parts=kit:butterfly_wings": [
+   "with butterfly wings",
+   "and give it butterfly wings",
+   "with wings like a butterfly",
+   "with colorful flutter wings"
+  ],
+  "parts=kit:claw": [
+   "with claws",
+   "and give it claws",
+   "with sharp claws",
+   "with big scratchy claws"
+  ],
+  "parts=kit:crest": [
+   "with a crown",
+   "and give it a crown",
+   "with a crown on its head",
+   "with a king crown"
+  ],
+  "parts=kit:dragon_wings": [
+   "with dragon wings",
+   "and give it dragon wings",
+   "with big wings like a dragon",
+   "with huge scaly wings"
+  ],
+  "parts=kit:ears": [
+   "with pointy ears",
+   "and give it pointy ears",
+   "with ears that stick up",
+   "with sharp pointed ears"
+  ],
+  "parts=kit:feather_wings": [
+   "with feather wings",
+   "and give it feather wings",
+   "with wings made of feathers",
+   "with wings like a bird"
+  ],
+  "parts=kit:fin": [
+   "with fins",
+   "and give it fins",
+   "with fins like a fish",
+   "with a fin on its back"
+  ],
+  "parts=kit:fish_tail": [
+   "with a fish tail",
+   "and give it a fish tail",
+   "with a tail like a fish",
+   "with a tail like a mermaid"
+  ],
+  "parts=kit:floppy_ears": [
+   "with floppy ears",
+   "and give it floppy ears",
+   "with ears that flop down",
+   "with droopy ears"
+  ],
+  "parts=kit:fluffy_tail": [
+   "with a fluffy tail",
+   "and give it a fluffy tail",
+   "with a big soft tail",
+   "with a puffy tail"
+  ],
+  "parts=kit:horn": [
+   "with horns",
+   "with two horns on its head",
+   "and give it horns",
+   "with pointy things on its head"
+  ],
+  "parts=kit:insect_legs": [
+   "with six bug legs",
+   "and give it six legs",
+   "with legs like an insect",
+   "with lots of little bug legs"
+  ],
+  "parts=kit:lion_tail": [
+   "with a lion tail",
+   "and give it a lion tail",
+   "with a tail like a lion",
+   "with a tail with a fluffy tip"
+  ],
+  "parts=kit:mane": [
+   "with a mane",
+   "and give it a mane",
+   "with fluffy hair around its neck",
+   "with a big hairy mane"
+  ],
+  "parts=kit:peacock_tail": [
+   "with a peacock tail",
+   "and give it a peacock tail",
+   "with a tail like a peacock",
+   "with a big fan tail"
+  ],
+  "parts=kit:ram_horns": [
+   "with ram horns",
+   "with curly horns like a ram",
+   "and give it curly horns",
+   "with horns that curl around"
+  ],
+  "parts=kit:round_ears": [
+   "with round ears",
+   "and give it round ears",
+   "with little round ears",
+   "with ears like a bear"
+  ],
+  "parts=kit:shell": [
+   "with a shell",
+   "and give it a shell",
+   "with a shell like a turtle",
+   "with a hard shell on its back"
+  ],
+  "parts=kit:snout": [
+   "with a snout",
+   "and give it a snout",
+   "with a long nose like a pig",
+   "with a snouty nose"
+  ],
+  "parts=kit:spider_legs": [
+   "with eight spider legs",
+   "and give it eight legs",
+   "with legs like a spider",
+   "with lots of long creepy legs"
+  ],
+  "parts=kit:spike_row": [
+   "with spikes",
+   "and give it spikes",
+   "with spikes down its back",
+   "with sharp pointy spikes"
+  ],
+  "parts=kit:tail": [
+   "with a tail",
+   "and give it a tail",
+   "with a tail on its back end",
+   "with a long tail"
+  ],
+  "parts=kit:trunk": [
+   "with a trunk",
+   "and give it a trunk",
+   "with a long trunk like an elephant",
+   "with a long nose that bends"
+  ],
+  "parts=kit:tusks": [
+   "with tusks",
+   "and give it tusks",
+   "with big pointy teeth sticking out",
+   "with long tusks like an elephant"
+  ],
+  "parts=kit:unicorn_horn": [
+   "with a unicorn horn",
+   "with one sparkly horn on its head",
+   "and give it a unicorn horn",
+   "with a long spiral horn"
+  ],
+  "parts=kit:wing": [
+   "with wings",
+   "and give it wings",
+   "with wings on its back",
+   "with two big wings"
+  ],
+  "powers=power:fireproof": [
+   "that is fireproof",
+   "that cannot burn",
+   "that fire cannot hurt",
+   "that is safe from fire"
+  ],
+  "powers=power:flies": [
+   "that flies",
+   "that can fly",
+   "that goes up in the sky",
+   "that zooms through the air"
+  ],
+  "powers=power:glowing": [
+   "that glows",
+   "that is glowing",
+   "that lights up",
+   "that shines in the dark"
+  ],
+  "powers=power:hops": [
+   "that hops",
+   "that can hop",
+   "that jumps like a bunny",
+   "that goes boing boing"
+  ],
+  "powers=power:leaps": [
+   "that pounces",
+   "that can pounce",
+   "that jumps on stuff",
+   "that leaps at you"
+  ],
+  "powers=power:naps": [
+   "that naps",
+   "that takes naps",
+   "that falls asleep a lot",
+   "that is always sleepy"
+  ],
+  "powers=power:persistent": [
+   "that stays forever",
+   "that never goes away",
+   "that stays here always",
+   "that never disappears"
+  ],
+  "powers=power:rideable": [
+   "that i can ride",
+   "that i can sit on",
+   "so i can ride it",
+   "that lets me ride on it"
+  ],
+  "scheme=candy": [
+   "in candy colours",
+   "that looks like sweets",
+   "in bright pink and sugary colors",
+   "with candy colors"
+  ],
+  "scheme=cloud": [
+   "in cloud colours",
+   "that looks like a fluffy cloud",
+   "in soft white and light grey",
+   "with cloud colors"
+  ],
+  "scheme=crystal": [
+   "in crystal colours",
+   "that looks like sparkly gems",
+   "in shiny crystal colors",
+   "with crystal colors"
+  ],
+  "scheme=forest": [
+   "in forest colours",
+   "that looks like a forest",
+   "in leafy greens and browns",
+   "with forest colors"
+  ],
+  "scheme=gold": [
+   "in gold colours",
+   "that looks like real gold",
+   "in shiny gold",
+   "with golden colors"
+  ],
+  "scheme=ice": [
+   "in ice colours",
+   "that looks frozen",
+   "in icy light blue",
+   "with ice colors"
+  ],
+  "scheme=lava": [
+   "in lava colours",
+   "that looks like hot lava",
+   "in glowing red and orange",
+   "with lava colors"
+  ],
+  "scheme=ocean": [
+   "in ocean colours",
+   "that looks like the sea",
+   "in blue and sea green",
+   "with ocean colors"
+  ],
+  "scheme=royal": [
+   "in royal colours",
+   "that looks fit for a king",
+   "in purple and gold like a queen",
+   "with royal colors"
+  ],
+  "scheme=slime": [
+   "in slime colours",
+   "that looks like gooey slime",
+   "in slimy bright green",
+   "with slime colors"
+  ],
+  "scheme=sunset": [
+   "in sunset colours",
+   "that looks like a sunset",
+   "in orange pink and purple",
+   "with sunset colors"
+  ],
+  "size=1": [
+   "but make it tiny",
+   "that is really small",
+   "but very little",
+   "the smallest size"
+  ],
+  "size=3": [
+   "but make it big",
+   "that is large",
+   "a bit bigger than normal",
+   "that is pretty huge"
+  ],
+  "size=4": [
+   "but make it giant",
+   "that is super huge",
+   "as big as it can be",
+   "the biggest size ever"
+  ],
+  "snack_powers=snackpower:fly": [
+   "that lets me fly up high",
+   "so i can fly",
+   "to make me float in the sky",
+   "that gives me wings power"
+  ],
+  "snack_powers=snackpower:giant": [
+   "that makes me grow giant",
+   "so i get really big",
+   "to make me huge",
+   "that makes me a giant"
+  ],
+  "snack_powers=snackpower:heal": [
+   "that heals me",
+   "so i get better",
+   "to fix my hearts",
+   "that makes me healthy again"
+  ],
+  "snack_powers=snackpower:jump": [
+   "that gives me super jump",
+   "so i jump really high",
+   "to make me bounce",
+   "that makes me a big jumper"
+  ],
+  "snack_powers=snackpower:shield": [
+   "so nothing hurts me",
+   "that keeps me safe from damage",
+   "to protect me from everything",
+   "that makes me unbreakable"
+  ],
+  "snack_powers=snackpower:speed": [
+   "that gives me super speed",
+   "so i run really fast",
+   "to make me zoom",
+   "that makes me speedy"
+  ],
+  "snack_powers=snackpower:tiny": [
+   "that makes me shrink tiny",
+   "so i get really small",
+   "to make me teeny",
+   "that makes me a little mini me"
+  ],
+  "strength=1": [
+   "but only a little bit strong",
+   "that is weak",
+   "make it not very strong",
+   "the lowest power"
+  ],
+  "strength=3": [
+   "but make it very strong",
+   "that is super powerful",
+   "with lots of power",
+   "the strongest power"
+  ],
+  "temper=temper:friendly": [
+   "that is friendly",
+   "but make it nice",
+   "that is kind to me",
+   "that likes everybody"
+  ],
+  "temper=temper:guard": [
+   "that guards me",
+   "that fights monsters",
+   "to protect me from monsters",
+   "that is my bodyguard"
+  ],
+  "temper=temper:shy": [
+   "that is shy",
+   "but make it bashful",
+   "that hides a bit",
+   "that is scared of people"
+  ],
+  "temper=temper:wild": [
+   "that is wild and fights",
+   "that attacks",
+   "that is fierce and fights you",
+   "and make it a fighter"
+  ],
+  "what=what:minecraft:air": [
+   "made of cracks",
+   "with big cracks in it",
+   "all cracked and broken",
+   "but it is cracks"
+  ],
+  "what=what:minecraft:amethyst_block": [
+   "made of crystal",
+   "all purple and sparkly",
+   "made out of crystals",
+   "but it is crystal"
+  ],
+  "what=what:minecraft:cat": [
+   "made of cats",
+   "made out of lots of cats",
+   "with cats everywhere",
+   "but it is cats"
+  ],
+  "what=what:minecraft:chicken": [
+   "made of chickens",
+   "made out of lots of chickens",
+   "with chickens everywhere",
+   "but it is chickens"
+  ],
+  "what=what:minecraft:diamond_block": [
+   "made of diamond",
+   "all sparkly and light blue",
+   "made out of diamonds",
+   "but it is diamond"
+  ],
+  "what=what:minecraft:frog": [
+   "made of frogs",
+   "made out of lots of frogs",
+   "with frogs everywhere",
+   "but it is frogs"
+  ],
+  "what=what:minecraft:gold_block": [
+   "made of gold",
+   "all shiny and golden",
+   "made out of gold",
+   "but it is gold"
+  ],
+  "what=what:minecraft:honey_block": [
+   "made of honey",
+   "that is sticky and golden",
+   "made out of honey",
+   "but it is honey"
+  ],
+  "what=what:minecraft:pig": [
+   "made of pigs",
+   "made out of lots of pigs",
+   "with pigs everywhere",
+   "but it is pigs"
+  ],
+  "what=what:minecraft:pink_wool": [
+   "made of candy floss",
+   "all pink and fluffy",
+   "made out of cotton candy",
+   "but it is candy floss"
+  ],
+  "what=what:minecraft:rabbit": [
+   "made of bunnies",
+   "made out of lots of bunnies",
+   "with bunnies everywhere",
+   "but it is bunnies"
+  ],
+  "what=what:minecraft:sheep": [
+   "made of sheep",
+   "made out of lots of sheep",
+   "with sheep everywhere",
+   "but it is sheep"
+  ],
+  "what=what:minecraft:slime_block": [
+   "made of slime",
+   "all green and bouncy",
+   "made out of slime",
+   "but it is slime"
+  ],
+  "what=what:minecraft:snow_block": [
+   "made of snow",
+   "all white and cold",
+   "made out of snow",
+   "but it is snow"
+  ],
+  "what=what:minecraft:stone": [
+   "made of stone",
+   "all grey and hard",
+   "made out of rocks",
+   "but it is stone"
+  ],
+  "what=what:minecraft:water": [
+   "made of water",
+   "all wet and splashy",
+   "but it is water",
+   "made out of liquid water"
+  ],
+  "who=mob:minecraft:chicken": [
+   "for chickens",
+   "that only chickens get",
+   "just for the chickens",
+   "but it is for chickens"
+  ],
+  "who=mob:minecraft:cow": [
+   "for cows",
+   "that only cows get",
+   "just for the cows",
+   "but it is for cows"
+  ],
+  "who=mob:minecraft:creeper": [
+   "for creepers",
+   "that only creepers get",
+   "just for the creepers",
+   "but it is for creepers"
+  ],
+  "who=mob:minecraft:pig": [
+   "for pigs",
+   "that only pigs get",
+   "just for the pigs",
+   "but it is for pigs"
+  ],
+  "who=mob:minecraft:rabbit": [
+   "for rabbits",
+   "that only bunnies get",
+   "just for the rabbits",
+   "but it is for rabbits"
+  ],
+  "who=mob:minecraft:sheep": [
+   "for sheep",
+   "that only sheep get",
+   "just for the sheep",
+   "but it is for sheep"
+  ],
+  "who=mob:minecraft:skeleton": [
+   "for skeletons",
+   "that only skeletons get",
+   "just for the skeletons",
+   "but it is for skeletons"
+  ],
+  "who=mob:minecraft:spider": [
+   "for spiders",
+   "that only spiders get",
+   "just for the spiders",
+   "but it is for spiders"
+  ],
+  "who=mob:minecraft:zombie": [
+   "for zombies",
+   "that only zombies get",
+   "just for the zombies",
+   "but it is for zombies"
+  ]
+ }
+}

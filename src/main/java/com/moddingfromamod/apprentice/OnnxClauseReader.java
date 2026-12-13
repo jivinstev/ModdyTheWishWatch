@@ -88,6 +88,26 @@ public final class OnnxClauseReader implements ClauseReader, AutoCloseable {
         }
     }
 
+    /** The whole wish's likeness to each tile's words: the cosine of their sentence vectors (#275). */
+    @Override
+    public double[] similar(String text, List<String> tiles) {
+        try {
+            float[] w = embed(text);
+            double[] out = new double[tiles.size()];
+            for (int i = 0; i < out.length; i++) {
+                float[] t = embed(tiles.get(i));
+                double d = 0;
+                for (int j = 0; j < w.length; j++) {
+                    d += (double) w[j] * t[j];
+                }
+                out[i] = d;
+            }
+            return out;
+        } catch (OrtException e) {
+            throw new IllegalStateException("the sentence model failed on a wish", e);   // never the wish itself
+        }
+    }
+
     /** The clause's sentence vector: the model's token vectors averaged, then scaled to length one. */
     public float[] embed(String clause) throws OrtException {
         long[] ids = pieces.ids(clause);

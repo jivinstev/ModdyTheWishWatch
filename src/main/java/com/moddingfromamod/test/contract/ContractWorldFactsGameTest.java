@@ -18,9 +18,6 @@ import com.moddingfromamod.wishbuilder.BuilderSpec;
 import com.moddingfromamod.wishbuilder.BuilderSpecStore;
 import com.moddingfromamod.wishbuilder.MakeFacts;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -75,26 +72,9 @@ public final class ContractWorldFactsGameTest {
         with.add("{\"id\":\"" + gone + "\",\"all\":[\"gtcontractgone" + tag + "\"],\"ownerId\":\"" + p.getStringUUID()
                 + "\",\"commands\":[\"wishmob spawn gt_nobody_" + tag + "\"]}");
         LearnedTemplates.restoreForTest(with, server);
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end();
-            }
-
-            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end();
-            }
-
-            @Override public void testAddedForRerun(GameTestInfo a, GameTestInfo b, GameTestRunner r) {
-                end();
-            }
-
-            private void end() {
-                LearnedTemplates.restoreForTest(had, server);
-                MockPlayerNetwork.remove(p);
-            }
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            LearnedTemplates.restoreForTest(had, server);
+            MockPlayerNetwork.remove(p);
         });
         MakeFacts[] read = new MakeFacts[2];
         SpeciesRegistry.withSpeciesForTest(List.of(s), () -> {

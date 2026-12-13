@@ -23,7 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  *, end to end with stub CLIs: entry 1 of the chain (Wonder on the player's Muse Code sign-in) dies of a spent
- * window; the next worker launches on entry 2 (Spark Contributor on the player's key) and grants the wish; the player
+ * window; the next worker launches on entry 2 (Spark 1.2 on the player's key) and grants the wish; the player
  * is told why and what it costs; nothing is switched mid-wish, and the graders' chain does the same.
  */
 @DisabledOnOs(OS.WINDOWS)
@@ -105,11 +105,11 @@ class ModelFallbackLaunchTest {
         // 2. The replacement launches on the key and grants the wish.
         now.addAndGet(5_000L);
         assertEquals(ModelFallbackTest.SPARK_KEY, launch(muse, env, chain, "wish-granter"));
-        assertEquals("granted muse-spark-1.2-contributor LLM_stub_key", Files.readString(tmp.resolve("granted")).strip(),
+        assertEquals("granted muse-spark-1.2 LLM_stub_key", Files.readString(tmp.resolve("granted")).strip(),
                 "entry 2's model, its key on stdin");
         assertEquals(1, told.size());
         assertTrue(told.get(0).startsWith("Moddy switched models: your Muse Code window is spent until "), told.get(0));
-        assertTrue(told.get(0).contains("Muse Spark 1.2 Contributor with your API key (MUSE_API_KEY), $0.10 in / $0.20 "
+        assertTrue(told.get(0).contains("Muse Spark 1.2 with your API key (MUSE_API_KEY), $1.25 in / $4.25 "
                 + "out per million tokens"), "the price of the paid fallback: " + told.get(0));
 
         // 3. Sticky: every later launch before the reset goes straight to the key, with no failed start.

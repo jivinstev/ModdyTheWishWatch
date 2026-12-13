@@ -112,16 +112,39 @@ public final class WorkspaceTrust {
     }
 
     /** Make sure {@code workDir} is trusted in the CLI config at {@code config}. */
+    /**
+     * The spellings of {@code dir} the CLI may look its trust up under. On Windows the folder is recorded both as Java
+     * writes it ({@code C:\\Users\\...}) and with forward slashes ({@code C:/Users/...}): with only the first, every
+     * worker on a windows-latest runner logged "Workspace not trusted" (Claude Code 2.1.337, 2026-12-05).
+     */
+    static java.util.List<String> keysFor(String dir, boolean windows) {
+        if (!windows || dir.indexOf('\\') < 0) {
+            return java.util.List.of(dir);
+        }
+        return java.util.List.of(dir, dir.replace('\\', '/'));
+    }
+
+    private static boolean onWindows() {
+        return System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).startsWith("windows");
+    }
+
     public static Outcome ensure(Path config, Path workDir) throws IOException {
-        String dir = workDir.toAbsolutePath().normalize().toString();
         String existing = Files.isRegularFile(config)
                 ? Files.readString(config, StandardCharsets.UTF_8) : null;
-        if (isTrusted(existing, dir)) {
-            return Outcome.ALREADY;
+        String next = existing;
+        boolean all = true;
+        for (String dir : keysFor(workDir.toAbsolutePath().normalize().toString(), onWindows())) {
+            if (isTrusted(next, dir)) {
+                continue;
+            }
+            all = false;
+            next = withTrust(next, dir);
+            if (next == null) {
+                return Outcome.UNREADABLE;
+            }
         }
-        String next = withTrust(existing, dir);
-        if (next == null) {
-            return Outcome.UNREADABLE;
+        if (all) {
+            return Outcome.ALREADY;
         }
         Path parent = config.toAbsolutePath().getParent();
         if (parent != null) {

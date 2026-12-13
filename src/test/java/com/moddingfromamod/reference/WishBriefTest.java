@@ -245,6 +245,44 @@ class WishBriefTest {
     }
 
     @Test
+    @DisplayName("A MOD'S OWN: a character an installed mod adds as a creature is never looked up (or veiled out of its id)")
+    void aModsOwnCreature() {
+        var fine = SafetyVerdict.fine(SafetyVerdict.Provenance.HAIKU);
+        var looked = new java.util.concurrent.atomic.AtomicInteger();
+        WishBriefs.Sources base = stub(SubjectKind.CHARACTER, CLEAN_LOOK, fine);
+        WishBriefs.Sources modded = new WishBriefs.Sources() {
+            @Override
+            public Optional<CharacterResolver.Resolved> resolve(String wishText) {
+                return base.resolve(wishText);
+            }
+
+            @Override
+            public ReferenceSpec lookUp(String name, SubjectKind k) {
+                looked.incrementAndGet();
+                return base.lookUp(name, k);
+            }
+
+            @Override
+            public String describe(String name, ReferenceSpec spec, SubjectKind k) {
+                return base.describe(name, spec, k);
+            }
+
+            @Override
+            public SafetyVerdict grade(String l) {
+                return base.grade(l);
+            }
+
+            @Override
+            public boolean modMob(String name) {
+                return "Puffo".equals(name);
+            }
+        };
+        var r = make(WishBrief.Mode.DESCRIPTIVE, modded);
+        assertEquals("MOD_MOB", r.outcome());
+        assertEquals(0, looked.get(), "no lookup for a mod's own creature");
+    }
+
+    @Test
     @DisplayName("POISONED: an injected look, an unsafe one, an ungraded one never reach a worker or the cache")
     void poisoned() {
         var fine = SafetyVerdict.fine(SafetyVerdict.Provenance.HAIKU);

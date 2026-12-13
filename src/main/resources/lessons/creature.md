@@ -130,6 +130,19 @@ something to be left or dropped: a pet that was not asked to leave anything leav
 A REAL mob takes them too: summon it wearing a tag (`summon minecraft:bee ~ ~ ~ {Tags:["honey_bee"]}`)
 and pass that tag to `apply_effect`.
 
+## It FIGHTS something: `apply_effect` `fights`
+
+"Make my golem fight the zombies", "a wolf that attacks the Frostmaw", "make the Frostmaw fight the
+Wither Storm": `apply_effect` `fights` on the FIGHTER's tag, with `FIGHTS` the foe: a kind (`zombie`,
+or a mod's creature by its id or its name, `witherstormmod:wither_storm`, `frostmaw`), one of his own
+creatures by its id, or `monsters`. It goes for the nearest one and keeps going for it. A REAL mob,
+new or already in his world, is told with `modify_mob`'s `fights` instead ("make that iron golem fight
+the zombies" is scope `one`, target `iron_golem`, fights `zombies`): it is the same ability, and the
+tool refuses another player's pet. It only adds a foe: a `friendly` creature stays friendly to him, and a
+creature is never set on a player. A creature with no attack (a cow, a sheep) cannot fight, and the
+tool says so: tell him that honestly instead of promising a fight. A creature made in the same wish
+starts its fight after its arrival.
+
 ## HARMLESS is `friendly`; FOLLOWING is `companion`. They are not the same thing
 
 A sculpted creature's `base`, its instinct, is what it does on its own, and `companion` means it FOLLOWS the
@@ -539,5 +552,7 @@ would crash, explode or break — it would not; the wand has a size.
 
 **When this world has limits, make the strongest version they allow.** If the brief shows THIS WORLD'S LIMITS and the
 player asks for more than they allow, do not refuse and do not make something weaker than you must: make the strongest
-creature within the limits ("the strongest dragon ever" is made with the most health, damage and size the limits allow), and say so in your own words. A tool given more than a limit sets it to the
-limit and tells you which; pass that on to him once.
+creature within the limits ("the strongest dragon ever" is made with the most health, damage and size the limits allow), and say so in your own words. The tools the brief names set a number above a limit to the
+limit and tell you which; pass that on to him once. Nothing else is fitted when it is made (a learned recipe, modify_mob, run_command, a datapack): write
+its numbers within the limits yourself (the creature is still held to them where it stands, but what you wrote is what its
+recipe keeps), and never tell him a limit was applied unless a tool said so.

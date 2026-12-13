@@ -106,7 +106,7 @@ public final class WishQueue {
      * <b>Workers the pool has stopped while they were parked</b> — MCP session ids whose
      * {@link #await} may still be blocked here although the process behind it is gone.
      *
-     * <p>{@code claude stop} ends the CLI, not the server thread serving its {@code await_wish}: that
+     * <p>Stopping a worker ends its CLI process, not the server thread serving its {@code await_wish}: that
      * HTTP handler stays parked in {@link #await} until its ~110 s deadline. A wish arriving in that
      * window would be taken by it, returned to nobody and assigned to a dead worker — a wish the
      * child waits on forever. So a stopped worker is retired HERE first ({@link #retireIfParked}),

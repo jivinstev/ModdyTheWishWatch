@@ -127,6 +127,9 @@ public final class WatchSnapshot {
     /**
      * <b>His things, by his id</b> — what his watch lays out, whether or not he is online
      * (2026-10-12: the account page is sent the same tiles, {@code WatchMenu.planFor(String, int)}).
+     * <p><b>Display only.</b> It holds every ownerless thing in the world beside his and is capped at
+     * {@code ModdedClient.MAX_WATCH_CREATIONS}, so on a long server his own make can fall off it. A decision
+     * ("his newest", "which of his things") asks {@link #creationsMadeBy}, never this.
      */
     public static List<String> creationsFor(String me) {
         // ONE COPY OF HIS RECIPES PER REFRESH (2026-10-31). Each card asked for the whole sorted
@@ -175,6 +178,43 @@ public final class WatchSnapshot {
         } catch (RuntimeException e) {
             return java.util.Map.of();   // no shelf here (a gate's world): no Builder recipes, nothing else changes
         }
+    }
+
+    /**
+     * <b>The picture of one made thing, as his watch row draws it</b> (#311): a creature's egg in its own colour, a
+     * building's main block, an item's own stack. A held wish that makes the thing wears this, so a Frost Sword in the
+     * Wish Bag is a sword and not the kind picture (an item was a diamond). Each ref is tried in turn: an id in the
+     * species or building registry, then an item's key or name (his newest of that name). "" when none is known, and
+     * the caller falls back to the kind's picture.
+     */
+    public static String iconOf(String me, String... refs) {
+        for (String ref : refs) {
+            if (ref == null || ref.isBlank()) {
+                continue;
+            }
+            Species species = SpeciesRegistry.get(ref);
+            if (species != null) {
+                return PresetIcons.creatureIcon(species);
+            }
+            BuildPlan plan = BuildRegistry.get(ref);
+            if (plan != null) {
+                return com.moddingfromamod.marshal.WatchIcons.forBuild(
+                        com.moddingfromamod.builder.ComposedPlan.blockCounts(plan));
+            }
+            com.moddingfromamod.item.WishItemCatalogue.Entry newest = null;
+            long at = Long.MIN_VALUE;
+            for (var e : com.moddingfromamod.item.WishItemCatalogue.resolve(ref)) {
+                long t = com.moddingfromamod.item.WishItemCatalogue.timesOf(e.key()).recency();
+                if ((me == null || isHis(me, e.ownerId())) && (newest == null || t > at)) {
+                    newest = e;
+                    at = t;
+                }
+            }
+            if (newest != null) {
+                return com.moddingfromamod.marshal.WatchIcons.forItem(newest.key());
+            }
+        }
+        return "";
     }
 
     private static List<String> creationsForUncached(String me) {
@@ -266,7 +306,34 @@ public final class WatchSnapshot {
 
     /** whether a creation belongs in this child's history — his, or nobody's. */
     static boolean isHis(String viewer, String owner) {
+        if (Boolean.TRUE.equals(MADE_BY.get())) {
+            return com.moddingfromamod.marshal.ArtifactOwner.scopeOf(viewer, owner)
+                    == com.moddingfromamod.marshal.ArtifactOwner.Scope.OWN;
+        }
         return com.moddingfromamod.marshal.ArtifactOwner.visibleTo(viewer, owner);
+    }
+
+    /** Set while {@link #creationsMadeBy} lists: a thing nobody owns is not one he made. */
+    private static final ThreadLocal<Boolean> MADE_BY = new ThreadLocal<>();
+
+    /**
+     * {@link #creationsFor}, but only what HE made: no thing nobody owns (made before owner stamps, or by a
+     * gate). For a question about his own history, as the next-wish ideas ask ("build on what he just made"):
+     * an ownerless dragon in the world is on his watch, but it is not his newest make, and a wish nobody owns
+     * still being granted is not his wish in flight.
+     */
+    public static List<String> creationsMadeBy(String me) {
+        Boolean outer = MADE_BY.get();
+        MADE_BY.set(Boolean.TRUE);
+        try {
+            return creationsFor(me);
+        } finally {
+            if (outer == null) {
+                MADE_BY.remove();
+            } else {
+                MADE_BY.set(outer);
+            }
+        }
     }
 
     private static WatchRow.Creation creature(String me, Species species) {

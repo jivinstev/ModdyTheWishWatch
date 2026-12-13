@@ -25,9 +25,6 @@ import com.moddingfromamod.world.WorldRulesService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -102,31 +99,14 @@ public class PublicModEconomyGameTest {
         LearnedTemplates.restoreForTest(with, server);
 
         Setup s = new Setup(p, new StringBuilder(), wish, thing);
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end();
-            }
-
-            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end();
-            }
-
-            @Override public void testAddedForRerun(GameTestInfo a, GameTestInfo b, GameTestRunner r) {
-                end();
-            }
-
-            private void end() {
-                Plugins.shared().hideForTest(WishCharge.class, false);
-                WorldRulesService.forTest(null);
-                SafetyGrader.forTest(null);
-                WorldRulesLog.fileForTest(null);
-                LearnedTemplates.restoreForTest(had, server);
-                WishItemCatalogue.forget(thing);
-                MockPlayerNetwork.remove(p);
-            }
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            Plugins.shared().hideForTest(WishCharge.class, false);
+            WorldRulesService.forTest(null);
+            SafetyGrader.forTest(null);
+            WorldRulesLog.fileForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
+            LearnedTemplates.restoreForTest(had, server);
+            WishItemCatalogue.forget(thing);
+            MockPlayerNetwork.remove(p);
         });
         return s;
     }
@@ -211,30 +191,13 @@ public class PublicModEconomyGameTest {
         WishProgress.startThinking(p, wish.id(), text);
         WishQueue queue = new WishQueue();
         helper.assertTrue(queue.offer(wish), Component.literal("the test queue refused the wish"));
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override public void testStructureLoaded(GameTestInfo info) {
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            try {
+                Marshal.global().cancel(wish.id(), com.moddingfromamod.marshal.CancelMode.STOP, "", "");
+            } catch (RuntimeException ignored) {
+                // already over
             }
-
-            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                stop();
-            }
-
-            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                stop();
-            }
-
-            @Override public void testAddedForRerun(GameTestInfo a, GameTestInfo b, GameTestRunner r) {
-                stop();
-            }
-
-            private void stop() {
-                try {
-                    Marshal.global().cancel(wish.id(), com.moddingfromamod.marshal.CancelMode.STOP, "", "");
-                } catch (RuntimeException ignored) {
-                    // already over
-                }
-                WishProgress.clearWishBar(wish.id());
-            }
+            WishProgress.clearWishBar(wish.id());
         });
         AtomicReference<ToolResult> got = new AtomicReference<>();
         AtomicReference<Throwable> blew = new AtomicReference<>();

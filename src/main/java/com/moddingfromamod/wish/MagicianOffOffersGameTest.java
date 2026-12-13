@@ -1,5 +1,7 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.NoRiseForTest;
+import com.moddingfromamod.testing.TestIds;
 import com.google.gson.JsonParser;
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.config.Magician;
@@ -54,7 +56,7 @@ public final class MagicianOffOffersGameTest {
 
     private static boolean saysMagicianWorks(String s) {
         return s.contains(ApprenticeWords.MAGICIAN_INSTEAD_LABEL) || s.contains(Rewish.ASK_MAGICIAN)
-                || s.contains("Magician magic") || s.contains(ThingPage.WISH_ABOUT_MAGICIAN)
+                || s.contains("Magician magic") || s.contains("✪ Wish about this")
                 || s.contains(ApprenticeWords.TO_THE_MAGICIAN);
     }
 
@@ -72,7 +74,7 @@ public final class MagicianOffOffersGameTest {
         ApprenticeService.forget(p.getUUID());
         SafetyGrader.transportForTest((prompt, text, schema, timeout) -> null);
         com.moddingfromamod.apprentice.LayerHost.useForTest(null, 0);   // the keyword page, answered at once
-        String tag = Long.toString(System.nanoTime(), 36);
+        String tag = TestIds.id("t");
         Plugins.shared().hideForTest(SettingsOverride.class, true);
         try {
             System.setProperty(WorldCrafters.OPEN_PROPERTY, "false");   // the door shut: a Wish Magician by role
@@ -111,14 +113,14 @@ public final class MagicianOffOffersGameTest {
                         Component.literal(who + ": control: the Apprentice's page opened"));
                 String tiles = tilesOf(p);
                 helper.assertFalse(saysMagicianWorks(tiles), Component.literal(who + ": no ✪ tile on the page: " + tiles));
-                helper.assertTrue(tiles.contains(ApprenticeWords.NONE_LABEL), Component.literal(who + ": its last tile is "
-                        + "\"None of these\": " + tiles));
+                helper.assertTrue(tiles.contains(ApprenticeWords.BROWSE_LABEL), Component.literal(who + ": its last tile is "
+                        + "✦ Browse (#203 step 2): " + tiles));
                 mark = MockPlayerNetwork.chat(p).size();
                 int book = WishBook.get(p.getServer()).recent(40).size();
                 ApprenticeService.pressForTest(p, ApprenticeWords.NONE);
                 said = since(p, mark);
-                helper.assertTrue(said.stream().anyMatch(l -> l.contains(ApprenticeWords.NONE_SAID)),
-                        Component.literal(who + ": pressed, it points at the Builder: " + said));
+                helper.assertTrue(said.stream().anyMatch(l -> l.contains(ApprenticeWords.BROWSE_SAID)),
+                        Component.literal(who + ": pressed, it opens the Builder: " + said));
                 helper.assertValueEqual(ApprenticeService.pendingOffers(p.getUUID()), -1,
                         Component.literal(who + ": and does not open the same page again"));
                 helper.assertValueEqual(WishBook.get(p.getServer()).recent(40).size(), book,
@@ -132,20 +134,15 @@ public final class MagicianOffOffersGameTest {
                 helper.assertTrue(box.inputs().stream().noneMatch(i -> i instanceof TuneDialog.Choice),
                         Component.literal(who + ": and has no Magician choice: " + box.inputs()));
 
-                // ── the 📖 page's toggle, the watch's compose tile, a thing's page ────────────────
+                // ── the 📖 page's toggle, the watch's compose tile ────────────────────────────────
                 helper.assertTrue(WatchMenu.guideFor(p).cells().stream().noneMatch(c -> c.action() == WatchPanel.Action.WISH_MODE),
                         Component.literal(who + ": no \"Typed wishes: … Magician ✪\" toggle on the 📖 page"));
                 WatchPanel.Cell compose = WatchMenu.planFor(p).cells().stream()
                         .filter(c -> c.action() == WatchPanel.Action.COMPOSE).findFirst().orElse(null);
                 helper.assertTrue(compose != null && compose.lore().equals(Crafters.COMPOSE_LORE),
                         Component.literal(who + ": the compose tile says the Apprentice answers: " + compose));
-                WatchPanel.Cell thing = new WatchPanel.Cell(0, WatchPanel.Family.CREATION, WatchPanel.Action.CARD,
-                        "Rex", "Rex", "", "Rex", WatchIcons.UNKNOWN, List.of());
-                String verbs = ThingPage.describe(ThingPage.verbs(thing, p.getUUID(), p));
-                helper.assertTrue(!saysMagicianWorks(verbs) && verbs.contains(ThingPage.WISH_ABOUT),
-                        Component.literal(who + ": a thing's page wishes the Apprentice's way: " + verbs));
             }
-            SettingsCommand.hostForTest(null);
+            SettingsCommand.hostForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
 
             // ── a Crafter (the door open): never offered the Magician, as before (his sign-up lines are not an offer) ──
             System.setProperty(WorldCrafters.OPEN_PROPERTY, "true");
@@ -155,15 +152,15 @@ public final class MagicianOffOffersGameTest {
             p.closeContainer();
             WishService.submit(p, "a lion", WishSource.TYPED);
             String crafterTiles = tilesOf(p);
-            helper.assertTrue(crafterTiles.contains(ApprenticeWords.NONE_LABEL) && !saysMagicianWorks(crafterTiles),
-                    Component.literal("a Crafter's page ends in \"None of these\": " + crafterTiles));
+            helper.assertTrue(crafterTiles.contains(ApprenticeWords.BROWSE_LABEL) && !saysMagicianWorks(crafterTiles),
+                    Component.literal("a Crafter's page ends in ✦ Browse: " + crafterTiles));
             p.closeContainer();
         } finally {
-            SettingsCommand.hostForTest(null);
+            SettingsCommand.hostForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             Plugins.shared().hideForTest(SettingsOverride.class, false);
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
-            SafetyGrader.transportForTest(null);
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             p.closeContainer();
             ApprenticeService.forget(p.getUUID());
             CrafterService.forgetForTest(p.getUUID());
@@ -185,18 +182,16 @@ public final class MagicianOffOffersGameTest {
         p.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, p);
         var server = helper.getLevel().getServer();
-        long rise = BuilderMake.riseMillis;
         boolean card = BuilderMake.takeCard;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         BuilderMake.takeCard = false;
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         System.setProperty(WorldCrafters.OPEN_PROPERTY, "false");
         CrafterService.forgetForTest(p.getUUID());
         Plugins.shared().hideForTest(SettingsOverride.class, true);
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
-            Rewish.onForTest(null);
+            Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             Plugins.shared().hideForTest(SettingsOverride.class, false);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);

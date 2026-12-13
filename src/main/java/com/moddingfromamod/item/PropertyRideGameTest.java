@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -96,7 +97,7 @@ public final class PropertyRideGameTest {
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = player(helper, feet, 0.0F);
         try {
-            ItemStack bow = made(helper, p, "Shooter " + word + " " + helper.getLevel().getGameTime(), base,
+            ItemStack bow = made(helper, p, "Shooter " + word + TestIds.id(" "), base,
                     "{\"projectile\":\"" + word + "\",\"enchantments\":{\"infinity\":1}}");
             helper.assertTrue(WishItem.projectile(bow).equals(
                             com.moddingfromamod.datapack.ItemProperties.PROJECTILES.get(word)),
@@ -252,7 +253,7 @@ public final class PropertyRideGameTest {
         ServerPlayer p = player(helper, feet, 90.0F);
         ItemStack bucket;
         try {
-            bucket = made(helper, p, "Endless Bucket " + helper.getLevel().getGameTime(),
+            bucket = made(helper, p, TestIds.id("Endless Bucket "),
                     "minecraft:water_bucket", "{\"never_empty\":1}");
         } catch (RuntimeException e) {
             MockPlayerNetwork.remove(p);

@@ -1,5 +1,7 @@
 package com.moddingfromamod.world;
 
+import com.moddingfromamod.testing.NoRiseForTest;
+import com.moddingfromamod.testing.TestIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -89,9 +91,7 @@ public final class SmallBaseCreatureGameTest {
             WorldModuleHost.forTest(null);
             WorldRulesService.forTest(null);
         });
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
-        MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        NoRiseForTest.forPlayer(helper, child);
 
         MinecraftServer server = helper.getLevel().getServer();
         BuilderSpec spec = BuilderSpec.read(JsonParser.parseString(PAL).getAsJsonObject());
@@ -148,9 +148,7 @@ public final class SmallBaseCreatureGameTest {
             WorldModuleHost.forTest(null);
             WorldRulesService.forTest(null);
         });
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
-        MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        NoRiseForTest.forPlayer(helper, child);
         MinecraftServer server = helper.getLevel().getServer();
         BuilderSpec spec = BuilderSpec.read(JsonParser.parseString(PAL.replace("Pal the Cat", "Pal Off Base"))
                 .getAsJsonObject());
@@ -184,7 +182,7 @@ public final class SmallBaseCreatureGameTest {
         ServerPlayer him = MockPlayerNetwork.inLevel(helper, "gtsmallbaseclamp");
         MockPlayerNetwork.actingChildFor(helper, him);
         var server = helper.getLevel().getServer();
-        String tag = "gt_smallbase_" + helper.getLevel().getGameTime();
+        String tag = TestIds.id("gt_smallbase_");
         Bases bases = arenaBaseAround(him);
         WorldRules rules = ScopedPacksGameTest.closedRules();
         WorldModuleHost.forTest(bases);

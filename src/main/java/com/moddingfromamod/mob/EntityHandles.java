@@ -512,13 +512,25 @@ public final class EntityHandles {
      *
      * <p><b>Does not notify.</b> Clearing is not an edit — a save triggered from here would write an
      * empty table over the world that is closing, which is the whole point of persisting undone.
-     * The listener is dropped for the same reason.
+     * The listener is dropped for the same reason: it is {@code save(server)} for the server that is closing.
+     * A test that only wants an empty table calls {@link #clearTable()}, which keeps it.
      */
     public synchronized void clear() {
         byName.clear();
         newestFirst.clear();
         nameCounters.clear();
         onChange = () -> { };
+    }
+
+    /**
+     * Empty the table and KEEP save-on-change. For a test that wants a clean table mid-run: {@link #clear()} also
+     * drops the listener (right for a world closing), and a test that called it turned off saving for every later
+     * test in the run, so a test that then read the file found it never written.
+     */
+    public synchronized void clearTable() {
+        byName.clear();
+        newestFirst.clear();
+        nameCounters.clear();
     }
 
     // ===================== naming =====================
@@ -639,6 +651,16 @@ public final class EntityHandles {
         return root;
     }
 
+    private volatile boolean refusedNewer;
+
+    /**
+     * Did the last {@link #loadJson} meet an undo record written by a newer Moddy ({@link MobState.Newer}, #115)? Then
+     * the table holds less than the file, and {@code MobHandleStore} never writes it back over that file.
+     */
+    public boolean refusedNewer() {
+        return refusedNewer;
+    }
+
     /**
      * Replace the table from JSON. <b>A damaged record is skipped, never fatal.</b>
      *
@@ -650,6 +672,7 @@ public final class EntityHandles {
      * @return how many handles were restored
      */
     public synchronized int loadJson(JsonObject root) {
+        refusedNewer = false;
         byName.clear();
         newestFirst.clear();
         nameCounters.clear();
@@ -660,7 +683,13 @@ public final class EntityHandles {
             JsonElement arr = root.get("handles");
             if (arr != null && arr.isJsonArray()) {
                 for (JsonElement el : arr.getAsJsonArray()) {
-                    Handle h = handleFromJson(el);
+                    Handle h;
+                    try {
+                        h = handleFromJson(el);
+                    } catch (MobState.Newer n) {
+                        refusedNewer = true;   // a newer Moddy's undo record: this table is never written back
+                        continue;
+                    }
                     if (h != null && !byName.containsKey(h.name())) {
                         byName.put(h.name(), h);
                         newestFirst.addLast(h);
@@ -699,6 +728,8 @@ public final class EntityHandles {
                     o.has("before") && o.get("before").isJsonObject()
                             ? MobState.fromJson(o.getAsJsonObject("before"))
                             : MobState.UNKNOWN);
+        } catch (MobState.Newer n) {
+            throw n;   // refused, never dropped (#115): the table that read it is never written back
         } catch (RuntimeException e) {
             return null;
         }
@@ -731,6 +762,8 @@ public final class EntityHandles {
                     o.has("targeted") ? o.get("targeted").getAsLong() : 0L,
                     history,
                     com.moddingfromamod.marshal.ArtifactOwner.of(o));
+        } catch (MobState.Newer n) {
+            throw n;
         } catch (RuntimeException e) {
             return null;
         }

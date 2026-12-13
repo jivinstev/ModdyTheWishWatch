@@ -46,7 +46,7 @@ public final class ApprenticeService {
     /** The world is up: build the matcher now, off the server thread, so the first wish does not pay for it. */
     @net.neoforged.bus.api.SubscribeEvent
     public static void onServerStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
-        warm();
+        warm(event.getServer()::isRunning);
         // The trained layer: loaded on its own worker, and only where the model has been put. A world with
         // the Builder off, or with the layer turned off, never loads it.
         BuilderSettings s = BuilderSettings.current();
@@ -75,6 +75,36 @@ public final class ApprenticeService {
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger("moddingfromamod/apprentice");
+
+    private static final WarmUp.Log WARM_LOG = new WarmUp.Log() {
+
+        @Override
+
+        public void debug(String message) {
+
+            LOGGER.debug(message);
+
+        }
+
+
+        @Override
+
+        public void warn(String message) {
+
+            LOGGER.warn(message);
+
+        }
+
+
+        @Override
+
+        public void error(String message, Throwable cause) {
+
+            LOGGER.error(message, cause);
+
+        }
+
+    };
 
     /** What an open page is waiting on. {@code words} is empty for a Crafter, always. */
     /** {@code name}:, the name a Magician gave in his words, for the make (null for none, and always for a Crafter). */
@@ -105,17 +135,19 @@ public final class ApprenticeService {
         return MATCHERS.computeIfAbsent(allow, a -> new Apprentice(tree(a), Apprentice.english()));
     }
 
-    /** Build the matcher off the first wish: called when the world's Builder settings are known. */
-    public static void warm() {
+    /**
+     * Build the matcher off the first wish: called when the world's Builder settings are known. The server may stop
+     * while it builds; {@link WarmUp} tells that expected end from a real fault.
+     */
+    static void warm(java.util.function.BooleanSupplier running) {
         BuilderSettings s = BuilderSettings.current();
         if (s.enabled()) {
-            Thread t = new Thread(() -> {
-                try {
-                    matcher(s.allow());
-                } catch (RuntimeException e) {
-                    LOGGER.warn("apprentice: could not build the matcher ahead of the first wish: {}", e.toString());
-                }
-            }, "moddy-apprentice-warm");
+            WarmUp.load(); // on the server thread, while the jar is open: the warm-up thread may outlive both
+            // #425: the creature facts the tree reads are built here, on the server thread (the warm-up would hand
+            // the build back to it and wait).
+            com.moddingfromamod.content.ContentIndexes.facts();
+            Thread t = new Thread(() -> WarmUp.run("the Apprentice's matcher", running, () -> matcher(s.allow()),
+                    WARM_LOG), "moddy-apprentice-warm");
             t.setDaemon(true);
             t.start();
         }
@@ -178,7 +210,9 @@ public final class ApprenticeService {
 
     /** Would words sent to the Magician reach him, or come back to the Apprentice (Magician mode off)? */
     static boolean magicianAnswers(ServerPlayer p) {
-        return MagicianDoor.offered(p);
+        // while no model can grant (quota spent, the day's cap), the Apprentice answers everything itself: handing the
+        // words to the Magician would only bring them back here (WishService's no-wish-model branch).
+        return MagicianDoor.offered(p) && !WishService.outOfWishModel();
     }
 
     // ── the wish ─────────────────────────────────────────────────────────────────────────────────
@@ -195,7 +229,21 @@ public final class ApprenticeService {
         return com.moddingfromamod.marshal.LocalOnly.during(() -> offerLocally(p, words, source));
     }
 
+    /** The next goal on this world's list, said in chat, and the watch opened on its 📖 page. Server thread. */
+    static void guide(ServerPlayer p) {
+        var answer = com.moddingfromamod.world.GoalGuide.next(p, com.moddingfromamod.world.WorldFacts.current().guide());
+        p.sendSystemMessage(Component.literal(com.moddingfromamod.wishbuilder.ApprenticeWords.guideSaid(answer.tree(),
+                answer.goal() == null ? null : answer.goal().title(), answer.goal() == null ? null : answer.goal().hint()))
+                .withStyle(ChatFormatting.AQUA));
+        WatchMenu.openGuide(p);
+    }
+
     private static boolean offerLocally(ServerPlayer p, String words, WishSource source) {
+        if (com.moddingfromamod.wishbuilder.ApprenticeGuide.asks(words)) {
+            // #3043 A7(b): "what do I do now?" is answered from his own goal list, as the watch's 📖 page does.
+            guide(p);
+            return false;
+        }
         boolean crafter = CrafterService.isCrafter(p);
         if (crafter && WishIntent.isQuestion(words)) {
             // A question is not a make: the same answer a Crafter's question always had.
@@ -206,6 +254,20 @@ public final class ApprenticeService {
         if (!settings.enabled()) {
             p.sendSystemMessage(Component.literal(ApprenticeWords.BUILDER_OFF).withStyle(ChatFormatting.AQUA));
             return false;
+        }
+        String visit = com.moddingfromamod.wishbuilder.ApprenticeVisit.target(words);
+        if (visit != null && com.moddingfromamod.wishbuilder.BuilderMenus.openMine(p, settings, visit)) {
+            return false;   // #3043 A7: "take me to my castle": his own things, where he picks it and goes
+        }
+        String place = com.moddingfromamod.wishbuilder.ApprenticeVisit.placeTarget(words);
+        if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openPlayers(p, settings, place)) {
+            return false;   // "take me to Sam": another player playing here, where he picks and goes
+        }
+        if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openCreatures(p, settings, place)) {
+            return false;   // #446: "take me to the wither storm": a creature near him, where he picks it and goes
+        }
+        if (place != null && com.moddingfromamod.wishbuilder.BuilderMenus.openModPlaces(p, settings, place)) {
+            return false;   // #401: "take me to the sky temple": a mod's place, where he picks it and goes
         }
         Apprentice matcher = matcher(settings.allow());
         // "a pet wolf called sir fluffy" — the name comes out of the words before they are read, so "fluffy" is
@@ -283,6 +345,8 @@ public final class ApprenticeService {
             PENDING.remove(p.getUUID());
             p.closeContainer();
             p.sendSystemMessage(Component.literal(ApprenticeWords.OUT).withStyle(ChatFormatting.AQUA));
+            // seen, not only read: a brief snap where it would have stood, then the fizzle (no-op with the kill switch)
+            com.moddingfromamod.wish.reveal.Reveals.noMatch(p);
             if (crafter) {
                 nudge(p);
                 return false;
@@ -290,7 +354,8 @@ public final class ApprenticeService {
             if (!MagicianDoor.offered(p)) {
                 // #78: with the Magician off there is nobody to wish it from scratch, so no "✪" tile that would only send
                 // the words back here. Instead: other words, or the Builder; and for the host, where the setup is.
-                p.sendSystemMessage(Component.literal(ApprenticeWords.NO_MAGICIAN_TRY).withStyle(ChatFormatting.AQUA));
+                p.sendSystemMessage(Component.literal(settings.showsBrowse() ? ApprenticeWords.NO_MAGICIAN_TRY
+                        : ApprenticeWords.NO_MAGICIAN_TRY_WORDS).withStyle(ChatFormatting.AQUA));
                 hostTurnOn(p);
                 return false;
             }
@@ -298,7 +363,7 @@ public final class ApprenticeService {
             // whole wish without his say. The page opens with its one honest tile, "Ask Moddy instead".
             PENDING.put(p.getUUID(), new Pending(List.of(), words, source, settings, null));
             MenuKit.pick(p, "apprentice", ApprenticeWords.page(settings.allow(), LibraryPresets.SHIPPED, tree(settings.allow()),
-                    List.of(), true, priced), ApprenticeService::press);
+                    List.of(), null, null, true, priced, false, settings.showsBrowse()), ApprenticeService::press);
             return true;
         }
         PENDING.put(p.getUUID(), new Pending(answer.offers(), crafter ? "" : words, source, settings, crafter ? null : name));
@@ -315,7 +380,7 @@ public final class ApprenticeService {
             }
         }
         PickPage page = ApprenticeWords.page(settings.allow(), LibraryPresets.SHIPPED, tree(settings.allow()),
-                answer.offers(), tagged ? answer : null, tagged ? notes : null, offered, priced, offered);
+                answer.offers(), tagged ? answer : null, tagged ? notes : null, offered, priced, offered, settings.showsBrowse());
         page = com.moddingfromamod.wishbuilder.ApprenticeFit.page(page, shown.locked());
         MenuKit.pick(p, "apprentice", page, ApprenticeService::press);
         return true;
@@ -370,11 +435,20 @@ public final class ApprenticeService {
             p.closeContainer();
             return;
         }
+        if (ApprenticeWords.BROWSE.equals(id)) {
+            browse(p);
+            return;
+        }
         if (ApprenticeWords.NONE.equals(id)) {
             p.closeContainer();
             if (pending.words().isEmpty() || !MagicianDoor.offered(p)) {
-                // a Crafter, or anyone while the Magician is off (#78): the Builder has every Part; nothing goes on
-                p.sendSystemMessage(Component.literal(ApprenticeWords.NONE_SAID).withStyle(ChatFormatting.AQUA));
+                // a Crafter, or anyone while the Magician is off (#78): the tile was ✦ Browse where the world shows it
+                // (#203 step 2), else "None of these"; nothing goes on to an agent
+                if (pending.settings().showsBrowse()) {
+                    browse(p);
+                } else {
+                    p.sendSystemMessage(Component.literal(ApprenticeWords.NONE_SAID).withStyle(ChatFormatting.AQUA));
+                }
                 nudge(p);
             } else {
                 // A Magician: the same words, to the agent, as the wish they always were.
@@ -397,6 +471,13 @@ public final class ApprenticeService {
         // quite right is changed after, free once (FreeEdit), from the thing's page on his watch.
         BuilderMenus.makeApprentice(p, pending.settings(), tree(pending.settings().allow()), pending.offers().get(n),
                 pending.name());
+    }
+
+    /** "Not what you meant? Browse" (#203 step 2): the Builder's menus, from the page that was not quite right. */
+    private static void browse(ServerPlayer p) {
+        p.closeContainer();
+        p.sendSystemMessage(Component.literal(ApprenticeWords.BROWSE_SAID).withStyle(ChatFormatting.AQUA));
+        BuilderMenus.open(p);
     }
 
     /** The one line about Wish Magicians, at most once in ten minutes (docs/OPEN_DOOR_PLAN.md §5). */

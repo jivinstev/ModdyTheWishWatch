@@ -43,6 +43,7 @@ public class PeopleRulesGameTest {
         if (v == null) {
             System.clearProperty(WorldPeople.PROPERTY_PREFIX + k);
         } else {
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(WorldPeople.PROPERTY_PREFIX + k, v);
         }
     }

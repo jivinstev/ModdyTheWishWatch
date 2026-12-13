@@ -1,0 +1,90 @@
+{"id": "aa-01", "mod": "ad_astra", "cat": "exact", "split": "dev", "text": "a lunarian", "find": "lunarian", "page": "creature", "accept": ["ad_astra:lunarian"]}
+{"id": "aa-02", "mod": "ad_astra", "cat": "exact", "split": "dev", "text": "a martian raptor", "find": "martian raptor", "page": "creature", "accept": ["ad_astra:martian_raptor"]}
+{"id": "aa-03", "mod": "ad_astra", "cat": "misspelt", "split": "dev", "text": "a glacain ram", "find": "glacain ram", "page": "creature", "accept": ["ad_astra:glacian_ram"]}
+{"id": "aa-04", "mod": "ad_astra", "cat": "partial", "split": "dev", "text": "three star crawlers", "find": "star crawlers", "page": "creature", "accept": ["ad_astra:star_crawler"]}
+{"id": "aa-05", "mod": "ad_astra", "cat": "qualifier", "split": "dev", "text": "an ad astra pygro", "find": "ad astra pygro", "page": "creature", "accept": ["ad_astra:pygro"]}
+{"id": "aa-06", "mod": "ad_astra", "cat": "crossmod", "split": "dev", "text": "a sulfur creeper", "find": "sulfur creeper", "page": "creature", "accept": ["ad_astra:sulfur_creeper"]}
+{"id": "aa-07", "mod": "ad_astra", "cat": "fit_rule", "split": "dev", "text": "when a mogler spawns it glows", "find": "mogler", "page": "rule", "accept": ["ad_astra:mogler"]}
+{"id": "aa-08", "mod": "ad_astra", "cat": "fit_event", "split": "dev", "text": "make it rain star crawlers", "find": "star crawler", "page": "event", "accept": ["ad_astra:star_crawler"]}
+{"id": "aa-09", "mod": "ad_astra", "cat": "fit_supplies", "split": "dev", "text": "give me 10 desh ingots", "find": "desh ingot", "page": "supplies", "accept": ["ad_astra:desh_ingot"]}
+{"id": "aa-10", "mod": "ad_astra", "cat": "fit_item", "split": "dev", "text": "a space helmet that lets me fly", "find": "space helmet", "page": "item", "accept": ["ad_astra:space_helmet"]}
+{"id": "aa-11", "mod": "ad_astra", "cat": "fit_turn", "split": "dev", "text": "a wand that turns stone into cheese blocks", "find": "cheese block", "page": "turn", "accept": ["ad_astra:cheese_block"]}
+{"id": "aa-12", "mod": "ad_astra", "cat": "out", "split": "dev", "text": "a rocket i can ride to the moon", "find": "rocket", "page": "creature", "accept": []}
+{"id": "bm-01", "mod": "bosses_of_mass_destruction", "cat": "exact", "split": "dev", "text": "a night lich", "find": "night lich", "page": "creature", "accept": ["bosses_of_mass_destruction:lich"]}
+{"id": "bm-02", "mod": "bosses_of_mass_destruction", "cat": "exact", "split": "dev", "text": "an obsidilith", "find": "obsidilith", "page": "creature", "accept": ["bosses_of_mass_destruction:obsidilith"]}
+{"id": "bm-03", "mod": "bosses_of_mass_destruction", "cat": "misspelt", "split": "dev", "text": "a nether gauntlit", "find": "nether gauntlit", "page": "creature", "accept": ["bosses_of_mass_destruction:gauntlet"]}
+{"id": "bm-04", "mod": "bosses_of_mass_destruction", "cat": "partial", "split": "dev", "text": "two void blossoms", "find": "void blossoms", "page": "creature", "accept": ["bosses_of_mass_destruction:void_blossom"]}
+{"id": "bm-05", "mod": "bosses_of_mass_destruction", "cat": "qualifier", "split": "dev", "text": "a bosses of mass destruction lich", "find": "mass destruction lich", "page": "creature", "accept": ["bosses_of_mass_destruction:lich"]}
+{"id": "bm-06", "mod": "bosses_of_mass_destruction", "cat": "collision", "split": "dev", "text": "give me a void blossom", "find": "void blossom", "page": "supplies", "accept": ["bosses_of_mass_destruction:void_blossom"]}
+{"id": "bm-07", "mod": "bosses_of_mass_destruction", "cat": "fit_event", "split": "dev", "text": "make it rain night liches", "find": "night lich", "page": "event", "accept": ["bosses_of_mass_destruction:lich"]}
+{"id": "bm-08", "mod": "bosses_of_mass_destruction", "cat": "fit_rule", "split": "dev", "text": "when an obsidilith spawns fireworks go off", "find": "obsidilith", "page": "rule", "accept": ["bosses_of_mass_destruction:obsidilith"]}
+{"id": "bm-09", "mod": "bosses_of_mass_destruction", "cat": "fit_supplies", "split": "dev", "text": "give me 3 obsidian hearts", "find": "obsidian heart", "page": "supplies", "accept": ["bosses_of_mass_destruction:obsidian_heart"]}
+{"id": "bm-10", "mod": "bosses_of_mass_destruction", "cat": "fit_item", "split": "dev", "text": "an earthdive spear that shoots lightning", "find": "earthdive spear", "page": "item", "accept": ["bosses_of_mass_destruction:earthdive_spear"]}
+{"id": "bm-11", "mod": "bosses_of_mass_destruction", "cat": "crossmod", "split": "dev", "text": "a blazing eye", "find": "blazing eye", "page": "supplies", "accept": ["bosses_of_mass_destruction:blazing_eye"]}
+{"id": "bm-12", "mod": "bosses_of_mass_destruction", "cat": "out", "split": "dev", "text": "the boss from bosses of mass destruction that lives in the ocean", "find": "ocean boss", "page": "creature", "accept": []}
+{"id": "ca-01", "mod": "cataclysm", "cat": "exact", "split": "dev", "text": "an ignis", "find": "ignis", "page": "creature", "accept": ["cataclysm:ignis"]}
+{"id": "ca-02", "mod": "cataclysm", "cat": "exact", "split": "dev", "text": "the netherite monstrosity", "find": "netherite monstrosity", "page": "creature", "accept": ["cataclysm:netherite_monstrosity"]}
+{"id": "ca-03", "mod": "cataclysm", "cat": "misspelt", "split": "dev", "text": "the leviathon", "find": "leviathon", "page": "creature", "accept": ["cataclysm:the_leviathan"]}
+{"id": "ca-04", "mod": "cataclysm", "cat": "partial", "split": "dev", "text": "four deeplings", "find": "deeplings", "page": "creature", "accept": ["cataclysm:deepling"]}
+{"id": "ca-05", "mod": "cataclysm", "cat": "qualifier", "split": "dev", "text": "a cataclysm golem", "find": "cataclysm golem", "page": "creature", "accept": ["cataclysm:ender_golem", "cataclysm:coral_golem"]}
+{"id": "ca-06", "mod": "dungeons_mobs", "cat": "collision", "split": "dev", "text": "an illusioner", "find": "illusioner", "page": "creature", "accept": ["minecraft:illusioner", "dungeons_mobs:illusioner"]}
+{"id": "ca-07", "mod": "cataclysm", "cat": "fit_rule", "split": "dev", "text": "when an amethyst crab spawns it glows", "find": "amethyst crab", "page": "rule", "accept": ["cataclysm:amethyst_crab"]}
+{"id": "ca-08", "mod": "cataclysm", "cat": "fit_event", "split": "dev", "text": "a crowd of koboletons", "find": "koboleton", "page": "event", "accept": ["cataclysm:koboleton"]}
+{"id": "ca-09", "mod": "cataclysm", "cat": "fit_supplies", "split": "dev", "text": "give me 5 ignitium ingots", "find": "ignitium ingot", "page": "supplies", "accept": ["cataclysm:ignitium_ingot"]}
+{"id": "ca-10", "mod": "cataclysm", "cat": "fit_item", "split": "dev", "text": "the incinerator but it freezes things", "find": "incinerator", "page": "item", "accept": ["cataclysm:the_incinerator"]}
+{"id": "ca-11", "mod": "cataclysm", "cat": "fit_turn", "split": "dev", "text": "a hoe that turns sand into polished sandstone", "find": "polished sandstone", "page": "turn", "accept": ["cataclysm:polished_sandstone"]}
+{"id": "ca-12", "mod": "cataclysm", "cat": "out", "split": "dev", "text": "a robot dinosaur from cataclysm", "find": "robot dinosaur", "page": "creature", "accept": []}
+{"id": "dm-01", "mod": "dungeons_mobs", "cat": "exact", "split": "dev", "text": "a necromancer", "find": "necromancer", "page": "creature", "accept": ["dungeons_mobs:necromancer"]}
+{"id": "dm-02", "mod": "dungeons_mobs", "cat": "exact", "split": "dev", "text": "an iceologer", "find": "iceologer", "page": "creature", "accept": ["dungeons_mobs:iceologer"]}
+{"id": "dm-03", "mod": "dungeons_mobs", "cat": "misspelt", "split": "dev", "text": "a windcaler", "find": "windcaler", "page": "creature", "accept": ["dungeons_mobs:windcaller"]}
+{"id": "dm-04", "mod": "dungeons_mobs", "cat": "partial", "split": "dev", "text": "jungle zombies", "find": "jungle zombies", "page": "creature", "accept": ["dungeons_mobs:jungle_zombie"]}
+{"id": "dm-05", "mod": "dungeons_mobs", "cat": "qualifier", "split": "dev", "text": "a dungeons mobs wraith", "find": "dungeons mobs wraith", "page": "creature", "accept": ["dungeons_mobs:wraith"]}
+{"id": "dm-06", "mod": "dungeons_mobs", "cat": "collision", "split": "dev", "text": "a mage", "find": "mage", "page": "creature", "accept": ["dungeons_mobs:mage", "dungeons_mobs:mage_clone"]}
+{"id": "dm-07", "mod": "dungeons_mobs", "cat": "collision", "split": "dev", "text": "a geomancer staff", "find": "geomancer staff", "page": "supplies", "accept": ["dungeons_mobs:geomancer_staff", "mowziesmobs:sculptor_staff"]}
+{"id": "dm-08", "mod": "dungeons_mobs", "cat": "fit_rule", "split": "dev", "text": "when a frozen zombie spawns it gets a hat", "find": "frozen zombie", "page": "rule", "accept": ["dungeons_mobs:frozen_zombie"]}
+{"id": "dm-09", "mod": "dungeons_mobs", "cat": "fit_event", "split": "dev", "text": "a stampede of icy creepers", "find": "icy creeper", "page": "event", "accept": ["dungeons_mobs:icy_creeper"]}
+{"id": "dm-10", "mod": "dungeons_mobs", "cat": "fit_supplies", "split": "dev", "text": "give me a chef hat", "find": "chef hat", "page": "supplies", "accept": ["dungeons_mobs:chef_helmet"]}
+{"id": "dm-11", "mod": "dungeons_mobs", "cat": "fit_item", "split": "dev", "text": "a windcaller staff that teleports me", "find": "windcaller staff", "page": "item", "accept": ["dungeons_mobs:windcaller_staff"]}
+{"id": "dm-12", "mod": "dungeons_mobs", "cat": "out", "split": "dev", "text": "a dungeons boss made of slime", "find": "slime boss", "page": "creature", "accept": []}
+{"id": "mm-01", "mod": "mowziesmobs", "cat": "exact", "split": "dev", "text": "a ferrous wroughtnaut", "find": "ferrous wroughtnaut", "page": "creature", "accept": ["mowziesmobs:ferrous_wroughtnaut"]}
+{"id": "mm-02", "mod": "mowziesmobs", "cat": "exact", "split": "dev", "text": "a frostmaw", "find": "frostmaw", "page": "creature", "accept": ["mowziesmobs:frostmaw"]}
+{"id": "mm-03", "mod": "mowziesmobs", "cat": "misspelt", "split": "dev", "text": "a foliath", "find": "foliath", "page": "creature", "accept": ["mowziesmobs:foliaath"]}
+{"id": "mm-04", "mod": "mowziesmobs", "cat": "partial", "split": "dev", "text": "five grottols", "find": "grottols", "page": "creature", "accept": ["mowziesmobs:grottol"]}
+{"id": "mm-05", "mod": "mowziesmobs", "cat": "qualifier", "split": "dev", "text": "a mowzie's mobs naga", "find": "mowzies naga", "page": "creature", "accept": ["mowziesmobs:naga"]}
+{"id": "mm-06", "mod": "mowziesmobs", "cat": "collision", "split": "dev", "text": "an umvuthana", "find": "umvuthana", "page": "creature", "accept": ["mowziesmobs:umvuthana", "mowziesmobs:umvuthana_follower_raptor", "mowziesmobs:umvuthana_follower_player"]}
+{"id": "mm-07", "mod": "mowziesmobs", "cat": "crossmod", "split": "dev", "text": "a lantern creature", "find": "lantern", "page": "creature", "accept": ["mowziesmobs:lantern"]}
+{"id": "mm-08", "mod": "mowziesmobs", "cat": "partial", "split": "dev", "text": "a wroughtnaut", "find": "wroughtnaut", "page": "creature", "accept": ["mowziesmobs:ferrous_wroughtnaut"]}
+{"id": "mm-09", "mod": "mowziesmobs", "cat": "fit_rule", "split": "dev", "text": "when a bluff spawns it sparkles", "find": "bluff", "page": "rule", "accept": ["mowziesmobs:bluff"]}
+{"id": "mm-10", "mod": "mowziesmobs", "cat": "fit_event", "split": "dev", "text": "a herd of grottols", "find": "grottol", "page": "event", "accept": ["mowziesmobs:grottol"]}
+{"id": "mm-11", "mod": "mowziesmobs", "cat": "fit_supplies", "split": "dev", "text": "a naga fang", "find": "naga fang", "page": "supplies", "accept": ["mowziesmobs:naga_fang"]}
+{"id": "mm-12", "mod": "mowziesmobs", "cat": "fit_item", "split": "dev", "text": "an earthrend gauntlet that flings mobs", "find": "earthrend gauntlet", "page": "item", "accept": ["mowziesmobs:earthrend_gauntlet"]}
+{"id": "mu-01", "mod": "themutantmobsmod", "cat": "exact", "split": "dev", "text": "a mutant warden", "find": "mutant warden", "page": "creature", "accept": ["themutantmobsmod:mutant_warden"]}
+{"id": "mu-02", "mod": "themutantmobsmod", "cat": "exact", "split": "dev", "text": "a mutant iron golem", "find": "mutant iron golem", "page": "creature", "accept": ["themutantmobsmod:mutant_iron_golem"]}
+{"id": "mu-03", "mod": "themutantmobsmod", "cat": "misspelt", "split": "dev", "text": "a mutant gast", "find": "mutant gast", "page": "creature", "accept": ["themutantmobsmod:mutant_ghast"]}
+{"id": "mu-04", "mod": "themutantmobsmod", "cat": "partial", "split": "dev", "text": "two mutant ravagers", "find": "mutant ravagers", "page": "creature", "accept": ["themutantmobsmod:mutant_ravager"]}
+{"id": "mu-05", "mod": "themutantmobsmod", "cat": "qualifier", "split": "dev", "text": "the mutant mobs mod ender dragon", "find": "mutant mobs ender dragon", "page": "creature", "accept": ["themutantmobsmod:mutantenderdragon"]}
+{"id": "mu-06", "mod": "themutantmobsmod", "cat": "collision", "split": "dev", "text": "a mutant drowned", "find": "mutant drowned", "page": "creature", "accept": ["themutantmobsmod:mutant_drowned", "themutantmobsmod:mutant_drowned_1", "themutantmobsmod:mutant_drowned_2", "themutantmobsmod:mutant_drowned_3"]}
+{"id": "mu-07", "mod": "themutantmobsmod", "cat": "exact", "split": "dev", "text": "an iron golem helicopter", "find": "iron golem helicopter", "page": "creature", "accept": ["themutantmobsmod:iron_golem_helicopter"]}
+{"id": "mu-08", "mod": "themutantmobsmod", "cat": "fit_rule", "split": "dev", "text": "when a mutant stray spawns it gets tiny", "find": "mutant stray", "page": "rule", "accept": ["themutantmobsmod:mutantstray"]}
+{"id": "mu-09", "mod": "themutantmobsmod", "cat": "fit_event", "split": "dev", "text": "make it rain mutant striders", "find": "mutant strider", "page": "event", "accept": ["themutantmobsmod:mutant_strider"]}
+{"id": "mu-10", "mod": "themutantmobsmod", "cat": "fit_supplies", "split": "dev", "text": "give me a hunter gun", "find": "hunter gun", "page": "supplies", "accept": ["themutantmobsmod:hunter_gun"]}
+{"id": "mu-11", "mod": "themutantmobsmod", "cat": "fit_item", "split": "dev", "text": "a hunter gun that shoots lightning", "find": "hunter gun", "page": "item", "accept": ["themutantmobsmod:hunter_gun"]}
+{"id": "mu-12", "mod": "themutantmobsmod", "cat": "out", "split": "dev", "text": "a mutant chicken", "find": "mutant chicken", "page": "creature", "accept": []}
+{"id": "ws-01", "mod": "witherstormmod", "cat": "exact", "split": "dev", "text": "a wither storm", "find": "wither storm", "page": "creature", "accept": ["witherstormmod:wither_storm"]}
+{"id": "ws-02", "mod": "witherstormmod", "cat": "exact", "split": "dev", "text": "a sickened cow", "find": "sickened cow", "page": "creature", "accept": ["witherstormmod:sickened_cow"]}
+{"id": "ws-03", "mod": "witherstormmod", "cat": "misspelt", "split": "dev", "text": "a sickend zombie", "find": "sickend zombie", "page": "creature", "accept": ["witherstormmod:sickened_zombie"]}
+{"id": "ws-04", "mod": "witherstormmod", "cat": "partial", "split": "dev", "text": "six sickened chickens", "find": "sickened chickens", "page": "creature", "accept": ["witherstormmod:sickened_chicken"]}
+{"id": "ws-05", "mod": "witherstormmod", "cat": "qualifier", "split": "dev", "text": "a wither storm mod symbiont", "find": "wither storm symbiont", "page": "creature", "accept": ["witherstormmod:withered_symbiont"]}
+{"id": "ws-06", "mod": "witherstormmod", "cat": "collision", "split": "dev", "text": "give me a formidibomb", "find": "formidibomb", "page": "supplies", "accept": ["witherstormmod:formidibomb"]}
+{"id": "ws-07", "mod": "witherstormmod", "cat": "fit_rule", "split": "dev", "text": "when a sickened creeper spawns it glows", "find": "sickened creeper", "page": "rule", "accept": ["witherstormmod:sickened_creeper"]}
+{"id": "ws-08", "mod": "witherstormmod", "cat": "fit_event", "split": "dev", "text": "make it rain sickened bees", "find": "sickened bee", "page": "event", "accept": ["witherstormmod:sickened_bee"]}
+{"id": "ws-09", "mod": "witherstormmod", "cat": "fit_supplies", "split": "dev", "text": "give me 64 tainted planks", "find": "tainted planks", "page": "supplies", "accept": ["witherstormmod:tainted_planks"]}
+{"id": "ws-10", "mod": "witherstormmod", "cat": "fit_item", "split": "dev", "text": "a command block sword that shoots fire", "find": "command block sword", "page": "item", "accept": ["witherstormmod:command_block_sword"]}
+{"id": "ws-11", "mod": "witherstormmod", "cat": "fit_turn", "split": "dev", "text": "an axe that turns logs into tainted logs", "find": "tainted log", "page": "turn", "accept": ["witherstormmod:tainted_log"]}
+{"id": "ws-12", "mod": "witherstormmod", "cat": "out", "split": "dev", "text": "a sickened dragon", "find": "sickened dragon", "page": "creature", "accept": []}
+{"id": "ch-01", "mod": "chargedmobs", "cat": "descriptive", "split": "dev", "text": "a charged zombie", "find": "zombie", "page": "creature", "accept": ["minecraft:zombie"]}
+{"id": "ch-02", "mod": "chargedmobs", "cat": "descriptive", "split": "dev", "text": "a charged skeleton", "find": "skeleton", "page": "creature", "accept": ["minecraft:skeleton"]}
+{"id": "ch-03", "mod": "chargedmobs", "cat": "descriptive", "split": "dev", "text": "when a charged creeper spawns it glows", "find": "creeper", "page": "rule", "accept": ["minecraft:creeper"]}
+{"id": "ch-04", "mod": "chargedmobs", "cat": "descriptive", "split": "dev", "text": "a charged spider", "find": "spider", "page": "creature", "accept": ["minecraft:spider"]}
+{"id": "ch-05", "mod": "chargedmobs", "cat": "descriptive", "split": "dev", "text": "make it rain charged slimes", "find": "slime", "page": "event", "accept": ["minecraft:slime"]}
+{"id": "ch-06", "mod": "chargedmobs", "cat": "out", "split": "dev", "text": "a charged mob from the charged mobs mod", "find": "charged mob", "page": "creature", "accept": []}

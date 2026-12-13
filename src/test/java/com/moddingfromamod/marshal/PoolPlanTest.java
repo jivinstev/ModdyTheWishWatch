@@ -269,7 +269,7 @@ class PoolPlanTest {
 
     @Test
     void anUnstoppableWorkerIsNotChosenButStillCountsAsTheSpare() {
-        // No CLI session id: `claude stop` cannot name it, so retiring it from the queue would leave
+        // No CLI session id: the pool cannot stop it by id, so retiring it from the queue would leave
         // it listening and never hearing.
         assertEquals("wish-granter-1", shrink(parked("wish-granter-1", 0),
                 new PoolPlan.Worker("wish-granter-2", 0L, 0L, true, false, false)));

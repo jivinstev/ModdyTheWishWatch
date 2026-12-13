@@ -113,7 +113,7 @@ public final class MakeFactsLookup {
                 var design = server == null ? null : com.moddingfromamod.event.design.EventDesigns.get(server, id);
                 yield design == null ? null : design.toJson();
             }
-            case RULE, SUPPLIES -> null;
+            case RULE, SUPPLIES, GO_TO -> null;
         };
     }
 

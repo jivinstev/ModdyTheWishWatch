@@ -74,15 +74,21 @@ class BuiltInRules(unittest.TestCase):
         self.assertEqual(self.cats("bob@parents.example and noreply@anthropic.com and x@example.com"), [])
 
     def test_an_email_in_a_licence_notice_is_attribution(self):
-        self.assertEqual(self.cats("Copyright (c) Kevin <kevina" + "@users.sourceforge.net>", "words.NOTICE.txt"), [])
-        self.assertEqual(self.cats("Copyright (c) Kevin <kevina" + "@users.sourceforge.net>", "third_party/scowl.LICENSE.txt"), [])
-        self.assertEqual(self.cats("Copyright (c) Kevin <kevina" + "@users.sourceforge.net>", "third_partyish/notes.txt"), ["email"])
+        self.assertEqual(self.cats("Copyright (c) Kevin <kevina" + "@users.sourceforge.net>", "words.NOTICE.txt"), [])  # licence-scan: allow a made-up notice the leak scan is tested on
+        self.assertEqual(self.cats("Copyright (c) Kevin <kevina" + "@users.sourceforge.net>", "third_party/scowl.LICENSE.txt"), [])  # licence-scan: allow a made-up notice the leak scan is tested on
+        self.assertEqual(self.cats("Copyright (c) Kevin <kevina" + "@users.sourceforge.net>", "third_partyish/notes.txt"), ["email"])  # licence-scan: allow a made-up notice the leak scan is tested on
 
     def test_a_routable_ip_is_found_and_a_private_or_version_one_is_not(self):
         self.assertEqual(self.cats("door at " + IP + " today"), ["ip"])
         for benign in ("127.0.0.1", "10.0.0.4", "192.168.1.20", "1.2.3.4", "198.51.100.3", "100.64.0.1",
                        "neoforge 21.8.57", "version 1.21.8.0.1"):
             self.assertEqual(self.cats(benign), [], benign)
+        v4 = ".".join(["26", "1", "2", "130"])   # a NeoForge 26.x version: four parts, built so this file is no hit
+        for version in ("Port CI isle (NeoForge " + v4 + " (Minecraft 26.1.2))", "net.neoforged:neoforge:" + v4,
+                        "neoforge_version=" + v4, "Version: " + v4):
+            self.assertEqual(self.cats(version), [], version)
+        self.assertEqual(self.cats("the house at " + IP + ", NeoForge " + v4), ["ip"])   # only the version is spared
+        self.assertEqual(self.cats("seen at " + v4), ["ip"])                            # unnamed, it is an address
 
     def test_a_bucket_url_is_found_and_a_placeholder_is_not(self):
         self.assertEqual(self.cats("gsutil cp x " + BUCKET + "/x"), ["bucket"])

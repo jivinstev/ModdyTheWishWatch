@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import java.util.List;
@@ -64,7 +65,7 @@ public class ReferentByAgentGameTest {
         // IS a Builder id suffix (`_` and six hex digits, ChildSubject.words) and the bar rightly says "your
         // gt ref tower" — red in three full runs at 104865, 106230 and 123160, green on a fresh world. The
         // letter keeps the id unique without ever looking like a suffix.
-        String id = "gt_ref_tower_t" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_ref_tower_t");
         String name = id.replace('_', ' ');
         BuildRegistry.put(server, new BuildPlan(id, id, List.of(
                 new BuildShape(BuildShape.Kind.BOX, 0, 0, 0, 2, 2, 2, "minecraft:stone", false))));
@@ -83,7 +84,7 @@ public class ReferentByAgentGameTest {
         List<String> atSubmit = MockPlayerNetwork.chat(child);
         WishRun run = wish == null ? null : Marshal.global().run(wish.id());
         String note = wish == null ? "" : wish.result();
-        String worker = "gt-referent-" + helper.getLevel().getGameTime();
+        String worker = TestIds.id("gt-referent-");
         if (wish != null) {
             Marshal.global().assign(worker, wish.id());
         }
@@ -157,7 +158,7 @@ public class ReferentByAgentGameTest {
                     }
                     com.moddingfromamod.agent.WishQueue.global().clear();
                     WishTopic.forget(child.getUUID());
-                    SafetyGrader.transportForTest(null);
+                    SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
                     MockPlayerNetwork.remove(child);
                 }
             }

@@ -2,6 +2,7 @@ package com.moddingfromamod.wishbuilder;
 
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import com.moddingfromamod.ui.MenuKit;
@@ -88,11 +89,8 @@ public final class BuilderMenusGameTest {
         // D3: the menus make the THING here; the wish card needs a camera a GameTest has not got, and waiting
         // for one was ~85 of this test's 94 s. The pillar's rise is BuilderMakeGameTest's.
         BuilderMake.takeCard = false;
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
         MockPlayerNetwork.afterTest(helper, () -> {
             BuilderMake.takeCard = true;
-            BuilderMake.riseMillis = rise;
             if (before == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {
@@ -100,6 +98,7 @@ public final class BuilderMenusGameTest {
             }
         });
         ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtmenus");
+        NoRiseForTest.forPlayer(helper, child);
         BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
         child.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, child);
@@ -114,7 +113,8 @@ public final class BuilderMenusGameTest {
         BuilderFlow flow = BuilderMenus.flowOf(child);
         helper.assertTrue(flow != null && flow.step() == BuilderFlow.Step.TUNE,
                 Component.literal("Next opens the tune dialog: " + (flow == null ? "no flow" : flow.step())));
-        // What the dialog's Make sends, as the client runs it: size count scheme (Moddy names it). A trailing word, as
+        // What the dialog's Make sends, as the client runs it: size, colours, how fast, how strong (#103: How strong took
+        // How many's place on a creature's dialog; Moddy names it). A trailing word, as
         // a dialog from before names were Moddy's sent, is not read.
         // the newest wish id, not the size: the book keeps 500, so at the cap a new wish leaves the size alone
         var newest0 = WishBook.get(helper.getLevel().getServer()).recent(1);
@@ -122,7 +122,7 @@ public final class BuilderMenusGameTest {
         int ran;
         try {
             ran = helper.getLevel().getServer().getCommands().getDispatcher().execute(
-                    "moddy builder make " + flow.token + " 3 1 ocean Glowy", child.createCommandSourceStack());
+                    "moddy builder make " + flow.token + " 3 ocean 2 2 Glowy", child.createCommandSourceStack());
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             helper.fail(Component.literal("the Make command did not parse: " + e.getMessage()));
             return;
@@ -132,7 +132,7 @@ public final class BuilderMenusGameTest {
         int refused = 0;
         try {
             refused = helper.getLevel().getServer().getCommands().getDispatcher().execute(
-                    "moddy builder make " + flow.token + " 3 1 ocean Glowy", child.createCommandSourceStack());
+                    "moddy builder make " + flow.token + " 3 ocean 2 2 Glowy", child.createCommandSourceStack());
         } catch (Exception e) {
             refused = 0;
         }

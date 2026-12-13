@@ -70,8 +70,8 @@ public final class AgentContext {
      * same name ({@code -n <name>}) into its transcript as an {@code agent-name} record, so
      * {@code tools/wish-cost.py} can charge each model turn to the wish its own worker held. The
      * MCP session id cannot do that job — it changes on a re-initialise, and the transcript never
-     * sees it — and a pinned transcript id cannot either: {@code --bg} ignores
-     * {@code --session-id}.
+     * sees it. (A Claude Code worker's transcript is also named by the {@code --session-id} the pool chose, since
+     * #353; a Muse Code worker has no such id, so the name stays the key.)
      */
     private static final ThreadLocal<String> WORKER_NAME = new ThreadLocal<>();
 

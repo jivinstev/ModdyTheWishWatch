@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -88,7 +89,7 @@ public final class CakeBitesGameTest {
         JsonObject props = new JsonObject();
         props.addProperty(ItemProperties.CAKE_BITES_KEY, 4);
         JsonObject o = new JsonObject();
-        o.addProperty("name", "Cake Fork " + helper.getLevel().getGameTime());
+        o.addProperty("name", TestIds.id("Cake Fork "));
         o.addProperty("icon", "wand");
         o.addProperty("colour", "#C0C0C0");
         o.addProperty("shape", "plain");

@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -30,13 +31,13 @@ public final class RealItemHintGameTest {
 
     @GameTest(template = "empty_test", batch = "realitemhint", timeoutTicks = 100)
     public static void aMadeItemNamedLikeARealOneIsSentToTheRealOne(GameTestHelper helper) {
-        String name = "Egg Bow " + helper.getLevel().getGameTime();
+        String name = TestIds.id("Egg Bow ");
         ToolResult r = new MakeItemTool().call(egg(name));
         helper.assertTrue(r.isError() && r.text().contains("minecraft:bow"),
                 Component.literal("a made '" + name + "' was minted rather than sent to the real bow: " + r.text()));
         helper.assertTrue(ItemSpecStore.find(name) == null, Component.literal("the refused design was stored anyway"));
 
-        String looks = "Toy Bow " + helper.getLevel().getGameTime();
+        String looks = TestIds.id("Toy Bow ");
         JsonObject o = egg(looks);
         o.addProperty("only_looks_like", true);
         ToolResult ok = new MakeItemTool().call(o);

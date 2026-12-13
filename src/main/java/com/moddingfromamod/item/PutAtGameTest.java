@@ -71,6 +71,11 @@ public class PutAtGameTest {
         AutoSpotsGameTest.standOnPlatform(level, anchor, plan);
         BuildSpot in = BuildSpots.spot(plan, "inside", 0, 0);
         BlockPos inside = anchor.offset(in.dx(), in.dy(), in.dz());
+        // However the test ends (a failure or a timeout skips the clean-up below), nothing stays in the sky.
+        MockPlayerNetwork.afterTest(helper, () -> {
+            level.setBlockAndUpdate(inside.east(), Blocks.AIR.defaultBlockState());
+            AutoSpotsGameTest.clearPlatform(level, anchor, plan);
+        });
         long t = level.getGameTime();
         AtomicReference<ToolResult> placed = new AtomicReference<>(), kept = new AtomicReference<>();
         // A bound wish, as the agent's make_item always has: with nobody in the loop, a wishspot is a

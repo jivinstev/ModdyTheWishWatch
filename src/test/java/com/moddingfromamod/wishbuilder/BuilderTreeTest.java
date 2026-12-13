@@ -45,7 +45,7 @@ class BuilderTreeTest {
         assertEquals(json, again, "two walks of the same menus must export the same tree");
         Files.createDirectories(EXPORT.getParent());
         Files.writeString(EXPORT, json, StandardCharsets.UTF_8);
-        assertEquals(10, TREE.kinds().size(), "the reviewed Builder offers all ten kinds (#2182: supplies)");
+        assertEquals(11, TREE.kinds().size(), "the reviewed Builder offers all eleven kinds (#2182: supplies; go_to)");
     }
 
     @Test
@@ -305,6 +305,20 @@ class BuilderTreeTest {
                 assertEquals(shown, inTree, "supplies: the supplies its pages show");
                 continue;
             }
+            if (k.id().equals("go_to")) {
+                // the go-to kind opens on where to go, the place form's "from" slot.
+                assertEquals(BuilderFlow.Step.GO_WHERE, f.step());
+                Set<String> places = new TreeSet<>();
+                // "My things" and "Players" are the page's own controls (worked out when it opens), no place
+                f.page().tiles().stream().filter(t -> !t.id().equals(BuilderGoTo.MINE_ID) && !t.id().equals(BuilderGoTo.PLAYERS_ID)
+                                && !t.id().equals(BuilderGoTo.CREATURES_ID))
+                        .forEach(t -> places.add(t.id()));
+                Set<String> inTree = new TreeSet<>();
+                k.form("place").slot("from").entries().forEach(e -> inTree.add(e.id()));
+                assertEquals(places, inTree, "go_to: the places its page shows");
+                assertNull(k.form("ready"), "go_to: no ready-mades");
+                continue;
+            }
             if (k.id().equals("magic_block")) {
                 // the magic-block kind opens on what it is made of, the composed form's "material" slot.
                 assertEquals(BuilderFlow.Step.BLOCK_LOOK, f.step());
@@ -320,7 +334,9 @@ class BuilderTreeTest {
                 // the item kind opens on its stock items, which are the made-up form's "shape" slot.
                 assertEquals(BuilderFlow.Step.SHAPE, f.step());
                 Set<String> stock = new TreeSet<>();
-                f.page().tiles().stream().filter(t -> !t.id().equals(BuilderLooks.MORE_ID)).forEach(t -> stock.add(t.id()));   //: More looks… is no stock item
+                // More looks…, Any Minecraft item… and 🔍 Find are the page's own controls, no stock item (#234, #239)
+                f.page().tiles().stream().filter(t -> !t.id().equals(BuilderLooks.MORE_ID) && !t.id().equals(ItemBases.ANY_ID)
+                        && !t.id().equals(BuilderFind.TILE_ID)).forEach(t -> stock.add(t.id()));
                 Set<String> inTree = new TreeSet<>();
                 k.form("made_up").slot("shape").entries().forEach(e -> inTree.add(e.id()));
                 assertEquals(stock, inTree, "item: the stock items its page shows");
@@ -330,7 +346,7 @@ class BuilderTreeTest {
             Set<String> shown = new TreeSet<>();
             for (int p = 0; p < f.fromPages(); p++) {
                 for (PickPage.Tile t : f.page().tiles()) {
-                    if (!t.id().equals(BuilderFlow.MAKE_UP_ID)) {
+                    if (!t.id().equals(BuilderFlow.MAKE_UP_ID) && !t.id().equals(BuilderInWorld.TILE_ID)) {   // #452: a page control
                         shown.add(t.id());
                     }
                 }

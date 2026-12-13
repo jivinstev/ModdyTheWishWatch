@@ -226,6 +226,22 @@ public final class ApplyEffectTool implements McpTool {
             }
         }
 
+        // "fights" (#445): whom it goes for, as a selector filter, and the child's words for it; never a player, and
+        // never on a creature that has no attack (it would stand there, and the child would be told it fights).
+        String foeWords = null;
+        if ("fights".equals(effect)) {
+            com.moddingfromamod.datapack.FightFoes.Foes foes = fightFoes(params.remove("FIGHTS"));
+            if (!foes.ok()) {
+                return ToolResult.error(foes.refusal());
+            }
+            String unarmed = com.moddingfromamod.mob.Fighters.cannotFight(selectorTag);
+            if (unarmed != null) {
+                return ToolResult.error(unarmed);
+            }
+            params.put("FOES", foes.clause());
+            foeWords = foes.words();
+        }
+
         // TARGET on an effect that runs its command AS THE CREATURE (periodic, proximity, on_death…):
         // there is no victim list to narrow, and "has no parameter 'TARGET'" sent Spark round three
         // more times with a command that hurt nothing (chunk 2). Say what does take it.
@@ -293,8 +309,7 @@ public final class ApplyEffectTool implements McpTool {
         com.moddingfromamod.datapack.ReadyMadeSkeleton.Skeleton skeleton;
         try {
             source = catalogue.render(effect, params);
-            // Its precompiled pack's key: a ready-made the store holds is built with no compiler, so no
-            // player needs Python for a Builder or Apprentice power.
+            // Its precompiled pack's key: a ready-made the store holds is built without compiling it.
             skeleton = catalogue.skeleton(effect, params);
         } catch (IllegalArgumentException e) {
             // Straight back to the agent, which can correct itself: this is the misspelled- or
@@ -304,7 +319,7 @@ public final class ApplyEffectTool implements McpTool {
         long renderedMs = (System.nanoTime() - t0) / 1_000_000;
 
         if (!CbScriptCompiler.available() && !com.moddingfromamod.datapack.PrecompiledPacks.covers(DatapackForge.dialect(skeleton))) {
-            return ToolResult.error("no CBScript compiler is available (it needs Python 3), and this ready-made "
+            return ToolResult.error("the CBScript compiler is turned off here (a test), and this ready-made "
                     + "effect is not one of the precompiled ones, so it cannot be built here.");
         }
         try {
@@ -335,8 +350,9 @@ public final class ApplyEffectTool implements McpTool {
             if (spoken == null) {
                 spoken = catalogue.get(effect);
             }
+            String childWhen = foeWords == null ? spoken.childWhen() : spoken.childWhen().replace("its foes", foeWords);
             com.moddingfromamod.wish.BuiltAbility.record(
-                    triggerId, com.moddingfromamod.wish.ChildSubject.say(spoken.childWhen(), tag,
+                    triggerId, com.moddingfromamod.wish.ChildSubject.say(childWhen, tag,
                             ApplyEffectTool::speciesName), tag);
 
             // LOAD IT. Compiling is not giving: until the pack is activated and the server reloads,
@@ -1088,6 +1104,47 @@ public final class ApplyEffectTool implements McpTool {
      * A species id → the name the child knows it by, or null. The child-facing sentence
      * names the creature with this; the TAG stays in the selectors, where a command needs it.
      */
+    /**
+     * A creature kind's id for a "fights" foe: the vanilla name first ({@link #mobId}), then a mod's creature by its
+     * name alone ({@code frostmaw} is {@code mowziesmobs:frostmaw}), and an id given in full only when the game has it.
+     * Null when this game has no such creature.
+     */
+    /**
+     * Whom a "fights" order goes for, read the one way for every tool that gives one ({@code apply_effect}'s
+     * {@code FIGHTS}, {@code modify_mob}'s {@code fights}): a kind of creature, one of his wished creatures, or monsters;
+     * never a player ({@link com.moddingfromamod.datapack.FightFoes}).
+     */
+    public static com.moddingfromamod.datapack.FightFoes.Foes fightFoes(String words) {
+        return com.moddingfromamod.datapack.FightFoes.of(words, ApplyEffectTool::fightMobId,
+                w -> WorldTags.wornSomewhere(WishMobTags.forSpecies(w))
+                        || com.moddingfromamod.species.SpeciesRegistry.get(w) != null
+                        ? java.util.Objects.requireNonNullElse(speciesName(w), w) : null,
+                WishMobTags::forSpecies);
+    }
+
+    public static String fightMobId(String word) {
+        String w = word.trim().toLowerCase(java.util.Locale.ROOT).replace(' ', '_');
+        if (!registryAvailable()) {
+            return mobId(word);
+        }
+        if (w.contains(":")) {
+            return entityExists(w) ? w : null;
+        }
+        String vanilla = mobId(word);
+        if (vanilla != null) {
+            return vanilla;
+        }
+        java.util.List<String> paths = candidates(w);
+        String found = null;
+        for (net.minecraft.resources.ResourceLocation rl
+                : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.keySet()) {
+            if (paths.contains(rl.getPath()) && (found == null || rl.toString().compareTo(found) < 0)) {
+                found = rl.toString();
+            }
+        }
+        return found;
+    }
+
     public static String speciesName(String id) {
         com.moddingfromamod.species.Species sp = com.moddingfromamod.species.SpeciesRegistry.get(id);
         return sp == null ? null : sp.name();

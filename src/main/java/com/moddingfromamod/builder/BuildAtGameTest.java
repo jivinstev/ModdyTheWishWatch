@@ -42,6 +42,14 @@ public class BuildAtGameTest {
         BuildPlan plan = AutoSpotsGameTest.plainHall(hall);
         BlockPos anchor = helper.absolutePos(new BlockPos(1, 1, 1)).offset(0, 135, 0);   // its own height over its own plot
         AutoSpotsGameTest.standOnPlatform(level, anchor, plan);
+        // However the test ends (a failure or a timeout skips the clean-up below), nothing stays in the sky.
+        MockPlayerNetwork.afterTest(helper, () -> {
+            Long sa = BuildRegistry.anchorOf(stable);
+            if (sa != null && BuildRegistry.get(stable) != null) {
+                Builder.clearBuild(level, BlockPos.of(sa), BuildRegistry.get(stable));
+            }
+            AutoSpotsGameTest.clearPlatform(level, anchor, plan);
+        });
         Wish wish = BuildSpotsGameTest.bind(level, mock, "a stable next to my hall and a flag on its wall",
                 "gt-build-at");
         AtomicReference<String> built = new AtomicReference<>(), painted = new AtomicReference<>();

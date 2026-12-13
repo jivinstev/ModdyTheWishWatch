@@ -542,6 +542,7 @@ public class WatchPinGameTest {
         ServerLevel level = helper.getLevel();
         var rule = level.getGameRules().getRule(GameRules.RULE_KEEPINVENTORY);
         boolean was = rule.get();
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         rule.set(keep, level.getServer());
         ServerPlayer p = MockPlayerNetwork.asSurvival(pinned(helper, name));
         p.getInventory().setItem(3, new ItemStack(Items.DIRT, 5));
@@ -624,10 +625,10 @@ public class WatchPinGameTest {
         MockPlayerNetwork.withoutChannels(p, () -> p.gameMode.useItem(p, p.level(),
                 p.getItemInHand(InteractionHand.MAIN_HAND), InteractionHand.MAIN_HAND));
         // (on by default, 2026-11-16): the click opens the text-first wish box; the CHEST the pin must leave
-        // alone is now "📚 My wishes", held open below.
+        // alone is the watch's chest (the knob's off arm), held open below.
         helper.assertTrue(com.moddingfromamod.wish.WishCompose.openedCount(p.getUUID()) > boxes,
                 Component.literal("right-clicking the pinned watch opened nothing"));
-        com.moddingfromamod.wish.WatchMenu.openLibrary(p);
+        com.moddingfromamod.wish.WatchMenu.open(p);
         long start = helper.getLevel().getGameTime();
         AtomicLong closed = new AtomicLong(-1);
         helper.succeedWhen(() -> {

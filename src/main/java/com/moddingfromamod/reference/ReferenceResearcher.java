@@ -457,7 +457,7 @@ public final class ReferenceResearcher {
             // NOTE what is ABSENT: no --mcp-config, so this process has no wish tools whatsoever,
             // and --tools narrows the BUILT-IN set to the two web tools (see below -- this is the
             // real boundary; --allowed-tools alone was not one).
-            ProcessBuilder pb = new ProcessBuilder(List.of(
+            ProcessBuilder pb = new ProcessBuilder(com.moddingfromamod.agent.WindowsArgs.forProcess(List.of(
                     cli, "-p", prompt(character),
                     // --tools, NOT just --allowed-tools. They are different things and the
                     // difference was a hole: --allowed-tools is a PERMISSION list, so all 38
@@ -487,12 +487,12 @@ public final class ReferenceResearcher {
                     // answer is taken the moment it is written rather than when the process
                     // exits ~3 s later. ResearcherStream keeps a plain-text reply working.
                     "--output-format", "stream-json", "--verbose",
-                    "--permission-mode", "dontAsk"));
+                    "--permission-mode", "dontAsk")));
             if (!com.moddingfromamod.config.HelperRoute.claudeEnv(step, pb.environment())) {
                 return null;                     // a key step with no key: the route's next step
             }
             pb.redirectErrorStream(true);
-            pb.redirectInput(new File("/dev/null"));
+            pb.redirectInput(com.moddingfromamod.agent.WindowsArgs.nullFile());
             // A clean cwd: started in the game's directory the CLI reads whatever CLAUDE.md is
             // lying around and invents a mission from it.
             Files.createDirectories(cacheDir);
@@ -973,9 +973,18 @@ public final class ReferenceResearcher {
 
     // ── cache ────────────────────────────────────────────────────────────────────────────────
 
-    private static String key(String character) {
-        return character.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_")
+    static String key(String character) {
+        String k = character.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_")
                 .replaceAll("^_|_$", "");
+        // The key is a cache file's name: a name with no ASCII letters ("ピカチュウ") came out empty, so every such
+        // character shared ".json"; a device name Windows keeps ("Con") was no file there; a long name ran past a file
+        // name's length. Those few take store/SafeFileName's name; every other key is the one it always was.
+        if (k.isEmpty()) {
+            return com.moddingfromamod.store.SafeFileName.of(character.trim().toLowerCase(Locale.ROOT));
+        }
+        return k.length() > com.moddingfromamod.store.SafeFileName.MAX
+                || com.moddingfromamod.store.SafeFileName.isWindowsReserved(k)
+                ? com.moddingfromamod.store.SafeFileName.of(k) : k;
     }
 
     private static ReferenceSpec readCache(String key) {

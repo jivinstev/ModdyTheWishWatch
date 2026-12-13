@@ -26,13 +26,13 @@ import java.util.regex.Pattern;
  *
  * <p>One typed wish, read against his things and the starters on his watch, says: an EDIT of one of his things (with the
  * Builder's own operators, read with the Builder's own words — {@link BuilderTree} entries' {@code words}, the same the
- * Apprentice reads, never a second vocabulary), a COPY (his thing or a starter), a COMMAND (undo / go / stop) or NEW;
+ * Apprentice reads, never a second vocabulary), a COPY (his thing or a starter), a COMMAND (undo / go / back / stop) or NEW;
  * and how sure: SURE (act on it), CLOSE (offer it), NOTHING (the wish goes on as typed). An edit is SURE only when the
  * thing is certain and every content word is read as an operator that fits that kind of thing: one word it cannot read
  * makes it NOTHING, the whole wish goes to the Magician, never half of it. Misspellings are read with the Apprentice's
  * own typo rules.
  *
- * <p>Pure: no Minecraft. Measured on the sealed test (corpus/rewish/README.md): 202/202 SURE right.
+ * <p>Pure: no Minecraft. Measured on the maintainers' sealed test: 202/202 SURE right.
  */
 public final class RewishReader {
 
@@ -74,6 +74,10 @@ public final class RewishReader {
             "want", "put", "add");
     static final Set<String> NEW_CUES = set("new", "like", "build", "summon", "spawn", "create");
     static final List<List<String>> UNDO = phrases("undo", "take it back", "take that back", "go back", "undo that", "never mind");
+    /** "Take me back": back to where he was before Moddy moved him ({@code /moddy back}). */
+    static final List<List<String>> BACK = phrases("take me back", "bring me back", "send me back");
+    /** What may follow it and still mean only that ("take me back to where I was", "...home please"). */
+    static final Set<String> BACK_REST = set("to", "where", "i", "was", "were", "before", "please", "again", "there");
     static final List<List<String>> GO = phrases("take me to", "where is", "wheres", "show me", "go to", "bring me to",
             "teleport me to", "tp me to", "find");
     static final Set<String> SIZE_UP = set("bigger", "biger", "larger", "taller", "huger", "giant", "huge", "gigantic",
@@ -84,29 +88,50 @@ public final class RewishReader {
     static final Set<String> SLOWER = set("slower", "slow");
     static final Set<String> STRONGER = set("stronger", "strong", "powerful", "powerfuller");
     static final Set<String> WEAKER = set("weaker", "weak");
-    static final Set<String> SLOTS = set("powers", "temper", "abilities", "parts", "scheme", "outside");
+    static final Set<String> SLOTS = set("powers", "temper", "abilities", "parts", "scheme", "outside", "roof", "windows",
+            BuilderFights.SLOT);
     static final Map<String, Set<String>> FITS = Map.ofEntries(Map.entry("powers", set("creature")),
             Map.entry("temper", set("creature")), Map.entry("abilities", set("creature")), Map.entry("parts", set("creature")),
             Map.entry("speed", set("creature")), Map.entry("size", set("creature", "building")),
-            Map.entry("scheme", set("creature", "item", "building")), Map.entry("outside", set("building")),
-            Map.entry("strength", set("item")), Map.entry("itemlook", set("item")), Map.entry("power", set("item")));
+            Map.entry("scheme", set("creature", "item", "building", "magic_block")), Map.entry("outside", set("building")),
+            Map.entry("strength", set("item", "creature", "machine", "magic_block")), Map.entry("itemlook", set("item")),
+            Map.entry("power", set("item", "magic_block")), Map.entry("roof", set("building")), Map.entry("windows", set("building")),
+            Map.entry("floors", set("building")), Map.entry(BuilderFights.SLOT, set("creature")), Map.entry("look", set("machine")), Map.entry("ingredient", set("machine")),
+            Map.entry("snack_powers", set("machine")), Map.entry("fill", set("machine")),
+            Map.entry("material", set("magic_block")), Map.entry("shape", set("item")));
     /**
-     * an item's own slots, read ONLY when every thing the wish names is an item: its LOOK and its POWER,
-     * from the Builder's item kind alone (a magic block also has a "power" slot, which this never reads).
+     * the slots a kind has of its own, read ONLY when every thing the wish names is of that kind, from that kind's own
+     * entries ("power" is an item's in one and a magic block's in the other: each reads its own).
      */
-    static final Set<String> ITEM_SLOTS = set("itemlook", "power");
+    static final Map<String, Set<String>> OWN_SLOTS = Map.of("item", set("itemlook", "power", "shape"),
+            "machine", set("look", "ingredient", "snack_powers", "fill"), "magic_block", set("material", "power"));
+    /** a slot of one choice: a word for it SETS it (a power that is a list, the snack's, adds). */
+    static final Set<String> ONE_CHOICE = set("itemlook", "power", "shape", "look", "ingredient", "fill", "material");
     static final String TURN_INTO = "itempower:" + BuilderTurnInto.POWER;
+    /** a drawn building's roof and windows: one of each, so a word for one SETS it. */
+    static final Set<String> SET_SLOTS = set("roof", "windows", BuilderFights.SLOT);   // #445: whom it fights is one
+    /**
+     * a drawn building's floors, said RELATIVE to what it has ("one more floor", "another storey"); a count ("3 floors")
+     * depends on how many it has now, which the words do not say, so it is never read (the wish goes on as typed).
+     */
+    static final Set<String> FLOOR_WORDS = set("floor", "floors", "storey", "storeys", "story", "stories", "level", "levels");
+    static final Set<String> FLOOR_UP = set("more", "another", "extra", "add");
+    static final Set<String> FLOOR_DOWN = set("fewer", "less", "lower");
+    /** a machine's ingredient, said with a verb of its own ("use sugar", "it takes milk"): read with the ingredient. */
+    static final Set<String> USE_WORDS = set("use", "uses", "using", "takes", "take");
     private static final Pattern TOKEN = Pattern.compile("[a-z0-9']+");
 
     private final Map<List<String>, List<Item>> vocab;
-    /** the vocabulary read for an item: {@link #vocab}'s item-fitting entries plus the item's look and power. */
-    private final Map<List<String>, List<Item>> itemVocab;
+    /** per kind with slots of its own ({@link #OWN_SLOTS}): {@link #vocab}'s entries that fit it plus its own slots. */
+    private final Map<String, Map<List<String>, List<Item>>> ownVocab = new LinkedHashMap<>();
     private final Map<String, String[][]> starterTerms;
 
     /** A reader over this world's Builder (its tree's words) and the starters' own terms (templates.json). */
     public RewishReader(BuilderTree tree) {
         this.vocab = vocabOf(tree);
-        this.itemVocab = itemVocabOf(tree, vocab);
+        for (String kind : List.of("item", "machine", "magic_block")) {
+            ownVocab.put(kind, ownVocabOf(tree, vocab, kind));
+        }
         this.starterTerms = loadStarterTerms();
     }
 
@@ -148,23 +173,23 @@ public final class RewishReader {
         return out;
     }
 
-    private static Map<List<String>, List<Item>> itemVocabOf(BuilderTree tree, Map<List<String>, List<Item>> base) {
+    private static Map<List<String>, List<Item>> ownVocabOf(BuilderTree tree, Map<List<String>, List<Item>> base, String kind) {
         Map<List<String>, List<Item>> out = new LinkedHashMap<>();
         base.forEach((ph, items) -> {
-            List<Item> fit = items.stream().filter(x -> FITS.getOrDefault(x.slot(), Set.of()).contains("item")).toList();
+            List<Item> fit = items.stream().filter(x -> FITS.getOrDefault(x.slot(), Set.of()).contains(kind)).toList();
             if (!fit.isEmpty()) {
                 out.put(ph, new ArrayList<>(fit));
             }
         });
-        // a word the reader already read for an item (a colour) keeps that reading: looks and powers only add
+        // a word the reader already read for it (a colour) keeps that reading: its own slots only add
         Set<List<String>> already = new java.util.HashSet<>(out.keySet());
         for (BuilderTree.Kind k : tree.kinds()) {
-            if (!k.id().equals("item")) {
+            if (!k.id().equals(kind)) {
                 continue;
             }
             for (BuilderTree.Form f : k.forms()) {
                 for (BuilderTree.Slot s : f.slots()) {
-                    if (!ITEM_SLOTS.contains(s.id())) {
+                    if (!OWN_SLOTS.get(kind).contains(s.id())) {
                         continue;
                     }
                     for (BuilderTree.Entry e : s.entries()) {
@@ -555,12 +580,49 @@ public final class RewishReader {
                 }
             }
             String w = toks.get(i);
+            if (hit != null && hit.slot().equals("shape") && !shapeCued(toks, i)) {
+                hit = null;   // "those boots that make me jump": a noun, never what to turn it into
+                hn = 0;
+            }
+            if (hit == null) {
+                int[] end = {0};
+                String foe = foundFoe(toks, i, read, end);   // #445: "fight the wither storm": any installed creature
+                if (foe != null) {
+                    ops.add(BuilderEdit.Op.set(BuilderFights.SLOT, foe));
+                    for (int j = i; j < end[0]; j++) {
+                        read.add(j);
+                    }
+                    i = end[0];
+                    continue;
+                }
+            }
             if (hit != null) {
                 ops.add(opOf(hit.slot(), hit.value()));
                 for (int j = i; j < i + hn; j++) {
                     read.add(j);
                 }
                 i += hn;
+                continue;
+            }
+            if (FLOOR_WORDS.contains(w) && i > 0 && !read.contains(i - 1)
+                    && (FLOOR_UP.contains(toks.get(i - 1)) || FLOOR_DOWN.contains(toks.get(i - 1)))) {
+                ops.add(BuilderEdit.Op.step("floors", FLOOR_UP.contains(toks.get(i - 1)) ? 1 : -1));
+                read.add(i - 1);
+                read.add(i);
+                if (i > 1 && set("one", "1", "a").contains(toks.get(i - 2)) && !read.contains(i - 2)) {
+                    read.add(i - 2);   // "one more floor"
+                }
+                i++;
+                continue;
+            }
+            if (w.equals("roof") && ops.stream().anyMatch(o -> o.slot().equals("roof"))) {
+                read.add(i);   // "a dome roof": the roof was named, "roof" says nothing more
+                i++;
+                continue;
+            }
+            if ((SIZE_UP.contains(w) || SIZE_DOWN.contains(w)) && describesNext(toks, i)) {
+                read.add(i);   // "the big house", "a tiny crown": it says which, or how big that is
+                i++;
                 continue;
             }
             if (SIZE_UP.contains(w) || SIZE_DOWN.contains(w)) {
@@ -577,6 +639,13 @@ public final class RewishReader {
             i++;
         }
         Set<String> filler = set("and", "also", "too", "please", "him", "her");
+        if (ops.stream().anyMatch(o -> o.slot().equals("ingredient"))) {
+            for (int j = 0; j < toks.size(); j++) {
+                if (USE_WORDS.contains(toks.get(j))) {
+                    read.add(j);   // "use sugar": what goes in it was named
+                }
+            }
+        }
         List<String> unread = new ArrayList<>();
         for (int j = 0; j < toks.size(); j++) {
             String t = toks.get(j);
@@ -587,8 +656,65 @@ public final class RewishReader {
         return new Ops(List.copyOf(new LinkedHashSet<>(ops)), unread);
     }
 
+    /** #445: the fight verbs a foe follows (Apprentice.FIGHT_VERBS). */
+    static final Set<String> FIGHT_VERBS = set("fights", "fight", "attacks", "attack", "battles", "hunts", "kills");
+
+    /**
+     * #445: {@code mob:<id>} when a fight verb at {@code i} is followed by an installed creature's exact name (a mod's
+     * boss too), never Moddy's own; {@code end[0]} is where it ends. The page's own foes are read by their words.
+     * tools/rewish_reader.py {@code found_foe}.
+     */
+    static String foundFoe(List<String> toks, int i, Set<Integer> read, int[] end) {
+        if (!FIGHT_VERBS.contains(toks.get(i))) {
+            return null;
+        }
+        int at = i + 1;
+        while (at < toks.size() && set("the", "a", "an").contains(toks.get(at))) {
+            at++;
+        }
+        com.moddingfromamod.content.ContentIndex ix;
+        try {
+            ix = com.moddingfromamod.content.Found.index();
+        } catch (RuntimeException | LinkageError e) {
+            return null;   // no game to ask (a unit test): only the page's own foes are read
+        }
+        for (int n = 3; n >= 1; n--) {
+            if (at + n > toks.size()) {
+                continue;
+            }
+            boolean free = true;
+            for (int j = at; j < at + n; j++) {
+                free &= !read.contains(j);
+            }
+            if (!free) {
+                continue;
+            }
+            for (var h : ix.named(String.join(" ", toks.subList(at, at + n)),
+                    Set.of(com.moddingfromamod.content.ContentIndex.Kind.MOB), 6)) {
+                if (!h.entry().id().startsWith("moddingfromamod:")) {
+                    end[0] = at + n;
+                    return "mob:" + h.entry().id();
+                }
+            }
+        }
+        return null;
+    }
+
+    /** An item's SHAPE is read only as what to turn it into: "into (a) axe", or "make|turn my sword a staff". */
+    static boolean shapeCued(List<String> toks, int i) {
+        int j = i - 1;
+        if (j >= 0 && (toks.get(j).equals("a") || toks.get(j).equals("an"))) {
+            j--;
+            if (toks.get(0).equals("make") || toks.get(0).equals("turn")) {
+                return true;
+            }
+        }
+        return j >= 0 && toks.get(j).equals("into");
+    }
+
     private static BuilderEdit.Op opOf(String slot, String value) {
-        return slot.equals("scheme") || slot.equals("temper") || ITEM_SLOTS.contains(slot) ? BuilderEdit.Op.set(slot, value)
+        return slot.equals("scheme") || slot.equals("temper") || ONE_CHOICE.contains(slot) || SET_SLOTS.contains(slot)
+                ? BuilderEdit.Op.set(slot, value)
                 : BuilderEdit.Op.add(slot, value);
     }
 
@@ -596,6 +722,25 @@ public final class RewishReader {
      * is his item named as ITSELF: pointed at, or by its whole name, or by its head noun (the last word of its name:
      * "my wand" for Speedy Wand)? Never by a word that decorates it ("my dragon" is not his Dragon Shield).
      */
+    /** Words a size word can come before and still be the change itself ("bigger and red", "huge size", "small again"). */
+    static final Set<String> SIZE_TAIL = set("or", "than", "as", "again", "enough", "size", "sized", "then", "still");
+
+    /**
+     * Is the size word at {@code i} describing the word after it ("the big house", "a tiny crown", "a little bit
+     * bigger") rather than asking for a size change ("make it big", "bigger and red")? A size word directly before
+     * another word that is not a function word, a pointer, a size or speed word, or a tail like "again" describes that
+     * word. The twin is {@code describes_next} in tools/rewish_reader.py.
+     */
+    static boolean describesNext(List<String> toks, int i) {
+        if (i + 1 >= toks.size()) {
+            return false;
+        }
+        String n = toks.get(i + 1);
+        return !(STOP.contains(n) || POINT.contains(n) || SIZE_TAIL.contains(n) || SIZE_UP.contains(n)
+                || SIZE_DOWN.contains(n) || FASTER.contains(n) || SLOWER.contains(n) || STRONGER.contains(n)
+                || WEAKER.contains(n));
+    }
+
     static boolean namedAsItself(List<String> toks, Thing thing, List<String> named) {
         if (!named.contains(thing.id())) {
             return true;   // pointed at ("make it a crown"): what he last made
@@ -625,17 +770,22 @@ public final class RewishReader {
         if (!FITS.getOrDefault(slot, Set.of()).contains(k)) {
             return false;
         }
-        if (ITEM_SLOTS.contains(slot)) {
-            return treeKind.equals("item");   // a magic block's "power" is never read: the item kind's alone
+        if (OWN_SLOTS.containsKey(k) && OWN_SLOTS.get(k).contains(slot)) {
+            return true;   // its own slots, from its own entries
         }
-        return SLOTS.contains(slot) || slot.equals("size") || slot.equals("speed") || slot.equals("strength");
+        final String sl = slot;
+        if (OWN_SLOTS.values().stream().anyMatch(o -> o.contains(sl))) {
+            return false;   // another kind's own slot
+        }
+        return SLOTS.contains(slot) || slot.equals("size") || slot.equals("speed") || slot.equals("strength") || slot.equals("floors");
     }
 
     static String kindOf(String what) {
-        String w = what == null ? "" : what.toLowerCase(Locale.ROOT);
+        String w = what == null ? "" : what.toLowerCase(Locale.ROOT).replace(' ', '_');
         return switch (w) {
             case "creature", "species", "mob", "ride" -> "creature";
             case "building", "build" -> "building";
+            case "machine", "magic_block" -> w;
             default -> "item";
         };
     }
@@ -700,13 +850,17 @@ public final class RewishReader {
         }
         List<String> referent = !names.ids().isEmpty() ? names.ids() : (pointing && last != null ? List.of(last) : List.of());
 
-        // ── a command: undo / go / stop, at the START of the wish ──
+        // ── a command: undo / back / go / stop, at the START of the wish ──
         int u = starts(toks, UNDO);
         if (u > 0) {
             List<String> rest = toks.subList(u, toks.size());
             if (rest.isEmpty() || rest.stream().allMatch(t -> POINT.contains(t) || STOP.contains(t) || t.equals("wish") || t.equals("last"))) {
                 return new Answer(Intent.COMMAND, null, List.of(), "undo", Band.SURE, List.of());
             }
+        }
+        int bk = starts(toks, BACK);
+        if (bk > 0 && toks.subList(bk, toks.size()).stream().allMatch(BACK_REST::contains)) {
+            return new Answer(Intent.COMMAND, null, List.of(), "back", Band.SURE, List.of());
         }
         int g = starts(toks, GO);
         if (g > 0) {
@@ -771,15 +925,19 @@ public final class RewishReader {
             Map<String, Thing> byId = new LinkedHashMap<>();
             things.forEach(t -> byId.put(t.id(), t));
             final List<String> named = names.ids();
-            if (!referent.isEmpty() && referent.stream().allMatch(x -> byId.containsKey(x)
-                    && kindOf(byId.get(x).what()).equals("item") && namedAsItself(toks, byId.get(x), named))) {
-                // his ITEM: its look and power are read too, and only what fits an item (a creature's "glows"
-                // never competes with the item's "light up the dark"); typos respelt against those words as well
+            Set<String> kinds = new LinkedHashSet<>();
+            referent.stream().filter(byId::containsKey).forEach(x -> kinds.add(kindOf(byId.get(x).what())));
+            String own = kinds.size() == 1 && OWN_SLOTS.containsKey(kinds.iterator().next()) ? kinds.iterator().next() : null;
+            if (own != null && referent.stream().allMatch(x -> byId.containsKey(x) && namedAsItself(toks, byId.get(x), named))) {
+                // his ITEM, MACHINE or MAGIC BLOCK: its own slots are read too (an item's look and power, a machine's
+                // snack, a block's material and power), and only what fits it (a creature's "glows" never competes with
+                // the item's "light up the dark"); typos respelt against those words as well
+                Map<List<String>, List<Item>> ov = ownVocab.get(own);
                 Set<String> known = knownWords(things, starters);
-                itemVocab.keySet().forEach(known::addAll);
+                ov.keySet().forEach(known::addAll);
                 List<String> itoks = respell(tokens(wish), known, ownWords(things, starters));
                 if (itoks.size() == toks.size()) {
-                    first = readOps(itoks, names, itemVocab);
+                    first = readOps(itoks, names, ov);
                 }
             }
             final Ops o = first;

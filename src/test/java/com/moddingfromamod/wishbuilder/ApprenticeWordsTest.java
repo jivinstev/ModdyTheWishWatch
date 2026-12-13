@@ -27,6 +27,34 @@ class ApprenticeWordsTest {
     }
 
     @Test
+    @DisplayName("#203 step 2: where the world shows Browse, a page that was not quite right opens it")
+    void notWhatYouMeantBrowses() {
+        var offers = APPRENTICE.match("a green dino i can ride").offers();
+        PickPage crafter = ApprenticeWords.page(BuilderAllowlist.REVIEWED, LibraryPresets.SHIPPED, TREE, offers, null, null,
+                false, true, false, true);
+        PickPage.Tile last = crafter.tiles().get(crafter.tiles().size() - 1);
+        assertEquals(ApprenticeWords.NONE, last.id(), "the same tile, so a press still answers the page");
+        assertEquals(ApprenticeWords.BROWSE_LABEL, last.label());
+        assertEquals(ApprenticeWords.BROWSE_LORE, last.lore());
+        assertEquals(offers.size() + 1, crafter.tiles().size(), "one way out, not two");
+
+        PickPage magician = ApprenticeWords.page(BuilderAllowlist.REVIEWED, LibraryPresets.SHIPPED, TREE, offers, null, null,
+                true, true, true, true);
+        List<String> ids = magician.tiles().stream().map(PickPage.Tile::id).toList();
+        assertEquals(ApprenticeWords.NONE, ids.get(1), "the Magician's tile stays second");
+        assertEquals(ApprenticeWords.BROWSE, ids.get(ids.size() - 1), "and Browse is last");
+
+        PickPage hidden = ApprenticeWords.page(BuilderAllowlist.REVIEWED, LibraryPresets.SHIPPED, TREE, offers, null, null,
+                false, true, false, false);
+        PickPage.Tile none = hidden.tiles().get(hidden.tiles().size() - 1);
+        assertEquals(ApprenticeWords.NONE_LABEL, none.label(), "a world that hides Browse keeps \"None of these\"");
+        assertFalse(hidden.tiles().stream().anyMatch(t -> t.label().contains("Browse")));
+        for (String l : ApprenticeWords.BROWSE_LORE) {
+            assertTrue(l.length() <= com.moddingfromamod.wish.Crafters.LORE_MAX, "a tooltip line the client would wrap: " + l);
+        }
+    }
+
+    @Test
     @DisplayName("the page says Apprentice, its tiles say Builder make, and the last tile is honest")
     void thePageSaysWhatItIs() {
         PickPage crafter = page("a green dino i can ride", false, true);

@@ -60,7 +60,11 @@ public class ModdingFromAModMod {
         // daily (a server's settings override may turn it off when it prunes them another way).
         com.moddingfromamod.runtime.LogRetention.start();
         // ── Registration (mod bus) ────────────────────────────────────────────
-        com.moddingfromamod.content.Found.use(com.moddingfromamod.content.ContentIndexes::live);   //
+        com.moddingfromamod.content.Found.use(com.moddingfromamod.content.ContentIndexes::live);
+        com.moddingfromamod.content.Found.useFacts(com.moddingfromamod.content.ContentIndexes::facts);   // #399
+        // #452: the Builder offers Guard and "Fights…" only to a kind of mob that can attack, by the game's own answer
+        com.moddingfromamod.wishbuilder.BuilderFlow.fightersFrom(com.moddingfromamod.mob.Fighters::canKind);
+        com.moddingfromamod.mob.SpawnBudget.useGameBoss(com.moddingfromamod.mob.GameBosses::isBoss);   // #379: a mod's boss is one
         ModItems.register(modEventBus);
         // The GameTest harness (GameTests, per-test timings, the behaviour exercise) when this build carries it; a shipped
         // jar does not, and then this does nothing.
@@ -74,6 +78,8 @@ public class ModdingFromAModMod {
         }
         // The agent endpoint (Claude connects here). Process-lifetime, started at common setup.
         modEventBus.addListener(com.moddingfromamod.agent.WishAgent::onCommonSetup);
+        // #234: any item. At server start, not common setup: on 26.x components are bound only with a server's data (#288).
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.moddingfromamod.wishbuilder.ItemBaseRegistry::onServerAboutToStart);
 
 
         // ⚠ THE CAMERA IS DECLARED A NON-CHILD HERE, at construction, and the timing is the point.
@@ -100,6 +106,8 @@ public class ModdingFromAModMod {
         // one line at boot saying what shape of server this is and who can join it.
         // A REPORT, deliberately not a switch -- see Deployment's javadoc and docs/DEPLOYMENTS.md.
         NeoForge.EVENT_BUS.register(com.moddingfromamod.net.Deployment.class);
+        // every installed mod's facts: read once per server start, cached per jar
+        NeoForge.EVENT_BUS.register(com.moddingfromamod.modfacts.ModFactsStore.class);
         // the dedicated server's settings, read from its file as it starts (D28).
         NeoForge.EVENT_BUS.register(com.moddingfromamod.config.ServerSettings.class);
         // A plug-in's own game-bus handlers, here where the first of them always went (a dedicated
@@ -127,6 +135,8 @@ public class ModdingFromAModMod {
         NeoForge.EVENT_BUS.register(com.moddingfromamod.mob.PrimedTntLimit.class);
         // the same backstop for WISHED creatures, per class (SpawnBudget).
         NeoForge.EVENT_BUS.register(com.moddingfromamod.mob.WishMobLimit.class);
+        NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.LiveFitWatch.class);   // #174: every wished body held to a world's limits
+        NeoForge.EVENT_BUS.register(com.moddingfromamod.wishbuilder.BuilderPageWarm.class);   // page facts ready before the Builder opens
         NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.WishProgress.class);
         NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.WishCapture.class);
         NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.WatchSnapshot.class);

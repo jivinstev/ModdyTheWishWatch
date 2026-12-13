@@ -1,6 +1,7 @@
 package com.moddingfromamod.mob;
 
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,7 +52,7 @@ public final class WishMobLimitGameTest {
         }
         int before = creepers(helper);
         int liveBefore = WishMobLimit.live(helper.getLevel().dimension(), SpawnBudget.Kind.EXPLOSIVE);
-        String wish = "gametest-1265-" + System.nanoTime();
+        String wish = TestIds.id("gametest-1265-");
         Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 1)));
         List<String> said = SpawnScope.during(wish, com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, () -> {
             WishExecutor.Result r = WishExecutor.runOne(helper.getLevel().getServer(), helper.getLevel(), at,
@@ -90,10 +91,16 @@ public final class WishMobLimitGameTest {
                     + (p.getZ() + (i / 3) % 3) + " {NoAI:1b}");
         }
         var source = server.createCommandSourceStack().withSuppressedOutput().withPermission(4);
+        // a WISH datapack's function (#80: only a namespace a wish wrote is scoped), as a wish's pack would be
+        com.moddingfromamod.datapack.WishPacks.forceForTest("gt_wishpack_1265", true);
         CommandFunction<net.minecraft.commands.CommandSourceStack> fn = CommandFunction.fromLines(
-                ResourceLocation.fromNamespaceAndPath(ModdingFromAModMod.MODID, "gametest_1265"),
+                ResourceLocation.fromNamespaceAndPath("gt_wishpack_1265", "gametest_1265"),
                 server.getCommands().getDispatcher(), source, lines);
-        server.getFunctions().execute(fn, source);
+        try {
+            server.getFunctions().execute(fn, source);
+        } finally {
+            com.moddingfromamod.datapack.WishPacks.forceForTest("gt_wishpack_1265", false);
+        }
         int made = creepers(helper) - before;
         int room = SpawnBudget.worldLive(SpawnBudget.Kind.EXPLOSIVE) - liveBefore;
         helper.assertTrue(made == room, Component.literal("a datapack made " + made + " creepers; the world had room for "
@@ -131,7 +138,7 @@ public final class WishMobLimitGameTest {
         int liveBefore = WishMobLimit.live(level.dimension(), SpawnBudget.Kind.EXPLOSIVE);
         BlockPos far = helper.absolutePos(new BlockPos(1, 2, 1)).offset(200_000, 0, 200_000);
         helper.assertFalse(level.hasChunkAt(far), Component.literal("the far chunk must not be loaded"));
-        String wish = "gametest-2399-far-" + System.nanoTime();
+        String wish = TestIds.id("gametest-2399-far-");
         Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 2, 1)));
         SpawnScope.during(wish, com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, () -> {
             WishExecutor.Result r = WishExecutor.runOne(level.getServer(), level, at, null,
@@ -161,7 +168,7 @@ public final class WishMobLimitGameTest {
         var first = helper.spawn(EntityType.CREEPER, new BlockPos(1, 2, 1));   // nobody's wish: not counted
         first.setNoAi(true);
         int liveBefore = WishMobLimit.live(level.dimension(), SpawnBudget.Kind.EXPLOSIVE);
-        String wish = "gametest-2399-dup-" + System.nanoTime();
+        String wish = TestIds.id("gametest-2399-dup-");
         boolean added = SpawnScope.during(wish, com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, () -> {
             var copy = EntityType.CREEPER.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             copy.setUUID(first.getUUID());

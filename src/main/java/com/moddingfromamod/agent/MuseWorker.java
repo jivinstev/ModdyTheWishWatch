@@ -68,7 +68,7 @@ public final class MuseWorker {
     static final Map<String, String> EFFORT = Map.of("low", "low", "medium", "medium", "high", "high",
             "xhigh", "xhigh", "max", "ultra");
 
-    /** A worker's id in the pool's session list: never a Claude session id, so {@code claude stop} is never asked. */
+    /** A worker's id in the pool's session list: never a Claude session id (those are UUIDs the pool chose). */
     static final String ID_PREFIX = "musew";
 
     /** The MCP server's name, as the Claude workers see it, so the tool names ({@code mcp__wishwatch__*}) match. */
@@ -273,7 +273,7 @@ public final class MuseWorker {
     }
 
     private static String nullDevice() {
-        return System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).startsWith("windows") ? "NUL"
+        return WindowsArgs.onWindows() ? "NUL"
                 : "/dev/null";
     }
 
@@ -339,7 +339,7 @@ public final class MuseWorker {
         String museSession = UUID.randomUUID().toString();
         List<String> cmd = argv(bin, apiKey, supportedLocks(helpText(bin)), promptFile, modelSpec, effort,
                 museSession);
-        ProcessBuilder pb = new ProcessBuilder(cmd);
+        ProcessBuilder pb = new ProcessBuilder(WindowsArgs.forProcess(cmd));
         applyEnv(pb.environment(), run);
         pb.directory(run.toFile());
         pb.redirectErrorStream(true);

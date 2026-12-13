@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -66,7 +67,7 @@ public final class EatSpeedGameTest {
         JsonObject props = new JsonObject();
         props.addProperty(ItemProperties.EAT_SPEED_KEY, 4);
         JsonObject o = new JsonObject();
-        o.addProperty("name", "Speedy Soup " + helper.getLevel().getGameTime());
+        o.addProperty("name", TestIds.id("Speedy Soup "));
         o.addProperty("icon", "wand");
         o.addProperty("colour", "#C08040");
         o.addProperty("shape", "plain");
@@ -76,7 +77,7 @@ public final class EatSpeedGameTest {
         var r = new com.moddingfromamod.agent.tools.MakeItemTool().call(o);
         helper.assertTrue(!r.isError(), Component.literal("make_item refused eat_speed on a real stew: " + r.text()));
         JsonObject off = o.deepCopy();
-        off.addProperty("name", "Speedy Sword " + helper.getLevel().getGameTime());
+        off.addProperty("name", TestIds.id("Speedy Sword "));
         off.addProperty("base_item", "minecraft:iron_sword");
         var no = new com.moddingfromamod.agent.tools.MakeItemTool().call(off);
         helper.assertTrue(no.isError() && no.text().contains("eat_speed"), Component.literal("eat_speed on a sword was accepted: " + no.text()));

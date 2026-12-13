@@ -61,6 +61,9 @@ public final class ApprenticeMake {
                     if (f.step() == BuilderFlow.Step.ABILITIES) {
                         press(f, PickPage.NEXT_ID);
                     }
+                    if (f.step() == BuilderFlow.Step.FIGHT_WHO) {   // #445: whom "Fights…" fights; unnamed, Monsters
+                        press(f, pick.first(BuilderFights.SLOT).isEmpty() ? BuilderFights.MONSTERS : pick.first(BuilderFights.SLOT));
+                    }
                 }
             }
             case "made_up" -> {
@@ -82,6 +85,14 @@ public final class ApprenticeMake {
                         press(f, BuilderLooks.MORE_ID);
                         press(f, BuilderLooks.GROUP_PREFIX + look.group());
                         press(f, BuilderLooks.PREFIX + look.id());
+                    } else if (pick.first("shape").startsWith(BuilderFlow.STOCK_PREFIX)
+                            && ItemBases.isItemId(pick.first("shape").substring(BuilderFlow.STOCK_PREFIX.length()))) {
+                        // any Minecraft item (#234): "🧰 Any Minecraft item…", its group, itself (on any page of it)
+                        BuilderItemPowers.Stock st = BuilderItemPowers.stock(
+                                pick.first("shape").substring(BuilderFlow.STOCK_PREFIX.length()));
+                        press(f, ItemBases.ANY_ID);
+                        press(f, ItemBases.GROUP_PREFIX + ItemBases.groupOf(st == null ? "" : st.shape()));
+                        press(f, pick.first("shape"));
                     } else {
                         press(f, pick.first("shape"));
                     }
@@ -98,7 +109,21 @@ public final class ApprenticeMake {
                     }
                 }
             }
-            case "animal" -> press(f, pick.first("from"));   //: a real farm animal goes straight to how many
+            case "animal" -> {
+                press(f, pick.first("from"));   //: a real farm animal goes straight to how many
+                // #452: a game mob that can fight is asked "Fights…" first; pressed when the words set it on a foe
+                if (f.step() == BuilderFlow.Step.ABILITIES) {
+                    if (!pick.first(BuilderFights.SLOT).isEmpty()) {
+                        press(f, BuilderFights.ABILITY);
+                    }
+                    press(f, PickPage.NEXT_ID);
+                    if (f.step() == BuilderFlow.Step.FIGHT_WHO) {
+                        press(f, pick.first(BuilderFights.SLOT));
+                    }
+                } else if (!pick.first(BuilderFights.SLOT).isEmpty()) {
+                    throw new IllegalArgumentException("a " + pick.first("from") + " has no \"Fights…\" here");
+                }
+            }
             case "composed" -> {   //: the machine kind opens on its looks
                 press(f, pick.first("look"));
                 all(f, pick, "snack_powers");
@@ -107,6 +132,7 @@ public final class ApprenticeMake {
                 }
                 press(f, pick.first("ingredient"));
             }
+            case "place" -> press(f, pick.first("from"));   //: "go to a jungle": where, then go
             case "rule" -> {
                 press(f, pick.first("when"));
                 if (f.step() == BuilderFlow.Step.WHO) {
@@ -122,10 +148,16 @@ public final class ApprenticeMake {
         return f;
     }
 
-    /** The tune dialog's values for {@code pick}: its size, count, strength, fill and colours (the name is the dialog's own). */
+    /**
+     * The tune dialog's values for {@code pick}: its size, count, strength, fill, colours and how a real animal acts (the
+     * name is the dialog's own).
+     */
     public static Map<String, String> values(Apprentice.Pick pick) {
         Map<String, String> out = new LinkedHashMap<>();
-        for (String k : List.of("size", "count", "strength", "fill", "floors", "frame", "amount", "scheme", "path", "wreck", "speed", "mobsize")) {
+        // "acts" too: how a real animal acts ("Follows you", "Friendly"). It was left out, so the Apprentice's "a wolf
+        // pet that follows me" pick made a wild wolf (filmed 2026-12-10)
+        for (String k : List.of("size", "count", "strength", "fill", "floors", "frame", "amount", "scheme", "path", "wreck", "speed", "mobsize",
+                BuilderActs.SLOT)) {
             if (!pick.first(k).isEmpty()) {
                 out.put(k, pick.first(k));
             }

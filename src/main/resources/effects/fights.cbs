@@ -1,0 +1,33 @@
+# FIGHTS — this creature goes for a kind of creature, and keeps going for it.
+#
+# THE WISHES: "make my golem fight zombies", "a wolf that attacks the Frostmaw", "make the Frostmaw fight the
+# Wither Storm". Kids wish this all the time, and the only way before was the aggro pearl.
+#
+# HOW IT WORKS. A datapack cannot set a creature's target. It can hit the creature for nothing BY the foe:
+# `damage <fighter> 0 minecraft:generic_kill by <foe>`. The mod catches that zero hit before it lands (mob/FightOrders)
+# and aims the fighter at the foe every general way a mob picks whom to attack, then drops the hit, so the fighter
+# is never flashed red or knocked back. The order is given again every two seconds (40 ticks) while a foe lives
+# within RANGE, so the fighter keeps going for it and does not lose interest (or wander back to what it was doing).
+#
+# generic_kill, not generic: it is the one damage type every creature takes, a boss in an invulnerable phase and a
+# creature summoned Invulnerable included, and the order has to reach the hook to do anything. It is zero, and the
+# hook drops it, so it hurts nothing.
+#
+# NEVER A PLAYER. FOES never selects a player (apply_effect refuses one), and the hook drops an order "by" a player
+# anyway. A friendly creature stays friendly to him: this only adds a foe.
+#
+# NOT WHILE IT ARRIVES. A creature made in the same wish is hidden and has no AI while its arrival plays; the hook
+# holds every order until the arrival is over, so the attack starts after it.
+#
+# The foe is never one of this creature's own kind (so it is never told to fight itself), and never a creature
+# still arriving (it is not there yet).
+reset
+    /scoreboard objectives add mfam_fightt dummy
+end
+
+clock tick
+    /execute as @e[tag=${TAG}] run scoreboard players add @s mfam_fightt 1
+    /tag @e[tag=${TAG},scores={mfam_fightt=40..}] add mfam_fighter
+    /execute as @e[tag=${TAG},scores={mfam_fightt=40..}] at @s run damage @s 0 minecraft:generic_kill by @e[tag=!${TAG},tag=!moddy_wish_assembling,distance=..${RANGE}${FOES},sort=nearest,limit=1]
+    /execute as @e[tag=${TAG},scores={mfam_fightt=40..}] run scoreboard players set @s mfam_fightt 0
+end

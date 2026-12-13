@@ -103,7 +103,37 @@ public final class BuilderMake {
         return wishId == null ? null : AIMED.get(wishId);
     }
 
-    public static volatile long riseMillis = com.moddingfromamod.wish.reveal.FanfareTiming.FULL_RISE * 50L;
+    /**
+     * The players whose makes skip the pillar's rise (a test that is not about the look). Every other make stands its
+     * pillar for {@link com.moddingfromamod.wish.reveal.FanfareTiming#makeRiseMillis} first: about 1 s for the
+     * Apprentice's quick snap, the classic three beats with the kill switch. PER PLAYER, never a global: this was one
+     * process-wide number that each test saved, set to 0 and put back; two tests that overlapped restored each
+     * other's 0, the rise stayed off for the rest of the run, and every later reveal test waited out its timeout.
+     * A GameTest registers its own players through {@code testing/NoRiseForTest}, which takes them out again when the
+     * test ends.
+     */
+    private static final Set<UUID> NO_RISE = ConcurrentHashMap.newKeySet();
+
+    /** This player's makes skip the pillar's rise, until {@link #riseAgainForTest}. */
+    public static void noRiseForTest(UUID player) {
+        NO_RISE.add(player);
+    }
+
+    /** This player's makes stand the pillar's rise again (the default). */
+    public static void riseAgainForTest(UUID player) {
+        NO_RISE.remove(player);
+    }
+
+    /** Does this player's make skip the rise? (A test's failure message names it.) */
+    public static boolean skipsRise(UUID player) {
+        return NO_RISE.contains(player);
+    }
+
+    /** The rise before this player's make, in ms: 0 when he is registered to skip it, else the pillar's own. */
+    public static long riseMillisFor(UUID player) {
+        return NO_RISE.contains(player) ? 0
+                : com.moddingfromamod.wish.reveal.FanfareTiming.makeRiseMillis(com.moddingfromamod.wish.reveal.PillarLook.evolved());
+    }
 
     /**
      * What happened. {@code calls} is each tool called, in order, with {@code !} after a refused one;
@@ -233,6 +263,33 @@ public final class BuilderMake {
      */
     public static CompletableFuture<Result> make(ServerPlayer player, BuilderSpec spec, BuilderAllowlist allow,
                                                  String editOf, boolean apprentice) {
+        if (BuilderInWorld.is(spec)) {
+            // #452: the creature already here is the one nearest him of the kind he picked, found now, by its own id;
+            // another player's is never his to change (modify_mob refuses it too)
+            String refused = null;
+            net.minecraft.world.entity.LivingEntity e = spec.opt(BuilderInWorld.UUID).isEmpty()
+                    ? GoToServer.nearestOfKind(player, BuilderGoTo.nearby(spec.from())) : null;
+            if (spec.opt(BuilderInWorld.UUID).isEmpty()) {
+                if (e == null) {
+                    refused = "That creature isn't near you now.";
+                } else {
+                    spec = spec.withOpt(BuilderInWorld.UUID, e.getUUID().toString());
+                }
+            } else {
+                try {
+                    e = player.level().getEntity(java.util.UUID.fromString(spec.opt(BuilderInWorld.UUID)))
+                            instanceof net.minecraft.world.entity.LivingEntity l ? l : null;
+                } catch (IllegalArgumentException notAUuid) {
+                    e = null;
+                }
+            }
+            if (refused == null && e != null && com.moddingfromamod.mob.Whose.of(e, player.getUUID())) {
+                refused = com.moddingfromamod.mob.Whose.said(GoToServer.kindName(e).toLowerCase(java.util.Locale.ROOT));
+            }
+            if (refused != null) {
+                return done(Outcome.REFUSED, null, "", refused);
+            }
+        }
         String text = textOf(spec);
         // THE WORLD'S VIEW FIRST (#14): a make this world hides or keeps locked is said in its words and made nowhere,
         // charged nothing; one it limits is fitted (BuilderAllowlist.capped with the limits, the one fitting path) and
@@ -303,6 +360,97 @@ public final class BuilderMake {
         BuilderSpec allowed = allow == null ? spec : allow.capped(spec);
         return runCapped(server, person, allowed, allowed, allow, protocol, charge, card, editOf,
                 false);
+    }
+
+    /** The owner a world module's own makes belong to (#178): one fixed id per module, never a player's. */
+    public static UUID worldOwner(String moduleId) {
+        return com.moddingfromamod.world.WorldOwners.of(moduleId);   // a world's: no child is told or shown it
+    }
+
+    /**
+     * <b>A world module makes a Builder design of its own</b> (#178): a world's champions. The real Builder make,
+     * owned by {@link #worldOwner} and named {@code displayName}, under {@link BuilderAllowlist#FOR_WORLDS} (a
+     * monster's powers, never a child's list), with no charge and no wish card, and as a DESIGN only
+     * ({@code spawn: no}): the world spawns copies of the species it makes where and when it wants them
+     * ({@code WorldWishes.species}). The result's {@code madeId} is the made species. Call on the server thread.
+     */
+    public static CompletableFuture<Result> forWorld(MinecraftServer server, String moduleId, String displayName,
+                                                     BuilderSpec spec) {
+        // the words a world gives its make are read by children (its name over the creature, the wish's owner name):
+        // the same sweep a name a child types passes (the lexicon, then make_item's name sweep), or nothing is made
+        for (String words : List.of(spec.name(), displayName == null ? "" : displayName)) {
+            if (!words.isBlank() && !BuilderMenus.nameIsSafe(words)) {
+                LOGGER.warn("a world's make for {} was refused: its name did not pass the safety sweep", moduleId);
+                return CompletableFuture.completedFuture(new Result(Outcome.REFUSED, null, "",
+                        "the name did not pass the safety sweep", List.of()));
+            }
+        }
+        // its own colours, inline (Schemes.PALETTE_OPT): one that is not exactly three #RRGGBB colours (and three
+        // reviewed blocks) makes nothing, rather than a make in colours nobody asked for
+        String palette = spec.opt(Schemes.PALETTE_OPT);
+        if (!palette.isEmpty() && Schemes.parsePalette(palette) == null) {
+            LOGGER.warn("a world's make for {} was refused: its palette is not three #RRGGBB colours (and three reviewed blocks)", moduleId);
+            return CompletableFuture.completedFuture(new Result(Outcome.REFUSED, null, "",
+                    "the palette is not three #RRGGBB colours (and three reviewed blocks)", List.of()));
+        }
+        Map<String, String> opts = new java.util.LinkedHashMap<>(spec.opts());
+        opts.put("spawn", "no");
+        BuilderSpec design = new BuilderSpec(spec.version(), spec.kind(), spec.from(), spec.scheme(), spec.size(),
+                spec.powers(), spec.temper(), spec.count(), spec.at(), spec.name(), opts);
+        // the same design asked again (every wave, every restart) is the one already made: a world's makes never fill
+        // the creature registry that children's makes share
+        String key = worldOwner(moduleId) + "|" + design.toJson();
+        String known = WORLD_MADE.get(key);
+        String again = known != null && com.moddingfromamod.species.SpeciesRegistry.get(known) != null ? known
+                : keptWorldMake(worldOwner(moduleId), design);
+        if (again != null) {
+            WORLD_MADE.put(key, again);
+            return CompletableFuture.completedFuture(new Result(Outcome.MADE, null, again, "already made", List.of()));
+        }
+        Who world = new Who(worldOwner(moduleId), displayName == null || displayName.isBlank() ? moduleId : displayName,
+                server.overworld().dimension().location().toString(), 0, server.overworld().getSeaLevel(), 0);
+        return run(server, world, design, BuilderAllowlist.FOR_WORLDS, protocol(), false, false).thenApply(r -> {
+            if (r != null && (r.outcome() == Outcome.MADE || r.outcome() == Outcome.PARTIAL) && r.madeId() != null
+                    && !r.madeId().isEmpty()) {
+                WORLD_MADE.put(key, r.madeId());
+            }
+            return r;
+        });
+    }
+
+    /** A world's design (its owner and spec) → the species it was made as, this run of the game. */
+    private static final Map<String, String> WORLD_MADE = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The spellings a world's kept make of {@code design} may be stored under: as asked, and as capped for worlds. The
+     * two are usually the SAME string (a world's design is normally within its cap), so this is never {@code Set.of},
+     * which throws on a duplicate: that threw for every such design, the catch below hid it, and a world made its
+     * designs again after every restart instead of reusing the ones it kept.
+     */
+    static java.util.Set<String> keptSpellings(BuilderSpec design) {
+        return new java.util.LinkedHashSet<>(List.of(design.toJson().toString(),
+                BuilderAllowlist.FOR_WORLDS.capped(design).toJson().toString()));
+    }
+
+    /** The species a world already made from this very design (kept on its shelf, still registered), or null. */
+    static String keptWorldMake(UUID owner, BuilderSpec design) {
+        try {
+            java.util.Set<String> same = keptSpellings(design);
+            for (BuilderSpecStore.Made m : BuilderSpecStore.all(com.moddingfromamod.runtime.RuntimeConfig.playersDir(),
+                    owner.toString()).values()) {
+                if (m.spec() == null || !same.contains(m.spec().toString())) {
+                    continue;
+                }
+                for (String id : List.of(m.id(), m.ref())) {
+                    if (!id.isEmpty() && com.moddingfromamod.species.SpeciesRegistry.get(id) != null) {
+                        return id;
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            LOGGER.warn("a world's kept makes could not be read: {}", e.toString());
+        }
+        return null;
     }
 
     /**
@@ -507,9 +655,17 @@ public final class BuilderMake {
         // WHERE IT GOES (#70): a world may keep a new make and hand it over as a hotbar wish instead of it appearing.
         // Asked EXACTLY ONCE, here, before the first placing step, and locked into the make (as its aim is): never asked
         // again while it is made. A kept creature is sculpted and not spawned; nothing is charged until it is fired.
-        final com.moddingfromamod.world.Landing landing = editOf != null || !keepable(spec)
-                ? com.moddingfromamod.world.Landing.LANDS
+        // A change is not asked (it is changed where it stands). A kind with no replay recipe lands even when the world
+        // asked to keep it, and the world is told so (notKept), never only a log line.
+        final com.moddingfromamod.world.Landing worldAsked = editOf != null ? com.moddingfromamod.world.Landing.LANDS
                 : com.moddingfromamod.wish.MakeGate.landing(MakeFacts.of(spec), askOf(who, textOf(spec), null, apprentice));
+        final com.moddingfromamod.world.Landing landing = keepable(spec) ? worldAsked : com.moddingfromamod.world.Landing.LANDS;
+        if (worldAsked != com.moddingfromamod.world.Landing.LANDS && landing == com.moddingfromamod.world.Landing.LANDS) {
+            LOGGER.warn("builder make {} for {}: this world asked {} for a {}; it lands: no replay recipe makes it again",
+                    newId, person.name(), worldAsked, spec.kind().id());
+            com.moddingfromamod.wish.MakeGate.notKept(new com.moddingfromamod.world.NotKept(who,
+                    BuilderLowering.kindOf(spec), worldAsked, com.moddingfromamod.world.NotKept.Why.NO_REPLAY_RECIPE));
+        }
         if (landing != com.moddingfromamod.world.Landing.LANDS) {
             LOGGER.info("builder make {} for {}: kept by this world ({})", newId, person.name(), landing);
             calls = held(calls);
@@ -525,7 +681,15 @@ public final class BuilderMake {
                     if (ok) {
                         keep(who, madeId, BuilderLowering.refOf(made, madeId), asked, wishId);
                         if (landing != com.moddingfromamod.world.Landing.LANDS) {
-                            handOver(server, who, madeId, spec, landing);
+                            handOver(server, who, madeId, spec, landing, heldIcon(who, made, madeId, spec));
+                        } else if (editOf == null && pinsToBag(spec)) {
+                            // a new thing that landed is also a hotbar wish in his Wish Bag, to make again any time
+                            com.moddingfromamod.wish.WishHotbar.pinToBag(server, who, BuilderAgain.recipeId(madeId),
+                                    BuilderLowering.label(spec), heldIcon(who, made, madeId, spec));
+                        }
+                        if (spec.kind() == BuilderSpec.Kind.RULE) {
+                            // a rule is a lamp in his Wish Bag: use it to switch the rule off and on (#203 step 4)
+                            com.moddingfromamod.wish.RuleSwitch.pin(server, who, madeId, ruleLabel(spec));
                         }
                     }
                     ASKED.remove(madeId);
@@ -634,16 +798,14 @@ public final class BuilderMake {
             return done(Outcome.FAILED, wish.id(), "", "the marshal would not take the make");
         }
         run.markBuilderMade();
-        if (landing != com.moddingfromamod.world.Landing.LANDS) {
-            run.markKept();
-        }
+        run.lockLanding(landing);
         // A MAKE LOOKS AND LANDS LIKE A WISH. The same three things WishService.submit does
         // for a typed wish, in the same order: lock where it manifests to where he is looking NOW (aim, then clamp,
         // kept on the run so plan_wish's kind slide and every placing tool use it — before this a make had no anchor,
         // so no pillar, and a picture aimed at a lake was built on its bed), the sparkles' focus there, and its own
         // bar. The pillar (WishOrbs) follows from the anchor; the reveal (Reveals) from the making tools, as for any wish.
         ServerPlayer wisher = server.getPlayerList().getPlayer(who);
-        final long rise = wisher == null ? 0 : riseMillis;
+        final long rise = wisher == null ? 0 : riseMillisFor(who);
         if (wisher != null) {
             net.minecraft.core.BlockPos aim = com.moddingfromamod.wish.WishAimer.lockAtWishTime(wisher, run, wish.shortId());
             WishProgress.defaultAnchor(wisher, aim);
@@ -657,8 +819,8 @@ public final class BuilderMake {
         // the whole make runs LOCAL ONLY (marshal/LocalOnly): any model or web call asked on this thread is refused
         // and recorded. A Builder, Apprentice, re-wish or free-change make never calls either.
         Thread t = new Thread(() -> com.moddingfromamod.marshal.LocalOnly.during(() -> {
-            // The pillar's rise before anything is made: a served wish's three beats (FanfareTiming.FULL_RISE), so the
-            // wish is SEEN being granted where it will appear instead of the thing popping into being.
+            // The pillar's rise before anything is made (FanfareTiming.makeRiseMillis: the Apprentice's quick snap, or the classic three
+            // beats), so the wish is SEEN being granted where it will appear instead of the thing popping into being.
             if (rise > 0) {
                 try {
                     Thread.sleep(rise);
@@ -772,7 +934,8 @@ public final class BuilderMake {
                 FreeEdit.stood(who, wishId, thing);
             }
         } else if (apprentice) {
-            if (ok && !Catalogue.prefix(spec.from()).equals("mob") && !BuilderSupplies.is(spec)) {   //: nothing kept to change
+            if (ok && !BuilderLowering.inWorld(spec) && !BuilderSupplies.is(spec)
+                    && spec.kind() != BuilderSpec.Kind.GO_TO) {   //: nothing kept to change
                 FreeEdit.stood(who, wishId, thing);
             } else {
                 FreeEdit.failed(who, wishId);
@@ -781,27 +944,71 @@ public final class BuilderMake {
     }
 
     /**
-     * Can a world keep this make and hand it over (#70)? A Builder or Apprentice creature, ride or item kept on his
-     * shelf (so its hotbar wish can make it again); a real mob and supplies are not kept, so they land.
+     * Can a world keep this make and hand it over (#70)? A Builder or Apprentice creature, ride, item, building or
+     * event kept on his shelf, so its hotbar wish can make it again (each has a replay command, {@link BuilderAgain}).
+     * A real mob and supplies are not kept, a picture lands (not yet kept), and a rule has nothing to place.
      */
+    /**
+     * Does a new make of this kind go in his Wish Bag as a wish to use again? Everything kept, and a picture too (#203):
+     * no world keeps one, but it is made again where he aims. A rule goes in as an on/off wish of its own.
+     */
+    /**
+     * The words a rule's lamp reads: his name for it, else what it does ("Bounce up high when I jump"), never the
+     * Builder's "new rule", which every rule would share.
+     */
+    static String ruleLabel(BuilderSpec spec) {
+        if (!spec.name().isEmpty()) {
+            return spec.name();
+        }
+        String does = RuleEffects.describe(spec.opt("when"), spec.opt("does"), spec.opt("who"));
+        return does.isEmpty() ? BuilderLowering.label(spec) : does;
+    }
+
+    /**
+     * The words the rule {@code ruleId} that the Builder made for {@code who} reads ({@link #ruleLabel}), or blank when
+     * the Builder made no such rule. A lamp from before rules were described reads "new rule"; this is its own words.
+     */
+    public static String ruleLabelOf(UUID who, String ruleId) {
+        try {
+            BuilderSpecStore.Made kept = who == null || ruleId == null ? null : BuilderSpecStore.get(who.toString(), ruleId);
+            BuilderSpec spec = kept == null ? null : kept.read();
+            return spec == null || spec.kind() != BuilderSpec.Kind.RULE ? "" : ruleLabel(spec);
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
+    static boolean pinsToBag(BuilderSpec spec) {
+        return keepable(spec) || spec.kind() == BuilderSpec.Kind.PICTURE;
+    }
+
     static boolean keepable(BuilderSpec spec) {
         return switch (spec.kind()) {
-            case CREATURE, RIDE, ITEM, MACHINE, MAGIC_BLOCK ->
-                    !Catalogue.prefix(spec.from()).equals("mob") && !BuilderSupplies.is(spec);
+            case CREATURE, RIDE, ITEM, MACHINE, MAGIC_BLOCK, BUILDING, EVENT ->
+                    !BuilderLowering.inWorld(spec) && !BuilderSupplies.is(spec);
             default -> false;
         };
     }
 
-    /** A kept make's calls (#70): its creature sculpted and kept, not spawned (no spawn, no extra spawns). */
+    /**
+     * A kept make's calls (#70): everything is made and saved, nothing placed. A creature is sculpted and not spawned
+     * (and its extra spawns dropped), a building saved and not built, an event's design kept and not staged.
+     */
     static List<BuilderLowering.Call> held(List<BuilderLowering.Call> calls) {
         List<BuilderLowering.Call> out = new ArrayList<>(calls.size());
         for (BuilderLowering.Call c : calls) {
             if (c.tool().equals("run_command") && c.args().toString().contains("wishmob spawn")) {
                 continue;   // the more-than-one spawns
             }
-            if (c.tool().equals("sculpt_creature")) {
+            String hold = switch (c.tool()) {
+                case "sculpt_creature" -> "spawn";
+                case "build_structure" -> "build";
+                case "stage_event" -> "now";
+                default -> null;
+            };
+            if (hold != null) {
                 JsonObject a = c.args().deepCopy();
-                a.addProperty("spawn", false);
+                a.addProperty(hold, false);
                 out.add(new BuilderLowering.Call(c.tool(), a));
             } else {
                 out.add(c);
@@ -811,34 +1018,25 @@ public final class BuilderMake {
     }
 
     /**
+     * The picture a held wish for this make wears (#311): the made thing's own, as his watch draws it, else its kind's.
+     */
+    static String heldIcon(UUID who, List<BuilderLowering.Call> made, String madeId, BuilderSpec spec) {
+        String own = com.moddingfromamod.wish.WatchSnapshot.iconOf(who.toString(),
+                BuilderLowering.refOf(made, madeId), madeId);
+        return own.isEmpty() ? com.moddingfromamod.marshal.WatchIcons.forKind(BuilderLowering.kindOf(spec)) : own;
+    }
+
+    /**
      * Hand a kept make over (#70, server thread): a wish on his hotbar (or in his Wish Bag) that makes it where he aims
      * it, or, for an item a world asked {@code KEPT_AS_ITEM} of, the real item already in his hand; then the world is
      * told. He is told where it went.
      */
     private static void handOver(MinecraftServer server, UUID who, String madeId, BuilderSpec spec,
-                                 com.moddingfromamod.world.Landing landing) {
-        boolean item = BuilderLowering.kindOf(spec).equals("item");
-        boolean real = item && landing == com.moddingfromamod.world.Landing.KEPT_AS_ITEM;
-        String name = BuilderLowering.label(spec);
-        int slot = -1;
-        ServerPlayer p = server.getPlayerList().getPlayer(who);
-        if (!real) {
-            if (p == null) {
-                LOGGER.info("builder make {}: kept, and he left before it could be handed over (it is on his shelf)", madeId);
-                return;
-            }
-            slot = com.moddingfromamod.wish.WishHotbar.addKept(p, BuilderAgain.recipeId(madeId), name,
-                    com.moddingfromamod.marshal.WatchIcons.forKind(BuilderLowering.kindOf(spec)));
-            if (slot < -1) {
-                return;   // no room anywhere: he was told; it is on his shelf
-            }
-            p.sendSystemMessage(net.minecraft.network.chat.Component.literal(slot >= 0
-                    ? "🎯 " + name + " is on your hotbar. Aim and use it to make it appear."
-                    : "🎯 " + name + " is in your Wish Bag. Put it on your hotbar to make it appear."));
-        }
-        LOGGER.info("builder make {}: handed over ({}, slot {})", madeId, real ? "the real item" : "a hotbar wish", slot);
-        com.moddingfromamod.wish.MakeGate.handedOver(new com.moddingfromamod.world.HandedOver(who, madeId,
-                BuilderLowering.kindOf(spec), BuilderAgain.recipeId(madeId), MakeFacts.of(spec), real ? -1 : slot, real));
+                                 com.moddingfromamod.world.Landing landing, String icon) {
+        String kind = BuilderLowering.kindOf(spec);
+        com.moddingfromamod.wish.KeptHandOver.give(server, who, madeId, kind, BuilderAgain.recipeId(madeId),
+                BuilderLowering.label(spec), icon, MakeFacts.of(spec),
+                kind.equals("item") && landing == com.moddingfromamod.world.Landing.KEPT_AS_ITEM);
     }
 
     /**
@@ -847,7 +1045,8 @@ public final class BuilderMake {
      * written.
      */
     private static void keep(UUID who, String id, String ref, BuilderSpec spec, UUID wishId) {
-        if (Catalogue.prefix(spec.from()).equals("mob") || BuilderSupplies.is(spec)) {   //: supplies are used up
+        if (BuilderLowering.inWorld(spec) || BuilderSupplies.is(spec)
+                || spec.kind() == BuilderSpec.Kind.GO_TO) {   //: supplies are used up; a trip is not a thing
             return;
         }
         try {

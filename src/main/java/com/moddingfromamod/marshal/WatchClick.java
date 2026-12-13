@@ -1,22 +1,17 @@
 package com.moddingfromamod.marshal;
 
 /**
- * <b>Which thing a press on a watch tile does</b> (converged for every edition 2026-11-10). Minecraft-free,
- * so the rule is a unit test rather than a click.
+ * <b>Which thing a press on a watch tile does</b> (the old chest, {@code watch.textFirst=off}). Minecraft-free, so
+ * the rule is a unit test rather than a click.
  *
- * <p> (2026-10-14) made a LEFT-click on a past wish make it again and a RIGHT-click open its card
- * of verbs in chat. A phone has no right-click, so on Bedrock the card — go see it, give me one, change it,
- * hide — was out of reach. The decision of 2026-11-10 ("converge paths"):
- * <b>pressing one of his things opens its own page of actions</b>, {@code ThingPage}, on every edition — a
- * button chest through {@code ui/MenuKit}, so a phone gets it as a one-tap grid with no Bedrock code. "Make
- * another one" is that page's first tile.
+ * <p>Until #203 step 4 (2026-12-04) pressing one of his things opened its own page of actions; every action on it
+ * now has a home of its own (using its wish in his Wish Bag makes another, a wished change changes it, "take me to
+ * my …" goes to it, the bag's bin and {@code /moddy hide} hide it), so the page is gone and
+ * <b>pressing one of his things makes it again</b>, as using its wish does.
  *
  * <ul>
- *   <li><b>One of his things</b> (a creation): its page, either button.</li>
- *   <li><b>A ✨ button</b> (a preset, or one of his saved buttons): a press wishes it, as always; a Java
- *       right-click still opens its page (the one place a button can offer "hide"). Not advertised:
- *       no tile names a mouse button.</li>
- *   <li>Everything else — controls, a happening, the guide — does what its cell says, either button.</li>
+ *   <li><b>One of his things</b> (a creation): make it again, either button.</li>
+ *   <li>Everything else, a ✨ button included: what its cell says, either button.</li>
  * </ul>
  */
 public final class WatchClick {
@@ -25,8 +20,8 @@ public final class WatchClick {
     public enum Press {
         /** Do the cell's own action ({@link WatchPanel.Cell#action()}), as every press did before. */
         AS_CELL,
-        /** Open the thing's own page of actions ({@code ThingPage}). */
-        CARD
+        /** Make one of his things again, as using its wish does. */
+        AGAIN
     }
 
     private WatchClick() {
@@ -38,10 +33,7 @@ public final class WatchClick {
     public static Press decide(WatchPanel.Family family, WatchPanel.Action action, boolean secondary,
                                boolean canRemake) {
         if (family == WatchPanel.Family.CREATION && action == WatchPanel.Action.CARD) {
-            return Press.CARD;
-        }
-        if (family == WatchPanel.Family.PRESET && action == WatchPanel.Action.WISH) {
-            return secondary ? Press.CARD : Press.AS_CELL;
+            return Press.AGAIN;
         }
         return Press.AS_CELL;
     }
@@ -73,7 +65,7 @@ public final class WatchClick {
 
     /** A creation's last tooltip line: what a press does, in words true on every edition. */
     public static String creationHint(boolean canRemake) {
-        return canRemake ? "Press to make another, see it or change it" : "Press to see what you can do with it";
+        return canRemake ? "Press to make another one" : "Press to find your wishes in your Wish Bag";
     }
 
     /** A ✨ button's last tooltip line. */

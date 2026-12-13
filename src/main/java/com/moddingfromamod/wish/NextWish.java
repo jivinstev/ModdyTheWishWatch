@@ -14,14 +14,17 @@ import net.minecraft.server.level.ServerPlayer;
  * <ol>
  *   <li>Moddy's own "you could wish…" after a wish that could be better ({@link #rememberAgent});</li>
  *   <li>the world guide's wish for the goal he is on, once per goal ({@code GoalGuide});</li>
- *   <li>at random, a starter he can make again, or a change to the last thing he made in the Builder
- *       ({@code EditIdeas}, a change the editor really accepts): to show him what Moddy can do.</li>
+ *   <li>otherwise #202's recommendation ({@link Recommender}, its candidates made by {@link NextIdeas}): build on
+ *       what he just made, the same interest in another kind, something new, or "take me to" a thing of his that
+ *       stands far away. Every candidate is a sentence a local tier reads as a sure wish before it is offered.</li>
  * </ol>
  * An idea sent EXACTLY as offered is granted the instant way where it has one: a starter as its own button
- * (PRESET, its recipe), a change through the Builder's edit ({@code BuilderMake.modify}). Edited, it is an ordinary
- * typed wish. Nothing is promised about its price (owner: tell him what it cost after, never before). Every offer and
+ * (PRESET, its recipe), a change through the Builder's edit ({@code BuilderMake.modify}); any other idea is the
+ * ordinary typed wish it was checked as (the re-wish reader or the Apprentice reads it sure). Edited, it is an
+ * ordinary typed wish. Nothing is promised about its price (owner: tell him what it cost after, never before). Every offer and
  * what he did with it is an action-log {@code prefill} record. Off for a world by the {@code wish.prefill} knob.
  */
+@net.neoforged.fml.common.EventBusSubscriber
 public final class NextWish {
 
     private NextWish() {
@@ -33,15 +36,31 @@ public final class NextWish {
     /** What he is told when the box opens with an idea in it. */
     public static final String SAID = "💡 I put an idea in your wish box! Send it, change it, or type your own.";
 
-    /** Where an idea came from, for the action log. */
-    public enum Rung { AGENT, GUIDE, STARTER, CHANGE }
+    /**
+     * Where an idea came from, for the action log: the agent, the world guide, or one of #202's kinds (its
+     * {@link Recommender.Kind} by name).
+     */
+    public enum Rung { AGENT, GUIDE, BUILD_ON, SAME_INTEREST, SOMETHING_NEW, GO_TO }
 
     /**
      * An idea in the box: its words, where it came from, and how to grant it as it is ({@code recipe} for a starter,
      * {@code change} for a Builder edit; neither means an ordinary typed wish).
      */
     public record Idea(String words, Rung rung, String recipe, String changeOf,
-                       java.util.List<com.moddingfromamod.wishbuilder.BuilderEdit.Op> change) {
+                       java.util.List<com.moddingfromamod.wishbuilder.BuilderEdit.Op> change, String name) {
+        public Idea {
+            name = name == null ? "" : name;
+        }
+
+        public Idea(String words, Rung rung, String recipe, String changeOf,
+                    java.util.List<com.moddingfromamod.wishbuilder.BuilderEdit.Op> change) {
+            this(words, rung, recipe, changeOf, change, "");
+        }
+
+        /** An idea granted as the ordinary typed wish it was checked as. */
+        static Idea typed(String words, Rung rung) {
+            return new Idea(words, rung, "", "", java.util.List.of(), "");
+        }
     }
 
     private static final Map<UUID, String> AGENT = new ConcurrentHashMap<>();
@@ -50,6 +69,8 @@ public final class NextWish {
     private static final Set<UUID> QUIET = ConcurrentHashMap.newKeySet();
     /** he pressed ✖ on the idea: the box reopens empty this once. */
     private static final Set<UUID> CLEARED = ConcurrentHashMap.newKeySet();
+    /** #202: what he was shown and did not send, how many in a row, and what the last offer was. */
+    private static final Map<UUID, History> HISTORY = new ConcurrentHashMap<>();
     private static volatile Random random = new Random();
 
     /** Moddy's own suggestion after a "could be better" wish: the first idea his next box gets. */
@@ -136,45 +157,76 @@ public final class NextWish {
         } catch (RuntimeException e) {
             // no guide on this world, or its tree not loaded: the next rung
         }
-        Idea change = change(player);
-        Idea starter = starter();
-        if (change != null && starter != null) {
-            return random.nextBoolean() ? change : starter;
-        }
-        return change != null ? change : starter;
+        return recommend(player);
     }
 
-    /** A starter, at random, to make again: its own button's words and recipe. */
-    static Idea starter() {
-        var starters = com.moddingfromamod.library.WishLibrary.asPresets();
-        if (starters.isEmpty()) {
-            return null;
-        }
-        var p = starters.get(random.nextInt(starters.size()));
-        return new Idea(p.wishText(), Rung.STARTER, p.templateId(), "", java.util.List.of());
-    }
-
-    /** A change to the newest Builder make he still keeps (one a wish has not changed since). */
-    static Idea change(ServerPlayer player) {
-        var settings = com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(player.getUUID());
-        if (!settings.enabled()) {
-            return null;
-        }
-        var newest = com.moddingfromamod.wishbuilder.BuilderSpecStore.all(
-                        com.moddingfromamod.runtime.RuntimeConfig.playersDir(), player.getUUID().toString())
-                .values().stream().filter(m -> !m.magicianTouched())
-                .max(java.util.Comparator.comparingLong(com.moddingfromamod.wishbuilder.BuilderSpecStore.Made::at))
-                .orElse(null);
-        if (newest == null) {
-            return null;
-        }
+    /** #202: his own history, the candidates {@link NextIdeas} makes from it, and {@link Recommender}'s choice. */
+    static Idea recommend(ServerPlayer player) {
+        UUID id = player.getUUID();
+        History h = HISTORY.computeIfAbsent(id, k -> new History());
+        NextIdeas.Made made;
         try {
-            var idea = com.moddingfromamod.wishbuilder.EditIdeas.pick(settings.allow(),
-                    com.moddingfromamod.wishbuilder.LibraryPresets.SHIPPED, newest.id(), newest.read(), random);
-            return idea == null ? null : new Idea(idea.words(), Rung.CHANGE, "", newest.id(), idea.ops());
+            made = NextIdeas.of(player, random);
         } catch (RuntimeException e) {
+            return null;   // his things did not read: no idea rather than a wrong one
+        }
+        h.settle(player, made.newest());
+        boolean justMade = made.newest() > h.offeredAt;
+        if (justMade) {
+            h.ignoredInARow = 0;   //: he made something: the back-off is over
+        }
+        Recommender.Input in = new Recommender.Input(made.buildOn(), made.sameInterest(), made.somethingNew(),
+                made.goTo(), justMade, made.streak(), !h.offeredThisSession, h.ignoredInARow, made.busy(), h.last,
+                h.shown);
+        Recommender.Candidate c = Recommender.choose(in,
+                w -> com.moddingfromamod.safety.SafetyLexicon.shared().check(w).isEmpty(), random);
+        if (c == null) {
             return null;
         }
+        h.offeredThisSession = true;
+        h.offeredAt = Math.max(made.newest(), System.currentTimeMillis());
+        h.last = c.kind();
+        return (Idea) c.grant();
+    }
+
+    /** #202's memory of one player's ideas, for this server run. */
+    static final class History {
+        /** what he was shown and did not send ({@link Recommender#key}). */
+        final Set<String> shown = ConcurrentHashMap.newKeySet();
+        int ignoredInARow;
+        Recommender.Kind last;
+        long offeredAt;
+        boolean offeredThisSession;
+        /** an idea he sent, waiting to be told whether it worked: its rung, and when. */
+        Rung sent;
+        long sentAt;
+
+        /** The idea he sent last time: did it make (or change) something since? Logged once, as worked or not. */
+        void settle(ServerPlayer player, long newest) {
+            if (sent == null) {
+                return;
+            }
+            boolean worked = sent == Rung.GO_TO
+                    ? WishGo.canGoBack(player.getUUID(), System.currentTimeMillis())
+                    : newest >= sentAt;
+            com.moddingfromamod.agent.ActionLog.prefill(player.getUUID().toString(), sent.name(),
+                    worked ? "worked" : "not-worked");
+            sent = null;
+        }
+    }
+
+    /** He left: his next box is a new session's (what he ignored is still remembered). */
+    public static void loggedOut(UUID player) {
+        History h = HISTORY.get(player);
+        if (h != null) {
+            h.offeredThisSession = false;
+        }
+        OFFERED.remove(player);
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onLoggedOut(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        loggedOut(event.getEntity().getUUID());
     }
 
     /**
@@ -190,16 +242,26 @@ public final class NextWish {
         String id = player.getUUID().toString();
         if (typed == null || WishText.sanitize(typed).isEmpty()) {
             com.moddingfromamod.agent.ActionLog.prefill(id, idea.rung().name(), "cleared");
+            ignored(player.getUUID(), idea);
             return false;
         }
         if (!same(typed, idea.words())) {
             com.moddingfromamod.agent.ActionLog.prefill(id, idea.rung().name(), "edited");
+            ignored(player.getUUID(), idea);
             return false;
         }
         com.moddingfromamod.agent.ActionLog.prefill(id, idea.rung().name(), "sent");
+        History h = HISTORY.computeIfAbsent(player.getUUID(), k -> new History());
+        h.ignoredInARow = 0;
+        h.sent = idea.rung();
+        h.sentAt = System.currentTimeMillis();
         if (!idea.recipe().isEmpty()) {
             WishService.submit(player, idea.words(), WishSource.PRESET, idea.recipe());
             return true;
+        }
+        if (idea.rung() == Rung.GO_TO && !idea.changeOf().isEmpty()) {
+            // "take me to my castle", as offered: there at once; if it has gone since, his words go on as typed
+            return WishGo.goThing(player, idea.changeOf(), idea.name()) == WishGo.Result.WENT;
         }
         if (!idea.change().isEmpty()) {
             var settings = com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(player.getUUID());
@@ -214,7 +276,14 @@ public final class NextWish {
                     });
             return true;
         }
-        return false;   // Moddy's or the guide's idea: an ordinary wish, as typed
+        return false;   // Moddy's, the guide's, or an idea checked as a sure typed wish: an ordinary wish, as typed
+    }
+
+    /** #202: an idea he cleared or replaced with his own words is never offered him again. */
+    private static void ignored(UUID player, Idea idea) {
+        History h = HISTORY.computeIfAbsent(player, k -> new History());
+        h.shown.add(Recommender.key(idea.words()));
+        h.ignoredInARow++;
     }
 
     /** The same words, ignoring case, spacing and end punctuation. Pure. */
@@ -236,6 +305,7 @@ public final class NextWish {
         Idea idea = OFFERED.remove(player);
         if (idea != null) {
             com.moddingfromamod.agent.ActionLog.prefill(player.toString(), idea.rung().name(), "cleared");
+            ignored(player, idea);
         }
         CLEARED.add(player);
     }
@@ -265,5 +335,6 @@ public final class NextWish {
         GUIDED.remove(player);
         OFFERED.remove(player);
         CLEARED.remove(player);
+        HISTORY.remove(player);
     }
 }

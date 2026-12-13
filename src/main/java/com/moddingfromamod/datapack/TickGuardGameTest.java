@@ -1,5 +1,6 @@
 package com.moddingfromamod.datapack;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -110,7 +111,7 @@ public class TickGuardGameTest {
             helper.fail(Component.literal("no CBScript compiler: this test would prove nothing"));
             return;
         }
-        String id = "gt_author_bad_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_author_bad_");
         JsonObject args = new JsonObject();
         args.addProperty("feature_id", id);
         args.addProperty("description", "gt refused tick function");

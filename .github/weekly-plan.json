@@ -1,0 +1,122 @@
+{
+  "allow": [
+    "push-version-branches",
+    "pre-release",
+    "merge-fork-prs"
+  ],
+  "budget": 3,
+  "forks": [
+    {
+      "automerge": true,
+      "gates": "ci",
+      "head": "neoforge-1.21.8",
+      "ledger_issues": [],
+      "post_merge": [
+        {
+          "owns": [
+            "third_party/moddy-cbscript/",
+            "src/main/resources/tools/cbscript.SOURCE",
+            "src/main/resources/precompiled/"
+          ],
+          "run": [
+            "bash",
+            "-c",
+            "tools/refresh-cbscript-bundle.sh --ref \"$1\" && tools/precompile-ready-mades.sh --store",
+            "refresh-cbscript",
+            "{ref}"
+          ],
+          "source": {
+            "commit_key": "commit",
+            "file": "src/main/resources/tools/cbscript.SOURCE",
+            "ref": "{ref}",
+            "repo_key": "repo"
+          },
+          "values": {
+            "1.21.10": {
+              "ref": "java-port-1.21.10"
+            },
+            "1.21.11": {
+              "ref": "java-port-1.21.11"
+            },
+            "1.21.8": {
+              "ref": "master"
+            },
+            "26.1.2": {
+              "ref": "java-port-26.1.2"
+            },
+            "26.2": {
+              "ref": "java-port-26.2"
+            },
+            "26.3": {
+              "ref": "java-port-26.3"
+            }
+          }
+        }
+      ],
+      "release_bump": {
+        "file": "gradle.properties",
+        "key": "mod_version"
+      },
+      "repo": "jivinstev/ModdyTheWishWatch",
+      "role": "library",
+      "standing_answers": {
+        "flaky_on_retry": true,
+        "records_only_authorship": true,
+        "s2_at_version": true,
+        "tooling_gap": true
+      },
+      "upstream": "https://github.com/jivinstev/ModdyTheWishWatch.git",
+      "upstream_branch": "main"
+    },
+    {
+      "after_repin": [
+        [
+          "python3",
+          "tools/core-pins.py",
+          "--write"
+        ]
+      ],
+      "automerge": true,
+      "depends_on": [
+        "jivinstev/ModdyTheWishWatch"
+      ],
+      "gate_hosts": [
+        "cdn.modrinth.com"
+      ],
+      "head": "neoforge-1.21.8",
+      "ledger_issues": [],
+      "release_bump": [
+        {
+          "file": "arena/gradle.properties",
+          "key": "mod_version"
+        },
+        {
+          "file": "isle/gradle.properties",
+          "key": "mod_version"
+        }
+      ],
+      "repo": "jivinstev/Moddy-Worlds",
+      "role": "dependent",
+      "standing_answers": {
+        "flaky_on_retry": true,
+        "records_only_authorship": true,
+        "s2_at_version": true,
+        "tooling_gap": true
+      },
+      "upstream": "https://github.com/jivinstev/Moddy-Worlds",
+      "upstream_branch": "main"
+    }
+  ],
+  "migrator_repo": "jivinstev/mc-mod-version-upgrade",
+  "migrator_sha": "d17ed7fa3226d127b4c89a3a0187c025be0861e6",
+  "plan_owner": "jivinstev",
+  "playtest_gate": true,
+  "round": {
+    "cron": "CRON_TZ=America/Los_Angeles 21 8 * * 3",
+    "name": "keep-current weekly round: jivinstev/ModdyTheWishWatch, jivinstev/Moddy-Worlds",
+    "time": "08:21",
+    "tz": "America/Los_Angeles",
+    "weekday": "Wednesday"
+  },
+  "schema": 1
+}

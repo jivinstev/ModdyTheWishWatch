@@ -19,7 +19,8 @@ import net.minecraft.server.level.ServerPlayer;
  *       A design deviation, in the register (docs/BEDROCK_COMPAT.md).</li>
  * </ul>
  *
- * <p>"📚 My wishes" is the library: his things and the ready-made wishes only ({@link WatchMenu#openLibrary}). Every
+ * <p>"🎒 My Wish Bag" opens his Wish Bag, where every wish he made is, ready to use again (#203 step 4: it replaced
+ * the "My wishes" chest). Every
  * button is an action the chest already had, by its own path ({@code /moddy stop}, {@code go}, {@code back}, {@code no},
  * {@code builder}, {@code magician}); a button shows only when it applies. {@link #acts} is pure, so a test reads exactly what he sees.
  */
@@ -70,8 +71,16 @@ public final class WatchHome {
     public static final String WISH_FOR = "✨ I wish for…";
     /** The Java box's Submit. */
     public static final String MAKE_MY_WISH = WishCompose.ACTION;
-    public static final String MY_WISHES = "📚 My wishes";
-    public static final String BUILD = "✦ Build it myself";
+    /** Opens his Wish Bag ({@link com.moddingfromamod.bag.WishBagMenu#open}). */
+    public static final String MY_BAG = "🎒 My Wish Bag";
+    /** The bag's picture on a Bedrock tile: the bag itself. */
+    public static final String BAG_ICON = com.moddingfromamod.marshal.WatchIcons.sprite(
+            com.moddingfromamod.datapack.VanillaCarrier.WISH_BAG_ICON, 0xFFFFFF);
+    /**
+     * The Builder's one way in from the watch (#203 step 2): its menus are where a player BROWSES everything Moddy can
+     * make, beside the wish box rather than a choice of its own. Shown while {@code BuilderSettings.showsBrowse()}.
+     */
+    public static final String BROWSE = "✦ Browse Moddy's Parts";
     public static final String STOP = "✋ Stop the wish Moddy is making";
     public static final String WATCH = "🔍 Watch my wish being made";
     public static final String UNDO = "↩ Undo my last wish";
@@ -84,7 +93,10 @@ public final class WatchHome {
     /** A name in the undo button is cut to this, so the button stays one line. */
     static final int NAME_MAX = 12;
 
-    /** The two new {@code /moddy} branches the buttons run: the library, and "What do I do now?". */
+    /**
+     * The two {@code /moddy} branches the buttons run: his Wish Bag, and "What do I do now?". The bag's verb is still
+     * {@code library}, so a button or a command written before #203 step 4 opens the bag.
+     */
     public static final String LIBRARY_VERB = "library";
     public static final String NOW_VERB = "now";
 
@@ -102,7 +114,8 @@ public final class WatchHome {
     }
 
     /**
-     * What decides the buttons: pure, so a test sets each. {@code magician} is the Magician tile's words, or null when
+     * What decides the buttons: pure, so a test sets each. {@code builder}: the ✦ Browse tile shows
+     * ({@code BuilderSettings.showsBrowse()}). {@code magician} is the Magician tile's words, or null when
      * this player has none ({@code MagicianSetup.watchTile}).
      */
     public record Facts(boolean builder, String making, String undoName, boolean wayBack, String magician) {
@@ -119,9 +132,9 @@ public final class WatchHome {
     public static List<Act> acts(Facts f) {
         String m = ChildCommands.MODDY + " ";
         List<Act> out = new ArrayList<>();
-        out.add(new Act("library", MY_WISHES, "minecraft:book", m + LIBRARY_VERB));
+        out.add(new Act("bag", MY_BAG, BAG_ICON, m + LIBRARY_VERB));
         if (f.builder()) {
-            out.add(new Act("builder", BUILD, com.moddingfromamod.marshal.WatchIcons.BUILDER, m + ChildCommands.BUILDER));
+            out.add(new Act("builder", BROWSE, com.moddingfromamod.marshal.WatchIcons.BUILDER, m + ChildCommands.BUILDER));
         }
         if (f.making() != null) {
             out.add(new Act("stop", STOP, com.moddingfromamod.marshal.WatchIcons.STOP, m + ChildCommands.STOP));
@@ -157,7 +170,7 @@ public final class WatchHome {
 
     /** This player's facts, now. Server thread. */
     public static Facts facts(ServerPlayer p) {
-        boolean builder = com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(p.getUUID()).enabled();
+        boolean builder = com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(p.getUUID()).showsBrowse();
         var snapshot = WatchSnapshot.forPlayer(p);
         String making = null;
         for (String row : snapshot.happening()) {

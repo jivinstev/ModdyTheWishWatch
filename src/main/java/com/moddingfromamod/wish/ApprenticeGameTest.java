@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.agent.WishQueue;
 import com.moddingfromamod.marshal.CancelMode;
@@ -104,7 +105,7 @@ public final class ApprenticeGameTest {
         ApprenticeService.forget(p.getUUID());
         SafetyGrader.transportForTest((prompt, text, schema, timeout) -> null);
         com.moddingfromamod.apprentice.LayerHost.useForTest(null, 0);   // this test is the keyword page; the layer's has its own batch
-        String tag = Long.toString(System.nanoTime(), 36);
+        String tag = TestIds.id("t");
         try {
             System.setProperty(WorldCrafters.OPEN_PROPERTY, "true");
             System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
@@ -143,11 +144,13 @@ public final class ApprenticeGameTest {
             helper.assertTrue(p.containerMenu instanceof MenuKit.PickMenu && ApprenticeService.pendingOffers(p.getUUID()) >= 1,
                     Component.literal("/wish opened the same page"));
 
-            // "None of these": honest, and the Magician line at most once in ten minutes.
+            // "Not what you meant? Browse" (#203 step 2): it opens the Builder, and the Magician line at most once in ten minutes.
             int mark = MockPlayerNetwork.chat(p).size();
             ApprenticeService.pressForTest(p, ApprenticeWords.NONE);
             long nudges = since(p, mark).stream().filter(l -> l.contains("A Wish Magician could wish for exactly what you typed")).count();
-            helper.assertTrue(since(p, mark).stream().anyMatch(l -> l.contains(ApprenticeWords.NONE_SAID)), Component.literal("None of these is answered"));
+            helper.assertTrue(since(p, mark).stream().anyMatch(l -> l.contains(ApprenticeWords.BROWSE_SAID)), Component.literal("Browse is answered"));
+            helper.assertTrue(p.containerMenu instanceof MenuKit.PickMenu && ApprenticeService.pendingOffers(p.getUUID()) == -1,
+                    Component.literal("and the Builder's menu is what opened, not the same page again"));
             helper.assertValueEqual(nudges, 1L, Component.literal("the Magician line, once"));
 
             // Out of Moddy's Parts: no page, said so, and NO second nudge inside ten minutes.
@@ -166,6 +169,15 @@ public final class ApprenticeGameTest {
             WishService.submit(p, "how do I get sand " + tag + "?", WishSource.TYPED);
             helper.assertTrue(since(p, mark).stream().anyMatch(l -> l.contains("What do I do now?")), Component.literal("a question gets the hint"));
             helper.assertValueEqual(ApprenticeService.pendingOffers(p.getUUID()), -1, Component.literal("and no page"));
+
+            // "What do I do now?" typed (#3043 A7(b)): the goal list answers, as the watch's 📖 page does; no page of makes.
+            mark = MockPlayerNetwork.chat(p).size();
+            p.closeContainer();
+            WishService.submit(p, "wat do i do now", WishSource.TYPED);
+            helper.assertTrue(since(p, mark).stream().anyMatch(l -> l.startsWith("📖")), Component.literal("the guide answers: " + since(p, mark)));
+            helper.assertTrue(p.containerMenu instanceof WatchMenu, Component.literal("and the watch opens on its guide page"));
+            helper.assertValueEqual(ApprenticeService.pendingOffers(p.getUUID()), -1, Component.literal("and no page of makes"));
+            p.closeContainer();
 
             // ── A MAGICIAN ───────────────────────────────────────────────────────────────────────
             list.getWhiteList().add(new UserWhiteListEntry(p.getGameProfile()));
@@ -243,7 +255,7 @@ public final class ApprenticeGameTest {
             list.getWhiteList().remove(p.getGameProfile());
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
-            SafetyGrader.transportForTest(null);
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             for (Wish w : WishBook.get(p.getServer()).recent(40)) {
                 if (w.text().contains(tag) || w.playerId() != null && w.playerId().equals(p.getUUID())) {
                     try {
@@ -316,7 +328,7 @@ public final class ApprenticeGameTest {
         ApprenticeService.forget(p.getUUID());
         SafetyGrader.transportForTest((prompt, text, schema, timeout) -> null);
         com.moddingfromamod.apprentice.LayerHost.useForTest(null, 0);
-        String tag = Long.toString(System.nanoTime(), 36);
+        String tag = TestIds.id("t");
         try {
             System.setProperty(WorldCrafters.OPEN_PROPERTY, "true");
             System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
@@ -416,7 +428,7 @@ public final class ApprenticeGameTest {
             list.getWhiteList().remove(p.getGameProfile());
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
-            SafetyGrader.transportForTest(null);
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             for (Wish w : WishBook.get(p.getServer()).recent(40)) {
                 if (w.text().contains(tag) || w.playerId() != null && w.playerId().equals(p.getUUID())) {
                     try {
@@ -476,7 +488,7 @@ public final class ApprenticeGameTest {
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             System.clearProperty(BuilderSettings.LAYER_PROPERTY);
-            SafetyGrader.transportForTest(null);
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             ApprenticeService.forget(p.getUUID());
             p.closeContainer();
         };

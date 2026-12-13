@@ -46,12 +46,6 @@ public final class MagicianCreature {
     public static final String BODY_SAY = "The Magician made this body, so the Builder can't swap it.";
 
     /**
-     * The thing page's verb on his Magician creature: short, so a Pocket grid draws it on one line like the
-     * page's other verbs. "✦ Change it in the Builder ✪" wrapped to three, the ✪ alone on the last, against the tile below.
-     */
-    public static final String VERB_LABEL = "✦ Change it " + MARK;
-
-    /**
      * The note in the tune dialog: at most two lines of at most 60 characters (TuneDialog), so it is said short. No ✪ in
      * it: on a phone a form label holding one draws the WHOLE line in Bedrock's smaller fallback font; the
      * dialog's title ("Change Lumi ✪") carries the mark.

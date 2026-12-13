@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -112,7 +113,7 @@ public final class TidyGameTest {
     public static void makeItemTakesSortAndJunk(GameTestHelper helper) {
         for (String effect : new String[]{"sort_inventory", "drop_junk"}) {
             JsonObject o = new JsonObject();
-            o.addProperty("name", "Tidy " + effect + " " + helper.getLevel().getGameTime());
+            o.addProperty("name", "Tidy " + effect + TestIds.id(" "));
             o.addProperty("icon", "wand");
             o.addProperty("colour", "#806040");
             o.addProperty("shape", "held");

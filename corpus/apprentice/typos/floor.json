@@ -1,0 +1,105 @@
+{
+ "_comment": "The typo suite's floor (tools/apprentice-typos.py --set-floor), keywords only. Set after a reviewed change; docs/APPRENTICE_REFRESH.md.",
+ "all": {
+  "ALL": {
+   "cases": 35100,
+   "clean_right": 32368,
+   "kept": 28428,
+   "right": 26231,
+   "sens": 35100,
+   "sure_setting": 53,
+   "sure_wrong": 148
+  },
+  "first_letter": {
+   "cases": 1995,
+   "clean_right": 1846,
+   "kept": 1978,
+   "right": 1835,
+   "sens": 1995,
+   "sure_setting": 0,
+   "sure_wrong": 3
+  },
+  "joiner": {
+   "cases": 2962,
+   "clean_right": 2735,
+   "kept": 2905,
+   "right": 2681,
+   "sens": 2962,
+   "sure_setting": 0,
+   "sure_wrong": 0
+  },
+  "long": {
+   "cases": 3865,
+   "clean_right": 3566,
+   "kept": 3739,
+   "right": 3450,
+   "sens": 3865,
+   "sure_setting": 1,
+   "sure_wrong": 4
+  },
+  "merge": {
+   "cases": 3858,
+   "clean_right": 3547,
+   "kept": 3372,
+   "right": 3107,
+   "sens": 3858,
+   "sure_setting": 11,
+   "sure_wrong": 19
+  },
+  "real_word": {
+   "cases": 3935,
+   "clean_right": 3631,
+   "kept": 694,
+   "right": 635,
+   "sens": 3935,
+   "sure_setting": 28,
+   "sure_wrong": 49
+  },
+  "short": {
+   "cases": 3281,
+   "clean_right": 3022,
+   "kept": 2623,
+   "right": 2436,
+   "sens": 3281,
+   "sure_setting": 1,
+   "sure_wrong": 15
+  },
+  "sound": {
+   "cases": 3950,
+   "clean_right": 3641,
+   "kept": 3261,
+   "right": 3010,
+   "sens": 3950,
+   "sure_setting": 0,
+   "sure_wrong": 14
+  },
+  "split": {
+   "cases": 3488,
+   "clean_right": 3216,
+   "kept": 3216,
+   "right": 2958,
+   "sens": 3488,
+   "sure_setting": 0,
+   "sure_wrong": 2
+  },
+  "stretch": {
+   "cases": 4005,
+   "clean_right": 3694,
+   "kept": 3987,
+   "right": 3676,
+   "sens": 4005,
+   "sure_setting": 0,
+   "sure_wrong": 0
+  },
+  "two_edits": {
+   "cases": 3761,
+   "clean_right": 3470,
+   "kept": 2653,
+   "right": 2443,
+   "sens": 3761,
+   "sure_setting": 12,
+   "sure_wrong": 42
+  }
+ },
+ "tree": "53fb505834a9"
+}

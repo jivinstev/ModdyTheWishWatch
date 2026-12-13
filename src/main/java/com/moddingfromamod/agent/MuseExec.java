@@ -47,8 +47,9 @@ import com.moddingfromamod.config.HelperRoute;
  * <p><b>Null means "no answer" and the caller falls back</b>: no {@code muse} binary, no key and no
  * login, an error, a timeout, or an answer that is not the JSON the schema asked for. It never throws.
  * The binary is {@code $MUSE_BIN}, else {@code ~/.local/bin/muse} (where
- * Muse Code's installer puts it). With no shim and no key, Muse Code uses its
- * own login (a dev box).
+ * Muse Code's macOS and Linux installer puts it), else, on Windows, the {@code muse-bin-<version>.exe} its
+ * Windows installer put in {@code %LOCALAPPDATA%\Programs\muse} ({@link MuseWindowsInstall}). With no shim and no
+ * key, Muse Code uses its own login (a dev box).
  */
 public final class MuseExec {
 
@@ -113,13 +114,28 @@ public final class MuseExec {
             return env;
         }
         File f = new File(System.getProperty("user.home", ""), ".local/bin/muse");
-        return f.canExecute() ? f.getPath() : null;
+        if (f.canExecute()) {
+            return f.getPath();
+        }
+        // Windows: the installer's folder (install.ps1), and the .exe its launcher runs, never muse.cmd
+        // (MuseWindowsInstall says why).
+        if (MuseWindowsInstall.onWindows(System.getProperty("os.name"))) {
+            return MuseWindowsInstall.installDir(System.getenv("MUSE_INSTALL_DIR"), System.getenv("LOCALAPPDATA"))
+                    .flatMap(MuseWindowsInstall::binary).map(Path::toString).orElse(null);
+        }
+        return null;
     }
 
     /**
      * {@code tools/muse-cli-shim.py}, when this server launches its workers through it (a dedicated
      * server's launcher sets {@code -Dmoddingfromamod.cli} to the shim in its {@code bin/}), else
      * null. {@code -Dmoddingfromamod.muse.shim} names one directly (tests; {@code none} turns it off).
+     *
+     * <p><b>Dedicated-server only.</b> This is the one place the mod can start a {@code python3}: the shim is a Python
+     * script, run through {@code python3} when it is not executable itself. Only a dedicated server's own launcher
+     * sets either property, so a player's game (single player, or a LAN world) never has a shim and never starts
+     * Python. Everything a player's Magician does, CBScript datapacks included, is compiled in-process
+     * ({@code CbScriptCompiler}); {@code NoPythonTest} holds every other process the jar can start to that.
      */
     public static String shim() {
         String prop = System.getProperty("moddingfromamod.muse.shim");
@@ -354,7 +370,7 @@ public final class MuseExec {
                 via.addAll(argv.subList(2, argv.size()));
                 argv = via;
             }
-            ProcessBuilder pb = new ProcessBuilder(argv);
+            ProcessBuilder pb = new ProcessBuilder(WindowsArgs.forProcess(argv));
             pb.directory(dir.toFile());
             if (failure != null) {
                 pb.redirectErrorStream(true);    //: the chain reads why it failed (parseRun skips non-JSON lines)

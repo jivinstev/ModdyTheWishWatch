@@ -21,12 +21,21 @@ class ModelFallbackTest {
 
     static final ZoneId UTC = ZoneId.of("UTC");
     static final ModelFallback.Entry WONDER_SUB = e("muse-wonder-1.0:subscription");
-    static final ModelFallback.Entry SPARK_KEY = e("muse-spark-1.2-contributor:api");
+    static final ModelFallback.Entry SPARK_KEY = e("muse-spark-1.2:api");
     static final ModelFallback.Entry OPUS_KEY = e("opus-5.5:api");
     static final List<ModelFallback.Entry> CHAIN = List.of(WONDER_SUB, SPARK_KEY, OPUS_KEY);
     static final long NOW = Instant.parse("2026-11-18T15:00:00Z").toEpochMilli();
     static final Function<ModelFallback.Entry, Optional<String>> ALL_HERE = x -> Optional.empty();
     static final Function<ModelFallback.Entry, Long> NO_STAMP = x -> 0L;
+
+    @Test
+    void aClaudePrintWorkerRefusedItsKeyIsASignInFailure() {
+        // what a `claude -p` worker (#353) prints on a rejected ANTHROPIC_API_KEY, Claude Code 2.1.337; a --bg worker
+        // said "Not logged in". Either way its chain entry is skipped and the replacement tries the next.
+        assertEquals(ModelFallback.Failure.LOGIN,
+                ModelFallback.classify("Invalid API key · Fix external API key").failure());
+        assertEquals(ModelFallback.Failure.LOGIN, ModelFallback.classify("Not logged in · Please run /login").failure());
+    }
 
     static ModelFallback.Entry e(String s) {
         return ModelFallback.entry(s, s.startsWith("muse-ember") || s.startsWith("haiku")
@@ -188,7 +197,7 @@ class ModelFallbackTest {
         s.failed(WONDER_SUB, ModelFallback.classify("Subscription quota exhausted. Your usage window resets at "
                 + "2026-11-18T18:00:00Z."), NOW, 0L);
         assertEquals("Moddy switched models: your Muse Code window is spent until 18:00, so wishes now use Muse Spark "
-                        + "1.2 Contributor with your API key (MUSE_API_KEY), $0.10 in / $0.20 out per million tokens.",
+                        + "1.2 with your API key (MUSE_API_KEY), $1.25 in / $4.25 out per million tokens.",
                 ModelFallback.switchNotice(choose(s, NOW), WONDER_SUB).orElseThrow());
         assertEquals("Moddy is back on Muse Wonder 1.0 on your Muse Code sign-in.",
                 ModelFallback.switchNotice(choose(s, Instant.parse("2026-11-18T18:00:00Z").toEpochMilli()), SPARK_KEY)
@@ -213,11 +222,11 @@ class ModelFallbackTest {
 
     @Test
     void aFallbackListParsesInOrderAndNamesWhatItCannotRead() {
-        var p = ModelFallback.parse("muse-spark-1.2-contributor:api, opus-5.5:API,muse-spark-1.2-contributor:api",
+        var p = ModelFallback.parse("muse-spark-1.2:api, opus-5.5:API,muse-spark-1.2:api",
                 SupportedModels.Role.MAIN);
         assertEquals(List.of(SPARK_KEY, OPUS_KEY), p.entries(), "in order, a duplicate dropped, case ignored");
         assertTrue(p.problems().isEmpty());
-        assertEquals("muse-spark-1.2-contributor:api,opus-5.5:api", ModelFallback.format(p.entries()));
+        assertEquals("muse-spark-1.2:api,opus-5.5:api", ModelFallback.format(p.entries()));
         assertTrue(ModelFallback.parse("none", SupportedModels.Role.MAIN).entries().isEmpty());
         assertEquals("none", ModelFallback.format(List.of()));
         var bad = ModelFallback.parse("muse-ember-1.0:api,fable-5.1:api,opus-5.5", SupportedModels.Role.MAIN);
@@ -233,8 +242,9 @@ class ModelFallbackTest {
                 .orElseThrow();
         assertEquals("none", s.dflt());
         assertTrue(s.accepts("none"));
-        assertTrue(s.accepts("muse-spark-1.2-contributor:api"));
-        assertTrue(s.accepts("muse-spark-1.2-contributor:api,opus-5.5:api"));
+        assertTrue(s.accepts("muse-spark-1.2:api"));
+        assertFalse(s.accepts("muse-spark-1.2-contributor:api"), "retired 2026-12-13: never a fallback again");
+        assertTrue(s.accepts("muse-spark-1.2:api,opus-5.5:api"));
         assertFalse(s.accepts("muse-ember-1.0:api"), "a helper model is not a wish model");
         assertFalse(s.accepts("opus-5.5:api,none"));
         assertFalse(s.accepts(""));

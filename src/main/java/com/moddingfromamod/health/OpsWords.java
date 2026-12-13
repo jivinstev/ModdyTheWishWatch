@@ -58,6 +58,18 @@ public final class OpsWords {
     public static final String TIRED =
             "😴 Moddy is tired — no new wishes for now. Your buttons still work!";
 
+    /**
+     * The line when Moddy has no wish model right now (its quota is spent, or the day's cap is reached) and the
+     * Apprentice answers the typed wish instead ({@link ModdyTired.Cause#apprenticeServes()}). Short: the action bar
+     * does not wrap.
+     */
+    static final String APPRENTICE_INSTEAD = "😴 Moddy is resting — his Apprentice will help with your wish!";
+
+    /** @see #APPRENTICE_INSTEAD */
+    public static String sayApprenticeInstead() {
+        return APPRENTICE_INSTEAD;
+    }
+
     /** @see #TIRED */
     public static String sayTired() {
         return TIRED;
@@ -126,6 +138,6 @@ public final class OpsWords {
     public static java.util.List<String> all() {
         // The spend cap's line at its longest ("24 hours") and its minute form.
         return java.util.List.of(DRAINING, TIMED_OUT, TIRED, tiredForToday(24 * 3_600_000L),
-                tiredForToday(44 * 60_000L));
+                tiredForToday(44 * 60_000L), APPRENTICE_INSTEAD);
     }
 }

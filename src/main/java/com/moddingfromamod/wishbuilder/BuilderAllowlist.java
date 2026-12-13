@@ -65,6 +65,13 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
      * in a full-tier world, or one the Apprentice offers, is a stone sword in a basic-tier world; every other spec is as it is.
      */
     public BuilderSpec capped(BuilderSpec spec) {
+        if (this != FOR_WORLDS && spec != null && !spec.opt(Schemes.PALETTE_OPT).isEmpty()) {
+            // a world's inline palette (#178) is a world's own make's only: off any player's spec, whatever made it
+            java.util.Map<String, String> o = new java.util.LinkedHashMap<>(spec.opts());
+            o.remove(Schemes.PALETTE_OPT);
+            spec = new BuilderSpec(spec.version(), spec.kind(), spec.from(), spec.scheme(), spec.size(), spec.powers(),
+                    spec.temper(), spec.count(), spec.at(), spec.name(), o);
+        }
         if (BuilderSupplies.is(spec)) {
             // supplies at most this world's most per make (a saved spec, the Apprentice).
             BuilderSupplies.Supply s = BuilderSupplies.supply(spec.from());
@@ -110,6 +117,24 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
      */
     public static final BuilderAllowlist REVIEWED = reviewed();
 
+    /**
+     * <b>A world's own makes</b> (#178): {@link #REVIEWED}, plus what makes a MONSTER ({@code power:hostile},
+     * {@code power:boss}) and the {@code boss} temperament. The arena's champions are Builder creatures that fight
+     * the players, which no child's Builder may make. Never offered in a menu: only {@code BuilderMake.forWorld} (a
+     * world module's own make, owned by the world) uses it.
+     */
+    public static final BuilderAllowlist FOR_WORLDS = forWorlds();
+
+    private static BuilderAllowlist forWorlds() {
+        Set<String> ids = new LinkedHashSet<>(REVIEWED.ids());
+        ids.add("power:hostile");
+        ids.add("power:boss");
+        Set<String> tempers = new LinkedHashSet<>(REVIEWED.tempers());
+        tempers.add("boss");
+        return new BuilderAllowlist(REVIEWED.kinds(), ids, tempers, REVIEWED.maxCount(), REVIEWED.itemTier(),
+                REVIEWED.supplies());
+    }
+
     private static BuilderAllowlist reviewed() {
         Set<String> ids = new LinkedHashSet<>();
         for (String p : Catalogue.presets()) {
@@ -138,6 +163,8 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
         for (BuilderItemPowers.Stock st : BuilderItemPowers.STOCK) {
             ids.add("shape:" + st.shape());   //: a world allows a TRIGGER, and every stock item that has it
         }
+        // any Minecraft item (#234) rides a trigger the stock items have, or one more: a thing he uses and finishes
+        ids.add("shape:on_use_done");
         for (BuilderItemPowers.Power w : BuilderItemPowers.POWERS) {
             if (!w.effect().isEmpty()) {   //: "Just for fun" is no catalogue effect
                 ids.add("effect:" + w.effect());
@@ -163,6 +190,7 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
         }
         // every supply (a world's supplies knob limits them: categories, the most per make, lava).
         ids.addAll(BuilderSupplies.catalogueIds());
+        ids.addAll(BuilderGoTo.catalogueIds());   // A7: the places a Go-to make takes him
         for (String m : RuleEffects.RULE_MOBS) {
             ids.add("mob:minecraft:" + m);   // what a rule may be about, and a real mob to summon
         }
@@ -175,14 +203,58 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
      * offers real animals at all), any item as a supply (where it offers supplies at all).
      */
     boolean foundOk(BuilderSpec spec, String id) {
-        if (spec.kind() == BuilderSpec.Kind.CREATURE && id.equals(spec.from()) && Catalogue.prefix(id).equals("mob")) {
-            String mob = id.substring(4);
-            return !mob.startsWith(com.moddingfromamod.content.Found.OWN)
-                    && ids.stream().anyMatch(i -> i.startsWith("mob:minecraft:") && BuilderFlow.FARM_ANIMALS.contains(i.substring(14)))
-                    && com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB, mob) != null;
+        boolean creature = spec.kind() == BuilderSpec.Kind.CREATURE && id.equals(spec.from());
+        boolean rule = spec.kind() == BuilderSpec.Kind.RULE && id.equals(spec.opt("who"));   // #377
+        boolean foe = (spec.kind() == BuilderSpec.Kind.CREATURE || spec.kind() == BuilderSpec.Kind.RIDE)
+                && id.equals(spec.opt(BuilderFights.OPT)) && spec.powers().contains(BuilderFights.ABILITY);   // #445
+        if ((creature || rule || foe) && Catalogue.prefix(id).equals("mob")) {
+            return foundMobOk(id);
+        }
+        if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.own(id) != null) {
+            return true;   // A7: one of his own things (that it is his and where it stands is take_me_to's to check)
+        }
+        if (BuilderInWorld.is(spec) && id.equals(spec.from())) {
+            return offersFoundMobs();   // #452: a creature already here, where this world offers game mobs at all (whose: modify_mob)
+        }
+        if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.player(id) != null) {
+            return ids.stream().anyMatch(i -> i.startsWith(BuilderGoTo.PREFIX) && !i.equals(BuilderGoTo.MINE_ID));
+        }   // another player: where this world offers places to go (who and whether: take_me_to and player_reach)
+        if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.nearby(id) != null) {
+            return ids.stream().anyMatch(i -> i.startsWith(BuilderGoTo.PREFIX) && !i.equals(BuilderGoTo.MINE_ID));
+        }   // #446: a creature near him, where this world offers places to go (which one, and whose: take_me_to)
+        if (spec.kind() == BuilderSpec.Kind.GO_TO && id.equals(spec.from()) && BuilderGoTo.modPlace(id) != null) {
+            return offersModPlace(id);   // #401: an installed mod's place, where this world offers the game's own
         }
         return spec.kind() == BuilderSpec.Kind.SUPPLIES && id.equals(spec.from()) && BuilderSupplies.found(id)
                 && supplies.offers(BuilderSupplies.supply(id));
+    }
+
+    /**
+     * #401: does this world offer an installed mod's place? A mod's structure where it lists any of the game's own
+     * places; a mod's dimension where it lists any of the game's dimensions.
+     */
+    public boolean offersModPlace(String id) {
+        return BuilderGoTo.modPlace(id) != null && ids.stream().anyMatch(i -> id.startsWith(BuilderGoTo.DIM)
+                ? i.startsWith(BuilderGoTo.DIM) : i.startsWith(BuilderGoTo.PREFIX) && !i.equals(BuilderGoTo.MINE_ID));
+    }
+
+    /**
+     * #376/#377: does this world offer real mobs at all (any {@code mob:} pick on its list: a farm animal to summon, a
+     * mob a rule may be about)? Then any installed creature found by name may be one too, a mod's and a boss included
+     * (how many come is the spawn budget's, {@code BuilderCounts}). A world that lists no mob offers none found.
+     */
+    public boolean offersFoundMobs() {
+        return ids.stream().anyMatch(i -> i.startsWith("mob:"));
+    }
+
+    /** May {@code mob:<id>}, an installed creature found by name, be a real mob here (never Moddy's own)? */
+    public boolean foundMobOk(String id) {
+        if (id == null || !id.startsWith("mob:") || !offersFoundMobs()) {
+            return false;
+        }
+        String mob = id.substring(4);
+        return !mob.startsWith(com.moddingfromamod.content.Found.OWN)
+                && com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB, mob) != null;
     }
 
     /** Every problem with {@code spec} on this world; empty when it may be made. */
@@ -209,8 +281,8 @@ public record BuilderAllowlist(Set<BuilderSpec.Kind> kinds, Set<String> ids, Set
                 && Catalogue.prefix(spec.from()).equals("mob")
                 && (spec.kind() == BuilderSpec.Kind.RIDE || !foundOk(spec, spec.from()))
                 && !ids.contains(spec.from())) {
-            // then: a real mob is any installed creature, on a world that offers real animals at
-            // all; never a ride.
+            // then: a real mob is any installed creature, on a world that offers real mobs at
+            // all (#376); never a ride.
             out.add("this world's Builder makes no real " + Catalogue.bare(spec.from()));
         }
         int most = BuilderCounts.most(this, spec.kind(), spec.from());   //

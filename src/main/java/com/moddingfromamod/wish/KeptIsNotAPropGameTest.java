@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -154,7 +155,7 @@ public class KeptIsNotAPropGameTest {
                                 + "the mark does not keep them (or were warned as unmarked): " + said);
                     }
 
-                    String label = "gt_1343_" + System.nanoTime();
+                    String label = TestIds.id("gt_1343_");
                     answerTheCamera(label);
                     JsonObject reveal = new JsonObject();
                     reveal.addProperty("say", "Three cars in your garage. They stay forever!");

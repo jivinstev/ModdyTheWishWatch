@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -36,6 +37,9 @@ import com.moddingfromamod.testing.gt.GameTestHolder;
  */
 @GameTestHolder(ModdingFromAModMod.MODID)
 public final class GoHomeGameTest {
+
+    /** How long the Go somewhere ring may add before he is home, in ticks (its own wait, and room to spare). */
+    private static final int RING = com.moddingfromamod.wish.reveal.TravelPlan.GO + 20;
 
     private static ItemStack made(GameTestHelper helper, ServerPlayer p, String name, String shape, String base) {
         JsonObject o = new JsonObject();
@@ -84,22 +88,30 @@ public final class GoHomeGameTest {
         return p;
     }
 
+    /**
+     * He arrives home within {@code ticks} (the Go somewhere ring takes him under a second after the item fires, so
+     * this waits for him rather than sampling once), through the ring, at no cost in health.
+     */
     private static void expectAt(GameTestHelper helper, ServerPlayer p, Vec3 where, float healthBefore,
                                  String what, int ticks) {
-        helper.runAfterDelay(ticks, () -> {
-            try {
-                double d = p.position().distanceTo(where);
-                if (d > 1.2) {
+        MockPlayerNetwork.afterTest(helper, () -> MockPlayerNetwork.remove(p));
+        long by = helper.getTick() + ticks;
+        helper.succeedWhen(() -> {
+            double d = p.position().distanceTo(where);
+            if (d > 1.2) {
+                if (helper.getTick() >= by) {
                     throw GameTestCompat.assertion(what + ": he is at " + p.position() + ", " + d
                             + " blocks from " + where);
                 }
-                if (p.getHealth() < healthBefore) {
-                    throw GameTestCompat.assertion(what + ": it cost him " + (healthBefore - p.getHealth())
-                            + " health — the pearl's own teleport happened");
-                }
-                helper.succeed();
-            } finally {
-                MockPlayerNetwork.remove(p);
+                throw GameTestCompat.assertion(what + ": not home yet");
+            }
+            if (p.getHealth() < healthBefore) {
+                throw GameTestCompat.assertion(what + ": it cost him " + (healthBefore - p.getHealth())
+                        + " health — the pearl's own teleport happened");
+            }
+            var trip = com.moddingfromamod.wish.reveal.TravelRing.lastTrip(p.getUUID());
+            if (trip == null || !trip.ringed()) {
+                throw GameTestCompat.assertion(what + ": he went home without the Go somewhere ring");
             }
         });
     }
@@ -114,14 +126,14 @@ public final class GoHomeGameTest {
         BlockPos home = feet.offset(5, 0, 0);
         ServerPlayer p = atStart(helper, feet, home);
         try {
-            ItemStack pearl = made(helper, p, "Home Pearl " + helper.getLevel().getGameTime(), "on_throw_land",
+            ItemStack pearl = made(helper, p, TestIds.id("Home Pearl "), "on_throw_land",
                     "minecraft:ender_pearl");
             p.getInventory().clearContent();
             p.setItemInHand(InteractionHand.MAIN_HAND, pearl);
             p.snapTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0.0F, 0.0F);
             float hp = p.getHealth();
             p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
-            expectAt(helper, p, Vec3.atBottomCenterOf(home), hp, "thrown pearl", 12);
+            expectAt(helper, p, Vec3.atBottomCenterOf(home), hp, "thrown pearl", 12 + RING);
         } catch (RuntimeException e) {
             MockPlayerNetwork.remove(p);
             throw e;
@@ -138,11 +150,11 @@ public final class GoHomeGameTest {
         BlockPos home = feet.offset(5, 0, 0);
         ServerPlayer p = atStart(helper, feet, home);
         try {
-            ItemStack button = made(helper, p, "Home Button " + helper.getLevel().getGameTime(), "held", null);
+            ItemStack button = made(helper, p, TestIds.id("Home Button "), "held", null);
             p.getInventory().clearContent();
             p.setItemInHand(InteractionHand.MAIN_HAND, button);
             p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
-            expectAt(helper, p, Vec3.atBottomCenterOf(home), p.getHealth(), "home button", 3);
+            expectAt(helper, p, Vec3.atBottomCenterOf(home), p.getHealth(), "home button", 3 + RING);
         } catch (RuntimeException e) {
             MockPlayerNetwork.remove(p);
             throw e;

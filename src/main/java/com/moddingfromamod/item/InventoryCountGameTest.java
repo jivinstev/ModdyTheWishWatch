@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
@@ -72,7 +73,7 @@ public final class InventoryCountGameTest {
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 4000)
     public static void aRefinementLeavesHimOneAndItIsTheNewOne(GameTestHelper helper) {
         ServerPlayer child = child(helper);
-        String name = "Gt Refine " + helper.getLevel().getGameTime();
+        String name = TestIds.id("Gt Refine ");
         AtomicReference<String> id = new AtomicReference<>();
         AtomicReference<String> said = new AtomicReference<>();
         AtomicReference<Optional<CommandFunction<net.minecraft.commands.CommandSourceStack>>> before =
@@ -116,7 +117,7 @@ public final class InventoryCountGameTest {
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 4000)
     public static void andOneThatLeavesHimTwoAndTheFirstUntouched(GameTestHelper helper) {
         ServerPlayer child = child(helper);
-        String name = "Gt Pearl " + helper.getLevel().getGameTime();
+        String name = TestIds.id("Gt Pearl ");
         AtomicReference<String> first = new AtomicReference<>();
         AtomicReference<String> said = new AtomicReference<>();
         AtomicReference<String> second = new AtomicReference<>();

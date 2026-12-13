@@ -273,4 +273,115 @@ public final class VanillaCarrier {
     public static boolean isCarrierId(String id) {
         return ITEM_ID.equals(id);
     }
+
+    /**
+     * The mod item's id as a whole word in command text: not part of a longer id
+     * ({@code moddingfromamod:wish_item_box}) and not a path under it.
+     */
+    private static final java.util.regex.Pattern MOD_ITEM_WORD = java.util.regex.Pattern.compile(
+            "(?<![A-Za-z0-9_.:/-])" + java.util.regex.Pattern.quote(ItemBase.WISH_ITEM) + "(?![A-Za-z0-9_./-])");
+
+    /**
+     * <b>Put the carrier into command text that names the mod item</b>: every
+     * {@code moddingfromamod:wish_item} in a give line, an {@code item … with}, a {@code clear} or an
+     * {@code if items} predicate becomes {@link #ITEM_ID}, while the route is on.
+     *
+     * <p>{@link ItemBase#id} already does this for every line the tools render. A line the agent writes by hand
+     * (an {@code author_datapack} pack, a {@code run_command}) never passed through it, so its
+     * {@code give @s moddingfromamod:wish_item[…]} handed out the mod's own registered item. A stock client has no
+     * such item: the first inventory packet that held it failed to decode ("No value with id 1419") and the
+     * client disconnected, and so did every stock client that saw it in his hand. Predicates change with the
+     * gives, for {@link ItemBase#id}'s reason: a give and the predicate that finds it again must not disagree.
+     *
+     * <p>Called at the text choke point, {@code wish.CommandDialect}, after the model is named. Off, the text is
+     * unchanged.
+     */
+    public static String correctIds(String text, java.util.List<String> notes) {
+        if (text == null || !enabled() || !text.contains(ItemBase.WISH_ITEM)) {
+            return text;
+        }
+        java.util.regex.Matcher m = MOD_ITEM_WORD.matcher(text);
+        if (!m.find()) {
+            return text;
+        }
+        m.reset();
+        StringBuilder out = new StringBuilder(text.length() + 32);
+        int last = 0;
+        while (m.find()) {
+            out.append(text, last, m.start()).append(ITEM_ID);
+            last = m.end();
+            int end = componentsEnd(text, last);
+            if (end > last) {
+                out.append(withCarrierMark(text.substring(last, end)));
+                last = end;
+            }
+        }
+        out.append(text, last, text.length());
+        notes.add(ItemBase.WISH_ITEM + " -> " + ITEM_ID + " (a stock client cannot read the mod's own item)");
+        return out.toString();
+    }
+
+    /** Where the component list {@code [ … ]} that starts at {@code from} ends (one past its {@code ]}), or {@code from}. */
+    static int componentsEnd(String text, int from) {
+        if (from >= text.length() || text.charAt(from) != '[') {
+            return from;
+        }
+        int close = closing(text, from);
+        return close < 0 ? from : close + 1;
+    }
+
+    private static final java.util.regex.Pattern CUSTOM_DATA_EXACT = java.util.regex.Pattern.compile(
+            "([\\[,]\\s*(?:minecraft:)?custom_data\\s*=\\s*\\{)(\\s*\\}?)");
+
+    /**
+     * <b>The carrier mark on a moved component list.</b> The right-click bridge answers a carrier only when it carries
+     * {@link com.moddingfromamod.item.WishItem#CARRIER} (stamped by {@code make_item}'s own give line), so a hand-written
+     * give whose id is moved onto the carrier gets it too, in its {@code custom_data} ({@code =}, the form a give writes),
+     * or it is handed out with its {@code WishOnUse}/{@code WishPlaceTag} and does nothing. An exact {@code custom_data=}
+     * predicate gets the same mark so it still matches what was handed out; a partial one ({@code custom_data~}) and a
+     * list with no wish data are left alone.
+     */
+    static String withCarrierMark(String components) {
+        String mark = com.moddingfromamod.item.WishItem.CARRIER;
+        java.util.regex.Matcher m = CUSTOM_DATA_EXACT.matcher(components);
+        if (!m.find()) {
+            return components;
+        }
+        int open = m.end(1);
+        int close = closing(components, open - 1);
+        if (close > open && components.substring(open, close).matches("(?s).*(?<![A-Za-z0-9_])" + mark + "\\s*:.*")) {
+            return components;
+        }
+        String insert = m.group(2).trim().equals("}") ? mark + ":true" : mark + ":true,";
+        return components.substring(0, open) + insert + components.substring(open);
+    }
+
+    /**
+     * The index of the bracket or brace that closes the one at {@code open}, or -1. Quoted strings are skipped, so a
+     * bracket in a name or a lore line does not count.
+     */
+    private static int closing(String text, int open) {
+        int depth = 0;
+        char quote = 0;
+        for (int i = open; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (quote != 0) {
+                if (c == '\\') {
+                    i++;
+                } else if (c == quote) {
+                    quote = 0;
+                }
+            } else if (c == '"' || c == '\'') {
+                quote = c;
+            } else if (c == '{' || c == '[') {
+                depth++;
+            } else if (c == '}' || c == ']') {
+                depth--;
+                if (depth == 0) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
 }

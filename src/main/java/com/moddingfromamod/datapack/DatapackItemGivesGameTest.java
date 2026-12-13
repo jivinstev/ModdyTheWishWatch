@@ -1,5 +1,6 @@
 package com.moddingfromamod.datapack;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -32,7 +33,7 @@ public final class DatapackItemGivesGameTest {
 
     @GameTest(template = "empty_test", batch = "datapackitemgives", timeoutTicks = 200_000)
     public static void aPackThatGivesAMadeBowIsSentToMakeItem(GameTestHelper helper) {
-        String t = Long.toString(helper.getLevel().getGameTime());
+        String t = TestIds.id("t");
         String made = "gt_eggbow_made_" + t;
         if (!CbScriptCompiler.available()) {
             System.out.println("DATAPACK ITEM GIVES: SKIPPED — no CBScript compiler here.");

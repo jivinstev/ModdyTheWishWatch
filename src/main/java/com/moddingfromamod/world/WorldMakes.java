@@ -50,8 +50,8 @@ public interface WorldMakes {
      * to its new most on a lower, and he is told once for the change. The core never polls {@link #limits}: call this
      * whenever what it answers for {@code player} changes. Server thread; with no server running it does nothing.
      */
-    static void limitsChanged(UUID player) {
-        com.moddingfromamod.wish.LiveFit.refit(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), player);
+    static com.moddingfromamod.wish.LiveFit.Refit limitsChanged(UUID player) {
+        return com.moddingfromamod.wish.LiveFit.refit(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), player);
     }
 
     /**
@@ -70,10 +70,19 @@ public interface WorldMakes {
     default void handedOver(HandedOver what) {
     }
 
+    /**
+     * A make this world asked to keep was not kept (#70): it landed (no replay recipe, or a change to his thing), or a
+     * kept Magician wish taught nothing to hand over. Told once per make, so a world can tell and react.
+     */
+    default void notKept(NotKept what) {
+    }
+
     /** The one this world answers with. */
     static WorldMakes get() {
         WorldModule m = WorldModuleHost.liveModule();
         WorldMakes own = m == null ? null : m.makes();
-        return own != null ? own : Plugins.shared().first(WorldMakes.class).orElse(NONE);
+        WorldMakes world = own != null ? own : Plugins.shared().first(WorldMakes.class).orElse(NONE);
+        // #182: a region the player stands in answers first (WorldRegions); none registered, nothing changes
+        return Regions.any() ? new RegionalMakes(world) : world;
     }
 }

@@ -44,7 +44,7 @@ public final class CancelGate {
      * would only buy a confused agent.
      */
     private static final Set<String> ALLOWED_AFTER_FINISH = Set.of(
-            "await_wish", "find_content", "cbscript_help", "look_up_character");
+            "await_wish", "find_content", "mod_facts", "cbscript_help", "look_up_character");
 
     private static final java.util.List<String> READ_ONLY_PREFIXES =
             java.util.List.of("list_", "inspect_");
@@ -111,7 +111,9 @@ public final class CancelGate {
                 + "was said to him.\n"
                 + "A wish ends once. Do not re-plan, rebuild or re-announce it — if it needs "
                 + "changing, he will make a new wish, and that arrives through await_wish. Call "
-                + "await_wish now; it is the only tool that moves you on.";
+                + "await_wish now; it is the only tool that moves you on."
+                + (finished != null && finished.finisher() != null
+                        ? "\n[test run] it was finished by " + finished.finisher() : "");
     }
 
     /** The refusal text. Written for the agent, not for the child — it is a tool result. */

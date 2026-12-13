@@ -265,8 +265,17 @@ public final class TestPlots {
     /** open ground, so "did it follow him" is not answered by a plot's walls. */
     public static final Region INSTINCTS = new Region("InstinctGameTest", 39);
 
+    /** open sky for the respawn guard's lava home, away from every plot and its neighbours' leftovers. */
+    public static final Region RESPAWN_GUARD = new Region("RespawnGuardGameTest", 40);
+
+    /**
+     * a 34-block stage for a creature to charge a husk across: built off the plot it crossed into chunks nobody ticked,
+     * and the husk (and the creature, as it walked in) stood frozen.
+     */
+    public static final Region FIGHTS_AFTER_ARRIVAL = new Region("FightsAfterArrivalGameTest", 41);
+
     public static List<Region> all() {
-        return List.of(CLEAR_VIEW, STARTER_REPLAY, INSTINCTS);
+        return List.of(CLEAR_VIEW, STARTER_REPLAY, INSTINCTS, RESPAWN_GUARD, FIGHTS_AFTER_ARRIVAL);
     }
 
     /** Two classes sharing a lane would reach each other. Empty is the only acceptable answer. */

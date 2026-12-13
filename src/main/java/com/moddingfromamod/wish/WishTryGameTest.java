@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -193,8 +194,7 @@ public final class WishTryGameTest {
     }
 
     private static String stamp(GameTestHelper helper) {
-        return Long.toString(helper.getLevel().getGameTime(), 36)
-                + Integer.toString((int) (Math.random() * 1296), 36);
+        return TestIds.id("s");
     }
 
     /** The maker's own granted wish, and the handover that says what it made. */

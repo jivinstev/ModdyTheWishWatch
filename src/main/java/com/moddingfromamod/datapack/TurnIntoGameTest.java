@@ -216,6 +216,7 @@ public final class TurnIntoGameTest {
      * older pack under the same id answered "loaded" before this one was installed (measured).
      */
     private static String name(GameTestHelper helper, String what) {
+        // clock-id: ok a reused world keeps an older pack under the same id across runs (measured), so the counter alone repeats
         return what + " " + (System.currentTimeMillis() % 1_000_000) + SEQ.incrementAndGet();
     }
 

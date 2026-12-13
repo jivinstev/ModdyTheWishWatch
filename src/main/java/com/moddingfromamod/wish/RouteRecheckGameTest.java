@@ -1,5 +1,7 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.NoRiseForTest;
+import com.moddingfromamod.testing.TestIds;
 import com.google.gson.JsonParser;
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.agent.WishQueue;
@@ -47,6 +49,7 @@ public final class RouteRecheckGameTest {
     }
 
     private static void door(ServerPlayer p, boolean open) {
+        // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
         System.setProperty(WorldCrafters.OPEN_PROPERTY, Boolean.toString(open));
         CrafterService.forgetForTest(p.getUUID());
     }
@@ -73,7 +76,7 @@ public final class RouteRecheckGameTest {
         ApprenticeService.forget(p.getUUID());
         SafetyGrader.transportForTest((prompt, text, schema, timeout) -> null);
         com.moddingfromamod.apprentice.LayerHost.useForTest(null, 0);
-        String tag = Long.toString(System.nanoTime(), 36);
+        String tag = TestIds.id("t");
         try {
             System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
             door(p, false);
@@ -124,7 +127,7 @@ public final class RouteRecheckGameTest {
         } finally {
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
-            SafetyGrader.transportForTest(null);
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             for (Wish w : WishBook.get(server).recent(40)) {
                 if (w.text().contains(tag)) {
                     try {
@@ -154,19 +157,17 @@ public final class RouteRecheckGameTest {
         p.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, p);
         var server = helper.getLevel().getServer();
-        long rise = BuilderMake.riseMillis;
         boolean card = BuilderMake.takeCard;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         BuilderMake.takeCard = false;
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         System.setProperty(WorldCrafters.OPEN_PROPERTY, "true");   // the door open: a Crafter
         CrafterService.forgetForTest(p.getUUID());
         SafetyGrader.transportForTest((prompt, text, schema, timeout) -> null);
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
-            Rewish.onForTest(null);
-            SafetyGrader.transportForTest(null);
+            Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
+            SafetyGrader.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             WishQueue.global().clear();

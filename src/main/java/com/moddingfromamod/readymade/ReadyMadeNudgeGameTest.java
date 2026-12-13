@@ -31,9 +31,6 @@ import com.moddingfromamod.wish.WishSource;
 import net.minecraft.core.BlockPos;
 import com.moddingfromamod.testing.gt.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.server.level.ServerPlayer;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 
@@ -149,31 +146,12 @@ public class ReadyMadeNudgeGameTest {
                 .add(new Counting("sculpt_creature")),
                 new McpSessions());
         Fixture f = new Fixture(p, wish, protocol);
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override
-            public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override
-            public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                end(f);
-            }
-
-            @Override
-            public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                end(f);
-            }
-
-            @Override
-            public void testAddedForRerun(GameTestInfo before, GameTestInfo after, GameTestRunner runner) {
-                end(f);
-            }
-        });
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> end(f));
         return f;
     }
 
     private static void end(Fixture f) {
-        ReadyMadeLive.transportForTest(null);
+        ReadyMadeLive.transportForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
         System.clearProperty(SAFETY);
         System.clearProperty(NUDGE);
         System.clearProperty(SEARCH);

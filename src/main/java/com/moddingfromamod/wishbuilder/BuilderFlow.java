@@ -28,6 +28,11 @@ import java.util.UUID;
  *             a simple one, from parts: BUILD_TYPE ─▶ BUILD_ROOF ─▶ BUILD_WINDOWS ─▶ BUILD_OUTSIDE ─▶ TUNE (floors, door)
  *   picture:  PICT_SUBJECT ─▶ PICT_BACKGROUND (nothing to ask for one that fills its canvas) ─▶ TUNE (frame, colours)
  *   supplies: SUPPLY_CATEGORY ─▶ SUPPLY_WHAT (none to ask for a category of one) ─▶ TUNE (how many)
+ *   go to:    GO_WHERE ─▶ TUNE (nothing to tune: a confirm); "My things" ─▶ GO_MINE ─▶ TUNE;
+ *             "Places from mods" ─▶ GO_MODS ─▶ TUNE (#401); "Players" ─▶ GO_PLAYERS ─▶ TUNE;
+ *             "Creatures near me" ─▶ GO_CREATURES ─▶ TUNE (#446)
+ *   a game mob: FROM (a real one) ─▶ [ABILITIES: "Fights…" only, where it can fight ─▶ FIGHT_WHO] ─▶ TUNE (how it acts)
+ *   a creature already here (#452): FROM's "A creature near me" ─▶ CHANGE_WHO ─▶ CHANGE_HOW ─▶ [FIGHT_WHO] ─▶ TUNE
  *   item:     SHAPE ─▶ ITEM_POWER ─▶ TUNE; "Turn things into…" ─▶ TURN_FROM (several) ─▶ TURN_TO ─▶ TUNE
  * </pre>
  * Everything is PICKED from the world's allowlist ({@link BuilderSettings}); the tune dialog adds only
@@ -37,8 +42,14 @@ import java.util.UUID;
 public final class BuilderFlow {
 
     public enum Step { KIND, FROM, SHAPE, ITEM_POWER, EVENT_MOTION, EVENT_WHAT, SNACK_LOOK, SNACK_POWER, SNACK_INGREDIENT,
-        BLOCK_LOOK, BLOCK_WHEN, BLOCK_DOES, BUILD_TYPE, BUILD_ROOF, BUILD_WINDOWS, BUILD_OUTSIDE, PICT_SUBJECT, PICT_BACKGROUND, PARTS, POWERS, ABILITIES, WHEN, WHO, DOES, SUPPLY_CATEGORY, SUPPLY_WHAT,
-        TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, TUNE }
+        BLOCK_LOOK, BLOCK_WHEN, BLOCK_DOES, BUILD_TYPE, BUILD_ROOF, BUILD_WINDOWS, BUILD_OUTSIDE, PICT_SUBJECT, PICT_BACKGROUND, PARTS, POWERS, ABILITIES, WHEN, WHO, DOES, SUPPLY_CATEGORY, SUPPLY_WHAT, GO_WHERE,
+        TURN_FROM, TURN_TO, ITEM_LOOK_GROUP, ITEM_LOOK, ITEM_ANY_GROUP, ITEM_ANY, TUNE, GO_MINE, GO_MODS, GO_PLAYERS,
+        GO_CREATURES,
+        /** #445: after the special moves, when "Fights…" is one: who it fights ({@link BuilderFights}). */
+        FIGHT_WHO,
+        /** #452: which creature already near him to change ({@link BuilderInWorld}), then what it should do. */
+        CHANGE_WHO, CHANGE_HOW
+    }
 
     /** What a press did. {@code say} is a line for the child when the press was refused. */
     public record Outcome(Step step, boolean close, String say) {
@@ -66,6 +77,10 @@ public final class BuilderFlow {
     private String does = "";
     /** the mob a mob trigger is about ({@code mob:minecraft:cow}); empty for his own triggers. */
     private String who = "";
+    /** #445: whom its "Fights…" move fights ({@link BuilderFights}: {@code foe:monsters} or {@code mob:<id>}). */
+    private String fightsWho = "";
+    /** #452: what a creature already here is told to do ({@link BuilderActs} id), when it is not "Fights…". */
+    private String changeAct = "";
     /** Which page of the ready-mades is showing: more than a chest holds once the bodies arrived. */
     private int fromPage = 0;
     /** a made-up item's stock item and power ({@link BuilderItemPowers} ids). */
@@ -74,6 +89,9 @@ public final class BuilderFlow {
     /** the library icon he picked behind "🎨 More looks…" (it chose {@link #itemShape} too), and its page. */
     private String itemLook = "";
     private String lookGroup = "";
+    /** behind "🧰 Any Minecraft item…" (#234): the group he opened and the page of it he is on. */
+    private String anyGroup = "";
+    private int anyPage = 0;
     /** "Turn things into…": what it turns (From group ids, in the order picked) and into what (a To id). */
     private final List<String> turnFrom = new ArrayList<>();
     private String turnTo = "";
@@ -88,6 +106,8 @@ public final class BuilderFlow {
     private BuilderSuggest.Seen seen;
     /** §1: his last To targets, newest first (null: not read yet). */
     private List<String> recentTo;
+    /** A7: his own standing buildings, {id, name}, for the "My things" page; null until the menus hand them in. */
+    private List<String[]> mine;
     /** a made-up event's motion and what it is made of ({@link BuilderEvents} ids); empty for a ready-made. */
     private String eventMotion = "";
     private String eventWhat = "";
@@ -242,8 +262,10 @@ public final class BuilderFlow {
         f.when = spec.opt("when");
         f.does = spec.opt("does");
         f.who = spec.opt("who");
+        f.fightsWho = spec.opt(BuilderFights.OPT);
         BuilderItemPowers.Stock stock = spec.kind() == BuilderSpec.Kind.ITEM ? BuilderItemPowers.of(spec) : null;
         f.itemShape = stock == null ? "" : stock.id();
+        f.anyGroup = stock != null && ItemBases.isItemId(stock.id()) ? ItemBases.groupOf(stock.shape()) : "";
         f.itemPower = spec.opt("power");
         f.itemLook = spec.opt(BuilderLooks.SLOT);   //
         BuilderLooks.Look had = BuilderLooks.look(f.itemLook);
@@ -375,6 +397,7 @@ public final class BuilderFlow {
             case BUILDING -> buildType.isEmpty() ? Step.TUNE : Step.BUILD_TYPE;
             case PICTURE -> pictSubject.isEmpty() ? Step.TUNE : Step.PICT_SUBJECT;
             case EVENT -> eventMotion.isEmpty() ? Step.TUNE : Step.EVENT_MOTION;
+            case GO_TO -> Step.GO_WHERE;
             default -> Step.TUNE;
         };
     }
@@ -393,7 +416,10 @@ public final class BuilderFlow {
     String keepPress() {
         return switch (step) {
             case FROM -> from.startsWith("preset:") ? from.substring("preset:".length()) : from.isEmpty() ? null : from;
-            case SHAPE -> !itemLook.isEmpty() ? BuilderLooks.MORE_ID : itemShape.isEmpty() ? null : STOCK_PREFIX + itemShape;
+            case SHAPE -> !itemLook.isEmpty() ? BuilderLooks.MORE_ID : itemShape.isEmpty() ? null
+                    : ItemBases.isItemId(itemShape) ? ItemBases.ANY_ID : STOCK_PREFIX + itemShape;
+            case ITEM_ANY_GROUP -> anyGroup.isEmpty() ? null : ItemBases.GROUP_PREFIX + anyGroup;
+            case ITEM_ANY -> ItemBases.isItemId(itemShape) ? STOCK_PREFIX + itemShape : null;
             case ITEM_LOOK_GROUP -> lookGroup.isEmpty() ? null : BuilderLooks.GROUP_PREFIX + lookGroup;   //
             case ITEM_LOOK -> itemLook.isEmpty() ? null : BuilderLooks.PREFIX + itemLook;
             case ITEM_POWER -> itemPower.isEmpty() ? null : "itempower:" + itemPower;
@@ -414,12 +440,35 @@ public final class BuilderFlow {
             case PICT_BACKGROUND -> pictBackground.isEmpty() ? null : "background:" + pictBackground;
             case WHEN -> when.isEmpty() ? null : when;
             case WHO -> who.isEmpty() ? null : who;
+            case FIGHT_WHO -> fightsWho.isEmpty() ? null : fightsWho;
             case DOES -> does.isEmpty() ? null : does;
+            case GO_WHERE -> from.isEmpty() || BuilderGoTo.own(from) != null ? null : from;
+            case GO_MINE -> BuilderGoTo.own(from) != null ? from : null;
+            case GO_MODS -> BuilderGoTo.modPlace(from) != null ? from : null;
+            case GO_PLAYERS -> BuilderGoTo.player(from) != null ? from : null;
+            case GO_CREATURES -> BuilderGoTo.nearby(from) != null ? from : null;
             default -> null;
         };
     }
 
     /** step 6: a creature or a ride the Builder sculpts (not a real farm animal) has a "How fast". */
+    /** #103: a creature's three strengths, in his words, the same on Java and Bedrock. */
+    static final List<TuneDialog.Option> STRENGTH_WORDS = List.of(new TuneDialog.Option("1", "Gentle"),
+            new TuneDialog.Option("2", "Just right"), new TuneDialog.Option("3", "Super strong"));
+
+    /**
+     * #103: how many of a Builder creature to make, now that its dialog asks "How strong" in that place: no control,
+     * but a count the typed words still say ("five giant cats", the Apprentice), as the dialog's slider would have
+     * offered it (up to this world's most). Null where the dialog asks it itself, on an edit, or where only one may be.
+     */
+    public TuneDialog.Slider typedOnlyCount() {
+        if (step != Step.TUNE || editOf != null || kind != BuilderSpec.Kind.CREATURE || !paced()) {
+            return null;
+        }
+        int most = BuilderCounts.most(allow, kind, from);
+        return most > 1 ? new TuneDialog.Slider("count", "How many", 1, most, 1, 1) : null;
+    }
+
     private boolean paced() {
         return (kind == BuilderSpec.Kind.CREATURE || kind == BuilderSpec.Kind.RIDE) && !realAnimal();
     }
@@ -456,6 +505,7 @@ public final class BuilderFlow {
         KIND_TILES.put(BuilderSpec.Kind.RULE, new String[] {"A new world rule", "minecraft:writable_book"});
         // last, so no older kind's tile moves
         KIND_TILES.put(BuilderSpec.Kind.SUPPLIES, new String[] {"Supplies", "minecraft:chest"});
+        KIND_TILES.put(BuilderSpec.Kind.GO_TO, new String[] {"Go somewhere", "minecraft:compass"});   // A7, last
     }
 
     static final Map<String, String> POWER_WORDS = Map.of(
@@ -508,7 +558,9 @@ public final class BuilderFlow {
         return switch (step) {
             case KIND -> PickPage.of("Wish Builder: what shall we make?", kindTiles(), false);
             case FROM -> fromPage();
-            case SHAPE -> PickPage.of("What is it?", withLooks(shapeTiles()), true);
+            case SHAPE -> PickPage.of("What is it?", withFind(withAnyItem(withLooks(shapeTiles()))), true);
+            case ITEM_ANY_GROUP -> PickPage.of("Any Minecraft item: which kind?", withFind(anyGroupTiles()), true);
+            case ITEM_ANY -> anyItemPage();
             case ITEM_LOOK_GROUP -> PickPage.of("What does it look like?", lookGroupTiles(), true);   //
             case ITEM_LOOK -> PickPage.of("Which one?", lookTiles(), true);
             case ITEM_POWER -> PickPage.of("What does it do?", itemPowerTiles(), true);
@@ -535,9 +587,17 @@ public final class BuilderFlow {
             case ABILITIES -> multi("Special moves", abilityTiles(), null);
             case WHEN -> PickPage.of("When does it happen?", whenTiles(), true);
             case WHO -> PickPage.of("Which animal or monster?", whoTiles(), true);
+            case FIGHT_WHO -> PickPage.of(BuilderFights.TITLE, withFind(withFoundFoe(fightTiles())), true);
             case DOES -> PickPage.of("What happens?", doesTiles(), true);
             case SUPPLY_CATEGORY -> PickPage.of("What do you need?", withFind(supplyCategoryTiles()), true);
             case SUPPLY_WHAT -> PickPage.of("Which one?", supplyTiles(), true);
+            case GO_WHERE -> PickPage.of("Where to?", goWhereTiles(), true);
+            case GO_MINE -> PickPage.of("My things", mineTiles(), true);
+            case GO_MODS -> PickPage.of("Places from mods", modsTiles(), true);
+            case GO_PLAYERS -> PickPage.of("Players", playerTiles(), true);
+            case GO_CREATURES -> PickPage.of("Creatures near me", creatureTiles(), true);
+            case CHANGE_WHO -> PickPage.of(BuilderInWorld.WHO_TITLE, changeWhoTiles(), true);   // #452
+            case CHANGE_HOW -> PickPage.of(BuilderInWorld.HOW_TITLE, changeHowTiles(), true);
             case TURN_FROM -> multi(BuilderTurnInto.FROM_TITLE, withFind(turnFromTiles()), null);   //
             case TURN_TO -> PickPage.of(BuilderTurnInto.TO_TITLE, withFind(turnToTiles()), true);
             case TUNE -> throw new IllegalStateException("the tune step is a dialog, not a page");
@@ -687,6 +747,7 @@ public final class BuilderFlow {
                 case PICTURE -> !subjectIds().isEmpty();             //: and a picture
                 case EVENT -> !eventMotionTiles().isEmpty();         //: and an event
                 case SUPPLIES -> !supplyCategoryTiles().isEmpty();   //
+                case GO_TO -> true;   // A7: "My things" is always there, whatever places this world lists
                 default -> !fromIds(k).isEmpty();
             };
             if (allow.kinds().contains(k) && any) {
@@ -704,7 +765,7 @@ public final class BuilderFlow {
             case BUILDING -> "buildings/";
             case PICTURE -> "pictures/";
             case EVENT -> "events/";
-            case RULE, SUPPLIES -> "";
+            case RULE, SUPPLIES, GO_TO -> "";
         };
         List<String> out = new ArrayList<>();
         if (dir.isEmpty()) {
@@ -961,6 +1022,192 @@ public final class BuilderFlow {
         return out;
     }
 
+    /** A7: the Where to? page: "My things" first, then the places. */
+    List<PickPage.Tile> goWhereTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        out.add(new PickPage.Tile(BuilderGoTo.MINE_ID, BuilderGoTo.icon(BuilderGoTo.MINE_ID), "My things",
+                List.of("Go to something you built"), false));
+        out.add(new PickPage.Tile(BuilderGoTo.PLAYERS_ID, BuilderGoTo.icon(BuilderGoTo.PLAYERS_ID), "Players",
+                List.of("Go to someone playing here"), false));
+        out.add(new PickPage.Tile(BuilderGoTo.CREATURES_ID, BuilderGoTo.icon(BuilderGoTo.CREATURES_ID), "Creatures near me",
+                List.of("Go to a creature you can see"), false));
+        if (!modsTiles().isEmpty()) {
+            out.add(new PickPage.Tile(BuilderGoTo.MODS_ID, BuilderGoTo.icon(BuilderGoTo.MODS_ID), "Places from mods",
+                    List.of("Somewhere a mod added"), false));
+        }
+        out.addAll(goToTiles());
+        return out;
+    }
+
+    /** #401: an installed mod's places this world offers ({@link BuilderGoTo#installed}), at most a page of them. */
+    List<PickPage.Tile> modsTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        for (BuilderGoTo.Place p : BuilderGoTo.installed()) {
+            if (out.size() < PickPage.MAX_TILES && allow.offersModPlace(p.id())
+                    && (modsOnly == null || modsOnly.contains(p.id()))) {
+                out.add(PickPage.Tile.of(p.id(), BuilderGoTo.icon(p.id()), p.label()));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Another player: the "Players" page, the other players online, as the menus handed them in ({@link #playersTo}).
+     * Before they have (the menus walked with no player), one stand-in pick, so what lies ahead of the Players tile is
+     * known to be a visit (and a world whose {@code player_reach} is not open hides it). Nobody else on: one tile saying
+     * so, which makes nothing.
+     */
+    List<PickPage.Tile> playerTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        if (players == null) {
+            out.add(PickPage.Tile.of(BuilderGoTo.ANY_PLAYER, BuilderGoTo.icon(BuilderGoTo.ANY_PLAYER), "Another player"));
+            return out;
+        }
+        for (String name : players) {
+            if (out.size() < PickPage.MAX_TILES) {
+                out.add(PickPage.Tile.of(BuilderGoTo.PLAYER + name, BuilderGoTo.icon(BuilderGoTo.PLAYER + name), name));
+            }
+        }
+        if (out.isEmpty()) {
+            out.add(new PickPage.Tile(NOBODY_ID, PickPage.BLOCKED_ITEM, "Nobody else is here",
+                    List.of("When someone else is playing, they show here"), false));
+        }
+        return out;
+    }
+
+    /** The "Nobody else is here" tile: a page control, never a make. */
+    public static final String NOBODY_ID = "place:nobody";
+
+    private List<String> players;
+
+    /** Does the Players page wait for the menus to hand in who is online? */
+    public boolean wantsPlayers() {
+        return players == null && (step == Step.GO_WHERE || step == Step.GO_PLAYERS);
+    }
+
+    /** The other players online, by name; the Players page lists them. */
+    public void playersTo(List<String> names) {
+        List<String> out = new ArrayList<>();
+        if (names != null) {
+            for (String n : names) {
+                if (n != null && !n.isBlank() && !out.contains(n.strip())) {
+                    out.add(n.strip());
+                }
+            }
+        }
+        players = out;
+    }
+
+    /**
+     * #446: the "Creatures near me" page, the kinds of creature near him now, nearest first, as the menus handed them in
+     * ({@link #nearbyTo}). Before they have (the menus walked with no player), one stand-in pick, so what lies ahead of
+     * the tile is known to be a trip. None near: one tile saying so, which makes nothing.
+     */
+    List<PickPage.Tile> creatureTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        if (nearby == null) {
+            out.add(PickPage.Tile.of(BuilderGoTo.ANY_NEARBY, BuilderGoTo.icon(BuilderGoTo.ANY_NEARBY), "A creature near me"));
+            return out;
+        }
+        for (String[] k : nearby) {
+            if (out.size() < PickPage.MAX_TILES) {
+                out.add(PickPage.Tile.of(k[0], BuilderGoTo.icon(k[0]), k[1]));
+            }
+        }
+        if (out.isEmpty()) {
+            out.add(new PickPage.Tile(NO_CREATURES_ID, PickPage.BLOCKED_ITEM, "No creatures near",
+                    List.of("When a creature is near you, it shows here"), false));
+        }
+        return out;
+    }
+
+    /** The "No creatures near" tile: a page control, never a make. */
+    public static final String NO_CREATURES_ID = "place:nocreatures";
+
+    private List<String[]> nearby;
+
+    /** #446: does the Creatures page wait for the menus to hand in what is near him? */
+    public boolean wantsNearby() {
+        return nearby == null && (step == Step.GO_WHERE || step == Step.GO_CREATURES || step == Step.CHANGE_WHO);
+    }
+
+    /** #446: the kinds of creature near him, each {@code {nearby:<kind>, its name}}, nearest first. */
+    public void nearbyTo(List<String[]> kinds) {
+        List<String[]> out = new ArrayList<>();
+        if (kinds != null) {
+            for (String[] k : kinds) {
+                if (k != null && k.length >= 2 && BuilderGoTo.nearby(k[0]) != null && !NO_CREATURES_ID.equals(k[0])
+                        && out.stream().noneMatch(o -> o[0].equals(k[0]))) {
+                    out.add(new String[] {k[0], k[1] == null || k[1].isBlank() ? BuilderGoTo.label(k[0]) : k[1].strip()});
+                }
+            }
+        }
+        nearby = out;
+    }
+
+    /** #401: the "Places from mods" page narrowed to these ({@code BuilderMenus.openModPlaces}); null for all. */
+    private List<String> modsOnly;
+
+    public void modsOnly(List<String> ids) {
+        modsOnly = ids == null ? null : List.copyOf(ids);
+    }
+
+    /**
+     * A7: the "My things" page: his standing buildings, as the menus handed them in ({@link #mineTo}). Before they have
+     * (the menus walked with no player), one stand-in pick, so what lies ahead of Go somewhere is known to be a harmless
+     * trip on his own base. None built yet: one tile saying so, which makes nothing.
+     */
+    List<PickPage.Tile> mineTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        if (mine == null) {
+            out.add(PickPage.Tile.of(BuilderGoTo.ANY_OWN, BuilderGoTo.icon(BuilderGoTo.ANY_OWN), "My things"));
+            return out;
+        }
+        for (String[] t : mine) {
+            if (out.size() == PickPage.MAX_TILES) {
+                break;   // one page: the newest first (a page holds at most PickPage.MAX_TILES)
+            }
+            out.add(PickPage.Tile.of(BuilderGoTo.OWN + t[0], BuilderGoTo.icon(BuilderGoTo.OWN + t[0]), "My " + t[1]));
+        }
+        if (out.isEmpty()) {
+            out.add(new PickPage.Tile(NOTHING_BUILT_ID, PickPage.BLOCKED_ITEM, "Nothing built yet",
+                    List.of("Build something, then come back here"), false));
+        }
+        return out;
+    }
+
+    /** The "nothing built yet" tile's id: it makes nothing. */
+    static final String NOTHING_BUILT_ID = "own:nothing";
+
+    /** A7: does this flow want his own things handed in (it is on a Go-to page and has none yet)? */
+    public boolean wantsMine() {
+        return mine == null && (step == Step.GO_WHERE || step == Step.GO_MINE);
+    }
+
+    /** A7: his own standing buildings, each {id, name}, newest first; the "My things" page lists them. */
+    public void mineTo(List<String[]> things) {
+        List<String[]> out = new ArrayList<>();
+        if (things != null) {
+            for (String[] t : things) {
+                if (t != null && t.length >= 2 && t[0] != null && !t[0].isBlank()) {
+                    out.add(new String[] {t[0], t[1] == null || t[1].isBlank() ? "building" : t[1].strip()});
+                }
+            }
+        }
+        mine = out;
+    }
+
+    /** A7: the places this world lets a Go-to make take him ({@link BuilderGoTo}), as {@code place:jungle}. */
+    List<PickPage.Tile> goToTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        for (String id : BuilderGoTo.ids()) {
+            if (allow.ids().contains(id)) {
+                out.add(PickPage.Tile.of(id, BuilderGoTo.icon(id), BuilderGoTo.label(id)));
+            }
+        }
+        return out;
+    }
+
     /** the supply picked, or null. */
     BuilderSupplies.Supply supply() {
         return kind == BuilderSpec.Kind.SUPPLIES && (Catalogue.prefix(from).equals("supply") || BuilderSupplies.found(from)) ? BuilderSupplies.supply(from) : null;
@@ -1031,6 +1278,57 @@ public final class BuilderFlow {
             out.add(PickPage.Tile.of("itempower:" + w.id(), w.tile(), w.label()));
         }
         return out;
+    }
+
+    /** …and "🧰 Any Minecraft item…" after it, when this world offers any item beyond the stock ones (#234). */
+    private List<PickPage.Tile> withAnyItem(List<PickPage.Tile> tiles) {
+        if (anyGroupTiles().isEmpty()) {
+            return tiles;
+        }
+        List<PickPage.Tile> out = new ArrayList<>(tiles);
+        out.add(new PickPage.Tile(ItemBases.ANY_ID, ItemBases.ANY_ICON, ItemBases.ANY_LABEL,
+                List.of("A goat horn, an ender pearl, a totem…"), ItemBases.isItemId(itemShape)));
+        return out;
+    }
+
+    /** Is a Minecraft item offered here: as this world's tier makes it, its trigger allowed, and a power that fits? */
+    private boolean anyOffered(BuilderItemPowers.Stock s) {
+        BuilderItemPowers.Stock st = BuilderItemPowers.tiered(s, allow.itemTier());
+        return st != null && allow.ids().contains("shape:" + st.shape())
+                && BuilderItemPowers.fitting(st).stream().anyMatch(allow::offers);
+    }
+
+    /** the groups of Minecraft items with an item offered here. */
+    List<PickPage.Tile> anyGroupTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        for (ItemBases.Group g : ItemBases.GROUPS) {
+            if (ItemBases.inGroup(g.id()).stream().anyMatch(this::anyOffered)) {
+                out.add(new PickPage.Tile(ItemBases.GROUP_PREFIX + g.id(), g.tile(), g.label(), List.of(),
+                        g.id().equals(anyGroup)));
+            }
+        }
+        return out;
+    }
+
+    /** every offered item of the group he opened, each its own vanilla picture and name. */
+    List<PickPage.Tile> anyItemTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        for (BuilderItemPowers.Stock s : ItemBases.inGroup(anyGroup)) {
+            if (anyOffered(s)) {
+                out.add(new PickPage.Tile(STOCK_PREFIX + s.id(), s.tile(), s.label(), List.of(), s.id().equals(itemShape)));
+            }
+        }
+        return out;
+    }
+
+    /** a chest of them at a time: "More" turns the page (PickPage's Next control, the same on every edition). */
+    PickPage anyItemPage() {
+        List<List<PickPage.Tile>> pages = PickPage.pages(anyItemTiles());
+        int p = Math.floorMod(anyPage, pages.size());
+        ItemBases.Group g = ItemBases.group(anyGroup);
+        String words = g == null ? "Which one?" : g.label();
+        String title = pages.size() > 1 ? words + " (" + (p + 1) + "/" + pages.size() + ")" : words;
+        return new PickPage(title, pages.get(p), true, pages.size() > 1, "More");
     }
 
     /** "What is it?" with "🎨 More looks…" last, when this world offers an item a look goes on. */
@@ -1203,7 +1501,95 @@ public final class BuilderFlow {
         for (String m : animalIds()) {   //: after the bodies, so no older tile moves
             out.add(PickPage.Tile.of(m, iconFor(m), animalLabel(m)));
         }
+        if (changesInWorld()) {   // #452: last, so no older tile moves
+            out.add(new PickPage.Tile(BuilderInWorld.TILE_ID, "minecraft:spyglass", BuilderInWorld.TILE_LABEL,
+                    List.of(BuilderInWorld.TILE_LINE), false));
+        }
         return out;
+    }
+
+    /** #452: does the creature page offer "A creature near me" (a world that offers game mobs, a new make)? */
+    boolean changesInWorld() {
+        return kind == BuilderSpec.Kind.CREATURE && editOf == null && magician == null && allow.offersFoundMobs();
+    }
+
+    /** #452: is this flow changing a creature already in the world? */
+    public boolean changingInWorld() {
+        return kind == BuilderSpec.Kind.CREATURE && BuilderGoTo.nearby(from) != null;
+    }
+
+    /**
+     * #452: the creatures near him he may change: the "Creatures near me" page's kinds, but a game mob's only (a sculpted
+     * creature of his is changed from his own things, its design; another player's is never his to change).
+     */
+    List<PickPage.Tile> changeWhoTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        for (PickPage.Tile t : creatureTiles()) {
+            String k = BuilderGoTo.nearby(t.id());
+            if (k != null && !k.startsWith("wishmob:")) {
+                out.add(t);
+            }
+        }
+        if (out.isEmpty()) {
+            out.add(new PickPage.Tile(NO_CREATURES_ID, PickPage.BLOCKED_ITEM, "No creatures near",
+                    List.of("When a creature is near you, it shows here"), false));
+        }
+        return out;
+    }
+
+    /** #452: what a creature already here can be told: Guard and Fights… where it can fight, then the other acts. */
+    List<PickPage.Tile> changeHowTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        String mob = BuilderGoTo.nearby(from);
+        boolean fighter = mob != null && canFight(mob);
+        if (fighter) {   // what it can do only if it can fight, first
+            out.add(PickPage.Tile.of(BuilderInWorld.ACT_PREFIX + BuilderActs.GUARD, actIcon(BuilderActs.GUARD),
+                    BuilderActs.of(BuilderActs.GUARD).label()));
+            if (allow.ids().contains(BuilderFights.ABILITY)) {
+                BuilderAbilities.Ability f = BuilderAbilities.byId(Catalogue.bare(BuilderFights.ABILITY));
+                out.add(PickPage.Tile.of(BuilderFights.ABILITY, f.tile(), f.label()));
+            }
+        }
+        for (BuilderActs.Act a : BuilderActs.ALL) {
+            if (!a.id().equals(BuilderActs.GAME) && !BuilderActs.fights(a.id())) {
+                out.add(PickPage.Tile.of(BuilderInWorld.ACT_PREFIX + a.id(), actIcon(a.id()), a.label()));
+            }
+        }
+        return out;
+    }
+
+    private static String actIcon(String act) {
+        return switch (act) {
+            case BuilderActs.GUARD -> "minecraft:shield";
+            case "pet" -> "minecraft:lead";
+            case "stays" -> "minecraft:oak_fence";
+            default -> "minecraft:poppy";
+        };
+    }
+
+    /**
+     * #452: can a game mob of this kind ({@code minecraft:wolf}) attack anything, so Guard and "Fights…" are offered for
+     * it? Set from the game at start-up ({@code mob/Fighters}); off the game, any mob but a farm animal. {@code *} (a
+     * creature not known yet) can. The tool refuses one that cannot whatever a menu showed.
+     */
+    public static boolean canFight(String mob) {
+        if (mob == null || mob.isEmpty() || mob.equals("*")) {
+            return true;
+        }
+        String path = mob.substring(mob.indexOf(':') + 1);
+        return !FARM_ANIMALS.contains(path) && fighters.test(mob.contains(":") ? mob : "minecraft:" + mob);
+    }
+
+    private static volatile java.util.function.Predicate<String> fighters = m -> true;
+
+    /** The game's answer to "can this kind of mob attack?" ({@code mob/Fighters#canKind}); called once at start-up. */
+    public static void fightersFrom(java.util.function.Predicate<String> game) {
+        fighters = game == null ? m -> true : game;
+    }
+
+    /** #445/#452: does a game mob picked here get the special-moves page ("Fights…" only)? */
+    private boolean realFights() {
+        return realAnimal() && allow.ids().contains(BuilderFights.ABILITY) && canFight(Catalogue.bare(from));
     }
 
     /**
@@ -1229,18 +1615,90 @@ public final class BuilderFlow {
 
     /**
      * (any creature in the game, vanilla and mods): any
-     * installed creature found by name ({@code content/Found}, the Magician's own search), on a world that offers real
-     * animals at all.
+     * installed creature found by name ({@code content/Found}, the Magician's own search), bosses included, on a world
+     * that offers real mobs at all ({@link BuilderAllowlist#offersFoundMobs}).
      */
     boolean foundMob(String id) {
-        return kind == BuilderSpec.Kind.CREATURE && !animalIds().isEmpty() && Catalogue.prefix(id).equals("mob")
-                && !id.substring(4).startsWith(com.moddingfromamod.content.Found.OWN)
-                && com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB, id.substring(4)) != null;
+        return kind == BuilderSpec.Kind.CREATURE && allow.foundMobOk(id);   // #376: not only where farm animals are
+    }
+
+    /** #445: any installed creature found by name as what its "Fights…" move fights (🔍 Find, the Apprentice). */
+    boolean foundFoe(String id) {
+        return (kind == BuilderSpec.Kind.CREATURE || kind == BuilderSpec.Kind.RIDE)
+                && abilities.contains(BuilderFights.ABILITY) && allow.foundMobOk(id);
+    }
+
+    /** Is {@code id} a pick this page takes through its 🔍 Find, though no tile shows it (the editor's question)? */
+    public boolean offersFound(String id) {
+        return step == Step.FIGHT_WHO && foundFoe(id);
+    }
+
+    /** #445: the foes the "Who does it fight?" page lists: Monsters, then the rule page's animals and monsters. */
+    List<String> fightIds() {
+        List<String> out = new ArrayList<>();
+        out.add(BuilderFights.MONSTERS);
+        out.addAll(whoIds());
+        return out;
+    }
+
+    List<PickPage.Tile> fightTiles() {
+        List<PickPage.Tile> out = new ArrayList<>();
+        for (String id : fightIds()) {
+            out.add(new PickPage.Tile(id, id.equals(BuilderFights.MONSTERS) ? BuilderFights.MONSTERS_ICON
+                    : mobIcon(Catalogue.bare(id)), id.equals(BuilderFights.MONSTERS) ? BuilderFights.MONSTERS_LABEL
+                    : whoLabel(id), List.of(), id.equals(fightsWho)));
+        }
+        return out;
+    }
+
+    /** A creature found before (a kept make's mod boss) stays on its page, ticked, so an edit can keep it. */
+    private List<PickPage.Tile> withFoundFoe(List<PickPage.Tile> tiles) {
+        if (fightsWho.isEmpty() || fightIds().contains(fightsWho) || !foundFoe(fightsWho)) {
+            return tiles;
+        }
+        List<PickPage.Tile> out = new ArrayList<>(tiles);
+        out.add(new PickPage.Tile(fightsWho, mobIcon(Catalogue.bare(fightsWho)), whoLabel(fightsWho), List.of(), true));
+        return out;
+    }
+
+    /** #377: any installed creature found by name as the mob a rule is about (the WHO page's 🔍 Find, the Apprentice). */
+    boolean foundWho(String id) {
+        return kind == BuilderSpec.Kind.RULE && mobTrigger() && allow.foundMobOk(id);
+    }
+
+    /**
+     * A real mob's tile icon: its spawn egg. A vanilla mob's egg is named for it; a mod's creature with no egg item
+     * installed under that name (a boss, often) is paper (#377).
+     */
+    /** A found creature's tile icon (for a GameTest in another package). */
+    public static String mobIconOf(String mob) {
+        return mobIcon(mob);
+    }
+
+    static String mobIcon(String mob) {
+        String id = mob.contains(":") ? mob : "minecraft:" + mob;
+        var facts = com.moddingfromamod.content.Found.contentFacts().mob(id);   // #399: the egg the game pairs with it
+        if (facts != null && facts.egg() != null) {
+            return facts.egg();
+        }
+        String egg = id + "_spawn_egg";
+        if (id.startsWith("minecraft:")
+                || com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.ITEM, egg) != null) {
+            return egg;
+        }
+        return "minecraft:paper";
     }
 
     /** "Real cows", the tile's words. */
     static String animalLabel(String mobId) {
         String m = mobId.substring(mobId.lastIndexOf(':') + 1);
+        String ns = mobId.startsWith("mob:") ? Catalogue.bare(mobId) : mobId;
+        if (ns.contains(":") && !ns.startsWith("minecraft:")) {   // #376: a mod's creature by its English name
+            String name = com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB, ns);
+            if (name != null) {
+                return "Real " + English.plural(name, true);
+            }
+        }
         return "Real " + animalWord(m, 2);
     }
 
@@ -1255,9 +1713,11 @@ public final class BuilderFlow {
     }
 
     String iconFor(String preset) {
+        if (preset.startsWith(BuilderGoTo.PREFIX) || preset.startsWith(BuilderGoTo.DIM)) {   //: a place to go is its own icon (a compass if none)
+            return BuilderGoTo.icon(preset);
+        }
         if (Catalogue.prefix(preset).equals("mob")) {   //: a real animal is its own spawn egg (paper if none)
-            String mob = Catalogue.bare(preset);
-            return (mob.contains(":") ? mob : "minecraft:" + mob) + "_spawn_egg";
+            return mobIcon(Catalogue.bare(preset));
         }
         String id = preset.substring(preset.indexOf('/') + 1);
         if (preset.startsWith("species/")) {
@@ -1376,6 +1836,9 @@ public final class BuilderFlow {
         List<PickPage.Tile> out = new ArrayList<>();
         for (BuilderAbilities.Ability a : BuilderAbilities.ALL) {
             String id = "ability:" + a.id();
+            if ((realAnimal() || changingInWorld()) && !id.equals(BuilderFights.ABILITY)) {
+                continue;   // #452: a game mob keeps its own body; "Fights…" is the move every fighter has
+            }
             if (allow.ids().contains(id)) {
                 out.add(new PickPage.Tile(id, a.tile(), a.label(), List.of("Tap to add or take off"), abilities.contains(id)));
             }
@@ -1471,11 +1934,21 @@ public final class BuilderFlow {
     List<PickPage.Tile> whoTiles() {
         List<PickPage.Tile> out = new ArrayList<>();
         for (String id : whoIds()) {
-            String m = id.substring("mob:minecraft:".length());
-            out.add(PickPage.Tile.of(id, "minecraft:" + m + "_spawn_egg",
-                    Character.toUpperCase(m.charAt(0)) + m.substring(1) + "s"));
+            out.add(PickPage.Tile.of(id, mobIcon(Catalogue.bare(id)), whoLabel(id)));
         }
         return out;
+    }
+
+    /** "Cows" for {@code mob:minecraft:cow}; a found creature by its English name, made plural (#377). */
+    static String whoLabel(String id) {
+        String mob = Catalogue.bare(id);
+        String name = mob.startsWith("minecraft:") ? null
+                : com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB, mob);
+        if (name != null) {
+            return English.plural(name, true);
+        }
+        String m = mob.substring(mob.indexOf(':') + 1);
+        return Character.toUpperCase(m.charAt(0)) + m.substring(1) + "s";
     }
 
     boolean mobTrigger() {
@@ -1525,13 +1998,23 @@ public final class BuilderFlow {
                 fromPage--;
                 return new Outcome(step, false, "");
             }
+            if (step == Step.ITEM_ANY && anyPage > 0) {
+                anyPage--;
+                return new Outcome(step, false, "");
+            }
             step = switch (step) {
                 case FROM, WHEN -> Step.KIND;
                 case SHAPE -> Step.KIND;   //: the item kind starts here
                 case PARTS -> Step.FROM;
                 case POWERS -> partTiles().isEmpty() ? Step.FROM : Step.PARTS;
-                case ABILITIES -> Step.POWERS;
-                case ITEM_POWER -> itemLook.isEmpty() ? Step.SHAPE : Step.ITEM_LOOK;   //: back to the looks
+                case ABILITIES -> realAnimal() ? Step.FROM : Step.POWERS;
+                case FIGHT_WHO -> changingInWorld() ? Step.CHANGE_HOW : Step.ABILITIES;
+                case CHANGE_WHO -> Step.FROM;   // #452
+                case CHANGE_HOW -> Step.CHANGE_WHO;
+                case ITEM_POWER -> !itemLook.isEmpty() ? Step.ITEM_LOOK   //: back to the looks
+                        : ItemBases.isItemId(itemShape) ? Step.ITEM_ANY : Step.SHAPE;   //: back to the items he chose from
+                case ITEM_ANY -> Step.ITEM_ANY_GROUP;
+                case ITEM_ANY_GROUP -> Step.SHAPE;
                 case ITEM_LOOK -> Step.ITEM_LOOK_GROUP;
                 case ITEM_LOOK_GROUP -> Step.SHAPE;
                 case TURN_FROM -> Step.ITEM_POWER;   //
@@ -1552,6 +2035,8 @@ public final class BuilderFlow {
                 case PICT_BACKGROUND -> Step.PICT_SUBJECT;
                 case SUPPLY_CATEGORY -> Step.KIND;   //
                 case SUPPLY_WHAT -> Step.SUPPLY_CATEGORY;
+                case GO_WHERE -> Step.KIND;   // A7
+                case GO_MINE, GO_MODS, GO_PLAYERS, GO_CREATURES -> Step.GO_WHERE;
                 case WHO -> Step.WHEN;
                 case DOES -> mobTrigger() ? Step.WHO : Step.WHEN;
                 default -> step;
@@ -1593,6 +2078,7 @@ public final class BuilderFlow {
                     case PICTURE -> Step.PICT_SUBJECT;      //
                     case EVENT -> Step.EVENT_MOTION;         //
                     case SUPPLIES -> Step.SUPPLY_CATEGORY;   //
+                    case GO_TO -> Step.GO_WHERE;             // A7
                     default -> Step.FROM;
                 };
             }
@@ -1601,14 +2087,20 @@ public final class BuilderFlow {
                     fromPage = (fromPage + 1) % fromPages();
                     return new Outcome(step, false, "");
                 }
+                if (BuilderInWorld.TILE_ID.equals(id) && changesInWorld()) {
+                    step = Step.CHANGE_WHO;   // #452: a creature already near him
+                    return new Outcome(step, false, "");
+                }
                 if (animalIds().contains(id) || foundMob(id)) {
-                    // a real farm animal, as the game makes it: no parts, powers, mood, size or colours to pick.
+                    // a real farm animal, as the game makes it: no parts, powers, mood, size or colours to pick; a game
+                    // mob that can fight is offered "Fights…" first (#452), the one move it takes.
                     from = id;
                     kits.clear();
                     powers.clear();
                     abilities.clear();
+                    fightsWho = "";
                     temper = "friendly";
-                    step = Step.TUNE;
+                    step = realFights() ? Step.ABILITIES : Step.TUNE;
                     return new Outcome(step, false, "");
                 }
                 if (!fromIds(kind).contains(id)) {
@@ -1632,6 +2124,10 @@ public final class BuilderFlow {
                     step = Step.ITEM_LOOK_GROUP;   //: the looks; nothing he picked changes until he picks one
                     return new Outcome(step, false, "");
                 }
+                if (ItemBases.ANY_ID.equals(id) && !anyGroupTiles().isEmpty()) {
+                    step = Step.ITEM_ANY_GROUP;   //: every other item; nothing he picked changes until he picks one
+                    return new Outcome(step, false, "");
+                }
                 if (shapeTiles().stream().noneMatch(t -> t.id().equals(id))) {
                     return refused("That isn't on this world's Builder.");
                 }
@@ -1640,6 +2136,32 @@ public final class BuilderFlow {
                 if (!shape.equals(itemShape)) {   //: the same shape again keeps what was picked after it
                     itemPower = "";
                     turnFrom.clear();   //: a sword's From may not be a wand's (no raw food on a sword)
+                    turnTo = "";
+                }
+                itemShape = shape;
+                step = Step.ITEM_POWER;
+            }
+            case ITEM_ANY_GROUP -> {
+                if (anyGroupTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("That isn't on this world's Builder.");
+                }
+                anyGroup = id.substring(ItemBases.GROUP_PREFIX.length());
+                anyPage = 0;
+                step = Step.ITEM_ANY;
+            }
+            case ITEM_ANY -> {
+                if (PickPage.NEXT_ID.equals(id)) {
+                    anyPage = (anyPage + 1) % PickPage.pages(anyItemTiles()).size();
+                    return new Outcome(step, false, "");
+                }
+                if (anyItemTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("That isn't on this world's Builder.");
+                }
+                itemLook = "";
+                String shape = id.substring(STOCK_PREFIX.length());
+                if (!shape.equals(itemShape)) {   //: another item: what fitted the old one may not fit this
+                    itemPower = "";
+                    turnFrom.clear();
                     turnTo = "";
                 }
                 itemShape = shape;
@@ -1847,6 +2369,85 @@ public final class BuilderFlow {
                 from = id;
                 step = Step.TUNE;
             }
+            case GO_WHERE -> {   // A7
+                if (BuilderGoTo.MINE_ID.equals(id)) {
+                    step = Step.GO_MINE;   // "My things": his own list
+                    break;
+                }
+                if (BuilderGoTo.PLAYERS_ID.equals(id)) {
+                    step = Step.GO_PLAYERS;   // another player
+                    break;
+                }
+                if (BuilderGoTo.CREATURES_ID.equals(id)) {
+                    step = Step.GO_CREATURES;   // #446: a creature near him
+                    break;
+                }
+                if (BuilderGoTo.MODS_ID.equals(id) && !modsTiles().isEmpty()) {
+                    step = Step.GO_MODS;   // #401: the places mods added
+                    break;
+                }
+                if (goToTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("That isn't on this world's Builder.");
+                }
+                from = id;
+                step = Step.TUNE;
+            }
+            case GO_PLAYERS -> {
+                if (NOBODY_ID.equals(id) || playerTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("Nobody by that name is playing here now.");
+                }
+                from = id;
+                step = Step.TUNE;
+            }
+            case CHANGE_WHO -> {   // #452: which creature already here
+                if (NO_CREATURES_ID.equals(id) || changeWhoTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("That creature isn't near you now.");
+                }
+                from = id;
+                kits.clear();
+                powers.clear();
+                abilities.clear();
+                fightsWho = "";
+                changeAct = "";
+                step = Step.CHANGE_HOW;
+            }
+            case CHANGE_HOW -> {   // #452: what it should do
+                if (changeHowTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("That isn't on this world's Builder.");
+                }
+                if (id.equals(BuilderFights.ABILITY)) {
+                    abilities.clear();
+                    abilities.add(id);
+                    changeAct = "";
+                    step = Step.FIGHT_WHO;
+                } else {
+                    changeAct = id.substring(BuilderInWorld.ACT_PREFIX.length());
+                    abilities.clear();
+                    fightsWho = "";
+                    step = Step.TUNE;
+                }
+            }
+            case GO_CREATURES -> {   // #446
+                if (NO_CREATURES_ID.equals(id) || creatureTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("That creature isn't near you now.");
+                }
+                from = id;
+                step = Step.TUNE;
+            }
+            case GO_MODS -> {   // #401
+                if (modsTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("That isn't on this world's Builder.");
+                }
+                from = id;
+                step = Step.TUNE;
+            }
+            case GO_MINE -> {
+                if (NOTHING_BUILT_ID.equals(id) || mineTiles().stream().noneMatch(t -> t.id().equals(id))) {
+                    return refused("Build something first, then you can go back to it.");
+                }
+                from = id;
+                step = Step.TUNE;
+            }
             case BLOCK_LOOK -> {
                 if (blockLookTiles().stream().noneMatch(t -> t.id().equals(id))) {
                     return refused("That isn't on this world's Builder.");
@@ -1945,9 +2546,13 @@ public final class BuilderFlow {
             }
             case ABILITIES -> {
                 if (PickPage.NEXT_ID.equals(id)) {
-                    step = Step.TUNE;
+                    step = abilities.contains(BuilderFights.ABILITY) ? Step.FIGHT_WHO : Step.TUNE;
                 } else if (abilityTiles().stream().anyMatch(t -> t.id().equals(id))) {
-                    if (!abilities.remove(id)) {
+                    if (abilities.remove(id)) {
+                        if (id.equals(BuilderFights.ABILITY)) {
+                            fightsWho = "";
+                        }
+                    } else {
                         String why = whyNot(id);
                         if (why != null) {
                             return refused(why + ". Tap it to take it off first.");
@@ -1997,8 +2602,15 @@ public final class BuilderFlow {
                     does = "";   // a drop cannot follow "when I jump"
                 }
             }
+            case FIGHT_WHO -> {
+                if (!fightIds().contains(id) && !foundFoe(id)) {
+                    return refused("That isn't on this world's Builder.");
+                }
+                fightsWho = id;
+                step = Step.TUNE;
+            }
             case WHO -> {
-                if (!whoIds().contains(id)) {
+                if (!whoIds().contains(id) && !foundWho(id)) {
                     return refused("That isn't on this world's Builder.");
                 }
                 who = id;
@@ -2036,12 +2648,20 @@ public final class BuilderFlow {
 
     // ------------------------------------------------------------------: the 🔍 Find
 
-    /** Does this page have a 🔍 Find? The Turn-into pages and the Supplies page. */
+    /**
+     * Does this page have a 🔍 Find? The Turn-into pages, the Supplies page, the item pages (#239), a creature's FROM
+     * (#376) and a rule's WHO (#377).
+     */
     public boolean findable() {
         return switch (step) {
+            case SHAPE -> !shapeTiles().isEmpty();
+            case ITEM_ANY_GROUP -> !anyGroupTiles().isEmpty();
             case TURN_FROM, TURN_TO -> BuilderItemPowers.stock(itemShape) != null;
             case SUPPLY_CATEGORY -> true;
             case EVENT_WHAT -> dropsCreatures();   //: "it rains slimes"
+            case FROM -> kind == BuilderSpec.Kind.CREATURE && allow.offersFoundMobs();   // #376: any creature, a mod's too
+            case WHO -> allow.offersFoundMobs();                                         // #377: a rule about any mob
+            case FIGHT_WHO -> allow.offersFoundMobs();                                   // #445: fight any creature
             default -> false;
         };
     }
@@ -2082,7 +2702,8 @@ public final class BuilderFlow {
             return new Outcome(step, false, "");
         }
         findWords = words.length() > BuilderFind.MAX_TYPED ? words.substring(0, BuilderFind.MAX_TYPED) : words;
-        found = step == Step.EVENT_WHAT ? BuilderFind.searchCreatures(findWords, this::findFits)
+        found = step == Step.EVENT_WHAT || step == Step.FROM || step == Step.WHO || step == Step.FIGHT_WHO
+                ? BuilderFind.searchCreatures(findWords, this::findFits)
                 : BuilderFind.search(findWords, this::findFits);
         return new Outcome(step, false, "");
     }
@@ -2108,15 +2729,37 @@ public final class BuilderFlow {
             }
             case SUPPLY_CATEGORY -> r.item() && allow.offers(BuilderSupplies.supply(BuilderSupplies.FOUND_PREFIX + r.id()));
             case EVENT_WHAT -> dropsCreatures() && BuilderEvents.found(r.id()) != null;   //
+            case FROM -> foundMob("mob:" + r.id());   // #376: any installed creature, bosses included
+            case WHO -> foundWho("mob:" + r.id());    // #377
+            case FIGHT_WHO -> foundFoe("mob:" + r.id());   // #445
+            // #239: an item this world offers, a stock one (by the real item it is) or any other Minecraft item
+            case SHAPE, ITEM_ANY_GROUP -> r.item() && (stockFor(r.id()) != null
+                    || (step == Step.ITEM_ANY_GROUP || !anyGroupTiles().isEmpty())
+                    && ItemBases.of(r.id()) != null && anyOffered(ItemBases.of(r.id())));
             default -> false;
         };
+    }
+
+    /** The stock item this world shows for a real item ({@code minecraft:bow} is the bow), or null. */
+    private String stockFor(String itemId) {
+        for (PickPage.Tile t : stockTiles()) {
+            BuilderItemPowers.Stock s = BuilderItemPowers.tiered(
+                    BuilderItemPowers.stock(t.id().substring(STOCK_PREFIX.length())), allow.itemTier());
+            if (s != null && (itemId.equals(s.base()) || itemId.equals(s.tile()))) {
+                return s.id();
+            }
+        }
+        return null;
     }
 
     /** The results: at most nine, then "None of these — try again"; with none, a page that says so. */
     PickPage foundPage() {
         List<PickPage.Tile> tiles = new ArrayList<>();
         for (BuilderFind.Result r : found) {
-            tiles.add(new PickPage.Tile(BuilderFind.tileId(r), BuilderTurnInto.tile(r), r.name(), List.of(), false));
+            // #379: a boss's tile says so: an event (or a creature make) brings just one of it
+            String name = (step == Step.EVENT_WHAT || step == Step.FROM || step == Step.FIGHT_WHO) && BuilderEvents.boss(r.id())
+                    ? r.name() + BuilderEvents.BOSS_MARK : r.name();
+            tiles.add(new PickPage.Tile(BuilderFind.tileId(r), BuilderTurnInto.tile(r), name, List.of(), false));
         }
         tiles.add(new PickPage.Tile(BuilderFind.AGAIN_ID, BuilderFind.AGAIN_ICON,
                 found.isEmpty() ? "Try other words" : BuilderFind.AGAIN_LABEL, List.of(), false));
@@ -2151,6 +2794,19 @@ public final class BuilderFlow {
             case TURN_TO -> press(BuilderTurnInto.TO_PREFIX + BuilderTurnInto.FOUND + r.id());
             case SUPPLY_CATEGORY -> press(BuilderSupplies.FOUND_PREFIX + r.id());
             case EVENT_WHAT -> press("what:" + r.id());   //
+            case FROM, WHO, FIGHT_WHO -> press("mob:" + r.id());     // #376, #377, #445: the press a real mob's tile is
+            case SHAPE, ITEM_ANY_GROUP -> {
+                // the same press a tile of the item's own page is, so Back and an edit walk the way a pick does
+                String stock = stockFor(r.id());
+                if (stock != null) {
+                    step = Step.SHAPE;
+                    yield press(STOCK_PREFIX + stock);
+                }
+                anyGroup = ItemBases.groupOf(ItemBases.of(r.id()).shape());
+                anyPage = 0;
+                step = Step.ITEM_ANY;
+                yield press(STOCK_PREFIX + r.id());
+            }
             default -> refused("That isn't on this world's Builder.");
         };
     }
@@ -2182,6 +2838,9 @@ public final class BuilderFlow {
         }
         if (eventMadeUp()) {
             return BuilderEvents.title(eventMotion, eventWhat);
+        }
+        if (kind == BuilderSpec.Kind.GO_TO) {
+            return BuilderGoTo.label(from);   // A7: "A jungle"
         }
         if (supply() != null) {
             return supply().label();   //: "Oak logs"
@@ -2257,12 +2916,19 @@ public final class BuilderFlow {
                     MagicianCreature.DIALOG_LINES.stream().map(TuneDialog.Line::new).toList(), mIn, "Change it!",
                     ChildCommands.MODDY + " " + ChildCommands.BUILDER + " make " + token);
         }
+        if (changingInWorld()) {
+            // #452: a creature already here keeps its size, numbers and name: nothing to tune, a confirm
+            BuilderSpec what = spec(Map.of());
+            String said = BuilderInWorld.ready(what);
+            return new TuneDialog(BuilderInWorld.HOW_TITLE, List.of(new TuneDialog.Line(said.substring(0, said.length() - " now!".length()) + ".")),
+                    List.of(), "Do it!", ChildCommands.MODDY + " " + ChildCommands.BUILDER + " make " + token);
+        }
         List<TuneDialog.Input> in = new ArrayList<>();
         boolean sized = kind != BuilderSpec.Kind.RULE && kind != BuilderSpec.Kind.PICTURE && !simpleBuilding()
                 && !realAnimal()   //: a real cow is the game's own size
                 && kind != BuilderSpec.Kind.ITEM
                 && kind != BuilderSpec.Kind.MACHINE && kind != BuilderSpec.Kind.MAGIC_BLOCK
-                && kind != BuilderSpec.Kind.SUPPLIES;
+                && kind != BuilderSpec.Kind.SUPPLIES && kind != BuilderSpec.Kind.GO_TO;
         // a ready-made building is offered only the sizes measured to work (BuilderSizes); one size, no slider.
         List<Integer> sizes = sizes();
         int lo = sizes.get(0);
@@ -2280,9 +2946,10 @@ public final class BuilderFlow {
                     : prior.opt("mobsize").isEmpty() ? BuilderMobSizes.fromOldSize(prior.size()).id() : prior.opt("mobsize");
             in.add(new TuneDialog.Choice("mobsize", "Size", levels, BuilderMobSizes.of(was).id()));
         }
-        // An edit changes the one he has and adds none, so it asks no "how many".
+        // An edit changes the one he has and adds none, so it asks no "how many". #103: a Builder creature's dialog
+        // asks "How strong" in its place (a tune dialog holds four), and its count is typed (typedOnlyCount).
         boolean counted = editOf == null && (kind == BuilderSpec.Kind.CREATURE || kind == BuilderSpec.Kind.ITEM
-                || kind == BuilderSpec.Kind.EVENT);
+                || kind == BuilderSpec.Kind.EVENT) && !paced();
         // as many as this world's spawn rules let the Magician bring (BuilderCounts), never a fixed five
         int most = BuilderCounts.most(allow, kind, from);
         in.add(counted && most > 1
@@ -2296,7 +2963,11 @@ public final class BuilderFlow {
                             : prior.opt("mobsize")).id()));
             // how it acts: as the game makes it, friendly, following him, or staying put (modify_mob's own)
             List<TuneDialog.Option> acts = new ArrayList<>();
-            BuilderActs.ALL.forEach(a -> acts.add(new TuneDialog.Option(a.id(), a.label())));
+            for (BuilderActs.Act a : BuilderActs.ALL) {
+                if (!BuilderActs.fights(a.id()) || canFight(Catalogue.bare(from))) {   // #452: Guard only for a fighter
+                    acts.add(new TuneDialog.Option(a.id(), a.label()));
+                }
+            }
             in.add(new TuneDialog.Choice(BuilderActs.SLOT, "How it acts", acts,
                     BuilderActs.of(prior == null ? suggested.getOrDefault(BuilderActs.SLOT, BuilderActs.GAME)
                             : prior.opt(BuilderActs.SLOT)).id()));
@@ -2372,9 +3043,15 @@ public final class BuilderFlow {
         // step 6: how fast a creature or a ride goes (slow, its own pace, fast). LAST, so no older control moves.
         in.add(paced() ? new TuneDialog.Slider("speed", "How fast", 1, 3, 1,
                 prior == null ? start("speed", 2, 1, 3) : Math.max(1, Math.min(3, num(prior.opt("speed"), 2)))) : null);
+        // #103: how strong a creature or a ride is (gentle, its own, strong): its health and its hit. After How fast,
+        // so no older control moves.
+        in.add(paced() ? new TuneDialog.Choice("strength", "How strong", STRENGTH_WORDS,
+                String.valueOf(prior == null ? start("strength", 2, 1, 3) : Math.max(1, Math.min(3, num(prior.opt("strength"), 2)))))
+                : null);
         in.removeIf(java.util.Objects::isNull);
         String title = editOf != null ? "Change your " + (prior.name().isEmpty() ? pickedLabel() : prior.name())
                 : kind == BuilderSpec.Kind.RULE ? "Your new rule"
+                : kind == BuilderSpec.Kind.GO_TO ? "Go to " + BuilderGoTo.said(from)
                 : supply != null || realAnimal() ? "Your " + pickedLabel().toLowerCase(Locale.ROOT) : "Tune your " + pickedLabel();
         List<TuneDialog.Line> lines = readyType() == null ? List.of()
                 : BuilderSizes.lines(readyType()).stream().map(TuneDialog.Line::new).toList();
@@ -2414,8 +3091,12 @@ public final class BuilderFlow {
                 opts.put("mobsize", named.id());
             }
             BuilderActs.Act acts = BuilderActs.of(values.getOrDefault(BuilderActs.SLOT, BuilderActs.GAME));   //
-            if (!acts.id().equals(BuilderActs.GAME)) {
-                opts.put(BuilderActs.SLOT, acts.id());
+            if (!acts.id().equals(BuilderActs.GAME) && (!BuilderActs.fights(acts.id()) || canFight(Catalogue.bare(from)))) {
+                opts.put(BuilderActs.SLOT, acts.id());   // #452: never Guard on a creature that cannot fight
+            }
+        } else if (changingInWorld()) {
+            if (!changeAct.isEmpty()) {
+                opts.put(BuilderActs.SLOT, changeAct);   // #452: what the creature already here is told to do
             }
         } else if (kind == BuilderSpec.Kind.CREATURE || kind == BuilderSpec.Kind.RIDE) {
             // a body's named size; its old 1–4 size follows it (its name and behaviour read that)
@@ -2445,6 +3126,11 @@ public final class BuilderFlow {
             int speed = Math.max(1, Math.min(3, num(values.get("speed"), prior == null ? 2 : num(prior.opt("speed"), 2))));
             if (speed != 2) {
                 opts.put("speed", String.valueOf(speed));   // its own pace is written as nothing, so older specs read the same
+            }
+            // #103: its own strength is written as nothing too, so every older creature reads the same
+            int strength = Math.max(1, Math.min(3, num(values.get("strength"), prior == null ? 2 : num(prior.opt("strength"), 2))));
+            if (strength != 2) {
+                opts.put("strength", String.valueOf(strength));
             }
         }
         if (eventMadeUp()) {
@@ -2518,6 +3204,9 @@ public final class BuilderFlow {
             int top = BuilderSupplies.top(supply, allow.supplies());
             opts.putAll(BuilderSupplies.opts(top == 1 ? 1 : BuilderSupplies.fit(num(values.get("amount"), start("amount", supply.dflt(), 1, top)), top)));
         }
+        if (abilities.contains(BuilderFights.ABILITY)) {
+            opts.put(BuilderFights.OPT, fightsWho.isEmpty() ? BuilderFights.MONSTERS : fightsWho);   // #445
+        }
         if (kind == BuilderSpec.Kind.RULE) {
             opts.put("when", when);
             opts.put("does", does);
@@ -2528,6 +3217,9 @@ public final class BuilderFlow {
         BuilderSpec unnamed = new BuilderSpec(BuilderSpec.CURRENT, kind, kind == BuilderSpec.Kind.RULE ? "" : from,
                 scheme.equals("as_is") ? "" : scheme.toLowerCase(Locale.ROOT), size, allPowers(),
                 kind == BuilderSpec.Kind.CREATURE || kind == BuilderSpec.Kind.RIDE ? temper : "", count, "", "", opts);
+        if (changingInWorld()) {
+            return unnamed;   // #452: it is somebody's creature already, with its own name (or none)
+        }
         return unnamed.withName(nameFor(unnamed));   // Moddy names it
     }
 

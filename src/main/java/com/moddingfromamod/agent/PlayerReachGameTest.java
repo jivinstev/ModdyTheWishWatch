@@ -21,9 +21,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import com.moddingfromamod.testing.gt.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.GameTestInfo;
-import net.minecraft.gametest.framework.GameTestListener;
-import net.minecraft.gametest.framework.GameTestRunner;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -67,22 +64,7 @@ public final class PlayerReachGameTest {
     private static void world(GameTestHelper helper, String mode) {
         WorldRulesService.forTest(rules(mode));
         VisitCooldown.SHARED.clear();
-        helper.testInfo.addListener(new GameTestListener() {
-            @Override public void testStructureLoaded(GameTestInfo info) {
-            }
-
-            @Override public void testPassed(GameTestInfo info, GameTestRunner runner) {
-                WorldRulesService.forTest(null);
-            }
-
-            @Override public void testFailed(GameTestInfo info, GameTestRunner runner) {
-                WorldRulesService.forTest(null);
-            }
-
-            @Override public void testAddedForRerun(GameTestInfo a, GameTestInfo b, GameTestRunner r) {
-                WorldRulesService.forTest(null);
-            }
-        });
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> WorldRulesService.forTest(null));
     }
 
     private static ServerPlayer at(GameTestHelper helper, String name, int x, int z) {

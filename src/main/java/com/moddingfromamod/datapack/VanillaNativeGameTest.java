@@ -1,5 +1,6 @@
 package com.moddingfromamod.datapack;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -96,7 +97,7 @@ public final class VanillaNativeGameTest {
     }
 
     private static ItemStack build(GameTestHelper helper, ServerPlayer p, VanillaNative.Way w) {
-        String name = "Native " + w.part() + " " + helper.getLevel().getGameTime();
+        String name = "Native " + w.part() + TestIds.id(" ");
         JsonObject o = new JsonObject();
         o.addProperty("name", name);
         o.addProperty("icon", "wand");

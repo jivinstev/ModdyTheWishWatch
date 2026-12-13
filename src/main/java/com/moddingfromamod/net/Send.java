@@ -78,6 +78,16 @@ public final class Send {
     }
 
     /**
+     * <b>Does this client draw Moddy's art from its own jar?</b> True for a client with the plug-in's channels
+     * ({@link #hasOurJar}) and for one running this Moddy jar without them ({@link ModdyPresence}): a friend who
+     * joined a world opened to LAN with Moddy installed. Asked by the item pack's push, never by anything that sends a
+     * plug-in payload: that is {@link #hasOurJar}'s question, and a client with only the jar cannot take one.
+     */
+    public static boolean drawsArtFromJar(ServerPlayer player) {
+        return hasOurJar(player) || ModdyPresence.isPresent(player);
+    }
+
+    /**
      * Send it if it can be received; otherwise do nothing.
      *
      * <p><b>This one method is what makes an ADDITIVE upgrade possible at all</b>, and it is worth

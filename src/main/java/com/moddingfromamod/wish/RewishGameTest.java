@@ -3,6 +3,7 @@ package com.moddingfromamod.wish;
 import com.google.gson.JsonParser;
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import com.moddingfromamod.wishbuilder.BuilderMake;
@@ -35,17 +36,15 @@ public class RewishGameTest {
         MockPlayerNetwork.actingChildFor(helper, p);
         var server = helper.getLevel().getServer();
         String owner = p.getUUID().toString();
-        long rise = BuilderMake.riseMillis;
         boolean card = BuilderMake.takeCard;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         BuilderMake.takeCard = false;
         String builderWas = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         CrafterService.forgetForTest(p.getUUID());
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
-            Rewish.onForTest(null);
+            Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             if (builderWas == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
@@ -111,16 +110,14 @@ public class RewishGameTest {
         p.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, p);
         var server = helper.getLevel().getServer();
-        long rise = BuilderMake.riseMillis;
         boolean card = BuilderMake.takeCard;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         BuilderMake.takeCard = false;
         String builderWas = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
-            Rewish.onForTest(null);
+            Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             System.clearProperty(WorldCrafters.OPEN_PROPERTY);
             if (builderWas == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
@@ -159,7 +156,7 @@ public class RewishGameTest {
                     int mark2 = MockPlayerNetwork.chat(p).size();
                     if (!Rewish.tryAnswer(p, "make Tumble bigger", WishSource.TYPED, WishRoute.Hint.AUTO)
                             || MockPlayerNetwork.chat(p).subList(mark2, MockPlayerNetwork.chat(p).size()).stream()
-                            .noneMatch(l -> l.contains("Change it in the Builder"))) {
+                            .noneMatch(l -> l.contains(Rewish.CHANGE_IT_HERE))) {
                         wrong.set("with re-wishes off, a Builder-able change was not pointed at the Builder");
                         return;
                     }
@@ -184,17 +181,15 @@ public class RewishGameTest {
         p.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, p);
         var server = helper.getLevel().getServer();
-        long rise = BuilderMake.riseMillis;
         boolean card = BuilderMake.takeCard;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         BuilderMake.takeCard = false;
         String builderWas = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         CrafterService.forgetForTest(p.getUUID());
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
-            Rewish.onForTest(null);
+            Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             if (builderWas == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {
@@ -249,6 +244,13 @@ public class RewishGameTest {
         com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
             helper.assertTrue(wrong.get() == null, Component.literal(String.valueOf(wrong.get())));
             helper.assertTrue(pressed.get(), Component.literal("still making the cats"));
+            // The press starts a make of its own, and its run stays WORKING in the process-wide marshal until that
+            // make finishes. Passing before then leaked it into the next batch, where AgentContext's single-live-run
+            // fallback made this child's run "the wish": modify_mob measured from him, gone, so found no mob at all
+            // (ModifyMobGameTest.anUnmatchedTargetExplainsWhatIsNearby, "No mobs within 24 blocks of the child").
+            helper.assertTrue(com.moddingfromamod.marshal.Marshal.global().working().stream()
+                            .noneMatch(run -> p.getUUID().equals(run.playerId())),
+                    Component.literal("still making the pressed Fluffy Red"));
             var rs = com.moddingfromamod.species.SpeciesRegistry.get(red.get());
             var bs = com.moddingfromamod.species.SpeciesRegistry.get(blue.get());
             helper.assertTrue(rs != null && rs.scale() > redWas.get() + 0.3,
@@ -273,9 +275,8 @@ public class RewishGameTest {
         MockPlayerNetwork.actingChildFor(helper, p);
         var server = helper.getLevel().getServer();
         String owner = p.getUUID().toString();
-        long rise = BuilderMake.riseMillis;
         boolean card = BuilderMake.takeCard;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         BuilderMake.takeCard = false;
         String builderWas = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
@@ -284,9 +285,8 @@ public class RewishGameTest {
         com.moddingfromamod.wishbuilder.BuilderMakeGameTest.takeDownWhenDone(helper,
                 () -> hut.get() == null ? java.util.List.of() : java.util.List.of(hut.get()));
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
-            Rewish.onForTest(null);
+            Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             if (builderWas == null) {
                 System.clearProperty(BuilderSettings.ENABLED_PROPERTY);
             } else {
@@ -338,13 +338,27 @@ public class RewishGameTest {
                         wrong.set("'take me to my mossy hut' was not answered");
                         return;
                     }
-                    BlockPos anchor = BlockPos.of(com.moddingfromamod.builder.BuildRegistry.anchorOf(hut.get()));
-                    wentThere.set(p.blockPosition().distSqr(anchor) < 40 * 40);
-                    if (!Rewish.tryAnswer(p, "make the mossy hut icy", WishSource.TYPED, WishRoute.Hint.AUTO)) {
-                        wrong.set("a colour change of his Magician building was not answered at once");
+                    // He goes through the Go somewhere ring (TravelRing), so he is there once the trip lands.
+                    var trip = com.moddingfromamod.wish.reveal.TravelRing.lastTrip(p.getUUID());
+                    if (trip == null) {
+                        wrong.set("'take me to my mossy hut' started no trip");
                         return;
                     }
-                    asked.set(true);
+                    trip.then(t -> {
+                        BlockPos anchor = BlockPos.of(com.moddingfromamod.builder.BuildRegistry.anchorOf(hut.get()));
+                        wentThere.set(t.outcome() == com.moddingfromamod.wish.reveal.TravelRing.Outcome.WENT
+                                && p.blockPosition().distSqr(anchor) < 40 * 40);
+                        if (!wentThere.get()) {
+                            wrong.set("'take me to my mossy hut' did not take him to it: the trip ended " + t.outcome()
+                                    + " (" + t.why() + "), he is at " + p.blockPosition().toShortString());
+                            return;
+                        }
+                        if (!Rewish.tryAnswer(p, "make the mossy hut icy", WishSource.TYPED, WishRoute.Hint.AUTO)) {
+                            wrong.set("a colour change of his Magician building was not answered at once");
+                            return;
+                        }
+                        asked.set(true);
+                    });
                 }));
         com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
             helper.assertTrue(wrong.get() == null, Component.literal(String.valueOf(wrong.get())));

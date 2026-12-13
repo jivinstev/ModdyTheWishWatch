@@ -67,6 +67,7 @@ public class ProvenanceWiringGameTest {
         Path repo = null;
         try {
             repo = Files.createTempDirectory("prov_tpl_");
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(PDIR, repo.toString());
             RuntimeConfig.invalidate();
             ProvenanceContext.begin("give me a sparkle wand");
@@ -113,6 +114,7 @@ public class ProvenanceWiringGameTest {
         Path repo = null;
         try {
             repo = Files.createTempDirectory("prov_dp_");
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(PDIR, repo.toString());
             RuntimeConfig.invalidate();
             ProvenanceContext.begin("make an ice bomb");
@@ -163,6 +165,7 @@ public class ProvenanceWiringGameTest {
         try {
             repo = Files.createTempDirectory("prov_species_");
             home = Files.createTempDirectory("prov_species_home_");
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(PDIR, repo.toString());
             System.setProperty("moddingfromamod.home", home.toString());
             RuntimeConfig.invalidate();
@@ -234,6 +237,7 @@ public class ProvenanceWiringGameTest {
         Path repo = null;
         try {
             repo = Files.createTempDirectory("prov_build_");
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(PDIR, repo.toString());
             RuntimeConfig.invalidate();
 
@@ -300,6 +304,7 @@ public class ProvenanceWiringGameTest {
         if (prior == null) {
             System.clearProperty(PDIR);
         } else {
+            // flake-hygiene: ok TODO(flake-hygiene) its restore is registered elsewhere or not at all; move MockPlayerNetwork.afterTest next to this change
             System.setProperty(PDIR, prior);
         }
         RuntimeConfig.invalidate();

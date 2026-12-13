@@ -29,12 +29,6 @@ public final class CliHarnessProbe implements HarnessProbe {
                 : com.moddingfromamod.agent.MuseExec.locate()) != null;
     }
 
-    /** The real Python check: every candidate, then a tiny compile with the bundled compiler. */
-    @Override
-    public com.moddingfromamod.datapack.PythonCheck.Verdict python() {
-        return com.moddingfromamod.datapack.PythonCheck.checkNow();
-    }
-
     @Override
     public Result probe(SupportedModels.Harness h, Function<String, String> env) {
         String bin = h == SupportedModels.Harness.CLAUDE_CODE ? com.moddingfromamod.agent.ClaudeCli.locate()
@@ -128,7 +122,7 @@ public final class CliHarnessProbe implements HarnessProbe {
         Process p = null;
         try {
             dir = Files.createTempDirectory("moddy-probe-");
-            ProcessBuilder pb = new ProcessBuilder(new ArrayList<>(argv));
+            ProcessBuilder pb = new ProcessBuilder(com.moddingfromamod.agent.WindowsArgs.forProcess(new ArrayList<>(argv)));
             pb.directory(dir.toFile());
             pb.redirectErrorStream(true);
             if (envEdit != null) {

@@ -51,7 +51,7 @@ public final class MagicianDoor {
 
     /** What a child hears when a wish of theirs is no longer the Magician's to make (#81). */
     public static final String NOT_THE_MAGICIANS = "✨ The Magician can't make that wish for you now. Wish it again and "
-            + "Moddy's Apprentice will help, or open the 🛠 Wish Builder on your watch!";
+            + "Moddy's Apprentice will help, or find it in ✦ Browse on your watch!";
 
     /** The book's note on such a wish. */
     static final String TURNED_BACK_NOTE = "The Magician no longer answers this player, so the wish was not handed back to a worker.";

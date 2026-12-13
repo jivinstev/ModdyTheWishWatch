@@ -7,23 +7,22 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * <b>A redirected wish worker gets its OWN Claude CLI config directory, and so its own
- * {@code --bg} daemon</b>.
+ * <b>A redirected wish worker gets its OWN Claude CLI config directory</b>, so nothing of this machine's own
+ * Claude sign-in or settings reaches a worker pointed at another endpoint (#1679).
  *
- * <p>Every {@code claude --bg} goes through one daemon per config directory, and a new session runs
- * with the DAEMON's environment, not the one its launcher set. So when any other background session
- * was already alive on the machine — an Opus worker, an admin session, another test arm — a Spark
- * worker launched after it silently ran on the Claude API with that session's sign-in, and the API
- * refused {@code muse-spark-1.2-contributor} ("There's an issue with the selected model"). Measured
- * on CLI 2.1.295 and 2.1.312 alike; Spark alone worked on every version. With its own
- * {@code CLAUDE_CONFIG_DIR} the same launch answered while the other daemon was alive.
+ * <p>Found under {@code claude --bg}, which went through one daemon per config directory with the DAEMON's
+ * environment: when any other background session was already alive on the machine, a Spark worker launched after it
+ * silently ran on the Claude API with that session's sign-in, and the API refused {@code muse-spark-1.2-contributor}
+ * ("There's an issue with the selected model"). Since #353 a worker is a {@code -p} child that runs with the
+ * environment its launcher set, so that daemon is gone; the folder stays because the default one still holds this
+ * machine's sign-in and the player's own settings (an {@code env} block among them), which a redirected worker must
+ * not read.
  *
  * <p>Only a REDIRECT is moved (a worker pointed at a non-default endpoint, {@link
  * WishModel.Resolved#redirects()}); a worker on this machine's own sign-in keeps the default
  * directory, where its credentials are. The directory's {@code projects/} is a link to the default
  * one, so the transcripts land exactly where {@code wish-cost.py}, the harvest and every other
- * reader already look. {@code jobs/} is deliberately NOT shared: it is the daemon's own state, and
- * the health check reads both ({@code ops.CliJobStates}).
+ * reader already look.
  */
 public final class WorkerCliConfig {
 

@@ -64,6 +64,8 @@ class CraftersTest {
                 // everything the Apprentice says to a Crafter is held to the same rule.
                 ApprenticeWords.TITLE, ApprenticeWords.HELLO, ApprenticeWords.CLOSEST, ApprenticeWords.OUT,
                 ApprenticeWords.NONE_LABEL, String.join(" ", ApprenticeWords.NONE_LORE), ApprenticeWords.NONE_SAID,
+                ApprenticeWords.BROWSE_LABEL, String.join(" ", ApprenticeWords.BROWSE_LORE), ApprenticeWords.BROWSE_SAID,
+                ApprenticeWords.NO_MAGICIAN_TRY, ApprenticeWords.NO_MAGICIAN_TRY_WORDS,
                 ApprenticeWords.UPSELL, ApprenticeWords.BUILDER_OFF, ApprenticeWords.TILE_LORE,
                 ApprenticeWords.boxLabel(true, true), ApprenticeWords.boxLabel(true, false),
                 // the trained layer's line and the three tile tags.

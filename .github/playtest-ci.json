@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "forks": ["jivinstev/ModdyTheWishWatch"],
+  "label": "moddy",
+  "timeout": 1500,
+  "legs": {
+    "model-free": {
+      "playtests": ["tools/client-validation/playtests/01-builder-wish.playtest",
+                    "tools/client-validation/playtests/02-apprentice-wish.playtest"]
+    },
+    "companions": {
+      "playtests": ["tools/client-validation/playtests/06-builder-last-sword.playtest"],
+      "versions": ["1.21.8", "26.3"],
+      "forks": ["jivinstev/EpicCoreAPI", "jivinstev/TheLastSword", "jivinstev/ModdyTheWishWatch"]
+    },
+    "real-wish": {
+      "playtests": ["tools/client-validation/playtests/03m-muse-api-key.playtest",
+                    "tools/client-validation/playtests/04m-magician-check-and-switch.playtest",
+                    "tools/client-validation/playtests/05m-magician-wish.playtest"],
+      "versions": ["1.21.8", "26.3"],
+      "environment": "real-wishes",
+      "secrets": ["MUSE_API_KEY"],
+      "setup": "tools/client-validation/ci/install-muse.ps1"
+    }
+  }
+}

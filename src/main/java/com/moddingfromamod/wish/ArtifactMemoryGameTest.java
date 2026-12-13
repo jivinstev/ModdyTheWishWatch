@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 
@@ -32,7 +33,7 @@ public class ArtifactMemoryGameTest {
     /** A whole ladder is written, read back, and still whole. */
     @GameTest(template = "empty_test", batch = "artifactMemory")
     public static void aLadderOfTurnsSurvivesASaveAndLoad(GameTestHelper helper) {
-        String id = "gt_mem_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_mem_");
         for (int i = 1; i <= 6; i++) {
             ArtifactMemoryStore.append(id, "creature",
                     turn("w" + i, "wish " + i, "because reason " + i, "dead end " + i),
@@ -59,7 +60,7 @@ public class ArtifactMemoryGameTest {
     /** The same wish recorded twice is one turn — what makes two workers on one thing safe. */
     @GameTest(template = "empty_test", batch = "artifactMemory")
     public static void twoWorkersRecordingOneWishDoNotDoubleIt(GameTestHelper helper) {
-        String id = "gt_mem_dup_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_mem_dup_");
         ArtifactMemoryStore.append(id, "creature", turn("same-wish", "make it", "first"),
                 "", "", List.of(), List.of());
         ArtifactMemoryStore.append(id, "creature", turn("same-wish", "make it", "corrected"),
@@ -79,7 +80,7 @@ public class ArtifactMemoryGameTest {
      */
     @GameTest(template = "empty_test", batch = "artifactMemory")
     public static void anOldHandoverRecordIsMigratedNotLost(GameTestHelper helper) {
-        String id = "gt_mem_migrate_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_mem_migrate_");
         HandoverStore.write(new HandoverRecord(id, "contraption",
                 "a machine that grinds trees", List.of("the grinder"),
                 "switched the fill from replace to destroy so items really drop",
@@ -108,6 +109,53 @@ public class ArtifactMemoryGameTest {
     }
 
     /**
+     * <b>An item's memory and hand-over note, under the names Windows accepts, and an old save still loads.</b> An item's
+     * id is {@code id:<name>}; both stores once named the file {@code id:<name>.json}, which Windows refuses
+     * ({@code InvalidPathException} inside a server task: a Builder edit of an item never finished there). Now the file
+     * is {@code store/SafeFileName}'s. Where this OS can hold the old name (Linux, macOS: where every such save was
+     * written), a file saved under it is put there by hand and must load, and move to the new name; where it cannot
+     * (Windows), the round trip through the real stores is the regression itself.
+     */
+    @GameTest(template = "empty_test", batch = "artifactMemoryNames")
+    public static void anItemsNotesLoadUnderWindowsSafeNamesAndOldSavesStillLoad(GameTestHelper helper) {
+        long t = helper.getLevel().getGameTime();
+        java.nio.file.Path wishes = com.moddingfromamod.runtime.WorldPaths.wishesDir();
+        helper.assertTrue(wishes != null, Component.literal("no world directory"));
+        // 1. the round trip, under an id with a ':' (it threw on Windows)
+        String fresh = "id:gt_name_new_" + t;
+        ArtifactMemoryStore.append(fresh, "item", turn("w1", "a zappy wand", "first"), "a wand", "", List.of(), List.of());
+        helper.assertTrue(ArtifactMemoryStore.savedOnDisk(fresh) != null, Component.literal("an item's memory is saved"));
+        helper.assertTrue(java.nio.file.Files.isRegularFile(wishes.resolve("memory").resolve(ArtifactMemoryStore.fileName(fresh))),
+                Component.literal("under " + ArtifactMemoryStore.fileName(fresh)));
+        HandoverStore.write(new HandoverRecord(fresh, "item", "a zappy wand", List.of(), "", "", "", 1, "", System.currentTimeMillis()));
+        helper.assertTrue(HandoverStore.savedOnDisk(fresh) != null, Component.literal("an item's hand-over note is saved"));
+        // 2. a save written under the old raw name, where this OS can hold it
+        String old = "id:gt_name_old_" + t;
+        java.nio.file.Path oldFile;
+        try {
+            oldFile = wishes.resolve("memory").resolve(old + ".json");
+        } catch (java.nio.file.InvalidPathException windows) {
+            helper.succeed();   // this OS can never have saved the old name: part 1 is the whole regression here
+            return;
+        }
+        try {
+            java.nio.file.Files.createDirectories(oldFile.getParent());
+            java.nio.file.Files.writeString(oldFile, ArtifactMemoryStore.toJson(
+                    ArtifactMemory.of(old, "item").plus(turn("w0", "an old wand", "saved before the rename"),
+                            "an old wand", "", List.of(), List.of())).toString());
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        ArtifactMemory back = ArtifactMemoryStore.read(old);
+        helper.assertTrue(back != null && back.whatItIs().equals("an old wand"),
+                Component.literal("a memory saved under its old name must load, got " + back));
+        java.nio.file.Path moved = wishes.resolve("memory").resolve(ArtifactMemoryStore.fileName(old));
+        helper.assertTrue(java.nio.file.Files.isRegularFile(moved) && !java.nio.file.Files.exists(oldFile),
+                Component.literal("and move to " + moved.getFileName() + " on that first read"));
+        helper.succeed();
+    }
+
+    /**
      * A brand-new artifact gets ONE turn, not a phantom migration of the record this very wish
      * just wrote.
      *
@@ -126,7 +174,7 @@ public class ArtifactMemoryGameTest {
     @GameTest(template = "empty_test", batch = "artifactMemory")
     public static void aFirstWishLeavesExactlyOneTurn(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
-        String id = "gt_mem_first_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_mem_first_");
         java.util.UUID player = java.util.UUID.nameUUIDFromBytes("gt-first-child".getBytes());
 
         Wish wish = WishBook.get(server).add(Wish.create(
@@ -229,8 +277,8 @@ public class ArtifactMemoryGameTest {
      */
     @GameTest(template = "empty_test", batch = "artifactMemory")
     public static void theTreatmentReallyHandsOverTheJournal(GameTestHelper helper) {
-        String id = "gt_treat_" + helper.getLevel().getGameTime();
-        String other = "gt_decoy_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_treat_");
+        String other = TestIds.id("gt_decoy_");
         for (String a : new String[] {id, other}) {
             for (int i = 1; i <= 3; i++) {
                 ArtifactMemoryStore.append(a, "creature",

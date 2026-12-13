@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -79,7 +80,7 @@ public final class LocateGameTest {
     @GameTest(template = "empty_test", batch = "locate", timeoutTicks = 20_000)
     public static void makeItemBuildsAFindingCompass(GameTestHelper helper) {
         JsonObject o = new JsonObject();
-        o.addProperty("name", "Plains Finder " + helper.getLevel().getGameTime());
+        o.addProperty("name", TestIds.id("Plains Finder "));
         o.addProperty("icon", "wand");
         o.addProperty("colour", "#C0A040");
         o.addProperty("shape", "held");

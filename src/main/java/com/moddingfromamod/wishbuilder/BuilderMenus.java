@@ -3,6 +3,8 @@ package com.moddingfromamod.wishbuilder;
 import com.moddingfromamod.ui.MenuKit;
 import com.moddingfromamod.ui.PickPage;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -118,6 +120,146 @@ public final class BuilderMenus {
         return true;
     }
 
+    /**
+     * A7: "take me to my castle" typed: his "My things" page, narrowed to the things {@code said} names
+     * ({@link ApprenticeVisit#names}); none named, every one of them, said so; none at all, said so. False (and nothing
+     * said) when this world's Builder makes no Go-to trips, so the words go on to the Apprentice as any others do.
+     */
+    public static boolean openMine(ServerPlayer p, BuilderSettings settings, String said) {
+        if (!settings.enabled() || !settings.allow().kinds().contains(BuilderSpec.Kind.GO_TO)) {
+            return false;
+        }
+        List<String[]> all = mineOf(p.getUUID().toString());
+        if (all.isEmpty()) {
+            p.sendSystemMessage(Component.literal(ApprenticeWords.NOTHING_BUILT).withStyle(net.minecraft.ChatFormatting.AQUA));
+            return true;
+        }
+        List<String[]> named = new ArrayList<>();
+        for (String[] t : all) {
+            if (ApprenticeVisit.names(said, t[1])) {
+                named.add(t);
+            }
+        }
+        if (named.isEmpty()) {
+            p.sendSystemMessage(Component.literal(ApprenticeWords.notFoundMine(said)).withStyle(net.minecraft.ChatFormatting.AQUA));
+        }
+        BuilderFlow flow = new BuilderFlow(settings.allow(), LibraryPresets.SHIPPED);
+        flow.press(BuilderSpec.Kind.GO_TO.id());
+        flow.mineTo(named.isEmpty() ? all : named);
+        flow.press(BuilderGoTo.MINE_ID);
+        if (flow.step() != BuilderFlow.Step.GO_MINE) {
+            return false;
+        }
+        FLOWS.put(p.getUUID(), flow);
+        show(p, flow);
+        return true;
+    }
+
+    /** The other players online now, by name: a camera or any service client is never one. */
+    public static List<String> othersOf(ServerPlayer p) {
+        List<String> out = new ArrayList<>();
+        for (ServerPlayer o : p.getServer().getPlayerList().getPlayers()) {
+            if (!o.getUUID().equals(p.getUUID()) && com.moddingfromamod.marshal.PlayerKind.isChild(o.getUUID())
+                    && !com.moddingfromamod.world.Findable.hidden(o)) {   // #412: never listed
+                out.add(o.getScoreboardName());
+            }
+        }
+        out.sort(String.CASE_INSENSITIVE_ORDER);
+        return out;
+    }
+
+    /**
+     * "take me to Sam" typed into the wish box, where Sam is playing here now: the "Players" page narrowed to the
+     * players those words name, where he picks one and goes (whether he may is the world's {@code player_reach}, which
+     * also takes the page off where it is not open). False when the words name nobody online.
+     */
+    public static boolean openPlayers(ServerPlayer p, BuilderSettings settings, String said) {
+        if (!settings.enabled() || !settings.allow().kinds().contains(BuilderSpec.Kind.GO_TO) || said == null) {
+            return false;
+        }
+        List<String> named = new ArrayList<>();
+        for (String n : othersOf(p)) {
+            if (n.equalsIgnoreCase(said.replace(" ", "")) || ApprenticeVisit.names(said, n)) {
+                named.add(n);
+            }
+        }
+        if (named.isEmpty()) {
+            return false;
+        }
+        BuilderFlow flow = new BuilderFlow(settings.allow(), LibraryPresets.SHIPPED);
+        flow.press(BuilderSpec.Kind.GO_TO.id());
+        flow.playersTo(named);
+        flow.press(BuilderGoTo.PLAYERS_ID);
+        if (flow.step() != BuilderFlow.Step.GO_PLAYERS) {
+            return false;
+        }
+        FLOWS.put(p.getUUID(), flow);
+        show(p, flow);
+        return true;
+    }
+
+    /**
+     * #446: "take me to the wither storm" typed into the wish box, where the words name a kind of creature near him
+     * now: the "Creatures near me" page narrowed to the kinds they name, where he picks it and goes. False when they
+     * name none near (then the words go on: a mod's place, or any other wish). "My" is still his own ({@link #openMine}).
+     */
+    public static boolean openCreatures(ServerPlayer p, BuilderSettings settings, String said) {
+        if (!settings.enabled() || !settings.allow().kinds().contains(BuilderSpec.Kind.GO_TO) || said == null) {
+            return false;
+        }
+        List<String[]> named = new ArrayList<>();
+        for (String[] k : GoToServer.nearbyKinds(p)) {
+            String kind = BuilderGoTo.nearby(k[0]);
+            String path = kind.substring(kind.lastIndexOf(':') + 1).replace('_', ' ');
+            if (ApprenticeVisit.names(said, k[1]) || ApprenticeVisit.names(said, path)) {
+                named.add(k);
+            }
+        }
+        if (named.isEmpty()) {
+            return false;
+        }
+        BuilderFlow flow = new BuilderFlow(settings.allow(), LibraryPresets.SHIPPED);
+        flow.press(BuilderSpec.Kind.GO_TO.id());
+        flow.nearbyTo(named);
+        flow.press(BuilderGoTo.CREATURES_ID);
+        if (flow.step() != BuilderFlow.Step.GO_CREATURES) {
+            return false;
+        }
+        FLOWS.put(p.getUUID(), flow);
+        show(p, flow);
+        return true;
+    }
+
+    /**
+     * #401: "take me to the sky temple" typed into the wish box, where the words name an installed mod's place this
+     * world offers: the "Places from mods" page narrowed to the ones they name, where he picks it and goes. False when
+     * they name none (then the words are read as any other wish: "take me to a jungle" is the game's own place).
+     */
+    public static boolean openModPlaces(ServerPlayer p, BuilderSettings settings, String said) {
+        if (!settings.enabled() || !settings.allow().kinds().contains(BuilderSpec.Kind.GO_TO)) {
+            return false;
+        }
+        List<String> named = new ArrayList<>();
+        for (BuilderGoTo.Place place : BuilderGoTo.installed()) {
+            if (settings.allow().offersModPlace(place.id()) && ApprenticeVisit.names(said, place.label())) {
+                named.add(place.id());
+            }
+        }
+        if (named.isEmpty()) {
+            return false;
+        }
+        BuilderFlow flow = new BuilderFlow(settings.allow(), LibraryPresets.SHIPPED);
+        flow.press(BuilderSpec.Kind.GO_TO.id());
+        flow.modsOnly(named);
+        flow.press(BuilderGoTo.MODS_ID);
+        if (flow.step() != BuilderFlow.Step.GO_MODS) {
+            return false;
+        }
+        FLOWS.put(p.getUUID(), flow);
+        show(p, flow);
+        return true;
+    }
+
     /** "Change one thing": reopen the make {@code p} keeps as {@code id}. False when there is none. */
     public static boolean edit(ServerPlayer p, String id) {
         return edit(p, id, BuilderSettings.forPlayer(p.getUUID()));
@@ -152,7 +294,7 @@ public final class BuilderMenus {
         return true;
     }
 
-    /** the command a Magician creature's "✦ Change it ✪" ({@link MagicianCreature#VERB_LABEL}) runs. */
+    /** the command that opens a Magician creature in the Builder ({@code /moddy builder magician <id>}, typed). */
     public static String magicianCommand(String id) {
         return "/" + com.moddingfromamod.wish.ChildCommands.MODDY + " " + com.moddingfromamod.wish.ChildCommands.BUILDER
                 + " magician " + id;
@@ -303,8 +445,8 @@ public final class BuilderMenus {
     /**
      * An Apprentice tile, pressed: MAKE what it says, at once, for the Builder's half a wish. No
      * tune dialog first, because a wish has none; the spec is the one the tune dialog would have started on (the
-     * size, count and colours his words named, Moddy's name for it). When it stands he is told it can be changed in
-     * the Builder from its page on his watch, free once until his next wish ({@link FreeEdit}). False when the pick
+     * size, count and colours his words named, Moddy's name for it). When it stands he is told it can be changed by
+     * wishing the change, free once until his next wish ({@link FreeEdit}). False when the pick
      * cannot be pressed on this world's menus (said, never made short of a piece).
      */
     public static boolean makeApprentice(ServerPlayer p, BuilderSettings settings, BuilderTree tree, Apprentice.Pick pick) {
@@ -328,7 +470,7 @@ public final class BuilderMenus {
             spec = apprenticeSpec(p, settings, tree, pick);
         } catch (RuntimeException e) {
             LOGGER.warn("apprentice pick {} does not press on this world's Builder: {}", Apprentice.key(pick), e.toString());
-            p.sendSystemMessage(Component.literal("That one didn't work. Try the Wish Builder on your watch."));
+            p.sendSystemMessage(Component.literal("That one didn't work. Try ✦ Browse on your watch."));
             return false;
         }
         if (name != null && !name.isBlank() && nameIsSafe(name)) {
@@ -417,6 +559,15 @@ public final class BuilderMenus {
         if (flow.wantsRecent()) {
             flow.recentTo(recentTo(p.getUUID().toString()));
         }
+        if (flow.wantsMine()) {
+            flow.mineTo(mineOf(p.getUUID().toString()));   // A7: his own standing buildings, for "My things"
+        }
+        if (flow.wantsPlayers()) {
+            flow.playersTo(othersOf(p));   // the other players online, for "Players"
+        }
+        if (flow.wantsNearby()) {
+            flow.nearbyTo(GoToServer.nearbyKinds(p));   // #446: the kinds of creature near him, for "Creatures near me"
+        }
         LOGGER.info("builder page {} {}", flow.step().name().toLowerCase(java.util.Locale.ROOT), p.getGameProfile().getName());
         PickPage page = flow.page();
         if (com.moddingfromamod.wish.MakeGate.anyWorld()) {
@@ -437,6 +588,26 @@ public final class BuilderMenus {
             }
         }
         MenuKit.pick(p, "builder", page, (sp, id) -> press(sp, id));
+    }
+
+    /**
+     * A7: his own standing buildings, {id, name}, newest first (a building nobody owns, as a singleplayer world's are,
+     * counts as his). Where each stands and whether he may go there is {@code take_me_to}'s to check when he goes.
+     */
+    public static List<String[]> mineOf(String uuid) {
+        // #401: his creatures first (where each stands now; few, and a page holds 45), then his buildings, newest first
+        List<String[]> out = new ArrayList<>(
+                GoToServer.creaturesOf(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), uuid));
+        List<String> ids = new ArrayList<>(com.moddingfromamod.builder.BuildRegistry.standingIds());
+        java.util.Collections.reverse(ids);
+        for (String id : ids) {
+            String owner = com.moddingfromamod.builder.BuildRegistry.ownerOf(id);
+            var plan = com.moddingfromamod.builder.BuildRegistry.get(id);
+            if (plan != null && (owner.isEmpty() || owner.equals(uuid))) {
+                out.add(new String[] {id, plan.name()});
+            }
+        }
+        return out;
     }
 
     /** What this world is asked about a make on {@code p}'s Builder pages: a Builder make, his. */

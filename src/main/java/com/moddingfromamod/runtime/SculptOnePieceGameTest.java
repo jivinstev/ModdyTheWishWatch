@@ -1,5 +1,6 @@
 package com.moddingfromamod.runtime;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.UUID;
@@ -63,7 +64,7 @@ public final class SculptOnePieceGameTest {
 
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 6000)
     public static void aCreatureInPiecesIsSentBackOnceThenAllowed(GameTestHelper helper) {
-        String id = "gt_piece_crown_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_piece_crown_");
         JsonObject crowned = JsonParser.parseString("""
             {"id":"%s","spawn":false,"parts":[
               {"name":"body","from":[-4,0,-4],"to":[4,12,4],"colour":"blue"},
@@ -95,7 +96,7 @@ public final class SculptOnePieceGameTest {
 
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 6000)
     public static void aMuchSmallerBodyIsSentBackOnceThenCarriesItsEarsAndLegs(GameTestHelper helper) {
-        String base = "gt_piece_cat_" + helper.getLevel().getGameTime();
+        String base = TestIds.id("gt_piece_cat_");
         String edit = base + "_diamond";
         // The starter cat's layout, cut down: ears hang from the head, legs stand under the body.
         JsonObject cat = JsonParser.parseString("""
@@ -140,6 +141,33 @@ public final class SculptOnePieceGameTest {
             helper.assertTrue(parts.size() == 6, Component.literal("all six parts saved: " + parts.size()));
             helper.assertTrue(SculptConnectivity.islands(parts).isEmpty(),
                     Component.literal("the SAVED creature is one piece: " + SculptConnectivity.islands(parts)));
+        });
+    }
+
+    /**
+     * #132: a sculpt is stored with its own shape, not {@code humanoid} whatever it is, so its stand-in (if its model is
+     * ever not to hand) is a four-legged animal, not a zombie two blocks tall. Through the real {@code sculpt_creature}.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 6000)
+    public static void aFourLeggedSculptIsStoredAsAFourLeggedBody(GameTestHelper helper) {
+        String id = TestIds.id("gt_shape_dog_");
+        JsonObject dog = JsonParser.parseString("""
+            {"id":"%s","spawn":false,"parts":[
+              {"name":"body","from":[-4,6,-8],"to":[4,13,8],"colour":"brown"},
+              {"name":"head","from":[-4,9,-14],"to":[4,16,-8],"colour":"brown"},
+              {"name":"legFL","from":[-4,0,-7],"to":[-2,6,-5],"colour":"brown"},
+              {"name":"legFR","from":[2,0,-7],"to":[4,6,-5],"colour":"brown"},
+              {"name":"legBL","from":[-4,0,5],"to":[-2,6,7],"colour":"brown"},
+              {"name":"legBR","from":[2,0,5],"to":[4,6,7],"colour":"brown"}]}
+            """.formatted(id)).getAsJsonObject();
+        AtomicReference<String> made = new AtomicReference<>();
+        asAgent("dog", () -> made.set(said(new SculptCreatureTool().call(dog))));
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+            helper.assertTrue(made.get() != null, Component.literal("still sculpting"));
+            helper.assertFalse(made.get().startsWith("ERROR"), Component.literal("the dog: " + made.get()));
+            var species = com.moddingfromamod.species.SpeciesRegistry.get(id);
+            helper.assertTrue(species != null && species.body() == com.moddingfromamod.species.Species.Body.QUADRUPED,
+                    Component.literal("a four-legged sculpt is stored as one: " + (species == null ? "none" : species.body())));
         });
     }
 }

@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -158,7 +159,7 @@ public final class OnShotShapeGameTest {
         }
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = shooter(helper, feet);
-        ItemStack bow = made(helper, p, "Laser Bow " + helper.getLevel().getGameTime(), "on_shot", "minecraft:bow");
+        ItemStack bow = made(helper, p, TestIds.id("Laser Bow "), "on_shot", "minecraft:bow");
         if (bow.isEmpty()) {
             MockPlayerNetwork.remove(p);
             return;
@@ -183,7 +184,7 @@ public final class OnShotShapeGameTest {
         }
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = shooter(helper, feet);
-        ItemStack xbow = made(helper, p, "Laser Crossbow " + helper.getLevel().getGameTime(), "on_shot",
+        ItemStack xbow = made(helper, p, TestIds.id("Laser Crossbow "), "on_shot",
                 "minecraft:crossbow");
         if (xbow.isEmpty()) {
             MockPlayerNetwork.remove(p);
@@ -218,7 +219,7 @@ public final class OnShotShapeGameTest {
         }
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = shooter(helper, feet);
-        ItemStack trident = made(helper, p, "Laser Trident " + helper.getLevel().getGameTime(), "on_shot",
+        ItemStack trident = made(helper, p, TestIds.id("Laser Trident "), "on_shot",
                 "minecraft:trident");
         if (trident.isEmpty()) {
             MockPlayerNetwork.remove(p);
@@ -244,7 +245,7 @@ public final class OnShotShapeGameTest {
         }
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = shooter(helper, feet);
-        ItemStack xbow = made(helper, p, "Glow Crossbow " + helper.getLevel().getGameTime(), "arrow",
+        ItemStack xbow = made(helper, p, TestIds.id("Glow Crossbow "), "arrow",
                 "minecraft:crossbow");
         if (xbow.isEmpty()) {
             MockPlayerNetwork.remove(p);

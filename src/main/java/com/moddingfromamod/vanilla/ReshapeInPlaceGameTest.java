@@ -1,5 +1,6 @@
 package com.moddingfromamod.vanilla;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import static com.moddingfromamod.vanilla.SpeciesOnRigGameTest.carrier;
 import static com.moddingfromamod.vanilla.SpeciesOnRigGameTest.plant;
@@ -94,7 +95,7 @@ public final class ReshapeInPlaceGameTest {
 
     @GameTest(template = "empty_test", batch = "reshape_repaint", timeoutTicks = 400)
     public static void aRepaintKeepsTheCarrierAndItsDisplays(GameTestHelper helper) {
-        String id = "gt_reshape_paint_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_reshape_paint_");
         drive(helper, id, "{\"powers\":[]}", () -> {
             plant(helper, id, "{\"powers\":[]}");   // the registry moves, as a sculpt's put does
             resculpt(helper, id, parts -> {
@@ -126,7 +127,7 @@ public final class ReshapeInPlaceGameTest {
 
     @GameTest(template = "empty_test", batch = "reshape_fewer", timeoutTicks = 400)
     public static void fewerPartsKeepTheCarrierWithNewDisplays(GameTestHelper helper) {
-        String id = "gt_reshape_fewer_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_reshape_fewer_");
         UnaryOperator<JsonArray> dropLast = parts -> {
             JsonArray out = new JsonArray();
             for (int i = 0; i < parts.size() - 1; i++) {
@@ -150,7 +151,7 @@ public final class ReshapeInPlaceGameTest {
 
     @GameTest(template = "empty_test", batch = "reshape_flies", timeoutTicks = 400)
     public static void aCreatureThatNowFliesGetsACarrierThatCan(GameTestHelper helper) {
-        String id = "gt_reshape_flies_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_reshape_flies_");
         drive(helper, id, "{\"powers\":[]}", () -> plant(helper, id, "{\"powers\":[\"flies\"]}"),
                 (was, c) -> {
                     helper.assertTrue(!c.getUUID().equals(was.carrier()),
@@ -196,7 +197,7 @@ public final class ReshapeInPlaceGameTest {
 
     @GameTest(template = "empty_test", batch = "reshape_transform_parts", timeoutTicks = 500)
     public static void aPartCountChangeTransformsThroughWhite(GameTestHelper helper) {
-        String id = "gt_transform_parts_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_transform_parts_");
         UnaryOperator<JsonArray> dropLast = parts -> {
             JsonArray out = new JsonArray();
             for (int i = 0; i < parts.size() - 1; i++) {
@@ -232,7 +233,7 @@ public final class ReshapeInPlaceGameTest {
 
     @GameTest(template = "empty_test", batch = "reshape_transform_flies", timeoutTicks = 500)
     public static void aNewCarrierTransformsThroughWhite(GameTestHelper helper) {
-        String id = "gt_transform_flies_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_transform_flies_");
         java.util.concurrent.atomic.AtomicBoolean sawWhiteOld = new java.util.concurrent.atomic.AtomicBoolean();
         java.util.concurrent.atomic.AtomicBoolean sawTwo = new java.util.concurrent.atomic.AtomicBoolean();
         AtomicReference<Before> first = new AtomicReference<>();

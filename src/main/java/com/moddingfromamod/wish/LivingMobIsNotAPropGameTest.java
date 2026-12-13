@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -95,7 +96,7 @@ public class LivingMobIsNotAPropGameTest {
 
                     // The reveal, as production's agent does it: finish_building (answered by a
                     // stand-in camera, as OneEndingGameTest does), THEN finish_wish.
-                    String label = "gt_t213_" + System.nanoTime();
+                    String label = TestIds.id("gt_t213_");
                     answerTheCamera(label);
                     JsonObject reveal = new JsonObject();
                     reveal.addProperty("say", "BOOM! 100 CREEPERS all around you!");

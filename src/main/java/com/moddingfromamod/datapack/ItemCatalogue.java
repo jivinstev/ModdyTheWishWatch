@@ -142,10 +142,19 @@ public final class ItemCatalogue {
         for (Map.Entry<String, Integer> e : ICONS.entrySet()) {
             var drawn = com.moddingfromamod.item.IconSprites.drawnByName(e.getKey());
             String group = drawn == null ? SHAPES_GROUP : drawn.category();
+            if (com.moddingfromamod.wishbuilder.BuilderLooks.MENU.equals(group)) {
+                continue;   // a picture only a menu wears (a rule's lamp): not one the agent offers
+            }
             out.computeIfAbsent(group, k -> new ArrayList<>()).add(
                     drawn != null && !drawn.tints() ? e.getKey() + "*" : e.getKey());
         }
         return out;
+    }
+
+    /** Is this a picture only a menu or a held wish wears (a rule's lamp), never offered to the agent or the Builder? */
+    public static boolean menuOnly(String icon) {
+        var drawn = com.moddingfromamod.item.IconSprites.drawnByName(icon);
+        return drawn != null && com.moddingfromamod.wishbuilder.BuilderLooks.MENU.equals(drawn.category());
     }
 
     /** {@link #iconGroups} as one line per group, for a tool description or a refusal. */

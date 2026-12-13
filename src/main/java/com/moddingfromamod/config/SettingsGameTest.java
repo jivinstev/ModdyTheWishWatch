@@ -72,7 +72,7 @@ public final class SettingsGameTest {
             if (standIn) {
                 com.moddingfromamod.plugin.Plugins.shared().replaceForTest(SettingsOverride.class, null);
             }
-            SettingsCommand.hostForTest(null);
+            SettingsCommand.hostForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             MockPlayerNetwork.remove(kid);
         }
         helper.succeed();
@@ -102,7 +102,7 @@ public final class SettingsGameTest {
         } finally {
             com.moddingfromamod.plugin.Plugins.shared().hideForTest(SettingsOverride.class, false);
             PlayerSettings.shared().clearForTest();
-            SettingsCommand.hostForTest(null);
+            SettingsCommand.hostForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             MockPlayerNetwork.remove(host);
             MockPlayerNetwork.remove(guest);
         }

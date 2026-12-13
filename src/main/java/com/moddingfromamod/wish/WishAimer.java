@@ -87,6 +87,7 @@ public final class WishAimer {
         double t = com.moddingfromamod.builder.LoadedRay.loadedFraction(eye.x, eye.z, end.x, end.z,
                 (cx, cz) -> chunks.getChunkNow(cx, cz) != null);
         WishAim.Hit hit = null;
+        boolean sure = false;
         if (t > 0.0) {
             if (t < 1.0) {
                 end = eye.add(end.subtract(eye).scale(t));
@@ -98,9 +99,29 @@ public final class WishAimer {
                 BlockPos b = r.getBlockPos();
                 Direction f = r.getDirection();
                 hit = new WishAim.Hit(b.getX(), b.getY(), b.getZ(), f.getStepX(), f.getStepY(), f.getStepZ());
+                sure = sure(player, level, r, eye);
             }
         }
-        return WishAim.aim(pure(snapshot(player)), hit, world(level));
+        return WishAim.aim(pure(snapshot(player)), hit, world(level), sure);
+    }
+
+    /** {@link AimConfidence} for this hit: the face, where on it, how square on, how far, and his last looks. */
+    static boolean sure(ServerPlayer player, ServerLevel level, BlockHitResult r, Vec3 eye) {
+        BlockPos b = r.getBlockPos();
+        Direction f = r.getDirection();
+        Vec3 at = r.getLocation();
+        double lx = at.x - b.getX(), ly = at.y - b.getY(), lz = at.z - b.getZ();
+        double u, v;
+        switch (f.getAxis()) {
+            case X -> { u = ly; v = lz; }
+            case Y -> { u = lx; v = lz; }
+            default -> { u = lx; v = ly; }
+        }
+        Vec3 view = player.getViewVector(1.0f);
+        double dot = Math.abs(view.x * f.getStepX() + view.y * f.getStepY() + view.z * f.getStepZ());
+        double incidence = Math.toDegrees(Math.asin(Math.min(1.0, dot)));
+        boolean solid = world(level).at(b.getX(), b.getY(), b.getZ()) == WishAim.Cell.SOLID;
+        return AimConfidence.confident(solid, u, v, incidence, eye.distanceTo(at), GazeHistory.recent(player));
     }
 
     /**
@@ -126,10 +147,32 @@ public final class WishAimer {
         STAGED.remove(player);
     }
 
+    /**
+     * (#203 step 4): the next wish this player locks is aimed at this face (where a thrown wish landed, or the block a
+     * wish was pressed on), through the same rules as a look that hit it ({@link WishAim#aim}, sure). One-shot; the
+     * firing path clears it whatever happened ({@link WishHotbar#fire}).
+     */
+    private static final java.util.Map<java.util.UUID, WishAim.Hit> LANDED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void landNext(ServerPlayer player, WishAim.Hit at) {
+        LANDED.put(player.getUUID(), at);
+    }
+
+    public static void clearLanding(java.util.UUID player) {
+        LANDED.remove(player);
+    }
+
+    public static boolean hasLanding(java.util.UUID player) {
+        return LANDED.containsKey(player);
+    }
+
     public static BlockPos lockAtWishTime(ServerPlayer player, WishRun run, String wishShort) {
         WishRun.Aim from = snapshot(player);
         BlockPos staged = STAGED.remove(player.getUUID());
-        WishAim.Spot s = staged != null ? new WishAim.Spot(staged.getX(), staged.getY(), staged.getZ(), "staged") : aim(player);
+        WishAim.Hit landed = LANDED.remove(player.getUUID());
+        WishAim.Spot s = staged != null ? new WishAim.Spot(staged.getX(), staged.getY(), staged.getZ(), "staged")
+                : landed != null ? landed(WishAim.aim(pure(from), landed, world(player.level()), true))
+                : aim(player);
         BlockPos at = new BlockPos(s.x(), s.y(), s.z());
         if (run != null) {
             run.aimedFrom(from);
@@ -139,6 +182,10 @@ public final class WishAimer {
         }
         logAim(wishShort, from, s);
         return at;
+    }
+
+    private static WishAim.Spot landed(WishAim.Spot s) {
+        return new WishAim.Spot(s.x(), s.y(), s.z(), "landed: " + s.how());
     }
 
     /** {@link WishAim#slide} against this level, or null when the spot does not move. */

@@ -8,6 +8,7 @@ import com.moddingfromamod.agent.McpSessions;
 import com.moddingfromamod.agent.McpTool;
 import com.moddingfromamod.agent.ToolRegistry;
 import com.moddingfromamod.agent.WishAgent;
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import com.moddingfromamod.wish.WishBook;
@@ -102,9 +103,10 @@ public final class BuilderMakeGameTest {
         var server = helper.getLevel().getServer();
         // D3: the FIRST make keeps the pillar's real 3 s rise (this is the test that owns it); the other
         // fifteen skip it — every one of them asserts the spot was LOCKED, which happens with or without the rise,
-        // and sleeping through fifteen rises was ~45 s of this test's 55.
-        long rise = BuilderMake.riseMillis;
-        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        // and sleeping through fifteen rises was ~45 s of this test's 55. The skip is HIS (per player), never a global
+        // switch: a neighbour test's makes keep their rise and their reveal.
+        java.util.UUID me = child.getUUID();
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseAgainForTest(me));
         boolean[] first = {true};
         List<String> buildings = java.util.Collections.synchronizedList(new ArrayList<>());
         takeDownWhenDone(helper, buildings);
@@ -114,7 +116,7 @@ public final class BuilderMakeGameTest {
             CompletableFuture<?> next = chain.get().thenComposeAsync(x -> {
                 CompletableFuture<BuilderMake.Result> r = new CompletableFuture<>();
                 if (!first[0]) {
-                    BuilderMake.riseMillis = 0;
+                    BuilderMake.noRiseForTest(me);   // after his first make: the rest skip the rise
                 }
                 first[0] = false;
                 server.execute(() -> BuilderMake.run(server, who, spec, null, protocol(), false, false)
@@ -146,6 +148,7 @@ public final class BuilderMakeGameTest {
                     }
                     if (res.outcome() == BuilderMake.Outcome.MADE || res.outcome() == BuilderMake.Outcome.PARTIAL) {
                         landed.put(spec.kind().id() + " " + json.hashCode(), landedCheck(helper, child, spec, res.madeId()));
+                        landed.put(spec.kind().id() + " held " + json.hashCode(), heldIconCheck(child, spec, res.madeId()));
                         // LOCKED like a wish, and it went THERE — never wherever a tool defaults to.
                         BlockPos aimed = BuilderMake.aimedAt(res.wishId());
                         if (placed(spec.kind())) {
@@ -217,9 +220,7 @@ public final class BuilderMakeGameTest {
         var server = helper.getLevel().getServer();
         String owner = child.getUUID().toString();
         // D3: an edit is about the thing changed in place; the pillar's rise is the test above's.
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
-        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        NoRiseForTest.forPlayer(helper, child);
         String[][] cases = {
                 {"{\"builder\":1,\"kind\":\"creature\",\"from\":\"preset:species/cat\",\"size\":2,\"name\":\"Edity\"}",
                         "{\"builder\":1,\"kind\":\"creature\",\"from\":\"preset:species/cat\",\"size\":4,\"name\":\"Edity\"}"},
@@ -345,10 +346,8 @@ public final class BuilderMakeGameTest {
         var server = helper.getLevel().getServer();
         UUID me = child.getUUID();
         FreeEdit.forget(me);
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, child);
         com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             FreeEdit.forget(me);
         });
         BuilderSpec cat = BuilderSpec.read(JsonParser.parseString(
@@ -425,9 +424,7 @@ public final class BuilderMakeGameTest {
         com.moddingfromamod.testing.MockPlayerNetwork.actingChildFor(helper, child);
         var who = BuilderMake.Who.of(child);
         var server = helper.getLevel().getServer();
-        long rise = BuilderMake.riseMillis;
-        BuilderMake.riseMillis = 0;
-        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> BuilderMake.riseMillis = rise);
+        NoRiseForTest.forPlayer(helper, child);
         String[][] cases = {
                 {"{\"builder\":1,\"kind\":\"creature\",\"from\":\"preset:species/cat\",\"size\":2,\"name\":\"Behave Cat\"}", "pack_hunter"},
                 {"{\"builder\":1,\"kind\":\"creature\",\"from\":\"preset:species/cat\",\"size\":2,\"powers\":[\"power:flies\"],\"name\":\"Behave Flying Cat\"}", "buzzer"},
@@ -556,6 +553,26 @@ public final class BuilderMakeGameTest {
     }
 
     /** It stands within a few blocks of the spot the make was locked to. */
+    /**
+     * #311: the held wish for a kept make (the bag's proxy, {@code WishHotbar.pinToBag}) wears the made thing's OWN
+     * picture as his watch draws it, never its kind's: a Builder sword was a diamond in the bag, every creature a cow
+     * egg, every building bricks. Asked of the real thing the make left in the world, through the one method pinToBag
+     * is handed ({@code BuilderMake.heldIcon}); the mock child has no bag to read it back from.
+     */
+    static java.util.function.Supplier<String> heldIconCheck(net.minecraft.server.level.ServerPlayer child,
+                                                              BuilderSpec spec, String madeId) {
+        String kind = BuilderLowering.kindOf(spec);
+        if (!BuilderMake.keepable(spec) || !List.of("creature", "building", "item").contains(kind)) {
+            return () -> null;   // a picture or an event has no registry picture of its own: the kind's is right
+        }
+        return () -> {
+            String icon = BuilderMake.heldIcon(child.getUUID(), BuilderLowering.lower(spec, madeId, LibraryPresets.SHIPPED),
+                    madeId, spec);
+            return icon.equals(com.moddingfromamod.marshal.WatchIcons.forKind(kind))
+                    ? "its held wish wears the " + kind + " kind's picture (" + icon + "), not its own" : null;
+        };
+    }
+
     static java.util.function.Supplier<String> whereCheck(GameTestHelper helper, BuilderSpec spec, String madeId, BlockPos aimed) {
         final double near = 8;
         return switch (spec.kind()) {
@@ -669,6 +686,26 @@ public final class BuilderMakeGameTest {
                 int have = BuilderSuppliesGameTest.held(child, s.item());
                 return have >= BuilderSupplies.amount(spec) ? null
                         : have + " " + s.item() + " in his hotbar and bag, not " + BuilderSupplies.amount(spec);
+            };
+            // A7: he stands in the kind of place he asked to go to (a biome: the biome under his feet is one of its).
+            case GO_TO -> () -> {
+                if (BuilderGoTo.dimension(spec.from()) != null) {   // a dimension: he is in it
+                    String in = child.level().dimension().location().toString();
+                    return in.equals(BuilderGoTo.dimension(spec.from())) ? null : "he is in " + in;
+                }
+                var t = com.moddingfromamod.item.LocateTargets.of(BuilderGoTo.word(spec.from()));
+                var here = child.level().getBiome(child.blockPosition());
+                for (String id : t.ids()) {
+                    boolean is = id.startsWith("#")
+                            ? here.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME,
+                                    net.minecraft.resources.ResourceLocation.parse(id.substring(1))))
+                            : here.is(net.minecraft.resources.ResourceLocation.parse(id));
+                    if (is) {
+                        return null;
+                    }
+                }
+                return t.kind() == com.moddingfromamod.item.LocateTargets.Kind.BIOME
+                        ? "he is not in " + t.said() + " (" + here.getRegisteredName() + ")" : null;
             };
         };
     }

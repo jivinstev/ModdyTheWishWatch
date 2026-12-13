@@ -147,6 +147,50 @@ public final class WishBagService {
         return in;
     }
 
+    /** The built-in wishes his bag on this world has been given once (#360, {@link BagStarterSeed}). */
+    public static java.util.Set<String> seededStarters(MinecraftServer server, UUID player) {
+        return bag(server, player).store.seeded();
+    }
+
+    /** May built-in wishes be put in his bag now? Not while its file or its record of them could not be read. */
+    public static boolean starterSeedable(MinecraftServer server, UUID player) {
+        Bag b = bag(server, player);
+        return b.store.usable() && b.store.seedable();
+    }
+
+    /**
+     * <b>Give him the built-in wishes</b> (#360): each of {@code add} goes in at the END of his bag, in the order given,
+     * after everything that is his own (never to the front, as a thing he makes does); each one that went in, and each
+     * of {@code alsoRecord}, is recorded as given so it is never given again. Server thread.
+     *
+     * @return the recipes that went in; none when the bag or its record could not be read
+     */
+    public static List<String> seedStarters(MinecraftServer server, UUID player, Map<String, ItemStack> add,
+                                            java.util.Collection<String> alsoRecord) {
+        Bag b = bag(server, player);
+        if (!b.store.usable() || !b.store.seedable()) {
+            return List.of();
+        }
+        List<String> in = new ArrayList<>();
+        for (Map.Entry<String, ItemStack> e : add.entrySet()) {
+            ItemStack s = e.getValue();
+            if (s == null || s.isEmpty() || !WishBagPages.hasRoom(b.entries.size(), 1)) {
+                continue;
+            }
+            b.entries.add(s.copy());
+            in.add(e.getKey());
+        }
+        List<String> record = new ArrayList<>(alsoRecord);
+        record.addAll(in);
+        if (!record.isEmpty() && b.store.markSeeded(record)) {
+            b.dirty = true;
+        }
+        if (!in.isEmpty()) {
+            reshow(server, player);
+        }
+        return in;
+    }
+
     /**
      * Take up to {@code count} of {@code like} (same item, same components) out of his bag, newest
      * first. For an undo. Returns how many were taken.
@@ -170,6 +214,31 @@ public final class WishBagService {
             reshow(server, player);
         }
         return count - left;
+    }
+
+    /**
+     * Change entries in place, keeping their places: each entry {@code change} answers with a different stack is
+     * replaced by it (a rule's lamp switched lit or dark, #203 step 4). How many changed; none on a refused file.
+     */
+    public static int restyle(MinecraftServer server, UUID player, java.util.function.UnaryOperator<ItemStack> change) {
+        Bag b = bag(server, player);
+        if (!b.store.usable()) {
+            return 0;
+        }
+        int n = 0;
+        for (int i = 0; i < b.entries.size(); i++) {
+            ItemStack was = b.entries.get(i);
+            ItemStack now = change.apply(was);
+            if (now != null && now != was && !now.isEmpty()) {
+                b.entries.set(i, now);
+                n++;
+            }
+        }
+        if (n > 0) {
+            b.dirty = true;
+            reshow(server, player);
+        }
+        return n;
     }
 
     /**

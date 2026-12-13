@@ -1,5 +1,6 @@
 package com.moddingfromamod.datapack;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -238,7 +239,7 @@ public final class ChangeBlockGameTest {
     @GameTest(template = "empty_test", batch = "changeblock_rainbow", timeoutTicks = 900)
     public static void aRainbowBrushPaintsTheNextColourEachUse(GameTestHelper helper) {
         helper.setBlock(AIMED, Blocks.STONE);
-        ServerPlayer p = zap(helper, "Rainbow Brush " + helper.getLevel().getGameTime(), "any",
+        ServerPlayer p = zap(helper, TestIds.id("Rainbow Brush "), "any",
                 "cycle: minecraft:red_wool, minecraft:orange_wool, minecraft:yellow_wool", 0);
         if (p == null) {
             return;

@@ -15,10 +15,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * the Java reader IS the reader that was measured. {@code tools/rewish_reader.py} is the reference, and
- * {@code src/test/resources/rewish/sync.json} holds its answer on every wish of the re-wish corpus (dev and the sealed
- * test, each also as its misspelt twin: {@code rewish-eval.py SPLIT [--typos] --fixture}). The Java answer must be the
- * same on every one: intent, thing, operators, command and band. A change to either reader that is not made to both
- * fails here by name; refresh the fixture only after changing BOTH.
+ * {@code src/test/resources/rewish/sync.json} holds its answer on every wish of the maintainers' re-wish corpus (dev
+ * and the sealed test, each also as its misspelt twin). The Java answer must be the same on every one: intent, thing,
+ * operators, command and band; {@code tools/test-rewish-reader.py} holds the Python reference to the same file. A change
+ * to one reader that is not made to both fails one of the two by name.
  */
 class RewishReaderSyncTest {
 
@@ -51,6 +51,23 @@ class RewishReaderSyncTest {
         assertTrue(wrong.isEmpty(), wrong.size() + " of " + cases.size() + " read differently:\n"
                 + String.join("\n", wrong.subList(0, Math.min(20, wrong.size()))));
         assertTrue(cases.size() >= 1000, "the fixture holds " + cases.size() + " wishes");
+    }
+
+    /**
+     * "Take me back" is the way back after Moddy moved him (the automatic save from a death loop offers it): a SURE
+     * {@code back} command, also with "to where I was"; "take me back to my treehouse" is still a trip to his thing.
+     */
+    @Test
+    void takeMeBackIsTheWayBackNotAWish() {
+        RewishReader reader = new RewishReader(BuilderTree.of(BuilderAllowlist.REVIEWED, LibraryPresets.SHIPPED));
+        List<RewishReader.Thing> his = List.of(new RewishReader.Thing("tree1", "building", "Treehouse"));
+        for (String w : List.of("take me back", "Take me back to where I was", "bring me back please")) {
+            RewishReader.Answer a = reader.read(w, his, List.of(), null);
+            assertTrue(a.intent() == RewishReader.Intent.COMMAND && a.verb().equals("back")
+                    && a.band() == RewishReader.Band.SURE, "'" + w + "' read as " + a.intent() + " " + a.verb());
+        }
+        RewishReader.Answer t = reader.read("take me back to my treehouse", his, List.of(), null);
+        assertTrue(!t.verb().equals("back"), "'take me back to my treehouse' is a trip to his treehouse, read as " + t.verb());
     }
 
     /** Live play (an earlier issue's switch-on, Gate B): "a flying pig…" from a child with a pig named Piggy is a NEW pig. */

@@ -63,10 +63,16 @@ import org.slf4j.LoggerFactory;
  *
  * <h2>⚠ Stock clients only, and one thing that is NOT decided here</h2>
  *
- * <p>A modded client is not offered this: it resolves the same bindings from
+ * <p>A client running Moddy is not offered this: the integrated server's host (D32), a client with
+ * the plug-in's channels, and a guest running this Moddy jar ({@code ModdyPresence}: a friend on a
+ * world opened to LAN). Each resolves the same bindings from
  * {@code assets/minecraft/items/leather_horse_armor.json} in the mod jar
  * ({@code WishPackWriterTest} keeps the two tables selecting the same pictures), so pushing would
  * buy a reload and nothing else.
+ *
+ * <p>A stock guest on a world opened to LAN is offered it from the host machine's LAN address: the
+ * pack is published on loopback at server start and moved there when the first guest who needs it
+ * joins ({@link #offerFor}, {@link PackHostConfig#endpoint}).
  *
  * <p>The push is <b>required</b> ({@link PackDelivery#REQUIRED}), matching the rig route and
  * settling the question left open. an earlier issue's recorded decision was <i>"we need everyone to see
@@ -135,6 +141,7 @@ public final class ItemPackService {
     /** Forget the offer — the seam a GameTest needs instead of stopping a server. */
     public static void forgetForTest() {
         current = null;
+        servedAt = null;
         PUSHES.set(0);
     }
 
@@ -162,13 +169,67 @@ public final class ItemPackService {
      * @return {@code {url, sha1}}
      */
     public static String[] publish(Path serverDir, String advertiseHost) throws Exception {
+        return publish(serverDir, new PackHostAddress.Endpoint(PackHostConfig.bindHost(), advertiseHost));
+    }
+
+    /** {@link #publish(Path, String)}, listening and advertising where {@code endpoint} says. */
+    public static synchronized String[] publish(Path serverDir, PackHostAddress.Endpoint endpoint) throws Exception {
         Path root = serverDir.resolve("resourcepacks").resolve(PACK_DIR);
         buildPack(root);
-        PackHost.start(PackHostConfig.bindHost(), PackHostConfig.port());
-        String url = PackHost.publish(root, advertiseHost);
+        PackHost.start(endpoint.bind(), PackHostConfig.port());
+        String url = PackHost.publish(root, endpoint.advertise());
         String sha1 = PackHost.sha1Of(url);
         current = new String[] { url, sha1 };
+        servedAt = endpoint;
         return current;
+    }
+
+    /** Where the current offer is served from, or null. */
+    private static volatile PackHostAddress.Endpoint servedAt;
+
+    /**
+     * <b>The offer for this server as it is NOW, moving the host when the world has been opened to LAN since.</b>
+     *
+     * <p>The pack is published at server start, when a single-player world is on loopback. Opening it to LAN changes
+     * where a guest must fetch from, and Minecraft says nothing about it beyond {@code isPublished}; a guest who needs
+     * the pack can only arrive once it is open, so the endpoint is asked again here, as he joins. When it has moved
+     * (loopback to the LAN address, {@link PackHostConfig#endpoint}), the host is restarted there and the pack
+     * re-published: a small zip, on the server thread, once per world. A failure keeps the old offer and says so.
+     */
+    static String[] offerFor(MinecraftServer server) {
+        String[] pack = current;
+        if (pack == null || server == null) {
+            return pack;
+        }
+        PackHostAddress.Endpoint want = PackHostConfig.endpoint(server);
+        if (want.equals(servedAt)) {
+            return pack;
+        }
+        synchronized (ItemPackService.class) {
+            if (want.equals(servedAt) || current == null) {
+                return current;
+            }
+            PackHostAddress.Endpoint was = servedAt;
+            try {
+                PackHost.stop();
+                String[] moved = publish(server.getServerDirectory(), want);
+                LOG.info("item pack moved from {} to {} (bind {}) for guests on the LAN",
+                        was == null ? "?" : was.advertise(), moved[0], want.bind());
+                return moved;
+            } catch (Exception e) {
+                LOG.error("the item pack could not be moved to {} (bind {}) for guests on the LAN; a guest "
+                        + "without Moddy cannot fetch it. Set -D{} and -D{} to choose the address yourself",
+                        want.advertise(), want.bind(), PackHostConfig.BIND_PROPERTY,
+                        PackHostConfig.ADVERTISE_PROPERTY, e);
+                try {
+                    return was == null ? current : publish(server.getServerDirectory(), was);
+                } catch (Exception again) {
+                    LOG.error("and it could not be put back at {} either", was.advertise(), again);
+                    current = null;
+                    return null;
+                }
+            }
+        }
     }
 
     // ── the wiring ──────────────────────────────────────────────────────────────────────────
@@ -203,7 +264,7 @@ public final class ItemPackService {
         }
         try {
             String[] pack = publish(event.getServer().getServerDirectory(),
-                    PackHostConfig.advertiseHost(event.getServer()));
+                    PackHostConfig.endpoint(event.getServer()));
             LOG.info("item pack published at {} -- {} wish icon(s) plus Moddy at {}",
                     pack[0], com.moddingfromamod.item.WishIcons.all().size(),
                     VanillaCarrier.WATCH_MODEL_DATA);
@@ -249,7 +310,7 @@ public final class ItemPackService {
                 }
                 try {
                     String[] pack = publish(server.getServerDirectory(),
-                            PackHostConfig.advertiseHost(server));
+                            PackHostConfig.endpoint(server));
                     LOG.info("item pack published at {} on retry {} -- offering it to the {} "
                             + "player(s) already on", pack[0], attempt,
                             server.getPlayerList().getPlayerCount());
@@ -283,11 +344,23 @@ public final class ItemPackService {
      */
     @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
-        String[] pack = current;
-        if (pack == null || !(event.getEntity() instanceof ServerPlayer player)) {
+        if (current == null || !(event.getEntity() instanceof ServerPlayer player) || !needsPack(player)) {
             return;
         }
-        offerTo(player, pack[0], pack[1]);
+        String[] pack = offerFor(player.getServer());
+        if (pack != null) {
+            offerTo(player, pack[0], pack[1]);
+        }
+    }
+
+    /**
+     * Does this player need the pack pushed? Not if his game draws Moddy's art from its own jar (the plug-in's
+     * channels, or this Moddy jar's presence channel: {@code Send.drawsArtFromJar}), and not if he is the integrated
+     * server's host (D32).
+     */
+    static boolean needsPack(ServerPlayer player) {
+        return PackDelivery.itemPackNeeded(com.moddingfromamod.net.Send.drawsArtFromJar(player),
+                isIntegratedHost(player));
     }
 
     /**
@@ -296,12 +369,12 @@ public final class ItemPackService {
      * @return true if it was pushed
      */
     public static boolean offerTo(ServerPlayer player, String url, String sha1) {
-        boolean hasChannel = com.moddingfromamod.net.Send.hasOurJar(player);
-        if (!PackDelivery.itemPackNeeded(hasChannel, isIntegratedHost(player))) {
-            // A modded client -- or the integrated server's own host (D32) -- reads the same
-            // bindings out of the mod jar. Pushing would buy it a multi-second reload, and the host
-            // a "this server requires a custom resource pack" prompt on their own world, and change
-            // nothing it renders.
+        if (!needsPack(player)) {
+            // A client running Moddy -- the integrated server's own host (D32), or a guest whose game
+            // runs this Moddy jar -- reads the same bindings out of the mod jar. Pushing would buy it a
+            // multi-second reload, the host a "this server requires a custom resource pack" prompt on
+            // their own world, and a LAN guest a required download from an address that may not be
+            // reachable from his machine; and change nothing it renders.
             return false;
         }
         player.connection.send(new ClientboundResourcePackPushPacket(
@@ -369,11 +442,13 @@ public final class ItemPackService {
             r.interrupt();
         }
         current = null;
+        servedAt = null;
         PackHost.stop();
     }
 
     /** Re-publish now, for a caller that changed the route mid-session. */
     public static void republish(MinecraftServer server) throws Exception {
-        publish(server.getServerDirectory(), PackHostConfig.advertiseHost(server));
+        PackHost.stop();
+        publish(server.getServerDirectory(), PackHostConfig.endpoint(server));
     }
 }

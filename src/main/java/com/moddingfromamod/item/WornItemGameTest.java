@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -194,7 +195,7 @@ public final class WornItemGameTest {
         }
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper);
-        String name = "Spring Boots " + helper.getLevel().getGameTime();
+        String name = TestIds.id("Spring Boots ");
         MakeItemTool tool = new MakeItemTool();
         ToolResult r = tool.call(bootsCall(name));
         if (r.isError()) {

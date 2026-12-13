@@ -1,5 +1,6 @@
 package com.moddingfromamod.datapack;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -85,7 +86,7 @@ public final class StatusEffectGameTest {
         }
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper);
-        ItemStack helmet = make(helper, p, "Night Eyes " + helper.getLevel().getGameTime(),
+        ItemStack helmet = make(helper, p, TestIds.id("Night Eyes "),
                 "worn_head", "night_vision", "3");
         if (helmet.isEmpty()) {
             MockPlayerNetwork.remove(p);
@@ -117,7 +118,7 @@ public final class StatusEffectGameTest {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer p = MockPlayerNetwork.inLevel(helper);
         try {
-            ItemStack cloak = make(helper, p, "Hide Charm " + helper.getLevel().getGameTime(),
+            ItemStack cloak = make(helper, p, TestIds.id("Hide Charm "),
                     "held", "invisibility", "20");
             if (cloak.isEmpty()) {
                 return;

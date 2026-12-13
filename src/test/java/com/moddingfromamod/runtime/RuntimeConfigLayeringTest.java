@@ -32,6 +32,20 @@ class RuntimeConfigLayeringTest {
     }
 
     /**
+     * A relative home override is made absolute once, against the game's working directory: the wish workers run in
+     * their own directories, so a relative path built from the home (a worker's prompt file) was read from the wrong
+     * place and every worker exited at once.
+     */
+    @Test
+    @DisplayName("a relative moddingfromamod.home resolves to an absolute path")
+    void aRelativeHomeIsMadeAbsolute() {
+        System.setProperty(HOME, "moddy-home");
+        Path home = RuntimeConfig.home();
+        assertTrue(home.isAbsolute(), "absolute: " + home);
+        assertEquals(Path.of("moddy-home").toAbsolutePath(), home);
+    }
+
+    /**
      * A TEST run must never resolve the config-file Mod Repo — otherwise gametests that persist a
      * template/datapack would publish into the real repo. An explicit override still wins, so a test
      * that isolates its own temp repo still works.

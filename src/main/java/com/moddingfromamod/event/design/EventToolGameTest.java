@@ -1,5 +1,6 @@
 package com.moddingfromamod.event.design;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -83,7 +84,7 @@ public final class EventToolGameTest {
         }
         BlockPos aim = EventBuild.ground(level, lane.getX(), lane.getZ());
         WishProgress.focusOn(child, aim);
-        String name = "tool_flood_" + level.getGameTime();
+        String name = TestIds.id("tool_flood_");
         AtomicReference<String> staged = call(new StageEventTool(), "{\"name\":\"" + name
                 + "\",\"motion\":\"layer\",\"size\":\"little\",\"material\":\"water\","
                 + "\"afterwards\":\"until_undo\",\"title\":\"FLOOD!\"}");
@@ -154,7 +155,7 @@ public final class EventToolGameTest {
                 .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
         level.setBlockAndUpdate(stone, Blocks.STONE_BRICKS.defaultBlockState());   // his build: not natural, not leaves
         WishProgress.focusOn(child, aim);
-        String gold = "tool_gold_" + level.getGameTime(), pink = "tool_pink_" + level.getGameTime();
+        String gold = TestIds.id("tool_gold_"), pink = TestIds.id("tool_pink_");
         AtomicReference<String> a = call(new StageEventTool(), "{\"name\":\"" + gold
                 + "\",\"motion\":\"transform\",\"size\":\"little\",\"material\":\"gold_block\"}");
         AtomicReference<String> b = call(new StageEventTool(), "{\"name\":\"" + pink
@@ -248,7 +249,7 @@ public final class EventToolGameTest {
         level.addFreshEntity(own);
         ownHorse[0] = own;
         WishProgress.focusOn(child, aim);
-        String herd = "tool_herd_" + level.getGameTime(), cats = "tool_cats_" + level.getGameTime();
+        String herd = TestIds.id("tool_herd_"), cats = TestIds.id("tool_cats_");
         AtomicReference<String> a = call(new StageEventTool(), "{\"name\":\"" + herd
                 + "\",\"motion\":\"crowd\",\"size\":\"medium\",\"drop\":\"horse\",\"count\":10}");
         AtomicReference<String> b = call(new StageEventTool(), "{\"name\":\"" + cats
@@ -338,8 +339,8 @@ public final class EventToolGameTest {
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
     public static void aBadEventOrAMissingFollowOnKeepsNothing(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
-        String bad = "tool_bad_" + helper.getLevel().getGameTime();
-        String orphan = "tool_orphan_" + helper.getLevel().getGameTime();
+        String bad = TestIds.id("tool_bad_");
+        String orphan = TestIds.id("tool_orphan_");
         AtomicReference<String> r = call(new StageEventTool(),
                 "{\"name\":\"" + bad + "\",\"motion\":\"volcano\",\"size\":\"enormous\"}",
                 "{\"name\":\"" + orphan + "\",\"motion\":\"falling_body\",\"size\":\"little\",\"material\":\"stone\","
@@ -366,7 +367,7 @@ public final class EventToolGameTest {
         MinecraftServer server = helper.getLevel().getServer();
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer child = MockPlayerNetwork.inLevel(helper);
-        String name = "tool_itmeteor_" + helper.getLevel().getGameTime();
+        String name = TestIds.id("tool_itmeteor_");
         StageEventTool tool = new StageEventTool();
         AtomicReference<String> r = call(tool,
                 "{\"name\":\"" + name + "\",\"motion\":\"falling_body\",\"size\":\"little\","

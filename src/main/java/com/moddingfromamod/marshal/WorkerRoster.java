@@ -16,8 +16,8 @@ import java.util.Set;
  * <ul>
  *   <li>its <b>slot name</b> ({@code wish-granter-2}) — ours, chosen at launch, and carried on
  *       every MCP request in the {@code X-Moddy-Worker} header of its own config file;</li>
- *   <li>its <b>CLI session id</b> — the CLI's, read out of the launcher's log, and the only handle
- *       {@code claude stop} accepts;</li>
+ *   <li>its <b>CLI session id</b> — chosen by the pool at launch ({@code --session-id}; Muse Code's own id for a
+ *       Muse worker), and the key the pool stops its process by;</li>
  *   <li>its <b>MCP session id</b> — the server's, minted at {@code initialize}, and the id the
  *       marshal and the queue know it by. It can CHANGE: a session idle past its TTL is
  *       re-initialised under a new id, which is why the header is read on every request rather
@@ -223,7 +223,7 @@ public final class WorkerRoster {
 
     /**
      * The lowest free slot name. {@code base} alone when the pool has one slot, so a single-worker
-     * pool keeps the name it has always shown in {@code claude agents}.
+     * pool keeps the name it has always had.
      */
     public synchronized String nextName(String base, int cap) {
         if (cap <= 1) {

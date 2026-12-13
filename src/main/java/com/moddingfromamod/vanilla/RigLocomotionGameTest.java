@@ -118,6 +118,21 @@ public final class RigLocomotionGameTest {
 
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
     public static void aSwimmerSwimsInWaterAndNotOnLand(GameTestHelper helper) {
+        // The runner never clears a finished plot: put the pool back to air so no plot beside this one stays wet.
+        var pool = helper.getLevel();
+        java.util.List<BlockPos> water = new java.util.ArrayList<>();
+        for (int x = 0; x <= 2; x++) {
+            for (int z = 1; z <= 3; z++) {
+                for (int y = 1; y <= 3; y++) {
+                    water.add(helper.absolutePos(new BlockPos(x, y, z)));
+                }
+            }
+        }
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            for (BlockPos q : water) {
+                pool.setBlockAndUpdate(q, Blocks.AIR.defaultBlockState());
+            }
+        });
         for (int x = 0; x <= 2; x++) {
             for (int z = 1; z <= 3; z++) {
                 for (int y = 1; y <= 3; y++) {

@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -124,7 +125,7 @@ public final class OneKindBagGameTest {
         JsonObject props = new JsonObject();
         props.addProperty(ItemProperties.HOLDS_ONLY_KEY, "food");
         JsonObject o = new JsonObject();
-        o.addProperty("name", "Snack Pack " + helper.getLevel().getGameTime());
+        o.addProperty("name", TestIds.id("Snack Pack "));
         o.addProperty("icon", "wand");
         o.addProperty("colour", "#A06030");
         o.addProperty("shape", "plain");
@@ -135,7 +136,7 @@ public final class OneKindBagGameTest {
         if (com.moddingfromamod.compat.Bundles.SUPPORTED) {
             helper.assertTrue(!r.isError(), Component.literal("make_item refused a food bag on a real bundle: " + r.text()));
             JsonObject off = o.deepCopy();
-            off.addProperty("name", "Snack Box " + helper.getLevel().getGameTime());
+            off.addProperty("name", TestIds.id("Snack Box "));
             off.addProperty("base_item", "minecraft:chest");
             var no = new com.moddingfromamod.agent.tools.MakeItemTool().call(off);
             helper.assertTrue(no.isError() && no.text().contains("bundle"), Component.literal("holds_only on a chest was accepted: " + no.text()));

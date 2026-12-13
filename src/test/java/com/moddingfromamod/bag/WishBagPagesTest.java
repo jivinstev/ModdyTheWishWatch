@@ -111,7 +111,8 @@ class WishBagPagesTest {
         assertFalse(row.contains(WishBagPages.Trim.OLDER));
         assertFalse(row.contains(WishBagPages.Trim.NEWER));
         assertEquals(WishBagPages.Trim.COUNTER, row.get(WishBagPages.LABEL_SLOT - WishBagPages.PER_PAGE));
-        assertEquals(8, row.stream().filter(t -> t == WishBagPages.Trim.GLASS).count());
+        assertEquals(WishBagPages.Trim.BIN, row.get(WishBagPages.BIN_SLOT - WishBagPages.PER_PAGE));
+        assertEquals(7, row.stream().filter(t -> t == WishBagPages.Trim.GLASS).count());
     }
 
     @Test
@@ -137,5 +138,6 @@ class WishBagPagesTest {
         assertEquals(2, WishBagPages.turn(WishBagPages.OLDER_SLOT, 2, size), "no page older than the last");
         assertEquals(1, WishBagPages.turn(WishBagPages.LABEL_SLOT, 1, size), "the star is not a button");
         assertEquals(1, WishBagPages.turn(47, 1, size), "glass is not a button");
+        assertEquals(1, WishBagPages.turn(WishBagPages.BIN_SLOT, 1, size), "the bin does not turn the page");
     }
 }

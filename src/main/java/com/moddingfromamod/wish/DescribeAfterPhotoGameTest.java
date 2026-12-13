@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import java.util.List;
@@ -60,7 +61,7 @@ public class DescribeAfterPhotoGameTest {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer child = MockPlayerNetwork.inLevel(helper);
         var server = helper.getLevel().getServer();
-        String worker = "gt-describe-" + (stuckReveal ? "stuck-" : "") + helper.getLevel().getGameTime();
+        String worker = TestIds.id("gt-describe-" + (stuckReveal ? "stuck-" : ""));
         Wish wish = WishBook.get(server).add(Wish.create("build me a garage", WishSource.TYPED,
                 System.currentTimeMillis(), child.getUUID(), "Steve", "minecraft:overworld", 0, 64, 0));
         Marshal.global().submit(wish.id(), child.getUUID(), wish.text());
@@ -85,7 +86,7 @@ public class DescribeAfterPhotoGameTest {
         Thread t = new Thread(() -> {
             try {
                 AgentContext.with(worker, () -> {
-                    String label = "gt_describe_" + System.nanoTime();
+                    String label = TestIds.id("gt_describe_");
                     answerTheCamera(label);
                     JsonObject reveal = new JsonObject();
                     reveal.addProperty("label", label);

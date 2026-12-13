@@ -250,6 +250,30 @@ public final class VanillaRigAnimator {
     private static final Map<UUID, Live> LIVE = new ConcurrentHashMap<>();
 
     /**
+     * Rigs a reveal has taken over for a moment (the creature handoff flies their parts in and locks them): the
+     * animator neither poses, moves nor ticks them while they are here, so it never writes over a part in flight.
+     */
+    private static final java.util.Set<UUID> HELD = ConcurrentHashMap.newKeySet();
+
+    /** Stop driving this carrier's rig until {@link #release}: its parts are someone else's for now. */
+    public static void hold(UUID carrier) {
+        if (carrier != null) {
+            HELD.add(carrier);
+        }
+    }
+
+    /** Drive it again from the next tick. Safe for a carrier never held. */
+    public static void release(UUID carrier) {
+        if (carrier != null) {
+            HELD.remove(carrier);
+        }
+    }
+
+    public static boolean held(UUID carrier) {
+        return carrier != null && HELD.contains(carrier);
+    }
+
+    /**
      * <b>The print of the geometry a species would be rigged from RIGHT NOW</b> — the same parts,
      * scale and clips {@link #rebuildIfRewished} would spawn with, so a rig built from them and a
      * check made against them can only disagree when the species really changed.
@@ -307,6 +331,7 @@ public final class VanillaRigAnimator {
     /** Stop driving one. Called by the reaper; also safe to call for a creature never driven. */
     public static void forget(UUID carrier) {
         LIVE.remove(carrier);
+        HELD.remove(carrier);
         RigInstincts.forget(carrier);
         RigPowers.forget(carrier);
         RigVoice.forget(carrier);
@@ -873,6 +898,9 @@ public final class VanillaRigAnimator {
                 live.rig.discardProxies();
                 continue;
             }
+            if (HELD.contains(entry.getKey())) {
+                continue;           // a reveal is flying its parts: it puts them back before it lets go
+            }
             try {
                 if (rebuildIfRewished(entry.getKey(), live, base)) {
                     continue;
@@ -944,7 +972,8 @@ public final class VanillaRigAnimator {
             live.course.reset(base.getX(), base.getZ(), carrierYaw);
         } else {
             var dv = base.getDeltaMovement();
-            boolean moving = dv.x * dv.x + dv.z * dv.z > 0.03 * 0.03 || !base.getNavigation().isDone();
+            // What it DOES, not what it was told: a pending path is not travel (RigTurn.moving).
+            boolean moving = RigTurn.moving(dv.x, dv.z, jx, jz);
             if (RigPowers.flies(base)) {
                 // A flier's own yaw is its bat's flapping; it heads the way it has travelled.
                 float course = live.course.at(base.getX(), base.getZ(), carrierYaw);
@@ -1114,6 +1143,12 @@ public final class VanillaRigAnimator {
             live.steepSeen = base.tickCount;
         }
         return live.steep && base.tickCount - live.steepSeen <= 6;
+    }
+
+    /** What the animator decided about a driven creature's body on its last draw, or null. A test seam. */
+    public static RigTurn.Decision turnDecisionOf(Entity carrier) {
+        Live live = carrier == null ? null : LIVE.get(carrier.getUUID());
+        return live == null ? null : live.turn.last();
     }
 
     /** The body yaw a driven creature was last drawn at, or NaN. */

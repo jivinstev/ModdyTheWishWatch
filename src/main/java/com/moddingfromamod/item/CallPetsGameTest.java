@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -139,7 +140,7 @@ public final class CallPetsGameTest {
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = owner(helper, feet);
         try {
-            ItemStack whistle = made(helper, p, "Wolf Whistle " + helper.getLevel().getGameTime(), "held", null, "wolf");
+            ItemStack whistle = made(helper, p, TestIds.id("Wolf Whistle "), "held", null, "wolf");
             Pets pets = pets(helper, p);
             p.getInventory().clearContent();
             p.setItemInHand(InteractionHand.MAIN_HAND, whistle);
@@ -160,7 +161,7 @@ public final class CallPetsGameTest {
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = owner(helper, feet);
         try {
-            ItemStack horn = made(helper, p, "Pet Horn " + helper.getLevel().getGameTime(), "on_use_done",
+            ItemStack horn = made(helper, p, TestIds.id("Pet Horn "), "on_use_done",
                     "minecraft:goat_horn", "any");
             Pets pets = pets(helper, p);
             p.getInventory().clearContent();
@@ -170,6 +171,65 @@ public final class CallPetsGameTest {
                     + p.getMainHandItem().getComponents()));
             p.releaseUsingItem();
             expectCame(helper, p, pets, true, "horn");
+        } catch (RuntimeException e) {
+            MockPlayerNetwork.remove(p);
+            throw e;
+        }
+    }
+
+    /**
+     * #234: the same horn, made by the BUILDER from any Minecraft item ("🧰 Any Minecraft item…" → a goat horn →
+     * Call my pets), lowered to make_item as the Builder lowers it, given and blown: his pets come, nobody else's.
+     */
+    @GameTest(template = "empty_test", batch = "callpets_builder_horn", timeoutTicks = 600)
+    public static void aBuilderHornFromAnyItemIsBlownAndAllHisPetsCome(GameTestHelper helper) {
+        if (!CbScriptCompiler.available()) {
+            helper.succeed();
+            return;
+        }
+        com.moddingfromamod.wishbuilder.BuilderFlow f = new com.moddingfromamod.wishbuilder.BuilderFlow(
+                com.moddingfromamod.wishbuilder.BuilderAllowlist.REVIEWED, com.moddingfromamod.wishbuilder.LibraryPresets.SHIPPED);
+        f.press("item");
+        f.press(com.moddingfromamod.wishbuilder.ItemBases.ANY_ID);
+        f.press(com.moddingfromamod.wishbuilder.ItemBases.GROUP_PREFIX + "use");
+        String said = f.press(com.moddingfromamod.wishbuilder.BuilderFlow.STOCK_PREFIX + "minecraft:goat_horn").say();
+        helper.assertTrue(said.isEmpty(), Component.literal("the goat horn is not on the Builder's any-item page: " + said));
+        f.press("itempower:pets");
+        JsonObject args = com.moddingfromamod.wishbuilder.BuilderLowering.lower(f.spec(java.util.Map.of()), "builder_horn",
+                        com.moddingfromamod.wishbuilder.LibraryPresets.SHIPPED).stream()
+                .filter(c -> c.tool().equals("make_item")).findFirst()
+                .orElseThrow(() -> GameTestCompat.assertion("the Builder's horn lowers to no make_item")).args();
+        String name = TestIds.id("Builder Horn ");
+        args.addProperty("name", name);
+        BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
+        ServerPlayer p = owner(helper, feet);
+        try {
+            MakeItemTool tool = new MakeItemTool();
+            ToolResult r = tool.call(args);
+            if (r.isError()) {
+                throw GameTestCompat.assertion("make_item refused the Builder's horn: " + r.text() + " — " + args);
+            }
+            String line = MakeItemTool.gives("on_use_done", tool.lastMadeId(), ItemCatalogue.icon(args.get("icon").getAsString()), 1,
+                    "A hint.", java.util.List.of(new MakeItemTool.Variant(name, 0x20A0FF)),
+                    com.moddingfromamod.datapack.ItemRecipient.ME, null, "minecraft:goat_horn");
+            p.getInventory().clearContent();
+            helper.getLevel().getServer().getCommands().performPrefixedCommand(
+                    p.createCommandSourceStack().withPermission(2).withSuppressedOutput(), line.strip().substring(1));
+            ItemStack horn = ItemStack.EMPTY;
+            for (ItemStack s : p.getInventory().getNonEquipmentItems()) {
+                if (!s.isEmpty() && s.getHoverName().getString().equals(name)) {
+                    horn = s.copy();
+                }
+            }
+            helper.assertTrue(horn.is(net.minecraft.world.item.Items.GOAT_HORN),
+                    Component.literal("the Builder's horn is not a goat horn: " + horn));
+            Pets pets = pets(helper, p);
+            p.getInventory().clearContent();
+            p.setItemInHand(InteractionHand.MAIN_HAND, horn);
+            p.gameMode.useItem(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND);
+            helper.assertTrue(p.isUsingItem(), Component.literal("the Builder's horn cannot be BLOWN"));
+            p.releaseUsingItem();
+            expectCame(helper, p, pets, true, "Builder horn");
         } catch (RuntimeException e) {
             MockPlayerNetwork.remove(p);
             throw e;

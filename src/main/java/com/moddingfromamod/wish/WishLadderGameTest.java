@@ -1,5 +1,6 @@
 package com.moddingfromamod.wish;
 
+import com.moddingfromamod.testing.TestIds;
 import net.minecraft.network.chat.Component;
 import java.util.UUID;
 
@@ -34,7 +35,7 @@ public class WishLadderGameTest {
     @GameTest(template = "empty_test")
     public static void aBuildingHeOwnsBecomesACandidate(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
-        String id = "gt_ladder_castle_" + helper.getLevel().getGameTime();
+        String id = TestIds.id("gt_ladder_castle_");
         BuildRegistry.put(server, plan(id));
         BuildRegistry.rememberAnchor(id, helper.absolutePos(new BlockPos(1, 1, 1)).asLong(),
                 helper.getLevel().dimension());

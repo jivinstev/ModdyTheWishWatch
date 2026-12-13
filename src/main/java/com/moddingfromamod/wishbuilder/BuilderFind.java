@@ -61,7 +61,8 @@ public final class BuilderFind {
      */
     static final Set<String> REFUSED_WORDS = Set.of("portal", "spawner", "bedrock", "chest", "barrel", "hopper",
             "dispenser", "dropper", "shulker", "command", "structure", "jigsaw", "barrier", "debug", "spawn",
-            "void", "vault", "beacon");   //: not "egg": a spawn egg is "spawn", and "lots of eggs" are eggs
+            "vault", "beacon");   //: not "egg": a spawn egg is "spawn", and "lots of eggs" are eggs; not "void" (the
+            // structure void is a "structure" and out of the index, and a mod's "Void Shard" is a thing like any other)
     static final Set<String> REFUSED_IDS = Set.of("water", "lava", "fire", "soul_fire", "bubble_column",
             "end_portal_frame", "reinforced_deepslate", "furnace", "blast_furnace", "smoker", "brewing_stand",
             "crafter", "lectern", "chiseled_bookshelf", "decorated_pot", "light", "knowledge_book", "test_block",
@@ -119,8 +120,10 @@ public final class BuilderFind {
         if (ContentIndex.stems(words).isEmpty()) {
             return List.of();
         }
+        words = modNamed(words);
+        List<String> found = byQuality(index, words);
         List<Result> out = new ArrayList<>();
-        for (String id : ids(index.search(words, Set.of(ContentIndex.Kind.MOB), 400))) {
+        for (String id : found != null ? found : ids(index.search(words, Set.of(ContentIndex.Kind.MOB), 400))) {
             String name = Found.name(ContentIndex.Kind.MOB, id);
             if (name == null || id.startsWith(Found.OWN)) {
                 continue;
@@ -144,6 +147,7 @@ public final class BuilderFind {
         if (ContentIndex.stems(words).isEmpty()) {
             return List.of();
         }
+        words = modNamed(words);
         List<Result> out = keep(index, ids(index.search(words, KINDS, 400)), fits);
         if (out.isEmpty()) {
             String split = unjoined(index, words);
@@ -158,6 +162,65 @@ public final class BuilderFind {
     }
 
     private static final Set<ContentIndex.Kind> KINDS = Set.of(ContentIndex.Kind.ITEM, ContentIndex.Kind.BLOCK);
+
+    /**
+     * #399: a mod's display name typed in Find ("beasts of legend gargoyle") reads as its namespace, which every thing of
+     * that mod is found by: the name's words in order, apostrophes dropped ("mowzie's mobs").
+     */
+    static String modNamed(String words) {
+        List<String> toks = new ArrayList<>(List.of(words.toLowerCase(java.util.Locale.ROOT).replace("'", "")
+                .replace("\u2019", "").split("[^a-z0-9]+")));
+        toks.removeIf(String::isEmpty);
+        boolean changed = false;
+        for (var e : Found.contentFacts().mods().entrySet()) {
+            String slug = Apprentice.modSlug(e.getValue());
+            if (slug == null || slug.equals(e.getKey())) {
+                continue;
+            }
+            List<String> parts = List.of(slug.split("_"));
+            for (int i = 0; i + parts.size() <= toks.size(); i++) {
+                if (toks.subList(i, i + parts.size()).equals(parts)) {
+                    toks.subList(i, i + parts.size()).clear();
+                    toks.add(i, e.getKey());
+                    changed = true;
+                    break;
+                }
+            }
+        }
+        return changed ? String.join(" ", toks) : words;
+    }
+
+    /**
+     * #400: a creature Find of a mod's name and quality words alone ("gt mobs boss", "beasts of legend pet"): that mod's
+     * creatures with every quality, in the index's order (empty when none has it); null when the words are not that.
+     */
+    static List<String> byQuality(ContentIndex index, String words) {
+        List<String> toks = new ArrayList<>(List.of(words.toLowerCase(java.util.Locale.ROOT).split("[^a-z0-9_]+")));
+        toks.removeIf(String::isEmpty);
+        List<String> nss = index.namespaces();
+        List<String> mods = new ArrayList<>();
+        List<String> rest = new ArrayList<>();
+        for (String t : toks) {
+            if (nss.contains(t)) {
+                mods.add(t);
+            } else {
+                rest.add(t);
+            }
+        }
+        var qs = com.moddingfromamod.content.ContentFacts.qualities(rest);
+        if (mods.isEmpty() || qs == null) {
+            return null;
+        }
+        var facts = Found.contentFacts();
+        List<String> out = new ArrayList<>();
+        for (ContentIndex.Entry e : index.entries()) {
+            if (e.kind() == ContentIndex.Kind.MOB && mods.contains(ContentIndex.namespace(e.id()))
+                    && qs.stream().allMatch(q -> q.of(facts.mob(e.id())))) {
+                out.add(e.id());
+            }
+        }
+        return out;
+    }
 
     private static List<String> ids(List<ContentIndex.Hit> hits) {
         List<String> out = new ArrayList<>();

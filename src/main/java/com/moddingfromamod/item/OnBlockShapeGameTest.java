@@ -1,5 +1,6 @@
 package com.moddingfromamod.item;
 
+import com.moddingfromamod.testing.TestIds;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import net.minecraft.network.chat.Component;
 import com.google.gson.JsonObject;
@@ -148,7 +149,7 @@ public final class OnBlockShapeGameTest {
         ServerPlayer p = player(helper, feet);
         JsonObject params = new JsonObject();
         params.addProperty("BLOCK", "minecraft:glowstone");
-        ItemStack shield = made(helper, p, "Glow Shield " + helper.getLevel().getGameTime(), "place", params);
+        ItemStack shield = made(helper, p, TestIds.id("Glow Shield "), "place", params);
         if (shield.isEmpty()) {
             MockPlayerNetwork.remove(p);
             return;
@@ -203,7 +204,7 @@ public final class OnBlockShapeGameTest {
         ServerPlayer p = player(helper, feet);
         JsonObject params = new JsonObject();
         params.addProperty("POWER", "launch");
-        ItemStack shield = made(helper, p, "Bouncy Shield " + helper.getLevel().getGameTime(), "launch", params);
+        ItemStack shield = made(helper, p, TestIds.id("Bouncy Shield "), "launch", params);
         if (shield.isEmpty()) {
             MockPlayerNetwork.remove(p);
             return;
@@ -238,7 +239,7 @@ public final class OnBlockShapeGameTest {
         }
         BlockPos feet = helper.absolutePos(new BlockPos(1, 2, 1));
         ServerPlayer p = player(helper, feet);
-        ItemStack shield = made(helper, p, "Bounce Shield " + helper.getLevel().getGameTime(), "reflect",
+        ItemStack shield = made(helper, p, TestIds.id("Bounce Shield "), "reflect",
                 new JsonObject());
         if (shield.isEmpty()) {
             MockPlayerNetwork.remove(p);
@@ -311,7 +312,7 @@ public final class OnBlockShapeGameTest {
             return;
         }
         JsonObject o = new JsonObject();
-        o.addProperty("name", "Ride Shield " + helper.getLevel().getGameTime());
+        o.addProperty("name", TestIds.id("Ride Shield "));
         o.addProperty("icon", "shield");
         o.addProperty("colour", "#3060FF");
         o.addProperty("shape", "held");

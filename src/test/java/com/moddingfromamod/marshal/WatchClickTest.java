@@ -15,24 +15,24 @@ import org.junit.jupiter.api.Test;
 class WatchClickTest {
 
     @Test
-    @DisplayName("a remakeable creation opens its page on either button (2026-11-10: a phone has one press)")
+    @DisplayName("a remakeable creation is made again on either button (#203 step 4: its page is gone)")
     void remakeableCreation() {
-        assertEquals(Press.CARD, WatchClick.decide(Family.CREATION, Action.CARD, false, true));
-        assertEquals(Press.CARD, WatchClick.decide(Family.CREATION, Action.CARD, true, true));
+        assertEquals(Press.AGAIN, WatchClick.decide(Family.CREATION, Action.CARD, false, true));
+        assertEquals(Press.AGAIN, WatchClick.decide(Family.CREATION, Action.CARD, true, true));
     }
 
     @Test
-    @DisplayName("a creation with no recipe opens the card on either button — never a give")
+    @DisplayName("a creation with no recipe gets the same press (the panel tells him where his wishes are) — never a give")
     void unremakeableCreation() {
-        assertEquals(Press.CARD, WatchClick.decide(Family.CREATION, Action.CARD, false, false));
-        assertEquals(Press.CARD, WatchClick.decide(Family.CREATION, Action.CARD, true, false));
+        assertEquals(Press.AGAIN, WatchClick.decide(Family.CREATION, Action.CARD, false, false));
+        assertEquals(Press.AGAIN, WatchClick.decide(Family.CREATION, Action.CARD, true, false));
     }
 
     @Test
-    @DisplayName("a ✨ button: left re-wishes as before, right opens a card for it")
+    @DisplayName("a ✨ button wishes on either button: its card is gone with the page")
     void preset() {
         assertEquals(Press.AS_CELL, WatchClick.decide(Family.PRESET, Action.WISH, false, true));
-        assertEquals(Press.CARD, WatchClick.decide(Family.PRESET, Action.WISH, true, true));
+        assertEquals(Press.AS_CELL, WatchClick.decide(Family.PRESET, Action.WISH, true, true));
     }
 
     @Test

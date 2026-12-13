@@ -1,5 +1,7 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.NoRiseForTest;
+import com.moddingfromamod.testing.Witness;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.moddingfromamod.ModdingFromAModMod;
@@ -53,42 +55,6 @@ public final class BuilderAbilityGameTest {
     record Ctx(GameTestHelper helper, ServerPlayer p, ItemStack item, BlockPos floor, Witness w) {
     }
 
-    /**
-     * what a case must SEE happen, looked for on EVERY server tick and remembered, not only when the poller
-     * looks. A bolt lives a few ticks and the fire it starts 160; a GameTest server ticks as fast as it can between
-     * the make's reloads, so 160 ticks can be over in a fraction of a second while the poller (a wall-clock loop on a
-     * thread a loaded box may not schedule for a while) looks every 100 ms or worse. By day the zombie's own sunburn
-     * kept the evidence alive; by night the strike was over before anyone looked, and a Lightning Bow that had
-     * struck read "nothing struck or burned it". The test's {@code onEachTick} drives {@link #tick}.
-     */
-    static final class Witness {
-        private volatile java.util.function.BooleanSupplier watch;
-        private volatile boolean seen;
-
-        /** From now on, look for {@code happened} every tick (server thread). */
-        void watch(java.util.function.BooleanSupplier happened) {
-            seen = false;
-            watch = happened;
-        }
-
-        void stop() {
-            watch = null;
-            seen = false;
-        }
-
-        /** Did what it watches for hold on any tick since {@link #watch}? */
-        boolean seen() {
-            return seen;
-        }
-
-        void tick() {
-            var w = watch;
-            if (w != null && !seen && w.getAsBoolean()) {
-                seen = true;
-            }
-        }
-    }
-
     @GameTest(template = "empty_test", batch = "builderAbility", timeoutTicks = 120000)
     public static void everyBuilderItemDoesWhatItSays(GameTestHelper helper) {
         if (!com.moddingfromamod.datapack.CbScriptCompiler.canBuildReadyMades()) {
@@ -106,9 +72,8 @@ public final class BuilderAbilityGameTest {
         boolean[] done = {false};
         Witness w = new Witness();
         helper.onEachTick(w::tick);
+        NoRiseForTest.forPlayer(helper, p);   // this test is about what the items DO; the pillar's rise is BuilderMakeGameTest's
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;   // this test is about what the items DO; the pillar's rise is BuilderMakeGameTest's
             try {
                 for (Case c : cases) {
                     String r = runCase(helper, server, p, c, w, null);
@@ -121,7 +86,6 @@ public final class BuilderAbilityGameTest {
             } catch (Throwable e) {
                 wrong.add("threw: " + e);
             } finally {
-                BuilderMake.riseMillis = rise;
                 done[0] = true;
             }
         }, "builder-ability-gt");
@@ -198,9 +162,8 @@ public final class BuilderAbilityGameTest {
         boolean[] done = {false};
         Witness w = new Witness();
         helper.onEachTick(w::tick);
+        NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             try {
                 verdict[0] = runCase(helper, server, p, staged, w, () -> server.getTickCount() - usedAt[0] >= 200
                         && (target[0] == null || !target[0].isOnFire() && level.getEntitiesOfClass(
@@ -208,7 +171,6 @@ public final class BuilderAbilityGameTest {
             } catch (Throwable e) {
                 verdict[0] = "threw: " + e;
             } finally {
-                BuilderMake.riseMillis = rise;
                 done[0] = true;
             }
         }, "builder-night-gt");
@@ -245,6 +207,7 @@ public final class BuilderAbilityGameTest {
         if (made.outcome() != BuilderMake.Outcome.MADE && made.outcome() != BuilderMake.Outcome.PARTIAL) {
             return "not made: " + made.outcome() + " " + made.detail();
         }
+        awaitHandoffs(server, p);
         Supplier<String> proof = BuilderAbilityGameTest.<Supplier<String>>onServer(server, () -> {
             ItemStack item = take(p, c.name());
             if (item == null) {
@@ -398,9 +361,8 @@ public final class BuilderAbilityGameTest {
         boolean[] done = {false};
         Witness w = new Witness();
         helper.onEachTick(w::tick);
+        NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             try {
                 for (Case c : cases) {
                     String r = runCase(helper, server, p, c, w, null);
@@ -412,7 +374,6 @@ public final class BuilderAbilityGameTest {
             } catch (Throwable e) {
                 wrong.add("threw: " + e);
             } finally {
-                BuilderMake.riseMillis = rise;
                 done[0] = true;
             }
         }, "builder-turn-gt");
@@ -887,6 +848,23 @@ public final class BuilderAbilityGameTest {
     }
 
     /** The stack in his bag named {@code name}, taken out of it; null when there is none. */
+    /**
+     * Off the server thread: wait until no item handoff is still carrying something to him (an item given while its
+     * reveal runs is held until it reaches his hands, #3064), at most 20 s. Then the bag holds what he was given.
+     */
+    static void awaitHandoffs(net.minecraft.server.MinecraftServer server, ServerPlayer p) throws Exception {
+        long until = System.currentTimeMillis() + 20_000;
+        while (System.currentTimeMillis() < until) {
+            boolean carrying = onServer(server,
+                    () -> !com.moddingfromamod.wish.reveal.Reveals.heldFor(p.getUUID()).isEmpty())
+                    .get(10, TimeUnit.SECONDS);
+            if (!carrying) {
+                return;
+            }
+            Thread.sleep(100);
+        }
+    }
+
     static ItemStack take(ServerPlayer p, String name) {
         var inv = p.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {

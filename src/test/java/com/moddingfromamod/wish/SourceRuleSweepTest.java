@@ -315,7 +315,54 @@ class SourceRuleSweepTest {
                     "getPlayerList\\(\\)\\.getPlayers\\(\\)\\s*\\.\\s*stream\\(\\)"
                     + "\\s*\\.?\\s*\\n?\\s*\\.\\s*findFirst\\(\\)");
 
+    /**
+     * #288, verbatim from the pre-fix source: the item bases read each item's rarity from a common-setup handler. On
+     * 26.x an item's components are bound only when a server loads its data, so this threw {@code Components not bound
+     * yet} and the mod failed to load.
+     */
+    private static final String COMPONENTS_AT_COMMON_SETUP = """
+            public static void onCommonSetup(FMLCommonSetupEvent event) {
+                event.enqueueWork(ItemBaseRegistry::load);
+            }
+
+            static void load() {
+                for (Item item : BuiltInRegistries.ITEM) {
+                    Rarity r = item.components().getOrDefault(DataComponents.RARITY, Rarity.COMMON);
+                }
+            }
+            """;
+
+    /** The fixed shape (#288): the same read, from a server-start handler. The rule must leave it alone. */
+    private static final String COMPONENTS_AT_SERVER_START = """
+            public static void onCommonSetup(FMLCommonSetupEvent event) {
+                event.enqueueWork(McpHttpServer::start);
+            }
+
+            public static void onServerAboutToStart(ServerAboutToStartEvent event) {
+                load();
+            }
+
+            static void load() {
+                for (Item item : BuiltInRegistries.ITEM) {
+                    Rarity r = item.components().getOrDefault(DataComponents.RARITY, Rarity.COMMON);
+                }
+            }
+            """;
+
     private static final List<Rule> RULES = List.of(
+            new Rule("nothing reads an item's components from a common-setup handler",
+                    """
+                    #288: ItemBaseRegistry read every item's rarity (item.components()) from an \
+                    FMLCommonSetupEvent handler. On 1.21.x the components are bound by then; on 26.1 \
+                    and later they are bound only when a server loads its data, so the read threw \
+                    "Components not bound yet" and the mod failed to load on every 26.x version. \
+                    Read components once a server's data is loaded: ServerAboutToStartEvent on \
+                    NeoForge.EVENT_BUS, which every version has. The rule follows the handler into \
+                    the methods of the same file it calls (load(), Foo::load, enqueueWork), so it \
+                    flags the read where it really runs and not every file that mentions both.""",
+                    p -> true,
+                    SourceRuleSweepTest::readsItemComponentsAtCommonSetup,
+                    COMPONENTS_AT_COMMON_SETUP),
             new Rule("a refusal because NOBODY IS ONLINE goes through ToolResult.noPlayerOnline",
                     """
                     Ten tools refuse for this reason and each said it in its own words, so the \
@@ -646,7 +693,68 @@ class SourceRuleSweepTest {
                     text -> java.util.regex.Pattern.compile(
                             "new\\s+ClientboundAddEntityPacket\\([^;]*?\\.blockPosition\\(\\)")
                             .matcher(text).find(),
-                    "p.connection.send(new ClientboundAddEntityPacket(e, 0, e.blockPosition()));\n"));
+                    "p.connection.send(new ClientboundAddEntityPacket(e, 0, e.blockPosition()));\n"),
+            new Rule("a decision never reads WatchSnapshot.creationsFor, the display list",
+                    """
+                    creationsFor is what his watch lays out: capped at 64 and holding every OWNERLESS \
+                    thing in the world beside his. On a long server (the Gate B one) 64 strangers' \
+                    things pushed the crown he had just made off the list, so the re-wish reader \
+                    could not resolve "my crown" and escalated (RewishItemsGameTest). A decision \
+                    ("his newest", "which of his things") asks creationsMadeBy. Display code says so \
+                    with a creations-display: ok comment on the line.""",
+                    p -> isJavaSource(p) && !name(p).equals("WatchMenu.java")
+                            && !name(p).equals("WatchSnapshot.java") && !name(p).endsWith("GameTest.java"),
+                    text -> text.lines().anyMatch(l -> l.contains("creationsFor(")
+                            && !l.contains("creations-display: ok")),
+                    "for (String row : WatchSnapshot.creationsFor(me)) {\n"),
+            new Rule("a GameTest never builds an id or name from a clock",
+                    """
+                    A name made from getGameTime(), getDayTime(), nanoTime() or currentTimeMillis() \
+                    differs on every run, collides across tests that share a batch, and cannot be \
+                    searched for in a log. CommandBlockGuard's nanoTime() % 100000 names failed \
+                    one run in a hundred thousand and left nothing to reproduce. Use a fixed prefix \
+                    and a counter (an AtomicInteger). A clock read for a duration is not an id and \
+                    is not flagged. A line that is deliberate says so with a clock-id: ok <why> \
+                    comment on the line or the line above.""",
+                    SourceRuleSweepTest::isGameTestSource,
+                    text -> !clockIdLines(text).isEmpty(),
+                    "String wish = \"gt-contract-gift-\" + System.nanoTime();\n"),
+            new Rule("a GameTest listener is a static nested class, not an anonymous one",
+                    """
+                    `new GameTestListener() {` captures the enclosing method's locals, among them \
+                    the mock player and its connection, and GameTestInfo keeps its listeners for the \
+                    whole run. Ten such listeners once held enough mock players to grow the heap \
+                    until an OOM looked like a hang. Use a static nested class that nulls its \
+                    references in testFinished(). A deliberate one carries a listener-capture: ok \
+                    <why> comment on the line.""",
+                    SourceRuleSweepTest::isGameTestSource,
+                    text -> text.lines().anyMatch(l -> l.contains("new GameTestListener()")
+                            && !l.contains("listener-capture: ok")),
+                    "helper.testInfo.addListener(new GameTestListener() {\n"),
+            new Rule("a reset is never ForTest(null)",
+                    """
+                    `xForTest(null)` hands the seam the default by ACCIDENT: the next reader cannot \
+                    tell "restore the default" from "switch it off", and the one that means the \
+                    second hides behind the first. Give the seam a named reset (resetForTest()) that \
+                    restores the default. A line that is deliberate says flake-hygiene: ok <why>; \
+                    one not yet converted says flake-hygiene: ok TODO(flake-hygiene) <why>.""",
+                    SourceRuleSweepTest::isJavaSource,
+                    text -> text.lines().anyMatch(l -> l.matches(".*\\w+ForTest\\(null\\).*")
+                            && !l.contains("flake-hygiene: ok")),
+                    "SafetyGrader.transportForTest(null);\n"),
+            new Rule("a GameTest that changes shared state registers its cleanup",
+                    """
+                    A scoreboard objective or team, a game rule, the day time, the weather or a \
+                    system property outlives the test that set it and changes every test after it \
+                    in the same server. Cleanup written after the last assert runs only when the \
+                    test succeeded, so the failing test is the one that poisons the next. Register \
+                    it up front with MockPlayerNetwork.afterTest(helper, () -> restore), which runs \
+                    whatever the outcome. A method that is deliberate says flake-hygiene: ok <why> \
+                    anywhere in its body; one not yet converted says flake-hygiene: ok \
+                    TODO(flake-hygiene) <why>.""",
+                    SourceRuleSweepTest::isGameTestSource,
+                    SourceRuleSweepTest::changesSharedStateWithoutCleanup,
+                    "class A {\n    public static void a(GameTestHelper helper) {\n        helper.getLevel().setDayTime(0);\n    }\n}\n"));
 
     // ──────────────────────────── the same idea, for the shell tooling ────────────────────────────
 
@@ -1214,6 +1322,54 @@ class SourceRuleSweepTest {
         return Files.isRegularFile(p) && p.toString().endsWith(".java");
     }
 
+    /** A GameTest source: a {@code *GameTest.java} file or anything under a {@code test/} package. */
+    private static boolean isGameTestSource(Path p) {
+        return isJavaSource(p) && (name(p).endsWith("GameTest.java")
+                || p.toString().replace('\\', '/').contains("/moddingfromamod/test/"));
+    }
+
+    private static final Pattern CLOCK = Pattern.compile(
+            "\\b(?:getGameTime|getDayTime|nanoTime|currentTimeMillis)\\(\\)");
+    private static final Pattern CLOCK_BUILT_STRING = Pattern.compile(
+            "\"\\s*\\+[^;,]*" + CLOCK.pattern() + "|(?:valueOf|toString)\\(\\s*[^;,]*?" + CLOCK.pattern());
+    private static final Pattern ID_OR_NAME_ASSIGNED = Pattern.compile(
+            "\\b(?:id|name|\\w*Id|\\w*Name|\\w*_id|\\w*_name)\\s*=[^=][^;]*" + CLOCK.pattern());
+
+    /** 1-based lines that build an id or name from a clock and carry no {@code clock-id: ok}. */
+    static List<Integer> clockIdLines(String text) {
+        List<Integer> hits = new ArrayList<>();
+        String[] lines = text.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            String line = stripFullLineComment(lines[i]);
+            boolean allowed = lines[i].contains("clock-id: ok") || (i > 0 && lines[i - 1].contains("clock-id: ok"));
+            if (allowed || !CLOCK.matcher(line).find()) {
+                continue;
+            }
+            if (CLOCK_BUILT_STRING.matcher(line).find() || ID_OR_NAME_ASSIGNED.matcher(line).find()) {
+                hits.add(i + 1);
+            }
+        }
+        return hits;
+    }
+
+    private static final Pattern SHARED_STATE_CHANGE = Pattern.compile(
+            "getScoreboard\\(\\)\\s*\\.(?:addObjective|addPlayerTeam)\\(|getRule\\([^;]*\\)\\s*\\.set\\(|"
+                    + "\\brule\\.set\\(|\\bsetDayTime\\(|\\bsetWeatherParameters\\(|System\\.setProperty\\(");
+
+    /** True when a method changes shared state and neither registers cleanup nor says why not. */
+    static boolean changesSharedStateWithoutCleanup(String text) {
+        String[] methods = text.split(
+                "\\n\\s{0,12}(?:public|private|protected|static)[^\\n]*\\([^\\n]*\\)[^\\n;]*\\{");
+        for (int i = 1; i < methods.length; i++) {
+            String m = methods[i];
+            if (SHARED_STATE_CHANGE.matcher(m).find() && !m.contains("MockPlayerNetwork.afterTest(")
+                    && !m.contains("flake-hygiene: ok")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static String name(Path p) {
         return p.getFileName().toString();
     }
@@ -1393,6 +1549,75 @@ class SourceRuleSweepTest {
             }
         }
         return false;
+    }
+
+    /** A method declaration: its name and parameter list, up to the opening brace of its body. */
+    private static final Pattern METHOD_DECL = Pattern.compile(
+            "(?m)^\\s*(?:(?:public|protected|private|static|final|synchronized)\\s+)*[\\w<>\\[\\],.? ]+?\\s+(\\w+)\\s*\\(([^)]*)\\)\\s*(?:throws[^{;]+)?\\{");
+
+    /** What reads an item's (possibly unbound) default components. */
+    private static final Pattern READS_COMPONENTS = Pattern.compile(
+            "\\.components\\(\\)|getDefaultInstance\\(\\)\\s*\\.\\s*(?:get|has|getOrDefault|getComponents|getRarity)\\b");
+
+    /**
+     * #288: does a method taking {@code FMLCommonSetupEvent}, or any method of the same file it reaches by name
+     * ({@code load()}, {@code Foo::load}), read an item's components? Precise rather than a grep for both words: a
+     * file may have a common-setup handler for one thing and read components at server start for another.
+     */
+    static boolean readsItemComponentsAtCommonSetup(String text) {
+        Map<String, String> bodies = new java.util.HashMap<>();
+        List<String> roots = new ArrayList<>();
+        Matcher m = METHOD_DECL.matcher(text);
+        while (m.find()) {
+            String name = m.group(1);
+            if (name.equals("if") || name.equals("for") || name.equals("while") || name.equals("switch")
+                    || name.equals("catch") || name.equals("synchronized")) {
+                continue;
+            }
+            int open = m.end() - 1;
+            int depth = 0;
+            int end = text.length();
+            for (int i = open; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c == '{') {
+                    depth++;
+                } else if (c == '}' && --depth == 0) {
+                    end = i + 1;
+                    break;
+                }
+            }
+            String body = text.substring(open, end);
+            bodies.merge(name, body, (a, b) -> a + b);
+            if (m.group(2).contains("FMLCommonSetupEvent")) {
+                roots.add(body);
+            }
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<String> todo = new java.util.ArrayDeque<>(roots);
+        Pattern calls = Pattern.compile("(?:::|\\b)(\\w+)\\s*(?=\\(|[,)\\s;])");
+        while (!todo.isEmpty()) {
+            String body = todo.pop();
+            if (READS_COMPONENTS.matcher(body).find()) {
+                return true;
+            }
+            Matcher c = calls.matcher(body);
+            while (c.find()) {
+                String callee = c.group(1);
+                if (bodies.containsKey(callee) && seen.add(callee)) {
+                    todo.push(bodies.get(callee));
+                }
+            }
+        }
+        return false;
+    }
+
+    @Test
+    @DisplayName("#288's rule leaves a components read alone when only a server-start handler reaches it")
+    void theCommonSetupComponentsRuleIsPrecise() {
+        assertTrue(readsItemComponentsAtCommonSetup(COMPONENTS_AT_COMMON_SETUP),
+                "the pre-fix ItemBaseRegistry is no longer flagged");
+        assertFalse(readsItemComponentsAtCommonSetup(COMPONENTS_AT_SERVER_START),
+                "a components read reached only from ServerAboutToStartEvent is flagged; the rule is a blunt grep");
     }
 
     private static String read(Path p) {
