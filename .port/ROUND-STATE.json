@@ -3169,24 +3169,24 @@
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
     "extra": {},
-    "finished": "2026-12-13T06:36:25Z",
+    "finished": "2026-12-13T06:46:59Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:gates",
     "kind": "tool",
     "lock": true,
-    "note": "runs again: ModdyTheWishWatch@26.3_pr+fix may have changed the code it gated",
+    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records ddc79174d320",
     "phase": "overhead",
     "result": {
      "ci_record": true,
      "gate_b": "the PR's CI",
-     "gated_at": 1797143248.4594011,
-     "gated_head": "1fb0ee0efe53aa7c2a3f942433e7edbf791d344c",
-     "head_after": "10ed9c911045bedb33ea88d73051bb13bb6f06fe",
+     "gated_at": 1797143864.968144,
+     "gated_head": "10ed9c911045bedb33ea88d73051bb13bb6f06fe",
+     "head_after": "ddc79174d3201ce21cf91aeebaecb8d09048ccd3",
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_gates.log"
     },
-    "started": "2026-12-13T06:26:58Z",
-    "status": "pending",
+    "started": "2026-12-13T06:37:22Z",
+    "status": "ok",
     "step": "gates",
     "version": "26.3"
    },
@@ -3443,5 +3443,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T06:37:18Z"
+ "updated_at": "2026-12-13T06:46:59Z"
 }
