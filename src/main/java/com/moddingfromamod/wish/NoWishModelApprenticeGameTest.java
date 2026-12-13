@@ -60,6 +60,15 @@ public final class NoWishModelApprenticeGameTest {
                     WishService.Outcome.PENDING_ESCALATION, Component.literal("control: the Magician takes it"));
             WishService.forget(p);
 
+            // the grader goes down too, and every call to it is counted: the Apprentice needs no safety grader, so a grader
+            // that cannot be reached must neither refuse the wish nor be asked about it
+            java.util.concurrent.atomic.AtomicInteger graderCalls = new java.util.concurrent.atomic.AtomicInteger();
+            SafetyGrader.forTest(null);
+            SafetyGrader.transportForTest((prompt, text, schema, timeout) -> {
+                graderCalls.incrementAndGet();
+                return null;   // no answer: the grader is down
+            });
+            ModdyTired.global().graderFailed(System.currentTimeMillis(), "the grader is down (test)");
             ModdyTired.global().chainExhausted(true, "every model in the chain is out", 0L, System.currentTimeMillis());
             helper.assertTrue(WishService.outOfWishModel(), Component.literal("no wish model is not seen"));
             helper.assertFalse(ApprenticeService.magicianAnswers(p),
@@ -76,10 +85,14 @@ public final class NoWishModelApprenticeGameTest {
                     Component.literal("no wish model: the Apprentice answers"));
             helper.assertTrue(WishQueue.global().peekRest(256).stream().noneMatch(w -> w.text().equals(during)),
                     Component.literal("a wish no model can grant was queued for an agent"));
-            helper.assertTrue(WishBook.get(p.getServer()).recent(80).stream()
-                            .filter(w -> w.text().equals(during))
-                            .anyMatch(w -> w.status() == WishStatus.REJECTED),
-                    Component.literal("the wish is not recorded as handed to the Apprentice"));
+            helper.assertValueEqual(graderCalls.get(), 0,
+                    Component.literal("the safety grader was asked about words only the Apprentice reads"));
+            // a second wish in a row is answered the same way (no rate limit, no tired line): consistently the Apprentice
+            p.closeContainer();
+            helper.assertValueEqual(WishService.submit(p, "a castle made of ice for me " + tag + " c", WishSource.TYPED,
+                            WishRoute.Hint.MAGICIAN), WishService.Outcome.APPRENTICE,
+                    Component.literal("a second wish with no wish model: the Apprentice answers again"));
+            helper.assertValueEqual(graderCalls.get(), 0, Component.literal("the grader was asked about the second wish"));
             WishService.forget(p);
             p.closeContainer();
 

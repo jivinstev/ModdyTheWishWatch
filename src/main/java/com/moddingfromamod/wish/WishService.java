@@ -311,7 +311,14 @@ public final class WishService {
                 && Rewish.wouldRead(player, text, source, hint);
         TypedMatch typed = named.isEmpty() && route != WishRoute.Route.APPRENTICE && !readerTakes
                 ? typedMatch(player, text, source) : null;
-        WishAsk ask = askFor(player, source, text, named, namedTemplateId, route, readerTakes, typed);
+        // ── NO WISH MODEL (quota spent, every model in the chain out, the day's cap): THE APPRENTICE ANSWERS INSTEAD
+        // (owner, 2026-12-13). Decided HERE, with the route and ABOVE the graders, the rate limiter and the book, exactly
+        // like the Apprentice's own route: the Apprentice is local and needs no safety grader, so a grader that is down too
+        // cannot turn this into a refusal, and no model is called for words no model will read. A recipe his words match
+        // is still served as one (no model either), and a question keeps the tired line below.
+        boolean noModel = !readerTakes && apprenticeInstead(named, route, typed);
+        WishRoute.Route answering = noModel ? WishRoute.Route.APPRENTICE : route;
+        WishAsk ask = askFor(player, source, text, named, namedTemplateId, answering, readerTakes, typed);
         WorldSays world = askWorld(player, ask, text, source, named.isPresent() ? named : typed == null ? Optional.empty() : typed.matched());
         if (world.refused()) {
             return Outcome.NOT_HERE;
@@ -332,7 +339,9 @@ public final class WishService {
             // the reader found no instant way after all, and his words go on as typed: the charge is asked again about
             // what answers them now.
             typed = typedMatch(player, text, source);
-            ask = askFor(player, source, text, named, namedTemplateId, route, false, typed);
+            noModel = apprenticeInstead(named, route, typed);
+            answering = noModel ? WishRoute.Route.APPRENTICE : route;
+            ask = askFor(player, source, text, named, namedTemplateId, answering, false, typed);
             world = askWorld(player, ask, text, source, named.isPresent() ? named : typed.matched());
             if (world.refused()) {
                 return Outcome.NOT_HERE;
@@ -341,8 +350,14 @@ public final class WishService {
                 return Outcome.BANK_EMPTY;
             }
         }
-        if (route == WishRoute.Route.APPRENTICE) {
+        if (answering == WishRoute.Route.APPRENTICE) {
             boolean crafter = CrafterService.isCrafter(player);
+            if (noModel) {
+                WishFeedback.apprenticeInstead(player);
+                LOGGER.info("typed wish handed to the Apprentice: no wish model ({})",
+                        tiredNow(System.currentTimeMillis()).map(t -> t.cause().wire()).orElse("?"));
+                com.moddingfromamod.health.WishSweeper.announceTiredness(System.currentTimeMillis()); // the operator hears it
+            }
             ApprenticeService.offer(player, text, source);
             com.moddingfromamod.agent.ActionLog.wish(crafter ? "" : text, "APPRENTICE", source.name(), "",
                     player.getStringUUID());
@@ -624,6 +639,16 @@ public final class WishService {
     }
 
     /** What typed words come to before anything answers them: a question, a pointer at his things, a cached recipe. */
+    /**
+     * Would these typed words have gone to the Magician while no model can grant ({@link #outOfWishModel})? Then the
+     * Apprentice answers them. Not a named recipe or a recipe his words match (both are served with no model), not a
+     * question (the tired line answers it), and not words already on the Apprentice's route.
+     */
+    private static boolean apprenticeInstead(Optional<WishTemplates.Match> named, WishRoute.Route route, TypedMatch typed) {
+        return named.isEmpty() && route != WishRoute.Route.APPRENTICE && typed != null
+                && typed.matched().isEmpty() && !typed.question() && outOfWishModel();
+    }
+
     private record TypedMatch(boolean question, boolean contextual, Optional<WishTemplates.Match> matched) {
     }
 
