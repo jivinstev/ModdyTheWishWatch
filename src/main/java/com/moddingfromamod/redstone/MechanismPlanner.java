@@ -207,7 +207,8 @@ public final class MechanismPlanner {
             }
             if (world.kind(c.use()) != WorldView.Kind.AIR || cells.containsKey(c.use())) {
                 return MechanismPlan.refused(module.kind(), "the place for the " + ask.kind() + " at " + c.use()
-                        + " is taken by " + world.blockId(c.use()));
+                        + " is taken by " + (cells.containsKey(c.use()) ? "the mechanism itself"
+                        : world.blockId(c.use())));
             }
             cells.put(c.use(), c.cells().get(0));
             controls.add(c);
