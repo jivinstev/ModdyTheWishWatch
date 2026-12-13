@@ -1545,7 +1545,7 @@
      "jivinstev/ModdyTheWishWatch#1.21.11",
      "jivinstev/ModdyTheWishWatch!git"
     ],
-    "dispatched": "2026-12-13T01:20:58Z",
+    "dispatched": "2026-12-13T02:08:06Z",
     "extra": {
      "decisions_file": true,
      "from": "1.21.10",
@@ -1594,19 +1594,19 @@
      ]
     },
     "finished": "2026-12-13T02:08:03Z",
-    "fixes": 0,
+    "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: fork-port 1.21.11: A/B green, Gate C not run -- NOT done until a real client has run it: python3 tools/fork-port.py --repo /home/user/round/core/build/fork-branches/1.21.11 --target 1.21.11 --from-stage gates --budget 0 --gates full --untaken-ok /home/user/round/frozen.json -- summary in /home/user/round/core/build/fork-branches/1.21.11/build/mc1.21.11/fork-port/fork-port.json |  | | version | result | detail | | |---|---|---| | | 1.21.11 | merged earlier, gated now, gates exit 17 | - | | fork-branches: cascade plan: /home/user/round/core/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated)",
+    "note": "fixed by ModdyTheWishWatch@1.21.11_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.11_mergeup.log",
      "pre_merge": "7052c9eafb914a16e044ef6c96ca2b24dba574fc"
     },
-    "started": "2026-12-13T01:50:54Z",
-    "status": "failed",
+    "started": "2026-12-13T02:08:06Z",
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -3049,5 +3049,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T02:08:03Z"
+ "updated_at": "2026-12-13T02:09:06Z"
 }
