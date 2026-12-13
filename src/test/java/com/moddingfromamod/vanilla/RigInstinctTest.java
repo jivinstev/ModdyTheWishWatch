@@ -109,4 +109,32 @@ class RigInstinctTest {
         org.junit.jupiter.api.Assertions.assertTrue(RigInstinct.givesUp(2.0, 2.0, 60), "three seconds no nearer: it cannot get there");
         org.junit.jupiter.api.Assertions.assertFalse(RigInstinct.givesUp(6.0, 4.0, 80), "it is closing in");
     }
+
+    /**
+     * A chase whose path ends one block short must still be in reach wherever that leaves it (#469's red tier: a cat on a
+     * 0.65-wide carrier stood 1.5 to 1.7 blocks from a vindicator for 25 s and never hit it). Walked, not restated: for
+     * each carrier and target width, the target anywhere in its block and the carrier stopped anywhere within its waypoint
+     * tolerance of the next block's centre, the boxes widened by REACH must touch whenever the accuracy is 1.
+     */
+    @Test
+    void aChaseEndsWhereItsHitReaches() {
+        assertEquals(0, RigInstinct.chasePathAccuracy(0.9 * 0.72, 0.6), "the cat's llama and the vindicator");
+        for (double cw = 0.3; cw <= 2.5; cw += 0.05) {
+            for (double tw = 0.3; tw <= 2.5; tw += 0.05) {
+                if (RigInstinct.chasePathAccuracy(cw, tw) == 0) {
+                    continue;   // it paths into the target's block, as MeleeAttackGoal does
+                }
+                double tolerance = cw > 0.75 ? cw / 2 : 0.75 - cw / 2;
+                for (double at = 0; at <= 1.0; at += 0.05) {        // the target's x within its block [0, 1)
+                    for (double off = -tolerance; off <= tolerance; off += tolerance / 4) {
+                        double carrier = -0.5 + off;               // the next block west: centre -0.5, stopped near it
+                        double gap = Math.abs(at - carrier) - cw / 2 - tw / 2;
+                        assertTrue(gap <= RigInstinct.REACH + 1e-9, String.format(java.util.Locale.ROOT,
+                                "carrier %.2f wide stopped at %.2f, target %.2f wide at %.2f: %.3f past its reach",
+                                cw, carrier, tw, at, gap - RigInstinct.REACH));
+                    }
+                }
+            }
+        }
+    }
 }

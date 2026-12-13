@@ -131,7 +131,8 @@ public final class BuilderFightsGameTest {
     }
 
     /**
-     * Put a vindicator (no AI, cannot be hurt) beside the Builder creature {@code id} of {@code p}'s, and wait up to 25 s
+     * Put a vindicator (no AI, cannot be hurt) beside the Builder creature {@code id} of {@code p}'s, at the far side of
+     * the block 3 east of it, and wait up to 25 s
      * for the creature to hit it; null when it did, else what was seen. Off the server thread. Cleans both up.
      */
     public static String goesForAVindicator(GameTestHelper helper, MinecraftServer server, ServerPlayer p, String id)
@@ -147,7 +148,9 @@ public final class BuilderFightsGameTest {
             foe.setNoAi(true);
             foe.setPersistenceRequired();
             foe.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, -1, 4, false, false));
-            foe.setPos(body.getX() + 3.5, body.getY(), body.getZ());
+            // At the FAR side of its block, 3 east: the worst case for a chase that stops a block short (#469's red tier
+            // stood a cat 1.5 to 1.7 blocks off a foe placed there by chance, and never hit it).
+            foe.setPos(Math.floor(body.getX()) + 3.95, body.getY(), body.getZ());
             foe.addTag(FOE_TAG);
             level.addFreshEntity(foe);
             return (Supplier<String>) () -> {
@@ -158,7 +161,10 @@ public final class BuilderFightsGameTest {
                 boolean aimed = foe.getUUID().equals(com.moddingfromamod.vanilla.RigInstincts.targetOf((Mob) b));
                 return foe.getLastHurtByMob() == b ? null
                         : "the cat never hit the vindicator (going for it: " + aimed + ", "
-                        + String.format(java.util.Locale.ROOT, "%.1f", b.distanceTo(foe)) + " blocks off)";
+                        + String.format(java.util.Locale.ROOT, "%.1f", b.distanceTo(foe)) + " blocks off; "
+                        + com.moddingfromamod.vanilla.RigInstincts.chaseState((Mob) b, level.getGameTime())
+                        + String.format(java.util.Locale.ROOT, "; it at %.3f %.3f %.3f, the foe at %.3f %.3f %.3f",
+                                b.getX(), b.getY(), b.getZ(), foe.getX(), foe.getY(), foe.getZ()) + ")";
             };
         }).get(30, TimeUnit.SECONDS);
         String last = "never checked";
