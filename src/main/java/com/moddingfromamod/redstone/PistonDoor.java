@@ -142,4 +142,74 @@ public final class PistonDoor {
             cells.add(RsCell.of(f.at(towerU + step, dy, 0), dy >= -1 ? wallBlock : "minecraft:stone", RsCell.Role.CASING));
         }
     }
+
+    /** How far the thick door's surround reaches along the wall on each side of the opening (pistons, tower, beyond). */
+    public static final int THICK_REACH = 4;
+
+    /**
+     * The THICK door (spike A): the same mechanism set back one block into the building, so the wall's outer face stays
+     * flat with a doorway one block deep, and on the inside the mechanism is one solid block of wall 3 deep and 3 tall
+     * (a lintel over the opening), the same on both sides of the doorway, instead of a pillar beside each piston on
+     * both faces. {@code trim}, when given, is what the visible surround is made of (a vault surround in iron, a
+     * gatehouse in stone bricks): the frame round the opening on the outer face and the whole inner face. Otherwise it
+     * is the wall's own block and only fills what is not wall already.
+     *
+     * <p>Cells it needs clear: {@code thickRoom} lists them. The caller checks them before choosing this style.
+     */
+    public static Module thick(Frame f, int width, String material, String towerTop, String wallBlock,
+                               boolean opensOnPower, String trim) {
+        Frame back = new Frame(f.at(0, 0, 1), f.alongPlus(), f.inward());
+        Module inner = plan(back, width, material, towerTop, wallBlock, opensOnPower);
+        java.util.LinkedHashMap<RsPos, RsCell> cells = new java.util.LinkedHashMap<>();
+        for (RsCell c : inner.cells()) {
+            cells.putIfAbsent(c.pos(), c);
+        }
+        boolean trimmed = trim != null && !trim.isEmpty();
+        String face = trimmed ? trim : wallBlock;
+        RsCell.Role faceRole = trimmed ? RsCell.Role.PART : RsCell.Role.CASING;
+        int lo = -THICK_REACH, hi = width - 1 + THICK_REACH;
+        for (int u = lo; u <= hi; u++) {
+            boolean opening = u >= 0 && u < width;
+            for (int dy = 0; dy <= 2; dy++) {
+                // the outer face (the wall itself): the opening clear; a frame of trim round it; the rest kept wall
+                if (opening && dy < 2) {
+                    cells.put(f.at(u, dy, 0), RsCell.of(f.at(u, dy, 0), "minecraft:air", RsCell.Role.CLEAR));
+                } else if (trimmed && u >= -1 && u <= width) {
+                    cells.put(f.at(u, dy, 0), RsCell.of(f.at(u, dy, 0), trim, RsCell.Role.PART));
+                } else {
+                    cells.putIfAbsent(f.at(u, dy, 0), RsCell.of(f.at(u, dy, 0), wallBlock, RsCell.Role.CASING));
+                }
+                // the mechanism's own layer: whatever the mechanism does not use is wall, and the lintel over all
+                cells.putIfAbsent(f.at(u, dy, 1), RsCell.of(f.at(u, dy, 1), wallBlock, RsCell.Role.CASING));
+                // the inner face: the opening clear, the rest the surround
+                if (opening && dy < 2) {
+                    cells.put(f.at(u, dy, 2), RsCell.of(f.at(u, dy, 2), "minecraft:air", RsCell.Role.CLEAR));
+                } else {
+                    cells.put(f.at(u, dy, 2), RsCell.of(f.at(u, dy, 2), face, faceRole));
+                }
+            }
+        }
+        List<String> notes = new ArrayList<>(inner.notes());
+        notes.add("set back in a thick wall: the outside stays flat, and inside the mechanism is one block of "
+                + (trimmed ? Exposure.base(trim).replace("minecraft:", "").replace('_', ' ') : "wall")
+                + " 3 deep round the doorway");
+        return new Module(inner.kind(), new ArrayList<>(cells.values()), inner.expects(), inner.ports(),
+                inner.channelY(), notes);
+    }
+
+    /** The cells the thick door builds into on the inside (they must be open room), and the step in past it. */
+    public static List<RsPos> thickRoom(Frame f, int width) {
+        List<RsPos> out = new ArrayList<>();
+        for (int u = -THICK_REACH; u <= width - 1 + THICK_REACH; u++) {
+            for (int dy = 0; dy <= 2; dy++) {
+                out.add(f.at(u, dy, 1));
+                out.add(f.at(u, dy, 2));
+            }
+        }
+        for (int u = 0; u < width; u++) {
+            out.add(f.at(u, 0, 3));
+            out.add(f.at(u, 1, 3));
+        }
+        return out;
+    }
 }

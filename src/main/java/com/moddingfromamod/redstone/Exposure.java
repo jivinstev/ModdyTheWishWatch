@@ -35,7 +35,7 @@ public final class Exposure {
 
     /** What was measured, with up to eight examples of each. */
     public record Result(int facesSeen, int cellsSeen, List<String> seenWhere, int addedInOpen,
-                         List<String> addedWhere) {
+                         List<String> addedWhere, int lumps) {
     }
 
     /** Machinery a player should not see: the moving and powering parts. Devices and controls are not machinery. */
@@ -68,7 +68,7 @@ public final class Exposure {
     public static Result measure(Function<RsPos, String> blockAt, Predicate<String> open,
                                  Map<RsPos, String> mechanism, Predicate<String> wanted) {
         if (mechanism.isEmpty()) {
-            return new Result(0, 0, List.of(), 0, List.of());
+            return new Result(0, 0, List.of(), 0, List.of(), 0);
         }
         int[] lo = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE};
         int[] hi = {Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
@@ -84,6 +84,7 @@ public final class Exposure {
                 z1 = hi[2] + MARGIN;
         Set<RsPos> reach = flood(blockAt, open, x0, y0, z0, x1, y1, z1);
         int faces = 0, cells = 0, added = 0;
+        Set<RsPos> addedCells = new HashSet<>();
         List<String> seenWhere = new ArrayList<>(), addedWhere = new ArrayList<>();
         for (Map.Entry<RsPos, String> e : mechanism.entrySet()) {
             RsPos p = e.getKey();
@@ -99,12 +100,39 @@ public final class Exposure {
                 }
             } else if (f > 0 && open.test(e.getValue()) && !open.test(now) && !wanted.test(base(now))) {
                 added++;
+                addedCells.add(p);
                 if (addedWhere.size() < 8) {
                     addedWhere.add(base(now) + " at " + p);
                 }
             }
         }
-        return new Result(faces, cells, seenWhere, added, addedWhere);
+        return new Result(faces, cells, seenWhere, added, addedWhere, lumps(addedCells));
+    }
+
+    /**
+     * How many separate lumps the added blocks make (face-connected groups). One surround round a door is one lump; two
+     * pillars on each face of a wall are four. Not a judgement of looks, only of how scattered the additions are.
+     */
+    static int lumps(Set<RsPos> cells) {
+        Set<RsPos> left = new HashSet<>(cells);
+        int n = 0;
+        while (!left.isEmpty()) {
+            n++;
+            ArrayDeque<RsPos> q = new ArrayDeque<>();
+            RsPos first = left.iterator().next();
+            left.remove(first);
+            q.add(first);
+            while (!q.isEmpty()) {
+                RsPos p = q.poll();
+                for (int[] d : FACES) {
+                    RsPos m = p.plus(d[0], d[1], d[2]);
+                    if (left.remove(m)) {
+                        q.add(m);
+                    }
+                }
+            }
+        }
+        return n;
     }
 
     static int facesOn(RsPos p, Collection<RsPos> reach) {

@@ -728,24 +728,11 @@ public final class RubricGrader {
         }
         // spike A: how much of the mechanism a walking player can see, at rest (reported, not yet part of the verdict)
         AgentBridge.onServer(() -> {
-            Map<RsPos, String> mech = new HashMap<>();
-            for (MechanismStore.Entry e : MechanismStore.all(level)) {
-                for (MechanismWorld.Placed pl : e.journal()) {
-                    mech.putIfAbsent(new RsPos(pl.pos().getX(), pl.pos().getY(), pl.pos().getZ()),
-                            BlockStateParser.serialize(pl.before()));
-                }
-            }
-            Map<String, Boolean> openById = new HashMap<>();
-            java.util.function.Predicate<String> open = id -> openById.computeIfAbsent(Exposure.base(id), b -> {
-                BlockState st = BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.ResourceLocation.parse(b))
-                        .defaultBlockState();
-                return st.isAir() || !st.isSolidRender();
-            });
-            Exposure.Result x = Exposure.measure(q -> BlockStateParser.serialize(
-                    level.getBlockState(new BlockPos(q.x(), q.y(), q.z()))), open, mech, Exposure::device);
+            Exposure.Result x = exposure(level, null);
             v.addProperty("A_machinery_faces_seen", x.facesSeen());
             v.addProperty("A_machinery_cells_seen", x.cellsSeen());
             v.addProperty("A_added_in_open", x.addedInOpen());
+            v.addProperty("A_lumps", x.lumps());
             JsonArray seen = new JsonArray();
             x.seenWhere().forEach(seen::add);
             x.addedWhere().forEach(a -> seen.add("added: " + a));
@@ -762,6 +749,31 @@ public final class RubricGrader {
         notes.forEach(n::add);
         v.add("notes", n);
         return v;
+    }
+
+    /**
+     * How much of the mechanisms a walking player can see ({@link Exposure}), at rest, on the server thread. {@code only}
+     * limits it to one mechanism's id (null: all of them).
+     */
+    public static Exposure.Result exposure(ServerLevel level, String only) {
+        Map<RsPos, String> mech = new HashMap<>();
+        for (MechanismStore.Entry e : MechanismStore.all(level)) {
+            if (only != null && !only.equals(e.id())) {
+                continue;
+            }
+            for (MechanismWorld.Placed pl : e.journal()) {
+                mech.putIfAbsent(new RsPos(pl.pos().getX(), pl.pos().getY(), pl.pos().getZ()),
+                        BlockStateParser.serialize(pl.before()));
+            }
+        }
+        Map<String, Boolean> openById = new HashMap<>();
+        java.util.function.Predicate<String> open = id -> openById.computeIfAbsent(Exposure.base(id), b -> {
+            BlockState st = BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.ResourceLocation.parse(b))
+                    .defaultBlockState();
+            return st.isAir() || !st.isSolidRender();
+        });
+        return Exposure.measure(q -> BlockStateParser.serialize(level.getBlockState(new BlockPos(q.x(), q.y(), q.z()))),
+                open, mech, Exposure::device);
     }
 
     static List<String> alts(String kind) {

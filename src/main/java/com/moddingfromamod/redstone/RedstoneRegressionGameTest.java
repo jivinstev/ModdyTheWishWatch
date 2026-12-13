@@ -147,6 +147,51 @@ public class RedstoneRegressionGameTest {
         });
     }
 
+    /**
+     * Concealment (spike A): a barn's door set back in a thick wall with an iron surround. The tool's own proof works
+     * the door; then no machinery face may be seen from where a player can walk, and what it added must be one piece
+     * (a surround), not a pillar beside each piston on both faces.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress4", timeoutTicks = 5000)
+    public static void aThickDoorShowsNoMachineryAndIsOnePiece(GameTestHelper helper) {
+        String id = "gt_rs_thick";
+        BlockPos anchor = site(helper, 180, ("{\"id\":\"ID\",\"name\":\"Vault\",\"note\":\"thick\",\"shapes\":["
+                + "{\"kind\":\"box\",\"name\":\"walls\",\"dx\":0,\"dy\":0,\"dz\":0,\"width\":13,\"height\":6,"
+                + "\"depth\":11,\"block\":\"minecraft:stone_bricks\",\"hollow\":true},"
+                + "{\"kind\":\"box\",\"name\":\"doors\",\"dx\":6,\"dy\":1,\"dz\":0,\"width\":2,\"height\":1,"
+                + "\"depth\":1,\"block\":\"minecraft:oak_door\"}]}").replace("ID", id));
+        ServerLevel level = helper.getLevel();
+        drive(helper, id, "gt-rs-thick", () -> {
+            ToolResult d = mech("{\"mechanism\":\"piston_door\",\"trim\":\"iron_block\",\"at\":\"" + id
+                    + ":front\",\"controls\":[{\"kind\":\"lever\",\"at\":\"" + id + ":front\"}]}");
+            if (d.isError() || !d.text().contains("set back in a thick wall")) {
+                return "thick door: " + d.text();
+            }
+            Exposure.Result x = AgentBridge.onServer(() -> RubricGrader.exposure(level, near(level, anchor)), 10_000L);
+            if (x.facesSeen() > 0 || x.lumps() > 2) {
+                return "thick door shows " + x.facesSeen() + " machinery faces " + x.seenWhere() + " and adds "
+                        + x.lumps() + " lumps " + x.addedWhere();
+            }
+            return "";
+        });
+    }
+
+    /** The id of the mechanism whose journal comes nearest {@code p} (one test's own, in a shared world). */
+    static String near(ServerLevel level, BlockPos p) {
+        String best = null;
+        double d = Double.MAX_VALUE;
+        for (MechanismStore.Entry e : MechanismStore.all(level)) {
+            for (MechanismWorld.Placed pl : e.journal()) {
+                double q = pl.pos().distSqr(p);
+                if (q < d) {
+                    d = q;
+                    best = e.id();
+                }
+            }
+        }
+        return best;
+    }
+
     /** The same house, lamps only (no door wired first), to tell the two apart. */
     @GameTest(template = "empty_test", batch = "redstone_regress3", timeoutTicks = 4000)
     public static void lampsAloneInAHouseWithAnOverhang(GameTestHelper helper) {

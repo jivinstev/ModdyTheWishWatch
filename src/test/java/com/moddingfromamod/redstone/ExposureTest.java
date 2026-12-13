@@ -83,4 +83,14 @@ class ExposureTest {
         assertEquals(1, r.addedInOpen());
         assertEquals(0, r.facesSeen());
     }
+
+    @Test
+    void lumpsCountFaceConnectedGroups() {
+        java.util.Set<RsPos> cells = new java.util.HashSet<>();
+        cells.add(new RsPos(0, 1, 0));
+        cells.add(new RsPos(0, 2, 0));          // one pillar
+        cells.add(new RsPos(3, 1, 0));          // another
+        cells.add(new RsPos(4, 2, 1));          // diagonal to nothing: its own
+        assertEquals(3, Exposure.lumps(cells));
+    }
 }

@@ -170,6 +170,13 @@ public final class BuildMechanismTool implements McpTool {
         Schemas.prop(s, "link", "string", "How the switches reach the mechanism: \"datapack\" (the default: its "
                 + "datapack reads them and powers it, nothing to route) or \"wire\" (real redstone wire buried all "
                 + "the way, which may not find a way through a busy building).");
+        Schemas.prop(s, "look", "string", "piston_door: how the door sits in the wall. thick (the default where "
+                + "there is room inside): set back in a thick wall, the outside flat and the mechanism one block of "
+                + "wall round the doorway inside; flush: in the wall itself, a pillar of wall over each piston on both "
+                + "faces.");
+        Schemas.prop(s, "trim", "string", "piston_door with look thick: the block the visible surround is made of, "
+                + "from the wish's words or the building's style (a vault: minecraft:iron_block; a castle gate: "
+                + "minecraft:stone_bricks; a secret door: leave it out so it is the wall's own block).");
         Schemas.prop(s, "mount", "string", "Lamps, dispensers and droppers: how they are mounted, from the wish's words. "
                 + "ceiling: set into the ceiling (ceiling lights; a dispenser facing down: a shower, a rain of "
                 + "items); pendant: hanging one block under the ceiling; wall: on the walls (lamps: lights on the "
@@ -276,8 +283,17 @@ public final class BuildMechanismTool implements McpTool {
         } catch (IllegalArgumentException e) {
             return ToolResult.error(e.getMessage() + ".");
         }
+        String look = str(args, "look").toLowerCase(Locale.ROOT);
+        if (!look.isEmpty() && !look.equals("thick") && !look.equals("flush")) {
+            return ToolResult.error("look is \"thick\" (set back in a thick wall: the default where it fits) or "
+                    + "\"flush\" (in the wall itself).");
+        }
+        String trim = str(args, "trim");
+        if (!trim.isEmpty() && !trim.contains(":")) {
+            trim = "minecraft:" + trim;
+        }
         Spec spec = new Spec(mechanism, at, asked, 0, material, opens, count, items, str(args, "aim"), notes,
-                instrument, inverted, newOpening, !link.equals("wire"), mount);
+                instrument, inverted, newOpening, !link.equals("wire"), mount, look, trim);
         int width = args.has("width") && args.get("width").isJsonPrimitive() ? args.get("width").getAsInt() : 2;
         if (width != 1 && width != 2) {
             return ToolResult.error("width is 1 or 2.");
@@ -297,7 +313,7 @@ public final class BuildMechanismTool implements McpTool {
         try {
             Spec sp = new Spec(spec.mechanism(), spec.at(), spec.asked(), width, spec.material(), spec.opens(),
                     spec.count(), spec.items(), spec.aim(), spec.notes(), spec.instrument(), spec.inverted(),
-                    spec.newOpening(), spec.linked(), spec.mount());
+                    spec.newOpening(), spec.linked(), spec.mount(), spec.look(), spec.trim());
             built = AgentBridge.onServer(() -> buildOnServer(sp), 30_000L);
         } catch (RuntimeException e) {
             return ToolResult.error("Could not build it: " + e.getMessage());
@@ -406,7 +422,13 @@ public final class BuildMechanismTool implements McpTool {
     /** Everything the agent asked for, parsed. */
     record Spec(String mechanism, String at, List<String[]> asked, int width, String material, boolean opens,
                 int count, String items, String aim, List<Integer> notes, String instrument, boolean inverted,
-                boolean newOpening, boolean linked, String mount) {
+                boolean newOpening, boolean linked, String mount, String look, String trim) {
+        Spec(String mechanism, String at, List<String[]> asked, int width, String material, boolean opens, int count,
+             String items, String aim, List<Integer> notes, String instrument, boolean inverted, boolean newOpening,
+             boolean linked, String mount) {
+            this(mechanism, at, asked, width, material, opens, count, items, aim, notes, instrument, inverted,
+                    newOpening, linked, mount, "", "");
+        }
         Spec(String mechanism, String at, List<String[]> asked, int width, String material, boolean opens, int count,
              String items, String aim, List<Integer> notes, String instrument, boolean inverted, boolean newOpening,
              boolean linked) {
@@ -462,6 +484,16 @@ public final class BuildMechanismTool implements McpTool {
                     spec.mechanism().equals("iron_door") ? 1 : 4)
                     : Doorway.find(view, start, in, spec.width());
             if (!door.ok()) {
+                // a door already set back in that wall fills the room behind it, so no doorway is found there: say
+                // which mechanism stands there rather than that the wall has no room
+                BlockPos s0 = LevelView.bp(start);
+                String owner = MechanismStore.all(level).stream()
+                        .filter(e -> e.journal().stream().anyMatch(pl -> pl.pos().distManhattan(s0) <= 4))
+                        .map(MechanismStore.Entry::id).findFirst().orElse(null);
+                if (owner != null) {
+                    return Built.fail(ToolResult.error("'" + owner + "' is already there. To change it, remove_mechanism '"
+                            + owner + "' first and build the new one; or pick another wall or spot. Nothing was built."));
+                }
                 return Built.fail(ToolResult.error("No door could go there: " + door.why() + "."));
             }
         } else if (box != null) {
@@ -489,7 +521,23 @@ public final class BuildMechanismTool implements McpTool {
                 } else if (doorBlockProblem(level, wall) != null) {
                     material = towerTop;           // a glass wall: the door is stone rather than nothing
                 }
-                module = PistonDoor.plan(door.frame(), door.width(), material, towerTop, wall, spec.opens());
+                String why = "flush".equals(spec.look()) ? null : thickProblem(view, door.frame(), door.width(), box);
+                if (!spec.trim().isEmpty() && why == null) {
+                    String bad = doorBlockProblem(level, spec.trim());
+                    if (bad != null) {
+                        return Built.fail(ToolResult.error("The surround cannot be made of " + spec.trim() + ": " + bad
+                                + ". Leave trim out for the wall's own block."));
+                    }
+                }
+                if (why == null) {
+                    module = PistonDoor.thick(door.frame(), door.width(), material, towerTop, wall, spec.opens(),
+                            spec.trim());
+                } else {
+                    module = PistonDoor.plan(door.frame(), door.width(), material, towerTop, wall, spec.opens());
+                    if ("thick".equals(spec.look())) {
+                        notesBefore.add("it is flush in the wall, not set back: " + why);
+                    }
+                }
                 shutAtRest = spec.opens();
                 summary = "a hidden piston door " + door.width() + " wide and 2 tall in the "
                         + (door.existing() ? "doorway" : "new doorway") + " at " + where(door.frame().origin())
@@ -1353,5 +1401,31 @@ public final class BuildMechanismTool implements McpTool {
 
     static String str(JsonObject o, String k) {
         return o != null && o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsString().trim() : "";
+    }
+
+    /** Why the thick door cannot go here (null when it can): the room inside must be open where it builds. */
+    static String thickProblem(LevelView view, com.moddingfromamod.redstone.Frame f, int width, int[] box) {
+        if (box == null) {
+            return "it is not in a building's wall";
+        }
+        java.util.Set<RsPos> passage = new java.util.HashSet<>();
+        for (int u = 0; u < width; u++) {
+            for (int w = 1; w <= 3; w++) {
+                passage.add(f.at(u, 0, w));
+                passage.add(f.at(u, 1, w));
+            }
+        }
+        for (RsPos p : PistonDoor.thickRoom(f, width)) {
+            com.moddingfromamod.redstone.WorldView.Kind k = view.kind(p);
+            boolean open = k == com.moddingfromamod.redstone.WorldView.Kind.AIR
+                    || k == com.moddingfromamod.redstone.WorldView.Kind.NATURAL;
+            // the surround may run into wall already there (a side wall in a small room); the way through may not
+            boolean fine = open || !passage.contains(p) && k == com.moddingfromamod.redstone.WorldView.Kind.SOLID;
+            if (!fine) {
+                return "there is no room inside the wall (" + view.blockId(p).replace("minecraft:", "") + " at "
+                        + p + ")";
+            }
+        }
+        return null;
     }
 }
