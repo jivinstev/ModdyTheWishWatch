@@ -1,5 +1,344 @@
 {
- "frozen": null,
+ "frozen": {
+  "carried_from": 427,
+  "deadline": "2026-12-16T08:21-08:00",
+  "decisions": [
+   {
+    "by": "default",
+    "choice": "patch",
+    "fork": "jivinstev/Moddy-Worlds",
+    "id": "320bb72b14c4",
+    "reason": ""
+   },
+   {
+    "by": "default",
+    "choice": "patch",
+    "fork": "jivinstev/Moddy-Worlds",
+    "id": "8df0a20c087b",
+    "reason": ""
+   },
+   {
+    "by": "default",
+    "choice": "patch",
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "1fc42e6da59a",
+    "reason": ""
+   },
+   {
+    "by": "default",
+    "choice": "patch",
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "2c37fcefbf7b",
+    "reason": ""
+   },
+   {
+    "by": "default",
+    "choice": "patch",
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "69a5660ba253",
+    "reason": ""
+   },
+   {
+    "by": "default",
+    "choice": "patch",
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "83f35617941a",
+    "reason": ""
+   },
+   {
+    "by": "default",
+    "choice": "patch",
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ced024f1b952",
+    "reason": ""
+   },
+   {
+    "by": "default",
+    "choice": "patch",
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "cf293622b6f2",
+    "reason": ""
+   },
+   {
+    "by": "default",
+    "choice": "patch",
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "d53ad99f786b",
+    "reason": ""
+   },
+   {
+    "by": "default",
+    "choice": "patch",
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "e1f5327441fe",
+    "reason": ""
+   },
+   {
+    "by": "default",
+    "choice": "patch",
+    "fork": "jivinstev/ModdyTheWishWatch",
+    "id": "ff7e247c7d7a",
+    "reason": ""
+   }
+  ],
+  "early_start": {
+   "before_deadline": "92h58m",
+   "deadline": "2026-12-16T08:21-08:00",
+   "frozen_at": "2026-12-12T19:22:24+00:00",
+   "requested": true
+  },
+  "forks": [
+   {
+    "added": [],
+    "adopt": [],
+    "adopt_ticks": {},
+    "cascade": {
+     "decisions": [
+      {
+       "by": "default",
+       "choice": "patch",
+       "file": ".port/ROUND-STATE.json",
+       "id": "69a5660ba253",
+       "reason": "",
+       "recommended": "patch",
+       "versions": [
+        "1.21.10"
+       ]
+      },
+      {
+       "by": "default",
+       "choice": "patch",
+       "file": "src/main/java/com/moddingfromamod/agent/tools/TakeMeToTool.java",
+       "id": "cf293622b6f2",
+       "reason": "",
+       "recommended": "patch",
+       "versions": [
+        "26.3"
+       ]
+      },
+      {
+       "by": "default",
+       "choice": "patch",
+       "file": "src/main/java/com/moddingfromamod/modfacts/ModFactsStore.java",
+       "id": "ced024f1b952",
+       "reason": "",
+       "recommended": "patch",
+       "versions": [
+        "26.3"
+       ]
+      },
+      {
+       "by": "default",
+       "choice": "patch",
+       "file": "src/main/java/com/moddingfromamod/net/JoinCompatGameTest.java",
+       "id": "e1f5327441fe",
+       "reason": "",
+       "recommended": "patch",
+       "versions": [
+        "26.3"
+       ]
+      },
+      {
+       "by": "default",
+       "choice": "patch",
+       "file": "src/main/java/com/moddingfromamod/wish/WishGo.java",
+       "id": "83f35617941a",
+       "reason": "",
+       "recommended": "patch",
+       "versions": [
+        "1.21.10",
+        "1.21.11",
+        "26.1.2",
+        "26.2",
+        "26.3"
+       ]
+      },
+      {
+       "by": "default",
+       "choice": "patch",
+       "file": "src/main/java/com/moddingfromamod/mob/GameBosses.java",
+       "id": "d53ad99f786b",
+       "reason": "",
+       "recommended": "patch",
+       "versions": [
+        "26.3"
+       ]
+      },
+      {
+       "by": "default",
+       "choice": "patch",
+       "file": "src/main/java/com/moddingfromamod/world/GoalGuide.java",
+       "id": "2c37fcefbf7b",
+       "reason": "",
+       "recommended": "patch",
+       "versions": [
+        "26.3"
+       ]
+      },
+      {
+       "by": "default",
+       "choice": "patch",
+       "file": "src/main/resources/precompiled/manifest.json",
+       "id": "1fc42e6da59a",
+       "reason": "",
+       "recommended": "patch",
+       "versions": [
+        "1.21.10",
+        "1.21.11",
+        "26.1.2",
+        "26.2",
+        "26.3"
+       ]
+      },
+      {
+       "by": "default",
+       "choice": "patch",
+       "file": "src/main/resources/precompiled/ready-mades.json.gz",
+       "id": "ff7e247c7d7a",
+       "reason": "",
+       "recommended": "patch",
+       "versions": [
+        "1.21.10"
+       ]
+      }
+     ],
+     "range": "neoforge-1.21.8..26.3"
+    },
+    "dep_bumps": [],
+    "dep_kept": [],
+    "dep_ticks": {},
+    "fixes": [
+     {
+      "at": "1.21.11",
+      "cascade": "python3 tools/fork-branches.py cascade --repo <checkout> 1.21.11..26.3",
+      "how": "on neoforge-1.21.11, then cascaded from that version branch",
+      "id": "KI-48"
+     }
+    ],
+    "head": "neoforge-1.21.8",
+    "head_cascade": true,
+    "removed": [],
+    "repo": "jivinstev/ModdyTheWishWatch",
+    "role": "library",
+    "selected": [
+     "KI-48"
+    ],
+    "take_authors": true,
+    "take_authors_by": "default (the box was found ticked, as the plan pre-ticks it)",
+    "ticks": {
+     "KI-1": false,
+     "KI-10": false,
+     "KI-11": false,
+     "KI-12": false,
+     "KI-13": false,
+     "KI-14": false,
+     "KI-15": false,
+     "KI-16": false,
+     "KI-17": false,
+     "KI-18": false,
+     "KI-19": false,
+     "KI-2": false,
+     "KI-20": false,
+     "KI-21": false,
+     "KI-22": false,
+     "KI-23": false,
+     "KI-24": false,
+     "KI-25": false,
+     "KI-26": false,
+     "KI-27": false,
+     "KI-28": false,
+     "KI-29": false,
+     "KI-3": false,
+     "KI-30": false,
+     "KI-31": false,
+     "KI-32": false,
+     "KI-33": false,
+     "KI-34": false,
+     "KI-35": false,
+     "KI-36": false,
+     "KI-37": false,
+     "KI-38": false,
+     "KI-4": false,
+     "KI-41": false,
+     "KI-43": false,
+     "KI-44": false,
+     "KI-45": false,
+     "KI-46": false,
+     "KI-47": false,
+     "KI-48": true,
+     "KI-5": false,
+     "KI-6": false,
+     "KI-7": false,
+     "KI-9": false
+    },
+    "upstream": "https://github.com/jivinstev/ModdyTheWishWatch.git",
+    "upstream_branch": "main",
+    "upstream_commit": "a6b276a0ecea14b6875e0f0b9baeee5e64053638"
+   },
+   {
+    "added": [],
+    "adopt": [],
+    "adopt_ticks": {},
+    "cascade": {
+     "decisions": [
+      {
+       "by": "default",
+       "choice": "patch",
+       "file": "arena/core.lock",
+       "id": "8df0a20c087b",
+       "reason": "",
+       "recommended": "patch",
+       "versions": [
+        "26.1.2",
+        "26.2",
+        "26.3"
+       ]
+      },
+      {
+       "by": "default",
+       "choice": "patch",
+       "file": "isle/core.lock",
+       "id": "320bb72b14c4",
+       "reason": "",
+       "recommended": "patch",
+       "versions": [
+        "26.1.2",
+        "26.2",
+        "26.3"
+       ]
+      }
+     ],
+     "range": "neoforge-1.21.8..26.3"
+    },
+    "dep_bumps": [],
+    "dep_kept": [],
+    "dep_ticks": {},
+    "fixes": [],
+    "head": "neoforge-1.21.8",
+    "head_cascade": true,
+    "removed": [],
+    "repo": "jivinstev/Moddy-Worlds",
+    "role": "dependent",
+    "selected": [],
+    "take_authors": true,
+    "take_authors_by": "default (the box was found ticked, as the plan pre-ticks it)",
+    "ticks": {},
+    "upstream": "https://github.com/jivinstev/Moddy-Worlds",
+    "upstream_branch": "main",
+    "upstream_commit": "0d715d09c27dab12886bfa9daa241dc94104ddf4"
+   }
+  ],
+  "frozen_at": "2026-12-12T19:22:24+00:00",
+  "grades": [],
+  "ignored": [],
+  "issue": 465,
+  "owner": {
+   "login": "jivinstev"
+  },
+  "repo": "jivinstev/ModdyTheWishWatch",
+  "schema": 1,
+  "week": "2026-12-12"
+ },
  "host": "vm",
  "pid": 14602,
  "schema": 1,
@@ -1044,7 +1383,7 @@
     "id": "ModdyTheWishWatch@1.21.10:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records c63098d7e7b9",
+    "note": "runs again: ModdyTheWishWatch@1.21.10_freeze+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "ci_record": true,
@@ -1055,7 +1394,7 @@
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.10_gates.log"
     },
     "started": "2026-12-13T01:00:42Z",
-    "status": "ok",
+    "status": "pending",
     "step": "gates",
     "version": "1.21.10"
    },
@@ -1067,22 +1406,23 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
+    "dispatched": "2026-12-13T01:14:05Z",
     "extra": {
      "libraries": []
     },
     "finished": "2026-12-13T01:14:02Z",
-    "fixes": 0,
+    "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:freeze",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 2: $ /usr/local/bin/python3 /home/user/mc-mod-version-upgrade/tools/fork-branches.py freeze --repo /home/user/round/core/build/fork-branches/1.21.10 --target 1.21.10 | fork-branches: freeze: HEAD lacks 2 commit(s) of origin/main: a buildout frozen there would stop at once (exit 19). Bring them in with keep-current first (port-sync.py), or name the authors' branch the port actually follows with --upstream <remote>/<branch>, or record it anyway with --accept-upstream-drift",
+    "note": "runs again: ModdyTheWishWatch@1.21.10_freeze+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.10_freeze.log"
     },
-    "started": "2026-12-13T01:14:02Z",
-    "status": "failed",
+    "started": "2026-12-13T01:14:05Z",
+    "status": "pending",
     "step": "freeze",
     "version": "1.21.10"
    },
@@ -1100,6 +1440,7 @@
     "id": "ModdyTheWishWatch@1.21.10:pr",
     "kind": "tool",
     "lock": false,
+    "note": "runs again: ModdyTheWishWatch@1.21.10_freeze+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {},
     "status": "pending",
@@ -1120,6 +1461,7 @@
     "id": "ModdyTheWishWatch@1.21.10:ci",
     "kind": "tool",
     "lock": false,
+    "note": "runs again: ModdyTheWishWatch@1.21.10_freeze+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {},
     "status": "pending",
@@ -2682,5 +3024,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T01:14:02Z"
+ "updated_at": "2026-12-13T01:15:25Z"
 }
