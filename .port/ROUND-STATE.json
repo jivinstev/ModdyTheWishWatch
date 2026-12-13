@@ -3300,19 +3300,22 @@
     ],
     "dispatched": "2026-12-13T06:36:36Z",
     "extra": {},
-    "finished": "2026-12-13T06:36:33Z",
+    "finished": "2026-12-13T06:47:09Z",
     "fixes": 2,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:pr",
     "kind": "tool",
     "lock": false,
-    "note": "runs again: ModdyTheWishWatch@26.3_pr+fix may have changed the code it gated",
+    "note": "#480 (keep-current/2026-12-12-26.3 -> neoforge-26.3)",
     "phase": "overhead",
     "result": {
-     "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_pr.log"
+     "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_pr.log",
+     "pr": 480,
+     "sha": "ddc79174d3201ce21cf91aeebaecb8d09048ccd3",
+     "work": "keep-current/2026-12-12-26.3"
     },
-    "started": "2026-12-13T06:36:36Z",
-    "status": "pending",
+    "started": "2026-12-13T06:47:04Z",
+    "status": "ok",
     "step": "pr",
     "version": "26.3"
    },
@@ -3443,5 +3446,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T06:47:02Z"
+ "updated_at": "2026-12-13T06:47:09Z"
 }
