@@ -17,7 +17,7 @@ class SupportedModelsTest {
     @Test
     void theTableIsExactlyTheSupportedList() {
         assertEquals(List.of("haiku-5.5", "muse-ember-1.0"), SupportedModels.ids(SupportedModels.Role.CHEAP));
-        assertEquals(List.of("opus-5.5", "muse-spark-1.2", "muse-spark-1.2-contributor", "muse-wonder-1.0"),
+        assertEquals(List.of("opus-5.5", "muse-spark-1.2", "muse-wonder-1.0"),
                 SupportedModels.ids(SupportedModels.Role.MAIN));
     }
 
@@ -37,7 +37,7 @@ class SupportedModelsTest {
                 SettingsCatalog.find(SettingsCatalog.CHEAP_MODEL).orElseThrow().choices());
         assertEquals(SupportedModels.ids(SupportedModels.Role.CHEAP), ServerConfigRules.CHEAP_MODELS);
         assertEquals(List.of("opus-5.5"), ServerConfigRules.MAIN_MODELS.get("claude"));
-        assertEquals(List.of("muse-spark-1.2", "muse-spark-1.2-contributor", "muse-wonder-1.0"),
+        assertEquals(List.of("muse-spark-1.2", "muse-wonder-1.0"),
                 ServerConfigRules.MAIN_MODELS.get("muse"));
     }
 

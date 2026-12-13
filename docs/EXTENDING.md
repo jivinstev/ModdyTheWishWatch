@@ -759,11 +759,11 @@ with no arguments lists each setting, its value and who sets it.
 | Key | What it is | Default | A player may pick |
 |---|---|---|---|
 | `magician.enabled` | Magician mode, the optional AI tier. Off: the Apprentice and the Builder only; no AI program is started and no model is called. Turns **on** only for picks that passed the Magician check (below); changing a pick turns it off again | `off` | `on`, `off` |
-| `magician.model` | the wish model (grants the wish, effort low) | not chosen | `opus-5.5`, `muse-spark-1.2`, `muse-spark-1.2-contributor`, `muse-wonder-1.0` |
+| `magician.model` | the wish model (grants the wish, effort low) | not chosen | `opus-5.5`, `muse-spark-1.2`, `muse-wonder-1.0` (`muse-spark-1.2-contributor` is retired: Meta removed it on 2026-12-16; a saved pick of it keeps the Magician off until you pick again, it is never moved) |
 | `magician.mode` | how the wish model is paid for | not chosen | `subscription`, `api` |
 | `magician.cheapModel` | the helper model (safety graders, routing, lookups) | not chosen | `haiku-5.5`, `muse-ember-1.0` |
 | `magician.cheapMode` | how the helper model is paid for | not chosen | `subscription`, `api` |
-| `magician.fallback` | what grants wishes when the wish model is out of quota, rate-limited, or its sign-in or key fails: an ordered, comma-separated list of `model:mode` (below) | `none` | `none`, or any list of `opus-5.5`, `muse-spark-1.2`, `muse-spark-1.2-contributor`, `muse-wonder-1.0` each with `:subscription` or `:api` |
+| `magician.fallback` | what grants wishes when the wish model is out of quota, rate-limited, or its sign-in or key fails: an ordered, comma-separated list of `model:mode` (below) | `none` | `none`, or any list of `opus-5.5`, `muse-spark-1.2`, `muse-wonder-1.0` each with `:subscription` or `:api` |
 | `magician.cheapFallback` | the same for the helper model | `none` | `none`, or a list of `haiku-5.5`, `muse-ember-1.0` each with `:subscription` or `:api` |
 | `agent.model` | the model that grants wishes, when no `magician.model` is picked | the mod's own choice | `opus`, `default` |
 | `agent.effort` | how hard the model thinks | low | nothing (an override only) |
@@ -797,7 +797,7 @@ mode, on `MUSE_API_KEY` sent on its standard input. Wonder through your own key 
 `magician.fallback`, in order, is a chain; so is the helper model's pick and then `magician.cheapFallback`. Set it in
 the Magician setup (**If the wish model runs out** / **If the helper model runs out**: each model and way to pay is a
 tile, a paid one shows its price before you pick it, and the order you pick them is the order they are tried) or with
-`/moddy setting magician.fallback muse-spark-1.2-contributor:api,opus-5.5:api`.
+`/moddy setting magician.fallback muse-spark-1.2:api,opus-5.5:api`.
 
 - **What moves to the next entry**: the quota or window spent (a Muse Code 5-hour or weekly window, a Claude usage
   limit, no credit), a rate limit, a sign-in or key that is missing or refused, no active subscription, a plan that
@@ -810,9 +810,10 @@ tile, a paid one shows its price before you pick it, and the order you pick them
 - **Never mid-wish**: the choice is made when a wish worker starts. A worker whose window runs out mid-wish ends; the
   wish it held goes back to the queue and the next worker, on the next entry, grants it.
 - **You are told**, in chat: *"Moddy switched models: your Muse Code window is spent until 18:00, so wishes now use
-  Muse Spark 1.2 Contributor with your API key (MUSE_API_KEY), $0.10 in / $0.20 out per million tokens."*, and
-  *"Moddy is back on Muse Wonder 1.0 on your Muse Code sign-in."* when it comes back. With every entry spent, wishes
-  wait and you are told why.
+  Muse Spark 1.2 with your API key (MUSE_API_KEY), $1.25 in / $4.25 out per million tokens."*, and
+  *"Moddy is back on Muse Wonder 1.0 on your Muse Code sign-in."* when it comes back. With every entry spent, Moddy has
+  no wish model until the soonest one comes back: typed wishes go to the Apprentice, which answers with its ready-made
+  makes, and you are told so.
 - **The helper calls** (safety grading, routing, lookups) run the Muse entries of their chain the same way (so a
   helper on your Muse Code subscription falls to your key when the window is spent); their last step is still the
   job's pinned Haiku. Helper switches are logged, not said in chat.
@@ -848,7 +849,7 @@ and restarts. A single-player game never creates it.
     mode = "api"             # "api" (a key from the environment) or "subscription" (Muse only)
     model = "opus-5.5"       # the main model
     cheapModel = "haiku-5.5" # graders, routing and lookups
-    fallback = "none"        # e.g. "muse-spark-1.2-contributor:api,opus-5.5:api": tried in turn when the model runs out
+    fallback = "none"        # e.g. "muse-spark-1.2:api,opus-5.5:api": tried in turn when the model runs out
     cheapFallback = "none"   # e.g. "muse-ember-1.0:api"
 
 [helpers]                    # each helper job's route; "default": the cheap model's pick and fallbacks, unchanged
@@ -866,7 +867,7 @@ and restarts. A single-player game never creates it.
 | `magician.enabled` | `false` | `true`, `false` |
 | `magician.provider` | `"claude"` | `claude`, `muse` |
 | `magician.mode` | `"api"` | `api`, `subscription` (Muse only) |
-| `magician.model` | `"opus-5.5"` | claude: `opus-5.5`; muse: `muse-spark-1.2`, `muse-spark-1.2-contributor`, `muse-wonder-1.0` |
+| `magician.model` | `"opus-5.5"` | claude: `opus-5.5`; muse: `muse-spark-1.2`, `muse-wonder-1.0` |
 | `magician.cheapModel` | `"haiku-5.5"` | `haiku-5.5`, `muse-ember-1.0` |
 | `magician.fallback` | `"none"` | `none`, or a comma-separated list of main `model:mode` (the fallback chain above); a Claude `:subscription` entry is refused on a server, and an `:api` entry needs its key in the environment |
 | `magician.cheapFallback` | `"none"` | `none`, or a list of cheap `model:mode` |
