@@ -1070,7 +1070,10 @@
       "severity": "S1",
       "source": "review",
       "status": {
-        "1.21.11": "open"
+        "1.21.11": "fixed@08ce15be",
+        "26.1.2": "fixed@08ce15be",
+        "26.2": "fixed@08ce15be",
+        "26.3": "fixed@08ce15be"
       },
       "title": "1.21.11: corpus/apprentice/content-index.json carries 1.21.10's creature facts (no camel_husk, nautilus, parched, zombie_nautilus), so ContentIndexGameTest fails the full tier"
     },
@@ -1094,6 +1097,50 @@
         "1.21.11": "fixed@08ce15be"
       },
       "title": "content-index snapshot's mobs section is 1.21.10's on 1.21.11 (lacks camel_husk, nautilus, parched, zombie_nautilus; zombie_horse not hostile)"
+    },
+    {
+      "files": [
+        "build.gradle"
+      ],
+      "id": "KI-50",
+      "lowest": "1.21.8",
+      "notes": "found by the round at 1.21.8 (review)",
+      "override": null,
+      "rubric": {
+        "failure": "cosmetic",
+        "reach": "latent",
+        "visibility": "invisible",
+        "workaround": true
+      },
+      "severity": "S4",
+      "source": "review",
+      "status": {
+        "1.21.8": "open"
+      },
+      "title": "build.gradle: refreshingContentIndex() and its task sit between the deployToMods guards' comment (990-996) and tasks.register('deployToMods') (1024), orphaning that comment"
+    },
+    {
+      "files": [
+        ".port/GENERATED.json",
+        "src/main/resources/precompiled/manifest.json",
+        "src/main/resources/precompiled/ready-mades.json.gz"
+      ],
+      "id": "KI-51",
+      "lowest": "1.21.10",
+      "notes": "found by the round at 1.21.10 (decisions)",
+      "override": null,
+      "rubric": {
+        "failure": "build",
+        "reach": "normal",
+        "visibility": "always",
+        "workaround": true
+      },
+      "severity": "S1",
+      "source": "review",
+      "status": {
+        "1.21.10": "open"
+      },
+      "title": "The version branches' precompiled ready-made store (src/main/resources/precompiled/manifest.json, ready-mades.json.gz) is not declared in .port/GENERATED.json, so a cascade never regenerates it: every version above the head keeps its old store (164 entries) while the head's templates now give 166, and PrecompiledFingerprintTest fails Gate A until a fixer runs tools/precompile-ready-mades.sh on that version"
     }
   ],
   "schema": 1
