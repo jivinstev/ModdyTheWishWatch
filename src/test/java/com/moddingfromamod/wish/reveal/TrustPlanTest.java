@@ -93,4 +93,18 @@ class TrustPlanTest {
         assertTrue(TrustPlan.hearts(0) && TrustPlan.hearts(1));
         assertFalse(TrustPlan.hearts(2), "six wolves with five hearts each is a fountain");
     }
+
+    @Test
+    void aCreatureJoiningARunStartsOnATickTheCueHasNotSteppedYet() {
+        int first = TrustPlan.startAt(-1, -TrustPlan.QUEUE_GAP);
+        assertEquals(0, first, "the first creature of a new cue starts on its first step");
+        assertEquals(TrustPlan.QUEUE_GAP, TrustPlan.startAt(-1, first), "the next one a gap later");
+        assertEquals(TrustPlan.QUEUE_GAP, TrustPlan.startAt(3, first), "a gap after the one before, while that is ahead");
+        // a creature that joins a cue already 20 ticks in: its first step (which sizes it) must be one the cue takes,
+        // or it is never sized and its first move throws (a crashed server tick)
+        assertEquals(21, TrustPlan.startAt(20, first), "joined after the cue stepped tick 20: it starts on tick 21");
+        for (int stepped = -1; stepped < 200; stepped++) {
+            assertTrue(TrustPlan.startAt(stepped, first) > stepped, "never a tick already stepped: " + stepped);
+        }
+    }
 }
