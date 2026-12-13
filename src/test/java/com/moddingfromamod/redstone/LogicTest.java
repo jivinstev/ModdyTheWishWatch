@@ -22,10 +22,10 @@ class LogicTest {
 
     @Test
     void onlyTheNamedPlayerOpensIt() {
-        Logic.Rule r = rule("player_near", List.of("Ezra"), null, 0, null, 0, 0);
+        Logic.Rule r = rule("player_near", List.of("Alex"), null, 0, null, 0, 0);
         Logic.Memory m = new Logic.Memory();
         assertFalse(Logic.step(r, new Logic.Seen(Set.of("Sister"), Set.of(), 0, List.of(), false, 0, 1), m));
-        assertTrue(Logic.step(r, new Logic.Seen(Set.of("Sister", "ezra"), Set.of(), 0, List.of(), false, 0, 2), m));
+        assertTrue(Logic.step(r, new Logic.Seen(Set.of("Sister", "alex"), Set.of(), 0, List.of(), false, 0, 2), m));
         assertFalse(Logic.step(r, seen(3), m));
     }
 
@@ -33,7 +33,7 @@ class LogicTest {
     void monstersButNotCowsOrPlayers() {
         Logic.Rule r = rule("mob_near", List.of("monster"), null, 0, null, 0, 0);
         Logic.Memory m = new Logic.Memory();
-        assertFalse(Logic.step(r, new Logic.Seen(Set.of("Ezra"), Set.of("minecraft:cow"), 0, List.of(), false, 0, 1), m));
+        assertFalse(Logic.step(r, new Logic.Seen(Set.of("Alex"), Set.of("minecraft:cow"), 0, List.of(), false, 0, 1), m));
         assertTrue(Logic.step(r, new Logic.Seen(Set.of(), Set.of("minecraft:zombie"), 0, List.of(), false, 0, 2), m));
         Logic.Rule creeper = rule("mob_near", List.of("creeper"), null, 0, null, 0, 0);
         assertFalse(Logic.step(creeper, new Logic.Seen(Set.of(), Set.of("minecraft:zombie"), 0, List.of(), false, 0, 3), m));

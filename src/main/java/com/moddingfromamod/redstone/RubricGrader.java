@@ -668,8 +668,8 @@ public final class RubricGrader {
                 continue;
             }
             String was = e.getValue()[0], now = e.getValue()[1];
-            // fire from a cannon of fire charges is the cannon working, however far it lands (owner, 2026-11-26: "it
-            // did the right thing ... the cannon distance should make this reasonably safe")
+            // fire from a cannon of fire charges is the cannon working, however far it lands: its range keeps the fire
+            // away from what fired it
             if (now.startsWith("minecraft:fire") && fireCannons) {
                 continue;
             }
