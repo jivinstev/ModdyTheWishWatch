@@ -20,7 +20,7 @@ public final class PickupGatedTools {
 
     /** The tools that only look. Everything not here waits for the pickup verdicts. */
     public static final Set<String> READ_ONLY = Set.of(
-            "await_wish", "look_around", "find_content", "find_ready_made", "describe_ready_made",
+            "await_wish", "look_around", "find_content", "mod_facts", "find_ready_made", "describe_ready_made",
             "cbscript_help",
             "list_creatures", "list_builds", "list_items", "list_paintings", "list_events",
             "list_templates", "list_wishes", "list_datapacks",

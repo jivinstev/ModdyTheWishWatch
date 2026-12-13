@@ -168,7 +168,13 @@ public final class VanillaWishClientTest {
                         ground(mc);
                         hold(mc);
                         if (ticks > ClientHarness.INGAME_SETTLE + 60) {
-                            shotEmpty = grab(mc, "0-empty");
+                            // taken once the world has finished drawing it (ClientHarness.settledStage), never
+                            // on a tick count alone: a fixed wait photographed far ground still arriving (#171,
+                            // and vanillastage on 1.21.11 and 26.1.2)
+                            shotEmpty = ClientHarness.settledStage(mc, SIG, ticks, () -> grab(mc, "0-empty"));
+                            if (shotEmpty == null) {
+                                return;
+                            }
                             // 🔴 REFUSE A DARK BASELINE. The stage is laid and the sky pinned
                             // through `server.execute`, and the client then has to be SENT the
                             // chunks — so a baseline taken on a tick count can be a picture of

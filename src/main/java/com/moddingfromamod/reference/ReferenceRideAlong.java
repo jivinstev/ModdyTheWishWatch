@@ -59,8 +59,16 @@ public final class ReferenceRideAlong {
     static Optional<String> decide(String wishId, String wish,
                                    Function<String, Optional<CharacterResolver.Resolved>> resolve,
                                    BiFunction<String, SubjectKind, ReferenceSpec> look) {
+        return decide(wishId, wish, resolve, look, name -> false);
+    }
+
+    /** @param modMob an installed mod adds a creature by this name: the agent summons that, so no reference */
+    static Optional<String> decide(String wishId, String wish,
+                                   Function<String, Optional<CharacterResolver.Resolved>> resolve,
+                                   BiFunction<String, SubjectKind, ReferenceSpec> look,
+                                   java.util.function.Predicate<String> modMob) {
         var r = resolve.apply(wish);
-        if (r.isEmpty() || r.get().kind() != SubjectKind.CHARACTER) {
+        if (r.isEmpty() || r.get().kind() != SubjectKind.CHARACTER || modMob.test(r.get().name())) {
             return Optional.empty();
         }
         ReferenceSpec spec = look.apply(r.get().name(), r.get().kind());
@@ -80,7 +88,7 @@ public final class ReferenceRideAlong {
         Thread t = new Thread(() -> {
             try {
                 decide(wishId, wish, CharacterResolver::resolveSubject,
-                        (name, kind) -> ReferenceResearcher.lookUp(name, WAIT_SECONDS, kind))
+                        (name, kind) -> ReferenceResearcher.lookUp(name, WAIT_SECONDS, kind), WishBriefs::modMob)
                         .ifPresent(n -> deliver.accept(wishId, n));
             } catch (RuntimeException e) {
                 // A reference that never arrives costs nothing: the agent can still look it up.

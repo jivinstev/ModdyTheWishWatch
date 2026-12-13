@@ -1,0 +1,13 @@
+[
+ {
+  "dependent": "jivinstev/Moddy-Worlds",
+  "dependent_commit": "a65ab02040c826afd9b6a7a48f6a9e413c1a11fc",
+  "gates_commit": "a65ab02",
+  "gate_c": "PASS",
+  "library": "com.moddingfromamod:moddingfromamod",
+  "library_tag": "moddingfromamod-1.0.26-mc26.1.2",
+  "library_commit": "4b81bab2fc0ba37ad36ba4dcdaacc1148fac9ed3",
+  "jar_sha256": "f9a39af5f91e2c3c6f185721b8ec9cb927e951ba01cb6b50e2c98c0e86a8c3ae",
+  "recorded": "2026-12-06"
+ }
+]

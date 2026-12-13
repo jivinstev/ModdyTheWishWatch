@@ -103,7 +103,37 @@ public final class BuilderMake {
         return wishId == null ? null : AIMED.get(wishId);
     }
 
-    public static volatile long riseMillis = com.moddingfromamod.wish.reveal.FanfareTiming.FULL_RISE * 50L;
+    /**
+     * The players whose makes skip the pillar's rise (a test that is not about the look). Every other make stands its
+     * pillar for {@link com.moddingfromamod.wish.reveal.FanfareTiming#makeRiseMillis} first: about 1 s for the
+     * Apprentice's quick snap, the classic three beats with the kill switch. PER PLAYER, never a global: this was one
+     * process-wide number that each test saved, set to 0 and put back; two tests that overlapped restored each
+     * other's 0, the rise stayed off for the rest of the run, and every later reveal test waited out its timeout.
+     * A GameTest registers its own players through {@code testing/NoRiseForTest}, which takes them out again when the
+     * test ends.
+     */
+    private static final Set<UUID> NO_RISE = ConcurrentHashMap.newKeySet();
+
+    /** This player's makes skip the pillar's rise, until {@link #riseAgainForTest}. */
+    public static void noRiseForTest(UUID player) {
+        NO_RISE.add(player);
+    }
+
+    /** This player's makes stand the pillar's rise again (the default). */
+    public static void riseAgainForTest(UUID player) {
+        NO_RISE.remove(player);
+    }
+
+    /** Does this player's make skip the rise? (A test's failure message names it.) */
+    public static boolean skipsRise(UUID player) {
+        return NO_RISE.contains(player);
+    }
+
+    /** The rise before this player's make, in ms: 0 when he is registered to skip it, else the pillar's own. */
+    public static long riseMillisFor(UUID player) {
+        return NO_RISE.contains(player) ? 0
+                : com.moddingfromamod.wish.reveal.FanfareTiming.makeRiseMillis(com.moddingfromamod.wish.reveal.PillarLook.evolved());
+    }
 
     /**
      * What happened. {@code calls} is each tool called, in order, with {@code !} after a refused one;
@@ -233,6 +263,33 @@ public final class BuilderMake {
      */
     public static CompletableFuture<Result> make(ServerPlayer player, BuilderSpec spec, BuilderAllowlist allow,
                                                  String editOf, boolean apprentice) {
+        if (BuilderInWorld.is(spec)) {
+            // #452: the creature already here is the one nearest him of the kind he picked, found now, by its own id;
+            // another player's is never his to change (modify_mob refuses it too)
+            String refused = null;
+            net.minecraft.world.entity.LivingEntity e = spec.opt(BuilderInWorld.UUID).isEmpty()
+                    ? GoToServer.nearestOfKind(player, BuilderGoTo.nearby(spec.from())) : null;
+            if (spec.opt(BuilderInWorld.UUID).isEmpty()) {
+                if (e == null) {
+                    refused = "That creature isn't near you now.";
+                } else {
+                    spec = spec.withOpt(BuilderInWorld.UUID, e.getUUID().toString());
+                }
+            } else {
+                try {
+                    e = player.level().getEntity(java.util.UUID.fromString(spec.opt(BuilderInWorld.UUID)))
+                            instanceof net.minecraft.world.entity.LivingEntity l ? l : null;
+                } catch (IllegalArgumentException notAUuid) {
+                    e = null;
+                }
+            }
+            if (refused == null && e != null && com.moddingfromamod.mob.Whose.of(e, player.getUUID())) {
+                refused = com.moddingfromamod.mob.Whose.said(GoToServer.kindName(e).toLowerCase(java.util.Locale.ROOT));
+            }
+            if (refused != null) {
+                return done(Outcome.REFUSED, null, "", refused);
+            }
+        }
         String text = textOf(spec);
         // THE WORLD'S VIEW FIRST (#14): a make this world hides or keeps locked is said in its words and made nowhere,
         // charged nothing; one it limits is fitted (BuilderAllowlist.capped with the limits, the one fitting path) and
@@ -632,7 +689,7 @@ public final class BuilderMake {
                         }
                         if (spec.kind() == BuilderSpec.Kind.RULE) {
                             // a rule is a lamp in his Wish Bag: use it to switch the rule off and on (#203 step 4)
-                            com.moddingfromamod.wish.RuleSwitch.pin(server, who, madeId, BuilderLowering.label(spec));
+                            com.moddingfromamod.wish.RuleSwitch.pin(server, who, madeId, ruleLabel(spec));
                         }
                     }
                     ASKED.remove(madeId);
@@ -748,7 +805,7 @@ public final class BuilderMake {
         // so no pillar, and a picture aimed at a lake was built on its bed), the sparkles' focus there, and its own
         // bar. The pillar (WishOrbs) follows from the anchor; the reveal (Reveals) from the making tools, as for any wish.
         ServerPlayer wisher = server.getPlayerList().getPlayer(who);
-        final long rise = wisher == null ? 0 : riseMillis;
+        final long rise = wisher == null ? 0 : riseMillisFor(who);
         if (wisher != null) {
             net.minecraft.core.BlockPos aim = com.moddingfromamod.wish.WishAimer.lockAtWishTime(wisher, run, wish.shortId());
             WishProgress.defaultAnchor(wisher, aim);
@@ -762,8 +819,8 @@ public final class BuilderMake {
         // the whole make runs LOCAL ONLY (marshal/LocalOnly): any model or web call asked on this thread is refused
         // and recorded. A Builder, Apprentice, re-wish or free-change make never calls either.
         Thread t = new Thread(() -> com.moddingfromamod.marshal.LocalOnly.during(() -> {
-            // The pillar's rise before anything is made: a served wish's three beats (FanfareTiming.FULL_RISE), so the
-            // wish is SEEN being granted where it will appear instead of the thing popping into being.
+            // The pillar's rise before anything is made (FanfareTiming.makeRiseMillis: the Apprentice's quick snap, or the classic three
+            // beats), so the wish is SEEN being granted where it will appear instead of the thing popping into being.
             if (rise > 0) {
                 try {
                     Thread.sleep(rise);
@@ -877,7 +934,8 @@ public final class BuilderMake {
                 FreeEdit.stood(who, wishId, thing);
             }
         } else if (apprentice) {
-            if (ok && !Catalogue.prefix(spec.from()).equals("mob") && !BuilderSupplies.is(spec)) {   //: nothing kept to change
+            if (ok && !BuilderLowering.inWorld(spec) && !BuilderSupplies.is(spec)
+                    && spec.kind() != BuilderSpec.Kind.GO_TO) {   //: nothing kept to change
                 FreeEdit.stood(who, wishId, thing);
             } else {
                 FreeEdit.failed(who, wishId);
@@ -894,6 +952,32 @@ public final class BuilderMake {
      * Does a new make of this kind go in his Wish Bag as a wish to use again? Everything kept, and a picture too (#203):
      * no world keeps one, but it is made again where he aims. A rule goes in as an on/off wish of its own.
      */
+    /**
+     * The words a rule's lamp reads: his name for it, else what it does ("Bounce up high when I jump"), never the
+     * Builder's "new rule", which every rule would share.
+     */
+    static String ruleLabel(BuilderSpec spec) {
+        if (!spec.name().isEmpty()) {
+            return spec.name();
+        }
+        String does = RuleEffects.describe(spec.opt("when"), spec.opt("does"), spec.opt("who"));
+        return does.isEmpty() ? BuilderLowering.label(spec) : does;
+    }
+
+    /**
+     * The words the rule {@code ruleId} that the Builder made for {@code who} reads ({@link #ruleLabel}), or blank when
+     * the Builder made no such rule. A lamp from before rules were described reads "new rule"; this is its own words.
+     */
+    public static String ruleLabelOf(UUID who, String ruleId) {
+        try {
+            BuilderSpecStore.Made kept = who == null || ruleId == null ? null : BuilderSpecStore.get(who.toString(), ruleId);
+            BuilderSpec spec = kept == null ? null : kept.read();
+            return spec == null || spec.kind() != BuilderSpec.Kind.RULE ? "" : ruleLabel(spec);
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
     static boolean pinsToBag(BuilderSpec spec) {
         return keepable(spec) || spec.kind() == BuilderSpec.Kind.PICTURE;
     }
@@ -901,7 +985,7 @@ public final class BuilderMake {
     static boolean keepable(BuilderSpec spec) {
         return switch (spec.kind()) {
             case CREATURE, RIDE, ITEM, MACHINE, MAGIC_BLOCK, BUILDING, EVENT ->
-                    !Catalogue.prefix(spec.from()).equals("mob") && !BuilderSupplies.is(spec);
+                    !BuilderLowering.inWorld(spec) && !BuilderSupplies.is(spec);
             default -> false;
         };
     }
@@ -961,7 +1045,8 @@ public final class BuilderMake {
      * written.
      */
     private static void keep(UUID who, String id, String ref, BuilderSpec spec, UUID wishId) {
-        if (Catalogue.prefix(spec.from()).equals("mob") || BuilderSupplies.is(spec)) {   //: supplies are used up
+        if (BuilderLowering.inWorld(spec) || BuilderSupplies.is(spec)
+                || spec.kind() == BuilderSpec.Kind.GO_TO) {   //: supplies are used up; a trip is not a thing
             return;
         }
         try {

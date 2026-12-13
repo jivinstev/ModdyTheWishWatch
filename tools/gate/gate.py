@@ -119,6 +119,11 @@ def main(argv=None) -> int:
     se.add_argument("--map", help="the coverage map (map.json.gz); absent, the whole tier")
     se.add_argument("--out", help="the selection, JSON")
     se.add_argument("--classes-out", help="the classes for --classes-file (empty: the whole tier)")
+    se.add_argument("--tested", help="the commit the run tests (a pull request's merge with main): recorded, so the "
+                                     "next run of the same pull request can pick only what changed since")
+    se.add_argument("--since", help="the pull request's last run's selection.json: with --tested, pick only what "
+                                    "changed since the merge it tested, plus what it left red")
+    se.add_argument("--since-job", help="that run's job.json (its verdict and its red tests)")
 
     bt = sub.add_parser("backtest", help="the selection over past pull requests")
     bt.add_argument("--prs", required=True, help="JSON: [{n, title, base, head}]")

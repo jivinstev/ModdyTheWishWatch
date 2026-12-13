@@ -281,7 +281,7 @@ public final class BuilderNames {
             case ITEM -> item(spec);
             case MAGIC_BLOCK -> block(spec);
             case MACHINE -> machine(spec, presets);
-            case EVENT, RULE, SUPPLIES -> List.of();   //: supplies are what they are ("16 oak logs")
+            case EVENT, RULE, SUPPLIES, GO_TO -> List.of();   //: supplies are what they are ("16 oak logs")
         };
         Set<String> out = new LinkedHashSet<>();
         for (String r : raw) {

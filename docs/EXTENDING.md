@@ -90,7 +90,7 @@ make, and never combines its facts into one figure. A world that wants a rating 
 test world below does, with a toy formula of its own).
 
 - **`kind`**: `creature`, `ride`, `item`, `machine`, `magic_block`, `building`, `picture`, `event`, `rule`,
-  `supplies` (the Builder's kinds), or `other` (a command or datapack the core cannot place).
+  `supplies`, `go_to` (the Builder's kinds), or `other` (a command or datapack the core cannot place).
 - **`tags`**, a closed vocabulary (`MakeFacts.TAGS`), every one derived from fields the entries already carry (a
   creature's powers and temperament, an item effect's `applies_to` and parameters in the item catalogue, a creature
   ability's parameters in the effects catalogue, an event's motion and what it leaves, the kind). Nothing is hand-rated,
@@ -107,6 +107,9 @@ test world below does, with a toy formula of its own).
   - `harmless`: none of `fights`, `hostile`, `boss`, `changes_blocks`, `summons`, `world_rule`;
   - `vehicle`: a creature that is a vehicle (a car, a boat, a plane: its life is the vehicle's). It never fights,
     whatever else it carries, so a world can leave vehicles out of a fight.
+  - `travels`: takes him off his own base (a Go-to trip to a place found by search, or to a dimension);
+  - `other_dimension`: takes him to another dimension.
+  - `visits_player`: takes him to another player.
 - **`numbers`**, measured, in real game units, the unit in the name (`MakeFacts.NUMBERS`). Read one with
   `facts.number(name)`, an `OptionalDouble`: a number is there only where the make really carries it, and **absent
   means not known, never 0**. The names are a stable vocabulary: additive only, never renamed or given another unit
@@ -245,8 +248,9 @@ monsters and champions, a quest world's guardian. `WorldWishes` is an API a worl
 A world-wished body carries the tags `moddy_world_wished` and `moddy_world_wished:<moduleId>`. Read it with
 `Wished.isWorldWished(entity)` / `Wished.worldOwnerOf(entity)`. It is **never** `Wished.isWished`, even a design's rig
 carrier: a world's monster is not spared, fitted to a player's limits or given a creature's role. Each player's own
-pillars are drawn in their own colour (`WishOrbs.paletteOf(player)`: the lowest free slot of eight when they join,
-given back when they leave and all let go when the server stops; slot 0 is the pillar as it always was). A world wish
+pillars are drawn in their own colour (`WishOrbs.paletteOf(player)`: the lowest free slot of seven when they join (cyan, violet, lime, gold, pink, orange, blue; no player is white, and
+none is the world's crimson), given back when they leave and all let go when the server stops; slot 0 is the pillar
+as it always was). A world wish
 persists nothing of its own (the body is a plain entity of its world; a design is a Builder make, recorded as one), so
 it publishes no provenance of its own.
 
@@ -301,6 +305,12 @@ charge is told, and decided by the world alone: the core rates nothing and compa
 the limits the world gave.
 
 - **Default (nothing registered):** every make is allowed and nothing is fitted: the game exactly as before.
+- **The world's rules come first** (`world/RuleMakes`): before any `WorldMakes` is asked, a make whose tags say it does
+  something the world's rules file denies is hidden, everywhere a make is offered or started: `world_rule` where a
+  rule for the whole world is denied, `travels` where a wish must stay on his own base, `other_dimension` where other
+  dimensions are, `visits_player` where its `player_reach` is not open (a world that says nothing is open, unless it
+  keeps a wish on his own base). So a world never lists the kinds it leaves out: it states its rules. Your `WorldMakes` can lock or
+  fit what the rules leave, never bring back what they hide.
 - **Which one is asked:** the running world module's own, when `WorldModule.makes()` returns one, else the first
   registered `WorldMakes`, else the default (as with `WishCharge`).
 - **The answer** is a `MakeView` (a record, so a later answer is a new state or field, never a new signature):
@@ -553,7 +563,7 @@ itself implements `com.moddingfromamod.world.WorldModule`.
 - **The module's methods** (`start`, `stop`, `onLogin`, `onLogout`, `onTick`, `keepTicking`, `helpLines`, `fallbackRules`, `charge`, `makes`) are all
   called on the server thread, by one set of handlers in the core, so a module is a plain object a GameTest can
   drive. `start` returns the world's `Bases` (where each player's home is) or `null`; `helpLines(player)` adds
-  lines after 💡 Help & links and after the respawn-loop rescue offer.
+  lines after 💡 Help & links and after the line that says Moddy saved him from a respawn loop.
 - **A server's upkeep on `Bases`** (all optional defaults): `reserveService(id)`, `readyService(id)` and
   `holdService(id)` give a server's own monitoring player a base of its own, put back to bare before each wish it
   makes and kept loaded while it runs; `rest(owner, now)` retires one orphaned base for an operator. A world that does
@@ -708,7 +718,7 @@ Three kinds of server, and how each is set up with what exists (there is no sett
 
 ### A world's Builder, and its Browse switch
 *`com.moddingfromamod.wishbuilder.BuilderSettings`*, read from the same manifest's `crafters.builder` block (absent: the
-Builder on, with the reviewed menu). Its keys are `enabled`, `ruleScope`, `kinds`, `temperaments`, `maxCount`,
+Builder on, with the reviewed menu). Its keys are `enabled`, `kinds`, `temperaments`, `maxCount`,
 `supplies`, `ids`, `apprenticeLayer` and **`browse`**:
 
 - `browse` (default `true`): the watch shows the Builder as one tile, **✦ Browse Moddy's Parts**, and an Apprentice
@@ -758,6 +768,8 @@ with no arguments lists each setting, its value and who sets it.
 | `agent.model` | the model that grants wishes, when no `magician.model` is picked | the mod's own choice | `opus`, `default` |
 | `agent.effort` | how hard the model thinks | low | nothing (an override only) |
 | `hotbar.throw` | throwing a held wish (#203 step 4): a use in the air throws it (a snowball wearing the wish's picture) and it is made where it lands, through the same aim rules as a look; a use on a block makes it at that face, as a spawn egg does. A throw that never lands is lost and a library stack gets its use back. On by default since it was measured on Java and a Bedrock phone; a dedicated server turns it off with `-Dmoddingfromamod.hotbar.throw=off` | `on` | `on`, `off` |
+| `reveal.travelRing` | the Go somewhere ring (`wish/reveal/TravelRing`): every trip Moddy takes him on rides it (a wish's `take_me_to`, a taught `wishvisit` button, "take me to my wish" and "take me back", the Go Home item; a pearl, a portal, an operator's `/tp` or Moddy's automatic save from a death loop never does). A wish's own trip folds its pillar into a ring that drops over him, a ready-made Go somewhere (a watch button, a saved or served wish) included; any other trip's ring forms over him, in his colour; he is gone, and at the landing a ring drops and he is standing in it, each end whole by itself (another dimension included). The teleport waits under a second for it, longer only while an unloaded landing loads (at most 5 s), and an unsafe landing moves him to the nearest safe spot or not at all. Off: every one of those trips teleports him at once, as before. A dedicated server turns it off with `-Dmoddingfromamod.reveal.travelRing=off` | `on` | `on`, `off` |
+| `reveal.pillar` | the wish pillar: `evolved` shows who is wishing by shape and pace (the Apprentice's quick snap, the Magician's slow glyph column), a white commit flash and a handoff by kind (a creature: the pillar's shards orbit and close in, and a Moddy creature's own parts orbit with them and lock on one by one, then its name shows as a title and it comes to life; a vanilla mob appears at the lock, an item pops and spins, a small build rises as a wave over its blueprint, an event bolts to where it begins and builds up there, as wide and tall as the event itself, before it is let out), and a fizzle for a failed wish; `classic` draws the pillar and reveals as they were (the kill switch). An event staged with no pillar up builds up where it begins too, unless the pillar is `classic`. A dedicated server can also set `-Dmoddingfromamod.reveal.pillar=classic` | `evolved` | `evolved`, `classic` |
 | `safety.mode` | the child-safety layer | on | nothing: it has no off switch anywhere a player or a file reaches |
 | `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character` | which provider each helper job may call and how it is paid (below) | the helper model's pick and its fallbacks | nothing: an override or the server's file only, and only to narrow or reorder the helper chain |
 

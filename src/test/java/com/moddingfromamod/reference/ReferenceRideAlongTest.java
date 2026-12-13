@@ -1,5 +1,6 @@
 package com.moddingfromamod.reference;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -31,6 +32,19 @@ class ReferenceRideAlongTest {
         assertTrue(n.startsWith("REFERENCE FOR THIS WISH: Sparkit"), n);
         assertTrue(n.contains("even if what you build is your own stand-in"), n);
         assertTrue(n.contains("yellow"), n);
+    }
+
+    @Test
+    @DisplayName("no note for a character an installed mod adds as a creature: the agent summons the mod's own")
+    void aModsOwnCreatureGetsNoReference() {
+        var looked = new java.util.concurrent.atomic.AtomicInteger();
+        assertFalse(ReferenceRideAlong.decide("w3", "summon Sparkit",
+                w -> Optional.of(new CharacterResolver.Resolved("Sparkit", SubjectKind.CHARACTER)),
+                (name, kind) -> {
+                    looked.incrementAndGet();
+                    return SPARKIT;
+                }, "Sparkit"::equals).isPresent());
+        assertEquals(0, looked.get(), "not looked up");
     }
 
     @Test

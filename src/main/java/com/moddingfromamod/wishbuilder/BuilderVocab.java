@@ -43,7 +43,47 @@ public final class BuilderVocab {
             Map.entry("event", List.of("event", "happens", "disaster", "something happens", "make it")),
             Map.entry("rule", List.of("rule", "whenever", "every time", "always", "world rule", "new rule")),
             // a bundle of a vanilla thing
-            Map.entry("supplies", List.of("supplies", "supply", "resources", "materials", "bundle of", "pile of")));
+            Map.entry("supplies", List.of("supplies", "supply", "resources", "materials", "bundle of", "pile of")),
+            // A7: going somewhere
+            Map.entry("go_to", List.of("take me to", "go to", "teleport me to", "tp me to", "bring me to", "send me to",
+                    "i want to go to", "take me", "teleport me", "go somewhere", "travel to", "visit")));
+
+    /** A7: the places a Go-to make takes him to ({@link BuilderGoTo}, the finding compass's words). */
+    public static final Map<String, List<String>> PLACES = Map.ofEntries(
+            Map.entry("village", List.of("village", "villages", "town", "villagers")),
+            Map.entry("ancient_city", List.of("ancient city", "deep dark city", "warden city")),
+            Map.entry("stronghold", List.of("stronghold", "end portal", "strong hold")),
+            Map.entry("mineshaft", List.of("mineshaft", "mine shaft", "old mine", "abandoned mine")),
+            Map.entry("temple", List.of("temple", "temples", "pyramid")),
+            Map.entry("desert_temple", List.of("desert temple", "desert pyramid", "sand temple")),
+            Map.entry("jungle_temple", List.of("jungle temple", "jungle pyramid", "temple in the jungle")),
+            Map.entry("woodland_mansion", List.of("woodland mansion", "mansion", "big spooky house")),
+            Map.entry("ocean_monument", List.of("ocean monument", "underwater temple", "water temple", "monument")),
+            Map.entry("shipwreck", List.of("shipwreck", "ship wreck", "sunken ship", "pirate ship")),
+            Map.entry("ruined_portal", List.of("ruined portal", "broken portal", "old portal")),
+            Map.entry("pillager_outpost", List.of("pillager outpost", "outpost", "pillager tower")),
+            Map.entry("igloo", List.of("igloo", "snow house", "ice house")),
+            Map.entry("trial_chambers", List.of("trial chambers", "trial chamber", "trial spawner place")),
+            Map.entry("buried_treasure", List.of("buried treasure", "treasure", "treasure chest")),
+            Map.entry("plains", List.of("plains", "grassland", "grassy field", "meadow")),
+            Map.entry("jungle", List.of("jungle", "jungles", "rainforest")),
+            Map.entry("desert", List.of("desert", "deserts", "sandy place")),
+            Map.entry("ocean", List.of("ocean", "sea", "the ocean")),
+            Map.entry("mountain", List.of("mountain", "mountains", "mountain top", "peaks")),
+            Map.entry("forest", List.of("forest", "woods", "the woods")),
+            Map.entry("taiga", List.of("taiga", "pine forest", "spruce forest")),
+            Map.entry("savanna", List.of("savanna", "savannah", "safari")),
+            Map.entry("badlands", List.of("badlands", "mesa", "red desert")),
+            Map.entry("swamp", List.of("swamp", "swamps", "marsh", "bog")),
+            Map.entry("snow", List.of("snowy place", "snow", "snowy", "ice land", "winter land", "frozen land")),
+            // the game's own dimensions (BuilderGoTo.DIMS), keyed by their path
+            Map.entry("the_nether", List.of("the nether", "nether", "nether world", "the nether world")),
+            Map.entry("the_end", List.of("the end", "end dimension", "the end dimension", "end world", "ender dragon island")),
+            Map.entry("overworld", List.of("the overworld", "overworld", "normal world", "regular world")),
+            Map.entry("mushroom_island", List.of("mushroom island", "mushroom fields", "mooshroom island", "mushroom land")),
+            Map.entry("cherry_grove", List.of("cherry grove", "cherry blossom", "cherry trees", "pink forest")),
+            Map.entry("cave", List.of("cave", "caves", "underground")),
+            Map.entry("lush_cave", List.of("lush cave", "lush caves", "glow berry cave")));
 
     /** A creature's powers ({@code power:} ids, {@link BuilderFlow#POWER_WORDS}). */
     public static final Map<String, List<String>> POWERS = Map.ofEntries(

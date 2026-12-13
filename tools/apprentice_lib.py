@@ -40,7 +40,17 @@ HOLDOUT = os.path.join(os.path.dirname(DATA), "holdout")           # held-out no
 # creature ("mob:<id>") and Supplies any installed item ("item:<id>"), as content/ContentIndex finds them (the same
 # search the Magician's find_content uses). The entry is made up from the index: its label is the thing's English name.
 # The Java twin is BuilderTree.found.
-FOUND = {("creature", "animal", "from"): ("mob:", "MOB"), ("supplies", "ready", "from"): ("item:", "ITEM")}
+FOUND = {("creature", "animal", "from"): ("mob:", "MOB"), ("supplies", "ready", "from"): ("item:", "ITEM"),
+         ("rule", "rule", "who"): ("mob:", "MOB")}     # #377: a rule may be about any installed creature
+FIGHTS, FOE_SLOT = "ability:fights", "foe"   # #445: BuilderFights.ABILITY and .SLOT
+FARM_ANIMALS = ("cow", "pig", "sheep", "chicken", "rabbit")   # Java: BuilderFlow.FARM_ANIMALS
+
+
+def can_fight(mob_id):
+    """#452: can a game mob of this pick ("mob:minecraft:wolf") fight, off the game? Any but a farm animal (Java:
+    BuilderFlow.canFight; the game also asks the mob's own attributes)."""
+    path = mob_id.split(":")[-1] if mob_id else ""
+    return path not in FARM_ANIMALS
 OWN = "moddingfromamod:"                 # never Moddy's own things (his watch, a wish carrier): those are made, not found
 _CONTENT = None
 
@@ -62,8 +72,92 @@ def content_entries():
 # never a refused one (BuilderFind.refused) nor a material whose block and item differ (TurnInto.MATERIALS: the To page
 # names those). The Java twins are BuilderTree.foundTurn, BuilderTurnInto.facts and Apprentice.foundMaterial.
 TURN_FOUND = {"turn_from": "turnfrom:found:", "turn_to": "turnto:found:"}
+# #3043 A7(b): "what do I do now?" typed into the wish box, answered from his goal list. The twin of
+# wishbuilder/ApprenticeGuide (same spellings, same pattern; both held to src/test/resources/apprentice/guide-asks.json).
+GUIDE_SPELT = {"wat": "what", "wut": "what", "wht": "what", "whta": "what", "waht": "what", "whatt": "what",
+               "whats": "what is", "wats": "what is", "wuts": "what is", "im": "i am", "nxt": "next", "nex": "next",
+               "nexxt": "next", "nxet": "next", "stuk": "stuck", "stcuk": "stuck", "shud": "should", "shoud": "should",
+               "shold": "should", "sposed": "supposed", "suposed": "supposed", "supossed": "supposed", "sopposed": "supposed",
+               "supposd": "supposed", "du": "do", "dew": "do", "noe": "now", "nw": "now", "i'm": "i am", "what's": "what is"}
+_G_FILL = "(?:moddy|please|pls|plz|ok|okay|so|um|umm|hey|help|help me|now|then|here|again)"
+_G_WHEN = "(?: now| next| then| here| after this| after that)?"
+_G_CORE = ("(?:what (?:do|should|can|shall|must) i do" + _G_WHEN
+           + "|what (?:do|should) i do (?:now|next) moddy"
+           + "|what (?:is|comes) next"
+           + "|what now|what next"
+           + "|what (?:am|was) i supposed to do" + _G_WHEN
+           + "|what (?:do|should) i (?:have|need|got) to do" + _G_WHEN
+           + "|what is my (?:next )?goal"
+           + "|where (?:do|should) i go" + _G_WHEN
+           + "|i am stuck(?: what (?:do|should) i do" + _G_WHEN + ")?)")
+_G_ASKS = re.compile("(?:" + _G_FILL + " )*" + _G_CORE + "(?: " + _G_FILL + ")*")
+
+
+def guide_canon(words):
+    out = []
+    for t in re.split(r"[^a-z']+", (words or "").lower().replace("\u2019", "'")):
+        t = t.strip("'")
+        if t:
+            out.append(GUIDE_SPELT.get(t, t.replace("'", "")))
+    return " ".join(out)
+
+
+def asks_next(words):
+    """True when the WHOLE wish asks what to do next (ApprenticeGuide.asks)."""
+    c = guide_canon(words)
+    return bool(c) and _G_ASKS.fullmatch(c) is not None
+
+
+# #3043 A7: "take me to my castle", the thing he names. The twin of wishbuilder/ApprenticeVisit (same spellings, same
+# pattern; both held to src/test/resources/apprentice/visit-asks.json).
+VISIT_SPELT = {"tak": "take", "taek": "take", "tkae": "take", "brng": "bring", "telaport": "teleport", "teliport": "teleport",
+               "teleprt": "teleport", "telport": "teleport", "wanna": "want to", "plz": "please", "pls": "please",
+               "mi": "me", "bak": "back", "mah": "my"}
+_V_FILL = "(?:moddy|please|ok|okay|so|um|hey|now|again|right now|quick|quickly)"
+_V_ASKS = re.compile("(?:" + _V_FILL + " )*"
+                     "(?:(?:can you|could you|will you|i want to|i would like to|let me|i need to) )?"
+                     "(?:(?:take|bring|send|teleport|tp|warp|zap|get) (?:me )?|(?:go|travel|fly|warp|teleport|tp|get|head) )"
+                     "(?:back |home |right |straight )?(?:to |into |inside |over to )?my (.+?)(?: " + _V_FILL + ")*")
+
+
+def visit_canon(words):
+    out = []
+    for t in re.split(r"[^a-z0-9']+", (words or "").lower().replace("\u2019", "'")):
+        t = t.replace("'", "")
+        if t:
+            out.append(VISIT_SPELT.get(t, t))
+    return " ".join(out)
+
+
+_V_PLACE = re.compile("(?:" + _V_FILL + " )*"
+                      "(?:(?:can you|could you|will you|i want to|i would like to|let me|i need to) )?"
+                      "(?:(?:take|bring|send|teleport|tp|warp|zap|get) (?:me )?|(?:go|travel|fly|warp|teleport|tp|get|head) )"
+                      "(?:right |straight )?(?:to |into |inside |over to )(?:a |an |the |some )?(.+?)(?: " + _V_FILL + ")*")
+
+
+def visit_place_target(words):
+    """#401: the place the WHOLE wish asks to go to when it is not his ("sky temple"), or None
+    (ApprenticeVisit.placeTarget)."""
+    if visit_target(words) is not None:
+        return None
+    m = _V_PLACE.fullmatch(visit_canon(words))
+    if not m:
+        return None
+    x = m.group(1).strip()
+    return None if not x or x.startswith("my ") or len(x.split(" ")) > 4 else x
+
+
+def visit_target(words):
+    """The thing the WHOLE wish asks to go to ("castle"), or None (ApprenticeVisit.target)."""
+    m = _V_ASKS.fullmatch(visit_canon(words))
+    if not m:
+        return None
+    x = re.sub(r"^(?:own |very own )", "", m.group(1)).strip()
+    return None if not x or len(x.split(" ")) > 4 else x
+
+
 REFUSED_WORDS = {"portal", "spawner", "bedrock", "chest", "barrel", "hopper", "dispenser", "dropper", "shulker", "command",
-                 "structure", "jigsaw", "barrier", "debug", "spawn", "void", "vault", "beacon"}   # 2401: not "egg"
+                 "structure", "jigsaw", "barrier", "debug", "spawn", "vault", "beacon"}   # 2401: not "egg"; not "void"
 REFUSED_IDS = {"water", "lava", "fire", "soul_fire", "bubble_column", "end_portal_frame", "reinforced_deepslate",
                "furnace", "blast_furnace", "smoker", "brewing_stand", "crafter", "lectern", "chiseled_bookshelf",
                "decorated_pot", "light", "knowledge_book", "test_block", "test_instance_block", "moving_piston",
@@ -137,9 +231,13 @@ def drop_motions(tree=None):
     return _DROPS
 
 
-def _bosses():
-    t = load_tree()
-    return set((t.data.get("counts") or {}).get("members", {}).get("boss", []))
+
+def _mob_whens():
+    """The triggers a rule's mob follows (the WHO page's own tiles say: "when:mob_spawns", "when:mob_dies")."""
+    out = []
+    for e in load_tree().slot("rule", "rule", "who")["entries"]:
+        out += [w for w in (e.get("only") or {}).get("when", []) if w not in out]
+    return out
 
 
 def found_entry(kind, form, slot, eid):
@@ -148,13 +246,17 @@ def found_entry(kind, form, slot, eid):
         if cid.startswith(OWN) or ":" not in cid:
             return None
         name = content_entries().get(("MOB", cid))
-        if name is None or (cid.startswith("minecraft:") and cid.split(":", 1)[1] in _bosses()):
+        if name is None:                 # #379: a boss too (the event brings one: SpawnBudget)
             return None
         import english
         many = english.plural(name, True)
         return {"id": eid, "label": many, "words": [many.lower(), name.lower()], "only": {"motion": drop_motions()}}
     if slot in TURN_FOUND:
         return _turn_found_entry(slot, eid) if eid and eid.startswith(TURN_FOUND[slot]) else None
+    if slot == FOE_SLOT and form in ("ready", "animal") and eid and eid.startswith("mob:"):   # #445/#452: any creature
+        cid = eid[len("mob:"):]
+        name = None if cid.startswith(OWN) else content_entries().get(("MOB", cid))
+        return None if name is None else {"id": eid, "label": name, "words": [], "only": {}, "facts": {}}
     rule = FOUND.get((kind, form, slot))
     if not rule or not eid or not eid.startswith(rule[0]):
         return None
@@ -164,6 +266,8 @@ def found_entry(kind, form, slot, eid):
     name = content_entries().get((rule[1], cid))
     if name is None:
         return None
+    if (kind, form, slot) == ("rule", "rule", "who"):     # #377: as the listed mobs are, after a mob trigger only
+        return {"id": eid, "label": name, "words": [], "only": {"when": _mob_whens()}}
     import english                       # : "3 real foxes" (Java: Found.facts through English.plural)
     facts = {"found": "1", "one": name.lower(), "many": english.plural(name, rule[1] == "MOB").lower(), "usual": "1",
              "most": "64"}
@@ -328,6 +432,13 @@ def filled(tree, pick):
                 chosen = [first_fitting(tree, pick, s, {**{k: v for k, v in pick["picks"].items() if v}, **out})]
         if s["id"] == "who" and not _mob_trigger(tree, pick, out):
             chosen = []
+        if (s["id"] == "abilities" and pick["picks"].get(FOE_SLOT) and FIGHTS not in chosen
+                and any(e["id"] == FIGHTS for e in s["entries"])):
+            chosen = chosen + [FIGHTS]           # #445: a foe named ("fights zombies") is its "Fights..." move's
+        if s["id"] == FOE_SLOT and any(x["id"] == "abilities" for x in form["slots"]) \
+                and FIGHTS not in out.get("abilities", []):
+            chosen = []                          # #445: whom it fights is asked only after its "Fights..." move
+            #                                      (#452: a game mob's form has no moves slot: its foe IS the move)
         out[s["id"]] = [c for c in chosen if c]
     # A snack machine's ingredient, unnamed, is its food's own.
     if pick["form"] == "composed" and not pick["picks"].get("ingredient"):
@@ -445,6 +556,12 @@ def problems(tree, pick):
     if form is None:
         return [f"no {pick.get('kind')}/{pick.get('form')} in the tree"]
     full = filled(tree, pick)["picks"]
+    # #452: a game mob is set on a foe, or made a guard, only where it can fight (Java: Apprentice.problems, with
+    # BuilderFlow.canFight's off-game rule: any mob but a farm animal)
+    picks = pick.get("picks", {})
+    if pick.get("form") == "animal" and (picks.get(FOE_SLOT) or picks.get("acts", [""])[0] == "guard") \
+            and not can_fight((picks.get("from") or [""])[0]):
+        out.append(f"{FOE_SLOT}: a {(picks.get('from') or [''])[0].split(':', 1)[-1]} cannot fight")
     known = {s["id"] for s in form["slots"]}
     for sid in pick["picks"]:
         if sid not in known:
@@ -486,7 +603,7 @@ _SLOT_WORDS = {"from": "Starts from", "parts": "Added parts", "powers": "Powers"
                "abilities": "Special moves", "size": "Size", "mobsize": "Size", "count": "How many", "scheme": "Colours",
                "shape": "What it is", "power": "What it does", "strength": "How strong", "look": "The snack it makes",
                "snack_powers": "Eating the snack gives", "ingredient": "What goes in", "fill": "Snacks per fill",
-               "motion": "What happens", "what": "Made of", "when": "When", "who": "Which mob", "does": "Then",
+               "motion": "What happens", "what": "Made of", "when": "When", "who": "Which mob", "foe": "Fights", "does": "Then",
                "material": "Made of", "trigger": "Works", "outside": "Outside it",
                "roof": "Roof", "windows": "Windows", "floors": "Floors",
                "background": "Behind it", "frame": "How big", "amount": "How many",
@@ -573,6 +690,8 @@ def tile(tree, pick):
         if bits:
             s += ": " + ", ".join(bits)
         return s + (f" ({temper})" if temper and temper != "friendly" else "")
+    if k == "go_to":   # "Go to a jungle" (ApprenticeWords)
+        return f"Go to {low(lab('from')[0])}"
     if k == "supplies":   # 2182: "16 oak logs" (ApprenticeWords/BuilderSupplies.words own the real wording)
         e = tree.entry(k, f, "from", (full.get("from") or [""])[0]) or {}
         facts = e.get("facts", {})

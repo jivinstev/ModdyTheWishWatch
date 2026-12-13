@@ -1,20 +1,22 @@
 package com.moddingfromamod.wishbuilder;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
-import java.util.Locale;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.Rarity;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 
 /**
- * <b>The game's items reach {@link ItemBases} once a server has started</b> (#288). {@link ItemBaseRegistry} loads on
- * {@code ServerAboutToStartEvent}, not at common setup, because on 26.x an item's components are bound only with a
- * server's data. This proves the list is filled by the time a test runs (a server is running), with each item's real
- * rarity and the operators' items left out, so the Builder's "Any Minecraft item" pages are not empty.
+ * #378, where it runs: another mod's item is offered as a base by what its OWN DATA says ({@link
+ * ItemBaseRegistry#triggerOf}, {@link ItemBaseRegistry#placesBlockEntity}). A Gate B server has no other mod, so the
+ * classifier is run over the real game's items, where the trigger table already knows the answer: it must agree on
+ * every weapon, tool, piece of armour and food it names, and refuse every item that places a block entity.
  */
 @GameTestHolder(ModdingFromAModMod.MODID)
 public final class ItemBaseRegistryGameTest {
@@ -22,22 +24,40 @@ public final class ItemBaseRegistryGameTest {
     private ItemBaseRegistryGameTest() {
     }
 
-    @GameTest(template = "empty_test", batch = "itemBaseRegistry")
-    public static void theGamesItemsAreHandedOverOnceTheServerHasStarted(GameTestHelper helper) {
-        helper.assertTrue(!ItemBases.all().isEmpty(),
-                Component.literal("no Minecraft items were handed over by the time the server was running"));
-        helper.assertTrue(ItemBases.of("minecraft:goat_horn") != null,
-                Component.literal("a goat horn is not offered: " + ItemBases.all().size() + " items were"));
-        helper.assertTrue(ItemBases.of("minecraft:command_block") == null,
-                Component.literal("an operator's command block is offered"));
-        helper.assertTrue(ItemBases.of("minecraft:bedrock") == null,
-                Component.literal("unbreakable bedrock is offered"));
-        // the rarity is the live item's own, read off its (bound) components
-        String live = Items.TOTEM_OF_UNDYING.components().getOrDefault(DataComponents.RARITY, Rarity.COMMON)
-                .name().toLowerCase(Locale.ROOT);
-        String handed = ItemBases.rarity("minecraft:totem_of_undying");
-        helper.assertTrue(live.equals(handed) && !ItemBases.COMMON.equals(handed),
-                Component.literal("the totem's rarity was handed over as " + handed + ", the game says " + live));
+    @GameTest(template = "empty_test")
+    public static void aModsItemIsReadFromItsOwnComponents(GameTestHelper helper) {
+        List<String> wrong = new ArrayList<>();
+        int compared = 0;
+        for (Item item : BuiltInRegistries.ITEM) {
+            String id = BuiltInRegistries.ITEM.getKey(item).toString();
+            if (!id.startsWith("minecraft:")) {
+                continue;
+            }
+            String said = ItemBaseRegistry.triggerOf(item);
+            String table = ItemBases.triggerFor(id);
+            boolean weaponOrTool = "on_hit".equals(table) || "on_mine".equals(table);
+            if (weaponOrTool || (table != null && table.startsWith("worn_") && !id.endsWith("elytra"))) {
+                compared++;
+                if (!table.equals(said)) {
+                    wrong.add(id + ": its data says '" + said + "', the table '" + table + "'");
+                }
+            }
+        }
+        for (String id : List.of("minecraft:chest", "minecraft:furnace", "minecraft:hopper", "minecraft:beacon")) {
+            Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
+            if (!ItemBaseRegistry.placesBlockEntity(item)) {
+                wrong.add(id + " places a block entity and was not seen to");
+            }
+        }
+        for (String id : List.of("minecraft:stick", "minecraft:diamond_sword", "minecraft:stone")) {
+            if (ItemBaseRegistry.placesBlockEntity(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)))) {
+                wrong.add(id + " was read as placing a block entity");
+            }
+        }
+        helper.assertTrue("on_consume".equals(ItemBaseRegistry.triggerOf(BuiltInRegistries.ITEM.getValue(
+                Identifier.parse("minecraft:bread")))), Component.literal("bread is food by its components"));
+        helper.assertTrue(compared >= 40, Component.literal("only " + compared + " weapons, tools and armour compared"));
+        helper.assertTrue(wrong.isEmpty(), Component.literal(String.join("; ", wrong)));
         helper.succeed();
     }
 }

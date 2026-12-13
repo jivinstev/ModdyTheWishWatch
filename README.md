@@ -97,8 +97,8 @@ Every command this build registers. A player only ever needs the watch; the rest
 | `/moddy which <id>` | Your answer when Moddy asks "which one do you mean?". |
 | `/moddy wishes` | The wish bank, where a world has one: how many, and when the next comes. |
 | `/moddy report <player> [what]` | Tell the people who run the world about someone. It does nothing to that player. |
-| `/moddy rescue` | To a safe spot by your home, fireproof for a few seconds. |
 | `/moddy credits` | Who made the world you are standing in. |
+| `/moddy findme [on\|off]` | Whether other players can find you and come to you on this world (off: Moddy can't find you). |
 
 **For the host** (the single-player owner, or whoever opened the world to LAN):
 
@@ -147,12 +147,12 @@ Questions and bug reports go to GitHub Issues.
 
 | Minecraft | Branch | Newest build | Done |
 |---|---|---|---|
-| 1.21.8 | [`neoforge-1.21.8`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-1.21.8) | [`moddingfromamod-1.0.23-mc1.21.8`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.23-mc1.21.8) (pre-release) | head |
-| 1.21.10 | [`neoforge-1.21.10`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-1.21.10) | [`moddingfromamod-1.0.23-mc1.21.10`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.23-mc1.21.10) (pre-release) | not done |
-| 1.21.11 | [`neoforge-1.21.11`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-1.21.11) | [`moddingfromamod-1.0.23-mc1.21.11`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.23-mc1.21.11) (pre-release) | not done |
-| 26.1.2 | [`neoforge-26.1.2`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-26.1.2) | [`moddingfromamod-1.0.23-mc26.1.2`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.23-mc26.1.2) (pre-release) | not done |
-| 26.2 | [`neoforge-26.2`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-26.2) | [`moddingfromamod-1.0.23-mc26.2`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.23-mc26.2) (pre-release) | not done |
-| 26.3 | [`neoforge-26.3`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-26.3) | [`moddingfromamod-1.0.23-mc26.3`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.23-mc26.3) (pre-release) | not done |
+| 1.21.8 | [`neoforge-1.21.8`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-1.21.8) | [`moddingfromamod-1.0.27-mc1.21.8`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.27-mc1.21.8) (pre-release) | head |
+| 1.21.10 | [`neoforge-1.21.10`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-1.21.10) | [`moddingfromamod-1.0.27-mc1.21.10`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.27-mc1.21.10) (pre-release) | not done |
+| 1.21.11 | [`neoforge-1.21.11`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-1.21.11) | [`moddingfromamod-1.0.27-mc1.21.11`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.27-mc1.21.11) (pre-release) | not done |
+| 26.1.2 | [`neoforge-26.1.2`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-26.1.2) | [`moddingfromamod-1.0.26-mc26.1.2`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.26-mc26.1.2) (release) | not done |
+| 26.2 | [`neoforge-26.2`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-26.2) | [`moddingfromamod-1.0.26-mc26.2`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.26-mc26.2) (release) | not done |
+| 26.3 | [`neoforge-26.3`](https://github.com/jivinstev/ModdyTheWishWatch/tree/neoforge-26.3) | [`moddingfromamod-1.0.26-mc26.3-r2`](https://github.com/jivinstev/ModdyTheWishWatch/releases/tag/moddingfromamod-1.0.26-mc26.3-r2) (release) | not done |
 
 Known issues: [`.port/KNOWN-ISSUES.json` on `neoforge-1.21.8`](https://github.com/jivinstev/ModdyTheWishWatch/blob/neoforge-1.21.8/.port/KNOWN-ISSUES.json)
 <!-- ports:end -->

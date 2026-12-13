@@ -293,6 +293,27 @@ public final class RunCommandTool implements McpTool {
         // static property needing no execution, so a batch that was always going to be rejected
         // should change nothing at all — half-applying one and then refusing leaves the world in a
         // state neither the agent nor the child asked for, and the agent cannot see what stuck.
+        // A MISSPELT ID IS PUT RIGHT before anything is checked or run: one clear match is used and
+        // said; two equally close stop the batch with the choices, so the agent picks rather than the fixer guessing.
+        final List<String> respelt = new ArrayList<>();
+        if (com.moddingfromamod.modfacts.ModFactsStore.ready()) {
+            for (int i = 0; i < commands.size(); i++) {
+                var fixed = com.moddingfromamod.modfacts.IdRespell.fix(commands.get(i),
+                        com.moddingfromamod.modfacts.ModFactsStore.knownIds(),
+                        com.moddingfromamod.modfacts.ModFactsStore.idsByNamespace());
+                if (!fixed.ambiguous().isEmpty()) {
+                    StringBuilder why = new StringBuilder("Nothing was run: an id in command " + (i + 1)
+                            + " does not exist and is close to more than one that does — ");
+                    fixed.ambiguous().forEach((id, opts) -> why.append(id).append(" could be ")
+                            .append(String.join(" or ", opts)).append("; "));
+                    return ToolResult.error(why.append("send it again with the one you mean.").toString());
+                }
+                if (!fixed.changed().isEmpty()) {
+                    respelt.addAll(fixed.changed());
+                    commands.set(i, fixed.command());
+                }
+            }
+        }
         for (String c : commands) {
             if (!CommandGuard.isAllowed(c)) {
                 String where = commands.size() == 1 ? ""
@@ -560,7 +581,8 @@ public final class RunCommandTool implements McpTool {
             String handles = made.length() == 0 ? ""
                     : "\nYou created: " + made + " — use that name as modify_mob's target to change"
                       + " exactly this one later.";
-            String body = String.join("\n", lines) + handles;
+            String body = (respelt.isEmpty() ? "" : "Put right a misspelt id: " + String.join(", ", respelt) + ".\n")
+                    + String.join("\n", lines) + handles;
             return allOk ? ToolResult.ok(body) : ToolResult.error(body);
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage());

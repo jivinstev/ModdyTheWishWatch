@@ -38,7 +38,9 @@ public record BuilderSpec(int version, Kind kind, String from, String scheme, in
      * ({@link #read}: "unknown kind"), it never misreads it, and a supplies make is never kept on the shelf.
      */
     public enum Kind {
-        CREATURE, RIDE, ITEM, MACHINE, MAGIC_BLOCK, BUILDING, PICTURE, EVENT, RULE, SUPPLIES;
+        CREATURE, RIDE, ITEM, MACHINE, MAGIC_BLOCK, BUILDING, PICTURE, EVENT, RULE, SUPPLIES,
+        /** Track A (A7): go somewhere (a biome, a structure), {@link BuilderGoTo}. Last, so no older tile moves. */
+        GO_TO;
 
         public String id() {
             return name().toLowerCase(Locale.ROOT);
@@ -56,6 +58,7 @@ public record BuilderSpec(int version, Kind kind, String from, String scheme, in
                 case "event" -> EVENT;
                 case "rule" -> RULE;
                 case "supplies" -> SUPPLIES;
+                case "go_to" -> GO_TO;
                 default -> null;
             };
         }
@@ -129,6 +132,13 @@ public record BuilderSpec(int version, Kind kind, String from, String scheme, in
     /** This spec under another name (Moddy's, or a ready-made's own in a test that compares the two). */
     public BuilderSpec withName(String newName) {
         return new BuilderSpec(version, kind, from, scheme, size, powers, temper, count, at, newName, opts);
+    }
+
+    /** This spec with one more opt (or that opt changed). */
+    public BuilderSpec withOpt(String key, String value) {
+        java.util.Map<String, String> more = new java.util.LinkedHashMap<>(opts);
+        more.put(key, value);
+        return new BuilderSpec(version, kind, from, scheme, size, powers, temper, count, at, name, more);
     }
 
     public String opt(String key) {
