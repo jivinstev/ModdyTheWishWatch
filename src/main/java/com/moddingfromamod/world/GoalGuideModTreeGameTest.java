@@ -32,7 +32,7 @@ public final class GoalGuideModTreeGameTest {
     private static AdvancementHolder node(String path, AdvancementHolder parent, String title) {
         Advancement.Builder b = Advancement.Builder.advancement()
                 .display(Items.AMETHYST_SHARD, Component.literal(title), Component.literal(title + ", the mod's own words"),
-                        null, AdvancementType.TASK, false, false, false)
+                        AdvancementType.TASK, false, false, false)
                 .addCriterion("done", CriteriaTriggers.IMPOSSIBLE.createCriterion(new ImpossibleTrigger.TriggerInstance()));
         if (parent != null) {
             b.parent(parent);

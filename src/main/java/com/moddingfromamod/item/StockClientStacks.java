@@ -2,8 +2,6 @@ package com.moddingfromamod.item;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 import com.moddingfromamod.datapack.VanillaCarrier;
 import io.netty.buffer.Unpooled;
@@ -101,8 +99,8 @@ public final class StockClientStacks {
         if (!VANILLA.equals(item.getNamespace())) {
             out.add(where + "item " + item + " is not in a stock client's registry");
         }
-        for (Map.Entry<DataComponentType<?>, Optional<?>> e : stack.getComponentsPatch().entrySet()) {
-            Identifier type = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(e.getKey());
+        for (DataComponentType<?> e : stack.getComponentsPatch().keySet()) {
+            Identifier type = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(e);
             if (type == null || !VANILLA.equals(type.getNamespace())) {
                 out.add(where + "component " + type + " is not in a stock client's registry");
             }
@@ -122,11 +120,11 @@ public final class StockClientStacks {
         }
         BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
         if (bundle != null) {
-            bundle.itemCopyStream().forEach(out::add);
+            bundle.itemCopies().forEach(out::add);
         }
         ChargedProjectiles charged = stack.get(DataComponents.CHARGED_PROJECTILES);
         if (charged != null) {
-            out.addAll(charged.itemCopies());
+            charged.itemCopies().forEach(out::add);
         }
         UseRemainder remainder = stack.get(DataComponents.USE_REMAINDER);
         if (remainder != null) {
@@ -224,16 +222,16 @@ public final class StockClientStacks {
     /** A copy with no mod component type and every nested stack cleaned for a stock client. */
     private static ItemStack withoutModParts(ItemStack stack, RegistryAccess registries) {
         ItemStack out = stack;
-        for (Map.Entry<DataComponentType<?>, Optional<?>> e : stack.getComponentsPatch().entrySet()) {
-            Identifier type = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(e.getKey());
+        for (DataComponentType<?> e : stack.getComponentsPatch().keySet()) {
+            Identifier type = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(e);
             if (type == null || !VANILLA.equals(type.getNamespace())) {
                 out = out == stack ? stack.copy() : out;
-                out.remove(e.getKey());
+                out.remove(e);
             }
         }
         ItemContainerContents container = out.get(DataComponents.CONTAINER);
         if (container != null) {
-            List<ItemStack> was = container.allItemsCopyStream().toList();
+            List<ItemStack> was = container.itemCopies().toList();
             List<ItemStack> now = cleanAll(was, registries);
             if (now != null) {
                 out = out == stack ? stack.copy() : out;
@@ -243,7 +241,7 @@ public final class StockClientStacks {
         BundleContents bundle = out.get(DataComponents.BUNDLE_CONTENTS);
         if (bundle != null) {
             List<ItemStack> was = new ArrayList<>();
-            bundle.itemCopyStream().forEach(was::add);
+            bundle.itemCopies().forEach(was::add);
             List<ItemStack> now = cleanAll(was, registries);
             if (now != null) {
                 out = out == stack ? stack.copy() : out;
@@ -252,7 +250,7 @@ public final class StockClientStacks {
         }
         ChargedProjectiles charged = out.get(DataComponents.CHARGED_PROJECTILES);
         if (charged != null) {
-            List<ItemStack> now = cleanAll(charged.itemCopies(), registries);
+            List<ItemStack> now = cleanAll(charged.itemCopies().toList(), registries);
             if (now != null) {
                 out = out == stack ? stack.copy() : out;
                 out.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(now));

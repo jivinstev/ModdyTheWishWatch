@@ -233,7 +233,9 @@ public final class JoinCompatGameTest {
                 out.add("datamap " + reg.identifier() + " " + id + " " + (type.mandatorySync() ? "mandatory" : "optional"));
             }
         }));
-        DataPackRegistriesHooks.getSyncedCustomRegistries().forEach(key -> {
+        // 26.3: the synced-custom-registry set is gone; a synced datapack registry is a world registry the hooks call synced.
+        DataPackRegistriesHooks.getWorldRegistriesWithDimensions().map(d -> d.key())
+                .filter(DataPackRegistriesHooks::isSyncedRegistry).distinct().forEach(key -> {
             if (NS.equals(key.identifier().getNamespace())) {
                 out.add("datapackregistry " + key.identifier());
             }

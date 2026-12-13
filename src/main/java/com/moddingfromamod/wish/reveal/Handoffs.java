@@ -437,8 +437,11 @@ final class Handoffs {
                 return null;
             }
             var custom = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
-            var patch = stack.getComponentsPatch().getPatch(net.minecraft.core.component.DataComponents.ITEM_NAME);
-            String setName = patch == null ? null : patch.map(c -> c.getString()).orElse(null);
+            // 26.3: getPatch throws for a type the patch does not touch, and is null for a removed one.
+            var patches = stack.getComponentsPatch();
+            var patch = patches.isPatched(net.minecraft.core.component.DataComponents.ITEM_NAME)
+                    ? patches.getPatch(net.minecraft.core.component.DataComponents.ITEM_NAME) : null;
+            String setName = patch == null ? null : patch.getString();
             var hover = stack.getItem().getName(stack);
             String key = hover.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
                     ? tc.getKey() : null;

@@ -910,7 +910,7 @@ public final class Reveals {
             com.moddingfromamod.bag.WishBagService.add(server, h.player(), s);
         }
         if (!s.isEmpty()) {
-            p.drop(s, false);
+            p.drop(s, false, net.minecraft.util.Prediction.SERVER_ONLY);
         }
         p.inventoryMenu.broadcastChanges();
     }
