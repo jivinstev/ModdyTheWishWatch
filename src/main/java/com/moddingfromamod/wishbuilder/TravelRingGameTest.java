@@ -103,16 +103,16 @@ public final class TravelRingGameTest {
         TravelRing.Trip trip = BuilderAbilityGameTest.onServer(server, () -> TravelRing.lastTrip(p.getUUID()))
                 .get(10, TimeUnit.SECONDS);
         if (trip == null) {
-            wrong.add("no trip was made to " + to.location());
+            wrong.add("no trip was made to " + to.identifier());
             return;
         }
         if (trip.outcome() != TravelRing.Outcome.WENT) {
-            wrong.add("the trip to " + to.location() + " ended " + trip.outcome() + ": " + trip.why());
+            wrong.add("the trip to " + to.identifier() + " ended " + trip.outcome() + ": " + trip.why());
             return;
         }
         if (trip.departureLevel().dimension() != from || trip.arrivalLevel().dimension() != to) {
             wrong.add("the rings were in " + trip.departureLevel().dimension().identifier() + " and "
-                    + trip.arrivalLevel().dimension().identifier() + ", not " + from.location() + " and " + to.location());
+                    + trip.arrivalLevel().dimension().identifier() + ", not " + from.identifier() + " and " + to.identifier());
         }
         if (trip.departureDrawn() != TravelPlan.RING_SEGMENTS || trip.arrivalDrawn() != TravelPlan.RING_SEGMENTS) {
             wrong.add("a ring was not drawn whole: departure " + trip.departureDrawn() + ", arrival "
@@ -125,7 +125,7 @@ public final class TravelRingGameTest {
         }
         String feet = BuilderAbilityGameTest.onServer(server, () -> {
             if (p.level().dimension() != to) {
-                return "he is in " + p.level().dimension().identifier() + ", not " + to.location();
+                return "he is in " + p.level().dimension().identifier() + ", not " + to.identifier();
             }
             BlockPos f = p.blockPosition();
             var level = p.level();
@@ -144,7 +144,7 @@ public final class TravelRingGameTest {
         }
         int left = BuilderAbilityGameTest.onServer(server, () -> left(trip)).get(10, TimeUnit.SECONDS);
         if (!trip.over() || left != 0) {
-            wrong.add("the rings of the trip to " + to.location() + " outlived it: over=" + trip.over() + ", " + left
+            wrong.add("the rings of the trip to " + to.identifier() + " outlived it: over=" + trip.over() + ", " + left
                     + " display(s) left");
         }
     }

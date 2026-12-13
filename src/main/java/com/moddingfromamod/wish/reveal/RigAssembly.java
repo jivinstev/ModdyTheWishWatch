@@ -27,7 +27,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 /**
  * <b>A Moddy creature is built in front of him from its own parts</b>: the creature handoff's half for a creature on
@@ -85,7 +85,7 @@ final class RigAssembly {
             yaw = d.getYRot();
             pitch = d.getXRot();
             Transformation t = DisplayPoseInvoker.moddingfromamod$createTransformation(d.getEntityData());
-            Vector3f tr = t.getTranslation();
+            Vector3fc tr = t.getTranslation();
             tx = tr.x();
             tz = tr.z();
             oy = tr.y();
@@ -142,7 +142,7 @@ final class RigAssembly {
                 Piece p = new Piece(d);
                 pieces.add(p);
                 double[] c = p.centre();
-                Vector3f sc = DisplayPoseInvoker.moddingfromamod$createTransformation(d.getEntityData()).getScale();
+                Vector3fc sc = DisplayPoseInvoker.moddingfromamod$createTransformation(d.getEntityData()).getScale();
                 double big = Math.max(Math.abs(sc.x()), Math.max(Math.abs(sc.y()), Math.abs(sc.z())));
                 ext = Math.max(ext, Math.max(2 * Math.hypot(c[0] - cx, c[2] - cz), c[1] - cy + big));
                 tp = Math.max(tp, c[1] - cy + big / 2);

@@ -175,7 +175,7 @@ public final class FightOrders {
             brain.setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, foe.getUUID(), ANGER_TICKS);
         }
         if (fighter instanceof NeutralMob angry) {
-            angry.setPersistentAngerTarget(foe.getUUID());
+            angry.setPersistentAngerTarget(net.minecraft.world.entity.EntityReference.<net.minecraft.world.entity.LivingEntity>of(foe.getUUID()));
             angry.startPersistentAngerTimer();
         }
         cue(level, fighter, was);
