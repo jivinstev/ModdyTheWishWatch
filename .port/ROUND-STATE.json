@@ -1990,14 +1990,13 @@
     ],
     "dispatched": "2026-12-13T04:18:18Z",
     "extra": {},
-    "finished": "2026-12-13T04:18:16Z",
+    "finished": "2026-12-13T04:19:34Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:release",
     "kind": "tool",
     "lock": false,
-    "note": "the release run on neoforge-1.21.11: Port CI (NeoForge 21.11.45 (Minecraft 1.21.11)) workflow_dispatch failure https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/49063761010",
+    "note": "ModdyTheWishWatch@1.21.11_release+fix: blocked: What failed",
     "phase": "overhead",
     "result": {
      "after_merge": [],
@@ -2006,7 +2005,7 @@
      "released_sha": "7a76818085beb978d262a45db04ed1449a31f3bf"
     },
     "started": "2026-12-13T04:18:18Z",
-    "status": "running",
+    "status": "blocked",
     "step": "release",
     "version": "1.21.11"
    },
@@ -2301,12 +2300,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:gates",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
+    "pid": 19525,
+    "pstart": "2977429",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-13T04:18:34Z",
+    "status": "running",
     "step": "gates",
     "version": "26.1.2"
    },
@@ -2877,7 +2880,9 @@
     "phase": "upstream",
     "pid": 19525,
     "pstart": "2977429",
-    "result": {},
+    "result": {
+     "pre_merge": "1f32cf0b25ba45f8bf232b56cb583c05aae1f277"
+    },
     "started": "2026-12-13T04:18:31Z",
     "status": "running",
     "step": "mergeup",
@@ -3218,5 +3223,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T04:18:31Z"
+ "updated_at": "2026-12-13T04:19:34Z"
 }
