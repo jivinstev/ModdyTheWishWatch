@@ -59,9 +59,13 @@ public final class MuseGrade {
     /** What a grader asks of Muse Code when it has no system prompt of its own (a plain-text ask). */
     public static final String PLAIN_SYSTEM_PROMPT = "You are a helpful assistant.";
 
-    /** $ per 1M tokens: input, output, cached input. Mirrors tools/wish-cost.py's rows. */
+    /**
+     * $ per 1M tokens: input, output, cached input. The contributor row is history only: Meta removed that tier
+     * on 2026-12-16, and the row stays so a session from before still prices ({@code MuseUsage}).
+     */
     static final Map<String, double[]> RATES = Map.of(
             "muse-ember-1.0", new double[] {0.10, 0.50, 0.004},
+            "muse-spark-1.2-contributor", new double[] {0.10, 0.20, 0.002},
             "muse-spark-1.2", new double[] {1.25, 4.25, 0.15});
 
     private MuseGrade() {
