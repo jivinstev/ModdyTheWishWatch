@@ -340,7 +340,7 @@
   "week": "2026-12-12"
  },
  "host": "vm",
- "pid": 19525,
+ "pid": 16339,
  "schema": 1,
  "state": {
   "allow": [
@@ -1991,6 +1991,7 @@
    },
    {
     "arg": "",
+    "attempts": 0,
     "deps": [
      "ModdyTheWishWatch@1.21.11:merge"
     ],
@@ -2000,21 +2001,16 @@
     "dispatched": "2026-12-13T04:18:18Z",
     "extra": {},
     "finished": "2026-12-13T04:19:34Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:release",
     "kind": "tool",
     "lock": false,
-    "note": "ModdyTheWishWatch@1.21.11_release+fix: blocked: What failed",
+    "note": "retried at 2026-12-13T05:00:05Z: by the session",
     "phase": "overhead",
-    "result": {
-     "after_merge": [],
-     "from_run": 49060176392,
-     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.11_release.log",
-     "released_sha": "7a76818085beb978d262a45db04ed1449a31f3bf"
-    },
+    "result": {},
     "started": "2026-12-13T04:18:18Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "release",
     "version": "1.21.11"
    },
@@ -2447,12 +2443,22 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:release",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 19525,
+    "pstart": "2977429",
+    "result": {
+     "after_merge": [],
+     "dispatched_at": "2026-12-13T04:58:43Z",
+     "dispatching_at": "2026-12-13T04:58:43Z",
+     "from_run": 49067094185,
+     "released_sha": "efe5db6d5d4aa1e246ccd4f4104898a858019cef"
+    },
+    "started": "2026-12-13T04:58:40Z",
+    "status": "running",
     "step": "release",
     "version": "26.1.2"
    },
@@ -2592,12 +2598,18 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:resync",
     "kind": "tool",
     "lock": false,
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "pid": 19525,
+    "pstart": "2977429",
+    "result": {
+     "pre_merge": "d7e23db494152e34e8a347e992cdb7f577d899d1"
+    },
+    "started": "2026-12-13T04:58:40Z",
+    "status": "running",
     "step": "resync",
     "version": "26.2"
    },
@@ -3269,5 +3281,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T04:58:37Z"
+ "updated_at": "2026-12-13T05:00:05Z"
 }
