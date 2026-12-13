@@ -310,7 +310,8 @@ class BuilderTreeTest {
                 assertEquals(BuilderFlow.Step.GO_WHERE, f.step());
                 Set<String> places = new TreeSet<>();
                 // "My things" and "Players" are the page's own controls (worked out when it opens), no place
-                f.page().tiles().stream().filter(t -> !t.id().equals(BuilderGoTo.MINE_ID) && !t.id().equals(BuilderGoTo.PLAYERS_ID))
+                f.page().tiles().stream().filter(t -> !t.id().equals(BuilderGoTo.MINE_ID) && !t.id().equals(BuilderGoTo.PLAYERS_ID)
+                                && !t.id().equals(BuilderGoTo.CREATURES_ID))
                         .forEach(t -> places.add(t.id()));
                 Set<String> inTree = new TreeSet<>();
                 k.form("place").slot("from").entries().forEach(e -> inTree.add(e.id()));
@@ -345,7 +346,7 @@ class BuilderTreeTest {
             Set<String> shown = new TreeSet<>();
             for (int p = 0; p < f.fromPages(); p++) {
                 for (PickPage.Tile t : f.page().tiles()) {
-                    if (!t.id().equals(BuilderFlow.MAKE_UP_ID)) {
+                    if (!t.id().equals(BuilderFlow.MAKE_UP_ID) && !t.id().equals(BuilderInWorld.TILE_ID)) {   // #452: a page control
                         shown.add(t.id());
                     }
                 }

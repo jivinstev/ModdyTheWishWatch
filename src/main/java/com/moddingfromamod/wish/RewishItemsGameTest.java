@@ -2,6 +2,7 @@ package com.moddingfromamod.wish;
 
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.testing.MockPlayerNetwork;
+import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import com.moddingfromamod.wishbuilder.BuilderLooks;
@@ -35,15 +36,13 @@ public final class RewishItemsGameTest {
         MockPlayerNetwork.actingChildFor(helper, p);
         var server = helper.getLevel().getServer();
         String owner = p.getUUID().toString();
-        long rise = BuilderMake.riseMillis;
         boolean card = BuilderMake.takeCard;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         BuilderMake.takeCard = false;
         String builderWas = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         Rewish.onForTest(true);
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
             Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             if (builderWas == null) {
@@ -113,15 +112,13 @@ public final class RewishItemsGameTest {
         p.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
         MockPlayerNetwork.actingChildFor(helper, p);
         var server = helper.getLevel().getServer();
-        long rise = BuilderMake.riseMillis;
         boolean card = BuilderMake.takeCard;
-        BuilderMake.riseMillis = 0;
+        NoRiseForTest.forPlayer(helper, p);
         BuilderMake.takeCard = false;
         String builderWas = System.getProperty(BuilderSettings.ENABLED_PROPERTY);
         System.setProperty(BuilderSettings.ENABLED_PROPERTY, "true");
         Rewish.onForTest(true);
         MockPlayerNetwork.afterTest(helper, () -> {
-            BuilderMake.riseMillis = rise;
             BuilderMake.takeCard = card;
             Rewish.onForTest(null); // flake-hygiene: ok TODO(flake-hygiene) null resets the seam; give it a named resetForTest()
             if (builderWas == null) {

@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.testing.NoRiseForTest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -52,9 +53,8 @@ public final class BuilderCreatureAbilityGameTest {
         List<String> wrong = java.util.Collections.synchronizedList(new ArrayList<>());
         List<String> results = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean[] done = {false};
+        NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
-            long rise = BuilderMake.riseMillis;
-            BuilderMake.riseMillis = 0;
             try {
                 for (BuilderAbilities.Ability a : BuilderAbilities.ALL) {
                     String r = runOne(helper, server, p, a);
@@ -67,7 +67,6 @@ public final class BuilderCreatureAbilityGameTest {
             } catch (Throwable e) {
                 wrong.add("threw: " + e);
             } finally {
-                BuilderMake.riseMillis = rise;
                 done[0] = true;
             }
         }, "builder-moves-gt");
@@ -145,6 +144,9 @@ public final class BuilderCreatureAbilityGameTest {
                     case "treats" -> dropped(level, box, "cookie") ? null : "no treat dropped";
                     case "honey" -> dropped(level, box, "honey_bottle") ? null : "no honey dropped";
                     case "spikes" -> blocks(level, b.blockPosition(), Blocks.AMETHYST_BLOCK) > 0 ? null : "no crystal spikes came up";
+                    // "Fights…" with no foe picked is Monsters: the cat goes for a zombie and lands a hit (a zombie's attacker is the cat)
+                    case "fights" -> zs.stream().anyMatch(z -> z.getLastHurtByMob() == b || !z.isAlive())
+                            ? null : "no zombie was attacked";
                     case "knock_away" -> {
                         // Measured as a real horizontal DISTANCE: the old x*1000+z sum could not see a
                         // push along z of under half a block.
