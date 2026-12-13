@@ -71,7 +71,8 @@ public final class BuilderTree {
 
         /**
          *: besides the picks it lists, a real animal's From takes any installed creature
-         * ({@code mob:<id>}) and a Supplies' From any installed item ({@code item:<id>}), as
+         * ({@code mob:<id>}), a rule's Who any installed creature (#377) and a Supplies' From any installed item
+         * ({@code item:<id>}), as
          * {@link com.moddingfromamod.content.Found} finds them. The entry is made up: its label is the thing's
          * English name. tools/apprentice_lib.py {@code found_entry} is the twin.
          */
@@ -82,6 +83,18 @@ public final class BuilderTree {
             if (id != null && this.id.equals("what") && id.startsWith("what:")) {   //: "it rains slimes"
                 BuilderEvents.What w = BuilderEvents.found(id.substring("what:".length()));
                 return w == null ? null : new Entry(id, w.label(), w.words(), Map.of("motion", BuilderEvents.dropMotions()), Map.of());
+            }
+            if (id != null && this.id.equals(BuilderFights.SLOT) && id.startsWith("mob:") && !entries.isEmpty()) {
+                // #445: it may fight any installed creature, a mod's boss included (the page's 🔍 Find)
+                String name = com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB,
+                        id.substring("mob:".length()));
+                return name == null ? null : new Entry(id, name, List.of(), Map.of(), Map.of());
+            }
+            if (id != null && this.id.equals("who") && id.startsWith("mob:") && !entries.isEmpty()) {
+                // #377: a rule may be about any installed creature, after a mob trigger as the listed mobs are
+                String name = com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB,
+                        id.substring("mob:".length()));
+                return name == null ? null : new Entry(id, name, List.of(), entries.get(0).only(), Map.of());
             }
             if (!this.id.equals("from") || id == null) {
                 return null;
@@ -232,6 +245,7 @@ public final class BuilderTree {
                     case BUILDING -> simpleBuilding(allow, presets);   //: built from parts
                     case EVENT -> madeUpEvent(allow, presets);
                     case SUPPLIES -> supplies(allow, presets);   //
+                    case GO_TO -> goTo(allow, presets);          // A7: go somewhere
                     case CREATURE -> animals(allow, presets);   //: real farm animals
                     default -> null;
                 };
@@ -433,6 +447,22 @@ public final class BuilderTree {
                     }
                 }
                 slots.add(new Slot("abilities", "Pick special moves", Math.max(1, es.size()), false, "", false, es, moveClashes));
+                if (es.stream().anyMatch(e -> e.id().equals(BuilderFights.ABILITY))) {
+                    // #445: whom "Fights…" fights, asked after the moves; unnamed, Monsters (the page's first). Read only
+                    // after a fight verb ("fights zombies"), so a cow that fights is still a cow.
+                    BuilderFlow g = f2.after(BuilderFights.ABILITY);
+                    g = g == null ? null : g.after(PickPage.NEXT_ID);
+                    List<Entry> foes = new ArrayList<>();
+                    for (PickPage.Tile t : g == null ? List.<PickPage.Tile>of() : g.fightTiles()) {
+                        List<String> names = t.id().equals(BuilderFights.MONSTERS) ? BuilderFights.MONSTER_WORDS
+                                : words(BuilderVocab.RULE_MOBS, t.id().substring("mob:minecraft:".length()));
+                        foes.add(new Entry(t.id(), t.label(), BuilderFights.words(names), Map.of(), Map.of()));
+                    }
+                    if (!foes.isEmpty()) {
+                        slots.add(new Slot(BuilderFights.SLOT, BuilderFights.TITLE, 1, false, BuilderFights.MONSTERS, false,
+                                foes, List.of()));
+                    }
+                }
                 f2.press(PickPage.NEXT_ID);
             }
         }
@@ -836,6 +866,22 @@ public final class BuilderTree {
      * group them: each entry says its category in {@code facts}), then the tune dialog's how many. Its form is "ready",
      * so its anchor is the supply itself, as a ready-made's was.
      */
+    /**
+     * A7: going somewhere, its own form ("place"): one "from" slot of the places this world lets a make take him
+     * ({@link BuilderGoTo}, the finding compass's), each with its own words ({@link BuilderVocab#PLACES}). Nothing to tune.
+     */
+    private static Form goTo(BuilderAllowlist allow, LibraryPresets presets) {
+        BuilderFlow f = at(allow, presets, BuilderSpec.Kind.GO_TO);
+        List<Entry> from = new ArrayList<>();
+        for (PickPage.Tile t : f.goToTiles()) {
+            from.add(new Entry(t.id(), t.label(), words(BuilderVocab.PLACES, BuilderGoTo.key(t.id())), Map.of(), Map.of()));
+        }
+        if (from.isEmpty()) {
+            return null;
+        }
+        return new Form("place", List.of(new Slot("from", "Where to?", 1, true, from.get(0).id(), false, from, List.of())));
+    }
+
     private static Form supplies(BuilderAllowlist allow, LibraryPresets presets) {
         BuilderFlow f = at(allow, presets, BuilderSpec.Kind.SUPPLIES);
         List<Entry> from = new ArrayList<>();
@@ -893,6 +939,19 @@ public final class BuilderTree {
         List<Slot> slots = new ArrayList<>();
         slots.add(new Slot("from", "Real farm animals", 1, true, ids.get(0), false, from, List.of()));
         slots.addAll(tuneSlots(g));
+        // #452: whom a game mob that can fight is set on ("a wolf that fights zombies"), the "Fights…" page's own
+        // tiles; read only after a fight verb, and only for a mob that can fight (Apprentice.problems)
+        if (allow.ids().contains(BuilderFights.ABILITY)) {
+            List<Entry> foes = new ArrayList<>();
+            for (PickPage.Tile t : g.fightTiles()) {
+                List<String> names = t.id().equals(BuilderFights.MONSTERS) ? BuilderFights.MONSTER_WORDS
+                        : words(BuilderVocab.RULE_MOBS, t.id().substring("mob:minecraft:".length()));
+                foes.add(new Entry(t.id(), t.label(), BuilderFights.words(names), Map.of(), Map.of()));
+            }
+            if (!foes.isEmpty()) {
+                slots.add(new Slot(BuilderFights.SLOT, BuilderFights.TITLE, 1, false, "", false, foes, List.of()));
+            }
+        }
         return new Form("animal", slots);
     }
 

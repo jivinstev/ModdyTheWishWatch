@@ -67,7 +67,7 @@ public final class BuilderAgain {
             case BUILDING -> "wishbuild " + id;
             case PICTURE -> "wishpaint " + id;
             case EVENT -> "moddyevent stage " + id;
-            case RULE, SUPPLIES -> null;
+            case RULE, SUPPLIES, GO_TO -> null;   // A7: going somewhere is not kept
         };
     }
 

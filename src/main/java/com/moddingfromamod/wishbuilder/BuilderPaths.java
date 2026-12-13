@@ -53,10 +53,13 @@ public final class BuilderPaths {
         row("building/ready/scheme", true, true, "");
         row("building/ready/size", true, true, "");
         row("creature/animal/count", false, false, "how many to make is a new make, never a change of the ones he has");
-        row("creature/animal/from", false, false, "a real farm animal is a real mob: nothing of it is kept to change");
+        row("creature/animal/from", false, false, "a real creature (a farm animal, or any installed one found by name, #376) is a real mob: nothing of it is kept to change");
         row("creature/animal/mobsize", false, true, "a real farm animal is a real mob: nothing of it is kept to change");
         row("creature/animal/acts", false, false, "a real farm animal is a real mob: nothing of it is kept to change; how it acts is read when it is made");
+        row("creature/animal/foe", false, true, "a real mob is not kept to change; whom one already here fights is a "
+                + "change of that creature (#452: the Builder's \"A creature near me\" and typed \"make that golem fight…\")");
         row("creature/ready/abilities", true, true, "");
+        row("creature/ready/foe", true, true, "");   // #445: whom "Fights…" fights
         row("creature/ready/count", false, false, "not on the make dialog since #103 (How strong took its place); said in typed words at make time (the Apprentice); how many to make is a new make, never a change of the ones he has");
         row("creature/ready/from", true, false, "a new make, not a change of his");
         row("creature/ready/mobsize", true, true, "");
@@ -95,6 +98,7 @@ public final class BuilderPaths {
         row("picture/ready/from", true, false, "a new make, not a change of his");
         row("picture/ready/scheme", true, true, "");
         row("ride/ready/abilities", true, true, "");
+        row("ride/ready/foe", true, true, "");
         row("ride/ready/from", true, false, "a new make, not a change of his");
         row("ride/ready/mobsize", true, true, "");
         row("ride/ready/parts", true, true, "");
@@ -108,5 +112,6 @@ public final class BuilderPaths {
         row("rule/rule/who", true, false, "not read by a typed change yet: #283");
         row("supplies/ready/amount", false, false, "supplies are given, not kept: nothing to change");
         row("supplies/ready/from", false, false, "supplies are given, not kept: nothing to change");
+        row("go_to/place/from", false, false, "a trip is taken, not kept: nothing to change");
     }
 }

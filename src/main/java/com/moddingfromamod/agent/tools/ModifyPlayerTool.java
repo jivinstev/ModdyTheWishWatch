@@ -188,6 +188,13 @@ public final class ModifyPlayerTool implements McpTool {
                     } else {
                         com.moddingfromamod.player.PowerTimers.cancel(player, spec.id());
                     }
+                    // a power given forever is a lamp in his Wish Bag, to switch off and on; one taken away shows off.
+                    // A timed one runs out by itself, so it has none.
+                    if (remove) {
+                        com.moddingfromamod.wish.PowerSwitch.taken(player, spec);
+                    } else if (seconds == 0) {
+                        com.moddingfromamod.wish.PowerSwitch.pin(player, spec, level);
+                    }
                 }
                 if (clampWords != null) {
                     player.sendSystemMessage(net.minecraft.network.chat.Component.literal("✨ " + clampWords)

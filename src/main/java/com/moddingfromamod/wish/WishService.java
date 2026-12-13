@@ -305,7 +305,10 @@ public final class WishService {
         // will answer are APPRENTICE; a cached recipe his words match is a REPLAY of it; anything else goes to the
         // Magician. With no charge, nothing here changes a thing.
         final WishRoute.Route route = named.isEmpty()
-                ? ApprenticeService.route(player, hint, WishIntent.isQuestion(text)) : null;
+                // "what do I do now?" is the goal list's to answer (#3043 A7(b)), not a question for the Magician,
+                // where his toggle says the Apprentice answers his typed wishes
+                ? ApprenticeService.route(player, hint, WishIntent.isQuestion(text)
+                        && !com.moddingfromamod.wishbuilder.ApprenticeGuide.asks(text)) : null;
         final boolean readerTakes = named.isEmpty() && route != WishRoute.Route.APPRENTICE
                 && Rewish.wouldRead(player, text, source, hint);
         TypedMatch typed = named.isEmpty() && route != WishRoute.Route.APPRENTICE && !readerTakes

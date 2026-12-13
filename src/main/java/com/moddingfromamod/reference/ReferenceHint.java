@@ -124,6 +124,8 @@ public final class ReferenceHint {
                         // A PERSON is painted from his Minecraft skin, never researched: the
                         // researcher's pictures of a real person are photographs.
                         .filter(r -> r.kind() != SubjectKind.PERSON)
+                        // a mod's own creature is summoned, never researched
+                        .filter(r -> !WishBriefs.modMob(r.name()))
                         .ifPresent(r -> ReferenceResearcher.prefetch(r.name(), r.kind()));
             } catch (RuntimeException e) {
                 // A failed prefetch costs a slower first lookup, never a broken wish.

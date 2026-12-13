@@ -9,5 +9,27 @@
   "library_commit": "21f201c2249be6e55a8069704c3635147889ca2f",
   "jar_sha256": "5236932c10d3e2a6e78d0b8f08e89040bca8e560a2942bc255228afc4e91c4bd",
   "recorded": "2026-12-05"
+ },
+ {
+  "dependent": "jivinstev/Moddy-Worlds",
+  "dependent_commit": "101195a47c7a95e7f97587adbd883d638d4f32f4",
+  "gates_commit": "101195a",
+  "gate_c": "PASS",
+  "library": "com.moddingfromamod:moddingfromamod",
+  "library_tag": "moddingfromamod-1.0.26-mc1.21.11",
+  "library_commit": "fe8bbf5a631fe5eeb9e207397b1788b443a3461b",
+  "jar_sha256": "9195e08d4826812672493d8f91c64eccf7fc15e31cf81c3e8da57013f65d6252",
+  "recorded": "2026-12-06"
+ },
+ {
+  "dependent": "jivinstev/Moddy-Worlds",
+  "dependent_commit": "dcd5d1b11f3230ff975b12322dcfc7c73202005e",
+  "gates_commit": "dcd5d1b",
+  "gate_c": "PASS",
+  "library": "com.moddingfromamod:moddingfromamod",
+  "library_tag": "moddingfromamod-1.0.27-mc1.21.11",
+  "library_commit": "606a96914019ed85b169b01bf5f6456d2e240092",
+  "jar_sha256": "4d58d0e1a19d20c292b5a6c0a511e0c188f7142234fa0dd28879505fc7061e75",
+  "recorded": "2026-12-08"
  }
 ]

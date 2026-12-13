@@ -40,4 +40,16 @@ class WorldChangingTest {
         assertEquals(WishVerdict.DONE, FinishWishToolAccess.nothingChanged(WishVerdict.DONE,
                 FinishWishToolAccess.gaveNoVerdict(none), false), "something was made");
     }
+
+    @Test
+    void aWishDeclinedUnderTheWorldsRulesThatMadeNothingIsGivenBack() {
+        assertTrue(FinishWishToolAccess.refundsDeclined(WishVerdict.DONE, true, true),
+                "UNSURE, declined kindly, ended done, nothing made: given back");
+        assertTrue(FinishWishToolAccess.refundsDeclined(WishVerdict.ROUGH, true, true));
+        assertFalse(FinishWishToolAccess.refundsDeclined(WishVerdict.DONE, false, true), "it made something");
+        assertFalse(FinishWishToolAccess.refundsDeclined(WishVerdict.DONE, true, false),
+                "no world-rules note: 'he said thanks' is a real done and keeps its charge");
+        assertFalse(FinishWishToolAccess.refundsDeclined(WishVerdict.FAILED, true, true),
+                "a failed wish is refunded by the settle already, never twice");
+    }
 }

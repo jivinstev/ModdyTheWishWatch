@@ -45,5 +45,7 @@ public final class BuilderExamples {
             // a COMPOSED picture — the duck on a starry night, three blocks a side.
             "{\"builder\":1,\"kind\":\"picture\",\"opts\":{\"subject\":\"preset:pictures/duck\",\"background\":\"night\",\"frame\":\"3\"}}",
             // SUPPLIES — sixteen real oak logs in his bag (give_items).
-            "{\"builder\":1,\"kind\":\"supplies\",\"from\":\"supply:oak_log\",\"opts\":{\"amount\":\"16\"}}");
+            "{\"builder\":1,\"kind\":\"supplies\",\"from\":\"supply:oak_log\",\"opts\":{\"amount\":\"16\"}}",
+            // GO TO — a trip to the nearest plains (take_me_to place).
+            "{\"builder\":1,\"kind\":\"go_to\",\"from\":\"place:plains\"}");
 }

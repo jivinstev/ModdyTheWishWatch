@@ -213,10 +213,9 @@ public final class CbScriptCompiler {
                 Files.deleteIfExists(outZip);
                 return CompileResult.failure(featureId, reach, result.log());
             }
-            // NOR A COMMAND THE TABLE DENIES (step 1): CommandGuard's DENY rows hold in a
-            // datapack too, read off the same compiled functions. Only DENY — the measurement of
-            // every wished pack is in DatapackCommands.
-            String denied = DatapackCommands.refusal(outZip);
+            // NOR A COMMAND THE TABLE DENIES (step 1), NOR ONE IT HAS NO ROW FOR (#381): CommandGuard's
+            // table holds in a datapack too, read off the same compiled functions (DatapackCommands).
+            String denied = DatapackCommands.refusal(outZip, ReadyMadeSkeleton.NAMESPACE.equals(featureId));
             if (denied != null) {
                 LOGGER.info("CBScript compile of '{}' refused: {}", featureId, denied);
                 Files.deleteIfExists(outZip);

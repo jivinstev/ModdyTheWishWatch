@@ -59,6 +59,9 @@ class BuilderFlowTest {
                     f.press(ids(f.page()).get(0));
                     f.press(com.moddingfromamod.ui.PickPage.NEXT_ID);
                 }
+                if (f.step() == BuilderFlow.Step.GO_MINE) {   //: "My things", then one of them (the stand-in, walked)
+                    f.press(ids(f.page()).get(0));
+                }
                 if (f.step() == BuilderFlow.Step.SUPPLY_WHAT) {   //: a category, then the supply
                     f.press(ids(f.page()).get(0));
                 }
@@ -305,11 +308,11 @@ class BuilderFlowTest {
     }
 
     @Test
-    void ownIslandTakesRulesOffEvenWhenAWorldListsThem() {
+    void aWorldsKindsAreItsOwnAndTheRetiredRuleScopeIsNotRead() {
+        // #404: what a world leaves off is its rules file's to say (RuleMakes); an old ruleScope key changes nothing
         BuilderSettings s = BuilderSettings.parse("{\"crafters\":{\"builder\":{\"enabled\":true,\"ruleScope\":\"own_island\","
                 + "\"kinds\":[\"rule\",\"creature\"]}}}");
-        assertEquals(java.util.Set.of(BuilderSpec.Kind.CREATURE), s.allow().kinds());
-        assertNull(null);
+        assertEquals(java.util.Set.of(BuilderSpec.Kind.RULE, BuilderSpec.Kind.CREATURE), s.allow().kinds());
         assertTrue(BuilderSettings.parse("{}").enabled(), "no block = on (the Builder is always on)");
         assertFalse(BuilderSettings.parse("{\"crafters\":{\"builder\":{\"enabled\":false}}}").enabled(),
                 "only enabled:false turns it off");

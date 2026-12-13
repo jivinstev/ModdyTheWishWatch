@@ -40,6 +40,33 @@ public final class Found {
         source = live;
     }
 
+    private static volatile Supplier<ContentFacts> factsSource;
+    private static volatile ContentFacts snapshotFacts;
+
+    /** The game's own creature and mod facts (#399); called once at mod construction, beside {@link #use}. */
+    public static void useFacts(Supplier<ContentFacts> live) {
+        factsSource = live;
+    }
+
+    /** What the index knows about each creature and mod: the game's, else the committed snapshot's. */
+    public static ContentFacts contentFacts() {
+        Supplier<ContentFacts> s = factsSource;
+        if (s != null) {
+            ContentFacts f = s.get();
+            return f == null ? ContentFacts.NONE : f;
+        }
+        ContentFacts c = snapshotFacts;
+        if (c == null) {
+            synchronized (Found.class) {
+                if (snapshotFacts == null) {
+                    snapshotFacts = readSnapshotFacts();
+                }
+                c = snapshotFacts;
+            }
+        }
+        return c;
+    }
+
     public static ContentIndex index() {
         Supplier<ContentIndex> s = source;
         if (s != null) {
@@ -91,6 +118,47 @@ public final class Found {
         String low = name.toLowerCase(Locale.ROOT);
         String many = com.moddingfromamod.wishbuilder.English.plural(name, mob).toLowerCase(Locale.ROOT);
         return Map.of("found", "1", "one", low, "many", many, "usual", "1", "most", "64");
+    }
+
+    private static ContentFacts readSnapshotFacts() {
+        Path f = snapshotFile();
+        if (f == null) {
+            return ContentFacts.NONE;
+        }
+        try {
+            return factsOf(JsonParser.parseString(Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject());
+        } catch (IOException e) {
+            throw new IllegalStateException(f + " could not be read", e);
+        }
+    }
+
+    /** The {@code mobs} and {@code mods} of a snapshot: {@code {"mobs": {id: [egg, boss, hostile, tame]}, "mods": {ns: name}}}. */
+    static ContentFacts factsOf(com.google.gson.JsonObject o) {
+        java.util.Map<String, ContentFacts.Mob> mobs = new java.util.HashMap<>();
+        java.util.Map<String, String> mods = new java.util.HashMap<>();
+        if (o.has("mobs")) {
+            for (var e : o.getAsJsonObject("mobs").entrySet()) {
+                var a = e.getValue().getAsJsonArray();
+                mobs.put(e.getKey(), new ContentFacts.Mob(a.get(0).isJsonNull() ? null : a.get(0).getAsString(),
+                        a.get(1).getAsBoolean(), a.get(2).getAsBoolean(), a.get(3).getAsBoolean()));
+            }
+        }
+        if (o.has("mods")) {
+            for (var e : o.getAsJsonObject("mods").entrySet()) {
+                mods.put(e.getKey(), e.getValue().getAsString());
+            }
+        }
+        return new ContentFacts(mobs, mods);
+    }
+
+    private static Path snapshotFile() {
+        for (Path d = Path.of("").toAbsolutePath(); d != null; d = d.getParent()) {
+            Path f = d.resolve("corpus/apprentice/content-index.json");
+            if (Files.exists(f)) {
+                return f;
+            }
+        }
+        return null;
     }
 
     private static List<ContentIndex.Entry> readSnapshot() {

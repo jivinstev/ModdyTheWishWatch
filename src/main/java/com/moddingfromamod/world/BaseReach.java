@@ -97,6 +97,7 @@ public final class BaseReach {
             Map.entry("list_wishes", Rule.of(Kind.NONE, "reads")),
             Map.entry("ask_which", Rule.of(Kind.NONE, "asks the child who wished; changes nothing")),
             Map.entry("find_content", Rule.of(Kind.NONE, "reads")),
+            Map.entry("mod_facts", Rule.of(Kind.NONE, "reads")),
             Map.entry("look_around", Rule.of(Kind.NONE, "reads")),
             Map.entry("look_up_character", Rule.of(Kind.NONE, "reads")),
             Map.entry("list_builds", Rule.of(Kind.NONE, "reads")),

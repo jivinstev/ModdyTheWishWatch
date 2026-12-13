@@ -390,6 +390,14 @@ public final class WatchMenu extends ChestMenu {
 
     /** The bin, for the player at it: {@link #forgetRecipe}, and what Moddy says back. */
     public static void forgetFor(ServerPlayer player, String recipeId) {
+        if (PowerSwitchPlan.is(recipeId)) {
+            String title = PowerSwitch.binned(player, recipeId);   // a power's lamp: the power is taken away
+            forgetRecipe(player.level().getServer(), player.getStringUUID(), recipeId);
+            String line = PowerSwitchPlan.binned(title);
+            player.sendSystemMessage(Component.literal(WishFeedback.sweeps(line, "") ? line
+                    : PowerSwitchPlan.binned("Your power")));
+            return;
+        }
         if (RuleSwitchPlan.is(recipeId)) {
             String label = RuleSwitch.binned(player, recipeId);   // a rule's lamp: the rule goes off, and is kept
             forgetRecipe(player.level().getServer(), player.getStringUUID(), recipeId);

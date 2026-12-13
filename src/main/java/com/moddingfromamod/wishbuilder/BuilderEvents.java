@@ -261,8 +261,9 @@ public final class BuilderEvents {
 
     /**
      * (R1, a rain of slimes): a motion that drops creatures takes ANY creature installed, found by
-     * name (🔍 Find), not just its six farm animals. Never Moddy's own, never a boss (one a wish: no rain of them); how
-     * many come is the event's own count, and every spawn still goes through the world's spawn rules.
+     * name (🔍 Find), not just its six farm animals, a boss included (#379). Never Moddy's own. How many come is the
+     * event's own count, never past one wish's wave of the creature's class: a boss is one (SpawnBudget, EventBuild's
+     * crowdCount and skyCount), and every spawn still goes through the world's spawn rules.
      */
     /** the motions that drop creatures ("event:rain", "event:crowd"), for a found creature's {@code only}. */
     public static List<String> dropMotions() {
@@ -280,7 +281,7 @@ public final class BuilderEvents {
             return null;
         }
         String name = com.moddingfromamod.content.Found.name(com.moddingfromamod.content.ContentIndex.Kind.MOB, id);
-        if (name == null || com.moddingfromamod.mob.SpawnBudget.classify(id, true) == com.moddingfromamod.mob.SpawnBudget.Kind.BOSS) {
+        if (name == null) {
             return null;
         }
         String egg = id + "_spawn_egg";
@@ -289,6 +290,14 @@ public final class BuilderEvents {
         String many = English.plural(name, true);
         return new What(id, many, tile, List.of(many.toLowerCase(java.util.Locale.ROOT), name.toLowerCase(java.util.Locale.ROOT)));
     }
+
+    /** Is this creature a boss (#379): a found tile says so, because the event brings just one. */
+    public static boolean boss(String id) {
+        return id != null && com.moddingfromamod.mob.SpawnBudget.classify(id, true) == com.moddingfromamod.mob.SpawnBudget.Kind.BOSS;
+    }
+
+    /** The words a boss's tile adds: the event brings just one of it, whatever its count says. */
+    public static final String BOSS_MARK = " (a boss: just one)";
 
     /** The words across his screen: "It's raining pigs!", "The ground turns into a bounce pit!". */
     public static String title(String motion, String what) {

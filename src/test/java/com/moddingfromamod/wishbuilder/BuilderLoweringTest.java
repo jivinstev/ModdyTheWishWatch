@@ -135,8 +135,8 @@ class BuilderLoweringTest {
     @Test
     void anEditUsesEachToolsOwnChangeFormAndSpawnsPlacesOrHandsOverNothing() {
         for (String spec : ONE_PER_KIND) {
-            if (spec.contains("\"mob:") || spec.contains("\"supplies\"")) {
-                continue;   // a real mob and supplies are not kept: there is nothing to change (below)
+            if (spec.contains("\"mob:") || spec.contains("\"supplies\"") || spec.contains("\"go_to\"")) {
+                continue;   // a real mob, supplies and a trip are not kept: there is nothing to change (below)
             }
             List<BuilderLowering.Call> calls = edit(spec);
             assertFalse(tools(calls).contains("run_command"), "no extra spawns: " + spec);
