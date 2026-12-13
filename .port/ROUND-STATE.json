@@ -340,7 +340,7 @@
   "week": "2026-12-12"
  },
  "host": "vm",
- "pid": 19525,
+ "pid": 23184,
  "schema": 1,
  "state": {
   "allow": [
@@ -1518,6 +1518,7 @@
    },
    {
     "arg": "",
+    "attempts": 0,
     "deps": [
      "ModdyTheWishWatch@1.21.10:merge"
     ],
@@ -1527,21 +1528,16 @@
     "dispatched": "2026-12-13T02:18:05Z",
     "extra": {},
     "finished": "2026-12-13T02:19:05Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:release",
     "kind": "tool",
     "lock": false,
-    "note": "ModdyTheWishWatch@1.21.10_release+fix: blocked: What failed",
+    "note": "retried at 2026-12-13T04:30:03Z: by the session",
     "phase": "overhead",
-    "result": {
-     "after_merge": [],
-     "from_run": 49051397144,
-     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.10_release.log",
-     "released_sha": "caea74cfd55ca4e27fca6ffa0b523127dcc138cc"
-    },
+    "result": {},
     "started": "2026-12-13T02:18:05Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "release",
     "version": "1.21.10"
    },
@@ -2824,6 +2820,7 @@
      "jivinstev/ModdyTheWishWatch#26.3",
      "jivinstev/ModdyTheWishWatch!git"
     ],
+    "dispatched": "2026-12-13T04:23:55Z",
     "extra": {
      "decisions_file": true,
      "from": "26.2",
@@ -2872,7 +2869,8 @@
      ]
     },
     "finished": "2026-12-13T04:23:53Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:mergeup",
     "kind": "tool",
@@ -2883,8 +2881,8 @@
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_mergeup.log",
      "pre_merge": "1f32cf0b25ba45f8bf232b56cb583c05aae1f277"
     },
-    "started": "2026-12-13T04:18:31Z",
-    "status": "failed",
+    "started": "2026-12-13T04:23:55Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.3"
    },
@@ -3223,5 +3221,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T04:23:53Z"
+ "updated_at": "2026-12-13T04:30:03Z"
 }
