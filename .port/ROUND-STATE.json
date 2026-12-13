@@ -340,7 +340,7 @@
   "week": "2026-12-12"
  },
  "host": "vm",
- "pid": 12349,
+ "pid": 18240,
  "schema": 1,
  "state": {
   "allow": [
@@ -3374,6 +3374,7 @@
    },
    {
     "arg": "",
+    "attempts": 0,
     "deps": [
      "ModdyTheWishWatch@26.3:merge"
     ],
@@ -3383,21 +3384,16 @@
     "dispatched": "2026-12-13T07:36:23Z",
     "extra": {},
     "finished": "2026-12-13T07:41:26Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:release",
     "kind": "tool",
     "lock": false,
-    "note": "ModdyTheWishWatch@26.3_release+fix: blocked: Blocked: needs the owner/driver to open a PR from local branch fix/26.3-release-gate (worktree /home/user/round/fix263,",
+    "note": "retried at 2026-12-13T08:03:08Z: by the session",
     "phase": "overhead",
-    "result": {
-     "after_merge": [],
-     "from_run": 49078403292,
-     "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_release.log",
-     "released_sha": "5e9065a03846dcf5234ea7e732b41f41c0e06cbb"
-    },
+    "result": {},
     "started": "2026-12-13T07:36:23Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "release",
     "version": "26.3"
    },
@@ -3415,29 +3411,16 @@
     "id": "ModdyTheWishWatch@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "1 status update(s), pushed; 1 fix(es) for the default branch (the close lists them); new in the ledger: KI-50, KI-51",
+    "note": "re-queued: ModdyTheWishWatch@26.3_release was retried after the ledger ran",
     "phase": "overhead",
-    "result": {
-     "added": [
-      "KI-50",
-      "KI-51"
-     ],
-     "ledger_commits": [
-      "fa95e381ad00c313705b207280893d7158c03eaf"
-     ],
-     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.8_ledger.log",
-     "refused": [],
-     "unmerged": [],
-     "upstream": [
-      "- 08ce15be8a 1.21.11: refresh the content-index snapshot to what 1.21.11 registers (1.21.11): version-specific (a file it touches differs on main), kept at its version"
-     ]
-    },
+    "result": {},
     "started": "2026-12-13T07:41:28Z",
-    "status": "ok",
+    "status": "pending",
     "step": "ledger",
     "version": "1.21.8"
    },
    {
+    "again": true,
     "arg": "",
     "deps": [],
     "dirs": [],
@@ -3495,5 +3478,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T07:59:57Z"
+ "updated_at": "2026-12-13T08:03:08Z"
 }
