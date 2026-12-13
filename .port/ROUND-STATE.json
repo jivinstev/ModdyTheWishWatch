@@ -2198,12 +2198,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:reviewref",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 19525,
+    "pstart": "2977429",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-13T04:09:55Z",
+    "status": "running",
     "step": "reviewref",
     "version": "26.1.2"
    },
@@ -2766,24 +2770,25 @@
      "jivinstev/ModdyTheWishWatch#26.3",
      "jivinstev/ModdyTheWishWatch!git"
     ],
+    "dispatched": "2026-12-13T04:09:55Z",
     "extra": {
      "changes": [
       ".port/26.3/shared-renames.tsv"
      ]
     },
     "finished": "2026-12-13T04:09:52Z",
-    "fixes": 0,
+    "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:sync",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: $ /usr/local/bin/python3 /home/user/mc-mod-version-upgrade/tools/fork-branches.py sync-shared --repo /home/user/round/core --target 26.3 | /tmp/tmpvw928whx/t.tsv:1320: duplicate rule 're:\\\\.getGameProfile\\\\(\\\\)\\\\.getName\\\\(\\\\)' (first at line 1070, same replacement) -- delete one. A duplicate is invisible to the dead-rule check, because its twin's hit marks it live.",
+    "note": "fixed by ModdyTheWishWatch@26.3_sync+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_sync.log"
     },
-    "started": "2026-12-13T04:09:51Z",
-    "status": "failed",
+    "started": "2026-12-13T04:09:55Z",
+    "status": "pending",
     "step": "sync",
     "version": "26.3"
    },
@@ -3189,5 +3194,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T04:09:53Z"
+ "updated_at": "2026-12-13T04:10:58Z"
 }
