@@ -340,7 +340,7 @@
   "week": "2026-12-12"
  },
  "host": "vm",
- "pid": 719,
+ "pid": 13474,
  "schema": 1,
  "state": {
   "allow": [
@@ -2447,6 +2447,7 @@
    },
    {
     "arg": "",
+    "attempts": 0,
     "deps": [
      "ModdyTheWishWatch@26.1.2:merge"
     ],
@@ -2456,21 +2457,16 @@
     "dispatched": "2026-12-13T05:22:12Z",
     "extra": {},
     "finished": "2026-12-13T05:23:12Z",
-    "fixes": 1,
+    "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:release",
     "kind": "tool",
     "lock": false,
-    "note": "ModdyTheWishWatch@26.1.2_release+fix: blocked: Needs no owner question: the hotfix (PR #471 on neoforge-1.21.8, carried to 1.21.10 by #473 and 1.21.11 by #475) is being carried to neoforge-26.1.2 by PR by a separate agent; re-run the release once it merges.",
+    "note": "retried at 2026-12-13T05:46:52Z: by the session",
     "phase": "overhead",
-    "result": {
-     "after_merge": [],
-     "from_run": 49067094185,
-     "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.1.2_release.log",
-     "released_sha": "efe5db6d5d4aa1e246ccd4f4104898a858019cef"
-    },
+    "result": {},
     "started": "2026-12-13T05:22:12Z",
-    "status": "blocked",
+    "status": "pending",
     "step": "release",
     "version": "26.1.2"
    },
@@ -3024,15 +3020,19 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
+    "dispatched": "2026-12-13T05:39:33Z",
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:review",
     "kind": "agent",
     "lock": false,
     "phase": "review",
+    "pstart": "3680499",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-13T05:39:33Z",
+    "status": "running",
     "step": "review",
     "version": "26.3"
    },
@@ -3330,5 +3330,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T05:39:30Z"
+ "updated_at": "2026-12-13T05:46:52Z"
 }
