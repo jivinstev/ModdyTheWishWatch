@@ -3382,14 +3382,13 @@
     ],
     "dispatched": "2026-12-13T07:36:23Z",
     "extra": {},
-    "finished": "2026-12-13T07:36:20Z",
+    "finished": "2026-12-13T07:41:26Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:release",
     "kind": "tool",
     "lock": false,
-    "note": "the release run on neoforge-26.3: Port CI (NeoForge 26.3.0.117 (Minecraft 26.3)) workflow_dispatch failure https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/49080427840",
+    "note": "ModdyTheWishWatch@26.3_release+fix: blocked: Blocked: needs the owner/driver to open a PR from local branch fix/26.3-release-gate (worktree /home/user/round/fix263,",
     "phase": "overhead",
     "result": {
      "after_merge": [],
@@ -3398,7 +3397,7 @@
      "released_sha": "5e9065a03846dcf5234ea7e732b41f41c0e06cbb"
     },
     "started": "2026-12-13T07:36:23Z",
-    "status": "running",
+    "status": "blocked",
     "step": "release",
     "version": "26.3"
    },
@@ -3468,5 +3467,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T07:36:43Z"
+ "updated_at": "2026-12-13T07:41:26Z"
 }
