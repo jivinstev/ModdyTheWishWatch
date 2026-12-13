@@ -1771,12 +1771,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:gates",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
+    "pid": 20844,
+    "pstart": "2256852",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-13T02:46:12Z",
+    "status": "running",
     "step": "gates",
     "version": "1.21.11"
    },
@@ -2005,23 +2009,24 @@
       }
      ]
     },
-    "finished": "2026-12-13T02:42:41Z",
+    "finished": "2026-12-13T02:57:04Z",
     "fixes": 2,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@26.1.2_mergeup+fix; runs again",
+    "note": "1.21.11 merged into neoforge-26.1.2, A/B green; post-merge ran bash -c 'tools/refresh-cbscript-bundle.sh --ref \"$1\" && tools/precompile-ready-mades.sh --store' refresh-cbscript java-port-26.1.2, committed 0e4e666c2c9d",
     "phase": "upstream",
-    "pid": 20844,
-    "pstart": "2256852",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.1.2_mergeup.log",
-     "pre_merge": "ca3b75415dcc13286927996f364b28e39a3e9298"
+     "post_merge": [
+      "bash -c 'tools/refresh-cbscript-bundle.sh --ref \"$1\" && tools/precompile-ready-mades.sh --store' refresh-cbscript java-port-26.1.2"
+     ],
+     "post_merge_commit": "0e4e666c2c9dd5db1c6c5b106ab5d5c8e3ebec35",
+     "pre_merge": null
     },
     "started": "2026-12-13T02:45:09Z",
-    "status": "running",
+    "status": "ok",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -3099,5 +3104,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T02:46:09Z"
+ "updated_at": "2026-12-13T02:57:04Z"
 }
