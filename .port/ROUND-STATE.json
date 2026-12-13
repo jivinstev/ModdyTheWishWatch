@@ -3174,7 +3174,7 @@
     "id": "ModdyTheWishWatch@26.3:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 18ba5e2bb3c5",
+    "note": "runs again: ModdyTheWishWatch@26.3_pr+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "ci_record": true,
@@ -3185,7 +3185,7 @@
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_gates.log"
     },
     "started": "2026-12-13T05:52:48Z",
-    "status": "ok",
+    "status": "pending",
     "step": "gates",
     "version": "26.3"
    },
@@ -3206,13 +3206,13 @@
     "id": "ModdyTheWishWatch@26.3:freeze",
     "kind": "tool",
     "lock": false,
-    "note": "freeze moved, b1da081a7c13",
+    "note": "runs again: ModdyTheWishWatch@26.3_pr+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_freeze.log"
     },
     "started": "2026-12-13T06:00:32Z",
-    "status": "ok",
+    "status": "pending",
     "step": "freeze",
     "version": "26.3"
    },
@@ -3297,20 +3297,21 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
+    "dispatched": "2026-12-13T06:23:35Z",
     "extra": {},
     "finished": "2026-12-13T06:23:32Z",
-    "fixes": 0,
+    "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:pr",
     "kind": "tool",
     "lock": false,
-    "note": "push neoforge-26.3 -> keep-current/2026-12-12-26.3: EFUSED. A commit above adds private work or code under a licence off the allow-list (or a scan\npre-push: could not run). Fix the commit itself:\npre-push: a later commit that deletes it still leaves it in the history.\nerror: failed to push some refs to 'https://github.com/jivinstev/ModdyTheWishWatch'",
+    "note": "runs again: ModdyTheWishWatch@26.3_pr+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_pr.log"
     },
-    "started": "2026-12-13T06:23:28Z",
-    "status": "failed",
+    "started": "2026-12-13T06:23:35Z",
+    "status": "pending",
     "step": "pr",
     "version": "26.3"
    },
@@ -3328,6 +3329,7 @@
     "id": "ModdyTheWishWatch@26.3:ci",
     "kind": "tool",
     "lock": false,
+    "note": "runs again: ModdyTheWishWatch@26.3_pr+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {},
     "status": "pending",
@@ -3440,5 +3442,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T06:23:32Z"
+ "updated_at": "2026-12-13T06:26:55Z"
 }
