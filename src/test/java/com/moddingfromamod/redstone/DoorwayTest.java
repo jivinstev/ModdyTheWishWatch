@@ -14,6 +14,21 @@ class DoorwayTest {
     }
 
     @Test
+    void aSpotOnTheGroundIsNeverTheCellOfHisDoor() {
+        // measured: a school's bell went into its own front doorway and knocked his oak door out (both halves)
+        MechanismPlannerTest.FakeWorld w = wall();
+        for (int x = 0; x <= 1; x++) {
+            w.put(new RsPos(x, -60, 0), WorldView.Kind.OTHER, "minecraft:oak_door");
+            w.put(new RsPos(x, -59, 0), WorldView.Kind.OTHER, "minecraft:oak_door");
+        }
+        java.util.List<RsPos> spots = Devices.groundRing(w, new RsPos(1, -61, 1), 1, 1);
+        assertFalse(spots.isEmpty());
+        for (RsPos g : spots) {
+            assertEquals(WorldView.Kind.AIR, w.kind(g.up(1)), "a device would stand in " + w.blockId(g.up(1)) + " at " + g.up(1));
+        }
+    }
+
+    @Test
     void findsTheExistingOpeningStraightAhead() {
         Doorway.Found d = Doorway.find(wall(), new RsPos(0, -60, -5), RsDir.SOUTH, 2);
         assertTrue(d.ok(), d.why());

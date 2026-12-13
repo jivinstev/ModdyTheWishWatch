@@ -75,12 +75,12 @@ public class BuildMechanismGameTest {
                                 () -> level.getBlockState(doorLow).toString(), 10_000L));
                         String mid = builtId(r.text());
                         markersWhileBuilt.set(com.moddingfromamod.agent.AgentBridge.onServer(
-                                () -> markers(level, mid), 10_000L));
+                                () -> markers(level, mid, doorLow), 10_000L));
                         ToolResult x = new RemoveMechanismTool().call(JsonParser.parseString("{\"id\":\"" + builtId(r.text()) + "\"}")
                                 .getAsJsonObject());
                         removed.set((x.isError() ? "ERROR " : "") + x.text());
                         markersAfter.set(com.moddingfromamod.agent.AgentBridge.onServer(
-                                () -> markers(level, mid), 10_000L));
+                                () -> markers(level, mid, doorLow), 10_000L));
                     }
                     return null;
                 }));
@@ -260,9 +260,15 @@ public class BuildMechanismGameTest {
 
     /** How many markers mechanism {@code id} has in the level. */
     static int markers(ServerLevel level, String id) {
+        return markers(level, id, null);
+    }
+
+    /** This test's markers only: tests in one batch share the world, and another test's mechanism can take the same id. */
+    static int markers(ServerLevel level, String id, net.minecraft.core.BlockPos near) {
         int n = 0;
         for (var e : level.getAllEntities()) {
-            if (e instanceof net.minecraft.world.entity.Marker && e.getTags().contains(RedstoneScript.mechTag(id))) {
+            if (e instanceof net.minecraft.world.entity.Marker && e.getTags().contains(RedstoneScript.mechTag(id))
+                    && (near == null || e.blockPosition().distManhattan(near) <= 32)) {
                 n++;
             }
         }

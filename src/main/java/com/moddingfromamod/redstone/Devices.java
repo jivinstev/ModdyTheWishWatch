@@ -118,7 +118,10 @@ public final class Devices {
                     }
                     for (int dy = 1; dy >= -2; dy--) {
                         RsPos p = centre.plus(dx, dy, dz);
-                        if (Doorway.wall(w, p) && Doorway.passable(w, p.up(1)) && Doorway.passable(w, p.up(2))) {
+                        // the spot itself must be empty: "passable" also lets a door or a pane through, and a device or a switch put
+                        // there replaces his block (measured: a school's bell knocked its own front door out)
+                        if (Doorway.wall(w, p) && w.kind(p.up(1)) == WorldView.Kind.AIR
+                                && Doorway.passable(w, p.up(2))) {
                             ground.add(p);
                             break;
                         }
