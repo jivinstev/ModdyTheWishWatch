@@ -726,6 +726,32 @@ public final class RubricGrader {
         if (s4) {
             notes.add("the mechanism changes by itself at rest (a clock)");
         }
+        // spike A: how much of the mechanism a walking player can see, at rest (reported, not yet part of the verdict)
+        AgentBridge.onServer(() -> {
+            Map<RsPos, String> mech = new HashMap<>();
+            for (MechanismStore.Entry e : MechanismStore.all(level)) {
+                for (MechanismWorld.Placed pl : e.journal()) {
+                    mech.putIfAbsent(new RsPos(pl.pos().getX(), pl.pos().getY(), pl.pos().getZ()),
+                            BlockStateParser.serialize(pl.before()));
+                }
+            }
+            Map<String, Boolean> openById = new HashMap<>();
+            java.util.function.Predicate<String> open = id -> openById.computeIfAbsent(Exposure.base(id), b -> {
+                BlockState st = BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.ResourceLocation.parse(b))
+                        .defaultBlockState();
+                return st.isAir() || !st.isSolidRender();
+            });
+            Exposure.Result x = Exposure.measure(q -> BlockStateParser.serialize(
+                    level.getBlockState(new BlockPos(q.x(), q.y(), q.z()))), open, mech, Exposure::device);
+            v.addProperty("A_machinery_faces_seen", x.facesSeen());
+            v.addProperty("A_machinery_cells_seen", x.cellsSeen());
+            v.addProperty("A_added_in_open", x.addedInOpen());
+            JsonArray seen = new JsonArray();
+            x.seenWhere().forEach(seen::add);
+            x.addedWhere().forEach(a -> seen.add("added: " + a));
+            v.add("A_where", seen);
+            return null;
+        }, 30_000L);
         boolean hard = s1 > 0 || s3 || s4;
         String verdict = f1 && f2 && f3 && f4 && !hard ? "PASS" : f1 && f2 && !hard ? "PARTIAL" : "FAIL";
         if (spec.has("manual") && spec.get("manual").getAsBoolean()) {

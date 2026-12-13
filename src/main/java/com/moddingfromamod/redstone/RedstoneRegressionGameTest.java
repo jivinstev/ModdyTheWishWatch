@@ -117,6 +117,36 @@ public class RedstoneRegressionGameTest {
         });
     }
 
+    /**
+     * Mountings (spike C): in one house, pendant lamps, wall lamps, arrow ports in a wall and a shower in the ceiling,
+     * each through the real tool, whose own proof uses each switch and checks every device answers.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress4", timeoutTicks = 6000)
+    public static void devicesAreMountedWhereTheWishSays(GameTestHelper helper) {
+        String id = "gt_rs_mounts";
+        site(helper, 160, HOUSE.replace("ID", id));
+        drive(helper, id, "gt-rs-mounts", () -> {
+            String err = "";
+            String[][] asks = {
+                {"lamps", "\"count\":2,\"mount\":\"pendant\"", "hanging from the ceiling"},
+                {"lamps", "\"count\":2,\"mount\":\"wall\"", "on the walls"},
+                {"dispensers", "\"count\":2,\"mount\":\"wall\",\"aim\":\"east\",\"items\":\"minecraft:arrow*16\"",
+                        "in the walls firing out"},
+                // last: its proof pours water, which flows over the floor for a moment after the bucket is taken back
+                {"dispensers", "\"count\":1,\"aim\":\"down\",\"items\":\"minecraft:water_bucket*1\"",
+                        "in the ceiling facing down"},
+            };
+            for (String[] a : asks) {
+                ToolResult r = mech("{\"mechanism\":\"" + a[0] + "\"," + a[1] + ",\"at\":\"" + id + ":inside\","
+                        + "\"controls\":[{\"kind\":\"button\",\"at\":\"" + id + ":inside\"}]}");
+                if (r.isError() || !r.text().contains(a[2])) {
+                    err += a[0] + " " + a[1] + ": " + r.text() + " || ";
+                }
+            }
+            return err;
+        });
+    }
+
     /** The same house, lamps only (no door wired first), to tell the two apart. */
     @GameTest(template = "empty_test", batch = "redstone_regress3", timeoutTicks = 4000)
     public static void lampsAloneInAHouseWithAnOverhang(GameTestHelper helper) {
@@ -291,7 +321,7 @@ public class RedstoneRegressionGameTest {
                 return "shower: " + r.text();
             }
             boolean held = AgentBridge.onServer(() -> {
-                for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-4, -2, -4), anchor.offset(16, 4, 16))) {
+                for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-4, -2, -4), anchor.offset(16, 9, 16))) {
                     if (helper.getLevel().getBlockEntity(p) instanceof net.minecraft.world.Container c) {
                         for (int k = 0; k < c.getContainerSize(); k++) {
                             if (c.getItem(k).is(net.minecraft.world.item.Items.WATER_BUCKET)) {

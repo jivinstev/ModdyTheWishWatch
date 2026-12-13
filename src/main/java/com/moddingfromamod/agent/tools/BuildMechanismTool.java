@@ -12,6 +12,7 @@ import com.moddingfromamod.place.PlaceFinder;
 import com.moddingfromamod.redstone.ControlSpots;
 import com.moddingfromamod.redstone.DeviceModule;
 import com.moddingfromamod.redstone.Devices;
+import com.moddingfromamod.redstone.Mounts;
 import com.moddingfromamod.redstone.Control;
 import com.moddingfromamod.redstone.Doorway;
 import com.moddingfromamod.redstone.LevelView;
@@ -70,10 +71,11 @@ public final class BuildMechanismTool implements McpTool {
                 + "For both doors a switch, button or plate OPENS it (shut the rest of the time); on:\"close\" when he "
                 + "says the switch CLOSES it. A door shut the rest of the time always gets a way to open it from "
                 + "inside. "
-                + "lamps: `count` redstone lamps set flush into the floor of the building at `at` (or the ground round "
-                + "a spot), lit by the switches (`inverted`: lit until switched off). "
+                + "lamps: `count` redstone lamps in the building at `at` (or round a spot outside), mounted as `mount` "
+                + "says, lit by the switches (`inverted`: lit until switched off). "
                 + "gate: the fence gate(s) near `at` (or a new one there) opened by the switches. "
-                + "dispensers / droppers: `count` of them on the ground at `at`, loaded with `items`, facing `aim`; "
+                + "dispensers / droppers: `count` of them at `at` (on the ground, or as `mount` says), loaded with "
+                + "`items`, facing `aim`; "
                 + "a switch fires them (fireworks: aim up; arrows: aim at a place). "
                 + "note_blocks: one note block per entry of `notes` (0-24) on `instrument`, played by the switches "
                 + "(a doorbell is one note). "
@@ -168,6 +170,14 @@ public final class BuildMechanismTool implements McpTool {
         Schemas.prop(s, "link", "string", "How the switches reach the mechanism: \"datapack\" (the default: its "
                 + "datapack reads them and powers it, nothing to route) or \"wire\" (real redstone wire buried all "
                 + "the way, which may not find a way through a busy building).");
+        Schemas.prop(s, "mount", "string", "Lamps, dispensers and droppers: how they are mounted, from the wish's words. "
+                + "ceiling: set into the ceiling (ceiling lights; a dispenser facing down: a shower, a rain of "
+                + "items); pendant: hanging one block under the ceiling; wall: on the walls (lamps: lights on the "
+                + "walls at head height; a dispenser: in the wall, firing out of the building: a cannon port, an "
+                + "arrow slit); post: a lamp standing on a post (a street lamp, a lantern in the garden); floor: set "
+                + "into the floor or the ground (a fountain facing up, lights in a dance floor or a path). Default: "
+                + "lamps in a building go in its ceiling, lamps outside on posts; dispensers on the ground. Ceiling, "
+                + "pendant and wall cannot be ON until switched off (inverted): use post or floor for that.");
         Schemas.prop(s, "inverted", "boolean", "Lamps and other devices: ON until a switch turns them OFF.");
         Schemas.prop(s, "width", "integer", "Only for a NEW doorway: 1 or 2 wide (default 2). An existing doorway "
                 + "keeps its own width.");
@@ -260,8 +270,14 @@ public final class BuildMechanismTool implements McpTool {
         if (!link.isEmpty() && !link.equals("datapack") && !link.equals("wire")) {
             return ToolResult.error("link is \"datapack\" (the default) or \"wire\".");
         }
+        String mount = str(args, "mount").toLowerCase(Locale.ROOT);
+        try {
+            com.moddingfromamod.redstone.Mounts.Mount.parse(mount);
+        } catch (IllegalArgumentException e) {
+            return ToolResult.error(e.getMessage() + ".");
+        }
         Spec spec = new Spec(mechanism, at, asked, 0, material, opens, count, items, str(args, "aim"), notes,
-                instrument, inverted, newOpening, !link.equals("wire"));
+                instrument, inverted, newOpening, !link.equals("wire"), mount);
         int width = args.has("width") && args.get("width").isJsonPrimitive() ? args.get("width").getAsInt() : 2;
         if (width != 1 && width != 2) {
             return ToolResult.error("width is 1 or 2.");
@@ -281,7 +297,7 @@ public final class BuildMechanismTool implements McpTool {
         try {
             Spec sp = new Spec(spec.mechanism(), spec.at(), spec.asked(), width, spec.material(), spec.opens(),
                     spec.count(), spec.items(), spec.aim(), spec.notes(), spec.instrument(), spec.inverted(),
-                    spec.newOpening(), spec.linked());
+                    spec.newOpening(), spec.linked(), spec.mount());
             built = AgentBridge.onServer(() -> buildOnServer(sp), 30_000L);
         } catch (RuntimeException e) {
             return ToolResult.error("Could not build it: " + e.getMessage());
@@ -390,7 +406,13 @@ public final class BuildMechanismTool implements McpTool {
     /** Everything the agent asked for, parsed. */
     record Spec(String mechanism, String at, List<String[]> asked, int width, String material, boolean opens,
                 int count, String items, String aim, List<Integer> notes, String instrument, boolean inverted,
-                boolean newOpening, boolean linked) {
+                boolean newOpening, boolean linked, String mount) {
+        Spec(String mechanism, String at, List<String[]> asked, int width, String material, boolean opens, int count,
+             String items, String aim, List<Integer> notes, String instrument, boolean inverted, boolean newOpening,
+             boolean linked) {
+            this(mechanism, at, asked, width, material, opens, count, items, aim, notes, instrument, inverted,
+                    newOpening, linked, "");
+        }
         Spec(String mechanism, String at, List<String[]> asked, int width, String material, boolean opens, int count,
              String items, String aim, List<Integer> notes, String instrument, boolean inverted, boolean newOpening) {
             this(mechanism, at, asked, width, material, opens, count, items, aim, notes, instrument, inverted,
@@ -498,11 +520,15 @@ public final class BuildMechanismTool implements McpTool {
                 String what;
                 switch (spec.mechanism()) {
                     case "lamps" -> {
-                        List<RsPos> at2 = box != null ? Devices.floorGrid(view, box, n, MechanismStore.keepClear(level),
-                                spec.linked() ? 3 : 4)
-                                : Devices.groundRing(view, ground, n, 2);
-                        at2.forEach(p -> devs.add(Devices.lamp(p)));
-                        what = devs.size() + " lamp(s) set into the " + (box != null ? "floor" : "ground");
+                        Mounts.Mount m = Mounts.Mount.parse(spec.mount());
+                        if (m == null) {
+                            m = box == null ? Mounts.Mount.POST : spec.inverted() ? Mounts.Mount.FLOOR
+                                    : Mounts.Mount.CEILING;
+                        }
+                        what = mountLamps(view, level, box, ground, n, m, spec, devs, notesBefore);
+                        if (what == null) {
+                            return Built.fail(ToolResult.error(mountRefusal(spec, m, box)));
+                        }
                     }
                     case "gate" -> {
                         List<RsPos> gates = existingGates(level, ground, box, n);
@@ -523,6 +549,17 @@ public final class BuildMechanismTool implements McpTool {
                     }
                     case "dispensers", "droppers" -> {
                         boolean dropper = spec.mechanism().equals("droppers");
+                        Mounts.Mount m = Mounts.Mount.parse(spec.mount());
+                        if (m == null && box != null && spec.aim().equalsIgnoreCase("down") && !spec.inverted()) {
+                            m = Mounts.Mount.CEILING;     // aimed down inside a building: from the ceiling
+                        }
+                        if (m != null && m != Mounts.Mount.FLOOR) {
+                            what = mountDispensers(view, level, box, n, m, spec, dropper, devs);
+                            if (what == null) {
+                                return Built.fail(ToolResult.error(mountRefusal(spec, m, box)));
+                            }
+                            break;
+                        }
                         String facing = aimFacing(server, player, spec.aim(), ground);
                         boolean bucket = spec.items().contains("_bucket");
                         boolean turned = false;
@@ -564,6 +601,10 @@ public final class BuildMechanismTool implements McpTool {
                 if (devs.isEmpty()) {
                     return Built.fail(ToolResult.error("There was no room for any " + spec.mechanism() + " at "
                             + spec.at() + " (they need flat solid ground with room above)."));
+                }
+                if (!spec.linked() && devs.stream().anyMatch(DeviceModule.Device::direct)) {
+                    return Built.fail(ToolResult.error("A ceiling, pendant or wall mount is driven by the datapack: "
+                            + "leave `link` out, or mount them on the floor or a post."));
                 }
                 DeviceModule.Result r = devicePlanner(spec.linked())
                         .plan(view, spec.mechanism(), devs, !spec.inverted(),
@@ -1109,6 +1150,98 @@ public final class BuildMechanismTool implements McpTool {
         }
         out.sort(java.util.Comparator.comparingInt(p -> p.manhattan(ground)));
         return out.subList(0, Math.min(Math.max(n, 1), out.size()));
+    }
+
+    /** The lamps for a mount, added to {@code devs}; the words for the reply, or null when none fit. */
+    static String mountLamps(LevelView view, net.minecraft.server.level.ServerLevel level, int[] box, RsPos ground,
+                             int n, Mounts.Mount m, Spec spec, List<DeviceModule.Device> devs, List<String> notes) {
+        if (m.direct() && spec.inverted()) {
+            notes.add("lights on until switched off cannot hang from a ceiling or a wall (that needs a torch under "
+                    + "them to turn them round), so they stand on posts instead");
+            m = Mounts.Mount.POST;
+        }
+        if (m.direct() && box == null) {
+            return null;
+        }
+        java.util.Set<RsPos> clear = MechanismStore.keepClear(level);
+        switch (m) {
+            case CEILING, PENDANT -> {
+                for (Mounts.Spot sp : Mounts.ceiling(view, box, n, clear, 3, m == Mounts.Mount.PENDANT)) {
+                    devs.add(Devices.lamp(sp.device()).direct(sp.feed(), sp.caps()));
+                }
+                return devs.isEmpty() ? null : devs.size() + " lamp(s) " + (m == Mounts.Mount.PENDANT
+                        ? "hanging from the ceiling" : "set into the ceiling");
+            }
+            case WALL -> {
+                for (Mounts.Spot sp : Mounts.wall(view, box, n, 2, null, false, 3, clear)) {
+                    devs.add(Devices.lamp(sp.device()).direct(sp.feed(), sp.caps()));
+                }
+                return devs.isEmpty() ? null : devs.size() + " lamp(s) on the walls at head height";
+            }
+            case POST -> {
+                List<RsPos> spots = box != null ? Devices.floorGrid(view, box, n, clear, 4)
+                        : Devices.groundRing(view, ground, n, 2);
+                for (RsPos p : spots) {
+                    if (view.kind(p.up(1)) == com.moddingfromamod.redstone.WorldView.Kind.AIR
+                            && view.kind(p.up(2)) == com.moddingfromamod.redstone.WorldView.Kind.AIR
+                            && (box == null || view.kind(p.up(3)) == com.moddingfromamod.redstone.WorldView.Kind.AIR)) {
+                        devs.add(Devices.lamp(p.up(2)));
+                    }
+                }
+                return devs.isEmpty() ? null : devs.size() + " lamp(s) on posts";
+            }
+            default -> {
+                List<RsPos> at2 = box != null ? Devices.floorGrid(view, box, n, clear, spec.linked() ? 3 : 4)
+                        : Devices.groundRing(view, ground, n, 2);
+                at2.forEach(p -> devs.add(Devices.lamp(p)));
+                return devs.isEmpty() ? null : devs.size() + " lamp(s) set into the " + (box != null ? "floor"
+                        : "ground");
+            }
+        }
+    }
+
+    /** Dispensers (or droppers) in a ceiling (facing down), or in a wall facing out; the reply's words, or null. */
+    static String mountDispensers(LevelView view, net.minecraft.server.level.ServerLevel level, int[] box, int n,
+                                  Mounts.Mount m, Spec spec, boolean dropper, List<DeviceModule.Device> devs) {
+        if (box == null || spec.inverted()) {
+            return null;
+        }
+        String what = dropper ? "dropper(s)" : "dispenser(s)";
+        if (m == Mounts.Mount.WALL) {
+            RsDir side = null;
+            String a = spec.aim().toLowerCase(Locale.ROOT);
+            if (List.of("north", "south", "east", "west").contains(a)) {
+                side = RsDir.valueOf(a.toUpperCase(Locale.ROOT));
+            }
+            for (Mounts.Spot sp : Mounts.wall(view, box, n, 1, side, true, 2, MechanismStore.keepClear(level))) {
+                devs.add(Devices.dispenser(sp.device(), sp.facing(), spec.items(), dropper)
+                        .direct(sp.feed(), sp.caps()));
+            }
+            return devs.isEmpty() ? null : devs.size() + " " + what + " in the walls firing out" + (side == null ? ""
+                    : " to the " + side.id()) + (spec.items().isEmpty() ? "" : ", loaded with "
+                    + spec.items().replace(";", ", "));
+        }
+        for (Mounts.Spot sp : Mounts.ceiling(view, box, n, MechanismStore.keepClear(level), 3,
+                m == Mounts.Mount.PENDANT)) {
+            devs.add(Devices.dispenser(sp.device(), "down", spec.items(), dropper).direct(sp.feed(), sp.caps()));
+        }
+        return devs.isEmpty() ? null : devs.size() + " " + what + " in the ceiling facing down"
+                + (spec.items().isEmpty() ? "" : ", loaded with " + spec.items().replace(";", ", "));
+    }
+
+    static String mountRefusal(Spec spec, Mounts.Mount m, int[] box) {
+        if (box == null && m.direct()) {
+            return "A " + m.id() + " mount needs a building at `at` (a ceiling or walls to go in); outside, use post or "
+                    + "floor.";
+        }
+        if (spec.inverted() && !spec.mechanism().equals("lamps")) {
+            return "Dispensers in a ceiling or a wall cannot be on at rest.";
+        }
+        return "There was no room for " + spec.mechanism() + " mounted " + m.id() + " in " + spec.at() + " (a "
+                + (m == Mounts.Mount.WALL ? "solid wall with open air on both sides, away from the door"
+                : m == Mounts.Mount.POST ? "clear floor with two blocks of air above"
+                : "solid ceiling over the floor" + (m == Mounts.Mount.PENDANT ? ", at least 4 blocks up" : ""))
+                + "). Try another mount.";
     }
 
     /** A dispenser's facing from `aim`: up/down/a compass word, or toward a place; up when nothing is said. */

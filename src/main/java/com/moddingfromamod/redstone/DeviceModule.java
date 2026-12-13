@@ -25,7 +25,17 @@ public final class DeviceModule {
      * One device: the cells that make it (one for a lamp, two for a door), what must change when it is switched
      * ({@code expects}), and its feed block.
      */
-    public record Device(List<RsCell> cells, List<Expect> expects, RsPos feed, String what) {
+    public record Device(List<RsCell> cells, List<Expect> expects, RsPos feed, String what, boolean direct,
+                         List<RsCell> caps) {
+        /** A device whose feed is the block under its torch column (the floor and post mounts). */
+        public Device(List<RsCell> cells, List<Expect> expects, RsPos feed, String what) {
+            this(cells, expects, feed, what, false, List.of());
+        }
+
+        /** The same device fed DIRECTLY from the cell beside it ({@link Mounts}), that cell closed in by {@code caps}. */
+        public Device direct(RsPos at, List<RsCell> capCells) {
+            return new Device(cells, expects, at, what, true, capCells);
+        }
     }
 
     /** A plan or the reason there is none. */
@@ -330,6 +340,37 @@ public final class DeviceModule {
             }
         }
         for (Device dev : devices) {
+            if (dev.direct()) {
+                // fed from the cell beside it (a ceiling, pendant or wall mount): no column, and so no inversion
+                if (!follows) {
+                    return new Result(null, "a " + kind + " on at rest cannot be mounted in a ceiling or a wall (it "
+                            + "needs a torch under it to turn it round): mount it on the floor or a post");
+                }
+                RsPos feed = dev.feed();
+                if (taken.contains(feed)) {
+                    return new Result(null, "two of the " + kind + " are too close together (" + feed + ")");
+                }
+                if (!Mounts.feedable(w, feed)) {
+                    return new Result(null, "the block beside one of the " + kind + " is " + w.blockId(feed));
+                }
+                for (RsPos n : List.of(feed.up(1), feed.up(-1), feed.step(RsDir.NORTH), feed.step(RsDir.SOUTH),
+                        feed.step(RsDir.EAST), feed.step(RsDir.WEST))) {
+                    if (foreign.contains(n)) {
+                        return new Result(null, "other redstone is in the way at " + n);
+                    }
+                }
+                taken.add(feed);
+                for (RsDir dd : RsDir.values()) {
+                    taken.add(feed.step(dd));
+                }
+                taken.add(feed.up(1));
+                taken.add(feed.up(-1));
+                cells.addAll(dev.cells());
+                cells.addAll(dev.caps());
+                expects.addAll(sensed(dev.expects(), follows));
+                feeds.add(feed);
+                continue;
+            }
             List<RsCell> column = new ArrayList<>();
             RsPos f = dev.feed();
             column.add(RsCell.of(f, "minecraft:stone", RsCell.Role.CASING));
