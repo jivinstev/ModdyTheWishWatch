@@ -1527,17 +1527,14 @@
     ],
     "dispatched": "2026-12-13T02:18:05Z",
     "extra": {},
-    "finished": "2026-12-13T02:19:05Z",
+    "finished": "2026-12-13T04:56:49Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:release",
     "kind": "tool",
     "lock": false,
-    "note": "retried at 2026-12-13T04:30:03Z: by the session",
+    "note": "pre-release moddingfromamod-1.0.28-mc1.21.10 (includes 4 commit(s) after the merge: 41a04fb9 VortexGameTest: creatures stand where they were put, in chunks that tick them; 07c841e5 RigInstincts: a chase paths into its foe's block when stopping a block short leaves it out of reach; bd7be7cc gate: a crashed server says its crash, not 'ran out of memory'; 9b802833 TrustCue: a creature joining a running trust cue starts on a tick the cue still steps)",
     "phase": "overhead",
-    "pid": 19525,
-    "pstart": "2977429",
     "result": {
      "after_merge": [
       "41a04fb9 VortexGameTest: creatures stand where they were put, in chunks that tick them",
@@ -1548,10 +1545,12 @@
      "dispatched_at": "2026-12-13T04:30:18Z",
      "dispatching_at": "2026-12-13T04:30:18Z",
      "from_run": null,
-     "released_sha": "aa72c6a441fa2f7b81134d22f72f309edc2aa370"
+     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.10_release.log",
+     "released_sha": "aa72c6a441fa2f7b81134d22f72f309edc2aa370",
+     "tag": "moddingfromamod-1.0.28-mc1.21.10"
     },
     "started": "2026-12-13T04:30:16Z",
-    "status": "running",
+    "status": "ok",
     "step": "release",
     "version": "1.21.10"
    },
@@ -3261,5 +3260,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T04:46:32Z"
+ "updated_at": "2026-12-13T04:56:49Z"
 }
