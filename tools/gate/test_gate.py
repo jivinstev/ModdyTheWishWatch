@@ -173,6 +173,25 @@ class OneAttempt(unittest.TestCase):
         for log in NOT_DOWNLOAD_LOGS:
             self.assertFalse(run.never_started(log), log)
 
+    def test_a_crashed_server_says_its_crash_and_is_not_out_of_memory(self):
+        # a crash report lists the JVM's flags, and the gate's server runs with -XX:+ExitOnOutOfMemoryError: that flag
+        # is not an OutOfMemoryError, and the crash is what the job must say
+        crash = ("[Server thread/ERROR] [minecraft/GameTestServer]: Game test server crashed\n"
+                 "---- Minecraft Crash Report ----\n// Ouch. That hurt :(\n\nTime: 2026-12-12 23:40:53\n"
+                 "Description: Exception in server tick loop\n\n"
+                 "java.lang.NullPointerException: Cannot invoke \"a.B.c()\" because \"size\" is null\n"
+                 "\tat a.B.push(B.java:133)\n\n"
+                 "\tJVM Flags: 4 total; -Xmx3g -XX:+ExitOnOutOfMemoryError -XX:+UnlockDiagnosticVMOptions\n"
+                 "BUILD FAILED in 57s\n")
+        log = g.parse_log(crash)
+        self.assertFalse(log["oom"], "the ExitOnOutOfMemoryError flag is not running out of memory")
+        p = run.check_attempt({"log": log, "record": None, "timedOut": False}, ["AGameTest"], ["AGameTest"])
+        self.assertFalse(any("out of memory" in x for x in p))
+        self.assertTrue(any("crashed" in x and "NullPointerException" in x and "server tick loop" in x for x in p), p)
+        self.assertTrue(g.parse_log("Terminating due to java.lang.OutOfMemoryError: Java heap space")["oom"])
+        self.assertTrue(g.parse_log("java.lang.OutOfMemoryError: Java heap space")["oom"])
+        self.assertIsNone(g.parse_log(LOG_OK)["crash"])
+
     def test_no_result_line_no_record_or_no_test_is_a_problem(self):
         a = {"log": g.parse_log("BUILD SUCCESSFUL"), "record": None, "timedOut": True}
         p = run.check_attempt(a, ["AGameTest"], ["AGameTest"])
