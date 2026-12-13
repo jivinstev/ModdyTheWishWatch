@@ -1995,19 +1995,18 @@
     },
     "finished": "2026-12-13T02:42:41Z",
     "fixes": 2,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: fork-branches: cascade STOPPED at 26.1.2: still red -- start ONE fixer there (python3 tools/fork-port.py --repo /home/user/round/core/build/fork-branches/26.1.2 --target 26.1.2 --from-stage measure, with a budget), commit, then cascade 26.1.2..26.1.2 |  | | version | result | detail | | |---|---|---| | | 26.1.2 | merged earlier, RED (fork-port exit 11) | .port/26.1.2/RESIDUE.md | | fork-branches: cascade plan: /home/user/round/core/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated)",
+    "note": "fixed by ModdyTheWishWatch@26.1.2_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.1.2_mergeup.log",
      "pre_merge": "ca3b75415dcc13286927996f364b28e39a3e9298"
     },
     "started": "2026-12-13T02:42:44Z",
-    "status": "running",
+    "status": "pending",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -3085,5 +3084,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T02:43:04Z"
+ "updated_at": "2026-12-13T02:45:07Z"
 }
