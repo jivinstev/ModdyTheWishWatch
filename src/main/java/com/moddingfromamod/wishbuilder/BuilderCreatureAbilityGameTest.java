@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.block.Blocks;
@@ -146,7 +147,10 @@ public final class BuilderCreatureAbilityGameTest {
                     case "spikes" -> blocks(level, b.blockPosition(), Blocks.AMETHYST_BLOCK) > 0 ? null : "no crystal spikes came up";
                     // "Fights…" with no foe picked is Monsters: the cat goes for a zombie and lands a hit (a zombie's attacker is the cat)
                     case "fights" -> zs.stream().anyMatch(z -> z.getLastHurtByMob() == b || !z.isAlive())
-                            ? null : "no zombie was attacked";
+                            ? null : "no zombie was attacked (" + com.moddingfromamod.vanilla.RigInstincts.chaseState((Mob) b,
+                                    level.getGameTime()) + "; nearest zombie " + zs.stream().mapToDouble(b::distanceTo).min()
+                                    .stream().mapToObj(x -> String.format(java.util.Locale.ROOT, "%.2f", x)).findFirst()
+                                    .orElse("none") + " blocks off)";
                     case "knock_away" -> {
                         // Measured as a real horizontal DISTANCE: the old x*1000+z sum could not see a
                         // push along z of under half a block.
