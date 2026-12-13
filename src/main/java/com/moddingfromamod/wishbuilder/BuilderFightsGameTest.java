@@ -143,7 +143,7 @@ public final class BuilderFightsGameTest {
                 return (Supplier<String>) () -> "no '" + id + "' to watch";
             }
             @SuppressWarnings("unchecked")
-            Mob foe = ((EntityType<? extends Mob>) EntityType.byString(FOE).orElseThrow()).create(level, EntitySpawnReason.COMMAND);
+            Mob foe = ((EntityType<? extends Mob>) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.Identifier.parse(FOE)).orElseThrow()).create(level, EntitySpawnReason.COMMAND);
             foe.setNoAi(true);
             foe.setPersistenceRequired();
             foe.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, -1, 4, false, false));

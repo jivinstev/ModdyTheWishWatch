@@ -138,7 +138,7 @@ public final class PillarLookClientTest {
             server(sp -> {
                 ServerLevel level = sp.level();
                 SummonWatch.arm(A2, sp.getUUID(), level, x - 3, y, z + 9, List.of("summon minecraft:snow_golem ~ ~ ~"));
-                var golem = net.minecraft.world.entity.EntityType.byString("minecraft:snow_golem").orElseThrow()
+                var golem = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.Identifier.parse("minecraft:snow_golem")).orElseThrow()
                         .create(level, EntitySpawnReason.COMMAND);
                 if (golem != null) {
                     golem.snapTo(x - 3, y, z + 9, 180f, 0f);

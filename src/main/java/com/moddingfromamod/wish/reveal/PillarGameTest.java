@@ -619,9 +619,9 @@ public final class PillarGameTest {
         helper.assertTrue(Fx.count(level, Fx.wishTag(cancelled)) == 0, Component.literal("a cancelled wish left its light behind"));
 
         // back from disk: a wish display is refused, a mob saved hidden mid-assembly is shown
-        Entity stale = net.minecraft.world.entity.EntityType.byString("minecraft:text_display").orElseThrow()
+        Entity stale = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.Identifier.parse("minecraft:text_display")).orElseThrow()
                 .create(level, EntitySpawnReason.COMMAND);
-        Entity golem = net.minecraft.world.entity.EntityType.byString("minecraft:snow_golem").orElseThrow()
+        Entity golem = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.Identifier.parse("minecraft:snow_golem")).orElseThrow()
                 .create(level, EntitySpawnReason.COMMAND);
         helper.assertTrue(stale != null && golem instanceof Mob, Component.literal("could not make the stand-ins"));
         stale.snapTo(c[0], c[1] + 9, c[2], 0f, 0f);
@@ -669,7 +669,7 @@ public final class PillarGameTest {
         WishOrbs.tick(level.getServer(), List.of(), level.getServer().getTickCount() + 20_000L);
         SummonWatch.arm(wish, owner, level, c[0], c[1], c[2], List.of("summon minecraft:snow_golem ~ ~ ~"));
         // what the make's run_command does: a fresh snow golem joins the world at the spot
-        golem[0] = net.minecraft.world.entity.EntityType.byString("minecraft:snow_golem").orElseThrow()
+        golem[0] = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.Identifier.parse("minecraft:snow_golem")).orElseThrow()
                 .create(level, EntitySpawnReason.COMMAND);
         helper.assertTrue(golem[0] instanceof Mob, Component.literal("no snow golem"));
         golem[0].snapTo(c[0], c[1], c[2], 0f, 0f);
