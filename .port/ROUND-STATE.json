@@ -3175,7 +3175,7 @@
     "id": "ModdyTheWishWatch@26.3:gates",
     "kind": "tool",
     "lock": true,
-    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 10ed9c911045",
+    "note": "runs again: ModdyTheWishWatch@26.3_pr+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "ci_record": true,
@@ -3186,7 +3186,7 @@
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_gates.log"
     },
     "started": "2026-12-13T06:26:58Z",
-    "status": "ok",
+    "status": "pending",
     "step": "gates",
     "version": "26.3"
    },
@@ -3207,13 +3207,13 @@
     "id": "ModdyTheWishWatch@26.3:freeze",
     "kind": "tool",
     "lock": false,
-    "note": "freeze moved (unchanged)",
+    "note": "runs again: ModdyTheWishWatch@26.3_pr+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_freeze.log"
     },
     "started": "2026-12-13T06:36:27Z",
-    "status": "ok",
+    "status": "pending",
     "step": "freeze",
     "version": "26.3"
    },
@@ -3302,18 +3302,17 @@
     "extra": {},
     "finished": "2026-12-13T06:36:33Z",
     "fixes": 2,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:pr",
     "kind": "tool",
     "lock": false,
-    "note": "push neoforge-26.3 -> keep-current/2026-12-12-26.3: EFUSED. A commit above adds private work or code under a licence off the allow-list (or a scan\npre-push: could not run). Fix the commit itself:\npre-push: a later commit that deletes it still leaves it in the history.\nerror: failed to push some refs to 'https://github.com/jivinstev/ModdyTheWishWatch'",
+    "note": "runs again: ModdyTheWishWatch@26.3_pr+fix may have changed the code it gated",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_pr.log"
     },
     "started": "2026-12-13T06:36:36Z",
-    "status": "running",
+    "status": "pending",
     "step": "pr",
     "version": "26.3"
    },
@@ -3444,5 +3443,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T06:36:56Z"
+ "updated_at": "2026-12-13T06:37:18Z"
 }
