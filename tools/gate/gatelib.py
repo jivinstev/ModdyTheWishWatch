@@ -28,6 +28,21 @@ COVMAP_SYNTHETIC = "covmapidle."
 # the one line a GameTest server prints when it finished (CLAUDE.md: never anchor on "All")
 RESULT_LINE = re.compile(r"([0-9]+) required tests (passed|failed)")
 FOUND_LINE = re.compile(r"gt-adapter: ([0-9]+) tests found")
+# Running out of memory, as the JVM says it: never the -XX:+ExitOnOutOfMemoryError flag a crash report lists.
+OOM_LINE = re.compile(r"(?<![\w+])(?:java\.lang\.)?OutOfMemoryError\b")
+CRASH_DESCRIPTION = re.compile(r"^Description: (.+)$", re.M)
+
+
+def crash_of(text: str) -> Optional[str]:
+    """A crash report's description and the exception under it, as one line; None when the server did not crash."""
+    if "---- Minecraft Crash Report ----" not in text:
+        return None
+    tail = text[text.rindex("---- Minecraft Crash Report ----"):]
+    m = CRASH_DESCRIPTION.search(tail)
+    if not m:
+        return "a crash report"
+    lines = [ln.strip() for ln in tail[m.end():].splitlines() if ln.strip()]
+    return m.group(1).strip() + (": " + lines[0][:300] if lines else "")
 
 # Paths no GameTest reads: a change only here leaves Gate B's verdict for a commit standing (docs/GATE_B.md,
 # "Which tree a result belongs to"). A DENY list on purpose: forgetting a path here costs a re-run, while an
@@ -232,7 +247,8 @@ def parse_log(text: str) -> dict:
         "required": int(results[-1][0]) if results else None,
         "passed": bool(results) and results[-1][1] == "passed" and "required tests failed" not in text,
         "found": int(found[-1]) if found else None,
-        "oom": "OutOfMemoryError" in text,
+        "oom": any(OOM_LINE.search(ln) for ln in text.splitlines() if "JVM Flags:" not in ln),
+        "crash": crash_of(text),
     }
 
 

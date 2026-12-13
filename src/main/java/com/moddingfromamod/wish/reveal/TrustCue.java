@@ -60,8 +60,8 @@ final class TrustCue extends Reveals.Anim {
     final PillarLook.Budget budget = new PillarLook.Budget();
     final List<Mover> movers = new ArrayList<>();
     int lastStart = -TrustPlan.QUEUE_GAP;
-    /** The cue's own clock (a handoff steps it from its commit). */
-    int clock;
+    /** The cue's own clock: the last tick it stepped, -1 before its first (a handoff steps it from its commit). */
+    int clock = -1;
 
     TrustCue(ServerLevel level, String tag, UUID wisher, PillarPalette pal) {
         super(level, tag);
@@ -80,7 +80,7 @@ final class TrustCue extends Reveals.Anim {
                 return false;
             }
         }
-        int at = Math.max(clock, lastStart + TrustPlan.QUEUE_GAP);
+        int at = TrustPlan.startAt(clock, lastStart);
         lastStart = at;
         movers.add(new Mover(mob, at, TrustPlan.hearts(movers.size())));
         // from now its cue is part of its arrival: what waits for it (a fight's charge) plays when the cue is over
