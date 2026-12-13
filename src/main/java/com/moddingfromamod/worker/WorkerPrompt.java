@@ -493,6 +493,8 @@ public final class WorkerPrompt {
                 "HOW HE SWITCHES IT comes from his words: step on, walk over, stand on, walk in, a door",
                 "that shuts in your face -> pressure_plate; press, push, ring -> button; flip, pull, turn",
                 "on and off -> lever; when I come near -> logic player_near.",
+                "TELL HIM WHERE each switch is, in the words build_mechanism gives, and that he can pick a",
+                "switch up and put it down anywhere near to move it there.",
                 "NEVER tell him a thing works with a switch,",
                 "a plate or a button unless build_mechanism built it and its test passed.",
                 "Something a lever cannot tell apart is a control of kind \"logic\" with a",

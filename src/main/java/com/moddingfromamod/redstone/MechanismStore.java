@@ -163,6 +163,26 @@ public final class MechanismStore {
         return save();
     }
 
+    /**
+     * A switch moved by the player ({@link MechanismSwitches}): switch {@code n} now stands at {@code at}, where
+     * {@code before} was. Its new block joins the journal, so taking the mechanism out takes it too.
+     */
+    public static synchronized boolean moveControl(ServerLevel level, String id, int n, BlockPos at, BlockState before) {
+        ensureLoaded(level);
+        Entry e = ENTRIES.get(id);
+        if (e == null || n < 0 || n >= e.controls().size()) {
+            return false;
+        }
+        List<BlockPos> controls = new ArrayList<>(e.controls());
+        controls.set(n, at);
+        List<MechanismWorld.Placed> journal = new ArrayList<>(e.journal());
+        if (journal.stream().noneMatch(pl -> pl.pos().equals(at))) {
+            journal.add(new MechanismWorld.Placed(at, before));
+        }
+        return put(level, new Entry(e.id(), e.kind(), e.owner(), e.dimension(), e.summary(), journal, controls,
+                e.logic()));
+    }
+
     public static synchronized boolean remove(ServerLevel level, String id) {
         ensureLoaded(level);
         ENTRIES.remove(id);

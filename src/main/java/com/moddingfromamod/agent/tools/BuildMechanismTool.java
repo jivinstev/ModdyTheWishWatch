@@ -318,13 +318,18 @@ public final class BuildMechanismTool implements McpTool {
         }, 30_000L);
         StringBuilder b = new StringBuilder();
         b.append("Built and TESTED '").append(id).append("': ").append(built.summary).append('\n');
-        for (Control c : built.plan.controls()) {
+        for (int i = 0; i < built.plan.controls().size(); i++) {
+            Control c = built.plan.controls().get(i);
+            String w = i < built.where.size() ? built.where.get(i) : "";
             b.append("- a ").append(c.kind().replace('_', ' ')).append(" at ").append(c.use().x()).append(' ')
-                    .append(c.use().y()).append(' ').append(c.use().z()).append('\n');
+                    .append(c.use().y()).append(' ').append(c.use().z())
+                    .append(w.isEmpty() ? "" : ": " + w).append('\n');
         }
         b.append("Test: ").append(String.join("; ", proof.steps())).append('\n');
         built.plan.notes().forEach(n -> b.append("Note: ").append(n).append('\n'));
         if (built.plan.linked()) {
+            b.append("TELL HIM where each switch is, in the words above, and that he can pick a switch up and put it "
+                    + "down anywhere near the mechanism to move it there.\n");
             b.append("Driven by the redstone engine (datapack '").append(com.moddingfromamod.redstone.RedstoneScript.ENGINE)
                     .append("'): no wire runs from the switches; the engine reads them and powers the mechanism's own "
                             + "redstone. Its parts are marked: tag ").append(com.moddingfromamod.redstone.RedstoneScript.inTag(id, 0))
@@ -371,6 +376,8 @@ public final class BuildMechanismTool implements McpTool {
         boolean shutAtRest;
         /** A driven mechanism's id, chosen when its markers were put (null for a wired one). */
         String id;
+        /** Where each control is, in a child's words (empty for a logic rule). */
+        List<String> where = new ArrayList<>();
         com.google.gson.JsonArray logic = new com.google.gson.JsonArray();
 
         static Built fail(ToolResult r) {
@@ -648,6 +655,19 @@ public final class BuildMechanismTool implements McpTool {
             boolean toggle = c.length > 2 && "toggle".equals(c[2]);
             boolean hidden = c.length > 3 && "hidden".equals(c[3]);
             List<MechanismPlanner.ControlAsk> options = new ArrayList<>();
+            // a switch asked for at a building stays on it (measured: a ship's button put on the grass beside the hull)
+            int[] cbox = cp.buildId() == null ? null : PlaceFinder.buildingBox(cp.buildId());
+            boolean onBuilding = cbox != null && com.moddingfromamod.redstone.SwitchPlaces.inBox(spot, cbox);
+            // indoors a lever or button goes on a wall at hand height, as a light switch does (measured: a floor
+            // lever in the middle of a room read as odd)
+            if (!hidden && spec.linked() && onBuilding && !c[0].equals("pressure_plate")) {
+                for (RsPos guess : tries) {
+                    RsPos g = groundNear(view, guess);
+                    if (g != null) {
+                        options.addAll(handSpots(view, g.up(1), c[0], toggle));
+                    }
+                }
+            }
             if (hidden) {
                 for (RsPos guess : tries) {
                     RsPos g = groundNear(view, guess);
@@ -662,6 +682,10 @@ public final class BuildMechanismTool implements McpTool {
                         options.add(new MechanismPlanner.ControlAsk(c[0], g, null, toggle));
                     }
                 }
+            }
+            if (onBuilding) {
+                options.removeIf(o -> !com.moddingfromamod.redstone.SwitchPlaces.inBox(o.face() == null
+                        ? o.ground().up(1) : o.ground().step(o.face()), cbox));
             }
             String last = options.isEmpty() ? (hidden ? "there is no wall near " + c[1] + " to hide it on"
                     : "there is no ground to stand it on near " + c[1]) : null;
@@ -687,7 +711,8 @@ public final class BuildMechanismTool implements McpTool {
                                 continue;
                             }
                             RsPos g = groundNear(view, spot.up(-1).plus(dx, 0, dz));
-                            if (g == null) {
+                            if (g == null || onBuilding && !com.moddingfromamod.redstone.SwitchPlaces.inBox(g.up(1),
+                                    cbox)) {
                                 continue;
                             }
                             List<MechanismPlanner.ControlAsk> withIt = new ArrayList<>(chosen);
@@ -721,6 +746,11 @@ public final class BuildMechanismTool implements McpTool {
                     }
                     last = p.why();
                 }
+            }
+            if (ok == null && onBuilding) {
+                return Built.fail(ToolResult.error("There was no room for the " + c[0] + " on " + cp.buildId() + " near "
+                        + c[1] + " (" + last + "). Nothing was built. Try another spot on it, or build a little deck or "
+                        + "wall there first."));
             }
             if (ok == null) {
                 return Built.fail(ToolResult.error("The " + c[0] + " at " + c[1] + " could not be wired: " + last
@@ -773,6 +803,16 @@ public final class BuildMechanismTool implements McpTool {
         b.owner = player.getGameProfile().getName();
         b.summary = summary + (plan.replaced().isEmpty() ? "" : "; it replaced " + plan.replaced().size() + " block(s)");
         b.shutAtRest = shutAtRest;
+        String bname = place.buildId() == null ? null : "the " + place.buildId().replace('_', ' ');
+        for (Control ctl : plan.controls()) {
+            if (ctl.kind().equals("logic")) {
+                b.where.add("");
+                continue;
+            }
+            boolean onWall = !ctl.cells().isEmpty() && "wall".equals(ctl.cells().get(0).props().get("face"));
+            b.where.add(com.moddingfromamod.redstone.SwitchPlaces.describe(ctl.use(), onWall, box, bname,
+                    door == null ? null : door.frame(), door == null ? 0 : door.width()));
+        }
         b.placed = MechanismWorld.place(level, plan);
         if (plan.linked()) {
             b.id = MechanismStore.reserve(level, spec.mechanism());
@@ -786,6 +826,37 @@ public final class BuildMechanismTool implements McpTool {
                                 List<MechanismPlanner.ControlAsk> asks, Set<RsPos> foreign) {
         return linked ? MechanismPlanner.planLinked(view, module, asks, foreign)
                 : MechanismPlanner.plan(view, module, asks, foreign);
+    }
+
+    /**
+     * Wall spots at HAND height for a lever or button indoors: a solid block a block above the floor, with the floor
+     * cell in front of it walkable (air at feet and at hand height, solid below); nearest first, within 3 blocks.
+     */
+    static List<MechanismPlanner.ControlAsk> handSpots(LevelView view, RsPos feet, String kind, boolean toggle) {
+        List<MechanismPlanner.ControlAsk> out = new ArrayList<>();
+        var AIR = com.moddingfromamod.redstone.WorldView.Kind.AIR;
+        for (int r = 1; r <= 3; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                        continue;
+                    }
+                    RsPos a = feet.plus(dx, 1, dz);
+                    var k = view.kind(a);
+                    if (!(k == com.moddingfromamod.redstone.WorldView.Kind.SOLID
+                            || k == com.moddingfromamod.redstone.WorldView.Kind.NATURAL) || !view.conductor(a)) {
+                        continue;
+                    }
+                    for (RsDir f : RsDir.values()) {
+                        RsPos front = a.step(f);
+                        if (view.kind(front) == AIR && view.kind(front.up(-1)) == AIR && view.conductor(front.up(-2))) {
+                            out.add(new MechanismPlanner.ControlAsk(kind, a, f, toggle));
+                        }
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     /**

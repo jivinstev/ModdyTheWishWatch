@@ -358,4 +358,128 @@ public class RedstoneRegressionGameTest {
             return err;
         });
     }
+
+    /**
+     * Spike B: a child moves a switch with ordinary Minecraft. He breaks the door's lever (in creative it comes to his
+     * hand, named for the door), puts it down three blocks away, and pulls it there: the door shuts. The old place is
+     * empty and the mechanism's record names the new one.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress_move", timeoutTicks = 6000)
+    public static void aChildMovesTheDoorsLever(GameTestHelper helper) {
+        String id = "gt_rs_move";
+        site(helper, 120, HOUSE.replace("ID", id));
+        ServerLevel level = helper.getLevel();
+        ServerPlayer p = MockPlayerNetwork.inLevel(helper);
+        BuildSpotsGameTest.bind(level, p, "a test wish", "gt-rs-move");
+        AtomicReference<String> out = new AtomicReference<>();
+        AtomicReference<Boolean> started = new AtomicReference<>(false);
+        helper.succeedWhen(() -> {
+            helper.assertFalse(Builder.isBuilding(id), Component.literal("waiting for the building"));
+            if (!started.get()) {
+                started.set(true);
+                BuildSpotsGameTest.offThread(() -> AgentContext.with("gt-rs-move", () -> {
+                    try {
+                        out.set(moveTheLever(level, p, id));
+                    } catch (Throwable t) {
+                        out.set("threw " + t);
+                    }
+                    return null;
+                }));
+            }
+            helper.assertTrue(out.get() != null, Component.literal("waiting for the steps"));
+            if (!out.get().isEmpty()) {
+                throw helper.assertionException(out.get());
+            }
+        });
+    }
+
+    static String moveTheLever(ServerLevel level, ServerPlayer p, String id) throws Exception {
+        ToolResult r = mech("{\"mechanism\":\"piston_door\",\"on\":\"close\",\"at\":\"" + id + ":front\",\"controls\":"
+                + "[{\"kind\":\"lever\",\"at\":\"" + id + ":front\"}]}");
+        if (r.isError()) {
+            return "door: " + r.text();
+        }
+        String mid = BuildMechanismGameTest.builtId(r.text());
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("a lever at (-?\\d+) (-?\\d+) (-?\\d+)(: [^\\n]+)?")
+                .matcher(r.text());
+        if (!m.find()) {
+            return "no lever in: " + r.text();
+        }
+        if (m.group(4) == null) {
+            return "the reply does not say where the lever is: " + r.text();
+        }
+        BlockPos old = new BlockPos(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)));
+        MechanismStore.Entry entry = AgentBridge.onServer(() -> MechanismStore.get(level, mid), 10_000L);
+        BlockPos doorway = null;
+        for (MechanismWorld.Placed pl : entry.journal()) {
+            int dy = pl.pos().getY() - old.getY();
+            if (dy >= 0 && dy <= 2 && Math.abs(pl.pos().getX() - old.getX()) <= 6 && Math.abs(pl.pos().getZ() - old.getZ()) <= 6
+                    && level.getBlockState(pl.pos()).isAir()) {
+                doorway = pl.pos();       // an open doorway cell (the door rests open: a switch shuts it)
+                break;
+            }
+        }
+        if (doorway == null) {
+            return "no open doorway cell found";
+        }
+        BlockPos doorCell = doorway;
+        // he breaks the lever: in creative it comes to his hand, named for the door
+        String broke = AgentBridge.onServer(() -> {
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            p.getInventory().clearContent();
+            p.snapTo(old.getX() + 0.5, old.getY(), old.getZ() - 1.5, 0f, 30f);
+            p.gameMode.destroyBlock(old);
+            if (!level.getBlockState(old).isAir()) {
+                return "the lever is still there after breaking it";
+            }
+            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                var st = p.getInventory().getItem(i);
+                var d = st.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+                if (st.is(net.minecraft.world.item.Items.LEVER) && d != null && d.contains(MechanismSwitches.KEY)) {
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, st.copy());
+                    return "";
+                }
+            }
+            return "no switch item reached his hand";
+        }, 10_000L);
+        if (!broke.isEmpty()) {
+            return broke;
+        }
+        // he puts it down on the ground three blocks along
+        BlockPos ground = old.offset(-3, -1, 0);
+        String placed = AgentBridge.onServer(() -> {
+            p.snapTo(ground.getX() + 0.5, ground.getY() + 1, ground.getZ() - 1.5, 0f, 40f);
+            var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(ground)
+                    .add(0, 0.5, 0), net.minecraft.core.Direction.UP, ground, false);
+            p.gameMode.useItemOn(p, level, p.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            return level.getBlockState(ground.above()).is(Blocks.LEVER) ? "" : "no lever was placed: "
+                    + level.getBlockState(ground.above());
+        }, 10_000L);
+        if (!placed.isEmpty()) {
+            return placed;
+        }
+        BlockPos now = ground.above();
+        // he pulls it there, and the door shuts
+        AgentBridge.onServer(() -> {
+            var st = level.getBlockState(now);
+            ((net.minecraft.world.level.block.LeverBlock) st.getBlock()).pull(st, level, now, null);
+            return null;
+        }, 10_000L);
+        boolean shut = false;
+        for (int i = 0; i < 60 && !shut; i++) {
+            Thread.sleep(100);
+            shut = AgentBridge.onServer(() -> !level.getBlockState(doorCell).isAir(), 5_000L);
+        }
+        if (!shut) {
+            return "the moved lever was pulled and the door did not shut";
+        }
+        MechanismStore.Entry after = AgentBridge.onServer(() -> MechanismStore.get(level, mid), 10_000L);
+        if (!after.controls().contains(now)) {
+            return "the mechanism's record does not name the new place: " + after.controls();
+        }
+        new com.moddingfromamod.agent.tools.RemoveMechanismTool().call(JsonParser.parseString(
+                "{\"id\":\"" + mid + "\"}").getAsJsonObject());
+        boolean gone = AgentBridge.onServer(() -> level.getBlockState(now).isAir(), 10_000L);
+        return gone ? "" : "taking the door out left the moved lever behind";
+    }
 }

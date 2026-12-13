@@ -200,6 +200,11 @@ public final class MechanismPlanner {
             if (c == null) {
                 return MechanismPlan.refused(module.kind(), "a " + ask.kind() + " cannot go on a wall");
             }
+            // a wall switch hangs on its own block: never one the mechanism builds itself (measured: a button inside
+            // a barn hung on a wall block the door then turned into a piston, and fell off)
+            if (ask.face() != null && cells.containsKey(ask.ground())) {
+                return MechanismPlan.refused(module.kind(), "the wall at " + ask.ground() + " is part of the mechanism");
+            }
             if (world.kind(c.use()) != WorldView.Kind.AIR || cells.containsKey(c.use())) {
                 return MechanismPlan.refused(module.kind(), "the place for the " + ask.kind() + " at " + c.use()
                         + " is taken by " + world.blockId(c.use()));
