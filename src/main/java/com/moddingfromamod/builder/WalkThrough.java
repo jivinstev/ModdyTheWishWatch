@@ -567,6 +567,28 @@ public final class WalkThrough {
         return false;
     }
 
+    /**
+     * True when the walk from outside reaches a body standing with its feet in block {@code (x, y, z)} (on whatever
+     * is under it, a half step either way): somewhere he can stand to use a switch, not merely a floor in the air.
+     */
+    public boolean standsAt(int x, int y, int z) {
+        if (w == 0) {
+            return false;
+        }
+        int cx = x - x0, cz = z - z0;
+        if (cx < 0 || cz < 0 || cx >= w || cz >= d) {
+            return false;
+        }
+        boolean[] r = reached();
+        int col = cx * d + cz;
+        for (int h = 2 * y - 1; h <= 2 * y + 1; h++) {
+            if (h >= hLo && h < hLo + nh && r[state(col, h)]) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** States the walk from outside reaches; computed once. */
     boolean[] reached() {
         if (reached == null) {

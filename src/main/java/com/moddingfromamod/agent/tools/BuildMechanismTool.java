@@ -619,6 +619,12 @@ public final class BuildMechanismTool implements McpTool {
         List<LogicParts> logicAsks = new ArrayList<>();
         MechanismPlan plan = null;
         for (String[] c : asked) {
+            // a switch for something IN or ON a building (lights, cannons, bells), asked at that building's front door,
+            // goes inside it: the front is the way in, and a switch there was measured on the grass beside a ship's hull
+            if (!isDoor && place.buildId() != null && c[1].equals(place.buildId() + ":front")) {
+                c = c.clone();
+                c[1] = place.buildId() + ":inside";
+            }
             PlaceFinder.Place cp = PlaceFinder.find(server, player, c[1], com.moddingfromamod.builder.BuildSpots.FRONT);
             if (!cp.ok()) {
                 return Built.fail(ToolResult.error("Could not find the " + c[0] + "'s place " + c[1] + ": " + cp.why()));
@@ -661,10 +667,12 @@ public final class BuildMechanismTool implements McpTool {
             // indoors a lever or button goes on a wall at hand height, as a light switch does (measured: a floor
             // lever in the middle of a room read as odd)
             if (!hidden && spec.linked() && onBuilding && !c[0].equals("pressure_plate")) {
+                // by the door when there is one; else the nearest wall to where it was asked (a room's middle has none)
+                boolean byDoor = sameBuilding || door != null && ControlSpots.nearDoor(door.frame(), door.width(), spot);
                 for (RsPos guess : tries) {
                     RsPos g = groundNear(view, guess);
                     if (g != null) {
-                        options.addAll(handSpots(view, g.up(1), c[0], toggle));
+                        options.addAll(handSpots(view, g.up(1), c[0], toggle, byDoor ? 3 : 8));
                     }
                 }
             }
@@ -686,6 +694,12 @@ public final class BuildMechanismTool implements McpTool {
             if (onBuilding) {
                 options.removeIf(o -> !com.moddingfromamod.redstone.SwitchPlaces.inBox(o.face() == null
                         ? o.ground().up(1) : o.ground().step(o.face()), cbox));
+                // and somewhere he can walk to: a floor in the air is not a place to use a switch (measured: a ship's
+                // buttons put up the mast, and the agent told him to build a ladder)
+                com.moddingfromamod.builder.WalkThrough walk = walker(level, cbox);
+                if (reachesAny(walk, cbox)) {     // a walk that reaches nothing of it (a floating island) says nothing
+                    options.removeIf(o -> !canUse(walk, o));
+                }
             }
             String last = options.isEmpty() ? (hidden ? "there is no wall near " + c[1] + " to hide it on"
                     : "there is no ground to stand it on near " + c[1]) : null;
@@ -701,6 +715,8 @@ public final class BuildMechanismTool implements McpTool {
                 }
                 last = p.why();
             }
+            com.moddingfromamod.builder.WalkThrough walk2 = onBuilding ? walker(level, cbox) : null;
+            boolean reachable = walk2 != null && reachesAny(walk2, cbox);
             if (ok == null && !hidden) {
                 // every usual spot blocked (another mechanism's wiring is there, say): further out, up to 6 blocks
                 outer:
@@ -711,8 +727,8 @@ public final class BuildMechanismTool implements McpTool {
                                 continue;
                             }
                             RsPos g = groundNear(view, spot.up(-1).plus(dx, 0, dz));
-                            if (g == null || onBuilding && !com.moddingfromamod.redstone.SwitchPlaces.inBox(g.up(1),
-                                    cbox)) {
+                            if (g == null || onBuilding && (!com.moddingfromamod.redstone.SwitchPlaces.inBox(g.up(1),
+                                    cbox) || reachable && !canUse(walk2, new MechanismPlanner.ControlAsk(c[0], g)))) {
                                 continue;
                             }
                             List<MechanismPlanner.ControlAsk> withIt = new ArrayList<>(chosen);
@@ -828,14 +844,66 @@ public final class BuildMechanismTool implements McpTool {
                 : MechanismPlanner.plan(view, module, asks, foreign);
     }
 
+    /** The walk from outside over a building's box and 8 blocks round it, as it stands now. */
+    static com.moddingfromamod.builder.WalkThrough walker(ServerLevel level, int[] b) {
+        net.minecraft.core.BlockPos.MutableBlockPos m = new net.minecraft.core.BlockPos.MutableBlockPos();
+        return com.moddingfromamod.builder.WalkThrough.world((x, y, z) -> {
+            var st = level.getBlockState(m.set(x, y, z));
+            if (st.isAir()) {
+                return null;
+            }
+            // a mechanism's iron door is opened by its switches, so he can go through it (measured: a house whose iron
+            // door was built first read as sealed, and its lamps' lever fell back to the floor)
+            if (st.is(net.minecraft.world.level.block.Blocks.IRON_DOOR) && MechanismStore.protects(level, m)) {
+                return "minecraft:oak_door[half=" + st.getValue(net.minecraft.world.level.block.DoorBlock.HALF)
+                        .getSerializedName() + "]";
+            }
+            return net.minecraft.commands.arguments.blocks.BlockStateParser.serialize(st);
+        }, b[0] - 8, b[1] - 6, b[2] - 8, b[3] + 8, b[4] + 4, b[5] + 8, b[0], b[3], b[2], b[5]);
+    }
+
+    /** The walk from outside reaches somewhere inside this box at all. */
+    static boolean reachesAny(com.moddingfromamod.builder.WalkThrough walk, int[] b) {
+        for (int x = b[0]; x <= b[3]; x++) {
+            for (int z = b[2]; z <= b[5]; z++) {
+                for (int y = b[1]; y <= b[1] + 2; y++) {
+                    if (walk.standsAt(x, y, z)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** He can reach this switch on foot: standing in front of a wall switch, or on or beside a floor one. */
+    static boolean canUse(com.moddingfromamod.builder.WalkThrough walk, MechanismPlanner.ControlAsk o) {
+        if (o.face() != null) {
+            RsPos front = o.ground().step(o.face());          // a wall switch: he stands in the cell in front of it
+            return walk.standsAt(front.x(), front.y() - 1, front.z()) || walk.standsAt(front.x(), front.y(), front.z());
+        }
+        RsPos use = o.ground().up(1);
+        if (walk.standsAt(use.x(), use.y(), use.z())) {
+            return true;
+        }
+        for (RsDir d : RsDir.values()) {
+            RsPos n = use.step(d);
+            if (walk.standsAt(n.x(), n.y(), n.z())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Wall spots at HAND height for a lever or button indoors: a solid block a block above the floor, with the floor
      * cell in front of it walkable (air at feet and at hand height, solid below); nearest first, within 3 blocks.
      */
-    static List<MechanismPlanner.ControlAsk> handSpots(LevelView view, RsPos feet, String kind, boolean toggle) {
+    static List<MechanismPlanner.ControlAsk> handSpots(LevelView view, RsPos feet, String kind, boolean toggle,
+                                                        int radius) {
         List<MechanismPlanner.ControlAsk> out = new ArrayList<>();
         var AIR = com.moddingfromamod.redstone.WorldView.Kind.AIR;
-        for (int r = 1; r <= 3; r++) {
+        for (int r = 1; r <= radius; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
