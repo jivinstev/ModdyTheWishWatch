@@ -52,6 +52,22 @@ public record RigInstinct(boolean flees, boolean fights, boolean huntsPlayers,
         return now > best - GIVE_UP_PROGRESS && ticksSinceBest >= GIVE_UP_TICKS;
     }
 
+    /**
+     * <b>How close a chase's path goes</b>, in blocks from the target's block: vanilla's {@code PathNavigation.moveTo(Entity)}
+     * paths to within 1 (the next block), {@code MeleeAttackGoal} to 0 (the target's own block). A path to the next block
+     * ends with the carrier within its waypoint tolerance of that block's centre, which can leave the target 1.5 blocks off
+     * along the path plus that tolerance (the target standing at the far side of its block), and a hit lands only when the
+     * carrier's box widened by {@link #REACH} touches the target's box. So 1 only when that worst case is still in reach;
+     * otherwise 0, or a small carrier stands one block short of its foe and never hits it (a 0.65-wide carrier and a
+     * vindicator: reach 1.45 against 1.93).
+     */
+    public static int chasePathAccuracy(double carrierWidth, double targetWidth) {
+        // PathNavigation.followThePath's maxDistanceToWaypoint
+        double tolerance = carrierWidth > 0.75 ? carrierWidth / 2 : 0.75 - carrierWidth / 2;
+        double reach = carrierWidth / 2 + REACH + targetWidth / 2;
+        return reach >= 1.5 + tolerance ? 1 : 0;
+    }
+
     /** Ticks between two hits ({@code MeleeAttackGoal}'s 20). */
     public static final int HIT_EVERY = 20;
     /** A pounce only from this close, and no closer ({@code LeapAtTargetGoal}: 2 to 4 blocks). */
