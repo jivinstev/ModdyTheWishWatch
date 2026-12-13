@@ -880,14 +880,20 @@
       }
      ]
     },
+    "finished": "2026-12-13T00:06:12Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
+    "note": "fork-branches.py exit 1: es.py ci if neoforge-1.21.8 changed it on purpose) | fork-branches: cascade STOPPED at 1.21.10: neoforge-1.21.8 does not merge into neoforge-1.21.10 by itself -- src/main/java/com/moddingfromamod/wish/WishGo.java, src/main/resources/precompiled/manifest.json, src/main/resources/precompiled/ready-mades.json.gz. Merge it by hand (git checkout neoforge-1.21.10 && git merge neoforge-1.21.8), resolve, commit, put the merged data in 1.21.10's forms (python3 tools/port-sync.py --repo <its checkout> --data-forms), then: python3 tools/fork-branches.py cascade --repo /home/user/round/core 1.21.10..1.21.10 (or plan the whole chain first: cascade --plan, then --apply) |  | | version | result | detail | | |---|---|---| | | 1.21.10 | STOPPED: conflict | src/main/java/com/moddingfromamod/wish/WishGo.java, src/main/resources/precompiled/manifest.json, src/main/resources/precompiled/ready-mades.json.gz |",
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.10_mergeup.log",
+     "pre_merge": "6ab348a0ea34ff20d04016dfd1034b28a68acfbb"
+    },
+    "started": "2026-12-13T00:06:03Z",
+    "status": "failed",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -2619,5 +2625,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T00:06:01Z"
+ "updated_at": "2026-12-13T00:06:12Z"
 }
