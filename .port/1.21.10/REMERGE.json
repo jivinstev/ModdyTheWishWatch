@@ -63,22 +63,6 @@
    "choice": "patch",
    "reasoning": "the authors' change is 896 changed lines, over the budget of 80 (--budget-lines): adapting it around our change costs more than a default decision may",
    "source": "authors"
-  },
-  {
-   "overlay": "src/main/resources/precompiled/manifest.json",
-   "digest": "e10b1d83198f4d046b94fb776b0e591bc68aa710f70e1335aba47d938ebc8af5",
-   "reason": "the authors' change is not in 1.21.10's file (no merge brought it, or a merge kept 1.21.10's)",
-   "since": "e0ef5e601fae..90c58e7881aa",
-   "from": "e0ef5e601faeb58e7d6f7537d8c8851238da64cc",
-   "to": "90c58e7881aac343f8271293e372afcf055b0842",
-   "diff": "diff --git a/src/main/resources/precompiled/manifest.json b/src/main/resources/precompiled/manifest.json\nindex 625d9126..61755973 100644\n--- a/src/main/resources/precompiled/manifest.json\n+++ b/src/main/resources/precompiled/manifest.json\n@@ -1,5 +1,5 @@\n {\n   \"_comment\": \"#2655: the ready-made packs compiled at build time, so no Builder or Apprentice power waits for a compile. Generated: do not edit. Regenerate with ./tools/precompile-ready-mades.sh (PrecompiledFingerprintTest fails Gate A when it is stale).\",\n-  \"fingerprint\": \"695682791697bf7e2d15c681e268152a543749f33fbe58b3aa3f2834e9bb0cd2\",\n-  \"entries\": 164\n+  \"fingerprint\": \"aa97d5d62fdc061dd75b98ea5856175b03b82cd6ae4e546619040808c9b69555\",\n+  \"entries\": 166\n }\n",
-   "id": "1fc42e6da59a",
-   "class": "authors-fix",
-   "escalate": false,
-   "default": "take the authors' change through the rows, our change re-applied around it",
-   "choice": "patch",
-   "reasoning": "their fix, adapted through the rows (the authors' design intent)",
-   "source": "authors"
   }
  ]
 }
