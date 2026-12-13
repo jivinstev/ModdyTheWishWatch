@@ -340,7 +340,7 @@
   "week": "2026-12-12"
  },
  "host": "vm",
- "pid": 719,
+ "pid": 12349,
  "schema": 1,
  "state": {
   "allow": [
@@ -3381,14 +3381,22 @@
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
     "extra": {},
+    "finished": "2026-12-13T07:36:20Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:release",
     "kind": "tool",
     "lock": false,
+    "note": "the release run on neoforge-26.3: Port CI (NeoForge 26.3.0.117 (Minecraft 26.3)) workflow_dispatch failure https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/49080427840",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "after_merge": [],
+     "from_run": 49078403292,
+     "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.3_release.log",
+     "released_sha": "5e9065a03846dcf5234ea7e732b41f41c0e06cbb"
+    },
+    "started": "2026-12-13T07:27:09Z",
+    "status": "failed",
     "step": "release",
     "version": "26.3"
    },
@@ -3458,5 +3466,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T07:10:31Z"
+ "updated_at": "2026-12-13T07:36:20Z"
 }
