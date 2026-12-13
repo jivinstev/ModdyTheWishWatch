@@ -340,7 +340,7 @@
   "week": "2026-12-12"
  },
  "host": "vm",
- "pid": 13474,
+ "pid": 719,
  "schema": 1,
  "state": {
   "allow": [
@@ -2459,14 +2459,17 @@
     "finished": "2026-12-13T05:23:12Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:release",
     "kind": "tool",
     "lock": false,
     "note": "retried at 2026-12-13T05:46:52Z: by the session",
     "phase": "overhead",
+    "pid": 719,
+    "pstart": "3680499",
     "result": {},
-    "started": "2026-12-13T05:22:12Z",
-    "status": "pending",
+    "started": "2026-12-13T05:46:53Z",
+    "status": "running",
     "step": "release",
     "version": "26.1.2"
    },
@@ -3022,17 +3025,25 @@
     ],
     "dispatched": "2026-12-13T05:39:33Z",
     "extra": {},
+    "finished": "2026-12-13T05:46:53Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:review",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "pstart": "3680499",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "d5ab607c"
+     ],
+     "fixed": [],
+     "not_ok": 4,
+     "summary": "/home/user/round/round/summaries/ModdyTheWishWatch@26.3_review.md"
+    },
     "started": "2026-12-13T05:39:33Z",
-    "status": "running",
+    "status": "ok",
     "step": "review",
     "version": "26.3"
    },
@@ -3330,5 +3341,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T05:46:52Z"
+ "updated_at": "2026-12-13T05:46:53Z"
 }
