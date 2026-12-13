@@ -81,10 +81,15 @@ public final class Mounts {
             if (roof == null || !Doorway.wall(w, roof)) {
                 continue;            // open sky, or a glass or slab ceiling: nothing to set a device into
             }
-            if (hang && roof.y() - p.y() < 4) {
+            boolean room = roof.y() - p.y() >= 4;
+            if (hang && !room) {
                 continue;            // a pendant at head height would block the room
             }
-            RsPos device = hang ? roof.up(-1) : roof;
+            // a roof one block thick cannot hide a feed above a light set into it (its caps stood on the roof, five
+            // blocks a light: measured, t007 and t022): hang the light just under it instead, fed from the roof block
+            // itself, which shows one cap on the roof and nothing inside
+            boolean thin = Doorway.passable(w, roof.up(1));
+            RsPos device = hang || thin && room ? roof.up(-1) : roof;
             RsPos feed = device.up(1);
             if (!feedable(w, feed) || near(feed, avoid, 1) || near(device, avoid, 1)) {
                 continue;

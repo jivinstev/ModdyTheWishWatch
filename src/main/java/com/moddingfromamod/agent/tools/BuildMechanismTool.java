@@ -1214,11 +1214,14 @@ public final class BuildMechanismTool implements McpTool {
         java.util.Set<RsPos> clear = MechanismStore.keepClear(level);
         switch (m) {
             case CEILING, PENDANT -> {
+                boolean hung = m == Mounts.Mount.PENDANT;
                 for (Mounts.Spot sp : Mounts.ceiling(view, box, n, clear, 3, m == Mounts.Mount.PENDANT)) {
                     devs.add(Devices.lamp(sp.device()).direct(sp.feed(), sp.caps()));
+                    hung |= view.kind(sp.device()) == com.moddingfromamod.redstone.WorldView.Kind.AIR;
                 }
-                return devs.isEmpty() ? null : devs.size() + " lamp(s) " + (m == Mounts.Mount.PENDANT
-                        ? "hanging from the ceiling" : "set into the ceiling");
+                return devs.isEmpty() ? null : devs.size() + " lamp(s) " + (hung
+                        ? "hanging from the ceiling" + (m == Mounts.Mount.PENDANT ? "" : " (its roof is one block thick, "
+                        + "so they hang just under it)") : "set into the ceiling");
             }
             case WALL -> {
                 for (Mounts.Spot sp : Mounts.wall(view, box, n, 2, null, false, 3, clear)) {

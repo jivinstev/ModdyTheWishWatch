@@ -35,6 +35,16 @@ class MountsTest {
             built.put(new RsPos(4, -59, 0), "minecraft:oak_door");
         }
 
+        /** A second layer of planks over the ceiling: a roof thick enough to hide a feed above a flush light. */
+        House thick() {
+            for (int x = 0; x <= 8; x++) {
+                for (int z = 0; z <= 8; z++) {
+                    built.put(new RsPos(x, -55, z), "minecraft:oak_planks");
+                }
+            }
+            return this;
+        }
+
         @Override
         public Kind kind(RsPos p) {
             String id = built.get(p);
@@ -57,7 +67,7 @@ class MountsTest {
 
     @Test
     void ceilingLightsGoIntoTheCeilingWithTheirFeedCappedAbove() {
-        House h = new House();
+        House h = new House().thick();
         List<Mounts.Spot> spots = Mounts.ceiling(h, House.BOX, 4, Set.of(), 3, false);
         assertEquals(4, spots.size(), "" + spots);
         for (Mounts.Spot s : spots) {
@@ -119,7 +129,7 @@ class MountsTest {
 
     @Test
     void mountedLampsPlanAndHaveNoTorchColumn() {
-        House h = new House();
+        House h = new House().thick();
         List<DeviceModule.Device> devs = new ArrayList<>();
         for (Mounts.Spot s : Mounts.ceiling(h, House.BOX, 4, Set.of(), 3, false)) {
             devs.add(Devices.lamp(s.device()).direct(s.feed(), s.caps()));
@@ -137,6 +147,17 @@ class MountsTest {
     }
 
     @Test
+    void underARoofOneBlockThickCeilingLightsHangJustUnderItFedFromTheRoof() {
+        House h = new House();                       // planks at -56 and open sky above
+        List<Mounts.Spot> spots = Mounts.ceiling(h, House.BOX, 2, Set.of(), 3, false);
+        assertEquals(2, spots.size(), "" + spots);
+        for (Mounts.Spot s : spots) {
+            assertEquals(-57, s.device().y(), "hung just under the roof: " + s);
+            assertEquals(-56, s.feed().y(), "fed from the roof block itself: " + s);
+        }
+    }
+
+    @Test
     void aLampOnAtRestCannotBeFedDirectly() {
         House h = new House();
         List<DeviceModule.Device> devs = new ArrayList<>();
@@ -146,6 +167,24 @@ class MountsTest {
         DeviceModule.Result r = DeviceModule.planDriven(h, "lamps", devs, false, Set.of(), new ArrayList<>());
         assertFalse(r.ok());
         assertTrue(r.why().contains("floor or a post"), r.why());
+    }
+
+    @Test
+    void aBellOnAThinRoofIsFedFromTheRoofNotATorchColumnHangingInTheRoom() {
+        House h = new House();
+        RsPos on = new RsPos(4, -55, 4);                   // standing on the plank roof, the room below
+        List<DeviceModule.Device> devs = List.of(Devices.noteBlock(on, 12, "bell"));
+        DeviceModule.Result r = DeviceModule.planDriven(h, "note blocks", devs, true, Set.of(), new ArrayList<>());
+        assertTrue(r.ok(), r.why());
+        assertTrue(r.module().cells().stream().noneMatch(c -> c.block().contains("torch") || c.block().contains("repeater")),
+                "no column in the room: " + r.module().cells());
+        assertEquals(on.up(-1), r.module().ports().get(0), "fed from the roof block under it");
+        assertTrue(r.module().cells().stream().filter(c -> c.role() == RsCell.Role.CASING)
+                .allMatch(c -> c.block().equals("minecraft:oak_planks")), "capped in the roof's own block");
+        // on at rest it still needs a column, and says why it cannot have one rather than hanging it in the room
+        assertFalse(DeviceModule.planDriven(h, "note blocks", devs, false, Set.of(), new ArrayList<>()).ok()
+                && DeviceModule.planDriven(h, "note blocks", devs, false, Set.of(), new ArrayList<>()).module().cells()
+                .stream().noneMatch(c -> c.block().contains("torch")));
     }
 
     @Test

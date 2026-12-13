@@ -339,7 +339,11 @@ public final class DeviceModule {
                 taken.add(c.pos());
             }
         }
+        List<Device> resolved = new ArrayList<>();
         for (Device dev : devices) {
+            resolved.add(dev.direct() || !follows || !hangs(w, dev, depth) ? dev : underneath(w, dev, taken));
+        }
+        for (Device dev : resolved) {
             if (dev.direct()) {
                 // fed from the cell beside it (a ceiling, pendant or wall mount): no column, and so no inversion
                 if (!follows) {
@@ -422,6 +426,36 @@ public final class DeviceModule {
             feeds.add(feed);
         }
         return new Result(new Module(kind, cells, expects, feeds, feeds.get(0).y(), notes, true), null);
+    }
+
+    /**
+     * Whether a device's torch column would hang in open air: a device on a roof one block thick (a bell on a school's
+     * roof) would put its torches and repeater inside the room below, in plain sight (measured, t012).
+     */
+    static boolean hangs(WorldView w, Device dev, int depth) {
+        for (int j = 1; j <= depth; j++) {
+            if (w.kind(dev.feed().up(-j)) == WorldView.Kind.AIR) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The device fed from the block right under it, as a ceiling mount is: no column, and a cap under that block (and
+     * round it where it is open) in the block it stands on, so at most one block shows on the ceiling below.
+     */
+    static Device underneath(WorldView w, Device dev, Set<RsPos> taken) {
+        RsPos feed = dev.feed();
+        String mat = Mounts.material(w, feed);
+        List<RsCell> caps = new ArrayList<>();
+        for (RsPos n : List.of(feed.up(-1), feed.step(RsDir.NORTH), feed.step(RsDir.SOUTH), feed.step(RsDir.EAST),
+                feed.step(RsDir.WEST))) {
+            if (!taken.contains(n)) {
+                caps.add(RsCell.of(n, mat, RsCell.Role.CASING));
+            }
+        }
+        return dev.direct(feed, caps);
     }
 
     /** Null when the column, its repeater and its feed {@code feed} can go here; else why not. */
