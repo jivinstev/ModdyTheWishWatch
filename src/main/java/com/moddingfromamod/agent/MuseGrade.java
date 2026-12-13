@@ -62,7 +62,6 @@ public final class MuseGrade {
     /** $ per 1M tokens: input, output, cached input. Mirrors tools/wish-cost.py's rows. */
     static final Map<String, double[]> RATES = Map.of(
             "muse-ember-1.0", new double[] {0.10, 0.50, 0.004},
-            "muse-spark-1.2-contributor", new double[] {0.10, 0.20, 0.002},
             "muse-spark-1.2", new double[] {1.25, 4.25, 0.15});
 
     private MuseGrade() {

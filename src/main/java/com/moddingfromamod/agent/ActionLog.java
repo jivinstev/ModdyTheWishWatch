@@ -857,8 +857,8 @@ public final class ActionLog {
      * and {@code tools/wish-cost.py} stays the one place that counts it, because a Java copy of
      * that count would be a second definition of what a wish cost.
      *
-     * <p>{@code model} is the requested SPEC ({@code opus}, {@code muse:muse-spark-1.2-contributor})
-     * because a foreign endpoint chooses what model id to echo, and the contributor tier is a
+     * <p>{@code model} is the requested SPEC ({@code opus}, {@code muse:muse-wonder-1.0})
+     * because a foreign endpoint chooses what model id to echo, and a tier of a model can be a
      * different price reached only by asking for it by name.
      */
     public static void settled(String wishId, String playerId, String status, String source,
