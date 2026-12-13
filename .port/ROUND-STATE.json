@@ -340,7 +340,7 @@
   "week": "2026-12-12"
  },
  "host": "vm",
- "pid": 14602,
+ "pid": 20844,
  "schema": 1,
  "state": {
   "allow": [
@@ -1410,19 +1410,19 @@
     "extra": {
      "libraries": []
     },
-    "finished": "2026-12-13T01:14:02Z",
+    "finished": "2026-12-13T01:29:52Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:freeze",
     "kind": "tool",
     "lock": false,
-    "note": "runs again: ModdyTheWishWatch@1.21.10_freeze+fix may have changed the code it gated",
+    "note": "freeze moved (unchanged); 251 reviewed change(s) recorded",
     "phase": "overhead",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.10_freeze.log"
     },
-    "started": "2026-12-13T01:14:05Z",
-    "status": "pending",
+    "started": "2026-12-13T01:29:50Z",
+    "status": "ok",
     "step": "freeze",
     "version": "1.21.10"
    },
@@ -3022,5 +3022,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T01:29:43Z"
+ "updated_at": "2026-12-13T01:29:52Z"
 }
