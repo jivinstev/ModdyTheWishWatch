@@ -100,7 +100,7 @@ public final class NoWishModelApprenticeGameTest {
             ModdyTired.global().chainExhausted(false, null, 0L, System.currentTimeMillis());
             helper.assertFalse(WishService.outOfWishModel(), Component.literal("the chain came back"));
         } finally {
-            AgentSession.answerableForTest(null);
+            AgentSession.resetAnswerableForTest();
             ModdyTired.global().reset();
             System.clearProperty(ModdyTired.ARM_PROPERTY);
             System.clearProperty(AGENT_PROPERTY);

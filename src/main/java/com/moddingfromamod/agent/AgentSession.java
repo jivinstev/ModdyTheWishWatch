@@ -1374,6 +1374,11 @@ public final class AgentSession {
         answerableForTest = answerable;
     }
 
+    /** Restores {@link #canAnswer()} to the real answer after {@link #answerableForTest}. */
+    public static void resetAnswerableForTest() {
+        answerableForTest = null;
+    }
+
     private static volatile Boolean answerableForTest;
 
     public static synchronized boolean isRunning() {
