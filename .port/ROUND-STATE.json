@@ -3409,16 +3409,31 @@
     ],
     "extra": {},
     "final": true,
-    "finished": "2026-12-12T21:00:16Z",
+    "finished": "2026-12-13T07:57:51Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
-    "note": "re-queued: ModdyTheWishWatch@1.21.8_review was retried after the ledger ran",
+    "note": "1 status update(s), pushed; 1 fix(es) for the default branch (the close lists them); new in the ledger: KI-50, KI-51",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "added": [
+      "KI-50",
+      "KI-51"
+     ],
+     "ledger_commits": [
+      "fa95e381ad00c313705b207280893d7158c03eaf"
+     ],
+     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.8_ledger.log",
+     "refused": [],
+     "unmerged": [],
+     "upstream": [
+      "- 08ce15be8a 1.21.11: refresh the content-index snapshot to what 1.21.11 registers (1.21.11): version-specific (a file it touches differs on main), kept at its version"
+     ]
+    },
+    "started": "2026-12-13T07:41:28Z",
+    "status": "ok",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -3426,16 +3441,20 @@
     "arg": "",
     "deps": [],
     "dirs": [],
+    "dispatched": "2026-12-13T07:41:29Z",
     "extra": {},
     "fixes": 0,
     "fork": "",
+    "host": "vm",
     "id": "round:review",
     "kind": "agent",
     "lock": false,
     "phase": "overhead",
+    "pstart": "4400719",
     "result": {},
     "review": true,
-    "status": "pending",
+    "started": "2026-12-13T07:41:29Z",
+    "status": "running",
     "step": "promote-review",
     "version": ""
    },
@@ -3467,5 +3486,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T07:41:26Z"
+ "updated_at": "2026-12-13T07:57:51Z"
 }
