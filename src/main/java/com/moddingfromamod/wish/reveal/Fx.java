@@ -339,7 +339,7 @@ public final class Fx {
      * Its type is in {@link #OWN_ENTRANCE}, or it joined in a pose that is not standing.
      */
     public static boolean ownEntrance(Entity e) {
-        return e != null && (e.getType().is(OWN_ENTRANCE) || e.getPose() != net.minecraft.world.entity.Pose.STANDING);
+        return e != null && (e.getType().builtInRegistryHolder().is(OWN_ENTRANCE) || e.getPose() != net.minecraft.world.entity.Pose.STANDING);
     }
 
     /** Does it fly (a flying path, a ghast or phantom, or no gravity)? */
@@ -378,7 +378,7 @@ public final class Fx {
     /** {@code text} on {@code player}'s action bar. */
     public static void actionBar(net.minecraft.server.level.ServerPlayer player, net.minecraft.network.chat.Component text) {
         if (player != null) {
-            player.displayClientMessage(text, true);
+            player.sendOverlayMessage(text);
         }
     }
 
@@ -433,7 +433,7 @@ public final class Fx {
 
     /** Does {@code e} carry {@code tag}? */
     public static boolean has(Entity e, String tag) {
-        return e != null && e.getTags().contains(tag);
+        return e != null && e.entityTags().contains(tag);
     }
 
     /** The registry id of {@code e}'s type, as text ({@code minecraft:snow_golem}). */

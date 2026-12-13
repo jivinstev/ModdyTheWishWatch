@@ -172,7 +172,7 @@ public final class BuilderFightsGameTest {
         }
         BuilderAbilityGameTest.onServer(server, () -> {
             for (Entity e : level.getEntitiesOfClass(Entity.class, p.getBoundingBox().inflate(48),
-                    e -> e.getTags().contains(FOE_TAG))) {
+                    e -> e.entityTags().contains(FOE_TAG))) {
                 e.discard();
             }
             Entity b = BuilderCreatureAbilityGameTest.creature(level, p, id);

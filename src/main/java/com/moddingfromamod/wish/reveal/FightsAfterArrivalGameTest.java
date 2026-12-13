@@ -167,7 +167,7 @@ public final class FightsAfterArrivalGameTest {
             long now = ++t[0];
             if (now == PREMISE_TICKS && husk.tickCount == 0) {   // the premise, said at once (rule 8)
                 throw GameTestCompat.assertion("the husk has not ticked in " + PREMISE_TICKS + " ticks: its chunk at "
-                        + new net.minecraft.world.level.ChunkPos(husk.blockPosition()) + " is not ticking, so nothing "
+                        + net.minecraft.world.level.ChunkPos.containing(husk.blockPosition()) + " is not ticking, so nothing "
                         + "there can move or be judged");
             }
             if (made[0] == null) {
@@ -217,7 +217,7 @@ public final class FightsAfterArrivalGameTest {
                     + t[0] + ", " + String.format(java.util.Locale.ROOT, "%.1f", made[0].distanceTo(husk)) + " blocks off, at "
                     + made[0].blockPosition().toShortString() + ", husk at " + husk.blockPosition().toShortString()
                     + ", going for " + com.moddingfromamod.vanilla.RigInstincts.targetOf(made[0]) + " (husk "
-                    + husk.getUUID() + "), fighter tag " + made[0].getTags().contains(com.moddingfromamod.mob.FightOrder.FIGHTER_TAG)
+                    + husk.getUUID() + "), fighter tag " + made[0].entityTags().contains(com.moddingfromamod.mob.FightOrder.FIGHTER_TAG)
                     + ", cued " + com.moddingfromamod.mob.FightOrders.cued(made[0].getUUID()) + ", ahead of it "
                     + level.getBlockState(made[0].blockPosition().east()) + ", hearts now "
                     + com.moddingfromamod.mob.PetBehaviours.cuedNow(made[0]) + ", busy " + ArrivalCues.busy(made[0])
@@ -271,7 +271,7 @@ public final class FightsAfterArrivalGameTest {
         }
         for (var e : level.getEntities(m, m.getBoundingBox().minmax(husk.getBoundingBox()).inflate(1))) {
             if (e != husk) {
-                seen.add(e.getType().toShortString() + (e.getTags().isEmpty() ? "" : e.getTags().toString()) + "@"
+                seen.add(e.getType().toShortString() + (e.entityTags().isEmpty() ? "" : e.entityTags().toString()) + "@"
                         + e.blockPosition().toShortString());
             }
         }

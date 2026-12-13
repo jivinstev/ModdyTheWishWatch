@@ -44,7 +44,7 @@ public final class Fighters {
         java.util.function.Supplier<String> look = () -> {
             for (ServerLevel level : srv.getAllLevels()) {
                 for (Entity e : level.getEntities().getAll()) {
-                    if (e instanceof Mob m && m.getTags().contains(tag) && !CreatureMatch.isRigInternal(m.getTags())) {
+                    if (e instanceof Mob m && m.entityTags().contains(tag) && !CreatureMatch.isRigInternal(m.entityTags())) {
                         return canAttack(m) ? null : said(m);
                     }
                 }

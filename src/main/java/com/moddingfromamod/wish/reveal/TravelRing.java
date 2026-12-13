@@ -420,7 +420,7 @@ public final class TravelRing {
         Trip t = new Trip(p, to, x, y, z, yaw, pitch, follow, WishOrbs.paletteOf(p.getUUID()), pillar, drawn);
         t.landing = target.landing();
         // load the landing (a ticket times out by itself, as a portal's does)
-        to.getChunkSource().addTicketWithRadius(TicketType.PORTAL, new ChunkPos(BlockPos.containing(x, y, z)), 3);
+        to.getChunkSource().addTicketWithRadius(TicketType.PORTAL, ChunkPos.containing(BlockPos.containing(x, y, z)), 3);
         TRIPS.put(p.getUUID(), t);
         LAST.put(p.getUUID(), t);
         LOGGER.info("[travel] {} sets off to {} {},{},{} (ring {}, {})", p.getScoreboardName(),

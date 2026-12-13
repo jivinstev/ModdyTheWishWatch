@@ -82,9 +82,9 @@ public final class RigAssemblyGameTest {
     private static BlockPos site(GameTestHelper helper, int dx, int dz) {
         ServerLevel level = helper.getLevel();
         BlockPos base = helper.absolutePos(new BlockPos(4, 1, 4)).offset(dx, 0, dz);
-        ChunkPos chunk = new ChunkPos(base);
-        level.setChunkForced(chunk.x, chunk.z, true);
-        MockPlayerNetwork.afterTest(helper, () -> level.setChunkForced(chunk.x, chunk.z, false));
+        ChunkPos chunk = ChunkPos.containing(base);
+        level.setChunkForced(chunk.x(), chunk.z(), true);
+        MockPlayerNetwork.afterTest(helper, () -> level.setChunkForced(chunk.x(), chunk.z(), false));
         return base;
     }
 

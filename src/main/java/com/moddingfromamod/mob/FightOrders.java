@@ -62,7 +62,7 @@ public final class FightOrders {
         LivingEntity foe = source.getEntity() instanceof LivingEntity l ? l : null;
         String type = source.typeHolder().unwrapKey().map(k -> k.identifier().toString()).orElse("");
         FightOrder.Answer answer = FightOrder.decide(event.getAmount(), type, foe != null, foe instanceof Player,
-                fighter.getTags(), fighter.isNoAi());
+                fighter.entityTags(), fighter.isNoAi());
         if (answer == FightOrder.Answer.NOT_AN_ORDER) {
             return;
         }
@@ -104,8 +104,8 @@ public final class FightOrders {
         if (species != null) {
             mine.add(species.ownerId());
         }
-        for (String t : fighter.getTags()) {
-            if (t.startsWith(CreatureMatch.SPAWNER_PREFIX) && foe.getTags().contains(t)) {
+        for (String t : fighter.entityTags()) {
+            if (t.startsWith(CreatureMatch.SPAWNER_PREFIX) && foe.entityTags().contains(t)) {
                 return false;   // a wish spawned both for the same child
             }
         }
@@ -161,7 +161,7 @@ public final class FightOrders {
         // top of the creature's (RigInstincts says why).
         boolean was = fighter.getTarget() == foe || foe.getUUID().equals(RigInstincts.targetOf(fighter));
         boolean driven = RigInstincts.order(fighter, foe);
-        if (driven && fighter.getTags().contains(CreatureMatch.CARRIER_TAG)) {
+        if (driven && fighter.entityTags().contains(CreatureMatch.CARRIER_TAG)) {
             cue(level, fighter, was);
             return;
         }

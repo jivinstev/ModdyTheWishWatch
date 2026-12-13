@@ -278,7 +278,7 @@ public final class RigInstincts {
         // a real mob going for a creature it was told to fight (#445): its own AI chases; following waits for the fight
         LivingEntity t = carrier.getTarget();
         return t != null && t.isAlive() && !(t instanceof Player)
-                && carrier.getTags().contains(com.moddingfromamod.mob.FightOrder.FIGHTER_TAG);
+                && carrier.entityTags().contains(com.moddingfromamod.mob.FightOrder.FIGHTER_TAG);
     }
 
     /** Who it is hunting, for a test. */
@@ -310,7 +310,7 @@ public final class RigInstincts {
      * lands a hit (the hit this class lands for it); null for anything else, whose own AI decides.
      */
     public static Boolean fights(Mob mob) {
-        if (mob == null || !mob.getTags().contains(DisplayRig.RIG_TAG)) {
+        if (mob == null || !mob.entityTags().contains(DisplayRig.RIG_TAG)) {
             return null;
         }
         if (RigAbilities.ownerOf(mob) != null) {

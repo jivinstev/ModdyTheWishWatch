@@ -157,7 +157,7 @@ public final class GuardAndFightEditsGameTest {
                 Thread.sleep(250);
             }
             if (!onServer(server, () -> fightTagged(golem))) {
-                return "the golem was never told to fight: " + onServer(server, golem::getTags);
+                return "the golem was never told to fight: " + onServer(server, golem::entityTags);
             }
             if (onServer(server, () -> !PetBehaviours.stored(golem).isEmpty())) {
                 return "a wild golem told to fight was made his pet (no hearts for a wild creature)";
@@ -187,7 +187,7 @@ public final class GuardAndFightEditsGameTest {
             }
             Thread.sleep(1_000);
             if (onServer(server, () -> fightTagged(golem))) {
-                return "the golem was told to fight after all: " + onServer(server, golem::getTags);
+                return "the golem was told to fight after all: " + onServer(server, golem::entityTags);
             }
             // another player's named pet: never changed, as the one told or as the foe
             java.util.UUID other = java.util.UUID.nameUUIDFromBytes("gt-other-player".getBytes());
@@ -216,7 +216,7 @@ public final class GuardAndFightEditsGameTest {
             if (onServer(server, () -> !RealMobBehaviours.stored(rex).isEmpty() || fightTagged(rex)
                     || !PetBehaviours.ownerStored(rex).isEmpty())) {
                 return "another player's Rex was changed: " + onServer(server, () -> RealMobBehaviours.stored(rex) + " "
-                        + rex.getTags());
+                        + rex.entityTags());
             }
             // as the foe: a fight order on another player's pet is dropped; on nobody's it is not
             Mob zombie = spawn(server, level, p, EntityType.ZOMBIE, 6);
@@ -259,7 +259,7 @@ public final class GuardAndFightEditsGameTest {
             }
             server.execute(() -> {
                 for (Entity e : helper.getLevel().getEntitiesOfClass(Entity.class, p.getBoundingBox().inflate(64),
-                        e -> e.getTags().contains(TAG) || e.getTags().stream().anyMatch(t -> t.startsWith("mfam_fights_")))) {
+                        e -> e.entityTags().contains(TAG) || e.entityTags().stream().anyMatch(t -> t.startsWith("mfam_fights_")))) {
                     e.discard();
                 }
             });
@@ -331,7 +331,7 @@ public final class GuardAndFightEditsGameTest {
     }
 
     public static boolean fightTagged(Entity e) {
-        return e.getTags().stream().anyMatch(t -> t.startsWith("mfam_fights_"));
+        return e.entityTags().stream().anyMatch(t -> t.startsWith("mfam_fights_"));
     }
 
     /**

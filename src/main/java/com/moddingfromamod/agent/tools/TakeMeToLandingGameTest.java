@@ -37,7 +37,7 @@ public final class TakeMeToLandingGameTest {
         ServerLevel level = helper.getLevel();
         BlockPos plot = helper.absolutePos(new BlockPos(1, 0, 1));
         BlockPos far = new BlockPos(plot.getX(), 0, plot.getZ() - 30_000);   // this test's own far column
-        ChunkPos chunk = new ChunkPos(far);
+        ChunkPos chunk = ChunkPos.containing(far);
         int bottom = level.getMinY() + 1;
         int top = bottom + COLUMN;
         var mansion = new LocateTargets.Target("woodland_mansion", LocateTargets.Kind.STRUCTURE,
@@ -45,18 +45,18 @@ public final class TakeMeToLandingGameTest {
         BlockPos[] landed = new BlockPos[1];
         helper.startSequence()
                 .thenExecute(() -> {
-                    level.setChunkForced(chunk.x, chunk.z, true);
+                    level.setChunkForced(chunk.x(), chunk.z(), true);
                     com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper,
-                            () -> level.setChunkForced(chunk.x, chunk.z, false));
+                            () -> level.setChunkForced(chunk.x(), chunk.z(), false));
                     for (int y = bottom; y < top; y++) {
                         level.setBlock(new BlockPos(far.getX(), y, far.getZ()), Blocks.STONE.defaultBlockState(), 2);
                     }
                     for (int y = top; y < top + 3; y++) {
                         level.setBlock(new BlockPos(far.getX(), y, far.getZ()), Blocks.AIR.defaultBlockState(), 2);
                     }
-                    level.setChunkForced(chunk.x, chunk.z, false);   // let it go: nobody else is near it
+                    level.setChunkForced(chunk.x(), chunk.z(), false);   // let it go: nobody else is near it
                 })
-                .thenWaitUntil(() -> helper.assertTrue(!level.hasChunk(chunk.x, chunk.z),
+                .thenWaitUntil(() -> helper.assertTrue(!level.hasChunk(chunk.x(), chunk.z()),
                         Component.literal("the far chunk is still loaded")))
                 .thenExecute(() -> {
                     landed[0] = TakeMeToTool.landing(level, new BlockPos(far.getX(), 0, far.getZ()), mansion);

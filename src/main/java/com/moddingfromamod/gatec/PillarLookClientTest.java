@@ -85,7 +85,7 @@ public final class PillarLookClientTest {
                         mc.options.hideGui = true;
                         server(sp -> {
                             ServerLevel level = sp.level();
-                            level.setDayTime(6000);
+                            com.moddingfromamod.mv.DayTime.set(level, 6000L);
                             x = Math.floor(sp.getX()) + 0.5;
                             y = Math.floor(sp.getY());
                             z = Math.floor(sp.getZ()) + 0.5;

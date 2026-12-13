@@ -437,7 +437,7 @@ final class Handoffs {
                 return null;
             }
             var custom = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
-            var patch = stack.getComponentsPatch().get(net.minecraft.core.component.DataComponents.ITEM_NAME);
+            var patch = stack.getComponentsPatch().getPatch(net.minecraft.core.component.DataComponents.ITEM_NAME);
             String setName = patch == null ? null : patch.map(c -> c.getString()).orElse(null);
             var hover = stack.getItem().getName(stack);
             String key = hover.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc

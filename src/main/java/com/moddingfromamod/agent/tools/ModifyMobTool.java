@@ -705,7 +705,7 @@ public final class ModifyMobTool implements McpTool {
         try {
             AgentBridge.onServer(() -> {
                 for (LivingEntity e : fighters) {
-                    for (String t : new ArrayList<>(e.getTags())) {
+                    for (String t : new ArrayList<>(e.entityTags())) {
                         if (t.startsWith(FIGHT_TAG)) {
                             e.removeTag(t);
                         }

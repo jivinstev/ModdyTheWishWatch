@@ -16,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ChargedProjectiles;
@@ -117,19 +118,19 @@ public final class StockClientStacks {
         List<ItemStack> out = new ArrayList<>();
         ItemContainerContents container = stack.get(DataComponents.CONTAINER);
         if (container != null) {
-            container.nonEmptyItems().forEach(out::add);
+            container.nonEmptyItems().forEach(t -> out.add(t.create()));
         }
         BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
         if (bundle != null) {
-            bundle.items().forEach(out::add);
+            bundle.itemCopyStream().forEach(out::add);
         }
         ChargedProjectiles charged = stack.get(DataComponents.CHARGED_PROJECTILES);
         if (charged != null) {
-            out.addAll(charged.getItems());
+            out.addAll(charged.itemCopies());
         }
         UseRemainder remainder = stack.get(DataComponents.USE_REMAINDER);
         if (remainder != null) {
-            out.add(remainder.convertInto());
+            out.add(remainder.convertInto().create());
         }
         return out;
     }
@@ -232,7 +233,7 @@ public final class StockClientStacks {
         }
         ItemContainerContents container = out.get(DataComponents.CONTAINER);
         if (container != null) {
-            List<ItemStack> was = container.stream().toList();
+            List<ItemStack> was = container.allItemsCopyStream().toList();
             List<ItemStack> now = cleanAll(was, registries);
             if (now != null) {
                 out = out == stack ? stack.copy() : out;
@@ -242,27 +243,43 @@ public final class StockClientStacks {
         BundleContents bundle = out.get(DataComponents.BUNDLE_CONTENTS);
         if (bundle != null) {
             List<ItemStack> was = new ArrayList<>();
-            bundle.items().forEach(was::add);
+            bundle.itemCopyStream().forEach(was::add);
             List<ItemStack> now = cleanAll(was, registries);
             if (now != null) {
                 out = out == stack ? stack.copy() : out;
-                out.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(now));
+                out.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(templates(now)));
             }
         }
         ChargedProjectiles charged = out.get(DataComponents.CHARGED_PROJECTILES);
         if (charged != null) {
-            List<ItemStack> now = cleanAll(charged.getItems(), registries);
+            List<ItemStack> now = cleanAll(charged.itemCopies(), registries);
             if (now != null) {
                 out = out == stack ? stack.copy() : out;
-                out.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(now));
+                out.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(now));
             }
         }
         UseRemainder remainder = out.get(DataComponents.USE_REMAINDER);
         if (remainder != null) {
-            ItemStack now = clean(remainder.convertInto(), true, registries);
-            if (now != remainder.convertInto()) {
+            ItemStack was = remainder.convertInto().create();
+            ItemStack now = clean(was, true, registries);
+            if (now != was) {
                 out = out == stack ? stack.copy() : out;
-                out.set(DataComponents.USE_REMAINDER, new UseRemainder(now));
+                if (now.isEmpty()) {
+                    out.remove(DataComponents.USE_REMAINDER);
+                } else {
+                    out.set(DataComponents.USE_REMAINDER, new UseRemainder(ItemStackTemplate.fromNonEmptyStack(now)));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** The non-empty stacks as templates, the form a bundle holds on this version. */
+    private static List<ItemStackTemplate> templates(List<ItemStack> stacks) {
+        List<ItemStackTemplate> out = new ArrayList<>(stacks.size());
+        for (ItemStack s : stacks) {
+            if (!s.isEmpty()) {
+                out.add(ItemStackTemplate.fromNonEmptyStack(s));
             }
         }
         return out;

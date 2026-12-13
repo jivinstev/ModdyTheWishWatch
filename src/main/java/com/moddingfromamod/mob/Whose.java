@@ -67,7 +67,7 @@ public final class Whose {
         UUID tamed = e instanceof OwnableEntity o ? com.moddingfromamod.compat.Owners.uuid(o) : null;
         var species = Creatures.speciesOf(e);
         return another(PetBehaviours.ownerStored(e), tamed == null ? "" : tamed.toString(),
-                species == null ? "" : species.ownerId(), e.getTags(), child == null ? "" : child.toString());
+                species == null ? "" : species.ownerId(), e.entityTags(), child == null ? "" : child.toString());
     }
 
     /** What the child is told when the creature is another player's. */

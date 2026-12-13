@@ -85,7 +85,7 @@ final class RigAssembly {
             yaw = d.getYRot();
             pitch = d.getXRot();
             Transformation t = DisplayPoseInvoker.moddingfromamod$createTransformation(d.getEntityData());
-            Vector3fc tr = t.getTranslation();
+            Vector3fc tr = t.translation();
             tx = tr.x();
             tz = tr.z();
             oy = tr.y();
@@ -142,7 +142,7 @@ final class RigAssembly {
                 Piece p = new Piece(d);
                 pieces.add(p);
                 double[] c = p.centre();
-                Vector3fc sc = DisplayPoseInvoker.moddingfromamod$createTransformation(d.getEntityData()).getScale();
+                Vector3fc sc = DisplayPoseInvoker.moddingfromamod$createTransformation(d.getEntityData()).scale();
                 double big = Math.max(Math.abs(sc.x()), Math.max(Math.abs(sc.y()), Math.abs(sc.z())));
                 ext = Math.max(ext, Math.max(2 * Math.hypot(c[0] - cx, c[2] - cz), c[1] - cy + big));
                 tp = Math.max(tp, c[1] - cy + big / 2);
@@ -214,7 +214,7 @@ final class RigAssembly {
         }
         int took = 0;
         AABB box = new AABB(fx - REACH, fy - REACH, fz - REACH, fx + REACH, fy + REACH, fz + REACH);
-        for (Mob m : level.getEntitiesOfClass(Mob.class, box, e -> e.getTags().contains(DisplayRig.RIG_TAG)
+        for (Mob m : level.getEntitiesOfClass(Mob.class, box, e -> e.entityTags().contains(DisplayRig.RIG_TAG)
                 && e.isAlive() && (PRE.containsKey(e.getUUID()) || e.tickCount <= FRESH_TICKS)
                 && !BUILDING.containsKey(e.getUUID()) && !BUILT.contains(e.getUUID()))) {
             Waiting w = PRE.remove(m.getUUID());
@@ -302,7 +302,7 @@ final class RigAssembly {
         for (WishOrbs.Standing t : tops) {
             double foot = t.foot();
             AABB box = new AABB(t.x() - REACH, foot - REACH, t.z() - REACH, t.x() + REACH, foot + REACH, t.z() + REACH);
-            for (Mob m : t.level().getEntitiesOfClass(Mob.class, box, e -> e.getTags().contains(DisplayRig.RIG_TAG)
+            for (Mob m : t.level().getEntitiesOfClass(Mob.class, box, e -> e.entityTags().contains(DisplayRig.RIG_TAG)
                     && e.isAlive() && e.tickCount <= 2 && !PRE.containsKey(e.getUUID())
                     && !BUILDING.containsKey(e.getUUID()) && !BUILT.contains(e.getUUID()))) {
                 Built b = takeOver(m);

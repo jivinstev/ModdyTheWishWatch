@@ -863,7 +863,7 @@ public final class WishCuesGameTest {
                     var s = Fx.shownState(d);
                     if (s != null && !s.getBlock().getDescriptionId().contains("deepslate_tiles") && landed[0]) {
                         ring[0] = true;
-                        for (String t : d.getTags()) {
+                        for (String t : d.entityTags()) {
                             if (t.startsWith(Fx.TAG + "_") && !t.equals(Fx.GLYPH)) {
                                 wishTag[0] = t;
                             }
@@ -880,7 +880,7 @@ public final class WishCuesGameTest {
             helper.assertTrue(golem[0] != null, Component.literal("no golem named " + name + ": " + made.join()));
             helper.assertTrue(Reveals.entrances() > entrancesBefore, Component.literal("no entrance was played: " + made.join()
                     + " golem at " + golem[0].position() + " box " + java.util.Arrays.toString(Fx.size(golem[0]))
-                    + " big " + Handoffs.Entrance.big(golem[0]) + " tags " + golem[0].getTags()));
+                    + " big " + Handoffs.Entrance.big(golem[0]) + " tags " + golem[0].entityTags()));
             helper.assertTrue(hidden[0], Component.literal("the golem was never held hidden before its entrance"));
             helper.assertTrue(rising[0], Component.literal("the golem was never seen rising"));
             helper.assertTrue(lowest[0] < first[0] - 1.5, Component.literal("the golem did not rise out of the ground: lowest "
