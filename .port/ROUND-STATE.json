@@ -1668,14 +1668,19 @@
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-13T02:40:30Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:reviewref",
     "kind": "tool",
     "lock": false,
+    "note": "the version has its own work this round: a fresh review",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.11_reviewref.log"
+    },
+    "started": "2026-12-13T02:40:30Z",
+    "status": "ok",
     "step": "reviewref",
     "version": "1.21.11"
    },
@@ -3078,5 +3083,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T02:40:27Z"
+ "updated_at": "2026-12-13T02:40:30Z"
 }
