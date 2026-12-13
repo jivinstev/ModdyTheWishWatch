@@ -1769,18 +1769,24 @@
      "jivinstev/ModdyTheWishWatch#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-13T03:05:33Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:gates",
     "kind": "tool",
     "lock": true,
+    "note": "build and Gate A green; Gate B and Gate C are the PR's CI (the gate of record: the fork's `gates: ci`), records 409df601d67f",
     "phase": "overhead",
-    "pid": 20844,
-    "pstart": "2256852",
-    "result": {},
+    "result": {
+     "ci_record": true,
+     "gate_b": "the PR's CI",
+     "gated_at": 1797129994.5665529,
+     "gated_head": "969325c762284b16b9bad94f1bc5be4091eeb960",
+     "head_after": "409df601d67fbe029bdb0cb94565728013ce2394",
+     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.11_gates.log"
+    },
     "started": "2026-12-13T02:46:12Z",
-    "status": "running",
+    "status": "ok",
     "step": "gates",
     "version": "1.21.11"
    },
@@ -2378,12 +2384,18 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:mergeup",
     "kind": "tool",
     "lock": false,
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "pid": 20844,
+    "pstart": "2256852",
+    "result": {
+     "pre_merge": "1b75be9f1ebed1c4fb1e98706dc9c39be1e941f9"
+    },
+    "started": "2026-12-13T02:57:06Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -3104,5 +3116,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T02:57:04Z"
+ "updated_at": "2026-12-13T03:05:33Z"
 }
