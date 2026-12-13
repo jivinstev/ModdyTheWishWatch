@@ -1083,11 +1083,7 @@ public final class AgentSession {
             // Only tools/muse-cli-shim.py reads it; any other CLI ignores the variable.
             String arm = WishModelArm.resolved();
             WishModelArm.applyTo(pb.environment(), arm);
-            // which program runs Spark when the arm is the API-key fallback (the
-            // agent.sparkHarness knob, claude-cli by default). Read at THIS launch, like the arm.
-            String harness = SparkHarness.resolved();
-            SparkHarness.applyTo(pb.environment(), harness);
-            LOGGER.info("wish agent {}: agent.wishModel={} agent.sparkHarness={}", worker, arm, harness);
+            LOGGER.info("wish agent {}: agent.wishModel={}", worker, arm);
             // Pin the cache TTL and the CLI version. Identical for every worker on purpose: an
             // environment that differed between them is one more way to split the prefix.
             // The TTL is withheld from a REDIRECTED worker: a foreign endpoint rejects
