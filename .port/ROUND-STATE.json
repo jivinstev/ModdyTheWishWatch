@@ -340,7 +340,7 @@
   "week": "2026-12-12"
  },
  "host": "vm",
- "pid": 20844,
+ "pid": 19525,
  "schema": 1,
  "state": {
   "allow": [
@@ -989,17 +989,30 @@
     ],
     "dispatched": "2026-12-12T23:35:38Z",
     "extra": {},
-    "finished": "2026-12-12T23:47:12Z",
+    "finished": "2026-12-13T03:52:31Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:release",
     "kind": "tool",
     "lock": false,
-    "note": "retried at 2026-12-13T03:17:06Z: by the session",
+    "note": "pre-release moddingfromamod-1.0.28-mc1.21.8 (includes 4 commit(s) after the merge: 41a04fb9 VortexGameTest: creatures stand where they were put, in chunks that tick them; 07c841e5 RigInstincts: a chase paths into its foe's block when stopping a block short leaves it out of reach; bd7be7cc gate: a crashed server says its crash, not 'ran out of memory'; 9b802833 TrustCue: a creature joining a running trust cue starts on a tick the cue still steps)",
     "phase": "overhead",
-    "result": {},
-    "started": "2026-12-12T23:35:38Z",
-    "status": "pending",
+    "result": {
+     "after_merge": [
+      "41a04fb9 VortexGameTest: creatures stand where they were put, in chunks that tick them",
+      "07c841e5 RigInstincts: a chase paths into its foe's block when stopping a block short leaves it out of reach",
+      "bd7be7cc gate: a crashed server says its crash, not 'ran out of memory'",
+      "9b802833 TrustCue: a creature joining a running trust cue starts on a tick the cue still steps"
+     ],
+     "dispatched_at": "2026-12-13T03:30:01Z",
+     "dispatching_at": "2026-12-13T03:30:01Z",
+     "from_run": null,
+     "log": "/home/user/round/round/logs/ModdyTheWishWatch@1.21.8_release.log",
+     "released_sha": "4ca16195ddcd1da4aaf60e6502a51b39f89a7814",
+     "tag": "moddingfromamod-1.0.28-mc1.21.8"
+    },
+    "started": "2026-12-13T03:29:56Z",
+    "status": "ok",
     "step": "release",
     "version": "1.21.8"
    },
@@ -1929,12 +1942,12 @@
     "id": "ModdyTheWishWatch@1.21.11:ci",
     "kind": "tool",
     "lock": false,
+    "note": "re-queued: its run (pid 20844) ended without a result",
     "phase": "overhead",
-    "pid": 20844,
     "pstart": "2256852",
     "result": {},
     "started": "2026-12-13T03:10:48Z",
-    "status": "running",
+    "status": "pending",
     "step": "ci",
     "version": "1.21.11"
    },
@@ -3137,5 +3150,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T03:24:22Z"
+ "updated_at": "2026-12-13T03:52:31Z"
 }
