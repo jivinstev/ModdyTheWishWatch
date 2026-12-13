@@ -1991,12 +1991,22 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:release",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 19525,
+    "pstart": "2977429",
+    "result": {
+     "after_merge": [],
+     "dispatched_at": "2026-12-13T03:52:47Z",
+     "dispatching_at": "2026-12-13T03:52:47Z",
+     "from_run": 49060176392,
+     "released_sha": "7a76818085beb978d262a45db04ed1449a31f3bf"
+    },
+    "started": "2026-12-13T03:52:45Z",
+    "status": "running",
     "step": "release",
     "version": "1.21.11"
    },
@@ -2425,23 +2435,24 @@
       }
      ]
     },
-    "finished": "2026-12-13T03:19:00Z",
+    "finished": "2026-12-13T04:04:53Z",
     "fixes": 2,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@26.2_mergeup+fix; runs again",
+    "note": "26.1.2 merged into neoforge-26.2, A/B green; post-merge ran bash -c 'tools/refresh-cbscript-bundle.sh --ref \"$1\" && tools/precompile-ready-mades.sh --store' refresh-cbscript java-port-26.2, committed d7e23db49415",
     "phase": "upstream",
-    "pid": 19525,
-    "pstart": "2977429",
     "result": {
      "log": "/home/user/round/round/logs/ModdyTheWishWatch@26.2_mergeup.log",
-     "pre_merge": "1b75be9f1ebed1c4fb1e98706dc9c39be1e941f9"
+     "post_merge": [
+      "bash -c 'tools/refresh-cbscript-bundle.sh --ref \"$1\" && tools/precompile-ready-mades.sh --store' refresh-cbscript java-port-26.2"
+     ],
+     "post_merge_commit": "d7e23db494152e34e8a347e992cdb7f577d899d1",
+     "pre_merge": null
     },
     "started": "2026-12-13T03:52:34Z",
-    "status": "running",
+    "status": "ok",
     "step": "mergeup",
     "version": "26.2"
    },
@@ -3162,5 +3173,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T03:52:42Z"
+ "updated_at": "2026-12-13T04:04:53Z"
 }
