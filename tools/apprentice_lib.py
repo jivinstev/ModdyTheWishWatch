@@ -42,6 +42,15 @@ HOLDOUT = os.path.join(os.path.dirname(DATA), "holdout")           # held-out no
 # The Java twin is BuilderTree.found.
 FOUND = {("creature", "animal", "from"): ("mob:", "MOB"), ("supplies", "ready", "from"): ("item:", "ITEM"),
          ("rule", "rule", "who"): ("mob:", "MOB")}     # #377: a rule may be about any installed creature
+FIGHTS, FOE_SLOT = "ability:fights", "foe"   # #445: BuilderFights.ABILITY and .SLOT
+FARM_ANIMALS = ("cow", "pig", "sheep", "chicken", "rabbit")   # Java: BuilderFlow.FARM_ANIMALS
+
+
+def can_fight(mob_id):
+    """#452: can a game mob of this pick ("mob:minecraft:wolf") fight, off the game? Any but a farm animal (Java:
+    BuilderFlow.canFight; the game also asks the mob's own attributes)."""
+    path = mob_id.split(":")[-1] if mob_id else ""
+    return path not in FARM_ANIMALS
 OWN = "moddingfromamod:"                 # never Moddy's own things (his watch, a wish carrier): those are made, not found
 _CONTENT = None
 
@@ -244,6 +253,10 @@ def found_entry(kind, form, slot, eid):
         return {"id": eid, "label": many, "words": [many.lower(), name.lower()], "only": {"motion": drop_motions()}}
     if slot in TURN_FOUND:
         return _turn_found_entry(slot, eid) if eid and eid.startswith(TURN_FOUND[slot]) else None
+    if slot == FOE_SLOT and form in ("ready", "animal") and eid and eid.startswith("mob:"):   # #445/#452: any creature
+        cid = eid[len("mob:"):]
+        name = None if cid.startswith(OWN) else content_entries().get(("MOB", cid))
+        return None if name is None else {"id": eid, "label": name, "words": [], "only": {}, "facts": {}}
     rule = FOUND.get((kind, form, slot))
     if not rule or not eid or not eid.startswith(rule[0]):
         return None
@@ -419,6 +432,13 @@ def filled(tree, pick):
                 chosen = [first_fitting(tree, pick, s, {**{k: v for k, v in pick["picks"].items() if v}, **out})]
         if s["id"] == "who" and not _mob_trigger(tree, pick, out):
             chosen = []
+        if (s["id"] == "abilities" and pick["picks"].get(FOE_SLOT) and FIGHTS not in chosen
+                and any(e["id"] == FIGHTS for e in s["entries"])):
+            chosen = chosen + [FIGHTS]           # #445: a foe named ("fights zombies") is its "Fights..." move's
+        if s["id"] == FOE_SLOT and any(x["id"] == "abilities" for x in form["slots"]) \
+                and FIGHTS not in out.get("abilities", []):
+            chosen = []                          # #445: whom it fights is asked only after its "Fights..." move
+            #                                      (#452: a game mob's form has no moves slot: its foe IS the move)
         out[s["id"]] = [c for c in chosen if c]
     # A snack machine's ingredient, unnamed, is its food's own.
     if pick["form"] == "composed" and not pick["picks"].get("ingredient"):
@@ -536,6 +556,12 @@ def problems(tree, pick):
     if form is None:
         return [f"no {pick.get('kind')}/{pick.get('form')} in the tree"]
     full = filled(tree, pick)["picks"]
+    # #452: a game mob is set on a foe, or made a guard, only where it can fight (Java: Apprentice.problems, with
+    # BuilderFlow.canFight's off-game rule: any mob but a farm animal)
+    picks = pick.get("picks", {})
+    if pick.get("form") == "animal" and (picks.get(FOE_SLOT) or picks.get("acts", [""])[0] == "guard") \
+            and not can_fight((picks.get("from") or [""])[0]):
+        out.append(f"{FOE_SLOT}: a {(picks.get('from') or [''])[0].split(':', 1)[-1]} cannot fight")
     known = {s["id"] for s in form["slots"]}
     for sid in pick["picks"]:
         if sid not in known:
@@ -577,7 +603,7 @@ _SLOT_WORDS = {"from": "Starts from", "parts": "Added parts", "powers": "Powers"
                "abilities": "Special moves", "size": "Size", "mobsize": "Size", "count": "How many", "scheme": "Colours",
                "shape": "What it is", "power": "What it does", "strength": "How strong", "look": "The snack it makes",
                "snack_powers": "Eating the snack gives", "ingredient": "What goes in", "fill": "Snacks per fill",
-               "motion": "What happens", "what": "Made of", "when": "When", "who": "Which mob", "does": "Then",
+               "motion": "What happens", "what": "Made of", "when": "When", "who": "Which mob", "foe": "Fights", "does": "Then",
                "material": "Made of", "trigger": "Works", "outside": "Outside it",
                "roof": "Roof", "windows": "Windows", "floors": "Floors",
                "background": "Behind it", "frame": "How big", "amount": "How many",

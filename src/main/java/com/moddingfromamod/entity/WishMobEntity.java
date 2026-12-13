@@ -414,6 +414,9 @@ public class WishMobEntity extends PathfinderMob {
         level.sendParticles(net.minecraft.core.particles.ParticleTypes.EXPLOSION,
                 this.getX(), this.getY(), this.getZ(), 8, 1.5, 0.2, 1.5, 0.0);
         this.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(), 1.0F, 1.4F);
+        // the shared shockwave ring (#3065) out to the slam's reach: plain dust
+        com.moddingfromamod.wish.reveal.ShockRing.at(level, this.getX(), this.getY(), this.getZ(),
+                com.moddingfromamod.wish.reveal.RingPlan.slamRadius(radius + this.getBbWidth() / 2), null, null);
         return any;
     }
 

@@ -62,6 +62,11 @@ public final class Creatures {
         return e != null && CreatureMatch.matches(seen(e), query);
     }
 
+    /** {@link CreatureMatch#matchesKind}: does {@code query} name what it is (not the name it was given)? */
+    public static boolean matchesKind(Entity e, String query) {
+        return e != null && CreatureMatch.matchesKind(seen(e), query);
+    }
+
     /** The kind a handle should record — {@code wishmob:spikor} for a creature, never its carrier. */
     public static String kindId(Entity e) {
         return CreatureMatch.kindId(seen(e));

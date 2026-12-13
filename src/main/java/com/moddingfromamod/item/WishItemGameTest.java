@@ -153,10 +153,13 @@ public class WishItemGameTest {
             return;
         }
 
+        // The script names the wish item; the dialect hands out what a wish item is in this build, the vanilla carrier
+        // while that route is on (VanillaCarrier.correctIds: a stock client cannot read the mod's own item).
+        String handedOut = com.moddingfromamod.datapack.VanillaCarrier.itemId();
         String give = src.lines().map(String::strip)
-                .filter(l -> l.startsWith("/give @s moddingfromamod:wish_item"))
+                .filter(l -> l.startsWith("/give @s " + handedOut + "["))
                 .findFirst().orElse(null);
-        helper.assertTrue(give != null, Component.literal(resource + " no longer hands out a wish_item"));
+        helper.assertTrue(give != null, Component.literal(resource + " no longer hands out a wish item (" + handedOut + ")"));
 
         String arg = give.substring("/give @s ".length());
         int lastSpace = arg.lastIndexOf(' ');
@@ -174,7 +177,8 @@ public class WishItemGameTest {
             return;
         }
 
-        helper.assertTrue(stack.getItem() == ModItems.WISH_ITEM.get(), Component.literal("it must give the wish item"));
+        helper.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()
+                .equals(handedOut), Component.literal("it must give the wish item (" + handedOut + "), not " + stack));
         var cmd = stack.get(DataComponents.CUSTOM_MODEL_DATA);
         helper.assertTrue(cmd != null && WishIcons.all().stream().anyMatch(i -> i.id() == com.moddingfromamod.compat.ModelData.id(cmd)),
                 Component.literal(resource + " asks for icon " + (cmd == null ? "none" : com.moddingfromamod.compat.ModelData.id(cmd))

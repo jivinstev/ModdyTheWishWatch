@@ -22,7 +22,9 @@ import org.junit.jupiter.api.Test;
  * entry: a new pick is covered the day it is added, and fails here by name if its words do not reach it.
  *
  * <p>Left out, each for a reason that is checked: a slider's DEFAULT step (it is what no word gives), and a
- * creature's "I can ride it" (the matcher answers with the same body as a RIDE, which is that pick).
+ * creature's "I can ride it" (the matcher answers with the same body as a RIDE, which is that pick). A game mob's Guard
+ * and its foe (#452) are said with a creature that can fight, found by name ("a wolf that guards me"): no farm animal on
+ * the animal form's own list can fight, so its own picks never carry them.
  */
 class ApprenticeReachTest {
 
@@ -125,6 +127,9 @@ class ApprenticeReachTest {
             if (!out.contains(words)) {
                 out.add(words);
             }
+        }
+        if (form.id().equals("animal") && (slot.id().equals(BuilderFights.SLOT) || BuilderActs.fights(entry.id()))) {
+            out.add(List.of("wolf"));   // a game mob that can fight, found by name (no farm animal fights)
         }
         return out;
     }

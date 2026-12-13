@@ -815,8 +815,11 @@ public final class McpProtocol {
                                 }
                                 // …and FOR WHICH WISH, so a photograph it takes is filed under that
                                 // wish for the operator's tools (WishShots).
-                                out = com.moddingfromamod.wish.WishShots.during(wishId,
-                                        () -> AgentContext.with(sessionId, () -> called.call(args)));
+                                // …and, for a summon under an evolved pillar, with the watch that hides the real mob
+                                // until its creature handoff builds it from its parts (wish/reveal/SummonWatch).
+                                out = com.moddingfromamod.wish.reveal.SummonWatch.during(runNow, name, args,
+                                        () -> com.moddingfromamod.wish.WishShots.during(wishId,
+                                                () -> AgentContext.with(sessionId, () -> called.call(args))));
                                 if (asyncPlan) {
                                     if (out.isError()) {
                                         com.moddingfromamod.marshal.PlanDeferral.global().forget(runNow.wishId());
