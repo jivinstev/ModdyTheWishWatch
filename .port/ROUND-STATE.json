@@ -790,17 +790,37 @@
      "from": "neoforge-1.21.8",
      "to": "26.3"
     },
+    "finished": "2026-12-13T00:06:01Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:decisions",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "upstream",
-    "pstart": "1572601",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "findings": [
+      {
+       "failure": "build",
+       "files": [
+        ".port/GENERATED.json",
+        "src/main/resources/precompiled/manifest.json",
+        "src/main/resources/precompiled/ready-mades.json.gz"
+       ],
+       "lowest": "1.21.10",
+       "reach": "normal",
+       "title": "The version branches' precompiled ready-made store (src/main/resources/precompiled/manifest.json, ready-mades.json.gz) is not declared in .port/GENERATED.json, so a cascade never regenerates it: every version above the head keeps its old store (164 entries) while the head's templates now give 166, and PrecompiledFingerprintTest fails Gate A until a fixer runs tools/precompile-ready-mades.sh on that version",
+       "visibility": "always",
+       "workaround": "yes"
+      }
+     ],
+     "fixed": [],
+     "summary": "/home/user/round/round/summaries/ModdyTheWishWatch@1.21.10_decisions.md"
+    },
     "started": "2026-12-12T23:47:15Z",
-    "status": "running",
+    "status": "ok",
     "step": "decisions",
     "version": "1.21.10"
    },
@@ -2599,5 +2619,5 @@
   "round_start": "2026-12-12T19:22:41Z",
   "schema": 1
  },
- "updated_at": "2026-12-13T00:02:38Z"
+ "updated_at": "2026-12-13T00:06:01Z"
 }
