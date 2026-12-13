@@ -170,13 +170,11 @@ public final class BuildMechanismTool implements McpTool {
         Schemas.prop(s, "link", "string", "How the switches reach the mechanism: \"datapack\" (the default: its "
                 + "datapack reads them and powers it, nothing to route) or \"wire\" (real redstone wire buried all "
                 + "the way, which may not find a way through a busy building).");
-        Schemas.prop(s, "look", "string", "piston_door: how the door sits in the wall. thick (the default where "
-                + "there is room inside): set back in a thick wall, the outside flat and the mechanism one block of "
-                + "wall round the doorway inside; flush: in the wall itself, a pillar of wall over each piston on both "
-                + "faces.");
-        Schemas.prop(s, "trim", "string", "piston_door with look thick: the block the visible surround is made of, "
+        // `look` (thick | flush) is read but not offered: flush is only ever worse (a pillar of wall over each piston on
+        // both faces), and the agent took "a secret door has no trim" to mean flush (measured, t081 and t095)
+        Schemas.prop(s, "trim", "string", "piston_door: the door is set back in a thick wall where there is room; this is the block its visible surround is made of, "
                 + "from the wish's words or the building's style (a vault: minecraft:iron_block; a castle gate: "
-                + "minecraft:stone_bricks; a secret door: leave it out so it is the wall's own block).");
+                + "minecraft:stone_bricks; a secret door: leave it out, so the surround is the wall's own block and reads as wall).");
         Schemas.prop(s, "mount", "string", "Lamps, dispensers and droppers: how they are mounted, from the wish's words. "
                 + "ceiling: set into the ceiling (ceiling lights; a dispenser facing down: a shower, a rain of "
                 + "items); pendant: hanging one block under the ceiling; wall: on the walls (lamps: lights on the "
