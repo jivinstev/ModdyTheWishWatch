@@ -6,6 +6,7 @@
  "vocabSha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
  "dim": 384,
  "classes": [
+  "abilities=ability:fights",
   "abilities=ability:fire_breath",
   "abilities=ability:flower_trail",
   "abilities=ability:frost_breath",
@@ -15,6 +16,7 @@
   "abilities=ability:spikes",
   "abilities=ability:treats",
   "acts=friendly",
+  "acts=guard",
   "acts=pet",
   "acts=stays",
   "amount=1",
@@ -432,9 +434,9 @@
   "none"
  ],
  "threshold": 0.7,
- "trained": "2026-12-01",
- "tree": "d3b8826044db",
- "examples": 131643,
+ "trained": "2026-12-10",
+ "tree": "53fb505834a9",
+ "examples": 132166,
  "perPick": 300,
  "perPickMore": {
   "count=5": 450,
@@ -465,15 +467,15 @@
  "ignoredExamples": 70336,
  "falsePositives": {
   "unseenTrainingSide": {
-   "0.2": 0.0931,
-   "0.3": 0.0815,
-   "0.4": 0.068,
+   "0.2": 0.0937,
+   "0.3": 0.0809,
+   "0.4": 0.0661,
    "0.5": 0.0539,
-   "0.6": 0.0379,
-   "0.7": 0.025
+   "0.6": 0.0372,
+   "0.7": 0.0225
   },
-  "heldOutNegatives": 0.0326
+  "heldOutNegatives": 0.0358
  },
- "binSha256": "3c18ed766a996e6cea00fe9126d7d33d787656227361737da7e057413b05508b",
- "inputs": "4e01b1986ea66297eb7259b370115e97547f7b8ba377ca8c065f909c73aea97e"
+ "binSha256": "8e81314890c08dd2904fbcf4fc9cd0644f417cb74c64459dc6872b34e3c161e3",
+ "inputs": "2e0f0d27b87b19e517097e58b59a4e7d9cfbb33a04a37e8822e2a86c84f4c164"
 }

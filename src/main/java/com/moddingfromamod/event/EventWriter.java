@@ -42,6 +42,15 @@ public final class EventWriter {
         return level;
     }
 
+    /** Who the event is for, when he is online (a world's or nobody's event: null). */
+    public java.util.UUID ownerId() {
+        if (event.owner == null || event.owner.isEmpty()) {
+            return null;
+        }
+        var who = level.getServer().getPlayerList().getPlayerByName(event.owner);
+        return who == null ? null : who.getUUID();
+    }
+
     /** True when this tick's allowance is spent; a motion can stop early rather than keep asking. */
     public boolean full() {
         return budget.tickSpent();

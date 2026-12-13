@@ -55,8 +55,8 @@ public interface WorldModule {
 
     /**
      * Extra lines this world adds to a player's help (folded in from the {@code BaseHelp} hook): said
-     * after 💡 Help &amp; links ({@code GuidePages.sayLinks}) and after the respawn-loop rescue offer
-     * ({@link RespawnGuard#offer}). An island module adds "Want to start over?" for a player with an island. Server
+     * after 💡 Help &amp; links ({@code GuidePages.sayLinks}) and after the line that says Moddy saved him from a
+     * respawn loop ({@link RespawnGuard#tellSaved}). An island module adds "Want to start over?" for a player with an island. Server
      * thread. Default: none.
      */
     default java.util.List<net.minecraft.network.chat.Component> helpLines(ServerPlayer player) {
