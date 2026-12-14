@@ -120,7 +120,7 @@ public final class AgentSession {
         if (explicit.equalsIgnoreCase("default")) {
             return "";
         }
-        return explicit.isEmpty() ? DEFAULT_MODEL : explicit;
+        return explicit.isEmpty() ? DEFAULT_MODEL : com.moddingfromamod.config.SupportedModels.wishSpec(explicit);
     }
 
     /**
