@@ -78,7 +78,8 @@ final class WorksGrader {
     }
 
     static JsonObject judge(MinecraftServer server, ServerLevel level, JsonObject spec, int[] box, int[] bbox,
-                            List<BlockPos> controls, List<String> controlKinds, String strict, boolean damaged) {
+                            Set<BlockPos> changed, List<BlockPos> controls, List<String> controlKinds, String strict,
+                            boolean damaged) {
         JsonObject w = new JsonObject();
         JsonArray tried = new JsonArray();
         List<Map.Entry<String, Integer>> wanted = new ArrayList<>();
@@ -125,8 +126,21 @@ final class WorksGrader {
                     }
                 }
             }
-            if (by == null && bbox != null && !kinds.isEmpty()) {
-                String r = walk(server, level, area, bbox, kinds, wanted);
+            if (by == null) {
+                String r = held(server, level, area, spec);
+                if (r != null) {
+                    tried.add("held: " + r);
+                    if (r.startsWith("works")) {
+                        by = "held";
+                        evidence = r;
+                    }
+                }
+            }
+            // no building: he walks round what the wish changed (a cave he dug, a hillside)
+            int[] walkBox = bbox != null ? bbox : around(changed, box);
+            if (by == null && walkBox != null && !kinds.isEmpty()) {
+                Area wa = bbox != null ? area : Area.of(box, walkBox);
+                String r = walk(server, level, wa, walkBox, kinds, wanted);
                 tried.add("walk: " + r);
                 if (r.startsWith("works")) {
                     by = "walk";
@@ -388,6 +402,158 @@ final class WorksGrader {
             }
         }
         return (any ? "works;" : "gave nothing;") + out;
+    }
+
+    /** The bounds of what the wish changed, with room to walk round it, inside the snapshot's box; null if nothing. */
+    static int[] around(Set<BlockPos> changed, int[] box) {
+        if (changed == null || changed.isEmpty()) {
+            return null;
+        }
+        int[] b = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE,
+                Integer.MIN_VALUE};
+        for (BlockPos p : changed) {
+            b[0] = Math.min(b[0], p.getX());
+            b[1] = Math.min(b[1], p.getY());
+            b[2] = Math.min(b[2], p.getZ());
+            b[3] = Math.max(b[3], p.getX());
+            b[4] = Math.max(b[4], p.getY());
+            b[5] = Math.max(b[5], p.getZ());
+        }
+        int[] pad = {-4, -2, -4, 4, 2, 4};
+        for (int i = 0; i < 6; i++) {
+            b[i] = i < 3 ? Math.max(box[i], b[i] + pad[i]) : Math.min(box[i], b[i] + pad[i]);
+        }
+        return b;
+    }
+
+    // ── held: a thing he carries and uses ───────────────────────────────────────────────────────
+
+    /**
+     * Every item the wish made ({@code wishes/memory/<id>.json} of kind item, which the world's starters never have) is
+     * given to a stand-in by its own {@code give} function, held, and used as he would: a press of use, held for a
+     * second and a half (a bow or crossbow charging), let go, and pressed again (a loaded crossbow fires). What it
+     * shoots is counted.
+     */
+    static String held(MinecraftServer server, ServerLevel level, Area area, JsonObject spec) {
+        java.nio.file.Path mem = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
+                .resolve("wishes").resolve("memory");
+        List<String> ids = new ArrayList<>();
+        if (java.nio.file.Files.isDirectory(mem)) {
+            try (var files = java.nio.file.Files.list(mem)) {
+                for (java.nio.file.Path f : files.filter(x -> x.toString().endsWith(".json")).sorted().toList()) {
+                    try {
+                        JsonObject o = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(f))
+                                .getAsJsonObject();
+                        if (o.has("kind") && "item".equals(o.get("kind").getAsString())) {
+                            ids.add(f.getFileName().toString().replaceFirst("\\.json$", ""));
+                        }
+                    } catch (Exception ignored) {
+                        // a memory this grader cannot read is no item of the wish's
+                    }
+                }
+            } catch (java.io.IOException e) {
+                return "could not read the wish's items: " + e.getMessage();
+            }
+        }
+        if (ids.isEmpty()) {
+            return null;
+        }
+        String want = spec.has("items") ? spec.get("items").getAsString() : null;
+        String wantShot = want == null ? null : want.substring(want.indexOf(':') + 1);
+        BlockPos stand = new BlockPos((area.x0() + area.x1()) / 2, area.y1() + 1, (area.z0() + area.z1()) / 2);
+        StringBuilder out = new StringBuilder();
+        boolean any = false;
+        for (String id : ids) {
+            ServerPlayer kid = AgentBridge.onServer(() -> {
+                ServerPlayer p = StandIns.get().place(level, stand, "works-grader");
+                if (p != null) {
+                    p.getAbilities().mayfly = true;
+                    p.getAbilities().flying = true;          // standing in the air above it, out of everything's way
+                }
+                return p;
+            }, 30_000L);
+            if (kid == null) {
+                return "the wish made " + ids + ", and no stand-in player in this build to use them";
+            }
+            try {
+                RubricGrader.waitTicks(server, 20);
+                Map<String, Integer> had = AgentBridge.onServer(() -> bag(kid), 10_000L);
+                AgentBridge.onServer(() -> {
+                    server.getCommands().performPrefixedCommand(kid.createCommandSourceStack().withPermission(2)
+                            .withSuppressedOutput(), "function " + id + ":give");
+                    return null;
+                }, 10_000L);
+                RubricGrader.waitTicks(server, 5);
+                ItemStack got = AgentBridge.onServer(() -> {
+                    Map<String, Integer> now = bag(kid);
+                    for (int i = 0; i < kid.getInventory().getContainerSize(); i++) {
+                        ItemStack st = kid.getInventory().getItem(i);
+                        String key = st.isEmpty() ? null
+                                : st.getHoverName().getString() + " (" + BuiltInRegistries.ITEM.getKey(st.getItem()) + ")";
+                        if (key != null && now.getOrDefault(key, 0) > had.getOrDefault(key, 0)) {
+                            kid.getInventory().setSelectedSlot(0);
+                            ItemStack copy = st.copy();
+                            kid.setItemInHand(InteractionHand.MAIN_HAND, copy);
+                            return copy;
+                        }
+                    }
+                    return ItemStack.EMPTY;
+                }, 10_000L);
+                if (got.isEmpty()) {
+                    out.append(" ").append(id).append(": its give handed him nothing;");
+                    continue;
+                }
+                Set<java.util.UUID> before = AgentBridge.onServer(() -> shots(level, kid).keySet(), 10_000L);
+                Map<java.util.UUID, String> fired = new LinkedHashMap<>();
+                for (int press = 0; press < 3; press++) {
+                    AgentBridge.onServer(() -> kid.gameMode.useItem(kid, level, kid.getMainHandItem(),
+                            InteractionHand.MAIN_HAND), 10_000L);
+                    for (int t = 0; t < 30; t++) {
+                        AgentBridge.onServer(() -> {
+                            kid.doTick();
+                            return null;
+                        }, 10_000L);
+                        RubricGrader.waitTicks(server, 1);
+                    }
+                    AgentBridge.onServer(() -> {
+                        if (kid.isUsingItem()) {
+                            kid.releaseUsingItem();
+                        }
+                        return null;
+                    }, 10_000L);
+                    RubricGrader.waitTicks(server, 3);
+                    AgentBridge.onServer(() -> shots(level, kid), 10_000L).forEach((u, k) -> {
+                        if (!before.contains(u)) {
+                            fired.put(u, k);
+                        }
+                    });
+                }
+                Map<String, Integer> kinds = new TreeMap<>();
+                fired.values().forEach(k -> kinds.merge(k, 1, Integer::sum));
+                boolean ok = !fired.isEmpty() && (wantShot == null || kinds.keySet().stream().anyMatch(
+                        k -> k.endsWith(wantShot)));
+                any |= ok;
+                out.append(" using ").append(got.getHoverName().getString()).append(" (").append(
+                        BuiltInRegistries.ITEM.getKey(got.getItem())).append(") three times shot ")
+                        .append(kinds.isEmpty() ? "nothing" : kinds).append(";");
+            } finally {
+                AgentBridge.onServer(() -> {
+                    StandIns.get().remove(kid);
+                    return null;
+                }, 10_000L);
+            }
+        }
+        return (any ? "works;" : "it did not shoot what was asked;") + out;
+    }
+
+    /** Projectiles round the stand-in, by id and kind. */
+    static Map<java.util.UUID, String> shots(ServerLevel level, ServerPlayer kid) {
+        Map<java.util.UUID, String> m = new HashMap<>();
+        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
+                kid.getBoundingBox().inflate(48))) {
+            m.put(e.getUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString());
+        }
+        return m;
     }
 
     /** What he carries: "name (item id)" → how many. */
