@@ -725,6 +725,7 @@ public final class BuildMechanismTool implements McpTool {
                     || List.of("north", "south", "east", "west").contains(cspot);
             boolean sameBuilding = cp.buildId() != null && cp.buildId().equals(place.buildId()) && door != null
                     && (doorSpot || isDoor);
+            boolean insideAsk = sameBuilding && "inside".equals(cspot);
             List<RsPos> tries = sameBuilding
                     ? ControlSpots.atDoor(door.frame(), door.width(), c[0], "inside".equals(cp.r().spot()) ? 1 : -1)
                     : door != null && ControlSpots.nearDoor(door.frame(), door.width(), spot)
@@ -803,7 +804,19 @@ public final class BuildMechanismTool implements McpTool {
                 // buttons put up the mast, and the agent told him to build a ladder)
                 com.moddingfromamod.builder.WalkThrough walk = walker(level, cbox);
                 if (reachesAny(walk, cbox)) {     // a walk that reaches nothing of it (a floating island) says nothing
+                    List<MechanismPlanner.ControlAsk> beforeWalk = new ArrayList<>(options);
                     options.removeIf(o -> !canUse(walk, o));
+                    // a switch for someone INSIDE: when the walk from outside cannot get in (a yard fenced with no
+                    // gate), the inside is judged on its own, as the cells past the door (measured, t014: the barn
+                    // door's inside button fell back to a spot outside its side wall, so a shut door shut him in)
+                    if (options.isEmpty() && insideAsk && door != null) {
+                        for (MechanismPlanner.ControlAsk o : beforeWalk) {
+                            RsPos at = o.face() == null ? o.ground().up(1) : o.ground().step(o.face());
+                            if (ControlSpots.side(door.frame(), at) > 0) {
+                                options.add(o);
+                            }
+                        }
+                    }
                 }
             }
             String last = options.isEmpty() ? (hidden ? "there is no wall near " + c[1] + " to hide it on"
@@ -835,6 +848,9 @@ public final class BuildMechanismTool implements McpTool {
                             if (g == null || onBuilding && (!com.moddingfromamod.redstone.SwitchPlaces.inBox(g.up(1),
                                     cbox) || reachable && !canUse(walk2, new MechanismPlanner.ControlAsk(c[0], g)))) {
                                 continue;
+                            }
+                            if (insideAsk && ControlSpots.side(door.frame(), g.up(1)) <= 0) {
+                                continue;      // asked inside: never a spot out past the door
                             }
                             List<MechanismPlanner.ControlAsk> withIt = new ArrayList<>(chosen);
                             withIt.add(new MechanismPlanner.ControlAsk(c[0], g, null, toggle));

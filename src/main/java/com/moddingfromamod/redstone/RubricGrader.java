@@ -179,6 +179,14 @@ public final class RubricGrader {
         return null;
     }
 
+    /** Which way is in through a door of {@code state} at {@code p}: along its facing, toward the building's box. */
+    static int[] inward(String state, BlockPos p, int[] bbox) {
+        String f = propOf(state, "facing");
+        int dx = "east".equals(f) ? 1 : "west".equals(f) ? -1 : 0;
+        int dz = "south".equals(f) ? 1 : "north".equals(f) ? -1 : 0;
+        return inBox(p.offset(dx * 2, 0, dz * 2), bbox) ? new int[] {dx, dz} : new int[] {-dx, -dz};
+    }
+
     static String switchProp(String id) {
         if (SWITCH.containsKey(id)) {
             return SWITCH.get(id);
@@ -282,6 +290,7 @@ public final class RubricGrader {
 
         // the building's original doorway (its door blocks on the ground storey), for door cases
         List<BlockPos> doorway = new ArrayList<>();
+        Map<BlockPos, int[]> doorwayIn = new HashMap<>();
         boolean ownDoorway = spec.has("ownDoorway") && spec.get("ownDoorway").getAsBoolean();
         if (bbox != null && ownDoorway) {
             for (var e : before.entrySet()) {
@@ -290,6 +299,9 @@ public final class RubricGrader {
                         && p.getY() <= bbox[1] + 3) {
                     doorway.add(p);
                     doorway.add(p.above());
+                    int[] in = inward(e.getValue(), p, bbox);
+                    doorwayIn.put(p, in);
+                    doorwayIn.put(p.above(), in);
                 }
             }
         }
@@ -476,6 +488,11 @@ public final class RubricGrader {
                 String kk = oe.getAsJsonObject().get("kind").getAsString();
                 List<BlockPos> those = new ArrayList<>();
                 alts(kk).forEach(a -> those.addAll(outputs.getOrDefault(a, List.of())));
+                if (kk.contains("door") && !alts(kk).contains("piston")) {
+                    // a piston door is a door: its pistons are what a switch moves (measured, t003: a hidden piston
+                    // door's buttons "moved none of the wanted outputs" while its engine fed it)
+                    those.addAll(outputs.getOrDefault("piston", List.of()));
+                }
                 String k = kk.contains("door") ? "door" : kk;
                 for (BlockPos p : those) {
                     String st = rest.get(p);
@@ -492,11 +509,16 @@ public final class RubricGrader {
                 }
             }
             if (k3(spec, "door") && !doorway.isEmpty() && outputs.containsKey("piston")) {
-                boolean openNow = AgentBridge.onServer(() -> !level.getBlockState(doorway.get(0)).blocksMotion(),
-                        10_000L);
+                // judged as a passage a few cells deep: a door set back in a thick wall shuts one in from the face
+                int[] in0 = doorwayIn.get(doorway.get(0));
+                String open0 = "#pathopen:" + in0[0] + "," + in0[1];
+                boolean openNow = AgentBridge.onServer(() -> MechanismWorld.check(level,
+                        List.of(new Expect(LevelView.rs(doorway.get(0)), open0, open0, "")), false) == null, 10_000L);
                 doorOpenAtRest = openNow;
                 for (BlockPos p : doorway) {
-                    expects.add(new Expect(LevelView.rs(p), openNow ? "#open" : "#shut", openNow ? "#shut" : "#open",
+                    int[] in = doorwayIn.get(p);
+                    String o = "#pathopen:" + in[0] + "," + in[1], sh = "#pathshut:" + in[0] + "," + in[1];
+                    expects.add(new Expect(LevelView.rs(p), openNow ? o : sh, openNow ? sh : o,
                             "the building's doorway"));
                 }
             }
@@ -513,10 +535,14 @@ public final class RubricGrader {
             MechanismProof.Result r = new MechanismProof.Result(null, List.of());
             Set<Expect> moved = new HashSet<>();
             for (Control c : cs) {
+                String there = AgentBridge.onServer(() -> BlockStateParser.serialize(
+                        level.getBlockState(LevelView.bp(c.use()))), 10_000L);
+                String notAtRest = AgentBridge.onServer(() -> MechanismWorld.check(level, expects, false), 10_000L);
                 List<Expect> mine = respond(server, level, c, expects);
                 if (mine.isEmpty()) {
-                    r = new MechanismProof.Result("the " + c.kind() + " at " + c.use() + " moves none of the wanted "
-                            + "outputs", List.of());
+                    r = new MechanismProof.Result("the " + c.kind() + " at " + c.use() + " (" + there + ") moves none "
+                            + "of the wanted outputs" + (notAtRest == null ? "" : "; before it was used: " + notAtRest),
+                            List.of());
                     break;
                 }
                 moved.addAll(mine);
@@ -563,8 +589,34 @@ public final class RubricGrader {
                 }
                 // usable: a door shut at rest opens from BOTH sides of the building
                 if (!doorOpenAtRest && bbox != null) {
-                    boolean out = controls.stream().anyMatch(p -> !inBox(p, bbox));
-                    boolean in = controls.stream().anyMatch(p -> inBox(p, bbox));
+                    // inside = within the building's box AND under its roof: a fenced yard is in the box but outdoors
+                    // (measured: a barn's button on its fence read as inside, so the door "opened only from inside")
+                    Set<BlockPos> indoors = AgentBridge.onServer(() -> {
+                        Set<BlockPos> r2 = new HashSet<>();
+                        for (BlockPos p : controls) {
+                            if (indoors(level, p, bbox)) {
+                                r2.add(p);
+                            }
+                        }
+                        for (JsonObject rj : rules) {
+                            for (String key : List.of("sensor", "slot", "target")) {
+                                if (rj.has(key) && indoors(level, MechanismStore.pos(rj.getAsJsonArray(key)), bbox)) {
+                                    r2.add(MechanismStore.pos(rj.getAsJsonArray(key)));
+                                }
+                            }
+                            if (rj.has("buttons")) {
+                                rj.getAsJsonArray("buttons").forEach(b -> {
+                                    BlockPos q = MechanismStore.pos(b.getAsJsonArray());
+                                    if (indoors(level, q, bbox)) {
+                                        r2.add(q);
+                                    }
+                                });
+                            }
+                        }
+                        return r2;
+                    }, 10_000L);
+                    boolean out = controls.stream().anyMatch(p -> !indoors.contains(p));
+                    boolean in = controls.stream().anyMatch(indoors::contains);
                     // a logic rule that WORKS is a way in too: from the side its parts stand on (code buttons, a coin
                     // slot, a target), or from both when it has none (a timer, night and day)
                     for (int ri = 0; ri < rules.size() && ri < logicResults.size(); ri++) {
@@ -586,8 +638,8 @@ public final class RubricGrader {
                             out = true;
                             in = true;
                         } else {
-                            out |= parts.stream().anyMatch(q -> !inBox(q, bbox));
-                            in |= parts.stream().anyMatch(q -> inBox(q, bbox));
+                            out |= parts.stream().anyMatch(q -> !indoors.contains(q));
+                            in |= parts.stream().anyMatch(indoors::contains);
                         }
                     }
                     f4 = out && in;
@@ -983,6 +1035,19 @@ public final class RubricGrader {
             m.put(p, BlockStateParser.serialize(level.getBlockState(p)));
         }
         return m;
+    }
+
+    /** In the building's box and under a roof (something solid above it, still within the box). */
+    static boolean indoors(ServerLevel level, BlockPos p, int[] b) {
+        if (!inBox(p, b)) {
+            return false;
+        }
+        for (int y = p.getY() + 1; y <= b[4] + 1; y++) {
+            if (level.getBlockState(new BlockPos(p.getX(), y, p.getZ())).blocksMotion()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean inBox(BlockPos p, int[] b) {

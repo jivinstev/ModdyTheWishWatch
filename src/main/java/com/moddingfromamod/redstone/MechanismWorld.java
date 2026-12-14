@@ -91,12 +91,38 @@ public final class MechanismWorld {
             if ("*".equals(want)) {
                 continue;
             }
+            if (want.startsWith("#path")) {
+                String got = path(level, e.pos(), want);
+                if (got != null) {
+                    wrong.add(e.what() + " at " + e.pos() + " is " + got + ", should be " + want);
+                }
+                continue;
+            }
             BlockState s = level.getBlockState(LevelView.bp(e.pos()));
             if (!matches(s, want)) {
                 wrong.add(e.what() + " at " + e.pos() + " is " + describe(s) + ", should be " + want);
             }
         }
         return wrong.isEmpty() ? null : String.join("; ", wrong);
+    }
+
+    /**
+     * A doorway judged as a passage: "#pathopen:dx,dz" when a person can walk the doorway cell and the two cells in
+     * from it, "#pathshut:dx,dz" when something stands in that way. A door set back in a thick wall shuts one cell
+     * in from the wall's face, so the face cell alone never changes. Null when it holds, else what is there.
+     */
+    static String path(ServerLevel level, RsPos at, String want) {
+        String[] d = want.substring(want.indexOf(':') + 1).split(",");
+        int dx = Integer.parseInt(d[0]), dz = Integer.parseInt(d[1]);
+        boolean blocked = false;
+        for (int k = 0; k <= Doorway.PASSAGE_DEPTH; k++) {
+            BlockState s = level.getBlockState(LevelView.bp(at.plus(dx * k, 0, dz * k)));
+            if (s.blocksMotion() && !s.is(net.minecraft.world.level.block.Blocks.MOVING_PISTON)) {
+                blocked = true;
+            }
+        }
+        boolean wantShut = want.startsWith("#pathshut");
+        return blocked == wantShut ? null : (blocked ? "blocked" : "open");
     }
 
     /** Uses a control the way a player would: on or off. Returns false when the control is not there. */

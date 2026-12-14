@@ -229,7 +229,8 @@ public class RedstoneRegressionGameTest {
     @GameTest(template = "empty_test", batch = "redstone_regress", timeoutTicks = 4000)
     public static void aBarnBehindItsFenceGetsItsDoor(GameTestHelper helper) {
         String id = "gt_rs_barn";
-        site(helper, 150, ("{\"id\":\"ID\",\"name\":\"Barn\",\"note\":\"gate\",\"shapes\":["
+        ServerLevel level = helper.getLevel();
+        BlockPos anchor = site(helper, 150, ("{\"id\":\"ID\",\"name\":\"Barn\",\"note\":\"gate\",\"shapes\":["
                 + "{\"kind\":\"box\",\"name\":\"walls\",\"dx\":4,\"dy\":0,\"dz\":5,\"width\":13,\"height\":7,\"depth\":11,"
                 + "\"block\":\"minecraft:spruce_planks\",\"hollow\":true},"
                 + "{\"kind\":\"box\",\"name\":\"doors\",\"dx\":10,\"dy\":1,\"dz\":5,\"width\":2,\"height\":1,\"depth\":1,"
@@ -239,7 +240,17 @@ public class RedstoneRegressionGameTest {
         drive(helper, id, "gt-rs-barn", () -> {
             ToolResult d = mech("{\"mechanism\":\"piston_door\",\"at\":\"" + id + ":front\",\"controls\":[{\"kind\":"
                     + "\"button\",\"at\":\"" + id + ":front\",\"toggle\":true}]}");
-            return d.isError() || !d.text().contains("2 wide") ? "barn door: " + d.text() : "";
+            if (d.isError() || !d.text().contains("2 wide")) {
+                return "barn door: " + d.text();
+            }
+            // shut at rest with its only switch outside: the button the tool adds so nobody is shut in must be IN the
+            // barn, past a thick wall's mechanism (measured, t014: it landed outside the barn's side wall)
+            String mid = near(level, anchor.offset(10, 1, 5));
+            boolean inside = AgentBridge.onServer(() -> MechanismStore.all(level).stream()
+                    .filter(e -> e.id().equals(mid)).flatMap(e -> e.controls().stream())
+                    .anyMatch(c -> c.getX() > anchor.getX() + 4 && c.getX() < anchor.getX() + 16
+                            && c.getZ() > anchor.getZ() + 5 && c.getZ() < anchor.getZ() + 15), 10_000L);
+            return inside ? "" : "no switch of the barn door is inside the barn: " + d.text();
         });
     }
 

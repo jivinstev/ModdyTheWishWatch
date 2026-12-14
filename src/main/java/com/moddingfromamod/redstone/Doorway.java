@@ -14,6 +14,8 @@ public final class Doorway {
 
     /** How far along the ray a wall is looked for. */
     public static final int REACH = 14;
+    /** How far in from a wall's face a door may stand (a thick wall's door is one in); a doorway is judged that deep. */
+    public static final int PASSAGE_DEPTH = 2;
     /** How far either side of the ray, along the wall, an existing opening is looked for. */
     public static final int SIDEWAYS = 4;
     /** How far above or below the spot the doorway's floor may be. */
