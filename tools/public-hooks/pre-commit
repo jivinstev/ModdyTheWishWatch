@@ -8,7 +8,7 @@
 # scans every outgoing commit again (tools/leak-scan.py --commits, which holds the same secret rules). Then
 # tools/licence-scan.py --staged: licence wording, ids and provenance off the allow-list, and a foreign copyright with
 # no THIRD_PARTY.md row. Then tools/leak-scan.py --staged over the lines the commit adds: the built-in rules, the
-# forbidden list when one is configured, and the names in $MODDY_FORBIDDEN_NAMES (kept in the environment, never in a
+# forbidden list when one is configured, and the names in $FORBIDDEN_NAMES (kept in the environment, never in a
 # file a commit could carry). The commit-msg hook scans the message the same way.
 set -uo pipefail
 top="$(git rev-parse --show-toplevel)" || exit 1

@@ -142,8 +142,8 @@ class TheForbiddenList(unittest.TestCase):
 
     def test_names_from_the_environment_are_whole_word_rules_and_never_echoed(self):
         import os
-        old = os.environ.get("MODDY_FORBIDDEN_NAMES")
-        os.environ["MODDY_FORBIDDEN_NAMES"] = "Zorbax, " + ROBIN + "\n"
+        old = os.environ.get("FORBIDDEN_NAMES")
+        os.environ["FORBIDDEN_NAMES"] = "Zorbax, " + ROBIN + "\n"
         try:
             f = LS["Forbidden"]()
             self.assertEqual(LS["env_names"](f), 2)
@@ -152,13 +152,13 @@ class TheForbiddenList(unittest.TestCase):
             found = LS["scan"]([hit, miss], f, root=self.fx.root)
             self.assertEqual([(r, c) for r, _n, c, _w in found], [("a.md", "name")])
             self.assertNotIn(ROBIN.lower(), " ".join(w for *_x, w in found).lower())
-            os.environ["MODDY_FORBIDDEN_NAMES"] = " , "
+            os.environ["FORBIDDEN_NAMES"] = " , "
             self.assertEqual(LS["env_names"](LS["Forbidden"]()), 0)
         finally:
             if old is None:
-                os.environ.pop("MODDY_FORBIDDEN_NAMES", None)
+                os.environ.pop("FORBIDDEN_NAMES", None)
             else:
-                os.environ["MODDY_FORBIDDEN_NAMES"] = old
+                os.environ["FORBIDDEN_NAMES"] = old
 
     def test_a_regex_an_allow_and_a_skip(self):
         lst = "[hosts]\nre:\\b(?!www\\.)[a-z]+\\.acme\\.test\\b\nallow:^ok\\.acme\nskip:docs/*\n"
