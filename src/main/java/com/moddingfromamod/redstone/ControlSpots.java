@@ -24,6 +24,16 @@ public final class ControlSpots {
         return (p.x() - o.x()) * f.in().dx() + (p.z() - o.z()) * f.in().dz();
     }
 
+    /**
+     * True when a switch standing on {@code ground} is a way out for someone shut inside: on the inside of the door's
+     * wall and on about the floor the door opens from, not on the roof above it (measured, t080: a lever asked on a
+     * castle's top counted as "inside", so no inside button was added and the lever landed outside).
+     */
+    public static boolean wayOut(Frame f, RsPos ground) {
+        int dy = ground.y() - f.origin().y();
+        return side(f, ground) > 0 && dy >= -3 && dy <= 2;
+    }
+
     /** True when {@code p} is within {@link #NEAR} of the doorway's middle, horizontally. */
     public static boolean nearDoor(Frame f, int width, RsPos p) {
         RsPos o = f.origin();

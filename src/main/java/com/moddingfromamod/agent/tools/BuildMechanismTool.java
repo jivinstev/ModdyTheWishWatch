@@ -687,7 +687,7 @@ public final class BuildMechanismTool implements McpTool {
                 }
                 PlaceFinder.Place cp = PlaceFinder.find(server, player, c[1], com.moddingfromamod.builder.BuildSpots.FRONT);
                 if (cp.ok() && ("inside".equals(cp.r().spot())
-                        || ControlSpots.side(door.frame(), LevelView.rs(cp.block())) > 0)) {
+                        || ControlSpots.wayOut(door.frame(), LevelView.rs(cp.block())))) {
                     anyInside = true;
                 }
             }

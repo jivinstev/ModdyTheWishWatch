@@ -45,4 +45,12 @@ class SwitchPlacesTest {
         String s = SwitchPlaces.describe(new RsPos(5, 1, 3), true, BOX, "the house", null, 0);
         assertTrue(s.startsWith("low on the wall"), s);
     }
+
+    @org.junit.jupiter.api.Test
+    void aSwitchOnTheRoofIsNoWayOut() {
+        // DOOR's bottom cell is y 1 and inside is south: the floor inside counts, the roof above it does not
+        org.junit.jupiter.api.Assertions.assertTrue(ControlSpots.wayOut(DOOR, new RsPos(5, 0, 2)));
+        org.junit.jupiter.api.Assertions.assertFalse(ControlSpots.wayOut(DOOR, new RsPos(5, 9, 4)), "a roof");
+        org.junit.jupiter.api.Assertions.assertFalse(ControlSpots.wayOut(DOOR, new RsPos(5, 0, -2)), "outside");
+    }
 }
