@@ -176,6 +176,32 @@ public class RedstoneRegressionGameTest {
         });
     }
 
+    /**
+     * t095: a castle with a chest room bolted onto its back wall (sharing it), chests on the room's side walls, and a
+     * 1-wide hidden piston door asked in its south side. Measured: built, then failed its own proof, a door piston left extended at rest by the torch
+     * column beside it.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress4", timeoutTicks = 6000)
+    public static void aNarrowDoorInADoubledBackWallWorks(GameTestHelper helper) {
+        String id = "gt_rs_chest_room";
+        site(helper, 220, ("{\"id\":\"ID\",\"name\":\"Castle\",\"note\":\"chest room\",\"shapes\":["
+                + "{\"kind\":\"box\",\"name\":\"walls\",\"dx\":0,\"dy\":0,\"dz\":0,\"width\":17,\"height\":9,"
+                + "\"depth\":13,\"block\":\"minecraft:stone_bricks\",\"hollow\":true},"
+                + "{\"kind\":\"box\",\"name\":\"gate\",\"dx\":8,\"dy\":1,\"dz\":0,\"width\":2,\"height\":1,"
+                + "\"depth\":1,\"block\":\"minecraft:oak_door\"},"
+                + "{\"kind\":\"box\",\"name\":\"secret_room\",\"dx\":4,\"dy\":0,\"dz\":12,\"width\":9,\"height\":6,"
+                + "\"depth\":7,\"block\":\"minecraft:stone_bricks\",\"hollow\":true},"
+                + "{\"kind\":\"box\",\"name\":\"chests_w\",\"dx\":5,\"dy\":1,\"dz\":14,\"width\":1,\"height\":1,"
+                + "\"depth\":3,\"block\":\"minecraft:chest[facing=east]\"},"
+                + "{\"kind\":\"box\",\"name\":\"chests_e\",\"dx\":11,\"dy\":1,\"dz\":14,\"width\":1,\"height\":1,"
+                + "\"depth\":3,\"block\":\"minecraft:chest[facing=west]\"}]}").replace("ID", id));
+        drive(helper, id, "gt-rs-chest-room", () -> {
+            ToolResult d = mech("{\"mechanism\":\"piston_door\",\"at\":\"" + id + ":south\",\"new_opening\":true,"
+                    + "\"width\":1,\"controls\":[{\"kind\":\"lever\",\"at\":\"" + id + ":south\",\"hidden\":true}]}");
+            return d.isError() && d.text().contains("did not work") ? "the door failed its own test: " + d.text() : "";
+        });
+    }
+
     /** The id of the mechanism whose journal comes nearest {@code p} (one test's own, in a shared world). */
     static String near(ServerLevel level, BlockPos p) {
         String best = null;

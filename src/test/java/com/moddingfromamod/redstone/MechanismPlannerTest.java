@@ -199,4 +199,37 @@ class MechanismPlannerTest {
                 List.of(new MechanismPlanner.ControlAsk("lever", new RsPos(0, -61, -3))), Set.copyOf(door.ports()));
         assertFalse(p.ok());
     }
+
+    @Test
+    void aSwitchNeverHangsOnABlockThatTouchesTheMechanismsRedstone() {
+        // a lever powers the block it hangs on, and that block powers a piston beside it: the door then ran on the
+        // lever's own power, not the engine's, and one piston stayed out (measured, t095: a castle's chest-room door)
+        FakeWorld w = new FakeWorld().wall(-8, 10);
+        Module door = PistonDoor.plan(frame(), 2, "minecraft:stone_bricks", "minecraft:stone_bricks",
+                "minecraft:stone_bricks", false);
+        Set<RsPos> doorCells = door.cells().stream().map(RsCell::pos).collect(Collectors.toSet());
+        int tried = 0;
+        for (RsCell pc : door.cells()) {
+            if (!pc.block().contains("piston")) {
+                continue;
+            }
+            for (RsPos n : List.of(pc.pos().up(1), pc.pos().up(-1), pc.pos().step(RsDir.NORTH),
+                    pc.pos().step(RsDir.SOUTH), pc.pos().step(RsDir.EAST), pc.pos().step(RsDir.WEST))) {
+                if (doorCells.contains(n) || w.kind(n) != WorldView.Kind.SOLID) {
+                    continue;
+                }
+                for (RsDir f : List.of(RsDir.NORTH, RsDir.SOUTH)) {
+                    RsPos lever = n.step(f);
+                    if (doorCells.contains(lever) || w.kind(lever) != WorldView.Kind.AIR) {
+                        continue;
+                    }
+                    tried++;
+                    MechanismPlan p = MechanismPlanner.planLinked(w, door,
+                            List.of(new MechanismPlanner.ControlAsk("lever", n, f, false)), Set.of());
+                    assertFalse(p.ok(), "a lever on " + n + " beside the piston at " + pc.pos() + " was allowed");
+                }
+            }
+        }
+        assertTrue(tried > 0, "the fixture has no wall block beside a piston to try");
+    }
 }

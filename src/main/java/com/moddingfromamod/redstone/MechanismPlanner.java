@@ -205,6 +205,14 @@ public final class MechanismPlanner {
             if (ask.face() != null && cells.containsKey(ask.ground())) {
                 return MechanismPlan.refused(module.kind(), "the wall at " + ask.ground() + " is part of the mechanism");
             }
+            // a switch powers the block it hangs on, and that block (and the switch itself) powers any redstone part
+            // beside it: the mechanism then runs on the switch's own power, not the engine's (measured, t095: a lever
+            // on the wall under a door piston pushed that piston alone, and the door jammed)
+            String touches = touchesRedstone(cells, ask.ground(), c.use());
+            if (touches != null) {
+                return MechanismPlan.refused(module.kind(), "the " + ask.kind() + " at " + c.use() + " would power "
+                        + touches + " directly");
+            }
             if (world.kind(c.use()) != WorldView.Kind.AIR || cells.containsKey(c.use())) {
                 return MechanismPlan.refused(module.kind(), "the place for the " + ask.kind() + " at " + c.use()
                         + " is taken by " + (cells.containsKey(c.use()) ? "the mechanism itself"
@@ -241,6 +249,30 @@ public final class MechanismPlanner {
         ordered.sort(Comparator.comparingInt(MechanismPlanner::stage).thenComparingInt(c -> c.pos().y()));
         List<String> notes = new ArrayList<>(module.notes());
         return new MechanismPlan(module.kind(), ordered, module.expects(), controls, replaced, notes, null, feeds);
+    }
+
+    /** A part a switch's own power would drive if it stood beside it, never the engine's feed or another switch. */
+    static boolean powerable(RsCell c) {
+        if (c.role() == RsCell.Role.CONTROL || c.role() == RsCell.Role.CASING || c.role() == RsCell.Role.CLEAR) {
+            return false;
+        }
+        String b = Exposure.base(c.block());
+        return Exposure.machinery(b) || b.equals("minecraft:redstone_lamp") || b.equals("minecraft:dispenser")
+                || b.equals("minecraft:dropper") || b.equals("minecraft:note_block");
+    }
+
+    /** What redstone part of the plan sits beside the switch's support or its own cell, or null. */
+    static String touchesRedstone(Map<RsPos, RsCell> cells, RsPos support, RsPos use) {
+        for (RsPos at : List.of(support, use)) {
+            for (RsPos n : List.of(at.up(1), at.up(-1), at.step(RsDir.NORTH), at.step(RsDir.SOUTH),
+                    at.step(RsDir.EAST), at.step(RsDir.WEST))) {
+                RsCell c = cells.get(n);
+                if (c != null && !n.equals(support) && !n.equals(use) && powerable(c)) {
+                    return Exposure.base(c.block()) + " at " + n;
+                }
+            }
+        }
+        return null;
     }
 
     /** Placement order: pockets, supports and casing, plain parts, then components, then controls. */
