@@ -69,4 +69,21 @@ class SupportedModelsTest {
         assertTrue(SupportedModels.refusedOnServer(opus, SupportedModels.Mode.SUBSCRIPTION).isPresent(), "D29");
         assertTrue(SupportedModels.refusedOnServer(ember, SupportedModels.Mode.SUBSCRIPTION).isEmpty(), "D15");
     }
+
+    @Test
+    void aSupportedWishIdMapsToTheSpecItsWorkerRuns() {
+        // #3162: a house names its wish model by its supported id; anything else passes through unchanged.
+        assertEquals("muse:muse-wonder-1.0", SupportedModels.wishSpec("muse-wonder-1.0"));
+        assertEquals("muse:muse-wonder-1.0", SupportedModels.wishSpec(" muse-wonder-1.0 "));
+        assertEquals("opus", SupportedModels.wishSpec("opus"));
+        assertEquals("muse:muse-spark-1.2-contributor", SupportedModels.wishSpec("muse:muse-spark-1.2-contributor"));
+        assertEquals("", SupportedModels.wishSpec(null));
+        assertTrue(SupportedModels.isWishSpec("muse:muse-wonder-1.0"));
+        assertFalse(SupportedModels.isWishSpec("muse:muse-spark-1.2-contributor"), "a retired spec is drift");
+        assertFalse(SupportedModels.isWishSpec(null));
+        for (var m : SupportedModels.of(SupportedModels.Role.MAIN)) {
+            assertEquals(m.workerSpec(), SupportedModels.wishSpec(m.id()));
+            assertTrue(SupportedModels.isWishSpec(m.workerSpec()));
+        }
+    }
 }

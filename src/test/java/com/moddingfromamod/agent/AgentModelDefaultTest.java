@@ -55,6 +55,13 @@ class AgentModelDefaultTest {
     }
 
     @Test
+    void aSupportedWishIdIsLaunchedAsItsWorkerSpec() {
+        // #3162: a house names its wish model by the supported id; the worker gets the spec it runs.
+        System.setProperty(MODEL, "muse-wonder-1.0");
+        assertEquals("muse:muse-wonder-1.0", AgentSession.resolvedModel());
+    }
+
+    @Test
     void anExplicitDefaultHandsTheChoiceBackToTheCli() {
         // The escape hatch: a grown-up who has configured their CLI deliberately can say so, and
         // gets no --model/--effort flag at all.

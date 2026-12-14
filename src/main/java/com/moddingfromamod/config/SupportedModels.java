@@ -141,6 +141,25 @@ public final class SupportedModels {
         return ALL.stream().filter(m -> m.role() == role).toList();
     }
 
+    /**
+     * {@code agent.model}'s value as a worker launches with it: a supported WISH-model id ({@code muse-wonder-1.0},
+     * {@code opus-5.5}) becomes its {@link Model#workerSpec}; anything else (an alias such as {@code opus}, a
+     * {@code provider:id} spec, {@code default}) is returned as it was. One name for the model, so a server's setting
+     * and the Magician's pick are spelt the same way and a retired id is never typed as a spec somewhere else.
+     */
+    public static String wishSpec(String value) {
+        if (value == null) {
+            return "";
+        }
+        String v = value.trim();
+        return find(v).filter(m -> m.role() == Role.MAIN).map(Model::workerSpec).orElse(v);
+    }
+
+    /** Whether {@code spec} is what some supported wish model launches with (its {@link Model#workerSpec}). */
+    public static boolean isWishSpec(String spec) {
+        return spec != null && of(Role.MAIN).stream().anyMatch(m -> m.workerSpec().equals(spec.trim()));
+    }
+
     public static List<String> ids(Role role) {
         return of(role).stream().map(Model::id).toList();
     }
