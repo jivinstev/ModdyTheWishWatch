@@ -44,7 +44,7 @@ public final class Rewish {
     public static final String KNOB = "wish.rewish";
 
     /** What a Crafter hears when his words change one of his things in a way the Builder cannot (he has no Magician). */
-    public static final String CANT = "The Builder can't change that about it. Try a change it has, like bigger, a colour, or a power!";
+    public static final String CANT = "The Builder can't change that, so here's what I can make new from your words!";
 
     /** What a Crafter hears when the Builder CAN make his change but instant re-wishes are off on this world. */
     public static final String CHANGE_IT_HERE = "Open your wish watch, press ✦ Browse Moddy's Parts, and make it again "
@@ -197,14 +197,46 @@ public final class Rewish {
             }
         }
         if (outcome.equals("passed") && crafter && a.intent() == RewishReader.Intent.EDIT && a.label() != null) {
-            // A Crafter has no Magician to pass it to, and his words were never a NEW make: say what he can do.
-            p.sendSystemMessage(Component.literal(a.band() == RewishReader.Band.NOTHING ? CANT : CHANGE_IT_HERE)
-                    .withStyle(ChatFormatting.AQUA));
-            outcome = "crafter-told";
+            if (a.band() == RewishReader.Band.NOTHING) {
+                // The reader is NOT sure these words change one of his things: it found no change it could read. That
+                // is never the end of his wish (it was, and swallowed new wishes that only said "it" or a word of
+                // something he owned). His words go on as typed, to the Apprentice's new makes, and he is told why a
+                // page of new things opened if he did mean his thing: only when the words were SHORT (two words or fewer
+                // unread), which is where they really are a change: over the re-wish corpus, 138 changes against 4 new
+                // wishes, while with three or more unread it is near even (19 against 12), and the line would be wrong.
+                // Or when they START as a change of it ("make Tumble wear a top hat"): 147 changes told against the same
+                // 4 new wishes.
+                String name = nameOf(mine, a.label());
+                if (a.unread().size() <= SAY_CANT_UNREAD || RewishReader.startsAsChange(text, name)) {
+                    WishFeedback.rewishTold(p, cantChange(name));
+                }
+                outcome = "crafter-new";
+            } else {
+                // A change the Builder CAN make, with instant changes off here: where to make it, and his words kept
+                // in his next wish box.
+                WishFeedback.rewishTold(p, CHANGE_IT_HERE);
+                NextWish.keepWords(p.getUUID(), text);
+                outcome = "crafter-told";
+            }
         }
-        com.moddingfromamod.agent.ActionLog.rewish(p.getUUID().toString(), a.intent().name(), a.band().name(), a.verb(),
-                a.ops().stream().map(BuilderEdit.Op::slot).toList(), outcome);
-        return !outcome.equals("passed");
+        com.moddingfromamod.agent.ActionLog.rewish(p.getUUID().toString(), text, a.intent().name(), a.band().name(),
+                a.verb(), a.ops().stream().map(BuilderEdit.Op::slot).toList(), outcome, a.label(), a.unread());
+        return !outcome.equals("passed") && !outcome.equals("crafter-new");
+    }
+
+    /** The most words a change may leave unread and still be said to be one ({@link #cantChange}). */
+    static final int SAY_CANT_UNREAD = 2;
+
+    /** What he hears when his words read like a change to one of his things that the Builder cannot make. */
+    static String cantChange(String name) {
+        return name == null || name.isBlank() ? CANT
+                : "I can't change your " + name + " like that, so here's what I can make new from your words!";
+    }
+
+    /** The name of the thing {@code label} means, or null (a starter, or gone). */
+    private static String nameOf(List<Mine> mine, String label) {
+        return mine.stream().filter(m -> m.id().equals(label)).map(Mine::name).filter(n -> n != null && !n.isBlank())
+                .findFirst().orElse(null);
     }
 
     /**
@@ -547,8 +579,8 @@ public final class Rewish {
                 RewishReader.Answer sure = new RewishReader.Answer(a.intent(), label, a.ops(), a.verb(),
                         RewishReader.Band.SURE, List.of(), List.of(label));
                 String done = act(pl, text, settings, sure, his(pl));
-                com.moddingfromamod.agent.ActionLog.rewish(pl.getUUID().toString(), a.intent().name(), "CLOSE-PICKED",
-                        a.verb(), a.ops().stream().map(BuilderEdit.Op::slot).toList(), done);
+                com.moddingfromamod.agent.ActionLog.rewish(pl.getUUID().toString(), text, a.intent().name(), "CLOSE-PICKED",
+                        a.verb(), a.ops().stream().map(BuilderEdit.Op::slot).toList(), done, label, a.unread());
                 if (done.equals("passed")) {
                     WishService.submit(pl, text, WishSource.TYPED, WishRoute.Hint.MAGICIAN);
                 }

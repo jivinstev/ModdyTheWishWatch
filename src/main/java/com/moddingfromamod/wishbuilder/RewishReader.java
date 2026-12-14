@@ -73,6 +73,14 @@ public final class RewishReader {
     static final Set<String> CHANGE_CUES = set("make", "turn", "give", "change", "let", "can", "should", "needs", "need",
             "want", "put", "add");
     static final Set<String> NEW_CUES = set("new", "like", "build", "summon", "spawn", "create");
+    /** Words that start a description of the thing before them ("a sword THAT sets it on fire"). */
+    static final Set<String> DESCRIBES = set("that", "which", "who", "whose", "where");
+    /** A pronoun followed by one of these is the subject of a description ("the best pickaxe IT CAN break bedrock"). */
+    static final Set<String> MODALS = set("can", "could", "will", "would", "should", "shall", "might", "must", "does", "is",
+            "has", "gets", "goes");
+    /** A word that makes a thing he names a NEW one ("the best pickaxe", "the coolest sword"), never his. */
+    static final Set<String> NEW_ADJ = set("best", "bestest", "greatest", "strongest", "coolest", "awesomest", "ultimate",
+            "new", "different", "other", "epic", "legendary", "perfect", "most");
     static final List<List<String>> UNDO = phrases("undo", "take it back", "take that back", "go back", "undo that", "never mind");
     /** "Take me back": back to where he was before Moddy moved him ({@code /moddy back}). */
     static final List<List<String>> BACK = phrases("take me back", "bring me back", "send me back");
@@ -425,6 +433,61 @@ public final class RewishReader {
             j--;
         }
         return j >= 0 && (toks.get(j).equals("a") || toks.get(j).equals("an"));
+    }
+
+    /**
+     * Do these words START as a change of {@code name} ("make Tumble wear a top hat", "give him a crown", "now make my
+     * castle spooky")? A change word, then a pronoun or his thing's name. What makes an unread change worth naming to
+     * him even when it is long (wish/Rewish).
+     */
+    public static boolean startsAsChange(String wish, String name) {
+        List<String> toks = tokens(wish);
+        List<String> nm = name == null ? List.of() : tokens(name);
+        int i = !toks.isEmpty() && set("please", "now", "ok", "okay", "hey", "moddy").contains(toks.get(0)) ? 1 : 0;
+        if (toks.size() <= i + 1 || !CHANGE_CUES.contains(toks.get(i))) {
+            return false;
+        }
+        String next = toks.get(i + 1);
+        return POINT.contains(next) || nm.contains(next)
+                || (next.equals("my") || next.equals("the")) && toks.size() > i + 2 && nm.contains(toks.get(i + 2));
+    }
+
+    /** Words that make the thing after them one he already has ("MY boots", "THE pickaxe"). */
+    static final Set<String> HIS = set("the", "my", "that", "this", "those", "these", "his", "her", "your", "its");
+
+    /**
+     * Is token i a NEW thing's word? When a word of its phrase before it says so ("the BEST pickaxe"), or when nothing
+     * makes it his and a description follows it ("boots that make him faster", "make me boots that glow").
+     */
+    static boolean describedAsNew(List<String> toks, int i) {
+        int j = i - 1;
+        for (; j >= 0 && !STOP.contains(toks.get(j)); j--) {
+            if (NEW_ADJ.contains(toks.get(j))) {
+                return true;
+            }
+        }
+        return (j < 0 || !HIS.contains(toks.get(j))) && i + 1 < toks.size() && DESCRIBES.contains(toks.get(i + 1));
+    }
+
+    /** Does token i come straight after a word that is not a common word, a change or a copy (so after a noun)? */
+    static boolean afterNoun(List<String> toks, int i) {
+        return i > 0 && !STOP.contains(toks.get(i - 1)) && !CHANGE_CUES.contains(toks.get(i - 1))
+                && !AGAIN.contains(toks.get(i - 1));
+    }
+
+    /**
+     * Is the pronoun at i part of a description of a NEW thing, so never pointing at his last one? It is when a
+     * description began before it ("a sword THAT sets it on fire", "boots that let me fly and make it rain"), or when it
+     * is the subject of one, straight after the thing it means ("make the best pickaxe IT CAN break bedrock"). A pronoun
+     * before any of that still points: "make it blue", "give him wings that glow".
+     */
+    static boolean describing(List<String> toks, int i) {
+        for (int k = 1; k < i; k++) {
+            if (DESCRIBES.contains(toks.get(k)) && afterNoun(toks, k)) {
+                return true;
+            }
+        }
+        return afterNoun(toks, i) && i + 1 < toks.size() && MODALS.contains(toks.get(i + 1));
     }
 
     private static Names findNames(List<String> toks, List<Thing> things) {
@@ -817,7 +880,7 @@ public final class RewishReader {
             return out;
         }
         Names names = findNames(toks, things);
-        if (!names.ids().isEmpty() && names.named().stream().allMatch(i -> introducedByA(toks, i))) {
+        if (!names.ids().isEmpty() && names.named().stream().allMatch(i -> introducedByA(toks, i) || describedAsNew(toks, i))) {
             // "a flying pig" is a new pig, never his Piggy. Asked of the words the WINNING things matched (an earlier issue's rule):
             // a word only a losing thing matched ("ride" in another thing's *_ride_* id) never makes the winner his.
             names = new Names(List.of(), Set.of());
@@ -842,8 +905,8 @@ public final class RewishReader {
         boolean pointing = false;
         for (int i = 0; i < toks.size(); i++) {
             String t = toks.get(i);
-            if (POINT.contains(t) && !(set("that", "those", "this", "these").contains(t) && i > 0
-                    && !STOP.contains(toks.get(i - 1)) && !CHANGE_CUES.contains(toks.get(i - 1)) && !AGAIN.contains(toks.get(i - 1)))) {
+            if (POINT.contains(t) && !(set("that", "those", "this", "these").contains(t) && afterNoun(toks, i))
+                    && !describing(toks, i)) {
                 pointing = true;
                 break;
             }

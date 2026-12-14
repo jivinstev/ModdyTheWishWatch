@@ -186,6 +186,14 @@ public final class WishFeedback {
                 .setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA)));
     }
 
+    /** What the typed-change reader tells him about one of his things (a change it cannot make, or where to make it). */
+    public static void rewishTold(ServerPlayer player, String line) {
+        if (player == null || line == null || line.isBlank()) {
+            return;
+        }
+        tell(player, Component.literal(line).withStyle(ChatFormatting.AQUA));
+    }
+
     /** Some of it worked, some didn't — say so honestly rather than claiming success. */
     public static void partial(ServerPlayer player, String say) {
         tell(player, Component.literal("✨ " + (say == null || say.isBlank()

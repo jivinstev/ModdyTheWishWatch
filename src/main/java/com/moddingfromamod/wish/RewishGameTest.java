@@ -140,17 +140,28 @@ public class RewishGameTest {
                     }
                     Rewish.onForTest(false);
                     int mark = MockPlayerNetwork.chat(p).size();
-                    if (!Rewish.tryAnswer(p, "make Tumble wear a top hat", WishSource.TYPED, WishRoute.Hint.AUTO)) {
-                        wrong.set("a Crafter's change of his own cat went on to the new-make page");
+                    long logAt = ApprenticeGameTest.logSize();
+                    // A change the Builder cannot make is not the end of his wish: his words go on to the Apprentice's
+                    // new makes (tryAnswer false), and he is told why a page of new things is coming.
+                    if (Rewish.tryAnswer(p, "make Tumble wear a top hat", WishSource.TYPED, WishRoute.Hint.AUTO)) {
+                        wrong.set("a change the Builder cannot make swallowed his wish instead of going on to new makes");
                         return;
                     }
                     var said = MockPlayerNetwork.chat(p).subList(mark, MockPlayerNetwork.chat(p).size());
-                    if (said.stream().noneMatch(l -> l.contains("The Builder can't change that"))) {
-                        wrong.set("he was not told the Builder can't make it: " + said);
+                    if (said.stream().noneMatch(l -> l.contains(Rewish.cantChange("Tumble")))) {
+                        wrong.set("he was not told the Builder can't change Tumble that way: " + said);
                         return;
                     }
-                    if (p.containerMenu instanceof com.moddingfromamod.ui.MenuKit.PickMenu) {
-                        wrong.set("a page of new makes opened");
+                    if (!ApprenticeGameTest.loggedSince(logAt, "rewish", "text", "make Tumble wear a top hat")) {
+                        wrong.set("the re-wish record does not carry his words");
+                        return;
+                    }
+                    // A new wish that only SAYS "it" (his last make is Tumble) is a new wish: nothing about Tumble said.
+                    int markNew = MockPlayerNetwork.chat(p).size();
+                    if (Rewish.tryAnswer(p, "make the best pickaxe it can break bedrock", WishSource.TYPED, WishRoute.Hint.AUTO)
+                            || MockPlayerNetwork.chat(p).subList(markNew, MockPlayerNetwork.chat(p).size()).stream()
+                            .anyMatch(l -> l.contains("Tumble"))) {
+                        wrong.set("a new pickaxe wish was read as a change of Tumble");
                         return;
                     }
                     int mark2 = MockPlayerNetwork.chat(p).size();
@@ -160,6 +171,13 @@ public class RewishGameTest {
                         wrong.set("with re-wishes off, a Builder-able change was not pointed at the Builder");
                         return;
                     }
+                    var kept = NextWish.hold(p);
+                    if (kept == null || !kept.idea().words().equals("make Tumble bigger")
+                            || kept.idea().rung() != NextWish.Rung.KEPT) {
+                        wrong.set("his words were not kept for his next wish box: " + kept);
+                        return;
+                    }
+                    NextWish.forget(p.getUUID());
                     done.set(true);
                 }));
         com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {

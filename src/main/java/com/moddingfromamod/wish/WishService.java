@@ -296,7 +296,8 @@ public final class WishService {
         // Apprentice: a local, deterministic matcher that offers Builder makes, and never the agent. A Magician's go
         // there when his watch's toggle says so, or when he asked for it by name. BELOW the lexicon (a CLEARLY is
         // answered as one) and ABOVE the graders and the book (the world's charge is asked first, below): the page spends
-        // nothing, and nothing of a Crafter's words is kept. His words are not in this record either.
+        // nothing, and nothing of a Crafter's words leaves the machine (no model, no network). His words ARE logged, like a
+        // Magician's, so the Apprentice can be tuned from real play.
         // ── THE WORLD'S CHARGE IS ASKED FIRST (#13): before the re-wish reader or the Apprentice opens a page, so a world
         // that refuses this wish refuses it before anything opens. Told truthfully what will answer, which is decided
         // here with nothing done: a named recipe is a REPLAY; typed words the Apprentice's route or the re-wish reader
@@ -331,7 +332,7 @@ public final class WishService {
         // of one, undo / stop — is answered here, at once, by the paths that already exist; anything else goes on as
         // typed. After the lexicon (L0) and the world's charge, before the route (each path it takes is charged as it is).
         if (named.isEmpty() && Rewish.tryAnswer(player, text, source, hint)) {
-            com.moddingfromamod.agent.ActionLog.wish(CrafterService.isCrafter(player) ? "" : text, "REWISH", source.name(), "",
+            com.moddingfromamod.agent.ActionLog.wish(text, "REWISH", source.name(), "",
                     player.getStringUUID());
             return Outcome.APPRENTICE;
         }
@@ -351,7 +352,6 @@ public final class WishService {
             }
         }
         if (answering == WishRoute.Route.APPRENTICE) {
-            boolean crafter = CrafterService.isCrafter(player);
             if (noModel) {
                 WishFeedback.apprenticeInstead(player);
                 LOGGER.info("typed wish handed to the Apprentice: no wish model ({})",
@@ -359,7 +359,7 @@ public final class WishService {
                 com.moddingfromamod.health.WishSweeper.announceTiredness(System.currentTimeMillis()); // the operator hears it
             }
             ApprenticeService.offer(player, text, source);
-            com.moddingfromamod.agent.ActionLog.wish(crafter ? "" : text, "APPRENTICE", source.name(), "",
+            com.moddingfromamod.agent.ActionLog.wish(text, "APPRENTICE", source.name(), "",
                     player.getStringUUID());
             return Outcome.APPRENTICE;
         }
@@ -513,8 +513,7 @@ public final class WishService {
             WishFeedback.apprenticeInstead(player);
             LOGGER.info("wish {} handed to the Apprentice — no wish model ({})", wish.shortId(),
                     tired.get().cause().wire());
-            boolean crafter = CrafterService.isCrafter(player);
-            com.moddingfromamod.agent.ActionLog.wish(crafter ? "" : text, "APPRENTICE", source.name(), wish.shortId(),
+            com.moddingfromamod.agent.ActionLog.wish(text, "APPRENTICE", source.name(), wish.shortId(),
                     player.getStringUUID());
             com.moddingfromamod.health.WishSweeper.announceTiredness(now);   // the operator still hears it
             ApprenticeService.offer(player, text, source);
@@ -733,7 +732,7 @@ public final class WishService {
         }
         MakeGate.say(player, v);
         LOGGER.info("not making '{}' here: the world says {}", ask.recipe(), v.state());
-        com.moddingfromamod.agent.ActionLog.wish(CrafterService.isCrafter(player) ? "" : text, "NOT_HERE",
+        com.moddingfromamod.agent.ActionLog.wish(text, "NOT_HERE",
                 source.name(), "", player.getStringUUID());
         return new WorldSays(true, null, List.of());
     }
@@ -745,7 +744,7 @@ public final class WishService {
             return false;
         }
         ChargeGate.say(player, r);
-        com.moddingfromamod.agent.ActionLog.wish(CrafterService.isCrafter(player) ? "" : text, "BANK_EMPTY",
+        com.moddingfromamod.agent.ActionLog.wish(text, "BANK_EMPTY",
                 source.name(), "", player.getStringUUID());
         return true;
     }
