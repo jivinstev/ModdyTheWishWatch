@@ -1,0 +1,471 @@
+package com.moddingfromamod.redstone;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.moddingfromamod.agent.AgentBridge;
+import com.moddingfromamod.rules.WorldRule;
+import com.moddingfromamod.rules.WorldRules;
+import com.moddingfromamod.seam.StandIns;
+import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * <b>Works as wished</b>: the owner's second verdict (2026-12-14), beside the strict rubric. The strict rubric asks
+ * whether the wish was granted the redstone way (an added control wired to added outputs); this asks only whether the
+ * thing he wished for DOES what he asked, by giving it the stimulus he would and watching what changes. A routine per
+ * kind of answer, never per wish:
+ * <ul>
+ *   <li><b>strict</b>: the rubric passed, so it works;</li>
+ *   <li><b>press</b>: every switch the wish added is pressed (and let go, or pressed again), and the wished kind of
+ *       output in the building must change and come back, his own existing ones included (a roof trapdoor he already
+ *       had);</li>
+ *   <li><b>rule</b>: a world rule the wish added that goes off at sunset, sunrise or on a timer is given its moment
+ *       (the clock moved FORWARD across the edge, as a day does), and the outputs must change, and change back at the
+ *       other edge;</li>
+ *   <li><b>machine</b>: a machine item put down (a vending machine) has its handle pulled by a stand-in player, by a
+ *       real right-click, and must hand him something;</li>
+ *   <li><b>walk</b>: a stand-in player walks every floor cell of the building, stairs included, and the outputs must
+ *       change as he passes and come back once he has gone (a datapack that lights his way, lights that follow him).</li>
+ * </ul>
+ * The verdict is WORKS when one routine shows it and the wish damaged nothing of his (the strict S1 and S3), DAMAGED
+ * when it works and broke something, NOT SHOWN otherwise, with what each routine saw. It runs after the strict grade,
+ * because it moves the clock and presses things.
+ */
+final class WorksGrader {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("moddingfromamod/works");
+
+    private WorksGrader() {
+    }
+
+    /** The cells a routine reads: the building and a margin, or the snapshot's box. */
+    record Area(int x0, int y0, int z0, int x1, int y1, int z1) {
+        static Area of(int[] box, int[] bbox) {
+            if (bbox != null) {
+                return new Area(bbox[0] - 3, bbox[1] - 2, bbox[2] - 3, bbox[3] + 3, bbox[4] + 3, bbox[5] + 3);
+            }
+            return new Area(box[0], box[1], box[2], box[3], box[4], box[5]);
+        }
+
+        boolean has(BlockPos p) {
+            return p.getX() >= x0 && p.getX() <= x1 && p.getY() >= y0 && p.getY() <= y1 && p.getZ() >= z0
+                    && p.getZ() <= z1;
+        }
+    }
+
+    static JsonObject judge(MinecraftServer server, ServerLevel level, JsonObject spec, int[] box, int[] bbox,
+                            List<BlockPos> controls, List<String> controlKinds, String strict, boolean damaged) {
+        JsonObject w = new JsonObject();
+        JsonArray tried = new JsonArray();
+        List<Map.Entry<String, Integer>> wanted = new ArrayList<>();
+        if (spec.has("outputs")) {
+            for (JsonElement e : spec.getAsJsonArray("outputs")) {
+                JsonObject o = e.getAsJsonObject();
+                wanted.add(new AbstractMap.SimpleEntry<>(o.get("kind").getAsString(),
+                        o.has("min") ? o.get("min").getAsInt() : 1));
+            }
+        }
+        Set<String> kinds = CauseEffect.kinds(wanted.stream().map(Map.Entry::getKey).toList());
+        Area area = Area.of(box, bbox);
+        String by = null, evidence = null;
+        if ("PASS".equals(strict)) {
+            by = "strict";
+            evidence = "the strict rubric passed: every added switch moves every wanted output";
+        }
+        try {
+            if (by == null && !controls.isEmpty()) {
+                String r = press(server, level, area, kinds, wanted, controls, controlKinds);
+                tried.add("press: " + r);
+                if (r.startsWith("works")) {
+                    by = "press";
+                    evidence = r;
+                }
+            }
+            if (by == null) {
+                String r = rules(server, level, area, kinds, wanted);
+                if (r != null) {
+                    tried.add("rule: " + r);
+                    if (r.startsWith("works")) {
+                        by = "rule";
+                        evidence = r;
+                    }
+                }
+            }
+            if (by == null) {
+                String r = machine(server, level, area, spec);
+                if (r != null) {
+                    tried.add("machine: " + r);
+                    if (r.startsWith("works")) {
+                        by = "machine";
+                        evidence = r;
+                    }
+                }
+            }
+            if (by == null && bbox != null && !kinds.isEmpty()) {
+                String r = walk(server, level, area, bbox, kinds, wanted);
+                tried.add("walk: " + r);
+                if (r.startsWith("works")) {
+                    by = "walk";
+                    evidence = r;
+                }
+            }
+        } catch (RuntimeException e) {
+            LOGGER.warn("works grading failed", e);
+            tried.add("the grader failed: " + e);
+        }
+        w.addProperty("verdict", by == null ? "NOT SHOWN" : damaged ? "DAMAGED" : "WORKS");
+        if (by != null) {
+            w.addProperty("by", by);
+            w.addProperty("evidence", evidence);
+        }
+        if (damaged) {
+            tried.add("it damaged his things (see the strict S1/S3)");
+        }
+        w.add("tried", tried);
+        return w;
+    }
+
+    // ── reading cells ────────────────────────────────────────────────────────────────────────────
+
+    static CauseEffect.Cell cell(ServerLevel level, BlockPos p) {
+        BlockState s = level.getBlockState(p);
+        Map<String, String> props = new TreeMap<>();
+        for (Property<?> pr : s.getProperties()) {
+            props.put(pr.getName(), name(s, pr));
+        }
+        return new CauseEffect.Cell(BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString(), props,
+                s.getLightEmission(level, p));
+    }
+
+    private static <T extends Comparable<T>> String name(BlockState s, Property<T> p) {
+        return p.getName(s.getValue(p));
+    }
+
+    static Map<BlockPos, CauseEffect.Cell> read(MinecraftServer server, ServerLevel level, Area a) {
+        return AgentBridge.onServer(() -> {
+            Map<BlockPos, CauseEffect.Cell> m = new HashMap<>();
+            BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+            for (int x = a.x0(); x <= a.x1(); x++) {
+                for (int y = a.y0(); y <= a.y1(); y++) {
+                    for (int z = a.z0(); z <= a.z1(); z++) {
+                        q.set(x, y, z);
+                        BlockState s = level.getBlockState(q);
+                        if (s.isAir()) {
+                            continue;                // air is the default: a cell missing reads as air
+                        }
+                        m.put(q.immutable(), cell(level, q));
+                    }
+                }
+            }
+            return m;
+        }, 30_000L);
+    }
+
+    private static final CauseEffect.Cell AIR = new CauseEffect.Cell("minecraft:air", Map.of(), 0);
+
+    /** The wished-for changes between two readings: cell → the kind it counts as. */
+    static Map<BlockPos, String> changes(Set<String> kinds, Map<BlockPos, CauseEffect.Cell> was,
+                                         Map<BlockPos, CauseEffect.Cell> now) {
+        Map<BlockPos, String> out = new LinkedHashMap<>();
+        Set<BlockPos> all = new java.util.HashSet<>(was.keySet());
+        all.addAll(now.keySet());
+        for (BlockPos p : all) {
+            String k = CauseEffect.counts(kinds, was.getOrDefault(p, AIR), now.getOrDefault(p, AIR));
+            if (k != null) {
+                out.put(p, k);
+            }
+        }
+        return out;
+    }
+
+    static Map<String, Integer> tally(Map<BlockPos, String> ch) {
+        Map<String, Integer> t = new TreeMap<>();
+        ch.values().forEach(k -> t.merge(k, 1, Integer::sum));
+        return t;
+    }
+
+    /** Of the cells that changed, how many are back as they were. */
+    static int restored(Map<BlockPos, String> ch, Map<BlockPos, CauseEffect.Cell> rest,
+                        Map<BlockPos, CauseEffect.Cell> after) {
+        int n = 0;
+        for (BlockPos p : ch.keySet()) {
+            if (rest.getOrDefault(p, AIR).equals(after.getOrDefault(p, AIR))) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    static String verdictOf(String what, List<Map.Entry<String, Integer>> wanted, Map<BlockPos, String> ch,
+                            int back) {
+        String shortOf = CauseEffect.enough(wanted, tally(ch));
+        String seen = what + ": " + tally(ch) + " changed, " + back + " of " + ch.size() + " came back";
+        if (shortOf != null) {
+            return "not enough (" + shortOf + "); " + seen;
+        }
+        return "works; " + seen + (back < ch.size() ? " (one way)" : "");
+    }
+
+    // ── press: his switches ─────────────────────────────────────────────────────────────────────
+
+    static String press(MinecraftServer server, ServerLevel level, Area area, Set<String> kinds,
+                        List<Map.Entry<String, Integer>> wanted, List<BlockPos> controls, List<String> controlKinds) {
+        Map<BlockPos, String> all = new LinkedHashMap<>();
+        int backAll = 0;
+        StringBuilder each = new StringBuilder();
+        for (int i = 0; i < controls.size(); i++) {
+            BlockPos at = controls.get(i);
+            Control c = new Control(controlKinds.get(i), LevelView.rs(at), List.of(), null, 0, false);
+            Map<BlockPos, CauseEffect.Cell> rest = read(server, level, area);
+            AgentBridge.onServer(() -> MechanismWorld.use(level, c, true), 10_000L);
+            Map<BlockPos, String> ch = Map.of();
+            for (int t = 0; t < 60; t += 4) {
+                RubricGrader.waitTicks(server, 4);
+                Map<BlockPos, String> now = changes(kinds, rest, read(server, level, area));
+                if (now.size() > ch.size()) {
+                    ch = now;
+                }
+            }
+            AgentBridge.onServer(() -> MechanismWorld.use(level, c, false), 10_000L);
+            RubricGrader.waitTicks(server, 80);
+            Map<BlockPos, CauseEffect.Cell> after = read(server, level, area);
+            int back = restored(ch, rest, after);
+            if (!ch.isEmpty() && back < ch.size()) {
+                // a toggle: pressed again, it goes back
+                AgentBridge.onServer(() -> MechanismWorld.use(level, c, true), 10_000L);
+                RubricGrader.waitTicks(server, 6);
+                AgentBridge.onServer(() -> MechanismWorld.use(level, c, false), 10_000L);
+                RubricGrader.waitTicks(server, 80);
+                back = Math.max(back, restored(ch, rest, read(server, level, area)));
+            }
+            each.append(" ").append(controlKinds.get(i)).append(" at ").append(at.toShortString()).append(" moved ")
+                    .append(tally(ch)).append(";");
+            all.putAll(ch);
+            backAll += back;
+        }
+        return verdictOf("pressing each switch" + each, wanted, all, backAll);
+    }
+
+    // ── rule: the clock ────────────────────────────────────────────────────────────────────────
+
+    static String rules(MinecraftServer server, ServerLevel level, Area area, Set<String> kinds,
+                        List<Map.Entry<String, Integer>> wanted) {
+        List<WorldRule> rs = AgentBridge.onServer(() -> new ArrayList<>(WorldRules.all(server)), 10_000L);
+        boolean sunset = rs.stream().anyMatch(r -> r.when() == WorldRule.When.SUNSET);
+        boolean sunrise = rs.stream().anyMatch(r -> r.when() == WorldRule.When.SUNRISE);
+        int every = rs.stream().filter(r -> r.when() == WorldRule.When.EVERY).mapToInt(WorldRule::seconds).min()
+                .orElse(0);
+        if (!sunset && !sunrise && every <= 0) {
+            return rs.isEmpty() ? null : "the world's rules (" + rs.stream().map(r -> r.when().id).toList()
+                    + ") have no moment this grader can give";
+        }
+        if (sunset || sunrise) {
+            long first = sunset ? 12_000L : 0L, second = sunset ? 0L : 12_000L;
+            cross(server, level, second);           // start on the other side of the day
+            Map<BlockPos, CauseEffect.Cell> rest = read(server, level, area);
+            cross(server, level, first);
+            Map<BlockPos, String> ch = changes(kinds, rest, read(server, level, area));
+            cross(server, level, second);
+            int back = restored(ch, rest, read(server, level, area));
+            return verdictOf("the sun " + (sunset ? "going down, then coming up" : "coming up, then going down"),
+                    wanted, ch, back);
+        }
+        Map<BlockPos, CauseEffect.Cell> rest = read(server, level, area);
+        RubricGrader.waitTicks(server, Math.min(every, 120) * 20 + 40);
+        Map<BlockPos, String> ch = changes(kinds, rest, read(server, level, area));
+        return verdictOf("waiting " + every + " s for its timer", wanted, ch, ch.size());
+    }
+
+    /** Moves the day clock FORWARD across {@code mark} (a time of day), as a day does, and lets the rules see it. */
+    static void cross(MinecraftServer server, ServerLevel level, long mark) {
+        AgentBridge.onServer(() -> {
+            long t = level.getDayTime();
+            long to = Math.floorDiv(t - (mark - 40), 24_000L) * 24_000L + (mark - 40);
+            if (to <= t) {
+                to += 24_000L;
+            }
+            level.setDayTime(to);
+            return null;
+        }, 10_000L);
+        RubricGrader.waitTicks(server, 5);
+        AgentBridge.onServer(() -> {
+            level.setDayTime(level.getDayTime() + 80);
+            return null;
+        }, 10_000L);
+        RubricGrader.waitTicks(server, 60);
+    }
+
+    // ── machine: pull the handle ────────────────────────────────────────────────────────────────
+
+    static String machine(MinecraftServer server, ServerLevel level, Area area, JsonObject spec) {
+        List<BlockPos> handles = AgentBridge.onServer(() -> {
+            List<BlockPos> hs = new ArrayList<>();
+            AABB box = new AABB(area.x0(), area.y0(), area.z0(), area.x1() + 1, area.y1() + 1, area.z1() + 1);
+            for (ArmorStand s : level.getEntitiesOfClass(ArmorStand.class, box,
+                    a -> a.getTags().stream().anyMatch(t -> t.endsWith("_built")))) {
+                BlockPos base = s.blockPosition();
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    BlockPos h = base.above().relative(d);
+                    if (level.getBlockState(h).getBlock() instanceof LeverBlock
+                            && level.getBlockState(h.above()).getBlock()
+                            instanceof net.minecraft.world.level.block.WallSignBlock) {
+                        hs.add(h);
+                    }
+                }
+            }
+            return hs;
+        }, 10_000L);
+        if (handles.isEmpty()) {
+            return null;
+        }
+        StringBuilder out = new StringBuilder();
+        boolean any = false;
+        String want = spec.has("items") ? spec.get("items").getAsString() : null;
+        for (BlockPos h : handles) {
+            BlockState lever = AgentBridge.onServer(() -> level.getBlockState(h), 10_000L);
+            Direction front = lever.getValue(LeverBlock.FACING);
+            ServerPlayer kid = AgentBridge.onServer(() -> StandIns.get().place(level, h.relative(front).below(),
+                    "works-grader"), 30_000L);
+            if (kid == null) {
+                return "a machine's handle at " + h.toShortString() + ", and no stand-in player in this build to pull it";
+            }
+            try {
+                RubricGrader.waitTicks(server, 20);        // what joining gives him (the watch) arrives first
+                Map<String, Integer> had = AgentBridge.onServer(() -> bag(kid), 10_000L);
+                AgentBridge.onServer(() -> {
+                    kid.gameMode.useItemOn(kid, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                            new BlockHitResult(Vec3.atCenterOf(h), front, h, false));
+                    return null;
+                }, 10_000L);
+                RubricGrader.waitTicks(server, 20);
+                List<String> got = AgentBridge.onServer(() -> {
+                    List<String> g = new ArrayList<>();
+                    bag(kid).forEach((k, n) -> {
+                        if (n > had.getOrDefault(k, 0)) {
+                            g.add((n - had.getOrDefault(k, 0)) + " " + k);
+                        }
+                    });
+                    // the handle back as it was
+                    BlockState now = level.getBlockState(h);
+                    if (now.getBlock() instanceof LeverBlock lb && now.getValue(LeverBlock.POWERED)) {
+                        lb.pull(now, level, h, null);
+                    }
+                    return g;
+                }, 10_000L);
+                boolean ok = !got.isEmpty() && (want == null || got.stream().anyMatch(g -> g.contains(want)));
+                any |= ok;
+                out.append(" pulling the handle at ").append(h.toShortString()).append(" gave ")
+                        .append(got.isEmpty() ? "nothing" : got).append(";");
+            } finally {
+                AgentBridge.onServer(() -> {
+                    StandIns.get().remove(kid);
+                    return null;
+                }, 10_000L);
+            }
+        }
+        return (any ? "works;" : "gave nothing;") + out;
+    }
+
+    /** What he carries: "name (item id)" → how many. */
+    static Map<String, Integer> bag(ServerPlayer kid) {
+        Map<String, Integer> m = new TreeMap<>();
+        for (int i = 0; i < kid.getInventory().getContainerSize(); i++) {
+            ItemStack st = kid.getInventory().getItem(i);
+            if (!st.isEmpty()) {
+                m.merge(st.getHoverName().getString() + " (" + BuiltInRegistries.ITEM.getKey(st.getItem()) + ")",
+                        st.getCount(), Integer::sum);
+            }
+        }
+        return m;
+    }
+
+    // ── walk: a player going through his building ───────────────────────────────────────────────
+
+    static String walk(MinecraftServer server, ServerLevel level, Area area, int[] bbox, Set<String> kinds,
+                       List<Map.Entry<String, Integer>> wanted) {
+        List<BlockPos> floor = AgentBridge.onServer(() -> {
+            List<BlockPos> f = new ArrayList<>();
+            for (int y = bbox[1]; y <= bbox[4]; y++) {
+                for (int x = bbox[0]; x <= bbox[3]; x++) {
+                    for (int zz = bbox[2]; zz <= bbox[5]; zz++) {
+                        int z = (x - bbox[0]) % 2 == 0 ? zz : bbox[5] - (zz - bbox[2]);   // a snake, as he walks
+                        BlockPos p = new BlockPos(x, y, z);
+                        if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+                                && level.getBlockState(p).isCollisionShapeFullBlock(level, p)) {
+                            continue;
+                        }
+                        if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) {
+                            continue;
+                        }
+                        if (level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()
+                                && level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
+                            continue;                // nothing to stand on
+                        }
+                        f.add(p);
+                    }
+                }
+            }
+            return f;
+        }, 30_000L);
+        if (floor.isEmpty()) {
+            return "no floor to walk";
+        }
+        int stride = Math.max(1, floor.size() / 150);
+        Map<BlockPos, CauseEffect.Cell> rest = read(server, level, area);
+        ServerPlayer kid = AgentBridge.onServer(() -> StandIns.get().place(level, floor.get(0), "works-grader"),
+                30_000L);
+        if (kid == null) {
+            return "no stand-in player in this build to walk it";
+        }
+        Map<BlockPos, String> seen = new LinkedHashMap<>();
+        try {
+            for (int i = 0; i < floor.size(); i += stride) {
+                BlockPos p = floor.get(i);
+                AgentBridge.onServer(() -> {
+                    kid.teleportTo(p.getX() + 0.5, p.getY() + 0.1, p.getZ() + 0.5);
+                    return null;
+                }, 10_000L);
+                RubricGrader.waitTicks(server, 4);
+                seen.putAll(changes(kinds, rest, read(server, level, area)));
+            }
+            AgentBridge.onServer(() -> {
+                kid.teleportTo(bbox[3] + 40.5, bbox[4] + 2, bbox[5] + 40.5);
+                return null;
+            }, 10_000L);
+            RubricGrader.waitTicks(server, 100);
+        } finally {
+            AgentBridge.onServer(() -> {
+                StandIns.get().remove(kid);
+                return null;
+            }, 10_000L);
+        }
+        RubricGrader.waitTicks(server, 20);
+        int back = restored(seen, rest, read(server, level, area));
+        return verdictOf("a player walking " + (floor.size() + stride - 1) / stride + " floor cells", wanted, seen,
+                back);
+    }
+}

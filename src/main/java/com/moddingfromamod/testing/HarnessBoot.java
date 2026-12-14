@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 
 import com.moddingfromamod.seam.ProbeExercise;
+import com.moddingfromamod.seam.StandIns;
 import com.moddingfromamod.testing.gt.GameTestAdapter;
 
 /**
@@ -61,6 +62,22 @@ public final class HarnessBoot {
         GateBTimings.install();
         StallWatchdog.register();          //: a Server thread that stops ticking ends the run, by name
         magicianOnForGateB();
+        // the redstone grader's stand-in: a stock child in the player list, put where it is told
+        StandIns.set(new StandIns() {
+            @Override
+            public ServerPlayer place(ServerLevel level, net.minecraft.core.BlockPos at, String name) {
+                ServerPlayer p = MockPlayerNetwork.asSurvival(MockPlayerNetwork.inServer(level, name,
+                        UUID.nameUUIDFromBytes(("standin:" + name).getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                        false));
+                p.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                return p;
+            }
+
+            @Override
+            public void remove(ServerPlayer player) {
+                MockPlayerNetwork.remove(player);
+            }
+        });
         ProbeExercise.set(new ProbeExercise() {
             @Override
             public boolean enabled() {

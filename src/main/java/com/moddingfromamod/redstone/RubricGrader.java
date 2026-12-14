@@ -817,6 +817,11 @@ public final class RubricGrader {
         JsonArray n = new JsonArray();
         notes.forEach(n::add);
         v.add("notes", n);
+        // the owner's second verdict: does it DO what he asked, however it was made (last: it moves the clock)
+        JsonObject works = WorksGrader.judge(server, level, spec, box, bbox, controls, controlKinds, verdict,
+                s1 > 0 || s3);
+        v.addProperty("works_verdict", works.get("verdict").getAsString());
+        v.add("works", works);
         return v;
     }
 
