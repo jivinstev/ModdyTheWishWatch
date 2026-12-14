@@ -477,28 +477,13 @@ final class WorksGrader {
             }
             try {
                 RubricGrader.waitTicks(server, 20);
-                Map<String, Integer> had = AgentBridge.onServer(() -> bag(kid), 10_000L);
                 AgentBridge.onServer(() -> {
                     server.getCommands().performPrefixedCommand(kid.createCommandSourceStack().withPermission(2)
                             .withSuppressedOutput(), "function " + id + ":give");
                     return null;
                 }, 10_000L);
                 RubricGrader.waitTicks(server, 5);
-                ItemStack got = AgentBridge.onServer(() -> {
-                    Map<String, Integer> now = bag(kid);
-                    for (int i = 0; i < kid.getInventory().getContainerSize(); i++) {
-                        ItemStack st = kid.getInventory().getItem(i);
-                        String key = st.isEmpty() ? null
-                                : st.getHoverName().getString() + " (" + BuiltInRegistries.ITEM.getKey(st.getItem()) + ")";
-                        if (key != null && now.getOrDefault(key, 0) > had.getOrDefault(key, 0)) {
-                            kid.getInventory().setSelectedSlot(0);
-                            ItemStack copy = st.copy();
-                            kid.setItemInHand(InteractionHand.MAIN_HAND, copy);
-                            return copy;
-                        }
-                    }
-                    return ItemStack.EMPTY;
-                }, 10_000L);
+                ItemStack got = AgentBridge.onServer(() -> select(kid, id), 10_000L);
                 if (got.isEmpty()) {
                     out.append(" ").append(id).append(": its give handed him nothing;");
                     continue;
@@ -506,8 +491,16 @@ final class WorksGrader {
                 Set<java.util.UUID> before = AgentBridge.onServer(() -> shots(level, kid).keySet(), 10_000L);
                 Map<java.util.UUID, String> fired = new LinkedHashMap<>();
                 for (int press = 0; press < 3; press++) {
-                    AgentBridge.onServer(() -> kid.gameMode.useItem(kid, level, kid.getMainHandItem(),
-                            InteractionHand.MAIN_HAND), 10_000L);
+                    AgentBridge.onServer(() -> {
+                        select(kid, id);                 // what joining hands him (the watch) must not take its place
+                        return kid.gameMode.useItem(kid, level, kid.getMainHandItem(), InteractionHand.MAIN_HAND);
+                    }, 10_000L);
+                    RubricGrader.waitTicks(server, 1);          // a shot is counted while it is still in the air
+                    AgentBridge.onServer(() -> shots(level, kid), 10_000L).forEach((u, k) -> {
+                        if (!before.contains(u)) {
+                            fired.put(u, k);
+                        }
+                    });
                     for (int t = 0; t < 30; t++) {
                         AgentBridge.onServer(() -> {
                             kid.doTick();
@@ -544,6 +537,30 @@ final class WorksGrader {
             }
         }
         return (any ? "works;" : "it did not shoot what was asked;") + out;
+    }
+
+    /**
+     * Puts the wish's own item {@code id} (its {@code WishItem} tag) in his hand, in hotbar slot 4 (slot 0 is where the
+     * watch is pinned, and the pin puts it back); empty when he has none.
+     */
+    private static final int HAND = 4;
+
+    static ItemStack select(ServerPlayer kid, String id) {
+        var inv = kid.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack st = inv.getItem(i);
+            var cd = st.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            if (!st.isEmpty() && cd != null && id.equals(cd.copyTag().getStringOr("WishItem", ""))) {
+                if (i != HAND) {
+                    ItemStack there = inv.getItem(HAND);
+                    inv.setItem(HAND, st);
+                    inv.setItem(i, there);
+                }
+                inv.setSelectedSlot(HAND);
+                return inv.getItem(HAND);
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     /** Projectiles round the stand-in, by id and kind. */
