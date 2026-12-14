@@ -522,6 +522,11 @@ public final class RubricGrader {
                             "the building's doorway"));
                 }
             }
+            // one expectation per cell and want: a piston door's pistons are reached through every wanted door kind,
+            // and a duplicate can never count as moved (measured: "no control moves []" on doors that worked)
+            List<Expect> unique = new ArrayList<>(new java.util.LinkedHashSet<>(expects));
+            expects.clear();
+            expects.addAll(unique);
             List<Control> cs = new ArrayList<>();
             for (int i = 0; i < controls.size(); i++) {
                 boolean tg = markedToggle.contains(true) ? markedToggle.get(i) : toggles;
