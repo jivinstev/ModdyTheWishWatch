@@ -57,4 +57,10 @@ class CauseEffectTest {
         assertNull(CauseEffect.enough(wanted, Map.of("trapdoor", 13, "dropper", 1)));
         assertEquals("trapdoor 1 of 2, dispenser|dropper 0 of 1", CauseEffect.enough(wanted, Map.of("trapdoor", 1)));
     }
+
+    @Test
+    void nothingChangingIsNeverEnough() {
+        assertEquals("nothing changed", CauseEffect.enough(List.of(), Map.of()));
+        assertNull(CauseEffect.enough(List.of(), Map.of("lamp", 1)));
+    }
 }

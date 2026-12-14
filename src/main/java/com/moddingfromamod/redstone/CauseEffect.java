@@ -82,6 +82,9 @@ public final class CauseEffect {
      */
     public static String enough(List<Map.Entry<String, Integer>> wanted, Map<String, Integer> changed) {
         List<String> short_ = new ArrayList<>();
+        if (wanted.isEmpty() && changed.values().stream().mapToInt(Integer::intValue).sum() == 0) {
+            return "nothing changed";
+        }
         for (Map.Entry<String, Integer> w : wanted) {
             int got = 0;
             for (String k : kinds(List.of(w.getKey()))) {
