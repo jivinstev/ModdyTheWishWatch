@@ -89,4 +89,53 @@ class DoorwayTest {
         assertFalse(d.ok());
         assertTrue(d.why().contains("no wall"), d.why());
     }
+
+    /** A hollow 17x13 building (box 0..16, 0..12, floor y -61) with its front door at x 8, and a partition at x 11. */
+    static MechanismPlannerTest.FakeWorld twoRooms() {
+        MechanismPlannerTest.FakeWorld w = new MechanismPlannerTest.FakeWorld();
+        for (int y = -60; y <= -56; y++) {
+            for (int x = 0; x <= 16; x++) {
+                for (int z = 0; z <= 12; z++) {
+                    boolean outer = x == 0 || x == 16 || z == 0 || z == 12;
+                    if (outer || x == 11) {
+                        w.put(new RsPos(x, y, z), WorldView.Kind.SOLID, "minecraft:stone_bricks");
+                    }
+                }
+            }
+        }
+        w.put(new RsPos(8, -60, 0), WorldView.Kind.OTHER, "minecraft:oak_door");
+        w.put(new RsPos(8, -59, 0), WorldView.Kind.OTHER, "minecraft:oak_door");
+        return w;
+    }
+
+    static final int[] TWO_ROOMS = {0, -61, 0, 16, -56, 12};
+
+    @Test
+    void aHiddenDoorAskedFromInsideARoomGoesInItsInnerWall() {
+        // measured (t095): "a hidden chest room in my castle" was asked three times and every new opening went in an
+        // outer wall, so the room behind the partition could only be reached through a gap
+        Doorway.Found d = Doorway.inBuilding(twoRooms(), TWO_ROOMS, new RsPos(12, -60, 6), 1, true, 4);
+        assertTrue(d.ok(), d.why());
+        assertEquals(11, d.frame().origin().x(), "cut at " + d.frame().origin());
+        assertEquals(RsDir.WEST, d.frame().in());
+        assertEquals(-60, d.frame().origin().y());
+    }
+
+    @Test
+    void aRoomsOwnDoorIsUsedWhenItIsTheNearest() {
+        // measured (t026): "press a button at the front desk and your room door opens" got the hotel's entrance
+        MechanismPlannerTest.FakeWorld w = twoRooms();
+        w.put(new RsPos(11, -60, 4), WorldView.Kind.OTHER, "minecraft:oak_door");
+        w.put(new RsPos(11, -59, 4), WorldView.Kind.OTHER, "minecraft:oak_door");
+        Doorway.Found d = Doorway.inBuilding(w, TWO_ROOMS, new RsPos(14, -60, 8), 1, false, 1);
+        assertTrue(d.ok(), d.why());
+        assertEquals(new RsPos(11, -60, 4), d.frame().origin());
+        // ...and the entrance is still the answer for a spot at the front
+        Doorway.Found front = Doorway.inBuilding(w, TWO_ROOMS, new RsPos(8, -60, -2), 1, false, 1);
+        assertEquals(new RsPos(8, -60, 0), front.frame().origin());
+        // ...and a new opening asked from outside still goes in the outer wall
+        Doorway.Found out = Doorway.inBuilding(twoRooms(), TWO_ROOMS, new RsPos(20, -60, 6), 1, true, 4);
+        assertTrue(out.ok(), out.why());
+        assertEquals(16, out.frame().origin().x());
+    }
 }

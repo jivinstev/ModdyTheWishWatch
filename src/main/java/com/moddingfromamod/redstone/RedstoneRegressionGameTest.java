@@ -202,6 +202,37 @@ public class RedstoneRegressionGameTest {
         });
     }
 
+    /**
+     * A hidden room behind a partition (t095, asked three times): a new opening asked at that room goes in the wall
+     * between it and the rest of the castle, and the door works.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress5", timeoutTicks = 6000)
+    public static void aHiddenRoomsDoorGoesInItsInnerWall(GameTestHelper helper) {
+        String id = "gt_rs_hidden_room";
+        BlockPos anchor = site(helper, 240, ("{\"id\":\"ID\",\"name\":\"Castle\",\"note\":\"hidden room\",\"shapes\":["
+                + "{\"kind\":\"box\",\"name\":\"walls\",\"dx\":0,\"dy\":0,\"dz\":0,\"width\":17,\"height\":9,"
+                + "\"depth\":13,\"block\":\"minecraft:stone_bricks\",\"hollow\":true},"
+                + "{\"kind\":\"box\",\"name\":\"gate\",\"dx\":8,\"dy\":1,\"dz\":0,\"width\":2,\"height\":1,"
+                + "\"depth\":1,\"block\":\"minecraft:oak_door\"},"
+                + "{\"kind\":\"box\",\"name\":\"secret_wall\",\"dx\":11,\"dy\":1,\"dz\":1,\"width\":1,\"height\":7,"
+                + "\"depth\":11,\"block\":\"minecraft:stone_bricks\"}]}").replace("ID", id));
+        drive(helper, id, "gt-rs-hidden-room", () -> {
+            ToolResult d = mech("{\"mechanism\":\"piston_door\",\"at\":\"" + id + ":inside_2\",\"new_opening\":true,"
+                    + "\"width\":1,\"controls\":[{\"kind\":\"button\",\"at\":\"" + id + ":inside\",\"hidden\":true,"
+                    + "\"toggle\":true}]}");
+            if (d.isError()) {
+                return "the hidden room's door was not built: " + d.text();
+            }
+            String mid = near(helper.getLevel(), anchor.offset(11, 1, 6));
+            MechanismStore.Entry e = MechanismStore.all(helper.getLevel()).stream().filter(x -> x.id().equals(mid))
+                    .findFirst().orElse(null);
+            boolean inPartition = e != null && e.journal().stream()
+                    .anyMatch(pl -> pl.pos().getX() == anchor.getX() + 11 && pl.pos().getY() == anchor.getY() + 1
+                            && pl.pos().getZ() > anchor.getZ() && pl.pos().getZ() < anchor.getZ() + 12);
+            return inPartition ? "" : "the door was not cut in the partition: " + d.text();
+        });
+    }
+
     /** The id of the mechanism whose journal comes nearest {@code p} (one test's own, in a shared world). */
     static String near(ServerLevel level, BlockPos p) {
         String best = null;

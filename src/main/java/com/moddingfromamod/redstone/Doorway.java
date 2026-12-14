@@ -162,6 +162,53 @@ public final class Doorway {
         return row.plus(along.dx() * u, 0, along.dz() * u);
     }
 
+    /** One wall of a building: the direction through it (inward), its first cell along {@code in.clockwise()}. */
+    record Face(RsDir in, RsPos corner, int length) {
+    }
+
+    /**
+     * The inner walls of a building's box: a line of wall, at least 5 long, on its ground storey (two rows mostly
+     * solid), between two of its rooms, each turned so the spot's side is the outside. A partition runs wall to wall,
+     * so the line is measured between the outer walls.
+     */
+    static List<Face> innerWalls(WorldView w, int[] box, RsPos spot) {
+        List<Face> out = new ArrayList<>();
+        int x0 = box[0], y0 = box[1], z0 = box[2], x1 = box[3], z1 = box[5];
+        for (int x = x0 + 2; x <= x1 - 2; x++) {
+            int len = z1 - z0 - 1;
+            RsDir in = spot.x() < x ? RsDir.EAST : RsDir.WEST;
+            RsPos corner = in == RsDir.EAST ? new RsPos(x, y0, z0 + 1) : new RsPos(x, y0, z1 - 1);
+            addIfWall(w, out, new Face(in, corner, len));
+        }
+        for (int z = z0 + 2; z <= z1 - 2; z++) {
+            int len = x1 - x0 - 1;
+            RsDir in = spot.z() < z ? RsDir.SOUTH : RsDir.NORTH;
+            RsPos corner = in == RsDir.SOUTH ? new RsPos(x1 - 1, y0, z) : new RsPos(x0 + 1, y0, z);
+            addIfWall(w, out, new Face(in, corner, len));
+        }
+        return out;
+    }
+
+    private static void addIfWall(WorldView w, List<Face> out, Face f) {
+        if (f.length() < 5) {
+            return;
+        }
+        RsDir along = f.in().clockwise();
+        for (int dy = 0; dy <= 3; dy++) {
+            int walls = 0;
+            for (int u = 0; u < f.length(); u++) {
+                RsPos c = at(f.corner().up(dy), along, u);
+                if (wall(w, c.up(1)) || w.blockId(c.up(1)).endsWith("_door") || w.blockId(c).endsWith("_door")) {
+                    walls++;
+                }
+            }
+            if (walls * 10 >= 7 * f.length()) {
+                out.add(f);
+                return;
+            }
+        }
+    }
+
     /**
      * A doorway column: walkable at both heights over a solid floor. A DOOR counts even with wall above it: a
      * building made with a one-block door shape has only the door's lower half (measured on a wished mansion), and
@@ -194,8 +241,6 @@ public final class Doorway {
      * towers, 1 for an iron door, which needs only a frame).
      */
     public static Found inBuilding(WorldView w, int[] box, RsPos spot, int wantWidth, boolean newOpening, int side) {
-        record Face(RsDir in, RsPos corner, int length) {
-        }
         int x0 = box[0], y0 = box[1], z0 = box[2], x1 = box[3], z1 = box[5];
         // each face: the direction into the building, and its first cell along `along` (= in.clockwise())
         List<Face> faces = new ArrayList<>();
@@ -229,9 +274,23 @@ public final class Doorway {
             real.add(use);
         }
         faces = real;
+        // the building's INNER walls (a room's wall), facing away from the spot: the spot's side is the way in
+        // (measured: a hotel room's door and a castle's hidden chest room could never be reached, only the outside)
+        List<Face> inner = new ArrayList<>();
+        for (Face f : innerWalls(w, box, spot)) {
+            // not the building's own outer wall (its box can be wider than its walls: a fence, a porch)
+            boolean outer = faces.stream().anyMatch(o -> o.in().dx() != 0 ? f.in().dx() != 0 && o.corner().x() == f.corner().x()
+                    : f.in().dz() != 0 && o.corner().z() == f.corner().z());
+            if (!outer) {
+                inner.add(f);
+            }
+        }
         double best = Double.MAX_VALUE;
         Found found = null;
-        for (Face f : faces) {
+        List<Face> searched = new ArrayList<>(faces);
+        searched.addAll(inner);
+        for (Face f : searched) {
+            boolean innerFace = inner.contains(f);
             RsDir along = f.in().clockwise();
             for (int dy = 0; dy <= 3; dy++) {
                 RsPos row = f.corner().up(dy);
@@ -251,8 +310,12 @@ public final class Doorway {
                     }
                     RsPos origin = at(row, along, s0);
                     boolean door = w.blockId(origin).endsWith("_door");
+                    if (innerFace && !door) {
+                        continue;      // a gap between two rooms is a way through, not a doorway to put a door in
+                    }
                     double mx = origin.x() + along.dx() * (width - 1) / 2.0, mz = origin.z() + along.dz() * (width - 1) / 2.0;
-                    double score = Math.hypot(mx - spot.x(), mz - spot.z()) - (door ? 1000 : 0);
+                    // an inner door must be clearly nearer than the entrance: the entrance stays the usual answer
+                    double score = Math.hypot(mx - spot.x(), mz - spot.z()) - (door ? 1000 : 0) + (innerFace ? 3 : 0);
                     if (score < best) {
                         best = score;
                         found = new Found(new Frame(origin, along, f.in()), width, true,
@@ -267,11 +330,20 @@ public final class Doorway {
         // none (or a new one asked for): cut a new one in the nearest face, at the row the inside is walkable
         Face near = null;
         double nd = Double.MAX_VALUE;
-        for (Face f : faces) {
+        boolean spotInside = spot.x() > x0 && spot.x() < x1 && spot.z() > z0 && spot.z() < z1;
+        List<Face> cuttable = new ArrayList<>(faces);
+        if (spotInside) {
+            cuttable.addAll(inner);
+        }
+        for (Face f : cuttable) {
             RsDir along = f.in().clockwise();
             double mx = f.corner().x() + along.dx() * (f.length() - 1) / 2.0;
             double mz = f.corner().z() + along.dz() * (f.length() - 1) / 2.0;
-            double d = Math.hypot(mx - spot.x(), mz - spot.z());
+            // an inner wall by its distance from the spot (its middle can be far along a long wall)
+            // ...and a room's own wall wins a tie: in a narrow room the partition and the outer wall are equally
+            // near, and a hidden room's door leads from the rest of the building, not out of it
+            double d = inner.contains(f) ? Math.abs((spot.x() - f.corner().x()) * f.in().dx()
+                    + (spot.z() - f.corner().z()) * f.in().dz()) - 1.0 : Math.hypot(mx - spot.x(), mz - spot.z());
             if (d < nd) {
                 nd = d;
                 near = f;
@@ -299,8 +371,11 @@ public final class Doorway {
                 RsPos c = at(row, along, uu);
                 RsPos c2 = at(row, along, uu + width - 1);
                 RsPos inside = c.plus(near.in().dx(), 0, near.in().dz());
+                RsPos before = c.plus(-near.in().dx(), 0, -near.in().dz());
+                boolean walkIn = !inner.contains(near) || (passable(w, before) && passable(w, before.up(1))
+                        && wall(w, before.up(-1)));
                 if (wall(w, c) && wall(w, c.up(1)) && wall(w, c2) && wall(w, c2.up(1)) && passable(w, inside)
-                        && passable(w, inside.up(1)) && wall(w, inside.up(-1))) {
+                        && passable(w, inside.up(1)) && wall(w, inside.up(-1)) && walkIn) {
                     return new Found(new Frame(c, along, near.in()), width, false, w.blockId(c), null);
                 }
             }

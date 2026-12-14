@@ -125,6 +125,12 @@ public final class BuildMechanismTool implements McpTool {
         hd.addProperty("description", "A SECRET switch: a button (or lever) set low on the nearest wall beside that "
                 + "place, where nobody would look, instead of one standing on the floor.");
         props.add("hidden", hd);
+        JsonObject os = new JsonObject();
+        os.addProperty("type", "boolean");
+        os.addProperty("description", "Keep it OUTSIDE the building, beside its door, even when what it works is "
+                + "inside (a doorbell's button). Without it, a switch for something inside a building, asked at its "
+                + "front, goes just inside the door.");
+        props.add("outside", os);
         JsonObject when = new JsonObject();
         when.addProperty("type", "object");
         when.addProperty("description", "Only for kind \"logic\": WHEN it switches on, for what a lever cannot tell "
@@ -166,7 +172,8 @@ public final class BuildMechanismTool implements McpTool {
                 + "xylophone, bass, basedrum, snare, hat, iron_xylophone, cow_bell, didgeridoo, bit, banjo, pling.");
         Schemas.prop(s, "new_opening", "boolean", "Doors: cut a NEW doorway in the building's wall nearest `at` (a "
                 + "secret passage, a hidden room) instead of using its entrance. Use a compass spot (\"<id>:west\") for "
-                + "the wall you mean.");
+                + "an outer wall; a room's spot (\"<id>:inside_2\") for the wall between that room and the rest of "
+                + "the building (a hidden room's door).");
         Schemas.prop(s, "link", "string", "How the switches reach the mechanism: \"datapack\" (the default: its "
                 + "datapack reads them and powers it, nothing to route) or \"wire\" (real redstone wire buried all "
                 + "the way, which may not find a way through a busy building).");
@@ -220,6 +227,7 @@ public final class BuildMechanismTool implements McpTool {
             }
             boolean tog = e.getAsJsonObject().has("toggle") && e.getAsJsonObject().get("toggle").getAsBoolean();
             boolean hid = e.getAsJsonObject().has("hidden") && e.getAsJsonObject().get("hidden").getAsBoolean();
+            boolean outs = e.getAsJsonObject().has("outside") && e.getAsJsonObject().get("outside").getAsBoolean();
             if (tog && k.equals("lever")) {
                 tog = false;                  // a lever already stays where it is put
             }
@@ -236,7 +244,7 @@ public final class BuildMechanismTool implements McpTool {
                 }
                 whenJson = w.toString();
             }
-            asked.add(new String[] {k, a, tog ? "toggle" : "", hid ? "hidden" : "", whenJson});
+            asked.add(new String[] {k, a, tog ? "toggle" : "", hid ? "hidden" : "", whenJson, outs ? "outside" : ""});
         }
         String material = str(args, "material");
         String onArg = str(args, "on").toLowerCase(Locale.ROOT);
@@ -708,7 +716,9 @@ public final class BuildMechanismTool implements McpTool {
         for (String[] c : asked) {
             // a switch for something IN or ON a building (lights, cannons, bells), asked at that building's front door,
             // goes inside it: the front is the way in, and a switch there was measured on the grass beside a ship's hull
-            if (!isDoor && !c[0].equals("logic") && place.buildId() != null && c[1].equals(place.buildId() + ":front")) {
+            boolean keepOutside = c.length > 5 && "outside".equals(c[5]);
+            if (!isDoor && !keepOutside && !c[0].equals("logic") && place.buildId() != null
+                    && c[1].equals(place.buildId() + ":front")) {
                 c = c.clone();
                 c[1] = place.buildId() + ":inside";
             }
