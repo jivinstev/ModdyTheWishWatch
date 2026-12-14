@@ -470,6 +470,18 @@ public final class RubricGrader {
         boolean f2 = false, f4 = true;
         String onIs = spec.has("onIs") ? spec.get("onIs").getAsString() : "on";
         if (f1) {
+            // a rule of the time of day is at REST at the other time: judge the rest and the switches there (measured,
+            // t018: a shop door "open by day" read as resting open, and its night button as moving nothing, in a
+            // grading boot that happened to be day)
+            String timeRule = rules.stream().map(rj -> rj.getAsJsonObject("rule").get("kind").getAsString())
+                    .filter(k -> k.equals("day") || k.equals("night")).findFirst().orElse(null);
+            if (timeRule != null) {
+                AgentBridge.onServer(() -> {
+                    level.setDayTime(timeRule.equals("day") ? 18000 : 1000);
+                    return null;
+                }, 10_000L);
+                waitTicks(server, 40);
+            }
             List<Expect> expects = new ArrayList<>();
             Map<BlockPos, String> rest = AgentBridge.onServer(() -> {
                 Map<BlockPos, String> r = new HashMap<>();
