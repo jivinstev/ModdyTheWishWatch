@@ -148,8 +148,10 @@ public class RewishGameTest {
                         return;
                     }
                     var said = MockPlayerNetwork.chat(p).subList(mark, MockPlayerNetwork.chat(p).size());
-                    if (said.stream().noneMatch(l -> l.contains(Rewish.cantChange("Tumble")))) {
-                        wrong.set("he was not told the Builder can't change Tumble that way: " + said);
+                    if (said.stream().noneMatch(l -> l.contains("trying to change your Tumble")
+                            && l.contains("top hat") && l.contains("can't make that change"))) {
+                        wrong.set("he was not told what it thought he meant (Tumble, \"top hat\") and that it can't: "
+                                + said);
                         return;
                     }
                     if (!ApprenticeGameTest.loggedSince(logAt, "rewish", "text", "make Tumble wear a top hat")) {
@@ -167,7 +169,7 @@ public class RewishGameTest {
                     int mark2 = MockPlayerNetwork.chat(p).size();
                     if (!Rewish.tryAnswer(p, "make Tumble bigger", WishSource.TYPED, WishRoute.Hint.AUTO)
                             || MockPlayerNetwork.chat(p).subList(mark2, MockPlayerNetwork.chat(p).size()).stream()
-                            .noneMatch(l -> l.contains(Rewish.CHANGE_IT_HERE))) {
+                            .noneMatch(l -> l.contains("your Tumble bigger") && l.contains("Browse Moddy's Parts"))) {
                         wrong.set("with re-wishes off, a Builder-able change was not pointed at the Builder");
                         return;
                     }

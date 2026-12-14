@@ -43,13 +43,6 @@ public final class Rewish {
     /** The knob that turns instant re-wishes off for a server. */
     public static final String KNOB = "wish.rewish";
 
-    /** What a Crafter hears when his words change one of his things in a way the Builder cannot (he has no Magician). */
-    public static final String CANT = "The Builder can't change that, so here's what I can make new from your words!";
-
-    /** What a Crafter hears when the Builder CAN make his change but instant re-wishes are off on this world. */
-    public static final String CHANGE_IT_HERE = "Open your wish watch, press ✦ Browse Moddy's Parts, and make it again "
-            + "with the change you want!";
-
     private static final Map<BuilderAllowlist, RewishReader> READERS = new ConcurrentHashMap<>();
 
     /** Is it on for this server? On by default since SURE was graded right 60 of 60 times (2026-11-16). */
@@ -206,31 +199,35 @@ public final class Rewish {
                 // wishes, while with three or more unread it is near even (19 against 12), and the line would be wrong.
                 // Or when they START as a change of it ("make Tumble wear a top hat"): 147 changes told against the same
                 // 4 new wishes.
+                // Either way he is told what the reader thought: which thing, and that it read no change it can make
+                // (his words quoted when short), or that it was not sure, so a page of new things never opens unexplained.
+                String thing = thingOf(mine, a.label());
                 String name = nameOf(mine, a.label());
-                if (a.unread().size() <= SAY_CANT_UNREAD || RewishReader.startsAsChange(text, name)) {
-                    WishFeedback.rewishTold(p, cantChange(name));
-                }
-                outcome = "crafter-new";
+                boolean change = a.unread().size() <= SAY_CANT_UNREAD || RewishReader.startsAsChange(text, name);
+                WishFeedback.rewishTold(p, change ? com.moddingfromamod.wishbuilder.RewishSay.cant(thing, a.unread())
+                        : com.moddingfromamod.wishbuilder.RewishSay.unsure(thing));
+                outcome = change ? "crafter-new" : "crafter-unsure";
             } else {
-                // A change the Builder CAN make, with instant changes off here: where to make it, and his words kept
-                // in his next wish box.
-                WishFeedback.rewishTold(p, CHANGE_IT_HERE);
+                // A change the Builder CAN make, with instant changes off here: the change it read, where to make it,
+                // and his words kept in his next wish box.
+                WishFeedback.rewishTold(p, com.moddingfromamod.wishbuilder.RewishSay.changeHere(thingOf(mine, a.label()),
+                        a.ops()));
                 NextWish.keepWords(p.getUUID(), text);
                 outcome = "crafter-told";
             }
         }
         com.moddingfromamod.agent.ActionLog.rewish(p.getUUID().toString(), text, a.intent().name(), a.band().name(),
                 a.verb(), a.ops().stream().map(BuilderEdit.Op::slot).toList(), outcome, a.label(), a.unread());
-        return !outcome.equals("passed") && !outcome.equals("crafter-new");
+        return !outcome.equals("passed") && !outcome.equals("crafter-new") && !outcome.equals("crafter-unsure");
     }
 
-    /** The most words a change may leave unread and still be said to be one ({@link #cantChange}). */
+    /** The most words a change may leave unread and still be said to be one ({@link com.moddingfromamod.wishbuilder.RewishSay#cant}). */
     static final int SAY_CANT_UNREAD = 2;
 
-    /** What he hears when his words read like a change to one of his things that the Builder cannot make. */
-    static String cantChange(String name) {
-        return name == null || name.isBlank() ? CANT
-                : "I can't change your " + name + " like that, so here's what I can make new from your words!";
+    /** How the lines name the thing {@code label} means: "your Tumble", "your creature", or "your last wish". */
+    static String thingOf(List<Mine> mine, String label) {
+        Mine m = mine.stream().filter(x -> x.id().equals(label)).findFirst().orElse(null);
+        return com.moddingfromamod.wishbuilder.RewishSay.thing(m == null ? null : m.name(), m == null ? null : m.kind());
     }
 
     /** The name of the thing {@code label} means, or null (a starter, or gone). */
