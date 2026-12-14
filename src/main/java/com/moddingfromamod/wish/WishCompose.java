@@ -344,9 +344,9 @@ public final class WishCompose {
             LOGGER.info("wish box closed empty by {}", player.getGameProfile().getName());
             return 0;
         }
-        // A Crafter's words are never written down (docs/OPEN_DOOR_PLAN.md §7.3): only that he wished.
-        LOGGER.info("wish box submitted by {}: {}", player.getGameProfile().getName(),
-                CrafterService.isCrafter(player) ? "(a Crafter's words are not kept)" : typed);
+        // Everyone's words are logged, a Crafter's too: they stay on this machine, and they are how the Apprentice
+        // is tuned from real play.
+        LOGGER.info("wish box submitted by {}: {}", player.getGameProfile().getName(), typed);
         // TYPED, exactly as the anvil and the mod screen's free-text box recorded it: the affordance
         // changed, what the wish IS did not.
         WishService.Outcome out = WishService.submit(player, typed, WishSource.TYPED);
