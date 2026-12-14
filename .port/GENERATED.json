@@ -1,1 +1,1 @@
-{"generated": [{"paths": ["corpus/apprentice/content-index.json"], "gradle": ["refreshContentIndex"]}]}
+{"generated": [{"paths": ["corpus/apprentice/content-index.json"], "gradle": ["refreshContentIndex"]}, {"paths": ["src/main/resources/precompiled/manifest.json", "src/main/resources/precompiled/ready-mades.json.gz"], "gradle": ["precompileReadyMadesStore"], "merge": "parent"}]}
