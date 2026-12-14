@@ -1138,7 +1138,7 @@
       "severity": "S1",
       "source": "review",
       "status": {
-        "1.21.10": "open"
+        "1.21.10": "fixed@f443808fecab19127a1874ae505bb40de08631a4"
       },
       "title": "The version branches' precompiled ready-made store (src/main/resources/precompiled/manifest.json, ready-mades.json.gz) is not declared in .port/GENERATED.json, so a cascade never regenerates it: every version above the head keeps its old store (164 entries) while the head's templates now give 166, and PrecompiledFingerprintTest fails Gate A until a fixer runs tools/precompile-ready-mades.sh on that version"
     }
