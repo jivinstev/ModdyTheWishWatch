@@ -560,7 +560,7 @@ itself implements `com.moddingfromamod.world.WorldModule`.
   packs in the world's data configuration, a marker in its saved data; asked per world, so one game can hold a level's
   world and a plain one); then the first whose `impliedWhenUnnamed()` is true. An id nobody registered is logged as unknown and the
   world runs with none. Two types with the same `id()`: the first registered wins.
-- **The module's methods** (`start`, `stop`, `onLogin`, `onLogout`, `onTick`, `keepTicking`, `helpLines`, `fallbackRules`, `charge`, `makes`) are all
+- **The module's methods** (`start`, `stop`, `beforeFirstPosition`, `onLogin`, `onLogout`, `onTick`, `keepTicking`, `helpLines`, `fallbackRules`, `charge`, `makes`) are all
   called on the server thread, by one set of handlers in the core, so a module is a plain object a GameTest can
   drive. `start` returns the world's `Bases` (where each player's home is) or `null`; `helpLines(player)` adds
   lines after 💡 Help & links and after the line that says Moddy saved him from a respawn loop.
@@ -569,6 +569,10 @@ itself implements `com.moddingfromamod.world.WorldModule`.
   makes and kept loaded while it runs; `rest(owner, now)` retires one orphaned base for an operator. A world that does
   not override them keeps no service bases (the monitoring player wishes from spawn) and refuses a rest. This is how
   a dedicated server reaches a level's bases without naming the level's own classes.
+- **`beforeFirstPosition(player)`** (default: nothing): a player is joining and his client has not been told where he
+  is yet; move him within his level with `player.snapTo(...)` so he loads one place once (an island world puts a new
+  child on his island here, not at the spawn). He has no connection and is in no level yet: send nothing, load no
+  chunk. A module that throws is logged and the join goes on.
 - **`keepTicking()`** (default `null`): why an EMPTY dedicated server must keep ticking right now. Vanilla stops
   ticking a server nobody has been on for `pause-when-empty-seconds`, and `onTick` with it; return a reason while
   your module has work that must run with nobody on, and `null` again as soon as it is done, so the server rests.
