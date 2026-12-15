@@ -387,8 +387,21 @@ public final class AgentSession {
      *
      * @param kind watch | anvil | key
      */
-    public static void intent(java.util.UUID player, String kind) {
+    public static void intent(net.minecraft.server.level.ServerPlayer player, String kind) {
+        boolean magician = com.moddingfromamod.marshal.IdlePolicy.wakesThePool(
+                com.moddingfromamod.wish.CrafterService.role(player));
+        intent(player.getUUID(), kind, magician);
+    }
+
+    /**
+     * {@link #intent(net.minecraft.server.level.ServerPlayer, String)} with the player's role already read:
+     * the signal is always noted, and the pool is woken only for a Magician ({@code IdlePolicy.wakesThePool}).
+     */
+    public static void intent(java.util.UUID player, String kind, boolean wakesThePool) {
         com.moddingfromamod.marshal.WishIntent.global().note(player, kind, System.currentTimeMillis());
+        if (!wakesThePool) {
+            return;
+        }
         wake(switch (kind) {
             case "anvil" -> "the Wish-now anvil";
             case "key" -> "typing a wish";

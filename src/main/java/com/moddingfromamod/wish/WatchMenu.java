@@ -113,7 +113,7 @@ public final class WatchMenu extends ChestMenu {
         // right-click, a modded client's, and a bare `/wish`. If the pool was stopped during a
         // quiet spell, the ~10-13 s boot now runs while he reads the panel or types. Lock-free
         // and off the server thread; a no-op when the pool is up.
-        com.moddingfromamod.agent.AgentSession.intent(player.getUUID(), "watch");
+        com.moddingfromamod.agent.AgentSession.intent(player, "watch");   // a Magician's only
         WatchPanel.Layout plan = planFor(player);
         SimpleContainer container = new SimpleContainer(WatchPanel.SIZE);
         fill(container, plan);
