@@ -49,20 +49,27 @@ public class CrafterJoinPoolGameTest {
             PlayerSeams.clear(crafterId);
         });
 
-        ServerPlayer crafter = MockPlayerNetwork.inLevel(helper, "crafterjoin", crafterId);
-        MockPlayerNetwork.afterTest(helper, () -> MockPlayerNetwork.remove(crafter));
-        // the wake runs on its own thread: give a wrong one time to land before judging
-        helper.runAfterDelay(40, () -> {
-            helper.assertTrue(starts.get() == 0 && !AgentSession.waking(), Component.literal(
-                    "a Wish Crafter's join started the wish pool (" + starts.get() + " start(s)): his wishes never "
-                    + "reach a worker, and a parked worker polls the model until the idle reap"));
-            ServerPlayer magician = MockPlayerNetwork.inLevel(helper, "magicianjoin", UUID.randomUUID());
-            MockPlayerNetwork.afterTest(helper, () -> MockPlayerNetwork.remove(magician));
-            helper.succeedWhen(() -> {
-                helper.assertTrue(starts.get() == 1, Component.literal("a Magician's join did not start the pool ("
-                        + starts.get() + " starts)"));
-                helper.assertFalse(AgentSession.waking(), Component.literal("still starting"));
-            });
-        });
+        // a wake still running from a neighbour (its fake can sleep) would swallow ours: start clear of it
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertFalse(AgentSession.waking(), Component.literal("a wake still running")))
+                .thenExecute(() -> {
+                    ServerPlayer crafter = MockPlayerNetwork.inLevel(helper, "crafterjoin", crafterId);
+                    MockPlayerNetwork.afterTest(helper, () -> MockPlayerNetwork.remove(crafter));
+                })
+                // the wake runs on its own thread: give a wrong one time to land before judging
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    helper.assertTrue(starts.get() == 0, Component.literal(
+                            "a Wish Crafter's join started the wish pool (" + starts.get() + " start(s)): his wishes "
+                            + "never reach a worker, and a parked worker polls the model until the idle reap"));
+                    ServerPlayer magician = MockPlayerNetwork.inLevel(helper, "magicianjoin", UUID.randomUUID());
+                    MockPlayerNetwork.afterTest(helper, () -> MockPlayerNetwork.remove(magician));
+                })
+                .thenWaitUntil(() -> {
+                    helper.assertTrue(starts.get() == 1, Component.literal("a Magician's join did not start the pool ("
+                            + starts.get() + " starts)"));
+                    helper.assertFalse(AgentSession.waking(), Component.literal("still starting"));
+                })
+                .thenSucceed();
     }
 }
