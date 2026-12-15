@@ -257,6 +257,20 @@ public final class IdlePolicy {
     }
 
     /**
+     * <b>May this player's join or watch start the wish pool?</b> Only a Magician's.
+     *
+     * <p>A Wish Crafter's wishes are the Apprentice's and the Builder's: they never reach a worker. A worker
+     * started for him is never used, and a parked worker is not free: it takes a model turn each time its
+     * {@code await_wish} wait ends empty, until the idle reap stops the pool. On a world with an open
+     * Crafters door that was most of what the pool cost: every Crafter visit kept a worker polling for its
+     * whole idle grace. A wish that does reach the queue still wakes the pool ({@code WishQueue}), whoever
+     * made it. On a world whose door is shut every player is a Magician, so nothing changes there. Pure.
+     */
+    public static boolean wakesThePool(com.moddingfromamod.wish.Crafters.Role role) {
+        return role == com.moddingfromamod.wish.Crafters.Role.MAGICIAN;
+    }
+
+    /**
      * Should a child whose wish was just submitted be told Moddy is waking up?
      *
      * <p>Only when the wish will really wait for a boot: the pool is not running, or it launched

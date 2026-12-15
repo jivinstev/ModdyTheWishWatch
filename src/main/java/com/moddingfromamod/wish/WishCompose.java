@@ -154,7 +154,7 @@ public final class WishCompose {
                                     List<com.moddingfromamod.ui.WishBoxDialog.Button> buttons, boolean clearable) {
         // INTENT: the wish box is the clearest sign yet that a wish is coming —
         // start the pool now if it was stopped, so its boot overlaps the typing.
-        com.moddingfromamod.agent.AgentSession.intent(player.getUUID(), "wishbox");
+        com.moddingfromamod.agent.AgentSession.intent(player, "wishbox");   // a Magician's only
         player.closeContainer();
         LOGGER.info("wish box opened for {}", player.getGameProfile().getName());
         OPENED.merge(player.getUUID(), 1, Integer::sum);
