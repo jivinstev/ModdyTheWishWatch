@@ -228,6 +228,7 @@ public final class McpProtocol {
             return handlePostBound(headers, body, nowMs);
         } finally {
             AgentContext.unbindWorkerName();
+            AgentContext.unbindAwaitHold();
         }
     }
 
@@ -340,6 +341,8 @@ public final class McpProtocol {
         // …and stamped on every record this request writes, so a model turn in that
         // worker's transcript can be charged to the wish it held. See AgentContext.workerName.
         AgentContext.bindWorkerName(worker);
+        // …and how long its harness can hold a call (AwaitHold): a Muse Code worker parks far longer.
+        AgentContext.bindAwaitHold(headers.get(AwaitHold.HEADER));
 
         // THE NO-PROGRESS WATCHDOG'S EVIDENCE: every tool call on the session holding a
         // wish stamps that wish's run, start and end — here, around the whole dispatch, so every

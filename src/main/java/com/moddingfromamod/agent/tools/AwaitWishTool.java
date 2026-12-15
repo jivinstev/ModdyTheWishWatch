@@ -102,10 +102,10 @@ public final class AwaitWishTool implements McpTool {
      * <p>⚠ Each parked worker holds one HTTP thread for this whole duration — see
      * {@code McpHttpServer.HTTP_THREADS}. That constraint gets tighter the longer this is.
      */
-    private static final long DEFAULT_TIMEOUT_MS = 110_000L;
+    private static final long DEFAULT_TIMEOUT_MS = com.moddingfromamod.agent.AwaitHold.DEFAULT_MS;   // a Muse Code worker: AwaitHold
 
     /** Also under the 121 s backgrounding wall — an agent asking for more would fall off it. */
-    private static final long MAX_TIMEOUT_MS = 115_000L;
+    private static final long MAX_TIMEOUT_MS = com.moddingfromamod.agent.AwaitHold.DEFAULT_MAX_MS;
 
     /** Extra wishes reported alongside the one that woke us, so a backlog isn't invisible. */
     private static final int BACKLOG_LIMIT = 5;
@@ -149,20 +149,28 @@ public final class AwaitWishTool implements McpTool {
     @Override
     public JsonObject inputSchema() {
         return Schemas.prop(Schemas.object(), "timeoutSeconds", "integer",
-                "How long to wait before giving up and letting you loop, default 110. Leave it alone: every extra loop costs a full turn, and above ~115 the call is moved to the background and you stop listening.");
+                "Leave it out: the game picks the longest wait your connection can hold. Every extra loop costs a full turn, and above ~115 seconds the call is moved to the background and you stop listening.");
+    }
+
+    /**
+     * How long this call holds: the worker's declared hold if its config set one ({@code AwaitHold}: a Muse Code worker,
+     * 19 minutes), else the call's {@code timeoutSeconds} within the 110 s rule.
+     */
+    static long holdFor(JsonObject args, long declaredMs) {
+        Long requested = null;
+        if (args != null && args.has("timeoutSeconds")) {
+            try {
+                requested = args.get("timeoutSeconds").getAsLong();
+            } catch (RuntimeException ignored) {
+                requested = null;
+            }
+        }
+        return com.moddingfromamod.agent.AwaitHold.holdMs(declaredMs, requested);
     }
 
     @Override
     public ToolResult call(JsonObject args) {
-        long timeout = DEFAULT_TIMEOUT_MS;
-        if (args != null && args.has("timeoutSeconds")) {
-            try {
-                timeout = Math.max(1_000L,
-                        Math.min(MAX_TIMEOUT_MS, args.get("timeoutSeconds").getAsLong() * 1000L));
-            } catch (RuntimeException ignored) {
-                timeout = DEFAULT_TIMEOUT_MS;
-            }
-        }
+        long timeout = holdFor(args, com.moddingfromamod.agent.AgentContext.awaitHoldMs());
 
         // ── STEP 0 — REFUSE IF THIS WORKER IS STILL HOLDING A WISH.
         //
