@@ -42,7 +42,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class BuildMechanismTool implements McpTool {
 
     static final List<String> MECHANISMS = List.of("piston_door", "iron_door", "lamps", "gate", "dispensers",
-            "droppers", "note_blocks", "trap_floor");
+            "droppers", "note_blocks", "trap_floor", "hidden_stairs");
     static final List<String> INSTRUMENTS = List.of("harp", "bell", "flute", "chime", "guitar", "xylophone", "bass",
             "basedrum", "snare", "hat", "iron_xylophone", "cow_bell", "didgeridoo", "bit", "banjo", "pling");
     static final List<String> CONTROL_KINDS = List.of("lever", "button", "pressure_plate", "logic");
@@ -83,6 +83,9 @@ public final class BuildMechanismTool implements McpTool {
                 + "or the ground at `at`, over a pit dug under it with `under` at the bottom (drop, water or lava); a "
                 + "switch or a plate drops the floor away (a pressure plate beside it: whoever steps on it falls in "
                 + "as he walks on). "
+                + "hidden_stairs: a secret hatch of 2 iron trapdoors in the floor at `at` (\"<house>:inside\": just "
+                + "inside the door, running into the room), over stairs down to a small room it digs underneath; a "
+                + "switch opens it, and a button in the room opens it from below. "
                 + "Remove one with remove_mechanism.";
     }
 
@@ -531,6 +534,7 @@ public final class BuildMechanismTool implements McpTool {
         boolean shutAtRest = false;
         RsPos centre;
         List<RsPos> trapSwitches = null;      // a trap floor's switch spots, on the way in
+        List<RsPos> stairsBelow = null;       // hidden stairs: where the button in the room below goes
         java.util.Set<RsPos> trapHatch = java.util.Set.of();
         String wall = door == null ? null : door.wallBlock();
         switch (spec.mechanism()) {
@@ -619,6 +623,38 @@ public final class BuildMechanismTool implements McpTool {
                 trapHatch = new java.util.HashSet<>(tp.hatch());
                 summary = "a trap floor of " + tp.hatch().size() + " iron trapdoor(s) at " + where(ground)
                         + " over a pit with " + bottom + " at the bottom";
+                centre = ground;
+            }
+            case "hidden_stairs" -> {
+                com.moddingfromamod.redstone.HiddenStairs.Plan hp = com.moddingfromamod.redstone.HiddenStairs.plan(
+                        view, ground, in, "minecraft:stone_brick_stairs");
+                if (!hp.ok()) {
+                    return Built.fail(ToolResult.error("No hidden stairs could go at " + spec.at() + ": " + hp.why()
+                            + ". Try another spot (they need about 7 blocks of floor ahead, over plain ground)."));
+                }
+                DeviceModule.Result r = devicePlanner(spec.linked()).plan(view, "hidden stairs", hp.devices(), true,
+                        keep(level, view, hp.devices()), new ArrayList<>(List.of("hidden stairs: switched on (or "
+                                + "pressed) the hatch opens over the stairs down")));
+                if (!r.ok()) {
+                    return Built.fail(ToolResult.error("The hidden stairs could not be wired: " + r.why()
+                            + ". Try another spot."));
+                }
+                List<com.moddingfromamod.redstone.RsCell> cells = new ArrayList<>(r.module().cells());
+                cells.addAll(com.moddingfromamod.redstone.TrapFloor.freeWalls(hp.walls(), r.module().cells()));
+                Module m0 = r.module();
+                module = new Module(m0.kind(), cells, m0.expects(), m0.ports(), m0.channelY(), m0.notes(), m0.driven());
+                RsDir across = in.clockwise();
+                trapSwitches = new ArrayList<>();
+                for (int[] rc : new int[][] {{0, 2}, {1, -2}, {-1, 1}, {-1, -1}, {-2, 0}}) {
+                    trapSwitches.add(ground.plus(in.dx() * rc[0] + across.dx() * rc[1], 0,
+                            in.dz() * rc[0] + across.dz() * rc[1]));
+                }
+                trapHatch = new java.util.HashSet<>(hp.hatch());
+                stairsBelow = hp.below();
+                summary = "hidden stairs: a hatch of 2 iron trapdoors in the floor at " + where(ground)
+                        + " over " + com.moddingfromamod.redstone.HiddenStairs.STEPS + " steps down to a "
+                        + "room under it (3 by 3) at " + where(hp.room()) + ", with a button in the room to open it "
+                        + "from below";
                 centre = ground;
             }
             default -> {
@@ -765,6 +801,12 @@ public final class BuildMechanismTool implements McpTool {
                         : "a button inside beside the door, so nobody is shut in";
             }
         }
+        // hidden stairs shut at rest: a button in the room below always, so nobody is shut in down there
+        if (stairsBelow != null) {
+            asked = new ArrayList<>(asked);
+            asked.add(new String[] {"button", spec.at(), "", "", "", "below"});
+            addedInside = "a button in the room at the bottom, so nobody is shut in down there";
+        }
         // controls: each resolved, then the first spot the planner can wire
         Set<RsPos> foreign = new java.util.HashSet<>(view.foreignRedstone(centre.plus(-24, -10, -24),
                 centre.plus(24, 10, 24)));
@@ -806,7 +848,8 @@ public final class BuildMechanismTool implements McpTool {
                     : door != null && ControlSpots.nearDoor(door.frame(), door.width(), spot)
                     ? ControlSpots.atDoor(door.frame(), door.width(), c[0], ControlSpots.side(door.frame(), spot))
                     : ControlSpots.around(spot.up(-1));
-            if (trapSwitches != null && !c[0].equals("logic")) {
+            boolean below = c.length > 5 && "below".equals(c[5]);
+            if (trapSwitches != null && !c[0].equals("logic") && !below) {
                 // a trap's switch asked at the trap goes on the way in to it; never on the hatch itself
                 List<RsPos> t = new ArrayList<>(c[1].equals(spec.at()) ? trapSwitches : List.of());
                 t.addAll(tries);
@@ -852,7 +895,15 @@ public final class BuildMechanismTool implements McpTool {
             List<MechanismPlanner.ControlAsk> options = new ArrayList<>();
             // a switch asked for at a building stays on it (measured: a ship's button put on the grass beside the hull)
             int[] cbox = cp.buildId() == null ? null : PlaceFinder.buildingBox(cp.buildId());
-            boolean onBuilding = cbox != null && com.moddingfromamod.redstone.SwitchPlaces.inBox(spot, cbox);
+            boolean onBuilding = !below && cbox != null && com.moddingfromamod.redstone.SwitchPlaces.inBox(spot, cbox);
+            if (below) {
+                // the room the stairs dig is not there yet, so the usual search (which reads the world as it is)
+                // cannot see its floor: the spots the stairs give, as they will be
+                tries = List.of();
+                for (RsPos g : stairsBelow) {
+                    options.add(new MechanismPlanner.ControlAsk(c[0], g, null, false));
+                }
+            }
             // indoors a lever or button goes on a wall at hand height, as a light switch does (measured: a floor
             // lever in the middle of a room read as odd)
             if (!hidden && spec.linked() && onBuilding && !c[0].equals("pressure_plate")) {
@@ -918,7 +969,7 @@ public final class BuildMechanismTool implements McpTool {
             }
             com.moddingfromamod.builder.WalkThrough walk2 = onBuilding ? walker(level, cbox) : null;
             boolean reachable = walk2 != null && reachesAny(walk2, cbox);
-            if (ok == null && !hidden) {
+            if (ok == null && !hidden && !below) {
                 // every usual spot blocked (another mechanism's wiring is there, say): further out, up to 6 blocks
                 outer:
                 for (int r = 2; r <= 6; r++) {

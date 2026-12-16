@@ -213,7 +213,10 @@ public final class MechanismPlanner {
                 return MechanismPlan.refused(module.kind(), "the " + ask.kind() + " at " + c.use() + " would power "
                         + touches + " directly");
             }
-            if (world.kind(c.use()) != WorldView.Kind.AIR || cells.containsKey(c.use())) {
+            // a cell the mechanism itself digs out (a room under hidden stairs) is free for a switch: it is air once built
+            RsCell own = cells.get(c.use());
+            boolean dug = own != null && own.role() == RsCell.Role.CLEAR;
+            if (!dug && (world.kind(c.use()) != WorldView.Kind.AIR || own != null)) {
                 return MechanismPlan.refused(module.kind(), "the place for the " + ask.kind() + " at " + c.use()
                         + " is taken by " + (cells.containsKey(c.use()) ? "the mechanism itself"
                         : world.blockId(c.use())));

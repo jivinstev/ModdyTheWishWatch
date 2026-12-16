@@ -347,6 +347,50 @@ public class RedstoneRegressionGameTest {
         });
     }
 
+    /**
+     * Hidden stairs in a house (t078, t089): a hatch in the floor just inside the door, stairs down to a room dug under
+     * the house, a switch up top and a button in the room, so nobody is shut in down there.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress7", timeoutTicks = 6000)
+    public static void hiddenStairsGoDownToARoomWithAButtonAtTheBottom(GameTestHelper helper) {
+        String id = "gt_rs_stairs_house";
+        BlockPos anchor = site(helper, 360, HOUSE.replace("ID", id));
+        drive(helper, id, "gt-rs-stairs-house", () -> {
+            ToolResult d = mech("{\"mechanism\":\"hidden_stairs\",\"at\":\"" + id + ":inside\",\"controls\":"
+                    + "[{\"kind\":\"lever\",\"at\":\"" + id + ":inside\"}]}");
+            if (d.isError()) {
+                return "the stairs were not built: " + d.text();
+            }
+            ServerLevel level = helper.getLevel();
+            String mid = near(level, anchor.offset(6, 0, 3));
+            MechanismStore.Entry e = MechanismStore.all(level).stream().filter(x -> x.id().equals(mid)).findFirst()
+                    .orElse(null);
+            if (e == null) {
+                return "no mechanism in the house: " + d.text();
+            }
+            int doors = 0;
+            int steps = 0;
+            for (MechanismWorld.Placed pl : e.journal()) {
+                var st = level.getBlockState(pl.pos());
+                if (st.is(Blocks.IRON_TRAPDOOR)) {
+                    doors++;
+                    if (st.getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)) {
+                        return "the hatch is open at rest at " + pl.pos();
+                    }
+                }
+                if (st.is(Blocks.STONE_BRICK_STAIRS)) {
+                    steps++;
+                }
+            }
+            if (doors != 2 || steps != 4) {
+                return "a hatch of 2 and 4 steps, got " + doors + " and " + steps + ": " + d.text();
+            }
+            boolean up = e.controls().stream().anyMatch(c -> c.getY() >= anchor.getY());
+            boolean down = e.controls().stream().anyMatch(c -> c.getY() < anchor.getY() - 2);
+            return up && down ? "" : "a switch up top and a button in the room, got " + e.controls() + ": " + d.text();
+        });
+    }
+
     /** The id of the mechanism whose journal comes nearest {@code p} (one test's own, in a shared world). */
     static String near(ServerLevel level, BlockPos p) {
         String best = null;
