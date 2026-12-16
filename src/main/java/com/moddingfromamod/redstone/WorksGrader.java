@@ -107,6 +107,16 @@ final class WorksGrader {
                 }
             }
             if (by == null) {
+                String r = near(server, level, area, kinds, wanted);
+                if (r != null) {
+                    tried.add("near: " + r);
+                    if (r.startsWith("works")) {
+                        by = "near";
+                        evidence = r;
+                    }
+                }
+            }
+            if (by == null) {
                 String r = rules(server, level, area, kinds, wanted);
                 if (r != null) {
                     tried.add("rule: " + r);
@@ -282,6 +292,66 @@ final class WorksGrader {
             backAll += back;
         }
         return verdictOf("pressing each switch" + each, wanted, all, backAll);
+    }
+
+    // ── near: the mob he named comes up ────────────────────────────────────────────────────────
+
+    /**
+     * Each "mob near" rule a mechanism carries gets its mob, standing still at the sensor: the outputs must change, and
+     * change back when it has gone (an alarm's after its reset is pressed, as he would). Null when there is none.
+     */
+    static String near(MinecraftServer server, ServerLevel level, Area area, Set<String> kinds,
+                       List<Map.Entry<String, Integer>> wanted) {
+        record Rule(JsonObject rule, BlockPos sensor, BlockPos reset) {
+        }
+        List<Rule> rs = AgentBridge.onServer(() -> {
+            List<Rule> out = new ArrayList<>();
+            for (MechanismStore.Entry e : MechanismStore.all(level)) {
+                BlockPos reset = MechanismDrive.ALARM.equals(e.kind()) && !e.controls().isEmpty()
+                        ? e.controls().get(e.controls().size() - 1) : null;
+                for (JsonElement l : e.logic()) {
+                    JsonObject o = l.getAsJsonObject();
+                    JsonObject r = o.getAsJsonObject("rule");
+                    if (r != null && r.has("kind") && r.get("kind").getAsString().equals("mob_near") && o.has("sensor")) {
+                        out.add(new Rule(r, MechanismLogic.pos(o.get("sensor")), reset));
+                    }
+                }
+            }
+            return out;
+        }, 10_000L);
+        if (rs.isEmpty()) {
+            return null;
+        }
+        Map<BlockPos, String> all = new LinkedHashMap<>();
+        int backAll = 0;
+        for (Rule r : rs) {
+            Map<BlockPos, CauseEffect.Cell> rest = read(server, level, area);
+            AgentBridge.onServer(() -> RubricGrader.nearMob(level, r.rule(), r.sensor()), 10_000L);
+            Map<BlockPos, String> ch = Map.of();
+            for (int t = 0; t < 80; t += 4) {
+                RubricGrader.waitTicks(server, 4);
+                Map<BlockPos, String> now = changes(kinds, rest, read(server, level, area));
+                if (now.size() > ch.size()) {
+                    ch = now;
+                }
+            }
+            AgentBridge.onServer(() -> {
+                level.getEntities().getAll().forEach(e -> {
+                    if (e.getTags().contains(RubricGrader.GRADER_MOB)) {
+                        e.discard();
+                    }
+                });
+                return null;
+            }, 10_000L);
+            RubricGrader.waitTicks(server, 40);
+            if (r.reset() != null) {
+                RubricGrader.pressReset(server, level, r.reset());
+            }
+            RubricGrader.waitTicks(server, 60);
+            all.putAll(ch);
+            backAll += restored(ch, rest, read(server, level, area));
+        }
+        return verdictOf("a mob it waits for coming up to it, then going", wanted, all, backAll);
     }
 
     // ── rule: the clock ────────────────────────────────────────────────────────────────────────

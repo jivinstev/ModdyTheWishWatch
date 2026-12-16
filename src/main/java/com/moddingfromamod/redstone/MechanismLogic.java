@@ -92,6 +92,13 @@ public final class MechanismLogic {
                     }
                 } else if (!le.getTags().contains(MechanismWorld.PROOF_TAG)) {
                     mobs.add(BuiltInRegistries.ENTITY_TYPE.getKey(le.getType()).toString());
+                    // a wished creature rides a vanilla carrier: it is known by its tag, never by its type
+                    for (String t : le.getTags()) {
+                        if (t.startsWith(com.moddingfromamod.entity.WishMobTags.PREFIX)) {
+                            mobs.add(t);
+                            mobs.add(t.substring(com.moddingfromamod.entity.WishMobTags.PREFIX.length()));
+                        }
+                    }
                 }
             }
         }

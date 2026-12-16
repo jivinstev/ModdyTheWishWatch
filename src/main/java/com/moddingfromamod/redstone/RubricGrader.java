@@ -314,6 +314,16 @@ public final class RubricGrader {
             for (MechanismStore.Entry e : MechanismStore.all(level)) {
                 for (JsonElement l : e.logic()) {
                     JsonObject o = l.getAsJsonObject();
+                    if (MechanismDrive.ALARM.equals(e.kind()) && !e.controls().isEmpty()) {
+                        // an alarm stays on when its trigger goes: its reset (the last control) brings it back
+                        o = o.deepCopy();
+                        BlockPos rp = e.controls().get(e.controls().size() - 1);
+                        JsonArray ra = new JsonArray();
+                        ra.add(rp.getX());
+                        ra.add(rp.getY());
+                        ra.add(rp.getZ());
+                        o.add("reset", ra);
+                    }
                     rules.add(o);
                     if (o.has("buttons")) {
                         o.getAsJsonArray("buttons").forEach(b -> logicParts.add(MechanismLogic.pos(b)));
@@ -854,6 +864,70 @@ public final class RubricGrader {
         return List.of(kind.split("\\|"));
     }
 
+    static final String GRADER_MOB = "moddy_grader_mob";
+
+    /**
+     * Puts the mob a {@code mob_near} rule waits for at {@code at}, still: the kind it names (a creeper), a zombie for
+     * "monster", and for a wished creature a zombie carrying its tag (the rule knows it by its tag). On the server thread.
+     */
+    static Void nearMob(ServerLevel level, JsonObject rule, BlockPos at) {
+        String who = "";
+        if (rule.has("who")) {
+            JsonElement w = rule.get("who");
+            who = w.isJsonArray() ? (w.getAsJsonArray().isEmpty() ? "" : w.getAsJsonArray().get(0).getAsString())
+                    : w.getAsString();
+        }
+        String tag = null;
+        net.minecraft.world.entity.EntityType<?> type = net.minecraft.world.entity.EntityType.ZOMBIE;
+        if (who.startsWith(com.moddingfromamod.entity.WishMobTags.PREFIX)) {
+            tag = who;
+        } else if (!who.isEmpty() && !who.equals("monster")) {
+            String id = who.contains(":") ? who : "minecraft:" + who;
+            var t = net.minecraft.world.entity.EntityType.byString(id);
+            if (t.isPresent()) {
+                type = t.get();
+            } else {
+                tag = com.moddingfromamod.entity.WishMobTags.PREFIX + who;      // a wished creature's bare id
+            }
+        }
+        var e = type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        if (e == null) {
+            return null;
+        }
+        e.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        if (e instanceof net.minecraft.world.entity.Mob m) {
+            m.setNoAi(true);
+        }
+        e.addTag(GRADER_MOB);
+        if (tag != null) {
+            e.addTag(tag);
+        }
+        level.addFreshEntity(e);
+        return null;
+    }
+
+    /** Presses an alarm's reset (a button, or a lever flipped and flipped back). */
+    static void pressReset(MinecraftServer server, ServerLevel level, BlockPos p) {
+        AgentBridge.onServer(() -> {
+            var st = level.getBlockState(p);
+            if (st.getBlock() instanceof net.minecraft.world.level.block.ButtonBlock bb) {
+                bb.press(st, level, p, null);
+            } else if (st.getBlock() instanceof net.minecraft.world.level.block.LeverBlock lv) {
+                lv.pull(st, level, p, null);
+            }
+            return null;
+        }, 10_000L);
+        waitTicks(server, 30);
+        AgentBridge.onServer(() -> {
+            var st = level.getBlockState(p);
+            if (st.getBlock() instanceof net.minecraft.world.level.block.LeverBlock lv
+                    && st.getValue(net.minecraft.world.level.block.LeverBlock.POWERED)) {
+                lv.pull(st, level, p, null);
+            }
+            return null;
+        }, 10_000L);
+    }
+
     /**
      * Gives a logic rule its real stimulus and checks the outputs switch on (within the fire limit) and come back.
      * Null when it works; "untested: …" when this boot cannot give it (a player walking up).
@@ -912,15 +986,7 @@ public final class RubricGrader {
             }
             case "mob_near" -> {
                 BlockPos sensor = MechanismLogic.pos(o.get("sensor"));
-                AgentBridge.onServer(() -> {
-                    var z = net.minecraft.world.entity.EntityType.ZOMBIE.create(level,
-                            net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-                    z.setPos(sensor.getX() + 0.5, sensor.getY(), sensor.getZ() + 0.5);
-                    z.setNoAi(true);
-                    z.addTag("moddy_grader_mob");
-                    level.addFreshEntity(z);
-                    return null;
-                }, 10_000L);
+                AgentBridge.onServer(() -> nearMob(level, rule, sensor), 10_000L);
             }
             case "night" -> AgentBridge.onServer(() -> {
                 level.setDayTime(18000);
@@ -953,7 +1019,7 @@ public final class RubricGrader {
         switch (kind) {
             case "mob_near" -> AgentBridge.onServer(() -> {
                 level.getEntities().getAll().forEach(e -> {
-                    if (e.getTags().contains("moddy_grader_mob")) {
+                    if (e.getTags().contains(GRADER_MOB)) {
                         e.discard();
                     }
                 });
@@ -969,6 +1035,10 @@ public final class RubricGrader {
             }, 10_000L);
             default -> {
             }
+        }
+        if (o.has("reset")) {
+            waitTicks(server, 20);
+            pressReset(server, level, MechanismLogic.pos(o.get("reset")));
         }
         int back = kind.equals("every") ? rule.get("period").getAsInt() + 40 : onFor + 80;
         boolean off = false;

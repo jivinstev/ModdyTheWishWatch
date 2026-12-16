@@ -60,6 +60,12 @@ public final class HiddenStairs {
                 return Plan.fail("the floor at " + h + " is " + w.blockId(h) + " (the hatch goes in plain floor or "
                         + "ground)");
             }
+            // something of his standing on that floor (a lantern, a bed, a chest) would drop when it opens
+            WorldView.Kind above = w.kind(h.up(1));
+            if (above != WorldView.Kind.AIR && above != WorldView.Kind.NATURAL) {
+                return Plan.fail(w.blockId(h.up(1)) + " stands on the floor at " + h + " (the hatch only goes where "
+                        + "nothing of his stands on it: pick a clear patch of floor)");
+            }
         }
         String up = along.opposite().id();
         for (int r = 0; r < STEPS; r++) {

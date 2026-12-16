@@ -103,8 +103,10 @@ public final class MechanismDrive {
      * An ALARM: once set off it keeps going (its feeds latch and pulse) until its reset is pressed, and the reset is
      * always its last switch.
      */
+    public static final String ALARM = "alarm";
+
     public static boolean alarm(MechanismPlan plan) {
-        return "alarm".equals(plan.kind());
+        return ALARM.equals(plan.kind());
     }
 
     /** The version the world's engine recorded when it loaded (0: none, or one from before versions). */

@@ -52,4 +52,12 @@ class HiddenStairsTest {
         assertFalse(p.ok());
         assertTrue(p.why().contains("dig into"), p.why());
     }
+
+    @Test
+    void itNeverGoesUnderSomethingOfHisStandingOnTheFloor() {
+        var p = HiddenStairs.plan(TrapFloorTest.ground(Set.of(new RsPos(0, -60, 0))), AT, RsDir.SOUTH,
+                "minecraft:stone_brick_stairs");
+        assertFalse(p.ok());
+        assertTrue(p.why().contains("stands on the floor"), p.why());
+    }
 }

@@ -659,8 +659,22 @@ public final class BuildMechanismTool implements McpTool {
                 centre = ground;
             }
             case "hidden_stairs" -> {
-                com.moddingfromamod.redstone.HiddenStairs.Plan hp = com.moddingfromamod.redstone.HiddenStairs.plan(
-                        view, ground, in, "minecraft:stone_brick_stairs");
+                // where he pointed, or a step or two aside when something of his stands there
+                RsDir side = in.clockwise();
+                RsPos hg = ground;
+                com.moddingfromamod.redstone.HiddenStairs.Plan hp = null;
+                for (int[] o : new int[][] {{0, 0}, {0, 1}, {0, -1}, {-1, 0}, {0, 2}, {0, -2}, {-1, 1}, {-1, -1}}) {
+                    RsPos g = ground.plus(in.dx() * o[0] + side.dx() * o[1], 0, in.dz() * o[0] + side.dz() * o[1]);
+                    com.moddingfromamod.redstone.HiddenStairs.Plan p0 = com.moddingfromamod.redstone.HiddenStairs.plan(
+                            view, g, in, "minecraft:stone_brick_stairs");
+                    if (hp == null || p0.ok()) {
+                        hp = p0;
+                        hg = g;
+                    }
+                    if (p0.ok()) {
+                        break;
+                    }
+                }
                 if (!hp.ok()) {
                     return Built.fail(ToolResult.error("No hidden stairs could go at " + spec.at() + ": " + hp.why()
                             + ". Try another spot (they need about 7 blocks of floor ahead, over plain ground)."));
@@ -679,16 +693,16 @@ public final class BuildMechanismTool implements McpTool {
                 RsDir across = in.clockwise();
                 trapSwitches = new ArrayList<>();
                 for (int[] rc : new int[][] {{0, 2}, {1, -2}, {-1, 1}, {-1, -1}, {-2, 0}}) {
-                    trapSwitches.add(ground.plus(in.dx() * rc[0] + across.dx() * rc[1], 0,
+                    trapSwitches.add(hg.plus(in.dx() * rc[0] + across.dx() * rc[1], 0,
                             in.dz() * rc[0] + across.dz() * rc[1]));
                 }
                 trapHatch = new java.util.HashSet<>(hp.hatch());
                 stairsBelow = hp.below();
-                summary = "hidden stairs: a hatch of 2 iron trapdoors in the floor at " + where(ground)
+                summary = "hidden stairs: a hatch of 2 iron trapdoors in the floor at " + where(hg)
                         + " over " + com.moddingfromamod.redstone.HiddenStairs.STEPS + " steps down to a "
                         + "room under it (3 by 3) at " + where(hp.room()) + ", with a button in the room to open it "
                         + "from below";
-                centre = ground;
+                centre = hg;
             }
             default -> {
                 int n = spec.count() > 0 ? spec.count() : defaultCount(spec.mechanism(), spec.notes().size());

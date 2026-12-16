@@ -92,4 +92,11 @@ class TrapFloorTest {
         assertFalse(p.ok());
         assertTrue(p.why().contains("dig into"), p.why());
     }
+
+    @Test
+    void itNeverGoesUnderSomethingOfHisStandingOnTheFloor() {
+        var p = TrapFloor.plan(ground(Set.of(new RsPos(0, -60, 0))), AT, RsDir.SOUTH, 1, TrapFloor.Under.DROP);
+        assertFalse(p.ok());
+        assertTrue(p.why().contains("stands on the floor"), p.why());
+    }
 }

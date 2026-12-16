@@ -103,6 +103,12 @@ public final class TrapFloor {
                 return Plan.fail("the floor at " + h + " is " + w.blockId(h) + " (a trapdoor goes in plain floor or "
                         + "ground)");
             }
+            // something of his standing on that floor (a lantern, a bed, a chest) would drop when it opens
+            WorldView.Kind above = w.kind(h.up(1));
+            if (above != WorldView.Kind.AIR && above != WorldView.Kind.NATURAL) {
+                return Plan.fail(w.blockId(h.up(1)) + " stands on the floor at " + h + " (a trapdoor only goes where "
+                        + "nothing of his stands on it: pick a clear patch of floor)");
+            }
             for (int d = 1; d <= DEPTH; d++) {
                 RsPos p = h.up(-d);
                 WorldView.Kind pk = w.kind(p);
