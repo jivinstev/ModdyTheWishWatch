@@ -31,6 +31,8 @@ public final class MechanismProof {
     public static final int FIRE_LIMIT = 60;
     /** Once reached, a state must hold on every one of this many further ticks. */
     public static final int HOLD = 10;
+    /** Ticks an alarm is watched after its trigger is let go: it must still be going (seen on, as it pulses). */
+    public static final int LATCH_CHECK = 30;
     /** How many on-and-off cycles the proof runs per control. */
     public static final int CYCLES = 2;
 
@@ -93,10 +95,21 @@ public final class MechanismProof {
         boolean used;                    // has this phase's control been used yet
         int upFor = 99;                  // ticks a toggle's button or plate has been up
         int waited, held, limit = SETTLE + FIRE_LIMIT, reachedAt = -1, firedIn;
+        // an ALARM (MechanismDrive.alarm): each trigger sets it off, it keeps going (pulsing) after the trigger is let
+        // go, and its reset, the last switch, stops it
+        final boolean alarm;
+        int latchTicks = -1;
+        boolean latchSeen;
 
         Run(ServerLevel level, MechanismPlan plan) {
             this.level = level;
             this.plan = plan;
+            this.alarm = MechanismDrive.alarm(plan);
+        }
+
+        /** The switches the proof uses in turn: an alarm's reset is used only to stop it. */
+        int triggers() {
+            return alarm ? plan.controls().size() - 1 : plan.controls().size();
         }
 
         void finish(String why) {
@@ -109,6 +122,37 @@ public final class MechanismProof {
         }
 
         void tick() {
+            if (alarm && control >= 0 && !used && !fired) {
+                // let go of the trigger; the alarm must keep going for a while (seen on at least once: it pulses),
+                // then the reset stops it
+                Control c = plan.controls().get(control);
+                if (latchTicks < 0) {
+                    MechanismWorld.use(level, c, false);
+                    latchTicks = 0;
+                    latchSeen = false;
+                    return;
+                }
+                latchTicks++;
+                if (MechanismWorld.check(level, plan.expects(), true) == null) {
+                    latchSeen = true;
+                }
+                if (latchTicks < LATCH_CHECK) {
+                    return;
+                }
+                if (!latchSeen) {
+                    finish("letting go of " + where() + " (cycle " + cycle + "): the alarm stopped by itself; it should "
+                            + "keep going until its reset is pressed || circuit: " + MechanismWorld.trace(level, plan));
+                    return;
+                }
+                Control reset = plan.controls().get(plan.controls().size() - 1);
+                if (!MechanismWorld.use(level, reset, true)) {
+                    finish("the alarm's reset " + reset.kind() + " at " + reset.use() + " is not there to use");
+                    return;
+                }
+                latchTicks = -1;
+                used = true;
+                return;
+            }
             if (control >= 0 && !used) {
                 Control c = plan.controls().get(control);
                 // a TOGGLE is pressed again to switch it back; wait for the button to come up first
@@ -136,6 +180,9 @@ public final class MechanismProof {
                 if (wrong == null) {
                     reachedAt = waited;
                     held = 0;
+                    if (alarm && fired) {
+                        advance();          // it pulses: on is reached, never held
+                    }
                 } else if (waited > limit) {
                     finish(failure(wrong + " (after " + limit + " ticks)"));
                     return;
@@ -165,7 +212,7 @@ public final class MechanismProof {
                 firedIn = reachedAt;
             } else {
                 steps.add(where() + ": works in " + firedIn + " ticks and comes back in " + reachedAt + " (cycle "
-                        + cycle + ")");
+                        + cycle + ")" + (alarm ? ", kept going when let go and stopped by its reset" : ""));
             }
             // next phase
             if (control >= 0 && fired) {
@@ -173,8 +220,8 @@ public final class MechanismProof {
                 limit = LET_GO + FIRE_LIMIT;
             } else {
                 control++;
-                if (control >= plan.controls().size()) {
-                    if (cycle >= cycles || plan.controls().isEmpty()) {
+                if (control >= triggers()) {
+                    if (cycle >= cycles || triggers() <= 0) {
                         finish(null);
                         return;
                     }

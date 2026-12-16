@@ -42,6 +42,18 @@ public final class RedstoneScript {
     public static final List<String> OBJECTIVES = List.of(ID, NOW, WAS, STATE, ON);
     /** Set to 1 by every tick of the engine: it is running. */
     public static final String ALIVE = "#alive";
+    /**
+     * A feed that LATCHES: once any of its switches comes on it stays on, until one of its {@value #RESET} switches is
+     * pressed (an alarm that keeps going after the burglar has gone).
+     */
+    public static final String LATCH = "rs.latch";
+    /** A switch that only turns its mechanism's latched feeds OFF; it never powers anything. */
+    public static final String RESET = "rs.reset";
+    /** A feed that PULSES while on: half a second on, half off, so a bell rings again and again and lights flash. */
+    public static final String PULSE = "rs.pulse";
+    /** The engine's version, set when it loads: a world whose engine is older gets this one ({@link MechanismDrive}). */
+    public static final int VERSION = 2;
+    public static final String VERSION_HOLDER = "#engine";
 
     private RedstoneScript() {
     }
@@ -77,12 +89,30 @@ public final class RedstoneScript {
      */
     public static String engine() {
         String in = "@e[type=minecraft:marker,tag=" + IN + ",tag=!" + SCRIPT + "]";
-        String plain = "@e[type=minecraft:marker,tag=" + IN + ",tag=!" + TOGGLE + ",tag=!" + SCRIPT + "]";
+        String plain = "@e[type=minecraft:marker,tag=" + IN + ",tag=!" + TOGGLE + ",tag=!" + SCRIPT + ",tag=!" + RESET
+                + "]";
         String tog = "@e[type=minecraft:marker,tag=" + IN + ",tag=" + TOGGLE + "]";
         StringBuilder b = new StringBuilder();
         b.append("# Moddy's redstone engine: every mechanism's switches power its own redstone (RedstoneScript).\n");
         b.append("reset\n");
         OBJECTIVES.forEach(o -> b.append("    /scoreboard objectives add ").append(o).append(" dummy\n"));
+        b.append("    /scoreboard players set ").append(VERSION_HOLDER).append(' ').append(ID).append(' ').append(VERSION)
+                .append('\n');
+        b.append("    /scoreboard players set #20 ").append(NOW).append(" 20\n");
+        b.append("end\n\n");
+        // a latched feed: on from the first switch, off only when a reset switch is pressed (reset wins)
+        b.append("function latch()\n");
+        b.append("    /execute if score #on ").append(ON).append(" matches 1 run scoreboard players set @s ").append(STATE)
+                .append(" 1\n");
+        b.append("    /scoreboard players set #rst ").append(ON).append(" 0\n");
+        b.append("    /execute as @e[type=minecraft:marker,tag=").append(RESET).append(",scores={").append(NOW)
+                .append("=1}] if score @s ").append(ID).append(" = #cur ").append(ID)
+                .append(" run scoreboard players set #rst ").append(ON).append(" 1\n");
+        b.append("    /execute if score #rst ").append(ON).append(" matches 1 run scoreboard players set @s ").append(STATE)
+                .append(" 0\n");
+        b.append("    /scoreboard players set #on ").append(ON).append(" 0\n");
+        b.append("    /execute if score @s ").append(STATE).append(" matches 1 run scoreboard players set #on ").append(ON)
+                .append(" 1\n");
         b.append("end\n\n");
         b.append("function feed()\n");
         b.append("    /scoreboard players operation #cur ").append(ID).append(" = @s ").append(ID).append('\n');
@@ -90,6 +120,10 @@ public final class RedstoneScript {
         b.append("    /execute as @e[type=minecraft:marker,tag=").append(IN).append(",scores={").append(ON)
                 .append("=1}] if score @s ").append(ID).append(" = #cur ").append(ID)
                 .append(" run scoreboard players set #on ").append(ON).append(" 1\n");
+        b.append("    /execute if entity @s[tag=").append(LATCH).append("] run function ").append(ENGINE).append(":latch\n");
+        b.append("    /execute if entity @s[tag=").append(PULSE).append("] if score #on ").append(ON)
+                .append(" matches 1 if score #phase ").append(NOW).append(" matches 10.. run scoreboard players set #on ")
+                .append(ON).append(" 0\n");
         b.append("    /execute if score #on ").append(ON)
                 .append(" matches 1 if block ~ ~ ~ minecraft:air run setblock ~ ~ ~ minecraft:redstone_block\n");
         b.append("    /execute if score #on ").append(ON)
@@ -97,6 +131,9 @@ public final class RedstoneScript {
         b.append("end\n\n");
         b.append("clock tick\n");
         b.append("    /scoreboard players set ").append(ALIVE).append(' ').append(ON).append(" 1\n");
+        b.append("    /scoreboard players add #t ").append(NOW).append(" 1\n");
+        b.append("    /scoreboard players operation #phase ").append(NOW).append(" = #t ").append(NOW).append('\n');
+        b.append("    /scoreboard players operation #phase ").append(NOW).append(" %= #20 ").append(NOW).append('\n');
         b.append("    /execute as ").append(in).append(" run scoreboard players set @s ").append(NOW).append(" 0\n");
         for (String t : ON_TESTS) {
             b.append("    /execute as ").append(in).append(" at @s ").append(t).append(" run scoreboard players set @s ")

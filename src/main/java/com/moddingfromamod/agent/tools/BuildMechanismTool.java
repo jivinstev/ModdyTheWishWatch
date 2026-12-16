@@ -42,7 +42,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class BuildMechanismTool implements McpTool {
 
     static final List<String> MECHANISMS = List.of("piston_door", "iron_door", "lamps", "gate", "dispensers",
-            "droppers", "note_blocks", "trap_floor", "hidden_stairs");
+            "droppers", "note_blocks", "trap_floor", "hidden_stairs", "alarm");
     static final List<String> INSTRUMENTS = List.of("harp", "bell", "flute", "chime", "guitar", "xylophone", "bass",
             "basedrum", "snare", "hat", "iron_xylophone", "cow_bell", "didgeridoo", "bit", "banjo", "pling");
     static final List<String> CONTROL_KINDS = List.of("lever", "button", "pressure_plate", "logic");
@@ -83,6 +83,10 @@ public final class BuildMechanismTool implements McpTool {
                 + "or the ground at `at`, over a pit dug under it with `under` at the bottom (drop, water or lava); a "
                 + "switch or a plate drops the floor away (a pressure plate beside it: whoever steps on it falls in "
                 + "as he walks on). "
+                + "alarm: once set off (a plate, a tripwire spot, a lever, or a logic control: mob_near for monsters, "
+                + "player_near for intruders) it keeps ringing (`notes` on `instrument`, default a bell) and flashing "
+                + "`count` lights until its reset switch (a control with reset:true; a button is added if none) is "
+                + "pressed. "
                 + "hidden_stairs: a secret hatch of 2 iron trapdoors in the floor at `at` (\"<house>:inside\": just "
                 + "inside the door, running into the room), over stairs down to a small room it digs underneath; a "
                 + "switch opens it, and a button in the room opens it from below. "
@@ -138,6 +142,11 @@ public final class BuildMechanismTool implements McpTool {
                 + "inside (a doorbell's button). Without it, a switch for something inside a building, asked at its "
                 + "front, goes just inside the door.");
         props.add("outside", os);
+        JsonObject rs = new JsonObject();
+        rs.addProperty("type", "boolean");
+        rs.addProperty("description", "alarm only: this switch turns the alarm OFF (and a lever left on keeps it "
+                + "switched off). Every other switch sets it off. Without one, a button to stop it is added.");
+        props.add("reset", rs);
         JsonObject when = new JsonObject();
         when.addProperty("type", "object");
         when.addProperty("description", "Only for kind \"logic\": WHEN it switches on, for what a lever cannot tell "
@@ -220,6 +229,7 @@ public final class BuildMechanismTool implements McpTool {
                     + at + "'.");
         }
         List<String[]> asked = new ArrayList<>();
+        List<String[]> resets = new ArrayList<>();
         JsonElement ce = args.get("controls");
         if (ce == null || !ce.isJsonArray() || ce.getAsJsonArray().isEmpty()) {
             return ToolResult.error("controls needs at least one {kind, at}: a mechanism nobody can switch is no use.");
@@ -239,6 +249,17 @@ public final class BuildMechanismTool implements McpTool {
             boolean tog = e.getAsJsonObject().has("toggle") && e.getAsJsonObject().get("toggle").getAsBoolean();
             boolean hid = e.getAsJsonObject().has("hidden") && e.getAsJsonObject().get("hidden").getAsBoolean();
             boolean outs = e.getAsJsonObject().has("outside") && e.getAsJsonObject().get("outside").getAsBoolean();
+            boolean rst = e.getAsJsonObject().has("reset") && e.getAsJsonObject().get("reset").getAsBoolean();
+            if (rst && !mechanism.equals("alarm")) {
+                rst = false;                  // only an alarm has a reset
+            }
+            if (rst && !(k.equals("button") || k.equals("lever"))) {
+                return ToolResult.error("an alarm's reset is a button or a lever.");
+            }
+            if (rst) {
+                resets.add(new String[] {k, a, "", "", "", "reset"});
+                continue;
+            }
             if (tog && k.equals("lever")) {
                 tog = false;                  // a lever already stays where it is put
             }
@@ -256,6 +277,17 @@ public final class BuildMechanismTool implements McpTool {
                 whenJson = w.toString();
             }
             asked.add(new String[] {k, a, tog ? "toggle" : "", hid ? "hidden" : "", whenJson, outs ? "outside" : ""});
+        }
+        if (resets.size() > 1) {
+            return ToolResult.error("an alarm has one reset switch.");
+        }
+        if (mechanism.equals("alarm")) {
+            if (asked.isEmpty()) {
+                return ToolResult.error("an alarm needs at least one switch that sets it off (a plate, a lever, or a "
+                        + "logic control such as mob_near), besides its reset.");
+            }
+            // its reset is always its LAST switch (MechanismDrive marks it, MechanismProof uses it to stop the alarm)
+            asked.add(resets.isEmpty() ? new String[] {"button", at, "", "", "", "reset"} : resets.get(0));
         }
         String material = str(args, "material");
         String onArg = str(args, "on").toLowerCase(Locale.ROOT);
@@ -282,7 +314,8 @@ public final class BuildMechanismTool implements McpTool {
                 }
             }
         }
-        String instrument = str(args, "instrument").isEmpty() ? "harp" : str(args, "instrument").toLowerCase(Locale.ROOT);
+        String instrument = str(args, "instrument").isEmpty() ? (mechanism.equals("alarm") ? "bell" : "harp")
+                : str(args, "instrument").toLowerCase(Locale.ROOT);
         if (!INSTRUMENTS.contains(instrument)) {
             return ToolResult.error("instrument is one of " + INSTRUMENTS + ".");
         }
@@ -727,6 +760,23 @@ public final class BuildMechanismTool implements McpTool {
                         }
                         what = devs.size() + " " + spec.mechanism() + " facing " + facing
                                 + (spec.items().isEmpty() ? " (empty)" : ", loaded with " + spec.items().replace(";", ", "));
+                    }
+                    case "alarm" -> {
+                        // a siren of two notes, high then low each time it pulses, and lights that flash with it
+                        List<Integer> notes = spec.notes().isEmpty() ? List.of(18, 12) : spec.notes();
+                        List<RsPos> spots = Devices.groundRing(view, ground, notes.size(), 1);
+                        for (int i = 0; i < spots.size(); i++) {
+                            devs.add(Devices.noteBlock(spots.get(i).up(1), Math.max(0, Math.min(24, notes.get(i))),
+                                    spec.instrument()));
+                        }
+                        Mounts.Mount m = Mounts.Mount.parse(spec.mount());
+                        if (m == null) {
+                            m = box == null ? Mounts.Mount.POST : Mounts.Mount.CEILING;
+                        }
+                        String lights = n <= 0 ? "" : mountLamps(view, level, box, ground, n, m, spec, devs, notesBefore);
+                        what = "an alarm: " + spots.size() + " " + spec.instrument() + " note block(s)"
+                                + (lights == null || lights.isEmpty() ? "" : " and " + lights)
+                                + ", ringing and flashing from when it is set off until its reset is pressed";
                     }
                     case "note_blocks" -> {
                         List<Integer> notes = spec.notes().isEmpty() ? List.of(12) : spec.notes();
@@ -1358,6 +1408,7 @@ public final class BuildMechanismTool implements McpTool {
     static int defaultCount(String mechanism, int notes) {
         return switch (mechanism) {
             case "lamps" -> 4;
+            case "alarm" -> 2;
             case "note_blocks" -> Math.max(1, notes);
             default -> 1;
         };

@@ -30,4 +30,15 @@ class RedstoneScriptTest {
         RedstoneScript.OBJECTIVES.forEach(o -> assertTrue(s.contains("objectives add " + o + " dummy"), o));
         assertFalse(s.matches("(?s).*setblock -?\\d.*"), "no coordinates");
     }
+
+    @Test
+    void anAlarmLatchesUntilItsResetAndPulsesWhileOn() {
+        String s = RedstoneScript.engine();
+        assertTrue(s.contains("function latch()"));
+        assertTrue(s.contains("tag=" + RedstoneScript.LATCH), "a latched feed runs the latch");
+        assertTrue(s.contains("tag=" + RedstoneScript.RESET), "the reset marker is read");
+        assertTrue(s.contains("tag=!" + RedstoneScript.RESET), "a reset is not an ordinary switch");
+        assertTrue(s.contains("tag=" + RedstoneScript.PULSE), "an alarm's feed pulses");
+        assertTrue(s.contains("#engine rs_id " + RedstoneScript.VERSION), "the engine records its version");
+    }
 }

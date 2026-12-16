@@ -37,8 +37,8 @@ public final class MechanismDrive {
             String why = null;
             boolean on = AgentBridge.onServer(() -> {
                 MinecraftServer s = AgentBridge.serverOrNull();
-                if (!DatapackReloader.isEnabled(s, RedstoneScript.ENGINE)) {
-                    return false;
+                if (!DatapackReloader.isEnabled(s, RedstoneScript.ENGINE) || engineVersion(s) < RedstoneScript.VERSION) {
+                    return false;      // none yet, or an older one (it records its version when it loads): this one
                 }
                 setAlive(s, 0);            // a saved score says nothing: wait for a tick to set it again
                 return true;
@@ -99,6 +99,25 @@ public final class MechanismDrive {
         return info != null && info.value() > 0;
     }
 
+    /**
+     * An ALARM: once set off it keeps going (its feeds latch and pulse) until its reset is pressed, and the reset is
+     * always its last switch.
+     */
+    public static boolean alarm(MechanismPlan plan) {
+        return "alarm".equals(plan.kind());
+    }
+
+    /** The version the world's engine recorded when it loaded (0: none, or one from before versions). */
+    static int engineVersion(MinecraftServer s) {
+        Scoreboard sb = s.getScoreboard();
+        var obj = sb.getObjective(RedstoneScript.ID);
+        if (obj == null) {
+            return 0;
+        }
+        var score = sb.getPlayerScoreInfo(ScoreHolder.forNameOnly(RedstoneScript.VERSION_HOLDER), obj);
+        return score == null ? 0 : score.value();
+    }
+
     /** Puts the markers, numbered for the engine (server thread): every switch and logic rule, every feed. */
     public static void mark(ServerLevel level, String id, MechanismPlan plan) {
         Scoreboard sb = level.getServer().getScoreboard();
@@ -112,14 +131,21 @@ public final class MechanismDrive {
                     RedstoneScript.inTag(id, n++)));
             if (c.kind().equals("logic")) {
                 tags.add(RedstoneScript.SCRIPT);
+            } else if (alarm(plan) && n == plan.controls().size()) {
+                tags.add(RedstoneScript.RESET);       // an alarm's last switch is its reset (BuildMechanismTool)
             } else if (c.toggle()) {
                 tags.add(RedstoneScript.TOGGLE);
             }
             marker(level, c.use(), number, tags);
         }
         for (RsPos f : plan.feeds()) {
-            marker(level, f, number, List.of(RedstoneScript.ALL, RedstoneScript.OUT, RedstoneScript.mechTag(id),
-                    RedstoneScript.outTag(id)));
+            List<String> tags = new ArrayList<>(List.of(RedstoneScript.ALL, RedstoneScript.OUT,
+                    RedstoneScript.mechTag(id), RedstoneScript.outTag(id)));
+            if (alarm(plan)) {
+                tags.add(RedstoneScript.LATCH);
+                tags.add(RedstoneScript.PULSE);
+            }
+            marker(level, f, number, tags);
         }
     }
 

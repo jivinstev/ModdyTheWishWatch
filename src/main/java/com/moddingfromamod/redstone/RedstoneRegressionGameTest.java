@@ -391,6 +391,34 @@ public class RedstoneRegressionGameTest {
         });
     }
 
+    /**
+     * A burglar alarm (t146, t148): a plate at the door sets it off, it keeps ringing and flashing after he steps off,
+     * and a reset button inside stops it. The tool's own proof does exactly that; this checks it was built that way.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress8", timeoutTicks = 6000)
+    public static void anAlarmKeepsGoingUntilItsResetIsPressed(GameTestHelper helper) {
+        String id = "gt_rs_alarm_house";
+        BlockPos anchor = site(helper, 300, HOUSE.replace("ID", id));
+        drive(helper, id, "gt-rs-alarm-house", () -> {
+            ToolResult d = mech("{\"mechanism\":\"alarm\",\"at\":\"" + id + ":inside\",\"controls\":"
+                    + "[{\"kind\":\"pressure_plate\",\"at\":\"" + id + ":front\",\"outside\":true}]}");
+            if (d.isError()) {
+                return "the alarm was not built: " + d.text();
+            }
+            if (!d.text().contains("stopped by its reset")) {
+                return "the proof did not stop it with its reset: " + d.text();
+            }
+            ServerLevel level = helper.getLevel();
+            String mid = near(level, anchor.offset(6, 1, 3));
+            MechanismStore.Entry e = MechanismStore.all(level).stream().filter(x -> x.id().equals(mid)).findFirst()
+                    .orElse(null);
+            if (e == null || e.controls().size() != 2) {
+                return "a plate and a reset button, got " + (e == null ? "nothing" : e.controls()) + ": " + d.text();
+            }
+            return "";
+        });
+    }
+
     /** The id of the mechanism whose journal comes nearest {@code p} (one test's own, in a shared world). */
     static String near(ServerLevel level, BlockPos p) {
         String best = null;
