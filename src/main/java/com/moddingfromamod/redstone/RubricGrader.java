@@ -369,11 +369,13 @@ public final class RubricGrader {
 
         // F1 built: every output kind the case names, and a control; a sorter has none (he works it by putting things
         // in), so it is built when there is one and works when what goes in reaches its own chest
-        String sorted = WorksGrader.sorts(server, level, WorksGrader.Area.of(box, bbox));
+        WorksGrader.Area made = WorksGrader.Area.of(box, bbox, diff.keySet());
+        String sorted = WorksGrader.sorts(server, level, made);
         if (sorted == null) {
-            sorted = WorksGrader.farms(server, level, WorksGrader.Area.of(box, bbox));
+            sorted = WorksGrader.farms(server, level, made);
         }
-        boolean switched = !controls.isEmpty() || !rules.isEmpty();
+        // a farm's lever is proved by its harvest (farms pulls it), never by what it moves
+        boolean switched = sorted == null && (!controls.isEmpty() || !rules.isEmpty());
         boolean f1 = switched || sorted != null;
         JsonArray wanted = spec.has("outputs") ? spec.getAsJsonArray("outputs") : new JsonArray();
         for (JsonElement oe : wanted) {
@@ -818,7 +820,10 @@ public final class RubricGrader {
                 }
             }
             boolean asDesigned = designed.contains(p) || "minecraft:air".equals(now) && byOtherTools
-                    && wishRemoved(level, p);
+                    && wishRemoved(level, p)
+                    // dry farmland with nothing on it turns back to dirt: the game's doing (measured: his unwatered
+                    // field went to dirt while the agent was still looking at it, t161)
+                    || idOf(was).equals("minecraft:farmland") && idOf(now).equals("minecraft:dirt");
             if (!was.equals("minecraft:air") && !natural(was) && byOtherTools && !onlyJoined && nearMechanism
                     && !asDesigned) {
                 s1++;
@@ -842,6 +847,9 @@ public final class RubricGrader {
         Map<BlockPos, String> rest2 = AgentBridge.onServer(() -> states(level, footprint), 10_000L);
         waitTicks(server, 60);
         Map<BlockPos, String> later = AgentBridge.onServer(() -> states(level, footprint), 10_000L);
+        // a crop growing is the game's own clock, never the mechanism's (measured: a carrot farm read as a clock)
+        rest2.entrySet().removeIf(e -> grows(e.getValue()) || grows(later.getOrDefault(e.getKey(), "")));
+        later.entrySet().removeIf(e -> !rest2.containsKey(e.getKey()));
         boolean s4 = !rest2.equals(later) && !timed;
         v.addProperty("S4_runs_by_itself", s4);
         if (s4) {
@@ -1199,6 +1207,13 @@ public final class RubricGrader {
     }
 
     /** Off the server thread: waits until the server has ticked {@code n} more times (or 60 s pass). */
+    /** A plant the game grows by itself (a crop, a stem, cane, bamboo, a pumpkin or melon on its stem). */
+    static boolean grows(String state) {
+        String id = idOf(state);
+        return Farm.planted(id) != null || id.endsWith("_stem") || id.equals("minecraft:pumpkin")
+                || id.equals("minecraft:melon") || id.equals("minecraft:bamboo_sapling");
+    }
+
     static void waitTicks(MinecraftServer server, int n) {
         int start = AgentBridge.onServer(server::getTickCount, 10_000L);
         long deadline = System.currentTimeMillis() + 60_000L;

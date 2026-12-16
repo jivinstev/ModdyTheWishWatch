@@ -25,7 +25,7 @@ public final class Farm {
     static final int REACH = 6;
 
     /** The most plants one farm keeps. */
-    public static final int MAX_PLANTS = 64;
+    public static final int MAX_PLANTS = 128;
 
     /** The longest new field (its rows run this many blocks). */
     public static final int MAX_LENGTH = 9;
@@ -181,6 +181,22 @@ public final class Farm {
             }
             if (plots.isEmpty()) {
                 return null;
+            }
+            // and the rest of his field, however far it runs: an empty plot left unsown dries back to dirt
+            java.util.ArrayDeque<RsPos> todo = new java.util.ArrayDeque<>(plots);
+            java.util.Set<RsPos> seen = new java.util.HashSet<>(plots);
+            while (!todo.isEmpty() && plots.size() < MAX_PLANTS) {
+                RsPos at = todo.poll();
+                for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    for (int dy = -1; dy <= 1; dy++) {
+                        RsPos n = at.plus(d[0], dy, d[1]);
+                        if (seen.add(n) && "minecraft:farmland".equals(w.blockId(n.up(-1)))
+                                && w.kind(n) == WorldView.Kind.AIR && plots.size() < MAX_PLANTS) {
+                            plots.add(n);
+                            todo.add(n);
+                        }
+                    }
+                }
             }
             plots.forEach(p -> sow.add(RsCell.of(p, seed.seed, RsCell.Role.PART, "age", "0")));
             found.put(seed, plots);

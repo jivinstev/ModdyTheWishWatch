@@ -63,12 +63,26 @@ final class WorksGrader {
     }
 
     /** The cells a routine reads: the building and a margin, or the snapshot's box. */
-    record Area(int x0, int y0, int z0, int x1, int y1, int z1) {
+    record Area(int x0, int y0, int z0, int x1, int y1, int z1, Set<BlockPos> made) {
+        Area(int x0, int y0, int z0, int x1, int y1, int z1) {
+            this(x0, y0, z0, x1, y1, z1, Set.of());
+        }
+
         static Area of(int[] box, int[] bbox) {
             if (bbox != null) {
                 return new Area(bbox[0] - 3, bbox[1] - 2, bbox[2] - 3, bbox[3] + 3, bbox[4] + 3, bbox[5] + 3);
             }
             return new Area(box[0], box[1], box[2], box[3], box[4], box[5]);
+        }
+
+        /** The area, and also any block the wish itself placed (a farm by the water in front of him is his wish's). */
+        static Area of(int[] box, int[] bbox, Set<BlockPos> made) {
+            Area a = of(box, bbox);
+            return new Area(a.x0, a.y0, a.z0, a.x1, a.y1, a.z1, made);
+        }
+
+        boolean holds(BlockPos p) {
+            return has(p) || made.contains(p);
         }
 
         boolean has(BlockPos p) {
@@ -91,7 +105,7 @@ final class WorksGrader {
             }
         }
         Set<String> kinds = CauseEffect.kinds(wanted.stream().map(Map.Entry::getKey).toList());
-        Area area = Area.of(box, bbox);
+        Area area = Area.of(box, bbox, changed);
         String by = null, evidence = null;
         if ("PASS".equals(strict)) {
             by = "strict";
@@ -326,7 +340,7 @@ final class WorksGrader {
             for (MechanismStore.Entry e : MechanismStore.all(level)) {
                 for (JsonElement l : e.logic()) {
                     if (SorterRun.is(l.getAsJsonObject())
-                            && area.has(MechanismLogic.pos(l.getAsJsonObject().getAsJsonObject("sorter").get("in")))) {
+                            && area.holds(MechanismLogic.pos(l.getAsJsonObject().getAsJsonObject("sorter").get("in")))) {
                         out.add(l.getAsJsonObject().getAsJsonObject("sorter"));
                     }
                 }
@@ -407,7 +421,7 @@ final class WorksGrader {
             for (MechanismStore.Entry e : MechanismStore.all(level)) {
                 for (JsonElement l : e.logic()) {
                     if (FarmRun.is(l.getAsJsonObject())
-                            && area.has(MechanismLogic.pos(l.getAsJsonObject().getAsJsonObject("farm").get("chest")))) {
+                            && area.holds(MechanismLogic.pos(l.getAsJsonObject().getAsJsonObject("farm").get("chest")))) {
                         out.add(l.getAsJsonObject().getAsJsonObject("farm"));
                     }
                 }

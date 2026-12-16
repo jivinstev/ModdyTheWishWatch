@@ -111,6 +111,20 @@ class FarmTest {
     }
 
     @Test
+    void hisWholeFieldIsSownEvenPastWhereHeStands() {
+        Map<RsPos, String> his = new HashMap<>();
+        for (int x = 1; x <= 15; x++) {
+            for (int z = 1; z <= 2; z++) {
+                his.put(new RsPos(x, -61, z), "minecraft:farmland");
+            }
+        }
+        Farm.Plan p = Farm.adopt(world(his), AT, null, false);
+        assertNotNull(p);
+        assertEquals(30, p.plants().size(), "every plot, the far end too, or it dries to dirt");
+        assertTrue(p.plants().contains(new RsPos(15, -60, 2)));
+    }
+
+    @Test
     void hisOwnCaneIsAdoptedByItsBottomsWithAChestBeside() {
         Map<RsPos, String> his = new HashMap<>();
         for (int i = 0; i < 4; i++) {
