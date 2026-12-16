@@ -52,7 +52,18 @@ public final class RemoveMechanismTool implements McpTool {
             }
             ServerLevel in = server.getLevel(net.minecraft.resources.ResourceKey.create(
                     net.minecraft.core.registries.Registries.DIMENSION, ResourceLocation.parse(e.dimension())));
-            MechanismWorld.takeBack(in == null ? level : in, e.journal());
+            ServerLevel where = in == null ? level : in;
+            if ("sorter".equals(e.kind())) {
+                // a sorter's chests hold HIS things: they are given back (dropped where the chest stood), never emptied
+                for (MechanismWorld.Placed pl : e.journal()) {
+                    if (where.getBlockEntity(pl.pos()) instanceof net.minecraft.world.Container c) {
+                        net.minecraft.world.Containers.dropContents(where, pl.pos(), c);
+                    }
+                }
+                com.moddingfromamod.redstone.SorterRun.unhang(where,
+                        e.journal().stream().map(MechanismWorld.Placed::pos).toList());
+            }
+            MechanismWorld.takeBack(where, e.journal());
             // a mechanism driven by its datapack: its named markers and its datapack go too
             com.moddingfromamod.redstone.MechanismDrive.unmark(in == null ? level : in, id);
             MechanismStore.remove(level, id);

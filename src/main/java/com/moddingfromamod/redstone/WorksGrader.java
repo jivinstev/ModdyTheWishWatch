@@ -107,6 +107,16 @@ final class WorksGrader {
                 }
             }
             if (by == null) {
+                String r = sorts(server, level, area);
+                if (r != null) {
+                    tried.add("sort: " + r);
+                    if (r.startsWith("works")) {
+                        by = "sort";
+                        evidence = r;
+                    }
+                }
+            }
+            if (by == null) {
                 String r = near(server, level, area, kinds, wanted);
                 if (r != null) {
                     tried.add("near: " + r);
@@ -292,6 +302,86 @@ final class WorksGrader {
             backAll += back;
         }
         return verdictOf("pressing each switch" + each, wanted, all, backAll);
+    }
+
+    // ── sort: he puts things in a sorter ──────────────────────────────────────────────────────────
+
+    /**
+     * Each sorter in the area gets what he would put in it: some of each kind it sorts and something of none; each must
+     * end up in its own chest (as its frame shows now), then everything is taken back out. Null when there is none.
+     */
+    static String sorts(MinecraftServer server, ServerLevel level, Area area) {
+        List<JsonObject> ss = AgentBridge.onServer(() -> {
+            List<JsonObject> out = new ArrayList<>();
+            for (MechanismStore.Entry e : MechanismStore.all(level)) {
+                for (JsonElement l : e.logic()) {
+                    if (SorterRun.is(l.getAsJsonObject())
+                            && area.has(MechanismLogic.pos(l.getAsJsonObject().getAsJsonObject("sorter").get("in")))) {
+                        out.add(l.getAsJsonObject().getAsJsonObject("sorter"));
+                    }
+                }
+            }
+            return out;
+        }, 10_000L);
+        if (ss.isEmpty()) {
+            return null;
+        }
+        StringBuilder said = new StringBuilder();
+        for (JsonObject s : ss) {
+            BlockPos in = MechanismLogic.pos(s.get("in"));
+            List<String> kinds = new ArrayList<>();
+            s.getAsJsonArray("items").forEach(x -> kinds.add(x.getAsString()));
+            String other = java.util.stream.Stream.of("minecraft:stick", "minecraft:cobblestone", "minecraft:feather")
+                    .filter(x -> !kinds.contains(x)).findFirst().orElseThrow();
+            List<String> all = new ArrayList<>(kinds);
+            all.add(other);
+            AgentBridge.onServer(() -> {
+                if (level.getBlockEntity(in) instanceof net.minecraft.world.Container c) {
+                    for (String id : all) {
+                        net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(null, c, new ItemStack(
+                                BuiltInRegistries.ITEM.getValue(net.minecraft.resources.ResourceLocation.parse(id)), 3),
+                                null);
+                    }
+                }
+                return null;
+            }, 10_000L);
+            RubricGrader.waitTicks(server, 20 + 10 * all.size());
+            String wrong = AgentBridge.onServer(() -> {
+                for (String id : all) {
+                    BlockPos to = SorterRun.target(level, s, id);
+                    int n = 0;
+                    if (level.getBlockEntity(to) instanceof net.minecraft.world.Container c) {
+                        for (int i = 0; i < c.getContainerSize(); i++) {
+                            ItemStack st = c.getItem(i);
+                            if (!st.isEmpty() && BuiltInRegistries.ITEM.getKey(st.getItem()).toString().equals(id)) {
+                                n += st.getCount();
+                            }
+                        }
+                    }
+                    if (n < 3) {
+                        return id + " did not reach " + (to.equals(MechanismLogic.pos(s.get("rest")))
+                                ? "the everything-else chest" : "its chest at " + to.toShortString());
+                    }
+                }
+                // the grader's things come back out
+                for (JsonElement c : s.getAsJsonArray("chests")) {
+                    if (level.getBlockEntity(MechanismLogic.pos(c)) instanceof net.minecraft.world.Container box) {
+                        box.clearContent();
+                    }
+                }
+                for (BlockPos p : List.of(in, MechanismLogic.pos(s.get("rest")))) {
+                    if (level.getBlockEntity(p) instanceof net.minecraft.world.Container box) {
+                        box.clearContent();
+                    }
+                }
+                return null;
+            }, 10_000L);
+            if (wrong != null) {
+                return "not sorted: " + wrong;
+            }
+            said.append(" ").append(String.join(", ", all)).append(" each reached its own chest;");
+        }
+        return "works: putting things in the sorter:" + said;
     }
 
     // ── near: the mob he named comes up ────────────────────────────────────────────────────────

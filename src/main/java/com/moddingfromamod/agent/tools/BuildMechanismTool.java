@@ -42,7 +42,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class BuildMechanismTool implements McpTool {
 
     static final List<String> MECHANISMS = List.of("piston_door", "iron_door", "lamps", "gate", "dispensers",
-            "droppers", "note_blocks", "trap_floor", "hidden_stairs", "alarm");
+            "droppers", "note_blocks", "trap_floor", "hidden_stairs", "alarm", "sorter");
     static final List<String> INSTRUMENTS = List.of("harp", "bell", "flute", "chime", "guitar", "xylophone", "bass",
             "basedrum", "snare", "hat", "iron_xylophone", "cow_bell", "didgeridoo", "bit", "banjo", "pling");
     static final List<String> CONTROL_KINDS = List.of("lever", "button", "pressure_plate", "logic");
@@ -87,6 +87,9 @@ public final class BuildMechanismTool implements McpTool {
                 + "player_near for intruders) it keeps ringing (`notes` on `instrument`, default a bell) and flashing "
                 + "`count` lights until its reset switch (a control with reset:true; a button is added if none) is "
                 + "pressed. "
+                + "sorter: a row of chests near `at` that sorts by itself (no switches: pass controls []): he puts "
+                + "things in the first chest (a hopper on top to throw them on), each kind named in `items` goes to its "
+                + "own chest (shown in a frame on its front) and everything else to the last chest. "
                 + "hidden_stairs: a secret hatch of 2 iron trapdoors in the floor at `at` (\"<house>:inside\": just "
                 + "inside the door, running into the room), over stairs down to a small room it digs underneath; a "
                 + "switch opens it, and a button in the room opens it from below. "
@@ -180,7 +183,10 @@ public final class BuildMechanismTool implements McpTool {
         Schemas.prop(s, "count", "integer", "How many lamps, dispensers or droppers (1-12; default 4 lamps, 1 else); "
                 + "trap_floor: how many trapdoors (1-4, default 4).");
         Schemas.prop(s, "items", "string", "For dispensers/droppers: what to load, \"<item id>*<count>\" joined with ';' "
-                + "(e.g. \"minecraft:arrow*64\", \"minecraft:firework_rocket*32\", \"minecraft:cookie*64\").");
+                + "(e.g. \"minecraft:arrow*64\", \"minecraft:firework_rocket*32\", \"minecraft:cookie*64\"). For a "
+                + "sorter: the things that each get their own chest, joined with ';' (\"minecraft:diamond;"
+                + "minecraft:dirt\"), up to " + com.moddingfromamod.redstone.Sorter.MAX + "; everything else goes in "
+                + "a last chest.");
         Schemas.prop(s, "aim", "string", "For dispensers/droppers: up, down, north/south/east/west, or a place "
                 + "(\"<thing>:<spot>\") to face. Default up.");
         Schemas.list(s, "notes", "For note_blocks: the notes, 0 (low F#) to 24 (high F#), one block each; 12 is "
@@ -227,6 +233,9 @@ public final class BuildMechanismTool implements McpTool {
         if (At.parse(at) == null) {
             return ToolResult.error("at must read \"<thing>:<spot>\" (a building's id, a creature or me), not '"
                     + at + "'.");
+        }
+        if (mechanism.equals("sorter")) {
+            return sorter(at, str(args, "items"));       // no switches: it sorts by itself
         }
         List<String[]> asked = new ArrayList<>();
         List<String[]> resets = new ArrayList<>();
@@ -428,6 +437,188 @@ public final class BuildMechanismTool implements McpTool {
                 .append(" Tell the child which switch does what. remove_mechanism id '").append(id)
                 .append("' takes it all back out.");
         return ToolResult.ok(b.toString());
+    }
+
+    /**
+     * A sorter ({@link com.moddingfromamod.redstone.Sorter}): no switches; a row of chests, the way in first, a chest for
+     * each kind he named with its frame, the last for everything else. Placed, TESTED with one of each kind and one thing
+     * of none (taken back out after), and stored with its sorting as the mechanism's logic.
+     */
+    ToolResult sorter(String at, String itemsArg) {
+        List<String> kinds = new ArrayList<>();
+        for (String part : itemsArg.split("[;,]")) {
+            String id = part.trim().toLowerCase(Locale.ROOT);
+            int star = id.indexOf('*');
+            if (star >= 0) {
+                id = id.substring(0, star).trim();
+            }
+            if (id.isEmpty()) {
+                continue;
+            }
+            if (!id.contains(":")) {
+                id = "minecraft:" + id;
+            }
+            net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(id);
+            if (rl == null || !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(rl)
+                    || id.equals("minecraft:air")) {
+                return ToolResult.error("'" + part.trim() + "' is not an item: items lists the item ids to sort, joined "
+                        + "with ';' (\"minecraft:diamond;minecraft:dirt\").");
+            }
+            if (!kinds.contains(id)) {
+                kinds.add(id);
+            }
+        }
+        if (kinds.isEmpty()) {
+            return ToolResult.error("A sorter needs items: the things that each get their own chest, joined with ';' "
+                    + "(\"minecraft:diamond;minecraft:dirt\"); everything else goes in a last chest.");
+        }
+        record Made(ServerLevel level, List<MechanismWorld.Placed> placed, com.moddingfromamod.redstone.Sorter.Plan plan,
+                    String owner, String id) {
+        }
+        Object r;
+        try {
+            r = AgentBridge.onServer(() -> {
+                var server = AgentBridge.serverOrNull();
+                ServerPlayer player = com.moddingfromamod.agent.ActingChild.of(server);
+                if (player == null) {
+                    return ToolResult.noPlayerOnline("Nobody is in the world to build it for.");
+                }
+                PlaceFinder.Place place = PlaceFinder.find(server, player, at,
+                        com.moddingfromamod.builder.BuildSpots.FRONT);
+                if (!place.ok()) {
+                    return ToolResult.error("Could not find " + at + ": " + place.why());
+                }
+                ServerLevel level = place.level();
+                LevelView view = new LevelView(level);
+                BlockPos feet = place.block();
+                RsDir in;
+                if ("building".equals(place.kind())) {
+                    in = snap(place.ox() - (feet.getX() + 0.5), place.oz() - (feet.getZ() + 0.5));
+                } else {
+                    double rot = Math.toRadians(player.getYRot());
+                    in = snap(-Math.sin(rot), Math.cos(rot));
+                }
+                var plan = com.moddingfromamod.redstone.Sorter.plan(view, LevelView.rs(feet).up(-1), in, kinds.size());
+                if (!plan.ok()) {
+                    return ToolResult.error("No sorter could go at " + at + ": " + plan.why() + ". Try another spot.");
+                }
+                // nothing of anyone's may be in the way: another mechanism keeps its cells clear
+                Set<RsPos> clear = MechanismStore.keepClear(level);
+                for (com.moddingfromamod.redstone.RsCell c : plan.cells()) {
+                    if (clear.contains(c.pos())) {
+                        return ToolResult.error("Another mechanism stands where the sorter would go at " + at
+                                + ". Try another spot.");
+                    }
+                }
+                List<MechanismWorld.Placed> placed = MechanismWorld.place(level, new MechanismPlan("sorter",
+                        plan.cells(), List.of(), List.of(), List.of(), new ArrayList<>(), null));
+                net.minecraft.core.Direction front = net.minecraft.core.Direction.byName(plan.front().id());
+                for (int i = 0; i < plan.chests().size(); i++) {
+                    com.moddingfromamod.redstone.SorterRun.hang(level, LevelView.bp(plan.chests().get(i)), front,
+                            kinds.get(i));
+                }
+                return new Made(level, placed, plan, player.getGameProfile().getName(),
+                        MechanismStore.freshId(level, "sorter"));
+            }, 30_000L);
+        } catch (RuntimeException e) {
+            return ToolResult.error("Could not build it: " + e.getMessage());
+        }
+        if (r instanceof ToolResult tr) {
+            return tr;
+        }
+        Made m = (Made) r;
+        net.minecraft.core.Direction front = net.minecraft.core.Direction.byName(m.plan().front().id());
+        List<BlockPos> chests = m.plan().chests().stream().map(LevelView::bp).toList();
+        BlockPos in = LevelView.bp(m.plan().input()), rest = LevelView.bp(m.plan().rest());
+        JsonObject logic = com.moddingfromamod.redstone.SorterRun.json(chests, kinds, in, rest, front);
+        // TEST it: one of each kind and one of none in the way in; each must reach its own chest
+        String other = java.util.stream.Stream.of("minecraft:stick", "minecraft:cobblestone", "minecraft:feather")
+                .filter(x -> !kinds.contains(x)).findFirst().orElseThrow();
+        String why = AgentBridge.onServer(() -> {
+            if (!(m.level().getBlockEntity(in) instanceof net.minecraft.world.Container c)) {
+                return "the way-in chest is missing";
+            }
+            for (int i = 0; i <= kinds.size(); i++) {
+                String id = i < kinds.size() ? kinds.get(i) : other;
+                c.setItem(i, new net.minecraft.world.item.ItemStack(
+                        net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.ResourceLocation.parse(id))));
+            }
+            return null;
+        }, 10_000L);
+        java.util.function.Supplier<String> sorted = () -> AgentBridge.onServer(() -> {
+            for (int i = 0; i <= kinds.size(); i++) {
+                BlockPos to = i < kinds.size() ? chests.get(i) : rest;
+                String id = i < kinds.size() ? kinds.get(i) : other;
+                if (!(m.level().getBlockEntity(to) instanceof net.minecraft.world.Container c)) {
+                    return "a chest is missing";
+                }
+                boolean has = false;
+                for (int k = 0; k < c.getContainerSize(); k++) {
+                    has |= !c.getItem(k).isEmpty() && net.minecraft.core.registries.BuiltInRegistries.ITEM
+                            .getKey(c.getItem(k).getItem()).toString().equals(id);
+                }
+                if (!has) {
+                    return id + " did not reach " + (i < kinds.size() ? "its chest" : "the everything-else chest");
+                }
+            }
+            return null;
+        }, 10_000L);
+        if (why == null) {
+            // the sorter runs as a mechanism's logic, so it has to be stored to run; it is taken out again on failure
+            AgentBridge.onServer(() -> {
+                JsonArray la = new JsonArray();
+                la.add(logic);
+                MechanismStore.put(m.level(), new MechanismStore.Entry(m.id(), "sorter", m.owner(),
+                        m.level().dimension().location().toString(), "", m.placed(), List.of(), la));
+                return null;
+            }, 10_000L);
+            why = "it did not sort in time";
+            for (int t = 0; t < 60 && why != null; t++) {
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+                why = sorted.get();
+            }
+        }
+        // the test's things come back out, whatever happened
+        AgentBridge.onServer(() -> {
+            for (BlockPos p : java.util.stream.Stream.concat(java.util.stream.Stream.of(in, rest), chests.stream())
+                    .toList()) {
+                if (m.level().getBlockEntity(p) instanceof net.minecraft.world.Container c) {
+                    c.clearContent();
+                }
+            }
+            return null;
+        }, 10_000L);
+        if (why != null) {
+            String w = why;
+            AgentBridge.onServer(() -> {
+                MechanismStore.remove(m.level(), m.id());
+                com.moddingfromamod.redstone.SorterRun.unhang(m.level(), chests);
+                MechanismWorld.takeBack(m.level(), m.placed());
+                return null;
+            }, 30_000L);
+            return ToolResult.error("Built a sorter, TESTED it, and it did not work (" + w + "), so it was taken back "
+                    + "down. Try another spot.");
+        }
+        String summary = "a sorter of " + kinds.size() + " chest(s) (" + String.join(", ", kinds.stream()
+                .map(k -> k.replace("minecraft:", "").replace('_', ' ')).toList()) + ") and one for everything else; "
+                + "the way in is the chest at " + where(LevelView.rs(in)) + " with a hopper on top";
+        AgentBridge.onServer(() -> {
+            JsonArray la = new JsonArray();
+            la.add(logic);
+            MechanismStore.put(m.level(), new MechanismStore.Entry(m.id(), "sorter", m.owner(),
+                    m.level().dimension().location().toString(), summary, m.placed(), List.of(), la));
+            return null;
+        }, 10_000L);
+        return ToolResult.ok("Built and TESTED '" + m.id() + "': " + summary + ". Test: one of each kind and one other "
+                + "thing went into the way in, and each reached its own chest. Each sorted chest shows its kind in an "
+                + "item frame on its front: TELL HIM to put things in the first chest (or throw them on the hopper on "
+                + "top), and that changing what a frame shows changes what that chest takes. remove_mechanism id '"
+                + m.id() + "' takes it back out and gives back what is in its chests.");
     }
 
     static DevicePlanner devicePlanner(boolean driven) {
@@ -1314,6 +1505,9 @@ public final class BuildMechanismTool implements McpTool {
         int n = 0;
         for (MechanismStore.Entry e : MechanismStore.all(level)) {
             for (JsonElement l : e.logic()) {
+                if (!com.moddingfromamod.redstone.SorterRun.rule(l)) {
+                    continue;
+                }
                 JsonObject o = l.getAsJsonObject();
                 if (o.getAsJsonObject("rule").get("kind").getAsString().equals("every")
                         && !(o.has("disabled") && o.get("disabled").getAsBoolean())) {

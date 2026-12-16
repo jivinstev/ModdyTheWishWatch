@@ -67,6 +67,7 @@ public final class MechanismSwitches {
             case "trap_floor", "trap floor" -> "trap";
             case "hidden_stairs", "hidden stairs" -> "hidden stairs";
             case "alarm" -> "alarm";
+            case "sorter" -> "sorter";
             default -> kind.replace('_', ' ');
         };
     }

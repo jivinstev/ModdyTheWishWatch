@@ -76,6 +76,10 @@ public final class MechanismLogic {
 
     /** One rule, one step. Server thread. */
     static void run(ServerLevel level, String key, JsonObject o) {
+        if (SorterRun.is(o)) {
+            SorterRun.step(level, o.getAsJsonObject("sorter"));
+            return;
+        }
         BlockPos cell = pos(o.get("cell"));
         if (!level.isLoaded(cell)) {
             return;

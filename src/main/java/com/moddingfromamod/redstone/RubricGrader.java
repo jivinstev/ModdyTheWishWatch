@@ -313,6 +313,9 @@ public final class RubricGrader {
         AgentBridge.onServer(() -> {
             for (MechanismStore.Entry e : MechanismStore.all(level)) {
                 for (JsonElement l : e.logic()) {
+                    if (!SorterRun.rule(l)) {
+                        continue;
+                    }
                     JsonObject o = l.getAsJsonObject();
                     if (MechanismDrive.ALARM.equals(e.kind()) && !e.controls().isEmpty()) {
                         // an alarm stays on when its trigger goes: its reset (the last control) brings it back
@@ -561,11 +564,36 @@ public final class RubricGrader {
             // moved by some control, and each control does it over every cycle.
             MechanismProof.Result r = new MechanismProof.Result(null, List.of());
             Set<Expect> moved = new HashSet<>();
+            // an alarm's switches set it off and it keeps going until its reset (its last control): the reset moves
+            // nothing at rest, and a trigger is judged as the alarm's own proof judges it (pulsing, then reset)
+            Map<BlockPos, Control> resetOf = new HashMap<>();
+            Set<BlockPos> resets = new HashSet<>();
+            AgentBridge.onServer(() -> {
+                for (MechanismStore.Entry e : MechanismStore.all(level)) {
+                    if (!MechanismDrive.ALARM.equals(e.kind()) || e.controls().isEmpty()) {
+                        continue;
+                    }
+                    BlockPos rp = e.controls().get(e.controls().size() - 1);
+                    int ri = controls.indexOf(rp);
+                    Control reset = new Control(ri >= 0 ? controlKinds.get(ri) : "button", LevelView.rs(rp), List.of(),
+                            null, 0, false);
+                    resets.add(rp);
+                    e.controls().forEach(t -> resetOf.put(t, reset));
+                }
+                return null;
+            }, 10_000L);
             for (Control c : cs) {
+                if (resets.contains(LevelView.bp(c.use()))) {
+                    continue;
+                }
+                Control reset = resetOf.get(LevelView.bp(c.use()));
                 String there = AgentBridge.onServer(() -> BlockStateParser.serialize(
                         level.getBlockState(LevelView.bp(c.use()))), 10_000L);
                 String notAtRest = AgentBridge.onServer(() -> MechanismWorld.check(level, expects, false), 10_000L);
                 List<Expect> mine = respond(server, level, c, expects);
+                if (reset != null) {
+                    pressReset(server, level, LevelView.bp(reset.use()));
+                }
                 if (mine.isEmpty()) {
                     r = new MechanismProof.Result("the " + c.kind() + " at " + c.use() + " (" + there + ") moves none "
                             + "of the wanted outputs" + (notAtRest == null ? "" : "; before it was used: " + notAtRest),
@@ -573,8 +601,10 @@ public final class RubricGrader {
                     break;
                 }
                 moved.addAll(mine);
-                MechanismProof.Result one = MechanismProof.prove(level, new MechanismPlan("graded", List.of(), mine,
-                        List.of(c), List.of(), List.of(), null), cycles);
+                MechanismProof.Result one = MechanismProof.prove(level, reset != null
+                        ? new MechanismPlan(MechanismDrive.ALARM, List.of(), mine, List.of(c, reset), List.of(), List.of(),
+                                null)
+                        : new MechanismPlan("graded", List.of(), mine, List.of(c), List.of(), List.of(), null), cycles);
                 if (!one.ok()) {
                     r = one;
                     break;

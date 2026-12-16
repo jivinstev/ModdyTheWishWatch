@@ -14,6 +14,7 @@ import com.moddingfromamod.builder.Builder;
 import com.moddingfromamod.testing.MockPlayerNetwork;
 import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestHolder;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -417,6 +418,115 @@ public class RedstoneRegressionGameTest {
             }
             return "";
         });
+    }
+
+    /**
+     * A sorter in a house (t113: "my diamonds in one chest and the dirt in another"): things put in its way in go to
+     * their own chests, anything else to the last; a frame changed to another item moves that chest's kind; and taking
+     * it away gives back what was in its chests.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress9", timeoutTicks = 6000)
+    public static void aSorterPutsEachThingInItsOwnChest(GameTestHelper helper) {
+        String id = "gt_rs_sorter_house";
+        BlockPos anchor = site(helper, 260, HOUSE.replace("ID", id));
+        drive(helper, id, "gt-rs-sorter-house", () -> {
+            ToolResult d = mech("{\"mechanism\":\"sorter\",\"at\":\"" + id + ":inside\",\"items\":"
+                    + "\"minecraft:diamond;dirt\",\"controls\":[]}");
+            if (d.isError()) {
+                return "the sorter was not built: " + d.text();
+            }
+            ServerLevel level = helper.getLevel();
+            MechanismStore.Entry e = AgentBridge.onServer(() -> MechanismStore.all(level).stream()
+                    .filter(x -> x.kind().equals("sorter")).min(java.util.Comparator.comparingDouble(
+                            x -> x.journal().get(0).pos().distSqr(anchor))).orElse(null), 10_000L);
+            if (e == null || e.logic().isEmpty()) {
+                return "no sorter stored: " + d.text();
+            }
+            var s = e.logic().get(0).getAsJsonObject().getAsJsonObject("sorter");
+            BlockPos in = MechanismLogic.pos(s.get("in")), rest = MechanismLogic.pos(s.get("rest"));
+            BlockPos dia = MechanismLogic.pos(s.getAsJsonArray("chests").get(0));
+            BlockPos dirt = MechanismLogic.pos(s.getAsJsonArray("chests").get(1));
+            for (BlockPos p : List.of(in, rest, dia, dirt)) {
+                if (count(level, p, null) != 0) {
+                    return "the test left things in a chest at " + p.toShortString();
+                }
+            }
+            put(level, in, "minecraft:diamond", 5);
+            put(level, in, "minecraft:dirt", 30);
+            put(level, in, "minecraft:stick", 2);
+            nap(2500);
+            if (count(level, dia, "minecraft:diamond") != 5 || count(level, dirt, "minecraft:dirt") != 30
+                    || count(level, rest, "minecraft:stick") != 2 || count(level, in, null) != 0) {
+                return "not sorted: diamonds " + count(level, dia, null) + ", dirt " + count(level, dirt, null)
+                        + ", rest " + count(level, rest, null) + ", left in " + count(level, in, null);
+            }
+            // he changes the diamond chest's frame to sticks: sticks go there now
+            AgentBridge.onServer(() -> {
+                level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class,
+                        new net.minecraft.world.phys.AABB(dia).inflate(1.5)).forEach(f -> {
+                            if (f.getItem().is(net.minecraft.world.item.Items.DIAMOND)) {
+                                f.setItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK));
+                            }
+                        });
+                return null;
+            }, 10_000L);
+            put(level, in, "minecraft:stick", 3);
+            nap(1500);
+            if (count(level, dia, "minecraft:stick") != 3) {
+                return "the frame did not change what the chest takes: " + count(level, dia, "minecraft:stick");
+            }
+            ToolResult rm = new com.moddingfromamod.agent.tools.RemoveMechanismTool().call(
+                    JsonParser.parseString("{\"id\":\"" + e.id() + "\"}").getAsJsonObject());
+            if (rm.isError()) {
+                return "remove: " + rm.text();
+            }
+            int dropped = AgentBridge.onServer(() -> level.getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(in).inflate(12))
+                    .stream().mapToInt(x -> x.getItem().getCount()).sum(), 10_000L);
+            int frames = AgentBridge.onServer(() -> level.getEntitiesOfClass(
+                    net.minecraft.world.entity.decoration.ItemFrame.class, new net.minecraft.world.phys.AABB(in)
+                            .inflate(12)).size(), 10_000L);
+            if (dropped != 5 + 30 + 2 + 3 || frames != 0) {
+                return "taken away: " + dropped + " things given back (want 40), " + frames + " frames left";
+            }
+            return "";
+        });
+    }
+
+    static void nap(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    static void put(ServerLevel level, BlockPos p, String item, int n) {
+        AgentBridge.onServer(() -> {
+            if (level.getBlockEntity(p) instanceof net.minecraft.world.Container c) {
+                var st = new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getValue(net.minecraft.resources.ResourceLocation.parse(item)), n);
+                net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(null, c, st, null);
+            }
+            return null;
+        }, 10_000L);
+    }
+
+    /** How many of {@code item} (null: anything) are in the container at {@code p}. */
+    static int count(ServerLevel level, BlockPos p, String item) {
+        return AgentBridge.onServer(() -> {
+            int n = 0;
+            if (level.getBlockEntity(p) instanceof net.minecraft.world.Container c) {
+                for (int i = 0; i < c.getContainerSize(); i++) {
+                    var st = c.getItem(i);
+                    if (!st.isEmpty() && (item == null || net.minecraft.core.registries.BuiltInRegistries.ITEM
+                            .getKey(st.getItem()).toString().equals(item))) {
+                        n += st.getCount();
+                    }
+                }
+            }
+            return n;
+        }, 10_000L);
     }
 
     /** The id of the mechanism whose journal comes nearest {@code p} (one test's own, in a shared world). */
