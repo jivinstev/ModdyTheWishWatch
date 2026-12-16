@@ -367,8 +367,11 @@ public final class RubricGrader {
         v.add("added_outputs", counted);
         v.addProperty("added_controls", controls.size());
 
-        // F1 built: every output kind the case names, and a control
-        boolean f1 = !controls.isEmpty() || !rules.isEmpty();
+        // F1 built: every output kind the case names, and a control; a sorter has none (he works it by putting things
+        // in), so it is built when there is one and works when what goes in reaches its own chest
+        String sorted = WorksGrader.sorts(server, level, WorksGrader.Area.of(box, bbox));
+        boolean switched = !controls.isEmpty() || !rules.isEmpty();
+        boolean f1 = switched || sorted != null;
         JsonArray wanted = spec.has("outputs") ? spec.getAsJsonArray("outputs") : new JsonArray();
         for (JsonElement oe : wanted) {
             String k = oe.getAsJsonObject().get("kind").getAsString();
@@ -377,8 +380,8 @@ public final class RubricGrader {
                 notes.add("no " + k + " was added");
             }
         }
-        if (controls.isEmpty() && rules.isEmpty()) {
-            notes.add("no switch, button, plate or logic condition was added");
+        if (!switched && sorted == null) {
+            notes.add("no switch, button, plate, sorter or logic condition was added");
         }
         v.addProperty("F1_built", f1);
 
@@ -482,7 +485,13 @@ public final class RubricGrader {
         // F2 works: fire every added control ourselves; every added output of a wanted kind must switch with it
         boolean f2 = false, f4 = true;
         String onIs = spec.has("onIs") ? spec.get("onIs").getAsString() : "on";
-        if (f1) {
+        if (f1 && !switched) {
+            f2 = sorted.startsWith("works");
+            if (!f2) {
+                notes.add("the sorter: " + sorted);
+            }
+        }
+        if (f1 && switched) {
             // a rule of the time of day is at REST at the other time: judge the rest and the switches there (measured,
             // t018: a shop door "open by day" read as resting open, and its night button as moving nothing, in a
             // grading boot that happened to be day)
