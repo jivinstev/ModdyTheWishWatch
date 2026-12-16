@@ -119,6 +119,7 @@ class DoorwayTest {
         assertEquals(11, d.frame().origin().x(), "cut at " + d.frame().origin());
         assertEquals(RsDir.WEST, d.frame().in());
         assertEquals(-60, d.frame().origin().y());
+        assertTrue(d.inner(), "a door cut in a partition is an inner door: it needs a way through from both rooms");
     }
 
     @Test
@@ -130,12 +131,15 @@ class DoorwayTest {
         Doorway.Found d = Doorway.inBuilding(w, TWO_ROOMS, new RsPos(14, -60, 8), 1, false, 1);
         assertTrue(d.ok(), d.why());
         assertEquals(new RsPos(11, -60, 4), d.frame().origin());
+        assertTrue(d.inner(), "a room's own door is an inner door");
         // ...and the entrance is still the answer for a spot at the front
         Doorway.Found front = Doorway.inBuilding(w, TWO_ROOMS, new RsPos(8, -60, -2), 1, false, 1);
         assertEquals(new RsPos(8, -60, 0), front.frame().origin());
+        assertFalse(front.inner(), "the entrance is an outer door");
         // ...and a new opening asked from outside still goes in the outer wall
         Doorway.Found out = Doorway.inBuilding(twoRooms(), TWO_ROOMS, new RsPos(20, -60, 6), 1, true, 4);
         assertTrue(out.ok(), out.why());
         assertEquals(16, out.frame().origin().x());
+        assertFalse(out.inner(), "a new opening in an outer wall is an outer door");
     }
 }

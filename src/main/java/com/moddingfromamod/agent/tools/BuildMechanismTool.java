@@ -685,24 +685,31 @@ public final class BuildMechanismTool implements McpTool {
                         + owner + "' first and build the new one; or pick another wall or spot. Nothing was built."));
             }
         }
-        // A door shut at rest with every switch outside would shut him in: add a button inside beside it.
+        // A door shut at rest with no switch on a side would shut someone in on that side: add a button there, beside
+        // the door. An outer door needs one inside; a door in an inner wall has a room each way and needs one on both
+        // (measured, t026: a hotel room's door got only the lobby's button, so a guest in the room was shut in).
         String addedInside = null;
         if (shutAtRest && place.buildId() != null && door != null) {
-            boolean anyInside = false;
+            List<Integer> sides = new ArrayList<>();
             for (String[] c : asked) {
                 if (c[0].equals("logic")) {
                     continue;      // a timer or a code is not a way out for a person shut inside
                 }
                 PlaceFinder.Place cp = PlaceFinder.find(server, player, c[1], com.moddingfromamod.builder.BuildSpots.FRONT);
-                if (cp.ok() && ("inside".equals(cp.r().spot())
-                        || ControlSpots.wayOut(door.frame(), LevelView.rs(cp.block())))) {
-                    anyInside = true;
+                if (cp.ok()) {
+                    sides.add(switchSide(cp, place.buildId(), door, isDoor));
                 }
             }
-            if (!anyInside) {
+            List<Integer> missing = ControlSpots.missingSides(door.inner(), sides);
+            if (!missing.isEmpty()) {
                 asked = new ArrayList<>(asked);
-                asked.add(new String[] {"button", place.buildId() + ":inside", "", "", ""});
-                addedInside = "a button inside beside the door, so nobody is shut in";
+                for (int s : missing) {
+                    asked.add(new String[] {"button", place.buildId() + ":inside", "", "", "", "side:" + s});
+                }
+                addedInside = door.inner()
+                        ? "a button on " + (missing.size() == 2 ? "each side" : "the other side") + " of the door, so "
+                        + "nobody is shut in on either side"
+                        : "a button inside beside the door, so nobody is shut in";
             }
         }
         // controls: each resolved, then the first spot the planner can wire
@@ -735,8 +742,13 @@ public final class BuildMechanismTool implements McpTool {
                     || List.of("north", "south", "east", "west").contains(cspot);
             boolean sameBuilding = cp.buildId() != null && cp.buildId().equals(place.buildId()) && door != null
                     && (doorSpot || isDoor);
+            // a button this tool added for one side of the door (a way out of a room) goes on that side
+            int forcedSide = c.length > 5 && c[5].startsWith("side:") ? Integer.parseInt(c[5].substring(5)) : 0;
             boolean insideAsk = sameBuilding && "inside".equals(cspot);
-            List<RsPos> tries = sameBuilding
+            int wantSide = forcedSide != 0 && door != null ? forcedSide : insideAsk ? 1 : 0;
+            List<RsPos> tries = forcedSide != 0 && door != null
+                    ? ControlSpots.atDoor(door.frame(), door.width(), c[0], forcedSide)
+                    : sameBuilding
                     ? ControlSpots.atDoor(door.frame(), door.width(), c[0], "inside".equals(cp.r().spot()) ? 1 : -1)
                     : door != null && ControlSpots.nearDoor(door.frame(), door.width(), spot)
                     ? ControlSpots.atDoor(door.frame(), door.width(), c[0], ControlSpots.side(door.frame(), spot))
@@ -819,10 +831,10 @@ public final class BuildMechanismTool implements McpTool {
                     // a switch for someone INSIDE: when the walk from outside cannot get in (a yard fenced with no
                     // gate), the inside is judged on its own, as the cells past the door (measured, t014: the barn
                     // door's inside button fell back to a spot outside its side wall, so a shut door shut him in)
-                    if (options.isEmpty() && insideAsk && door != null) {
+                    if (options.isEmpty() && wantSide != 0 && door != null) {
                         for (MechanismPlanner.ControlAsk o : beforeWalk) {
                             RsPos at = o.face() == null ? o.ground().up(1) : o.ground().step(o.face());
-                            if (ControlSpots.side(door.frame(), at) > 0) {
+                            if (ControlSpots.side(door.frame(), at) * wantSide > 0) {
                                 options.add(o);
                             }
                         }
@@ -859,8 +871,8 @@ public final class BuildMechanismTool implements McpTool {
                                     cbox) || reachable && !canUse(walk2, new MechanismPlanner.ControlAsk(c[0], g)))) {
                                 continue;
                             }
-                            if (insideAsk && ControlSpots.side(door.frame(), g.up(1)) <= 0) {
-                                continue;      // asked inside: never a spot out past the door
+                            if (wantSide != 0 && ControlSpots.side(door.frame(), g.up(1)) * wantSide <= 0) {
+                                continue;      // asked inside (or on one side): never a spot past the door
                             }
                             List<MechanismPlanner.ControlAsk> withIt = new ArrayList<>(chosen);
                             withIt.add(new MechanismPlanner.ControlAsk(c[0], g, null, toggle));
@@ -994,6 +1006,22 @@ public final class BuildMechanismTool implements McpTool {
     }
 
     /** The walk from outside reaches somewhere inside this box at all. */
+    /**
+     * Which side of the door's wall a switch asked at {@code cp} will stand on (+1 the frame's inside, -1 its outside,
+     * 0 not by this door): the rule the placement uses. At the mechanism's own building, "inside" goes on the inside
+     * of the door and a front, side or door spot outside it; anywhere else, the side the spot itself is on.
+     */
+    static int switchSide(PlaceFinder.Place cp, String buildId, Doorway.Found door, boolean isDoor) {
+        String cspot = cp.r() == null ? null : cp.r().spot();
+        boolean doorSpot = cspot == null || cspot.equals("front") || cspot.equals("inside") || cspot.equals("door")
+                || List.of("north", "south", "east", "west").contains(cspot);
+        if (cp.buildId() != null && cp.buildId().equals(buildId) && (doorSpot || isDoor)) {
+            return "inside".equals(cspot) ? 1 : -1;
+        }
+        RsPos at = LevelView.rs(cp.block());
+        return ControlSpots.reaches(door.frame(), at, 1) ? 1 : ControlSpots.reaches(door.frame(), at, -1) ? -1 : 0;
+    }
+
     static boolean reachesAny(com.moddingfromamod.builder.WalkThrough walk, int[] b) {
         for (int x = b[0]; x <= b[3]; x++) {
             for (int z = b[2]; z <= b[5]; z++) {

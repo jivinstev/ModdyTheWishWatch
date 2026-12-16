@@ -25,7 +25,12 @@ public final class Doorway {
      * The answer: the frame of the door (origin = its bottom-left opening cell, +w into the building), its width,
      * whether the opening already existed, and the wall's own block. {@code why} names the refusal when there is none.
      */
-    public record Found(Frame frame, int width, boolean existing, String wallBlock, String why) {
+    public record Found(Frame frame, int width, boolean existing, String wallBlock, String why, boolean inner) {
+        /** A door in an outer wall (or found by a ray, not in a building's box). */
+        public Found(Frame frame, int width, boolean existing, String wallBlock, String why) {
+            this(frame, width, existing, wallBlock, why, false);
+        }
+
         public boolean ok() {
             return why == null;
         }
@@ -319,7 +324,7 @@ public final class Doorway {
                     if (score < best) {
                         best = score;
                         found = new Found(new Frame(origin, along, f.in()), width, true,
-                                w.blockId(at(row, along, s0 - 1)), null);
+                                w.blockId(at(row, along, s0 - 1)), null, innerFace);
                     }
                 }
             }
@@ -376,7 +381,8 @@ public final class Doorway {
                         && wall(w, before.up(-1)));
                 if (wall(w, c) && wall(w, c.up(1)) && wall(w, c2) && wall(w, c2.up(1)) && passable(w, inside)
                         && passable(w, inside.up(1)) && wall(w, inside.up(-1)) && walkIn) {
-                    return new Found(new Frame(c, along, near.in()), width, false, w.blockId(c), null);
+                    return new Found(new Frame(c, along, near.in()), width, false, w.blockId(c), null,
+                            inner.contains(near));
                 }
             }
         }
@@ -386,7 +392,8 @@ public final class Doorway {
             RsPos inside = c.plus(near.in().dx(), 0, near.in().dz());
             if (wall(w, c) && wall(w, c.up(1)) && passable(w, inside) && passable(w, inside.up(1))
                     && wall(w, inside.up(-1))) {
-                return new Found(new Frame(c, along, near.in()), width, false, w.blockId(c), null);
+                return new Found(new Frame(c, along, near.in()), width, false, w.blockId(c), null,
+                        inner.contains(near));
             }
         }
         return Found.no("that building has no doorway and no wall with a walkable floor behind it to cut one in");

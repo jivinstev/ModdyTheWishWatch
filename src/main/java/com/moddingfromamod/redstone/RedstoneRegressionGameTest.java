@@ -49,7 +49,7 @@ public class RedstoneRegressionGameTest {
                 level.setChunkForced(cx, cz, true);
             }
         }
-        BuildPlan plan = BuildPlan.fromJson(JsonParser.parseString(json).getAsJsonObject()).withSpots(java.util.List.of());
+        BuildPlan plan = BuildPlan.fromJson(JsonParser.parseString(json).getAsJsonObject());
         BuildRegistry.put(level.getServer(), plan);
         Builder.submit(level, anchor, plan);
         return anchor;
@@ -230,6 +230,47 @@ public class RedstoneRegressionGameTest {
                     .anyMatch(pl -> pl.pos().getX() == anchor.getX() + 11 && pl.pos().getY() == anchor.getY() + 1
                             && pl.pos().getZ() > anchor.getZ() && pl.pos().getZ() < anchor.getZ() + 12);
             return inPartition ? "" : "the door was not cut in the partition: " + d.text();
+        });
+    }
+
+    /**
+     * A hotel room's door from the front desk (t026): the desk button is in the lobby, so the room's side gets a
+     * button too and a guest in the room is never shut in. A door in an inner wall has a room each way.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress5", timeoutTicks = 6000)
+    public static void aRoomsInnerDoorOpensFromBothSides(GameTestHelper helper) {
+        String id = "gt_rs_hotel_room";
+        BlockPos anchor = site(helper, 280, ("{\"id\":\"ID\",\"name\":\"Hotel\",\"note\":\"lobby and a room\","
+                + "\"shapes\":[{\"kind\":\"box\",\"name\":\"walls\",\"dx\":0,\"dy\":0,\"dz\":0,\"width\":17,"
+                + "\"height\":6,\"depth\":13,\"block\":\"minecraft:stone_bricks\",\"hollow\":true},"
+                + "{\"kind\":\"box\",\"name\":\"entrance\",\"dx\":4,\"dy\":1,\"dz\":0,\"width\":1,\"height\":2,"
+                + "\"depth\":1,\"block\":\"minecraft:oak_door\"},"
+                + "{\"kind\":\"box\",\"name\":\"room_wall\",\"dx\":11,\"dy\":1,\"dz\":1,\"width\":1,\"height\":4,"
+                + "\"depth\":11,\"block\":\"minecraft:stone_bricks\"},"
+                + "{\"kind\":\"box\",\"name\":\"room_door\",\"dx\":11,\"dy\":1,\"dz\":6,\"width\":1,\"height\":2,"
+                + "\"depth\":1,\"block\":\"minecraft:oak_door\"}],"
+                + "\"spots\":[{\"name\":\"inside_2\",\"dx\":13,\"dy\":1,\"dz\":6,\"facing\":\"west\"}]}")
+                .replace("ID", id));
+        drive(helper, id, "gt-rs-hotel-room", () -> {
+            ToolResult d = mech("{\"mechanism\":\"iron_door\",\"at\":\"" + id + ":inside_2\",\"controls\":"
+                    + "[{\"kind\":\"button\",\"at\":\"" + id + ":inside\"}]}");
+            if (d.isError()) {
+                return "the room's door was not built: " + d.text();
+            }
+            String mid = near(helper.getLevel(), anchor.offset(11, 1, 6));
+            MechanismStore.Entry e = MechanismStore.all(helper.getLevel()).stream().filter(x -> x.id().equals(mid))
+                    .findFirst().orElse(null);
+            if (e == null) {
+                return "no mechanism at the room's door: " + d.text();
+            }
+            boolean inPartition = e.journal().stream().anyMatch(pl -> pl.pos().getX() == anchor.getX() + 11);
+            if (!inPartition) {
+                return "the door was not put in the room's wall: " + d.text();
+            }
+            int wallX = anchor.getX() + 11;
+            boolean lobby = e.controls().stream().anyMatch(b -> b.getX() < wallX);
+            boolean room = e.controls().stream().anyMatch(b -> b.getX() > wallX);
+            return lobby && room ? "" : "a switch on each side of the room's door, got " + e.controls() + ": " + d.text();
         });
     }
 

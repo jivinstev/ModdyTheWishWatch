@@ -34,6 +34,33 @@ public final class ControlSpots {
         return side(f, ground) > 0 && dy >= -3 && dy <= 2;
     }
 
+    /**
+     * True when a switch standing on {@code ground} can be used by someone on side {@code s} (+1 or -1) of the door's
+     * wall, on about the floor the door opens from: {@link #wayOut} for either side. A door in a building's inner wall
+     * has a room on BOTH sides, so it needs one each way (measured, t026: a hotel room's door got only the lobby's
+     * button, and a guest inside the room was shut in).
+     */
+    public static boolean reaches(Frame f, RsPos ground, int s) {
+        int dy = ground.y() - f.origin().y();
+        return side(f, ground) * s > 0 && dy >= -3 && dy <= 2;
+    }
+
+    /**
+     * The sides of a door's wall that have no switch, given the sides each switch stands on (+1, -1, or 0 for one
+     * whose side is not known): for a door in an inner wall, each side needs one; for an outer door only the inside
+     * (+1), since outside is where he came from. Returns the missing sides, +1 first.
+     */
+    public static List<Integer> missingSides(boolean innerWall, List<Integer> switchSides) {
+        List<Integer> out = new ArrayList<>();
+        if (!switchSides.contains(1)) {
+            out.add(1);
+        }
+        if (innerWall && !switchSides.contains(-1)) {
+            out.add(-1);
+        }
+        return out;
+    }
+
     /** True when {@code p} is within {@link #NEAR} of the doorway's middle, horizontally. */
     public static boolean nearDoor(Frame f, int width, RsPos p) {
         RsPos o = f.origin();
