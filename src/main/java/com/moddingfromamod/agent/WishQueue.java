@@ -65,6 +65,18 @@ public final class WishQueue {
      */
     static final long POLL_SLICE_MS = 500L;
 
+    /**
+     * <b>How often a parked await asks whether its worker is still alive</b>, when nothing else wakes it.
+     *
+     * <p>A Muse Code worker parks for up to 19 minutes ({@code AwaitHold}). When the pool stops it (the empty-server
+     * reap, a shrink, a restart), its process is gone but its await held an MCP HTTP thread to the deadline: measured
+     * 2026-12-15, a worker stopped at 22:57:03 had its await return to a broken pipe at 23:00:38. At a 110 s hold that
+     * cost little; at 19 minutes a few stops and starts could hold every one of {@code McpHttpServer}'s threads. So a
+     * parked await wakes every this many ms, and returns at once when its worker was retired or is no longer the live
+     * incarnation of its slot. One wakeup per parked worker per five seconds.
+     */
+    static final long LIVENESS_SLICE_MS = 5_000L;
+
     private static final WishQueue GLOBAL = new WishQueue();
 
     private final LinkedBlockingDeque<Wish> waiting = new LinkedBlockingDeque<>(MAX_WAITING);
@@ -363,9 +375,13 @@ public final class WishQueue {
             if (remaining <= 0) {
                 return Taken.nothing();
             }
-            long slice = hasDeferred() ? Math.min(remaining, POLL_SLICE_MS) : remaining;
+            long slice = Math.min(remaining, hasDeferred() ? POLL_SLICE_MS : LIVENESS_SLICE_MS);
             Wish polled = waiting.pollFirst(slice, TimeUnit.MILLISECONDS);
             if (polled == null) {
+                if (isRetired(workerId) || !stillLive(live)) {
+                    // The pool stopped this worker while it was parked: end the wait now, not at its deadline.
+                    return Taken.nothing();
+                }
                 continue;   // slice expired: re-check the held-aside pile, then the deadline
             }
             if (isRetired(workerId) || !stillLive(live)) {
