@@ -92,6 +92,25 @@ class FarmTest {
     }
 
     @Test
+    void hisEmptyFarmlandIsSownWithWhatHeAskedFor() {
+        Map<RsPos, String> his = new HashMap<>();
+        for (int x = 1; x <= 3; x++) {
+            for (int z = 1; z <= 3; z++) {
+                his.put(new RsPos(x, -61, z), "minecraft:farmland");
+            }
+        }
+        Farm.Plan p = Farm.adopt(world(his), AT, Farm.Crop.CARROTS, true);
+        assertNotNull(p);
+        assertTrue(p.ok(), p.why());
+        assertEquals(9, p.plants().size());
+        assertEquals(9, p.cells().stream().filter(c -> c.block().equals("minecraft:carrots")).count());
+        assertNotNull(p.lever());
+        assertFalse(his.containsKey(p.chest().up(-1)) && p.plants().contains(p.chest()), "the chest is not on a plot");
+        // a stalk is never sown on farmland
+        assertNull(Farm.adopt(world(his), AT, Farm.Crop.SUGAR_CANE, false));
+    }
+
+    @Test
     void hisOwnCaneIsAdoptedByItsBottomsWithAChestBeside() {
         Map<RsPos, String> his = new HashMap<>();
         for (int i = 0; i < 4; i++) {

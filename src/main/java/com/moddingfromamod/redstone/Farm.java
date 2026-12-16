@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * A crop farm, planned without Minecraft. Either his own plantings near the spot (sugar cane he planted by the water,
- * bamboo by his house, a wheat field) are ADOPTED, or a new field is laid out: a row of farmland each side of a water
+ * bamboo by his house, a wheat field; or his empty farmland, which is sown) are ADOPTED, or a new field is laid out: a row of farmland each side of a water
  * channel (crops), the same with dirt (sugar cane, bamboo), or stems each side of the water with a row of bare dirt
  * outside each for the fruit (pumpkins, melons). Beside it stands a chest with a hopper on top, and (when he asked for
  * one) a lever on the floor next to the chest.
@@ -161,8 +161,29 @@ public final class Farm {
                 }
             }
         }
+        List<RsCell> sow = new ArrayList<>();
         if (found.isEmpty()) {
-            return null;
+            // nothing growing: his own empty farmland there ("a wheat farm in this field") is sown
+            if (want != null && want.way != Way.CROP) {
+                return null;
+            }
+            Crop seed = want != null ? want : Crop.WHEAT;
+            List<RsPos> plots = new ArrayList<>();
+            for (int dx = -REACH; dx <= REACH; dx++) {
+                for (int dz = -REACH; dz <= REACH; dz++) {
+                    for (int dy = -2; dy <= 2; dy++) {
+                        RsPos g = ground.plus(dx, dy, dz);
+                        if ("minecraft:farmland".equals(w.blockId(g)) && w.kind(g.up(1)) == WorldView.Kind.AIR) {
+                            plots.add(g.up(1));
+                        }
+                    }
+                }
+            }
+            if (plots.isEmpty()) {
+                return null;
+            }
+            plots.forEach(p -> sow.add(RsCell.of(p, seed.seed, RsCell.Role.PART, "age", "0")));
+            found.put(seed, plots);
         }
         Crop crop = found.entrySet().stream().max(Comparator.comparingInt(e -> e.getValue().size())).get().getKey();
         List<RsPos> plants = new ArrayList<>(found.get(crop));
@@ -202,7 +223,10 @@ public final class Farm {
             return Plan.fail("there is no open floor beside his " + crop.plain() + " for the chest the harvest goes in "
                     + "(a block of floor with two blocks of air over it)");
         }
-        return new Plan(crop, plants, best, bestLever, true, chestCells(best, bestLever), null);
+        List<RsPos> kept = plants;
+        List<RsCell> cells = new ArrayList<>(sow.stream().filter(c -> kept.contains(c.pos())).toList());
+        cells.addAll(chestCells(best, bestLever));
+        return new Plan(crop, plants, best, bestLever, true, cells, null);
     }
 
     /**
