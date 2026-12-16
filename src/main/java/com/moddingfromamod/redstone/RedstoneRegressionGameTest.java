@@ -274,6 +274,79 @@ public class RedstoneRegressionGameTest {
         });
     }
 
+    /**
+     * A water trap in front of a house, set off by a plate (t138, t137): a hatch of iron trapdoors flush in the ground,
+     * a pit under it with water at the bottom and walls all round, and the plate on the way in, never on the hatch.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress6", timeoutTicks = 6000)
+    public static void aTrapFloorInFrontOfAHouseDropsIntoWater(GameTestHelper helper) {
+        String id = "gt_rs_trap_house";
+        BlockPos anchor = site(helper, 320, HOUSE.replace("ID", id));
+        drive(helper, id, "gt-rs-trap-house", () -> {
+            ToolResult d = mech("{\"mechanism\":\"trap_floor\",\"at\":\"" + id + ":front\",\"under\":\"water\","
+                    + "\"controls\":[{\"kind\":\"pressure_plate\",\"at\":\"" + id + ":front\"}]}");
+            if (d.isError()) {
+                return "the trap was not built: " + d.text();
+            }
+            ServerLevel level = helper.getLevel();
+            String mid = near(level, anchor.offset(6, -1, -1));
+            MechanismStore.Entry e = MechanismStore.all(level).stream().filter(x -> x.id().equals(mid)).findFirst()
+                    .orElse(null);
+            if (e == null) {
+                return "no mechanism by the house: " + d.text();
+            }
+            java.util.List<BlockPos> doors = new java.util.ArrayList<>();
+            for (MechanismWorld.Placed pl : e.journal()) {
+                if (level.getBlockState(pl.pos()).is(Blocks.IRON_TRAPDOOR)) {
+                    doors.add(pl.pos());
+                }
+            }
+            if (doors.size() != 4) {
+                return "four trapdoors, got " + doors.size() + ": " + d.text();
+            }
+            for (BlockPos t : doors) {
+                if (level.getBlockState(t).getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)) {
+                    return "a trapdoor is open at rest at " + t;
+                }
+                if (!level.getBlockState(t.below(4)).is(Blocks.WATER)) {
+                    return "no water at the bottom of the pit under " + t + ": " + level.getBlockState(t.below(4));
+                }
+                for (int dy = 1; dy <= 3; dy++) {
+                    if (!level.getBlockState(t.below(dy)).isAir()) {
+                        return "the pit is not open under " + t + " at " + dy + " down";
+                    }
+                }
+                if (t.getZ() >= anchor.getZ() + 1) {
+                    return "the hatch runs into the house at " + t;
+                }
+            }
+            // the water stays in the pit: nothing round the pool is open
+            for (BlockPos t : doors) {
+                for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    BlockPos n = t.below(4).relative(dir);
+                    if (!doors.contains(n.above(4)) && !level.getBlockState(n).isSolid()) {
+                        return "the pool's wall is open at " + n + ": " + level.getBlockState(n);
+                    }
+                }
+            }
+            if (e.controls().isEmpty()) {
+                return "no plate: " + d.text();
+            }
+            for (BlockPos c : e.controls()) {
+                for (BlockPos t : doors) {
+                    if (c.getX() == t.getX() && c.getZ() == t.getZ()) {
+                        return "the plate is on the hatch at " + c;
+                    }
+                }
+                if (!level.getBlockState(c).getBlock().getDescriptionId().contains("pressure_plate")
+                        && !level.getBlockState(c.above()).getBlock().getDescriptionId().contains("pressure_plate")) {
+                    return "the control is " + level.getBlockState(c) + ", not a plate";
+                }
+            }
+            return "";
+        });
+    }
+
     /** The id of the mechanism whose journal comes nearest {@code p} (one test's own, in a shared world). */
     static String near(ServerLevel level, BlockPos p) {
         String best = null;

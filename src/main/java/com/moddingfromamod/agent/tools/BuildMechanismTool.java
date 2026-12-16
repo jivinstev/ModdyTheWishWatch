@@ -42,7 +42,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class BuildMechanismTool implements McpTool {
 
     static final List<String> MECHANISMS = List.of("piston_door", "iron_door", "lamps", "gate", "dispensers",
-            "droppers", "note_blocks");
+            "droppers", "note_blocks", "trap_floor");
     static final List<String> INSTRUMENTS = List.of("harp", "bell", "flute", "chime", "guitar", "xylophone", "bass",
             "basedrum", "snare", "hat", "iron_xylophone", "cow_bell", "didgeridoo", "bit", "banjo", "pling");
     static final List<String> CONTROL_KINDS = List.of("lever", "button", "pressure_plate", "logic");
@@ -79,6 +79,10 @@ public final class BuildMechanismTool implements McpTool {
                 + "a switch fires them (fireworks: aim up; arrows: aim at a place). "
                 + "note_blocks: one note block per entry of `notes` (0-24) on `instrument`, played by the switches "
                 + "(a doorbell is one note). "
+                + "trap_floor: a hatch of `count` iron trapdoors (1-3 in a row, or 4: two by two) set into the floor "
+                + "or the ground at `at`, over a pit dug under it with `under` at the bottom (drop, water or lava); a "
+                + "switch or a plate drops the floor away (a pressure plate beside it: whoever steps on it falls in "
+                + "as he walks on). "
                 + "Remove one with remove_mechanism.";
     }
 
@@ -161,7 +165,8 @@ public final class BuildMechanismTool implements McpTool {
         on.addProperty("description", "What switching it ON (or pressing, or standing on) does: \"open\" (the default) "
                 + "or \"close\" (\"a door I can shut with a lever\"). The other way round happens when it is off.");
         s.getAsJsonObject("properties").add("on", on);
-        Schemas.prop(s, "count", "integer", "How many lamps, dispensers or droppers (1-12; default 4 lamps, 1 else).");
+        Schemas.prop(s, "count", "integer", "How many lamps, dispensers or droppers (1-12; default 4 lamps, 1 else); "
+                + "trap_floor: how many trapdoors (1-4, default 4).");
         Schemas.prop(s, "items", "string", "For dispensers/droppers: what to load, \"<item id>*<count>\" joined with ';' "
                 + "(e.g. \"minecraft:arrow*64\", \"minecraft:firework_rocket*32\", \"minecraft:cookie*64\").");
         Schemas.prop(s, "aim", "string", "For dispensers/droppers: up, down, north/south/east/west, or a place "
@@ -191,6 +196,9 @@ public final class BuildMechanismTool implements McpTool {
                 + "lamps in a building go in its ceiling, lamps outside on posts; dispensers on the ground. Ceiling, "
                 + "pendant and wall cannot be ON until switched off (inverted): use post or floor for that.");
         Schemas.prop(s, "inverted", "boolean", "Lamps and other devices: ON until a switch turns them OFF.");
+        Schemas.prop(s, "under", "string", "trap_floor: what is at the bottom of the pit, from the wish's words: "
+                + "drop (an empty pit, the default; \"falls in a hole\"), water (\"drops him into water\"; nobody "
+                + "is hurt) or lava (\"a lava trap\").");
         Schemas.prop(s, "width", "integer", "Only for a NEW doorway: 1 or 2 wide (default 2). An existing doorway "
                 + "keeps its own width.");
         Schemas.required(s, "mechanism", "at", "controls");
@@ -294,12 +302,16 @@ public final class BuildMechanismTool implements McpTool {
             return ToolResult.error("look is \"thick\" (set back in a thick wall: the default where it fits) or "
                     + "\"flush\" (in the wall itself).");
         }
+        String under = str(args, "under").toLowerCase(Locale.ROOT);
+        if (!under.isEmpty() && com.moddingfromamod.redstone.TrapFloor.Under.parse(under) == null) {
+            return ToolResult.error("under is \"drop\", \"water\" or \"lava\".");
+        }
         String trim = str(args, "trim");
         if (!trim.isEmpty() && !trim.contains(":")) {
             trim = "minecraft:" + trim;
         }
         Spec spec = new Spec(mechanism, at, asked, 0, material, opens, count, items, str(args, "aim"), notes,
-                instrument, inverted, newOpening, !link.equals("wire"), mount, look, trim);
+                instrument, inverted, newOpening, !link.equals("wire"), mount, look, trim, under);
         int width = args.has("width") && args.get("width").isJsonPrimitive() ? args.get("width").getAsInt() : 2;
         if (width != 1 && width != 2) {
             return ToolResult.error("width is 1 or 2.");
@@ -319,7 +331,7 @@ public final class BuildMechanismTool implements McpTool {
         try {
             Spec sp = new Spec(spec.mechanism(), spec.at(), spec.asked(), width, spec.material(), spec.opens(),
                     spec.count(), spec.items(), spec.aim(), spec.notes(), spec.instrument(), spec.inverted(),
-                    spec.newOpening(), spec.linked(), spec.mount(), spec.look(), spec.trim());
+                    spec.newOpening(), spec.linked(), spec.mount(), spec.look(), spec.trim(), spec.under());
             built = AgentBridge.onServer(() -> buildOnServer(sp), 30_000L);
         } catch (RuntimeException e) {
             return ToolResult.error("Could not build it: " + e.getMessage());
@@ -428,7 +440,13 @@ public final class BuildMechanismTool implements McpTool {
     /** Everything the agent asked for, parsed. */
     record Spec(String mechanism, String at, List<String[]> asked, int width, String material, boolean opens,
                 int count, String items, String aim, List<Integer> notes, String instrument, boolean inverted,
-                boolean newOpening, boolean linked, String mount, String look, String trim) {
+                boolean newOpening, boolean linked, String mount, String look, String trim, String under) {
+        Spec(String mechanism, String at, List<String[]> asked, int width, String material, boolean opens, int count,
+             String items, String aim, List<Integer> notes, String instrument, boolean inverted, boolean newOpening,
+             boolean linked, String mount, String look, String trim) {
+            this(mechanism, at, asked, width, material, opens, count, items, aim, notes, instrument, inverted,
+                    newOpening, linked, mount, look, trim, "");
+        }
         Spec(String mechanism, String at, List<String[]> asked, int width, String material, boolean opens, int count,
              String items, String aim, List<Integer> notes, String instrument, boolean inverted, boolean newOpening,
              boolean linked, String mount) {
@@ -512,6 +530,8 @@ public final class BuildMechanismTool implements McpTool {
         String summary;
         boolean shutAtRest = false;
         RsPos centre;
+        List<RsPos> trapSwitches = null;      // a trap floor's switch spots, on the way in
+        java.util.Set<RsPos> trapHatch = java.util.Set.of();
         String wall = door == null ? null : door.wallBlock();
         switch (spec.mechanism()) {
             case "piston_door" -> {
@@ -567,6 +587,39 @@ public final class BuildMechanismTool implements McpTool {
                 summary = "an iron door " + door.width() + " wide in the " + (door.existing() ? "doorway" : "new doorway")
                         + " at " + where(door.frame().origin());
                 centre = door.frame().origin();
+            }
+            case "trap_floor" -> {
+                // outside a building (its front, a side) the hatch runs away from it; inside, into the room
+                boolean outside = box != null && (start.x() < box[0] || start.x() > box[3] || start.z() < box[2]
+                        || start.z() > box[5]);
+                RsDir along = outside ? in.opposite() : in;
+                int n = spec.count() > 0 ? Math.min(spec.count(), com.moddingfromamod.redstone.TrapFloor.MAX) : 4;
+                com.moddingfromamod.redstone.TrapFloor.Under under =
+                        com.moddingfromamod.redstone.TrapFloor.Under.parse(spec.under());
+                com.moddingfromamod.redstone.TrapFloor.Plan tp =
+                        com.moddingfromamod.redstone.TrapFloor.plan(view, ground, along, n, under);
+                if (!tp.ok()) {
+                    return Built.fail(ToolResult.error("No trap floor could go at " + spec.at() + ": " + tp.why()
+                            + ". Try another spot."));
+                }
+                DeviceModule.Result r = devicePlanner(spec.linked()).plan(view, "trap floor", tp.devices(), true,
+                        keep(level, view, tp.devices()), new ArrayList<>(List.of("a trap floor: switched on (or "
+                                + "stood on) the trapdoors drop open")));
+                if (!r.ok()) {
+                    return Built.fail(ToolResult.error("The trap floor could not be wired: " + r.why()
+                            + ". Try fewer trapdoors, or another spot."));
+                }
+                List<com.moddingfromamod.redstone.RsCell> cells = new ArrayList<>(r.module().cells());
+                cells.addAll(com.moddingfromamod.redstone.TrapFloor.freeWalls(tp.walls(), r.module().cells()));
+                Module m0 = r.module();
+                module = new Module(m0.kind(), cells, m0.expects(), m0.ports(), m0.channelY(), m0.notes(), m0.driven());
+                String bottom = under == null || under == com.moddingfromamod.redstone.TrapFloor.Under.DROP
+                        ? "a drop" : under.name().toLowerCase(Locale.ROOT);
+                trapSwitches = com.moddingfromamod.redstone.TrapFloor.switchSpots(ground, along, n, outside);
+                trapHatch = new java.util.HashSet<>(tp.hatch());
+                summary = "a trap floor of " + tp.hatch().size() + " iron trapdoor(s) at " + where(ground)
+                        + " over a pit with " + bottom + " at the bottom";
+                centre = ground;
             }
             default -> {
                 int n = spec.count() > 0 ? spec.count() : defaultCount(spec.mechanism(), spec.notes().size());
@@ -724,7 +777,7 @@ public final class BuildMechanismTool implements McpTool {
             // a switch for something IN or ON a building (lights, cannons, bells), asked at that building's front door,
             // goes inside it: the front is the way in, and a switch there was measured on the grass beside a ship's hull
             boolean keepOutside = c.length > 5 && "outside".equals(c[5]);
-            if (!isDoor && !keepOutside && !c[0].equals("logic") && place.buildId() != null
+            if (!isDoor && !keepOutside && trapSwitches == null && !c[0].equals("logic") && place.buildId() != null
                     && c[1].equals(place.buildId() + ":front")) {
                 c = c.clone();
                 c[1] = place.buildId() + ":inside";
@@ -753,6 +806,14 @@ public final class BuildMechanismTool implements McpTool {
                     : door != null && ControlSpots.nearDoor(door.frame(), door.width(), spot)
                     ? ControlSpots.atDoor(door.frame(), door.width(), c[0], ControlSpots.side(door.frame(), spot))
                     : ControlSpots.around(spot.up(-1));
+            if (trapSwitches != null && !c[0].equals("logic")) {
+                // a trap's switch asked at the trap goes on the way in to it; never on the hatch itself
+                List<RsPos> t = new ArrayList<>(c[1].equals(spec.at()) ? trapSwitches : List.of());
+                t.addAll(tries);
+                java.util.Set<RsPos> hatch = trapHatch;
+                t.removeIf(g -> hatch.contains(g) || hatch.contains(g.up(-1)) || hatch.contains(g.up(1)));
+                tries = t;
+            }
             if (c[0].equals("logic")) {
                 JsonObject when = com.google.gson.JsonParser.parseString(c[4]).getAsJsonObject();
                 // never on another mechanism's control or logic: two rules in one cell and the second never fired

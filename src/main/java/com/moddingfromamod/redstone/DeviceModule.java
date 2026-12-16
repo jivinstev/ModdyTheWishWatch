@@ -319,7 +319,13 @@ public final class DeviceModule {
         }
         List<String> all = new ArrayList<>();
         for (int depth : follows ? new int[] {4, 8} : new int[] {2, 6}) {
-            Result r = drivenAt(w, kind, devices, follows, foreign, notes, depth);
+            Result r = drivenAt(w, kind, devices, follows, foreign, notes, depth, false);
+            if (!r.ok()) {
+                // each device's repeater first tries the first way it fits, which can take the room the next one
+                // needs (measured: a row of three trapdoors, the first pointing its repeater at the third); again,
+                // each pointing away from the others
+                r = drivenAt(w, kind, devices, follows, foreign, notes, depth, true);
+            }
             if (r.ok()) {
                 return r;
             }
@@ -329,7 +335,7 @@ public final class DeviceModule {
     }
 
     static Result drivenAt(WorldView w, String kind, List<Device> devices, boolean follows, Set<RsPos> foreign,
-                           List<String> notes, int depth) {
+                           List<String> notes, int depth, boolean outward) {
         List<RsCell> cells = new ArrayList<>();
         List<Expect> expects = new ArrayList<>();
         List<RsPos> feeds = new ArrayList<>();
@@ -393,7 +399,7 @@ public final class DeviceModule {
             String why = null;
             List<RsCell> chosen = null;
             RsPos feed = null;
-            for (RsDir d : RsDir.values()) {
+            for (RsDir d : outward ? away(f, devices) : List.of(RsDir.values())) {
                 RsPos rep = base.step(d), in = rep.step(d);
                 List<RsCell> mine = new ArrayList<>(column);
                 mine.add(RsCell.of(rep, "minecraft:repeater", RsCell.Role.CHANNEL, "facing", d.id(), "delay", "1"));
@@ -426,6 +432,22 @@ public final class DeviceModule {
             feeds.add(feed);
         }
         return new Result(new Module(kind, cells, expects, feeds, feeds.get(0).y(), notes, true), null);
+    }
+
+    /** The four ways from {@code f}, the one leading furthest from the other devices' feeds first. */
+    static List<RsDir> away(RsPos f, List<Device> devices) {
+        List<RsDir> dirs = new ArrayList<>(List.of(RsDir.values()));
+        dirs.sort(java.util.Comparator.comparingInt((RsDir d) -> {
+            RsPos n = f.step(d).step(d);
+            int near = Integer.MAX_VALUE;
+            for (Device o : devices) {
+                if (!o.feed().equals(f)) {
+                    near = Math.min(near, n.manhattan(o.feed()));
+                }
+            }
+            return near;
+        }).reversed());
+        return dirs;
     }
 
     /**

@@ -64,6 +64,7 @@ public final class MechanismSwitches {
             case "droppers" -> "droppers";
             case "note_blocks" -> "bells";
             case "gate" -> "gate";
+            case "trap_floor", "trap floor" -> "trap";
             default -> kind.replace('_', ' ');
         };
     }
