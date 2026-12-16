@@ -426,7 +426,7 @@ final class WorksGrader {
      * no farm.
      */
     static String plays(MinecraftServer server, ServerLevel level, Area area) {
-        record Song(String id, Map<BlockPos, Integer> blocks, BlockPos control, int notes, int ticks) {
+        record Song(String id, Map<BlockPos, Integer> blocks, BlockPos control, int notes, int ticks, boolean loop) {
         }
         List<Song> songs = AgentBridge.onServer(() -> {
             List<Song> out = new ArrayList<>();
@@ -449,6 +449,7 @@ final class WorksGrader {
                     continue;
                 }
                 int notes = 0, ticks = 0;
+                boolean loop = false;
                 String tag = RedstoneScript.mechTag(e.id());
                 for (var en : level.getAllEntities()) {
                     if (en instanceof net.minecraft.world.entity.Marker m && m.getTags().contains(tag)) {
@@ -457,6 +458,7 @@ final class WorksGrader {
                         }
                         var lo = sb.getObjective(RedstoneScript.LEN);
                         var to = sb.getObjective(RedstoneScript.TEMPO);
+                        loop |= m.getTags().contains(RedstoneScript.LOOP);
                         if (m.getTags().contains(RedstoneScript.SONG) && lo != null && to != null) {
                             var l = sb.getPlayerScoreInfo(m, lo);
                             var t = sb.getPlayerScoreInfo(m, to);
@@ -464,7 +466,7 @@ final class WorksGrader {
                         }
                     }
                 }
-                out.add(new Song(e.id(), blocks, e.controls().get(0), notes, ticks));
+                out.add(new Song(e.id(), blocks, e.controls().get(0), notes, ticks, loop));
             }
             return out;
         }, 10_000L);
@@ -501,6 +503,18 @@ final class WorksGrader {
             boolean every = h.pitches().containsAll(s.blocks().values());
             boolean most = h.notes() >= Math.ceil(s.notes() * 0.95);
             all &= every && most;
+            if (s.loop()) {
+                // a looping song stops when its switch goes off: a lever is down now; a button is pressed again
+                if (c.kind().equals("button")) {
+                    AgentBridge.onServer(() -> MechanismWorld.use(level, c, true), 10_000L);
+                }
+                RubricGrader.waitTicks(server, 10);
+                SongWatch.Heard after = SongWatch.listen(level, s.blocks(), 60, 0, () -> { });
+                boolean stopped = after.notes() == 0;
+                all &= stopped;
+                said.append(stopped ? " it loops, and stopped when switched off;"
+                        : " it loops, and played on after it was switched off (" + after.notes() + " notes);");
+            }
             said.append(" ").append(c.kind()).append(" at ").append(s.control().toShortString()).append(": heard ")
                     .append(h.notes()).append(" of its ").append(s.notes()).append(" notes, ")
                     .append(h.pitches().size()).append(" of its ").append(s.blocks().size()).append(" note blocks (listened ").append(h.ticks()).append(" of ").append(s.ticks() + 80)

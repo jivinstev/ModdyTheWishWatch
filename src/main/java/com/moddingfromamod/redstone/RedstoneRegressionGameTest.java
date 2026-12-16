@@ -681,6 +681,60 @@ public class RedstoneRegressionGameTest {
         });
     }
 
+    /**
+     * A looping song: its lever on, the tune plays over and over; off, it stops at once, and the graders hear both.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress13", timeoutTicks = 6000)
+    public static void aLoopingSongPlaysWhileItsLeverIsOnAndStopsWhenOff(GameTestHelper helper) {
+        String id = "gt_rs_loop";
+        BlockPos anchor = site(helper, 340, HOUSE.replace("ID", id));
+        drive(helper, id, "gt-rs-loop", () -> {
+            ToolResult d = mech("{\"mechanism\":\"song\",\"at\":\"" + id + ":front\",\"tune\":\"C4 E4 G4 -\","
+                    + "\"loop\":true,\"controls\":[{\"kind\":\"lever\",\"at\":\"" + id + ":front\"}]}");
+            if (d.isError()) {
+                return "the song was not built: " + d.text();
+            }
+            ServerLevel level = helper.getLevel();
+            MechanismStore.Entry e = AgentBridge.onServer(() -> MechanismStore.all(level).stream()
+                    .filter(x -> x.kind().equals("song")).min(java.util.Comparator.comparingDouble(
+                            x -> x.journal().get(0).pos().distSqr(anchor))).orElse(null), 10_000L);
+            if (e == null || e.controls().isEmpty()) {
+                return "no song stored: " + d.text();
+            }
+            java.util.Map<BlockPos, Integer> blocks = AgentBridge.onServer(() -> {
+                java.util.Map<BlockPos, Integer> m = new java.util.LinkedHashMap<>();
+                for (MechanismWorld.Placed p : e.journal()) {
+                    var s = level.getBlockState(p.pos());
+                    if (s.is(Blocks.NOTE_BLOCK)) {
+                        m.put(p.pos(), s.getValue(net.minecraft.world.level.block.state.properties
+                                .BlockStateProperties.NOTE));
+                    }
+                }
+                return m;
+            }, 10_000L);
+            Control lever = new Control("lever", LevelView.rs(e.controls().get(0)), List.of(), null, 0, false);
+            // the tune is 16 ticks: 100 ticks on is five times round
+            SongWatch.Heard on = SongWatch.listen(level, blocks, 100, 0, () -> MechanismWorld.use(level, lever, true));
+            if (on.notes() < 12) {
+                return "lever on for 100 ticks: heard " + on.notes() + " notes, want the tune over and over ("
+                        + on.chords() + ")";
+            }
+            SongWatch.Heard off = SongWatch.listen(level, blocks, 60, 0, () -> MechanismWorld.use(level, lever, false));
+            if (off.notes() > 1) {
+                return "lever off: it played on, " + off.notes() + " notes (" + off.chords() + ")";
+            }
+            String graded = WorksGrader.plays(helper.getLevel().getServer(), level, new WorksGrader.Area(
+                    anchor.getX() - 12, anchor.getY() - 4, anchor.getZ() - 12, anchor.getX() + 12, anchor.getY() + 8,
+                    anchor.getZ() + 12));
+            if (graded == null || !graded.startsWith("works") || !graded.contains("stopped")) {
+                return "the grader: " + graded;
+            }
+            ToolResult rm = new com.moddingfromamod.agent.tools.RemoveMechanismTool().call(
+                    JsonParser.parseString("{\"id\":\"" + e.id() + "\"}").getAsJsonObject());
+            return rm.isError() ? "remove: " + rm.text() : "";
+        });
+    }
+
     static void nap(long ms) {
         try {
             Thread.sleep(ms);

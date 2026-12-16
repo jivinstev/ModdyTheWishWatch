@@ -122,10 +122,16 @@ public final class MechanismDrive {
      * {@code plan.feeds()} are in the order of {@code tune.pitches()}, one each.
      */
     public static void markSong(ServerLevel level, String id, MechanismPlan plan, Tune tune, int tempo) {
+        markSong(level, id, plan, tune, tempo, false);
+    }
+
+    /** As above; {@code loop}: it plays over and over while its switch is on, and stops when it goes off. */
+    public static void markSong(ServerLevel level, String id, MechanismPlan plan, Tune tune, int tempo, boolean loop) {
         int number = mark(level, id, plan);
         Scoreboard sb = level.getServer().getScoreboard();
-        Marker s = marker(level, plan.feeds().get(0), number, List.of(RedstoneScript.ALL, RedstoneScript.SONG,
-                RedstoneScript.mechTag(id)));
+        Marker s = marker(level, plan.feeds().get(0), number, loop
+                ? List.of(RedstoneScript.ALL, RedstoneScript.SONG, RedstoneScript.LOOP, RedstoneScript.mechTag(id))
+                : List.of(RedstoneScript.ALL, RedstoneScript.SONG, RedstoneScript.mechTag(id)));
         sb.getOrCreatePlayerScore(s, objective(sb, RedstoneScript.T)).set(-1);
         sb.getOrCreatePlayerScore(s, objective(sb, RedstoneScript.WAS)).set(0);
         sb.getOrCreatePlayerScore(s, objective(sb, RedstoneScript.LEN)).set(tune.beats().size());

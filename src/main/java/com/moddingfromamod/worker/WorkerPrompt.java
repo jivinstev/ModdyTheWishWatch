@@ -508,6 +508,8 @@ public final class WorkerPrompt {
                 "A SONG OR A TUNE (\"play Happy Birthday when I press a button\", \"a doorbell that plays a",
                 "tune\", \"a music box\") is song: tune is the real song's notes, note for note, one word per",
                 "beat (C4 D4 E4:2, F#4, Bb3, C4+E4 together, - a rest); one ding is note_blocks.",
+                "Music that keeps playing WHILE something is on and stops when it goes off (\"music while I'm",
+                "in the room\", \"a lever that turns the music on and off\") is a song with loop true.",
                 "A FARM THAT HARVESTS ITSELF (\"an automatic wheat farm\", \"make my sugar cane cut itself into a",
                 "chest\", \"a pumpkin and melon farm\") is farm at the spot: his own plantings there are kept",
                 "(leave crop out), or crop names a new field; controls [] unless he wants a lever to harvest.",

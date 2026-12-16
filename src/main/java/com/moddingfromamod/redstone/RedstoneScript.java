@@ -49,6 +49,8 @@ public final class RedstoneScript {
      * on each beat a redstone block appears at the feed of every note of that beat for two ticks.
      */
     public static final String SONG = "rs.song", NOTE = "rs.note";
+    /** On a song marker: the tune LOOPS while its switch is on and stops (its notes let go) when it goes off. */
+    public static final String LOOP = "rs.loop";
     /** Set to 1 by every tick of the engine: it is running. */
     public static final String ALIVE = "#alive";
     /**
@@ -61,7 +63,7 @@ public final class RedstoneScript {
     /** A feed that PULSES while on: half a second on, half off, so a bell rings again and again and lights flash. */
     public static final String PULSE = "rs.pulse";
     /** The engine's version, set when it loads: a world whose engine is older gets this one ({@link MechanismDrive}). */
-    public static final int VERSION = 3;
+    public static final int VERSION = 4;
     public static final String VERSION_HOLDER = "#engine";
 
     private RedstoneScript() {
@@ -152,11 +154,23 @@ public final class RedstoneScript {
         b.append("    /execute if score #on ").append(ON).append(" matches 1 unless score @s ").append(WAS)
                 .append(" matches 1 if score @s ").append(T).append(" matches ..-1 run scoreboard players set @s ")
                 .append(T).append(" 0\n");
+        // a LOOP starts again whenever it is on and idle (so it repeats), and stops the moment its switch goes off
+        b.append("    /execute if entity @s[tag=").append(LOOP).append("] if score #on ").append(ON)
+                .append(" matches 1 if score @s ").append(T).append(" matches ..-1 run scoreboard players set @s ")
+                .append(T).append(" 0\n");
+        b.append("    /execute if entity @s[tag=").append(LOOP).append("] if score #on ").append(ON)
+                .append(" matches 0 if score @s ").append(T).append(" matches 0.. run function ").append(ENGINE)
+                .append(":song_stop\n");
         b.append("    /scoreboard players operation @s ").append(WAS).append(" = #on ").append(ON).append('\n');
         b.append("    /execute if score @s ").append(T).append(" matches 0.. run function ").append(ENGINE)
                 .append(":song_step\n");
         b.append("end\n\n");
         String notes = "@e[type=minecraft:marker,tag=" + NOTE + "]";
+        b.append("function song_stop()\n");
+        b.append("    /scoreboard players set @s ").append(T).append(" -1\n");
+        b.append("    /execute as ").append(notes).append(" if score @s ").append(ID).append(" = #cur ").append(ID)
+                .append(" at @s if block ~ ~ ~ minecraft:redstone_block run setblock ~ ~ ~ minecraft:air\n");
+        b.append("end\n\n");
         b.append("function song_step()\n");
         b.append("    /scoreboard players operation #b ").append(BEAT).append(" = @s ").append(T).append('\n');
         b.append("    /scoreboard players operation #b ").append(BEAT).append(" /= @s ").append(TEMPO).append('\n');

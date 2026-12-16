@@ -209,6 +209,9 @@ public final class BuildMechanismTool implements McpTool {
                 + "octaves to fit the note blocks.");
         Schemas.prop(s, "tempo", "integer", "song: ticks per beat, 3 (fast) to 12 (slow); default 4 (five beats a "
                 + "second).");
+        Schemas.prop(s, "loop", "boolean", "song: true plays it over and over while its switch is on and stops "
+                + "when it goes off (music while he is in the room, a lever that turns the music on and off; a "
+                + "button then turns it on and off); default false: start to end once each time a switch is used.");
         Schemas.prop(s, "instrument", "string", "For note_blocks, song and alarm: harp (default), bell, flute, chime, guitar, "
                 + "xylophone, bass, basedrum, snare, hat, iron_xylophone, cow_bell, didgeridoo, bit, banjo, pling.");
         Schemas.prop(s, "new_opening", "boolean", "Doors: cut a NEW doorway in the building's wall nearest `at` (a "
@@ -353,6 +356,7 @@ public final class BuildMechanismTool implements McpTool {
         if (!INSTRUMENTS.contains(instrument)) {
             return ToolResult.error("instrument is one of " + INSTRUMENTS + ".");
         }
+        boolean songLoop = false;
         if (mechanism.equals("song")) {
             com.moddingfromamod.redstone.Tune tune = com.moddingfromamod.redstone.Tune.parse(str(args, "tune"));
             if (!tune.ok()) {
@@ -368,6 +372,14 @@ public final class BuildMechanismTool implements McpTool {
             }
             items = str(args, "tune");          // the song's tune rides in items, its tempo in count (Spec)
             count = tempo;
+            if (args.has("loop") && args.get("loop").isJsonPrimitive() && args.get("loop").getAsBoolean()) {
+                songLoop = true;                // rides in Spec.under (a song has no pit under it)
+                for (String[] a : asked) {
+                    if ("button".equals(a[0])) {
+                        a[2] = "toggle";        // a button turns looping music on, and off again
+                    }
+                }
+            }
             notes = new ArrayList<>(tune.pitches());
         }
         boolean inverted = args.has("inverted") && args.get("inverted").isJsonPrimitive()
@@ -392,6 +404,9 @@ public final class BuildMechanismTool implements McpTool {
         String under = str(args, "under").toLowerCase(Locale.ROOT);
         if (!under.isEmpty() && com.moddingfromamod.redstone.TrapFloor.Under.parse(under) == null) {
             return ToolResult.error("under is \"drop\", \"water\" or \"lava\".");
+        }
+        if (songLoop) {
+            under = "loop";
         }
         String trim = str(args, "trim");
         if (!trim.isEmpty() && !trim.contains(":")) {
@@ -1552,7 +1567,7 @@ public final class BuildMechanismTool implements McpTool {
             b.id = MechanismStore.reserve(level, spec.mechanism());
             if (spec.mechanism().equals("song")) {
                 com.moddingfromamod.redstone.MechanismDrive.markSong(level, b.id, plan,
-                        com.moddingfromamod.redstone.Tune.parse(spec.items()), spec.count());
+                        com.moddingfromamod.redstone.Tune.parse(spec.items()), spec.count(), "loop".equals(spec.under()));
             } else {
                 com.moddingfromamod.redstone.MechanismDrive.mark(level, b.id, plan);
             }
