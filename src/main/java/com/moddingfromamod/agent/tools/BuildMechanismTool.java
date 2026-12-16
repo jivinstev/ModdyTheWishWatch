@@ -154,7 +154,9 @@ public final class BuildMechanismTool implements McpTool {
         when.addProperty("type", "object");
         when.addProperty("description", "Only for kind \"logic\": WHEN it switches on, for what a lever cannot tell "
                 + "apart. {\"if\": one of player_near (only the players in `who`, or anyone; \"only me\" is his name), "
-                + "mob_near (`who`: mob ids or \"monster\"), paid (`item`, `count`: put in the barrel it places), "
+                + "mob_near (`who`: the game's own mob ids for a mob the game has, minecraft:creeper, minecraft:zombie...; "
+                + "\"monster\" for any monster; wishmob_<id> only for a creature already made. Never sculpt a creature "
+                + "for it to watch), paid (`item`, `count`: put in the barrel it places), "
                 + "code (`code`: the order of the code buttons it places, e.g. \"2,0,1\"), every (`seconds` apart, on "
                 + "for `for_seconds`: a clock), night, day, target_hit (a target block it places; on for `for_seconds`); "
                 + "`radius` for the near ones}. A clock past the world's limit is built switched off.");
