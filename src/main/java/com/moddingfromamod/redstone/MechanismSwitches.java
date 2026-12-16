@@ -63,6 +63,7 @@ public final class MechanismSwitches {
             case "dispensers" -> "dispensers";
             case "droppers" -> "droppers";
             case "note_blocks" -> "bells";
+            case "song" -> "song";
             case "gate" -> "gate";
             case "trap_floor", "trap floor" -> "trap";
             case "hidden_stairs", "hidden stairs" -> "hidden stairs";

@@ -374,6 +374,9 @@ public final class RubricGrader {
         if (sorted == null) {
             sorted = WorksGrader.farms(server, level, made);
         }
+        if (sorted == null) {
+            sorted = WorksGrader.plays(server, level, made);      // a song is proved by hearing it, every tick
+        }
         // a farm's lever is proved by its harvest (farms pulls it), never by what it moves
         boolean switched = sorted == null && (!controls.isEmpty() || !rules.isEmpty());
         boolean f1 = switched || sorted != null;

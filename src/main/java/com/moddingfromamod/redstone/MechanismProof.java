@@ -55,11 +55,16 @@ public final class MechanismProof {
 
     /** As {@link #prove(ServerLevel, MechanismPlan)}, with {@code cycles} on-and-off rounds per control. */
     public static Result prove(ServerLevel level, MechanismPlan plan, int cycles) {
+        return prove(level, plan, cycles, 120);
+    }
+
+    /** As above, waiting up to {@code seconds} (a long song plays for a minute per press). */
+    public static Result prove(ServerLevel level, MechanismPlan plan, int cycles, int seconds) {
         Run run = new Run(level, plan);
         run.cycles = cycles;
         AgentBridge.onServer(() -> RUNNING.add(run), 10_000L);
         try {
-            return run.done.get(120, TimeUnit.SECONDS);
+            return run.done.get(seconds, TimeUnit.SECONDS);
         } catch (Exception e) {
             run.stop = true;
             return new Result("the proof did not finish: " + e, run.steps);
@@ -100,11 +105,17 @@ public final class MechanismProof {
         final boolean alarm;
         int latchTicks = -1;
         boolean latchSeen;
+        // a SONG (MechanismDrive.song): each switch starts it once; it is proved when every note block has sounded and
+        // the tune has played to its end (a press while it plays is ignored, so the next cycle waits for the end)
+        final boolean song;
+        int songTicks = -1;
+        final java.util.Set<Integer> heard = new java.util.HashSet<>();
 
         Run(ServerLevel level, MechanismPlan plan) {
             this.level = level;
             this.plan = plan;
             this.alarm = MechanismDrive.alarm(plan);
+            this.song = MechanismDrive.song(plan);
         }
 
         /** The switches the proof uses in turn: an alarm's reset is used only to stop it. */
@@ -174,6 +185,32 @@ public final class MechanismProof {
                 used = true;
                 return;              // the world answers from the next tick on
             }
+            if (song && fired && control >= 0) {
+                if (songTicks < 0) {
+                    songTicks = MechanismDrive.songTicks(level, plan);
+                }
+                waited++;
+                for (int i = 0; i < plan.expects().size(); i++) {
+                    if (MechanismWorld.check(level, List.of(plan.expects().get(i)), true) == null) {
+                        heard.add(i);
+                    }
+                }
+                if (heard.size() == plan.expects().size() && waited > songTicks + 4) {
+                    steps.add(where() + ": played its tune, every note block sounded (cycle " + cycle + ")");
+                    reachedAt = waited;
+                    advance();
+                } else if (waited > songTicks + FIRE_LIMIT) {
+                    List<String> silent = new ArrayList<>();
+                    for (int i = 0; i < plan.expects().size(); i++) {
+                        if (!heard.contains(i)) {
+                            silent.add(plan.expects().get(i).pos().toString());
+                        }
+                    }
+                    finish(failure(silent.size() + " of " + plan.expects().size() + " note blocks never sounded: "
+                            + silent));
+                }
+                return;
+            }
             waited++;
             String wrong = MechanismWorld.check(level, plan.expects(), fired);
             if (reachedAt < 0) {
@@ -234,6 +271,7 @@ public final class MechanismProof {
             used = false;
             waited = 0;
             reachedAt = -1;
+            heard.clear();
         }
     }
 }

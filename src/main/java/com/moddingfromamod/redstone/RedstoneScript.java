@@ -39,7 +39,16 @@ public final class RedstoneScript {
     public static final String SCRIPT = "rs.script";
     /** Scores: the mechanism's number, and a switch's state (now, last tick, toggled state, effective on). */
     public static final String ID = "rs_id", NOW = "rs_now", WAS = "rs_was", STATE = "rs_state", ON = "rs_on";
-    public static final List<String> OBJECTIVES = List.of(ID, NOW, WAS, STATE, ON);
+    /** A SONG's scores: on its note markers the beat each plays on; on its song marker its clock, length, tempo. */
+    public static final String BEAT = "rs_beat", T = "rs_t", LEN = "rs_len", TEMPO = "rs_tempo";
+    public static final List<String> OBJECTIVES = List.of(ID, NOW, WAS, STATE, ON, BEAT, T, LEN, TEMPO);
+    /**
+     * A SONG: one marker tagged {@value #SONG} per song (its clock: {@value #T} is -1 at rest, else the ticks since its
+     * switch came on), and one tagged {@value #NOTE} per note it plays, at the feed of that note's note block, holding the
+     * beat it plays on in {@value #BEAT}. When a switch with its number comes on, the song plays once, start to end:
+     * on each beat a redstone block appears at the feed of every note of that beat for two ticks.
+     */
+    public static final String SONG = "rs.song", NOTE = "rs.note";
     /** Set to 1 by every tick of the engine: it is running. */
     public static final String ALIVE = "#alive";
     /**
@@ -52,7 +61,7 @@ public final class RedstoneScript {
     /** A feed that PULSES while on: half a second on, half off, so a bell rings again and again and lights flash. */
     public static final String PULSE = "rs.pulse";
     /** The engine's version, set when it loads: a world whose engine is older gets this one ({@link MechanismDrive}). */
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;
     public static final String VERSION_HOLDER = "#engine";
 
     private RedstoneScript() {
@@ -129,6 +138,36 @@ public final class RedstoneScript {
         b.append("    /execute if score #on ").append(ON)
                 .append(" matches 0 if block ~ ~ ~ minecraft:redstone_block run setblock ~ ~ ~ minecraft:air\n");
         b.append("end\n\n");
+        // a SONG: started by a switch coming on (never again while it plays), then one beat each TEMPO ticks
+        b.append("function song()\n");
+        b.append("    /scoreboard players operation #cur ").append(ID).append(" = @s ").append(ID).append('\n');
+        b.append("    /scoreboard players set #on ").append(ON).append(" 0\n");
+        b.append("    /execute as @e[type=minecraft:marker,tag=").append(IN).append(",scores={").append(ON)
+                .append("=1}] if score @s ").append(ID).append(" = #cur ").append(ID)
+                .append(" run scoreboard players set #on ").append(ON).append(" 1\n");
+        b.append("    /execute if score #on ").append(ON).append(" matches 1 unless score @s ").append(WAS)
+                .append(" matches 1 if score @s ").append(T).append(" matches ..-1 run scoreboard players set @s ")
+                .append(T).append(" 0\n");
+        b.append("    /scoreboard players operation @s ").append(WAS).append(" = #on ").append(ON).append('\n');
+        b.append("    /execute if score @s ").append(T).append(" matches 0.. run function ").append(ENGINE)
+                .append(":song_step\n");
+        b.append("end\n\n");
+        String notes = "@e[type=minecraft:marker,tag=" + NOTE + "]";
+        b.append("function song_step()\n");
+        b.append("    /scoreboard players operation #b ").append(BEAT).append(" = @s ").append(T).append('\n');
+        b.append("    /scoreboard players operation #b ").append(BEAT).append(" /= @s ").append(TEMPO).append('\n');
+        b.append("    /scoreboard players operation #s ").append(BEAT).append(" = @s ").append(T).append('\n');
+        b.append("    /scoreboard players operation #s ").append(BEAT).append(" %= @s ").append(TEMPO).append('\n');
+        b.append("    /execute if score #s ").append(BEAT).append(" matches 0 as ").append(notes).append(" if score @s ")
+                .append(ID).append(" = #cur ").append(ID).append(" if score @s ").append(BEAT).append(" = #b ")
+                .append(BEAT).append(" at @s if block ~ ~ ~ minecraft:air run setblock ~ ~ ~ minecraft:redstone_block\n");
+        b.append("    /execute if score #s ").append(BEAT).append(" matches 2 as ").append(notes).append(" if score @s ")
+                .append(ID).append(" = #cur ").append(ID)
+                .append(" at @s if block ~ ~ ~ minecraft:redstone_block run setblock ~ ~ ~ minecraft:air\n");
+        b.append("    /scoreboard players add @s ").append(T).append(" 1\n");
+        b.append("    /execute if score #b ").append(BEAT).append(" >= @s ").append(LEN).append(" run scoreboard players set @s ")
+                .append(T).append(" -1\n");
+        b.append("end\n\n");
         b.append("clock tick\n");
         b.append("    /scoreboard players set ").append(ALIVE).append(' ').append(ON).append(" 1\n");
         b.append("    /scoreboard players add #t ").append(NOW).append(" 1\n");
@@ -151,6 +190,8 @@ public final class RedstoneScript {
                 .append(" = @s ").append(NOW).append('\n');
         b.append("    /execute as @e[type=minecraft:marker,tag=").append(OUT).append("] at @s run function ")
                 .append(ENGINE).append(":feed\n");
+        b.append("    /execute as @e[type=minecraft:marker,tag=").append(SONG).append("] run function ").append(ENGINE)
+                .append(":song\n");
         b.append("end\n");
         return b.toString();
     }

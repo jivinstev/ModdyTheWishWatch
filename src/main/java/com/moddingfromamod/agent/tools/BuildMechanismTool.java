@@ -42,7 +42,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class BuildMechanismTool implements McpTool {
 
     static final List<String> MECHANISMS = List.of("piston_door", "iron_door", "lamps", "gate", "dispensers",
-            "droppers", "note_blocks", "trap_floor", "hidden_stairs", "alarm", "sorter", "farm");
+            "droppers", "note_blocks", "trap_floor", "hidden_stairs", "alarm", "sorter", "farm", "song");
     static final List<String> INSTRUMENTS = List.of("harp", "bell", "flute", "chime", "guitar", "xylophone", "bass",
             "basedrum", "snare", "hat", "iron_xylophone", "cow_bell", "didgeridoo", "bit", "banjo", "pling");
     static final List<String> CONTROL_KINDS = List.of("lever", "button", "pressure_plate", "logic");
@@ -79,6 +79,9 @@ public final class BuildMechanismTool implements McpTool {
                 + "a switch fires them (fireworks: aim up; arrows: aim at a place). "
                 + "note_blocks: one note block per entry of `notes` (0-24) on `instrument`, played by the switches "
                 + "(a doorbell is one note). "
+                + "song: a TUNE (Happy Birthday, a doorbell that plays a tune, a music box, his own tune) played on a "
+                + "row of note blocks at `at`, start to end, each time a switch is used: `tune` is the real song's "
+                + "notes, one word per beat, `tempo` its speed and `instrument` its sound. "
                 + "trap_floor: a hatch of `count` iron trapdoors (1-3 in a row, or 4: two by two) set into the floor "
                 + "or the ground at `at`, over a pit dug under it with `under` at the bottom (drop, water or lava); a "
                 + "switch or a plate drops the floor away (a pressure plate beside it: whoever steps on it falls in "
@@ -200,7 +203,13 @@ public final class BuildMechanismTool implements McpTool {
                 + "(\"<thing>:<spot>\") to face. Default up.");
         Schemas.list(s, "notes", "For note_blocks: the notes, 0 (low F#) to 24 (high F#), one block each; 12 is "
                 + "middle F#. Write them as numbers.", 24);
-        Schemas.prop(s, "instrument", "string", "For note_blocks: harp (default), bell, flute, chime, guitar, "
+        Schemas.prop(s, "tune", "string", "song: the notes, one word per beat: a note name (C4, F#4, Bb3; middle C "
+                + "is C4), notes together joined by + (C4+E4), - for a rest, :n to hold one n beats (G4:2). Write the "
+                + "real melody he named, note for note (at most 25 different notes, 256 beats); it is moved by "
+                + "octaves to fit the note blocks.");
+        Schemas.prop(s, "tempo", "integer", "song: ticks per beat, 3 (fast) to 12 (slow); default 4 (five beats a "
+                + "second).");
+        Schemas.prop(s, "instrument", "string", "For note_blocks, song and alarm: harp (default), bell, flute, chime, guitar, "
                 + "xylophone, bass, basedrum, snare, hat, iron_xylophone, cow_bell, didgeridoo, bit, banjo, pling.");
         Schemas.prop(s, "new_opening", "boolean", "Doors: cut a NEW doorway in the building's wall nearest `at` (a "
                 + "secret passage, a hidden room) instead of using its entrance. Use a compass spot (\"<id>:west\") for "
@@ -344,6 +353,23 @@ public final class BuildMechanismTool implements McpTool {
         if (!INSTRUMENTS.contains(instrument)) {
             return ToolResult.error("instrument is one of " + INSTRUMENTS + ".");
         }
+        if (mechanism.equals("song")) {
+            com.moddingfromamod.redstone.Tune tune = com.moddingfromamod.redstone.Tune.parse(str(args, "tune"));
+            if (!tune.ok()) {
+                return ToolResult.error("tune: " + tune.why() + ".");
+            }
+            int tempo = args.has("tempo") && args.get("tempo").isJsonPrimitive() ? args.get("tempo").getAsInt() : 4;
+            if (tempo < 3 || tempo > 12) {
+                return ToolResult.error("tempo is 3 (fast) to 12 (slow) ticks a beat.");
+            }
+            if (tune.beats().size() * tempo > 1600) {
+                return ToolResult.error("that tune plays for " + tune.beats().size() * tempo / 20 + " seconds; a "
+                        + "song plays for at most 80: a faster tempo, or the part he knows best.");
+            }
+            items = str(args, "tune");          // the song's tune rides in items, its tempo in count (Spec)
+            count = tempo;
+            notes = new ArrayList<>(tune.pitches());
+        }
         boolean inverted = args.has("inverted") && args.get("inverted").isJsonPrimitive()
                 && args.get("inverted").getAsBoolean();
         boolean newOpening = args.has("new_opening") && args.get("new_opening").isJsonPrimitive()
@@ -410,7 +436,9 @@ public final class BuildMechanismTool implements McpTool {
             }
         }
         // 4: prove it, off the server thread (it waits for the game to tick)
-        MechanismProof.Result proof = MechanismProof.prove(built.level, built.plan);
+        MechanismProof.Result proof = com.moddingfromamod.redstone.MechanismDrive.song(built.plan)
+                ? MechanismProof.prove(built.level, built.plan, 1, 120 + 5 * built.plan.controls().size() * 80)
+                : MechanismProof.prove(built.level, built.plan);
         if (!proof.ok()) {
             String drive = built.plan.linked() ? AgentBridge.onServer(
                     () -> com.moddingfromamod.redstone.MechanismDrive.describe(built.level, built.id, built.plan), 5_000L)
@@ -591,16 +619,8 @@ public final class BuildMechanismTool implements McpTool {
                         m.level().dimension().location().toString(), "", m.placed(), List.of(), la));
                 return null;
             }, 10_000L);
-            why = "it did not sort in time";
-            for (int t = 0; t < 60 && why != null; t++) {
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException ie) {
-                    Thread.currentThread().interrupt();
-                    break;
-                }
-                why = sorted.get();
-            }
+            String last = inGame(m.level(), 120, sorted, w -> w == null);
+            why = last == null ? null : "it did not sort in time";
         }
         // the test's things come back out, whatever happened
         AgentBridge.onServer(() -> {
@@ -749,17 +769,7 @@ public final class BuildMechanismTool implements McpTool {
         }, 10_000L);
         java.util.function.Supplier<Boolean> reached = () -> AgentBridge.onServer(() ->
                 m.level().getBlockEntity(chest) instanceof net.minecraft.world.Container c && !c.isEmpty(), 10_000L);
-        boolean ok = false;
-        for (int t = 0; t < 60 && !ok; t++) {
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException ie) {
-                Thread.currentThread().interrupt();
-                break;
-            }
-            ok = reached.get();
-        }
-        boolean worked = ok;
+        boolean worked = inGame(m.level(), 120, reached, hit -> hit);
         AgentBridge.onServer(() -> {
             if (m.level().getBlockEntity(chest) instanceof net.minecraft.world.Container c) {
                 c.clearContent();
@@ -1169,6 +1179,18 @@ public final class BuildMechanismTool implements McpTool {
                                 + (lights == null || lights.isEmpty() ? "" : " and " + lights)
                                 + ", ringing and flashing from when it is set off until its reset is pressed";
                     }
+                    case "song" -> {
+                        com.moddingfromamod.redstone.Tune tune = com.moddingfromamod.redstone.Tune.parse(spec.items());
+                        List<DeviceModule.Device> row = Devices.songRow(view, ground, tune.pitches(), spec.instrument());
+                        if (row == null) {
+                            return Built.fail(ToolResult.error("There was no room at " + spec.at() + " for a row of "
+                                    + tune.pitches().size() + " note blocks (flat solid ground, open above and on both "
+                                    + "sides): try an open spot outside, or a tune with fewer different notes."));
+                        }
+                        devs.addAll(row);
+                        what = "a song of " + tune.notes() + " notes on a row of " + row.size() + " "
+                                + spec.instrument() + " note blocks, played start to end each time a switch is used";
+                    }
                     case "note_blocks" -> {
                         List<Integer> notes = spec.notes().isEmpty() ? List.of(12) : spec.notes();
                         List<RsPos> spots = Devices.groundRing(view, ground, notes.size(), 1);
@@ -1528,7 +1550,12 @@ public final class BuildMechanismTool implements McpTool {
         b.placed = MechanismWorld.place(level, plan);
         if (plan.linked()) {
             b.id = MechanismStore.reserve(level, spec.mechanism());
-            com.moddingfromamod.redstone.MechanismDrive.mark(level, b.id, plan);
+            if (spec.mechanism().equals("song")) {
+                com.moddingfromamod.redstone.MechanismDrive.markSong(level, b.id, plan,
+                        com.moddingfromamod.redstone.Tune.parse(spec.items()), spec.count());
+            } else {
+                com.moddingfromamod.redstone.MechanismDrive.mark(level, b.id, plan);
+            }
         }
         return b;
     }
@@ -2057,5 +2084,32 @@ public final class BuildMechanismTool implements McpTool {
             }
         }
         return null;
+    }
+
+    /**
+     * Polls {@code probe} until {@code done} holds or {@code ticks} GAME ticks have passed (and at least six seconds),
+     * at most 40 seconds of wall time. A self-test counted in wall time fails a working machine on a server that is
+     * ticking slowly, and takes it back down.
+     */
+    static <T> T inGame(net.minecraft.server.level.ServerLevel level, int ticks, java.util.function.Supplier<T> probe,
+            java.util.function.Predicate<T> done) {
+        long start = AgentBridge.onServer(level::getGameTime, 10_000L);
+        long wall = System.currentTimeMillis();
+        T last = probe.get();
+        while (!done.test(last)) {
+            long ms = System.currentTimeMillis() - wall;
+            long gone = AgentBridge.onServer(level::getGameTime, 10_000L) - start;
+            if (ms > 40_000L || (gone >= ticks && ms > 6_000L)) {
+                break;
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+            last = probe.get();
+        }
+        return last;
     }
 }

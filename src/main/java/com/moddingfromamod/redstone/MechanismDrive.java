@@ -109,6 +109,54 @@ public final class MechanismDrive {
         return ALARM.equals(plan.kind());
     }
 
+    /** A SONG: its switches start a tune ({@link RedstoneScript#SONG}); its feeds are played, never held. */
+    public static final String SONG = "song";
+
+    public static boolean song(MechanismPlan plan) {
+        return SONG.equals(plan.kind());
+    }
+
+    /**
+     * Marks a song (server thread): its switches as for any mechanism, then a song marker at its first feed (at rest,
+     * {@code beats} long, {@code tempo} ticks a beat) and a note marker at the feed of each note's block per note.
+     * {@code plan.feeds()} are in the order of {@code tune.pitches()}, one each.
+     */
+    public static void markSong(ServerLevel level, String id, MechanismPlan plan, Tune tune, int tempo) {
+        int number = mark(level, id, plan);
+        Scoreboard sb = level.getServer().getScoreboard();
+        Marker s = marker(level, plan.feeds().get(0), number, List.of(RedstoneScript.ALL, RedstoneScript.SONG,
+                RedstoneScript.mechTag(id)));
+        sb.getOrCreatePlayerScore(s, objective(sb, RedstoneScript.T)).set(-1);
+        sb.getOrCreatePlayerScore(s, objective(sb, RedstoneScript.WAS)).set(0);
+        sb.getOrCreatePlayerScore(s, objective(sb, RedstoneScript.LEN)).set(tune.beats().size());
+        sb.getOrCreatePlayerScore(s, objective(sb, RedstoneScript.TEMPO)).set(tempo);
+        List<Integer> pitches = tune.pitches();
+        for (int b = 0; b < tune.beats().size(); b++) {
+            for (int p : tune.beats().get(b)) {
+                Marker m = marker(level, plan.feeds().get(pitches.indexOf(p)), number, List.of(RedstoneScript.ALL,
+                        RedstoneScript.NOTE, RedstoneScript.mechTag(id)));
+                sb.getOrCreatePlayerScore(m, objective(sb, RedstoneScript.BEAT)).set(b);
+            }
+        }
+    }
+
+    /** How long a song plays, in ticks (its markers' length times tempo); 0 when there is no song marker. Server thread. */
+    public static int songTicks(ServerLevel level, MechanismPlan plan) {
+        if (plan.feeds().isEmpty()) {
+            return 0;
+        }
+        Scoreboard sb = level.getServer().getScoreboard();
+        for (Marker m : level.getEntitiesOfClass(Marker.class, new net.minecraft.world.phys.AABB(
+                LevelView.bp(plan.feeds().get(0))), x -> x.getTags().contains(RedstoneScript.SONG))) {
+            var len = sb.getPlayerScoreInfo(m, objective(sb, RedstoneScript.LEN));
+            var tempo = sb.getPlayerScoreInfo(m, objective(sb, RedstoneScript.TEMPO));
+            if (len != null && tempo != null) {
+                return len.value() * tempo.value();
+            }
+        }
+        return 0;
+    }
+
     /** The version the world's engine recorded when it loaded (0: none, or one from before versions). */
     static int engineVersion(MinecraftServer s) {
         Scoreboard sb = s.getScoreboard();
@@ -121,7 +169,7 @@ public final class MechanismDrive {
     }
 
     /** Puts the markers, numbered for the engine (server thread): every switch and logic rule, every feed. */
-    public static void mark(ServerLevel level, String id, MechanismPlan plan) {
+    public static int mark(ServerLevel level, String id, MechanismPlan plan) {
         Scoreboard sb = level.getServer().getScoreboard();
         RedstoneScript.OBJECTIVES.forEach(o -> objective(sb, o));
         var next = sb.getOrCreatePlayerScore(ScoreHolder.forNameOnly("#next"), objective(sb, RedstoneScript.ID));
@@ -140,7 +188,7 @@ public final class MechanismDrive {
             }
             marker(level, c.use(), number, tags);
         }
-        for (RsPos f : plan.feeds()) {
+        for (RsPos f : song(plan) ? List.<RsPos>of() : plan.feeds()) {
             List<String> tags = new ArrayList<>(List.of(RedstoneScript.ALL, RedstoneScript.OUT,
                     RedstoneScript.mechTag(id), RedstoneScript.outTag(id)));
             if (alarm(plan)) {
@@ -149,6 +197,7 @@ public final class MechanismDrive {
             }
             marker(level, f, number, tags);
         }
+        return number;
     }
 
     /**
@@ -168,7 +217,7 @@ public final class MechanismDrive {
         return true;
     }
 
-    static void marker(ServerLevel level, RsPos at, int number, List<String> tags) {
+    static Marker marker(ServerLevel level, RsPos at, int number, List<String> tags) {
         Marker m = EntityType.MARKER.create(level, EntitySpawnReason.COMMAND);
         if (m == null) {
             throw new IllegalStateException("could not make a marker");
@@ -178,6 +227,7 @@ public final class MechanismDrive {
         level.addFreshEntity(m);
         Scoreboard sb = level.getServer().getScoreboard();
         sb.getOrCreatePlayerScore(m, objective(sb, RedstoneScript.ID)).set(number);
+        return m;
     }
 
     /** Takes away every marker of mechanism {@code id} and their scores (server thread). */

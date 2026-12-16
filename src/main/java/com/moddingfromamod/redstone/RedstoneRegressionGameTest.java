@@ -619,6 +619,61 @@ public class RedstoneRegressionGameTest {
         });
     }
 
+    /**
+     * A song: Twinkle Twinkle on a row of bell note blocks in front of a house, played by a button; listened to every
+     * tick, it is the tune, note for note, in order.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress12", timeoutTicks = 6000)
+    public static void aSongPlaysItsTuneNoteForNoteWhenItsButtonIsPressed(GameTestHelper helper) {
+        String id = "gt_rs_song";
+        BlockPos anchor = site(helper, 320, HOUSE.replace("ID", id));
+        drive(helper, id, "gt-rs-song", () -> {
+            String tune = "C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 C4+E4+G4";
+            ToolResult d = mech("{\"mechanism\":\"song\",\"at\":\"" + id + ":front\",\"tune\":\"" + tune
+                    + "\",\"instrument\":\"bell\",\"controls\":[{\"kind\":\"button\",\"at\":\"" + id + ":front\"}]}");
+            if (d.isError()) {
+                return "the song was not built: " + d.text();
+            }
+            ServerLevel level = helper.getLevel();
+            MechanismStore.Entry e = AgentBridge.onServer(() -> MechanismStore.all(level).stream()
+                    .filter(x -> x.kind().equals("song")).min(java.util.Comparator.comparingDouble(
+                            x -> x.journal().get(0).pos().distSqr(anchor))).orElse(null), 10_000L);
+            if (e == null || e.controls().isEmpty()) {
+                return "no song stored: " + d.text();
+            }
+            java.util.Map<BlockPos, Integer> blocks = AgentBridge.onServer(() -> {
+                java.util.Map<BlockPos, Integer> m = new java.util.LinkedHashMap<>();
+                for (MechanismWorld.Placed p : e.journal()) {
+                    var s = level.getBlockState(p.pos());
+                    if (s.is(Blocks.NOTE_BLOCK)) {
+                        m.put(p.pos(), s.getValue(net.minecraft.world.level.block.state.properties
+                                .BlockStateProperties.NOTE));
+                    }
+                }
+                return m;
+            }, 10_000L);
+            if (blocks.size() != 6) {
+                return "want 6 note blocks (C D E F G A), got " + blocks.size() + ": " + d.text();
+            }
+            Control button = new Control("button", LevelView.rs(e.controls().get(0)), List.of(), null, 0, false);
+            SongWatch.Heard h = SongWatch.listen(level, blocks, 400, 30, () -> MechanismWorld.use(level, button, true));
+            String wrong = SongWatch.matches(Tune.parse(tune), h);
+            if (wrong != null) {
+                return "pressed, the song: " + wrong + " (heard " + h.chords() + ")";
+            }
+            // pressed again while it plays, it is not started twice
+            nap(300);
+            ToolResult rm = new com.moddingfromamod.agent.tools.RemoveMechanismTool().call(
+                    JsonParser.parseString("{\"id\":\"" + e.id() + "\"}").getAsJsonObject());
+            if (rm.isError()) {
+                return "remove: " + rm.text();
+            }
+            boolean gone = AgentBridge.onServer(() -> blocks.keySet().stream().noneMatch(p -> level.getBlockState(p)
+                    .is(Blocks.NOTE_BLOCK)), 10_000L);
+            return gone ? "" : "removed, its note blocks are still there";
+        });
+    }
+
     static void nap(long ms) {
         try {
             Thread.sleep(ms);

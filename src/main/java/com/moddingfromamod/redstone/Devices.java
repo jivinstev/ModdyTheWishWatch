@@ -67,6 +67,53 @@ public final class Devices {
                 "minecraft:note_block[powered=false]", "minecraft:note_block[powered=true]", "a note block");
     }
 
+    /**
+     * A row of note blocks for a tune ({@link Tune}): one per pitch, lowest first, each fed DIRECTLY by the engine from
+     * the cell beside it, alternately in front and behind, so no feed touches another note block and no torch sits under
+     * any (a torch toggled eight times in three seconds burns out: a tune repeats its notes faster than that). Each
+     * note block stands on solid ground with air above it (a note block under a block plays nothing). Null when no
+     * straight row fits within 4 blocks of {@code centre}.
+     */
+    public static List<DeviceModule.Device> songRow(WorldView w, RsPos centre, List<Integer> pitches, String instrument) {
+        int n = pitches.size();
+        for (int r = 0; r <= 4; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                        continue;
+                    }
+                    for (RsDir along : List.of(RsDir.EAST, RsDir.SOUTH)) {
+                        RsDir across = along.clockwise();
+                        for (int dy = 1; dy >= -2; dy--) {
+                            RsPos g0 = centre.plus(dx - along.dx() * (n / 2), dy, dz - along.dz() * (n / 2));
+                            List<DeviceModule.Device> row = songRowAt(w, g0, along, across, pitches, instrument);
+                            if (row != null) {
+                                return row;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    static List<DeviceModule.Device> songRowAt(WorldView w, RsPos g0, RsDir along, RsDir across, List<Integer> pitches,
+                                                String instrument) {
+        List<DeviceModule.Device> row = new ArrayList<>();
+        for (int i = 0; i < pitches.size(); i++) {
+            RsPos g = g0.plus(along.dx() * i, 0, along.dz() * i);
+            RsPos p = g.up(1);
+            RsPos feed = p.step(i % 2 == 0 ? across : across.opposite());
+            if (!Doorway.wall(w, g) || w.kind(p) != WorldView.Kind.AIR || w.kind(p.up(1)) != WorldView.Kind.AIR
+                    || w.kind(feed) != WorldView.Kind.AIR) {
+                return null;
+            }
+            row.add(noteBlock(p, pitches.get(i), instrument).direct(feed, List.of()));
+        }
+        return row;
+    }
+
     // ── where they go ───────────────────────────────────────────────────────────────────────────────────────────
 
     /**

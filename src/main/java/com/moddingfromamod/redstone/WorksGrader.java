@@ -141,6 +141,16 @@ final class WorksGrader {
                 }
             }
             if (by == null) {
+                String r = plays(server, level, area);
+                if (r != null) {
+                    tried.add("play: " + r);
+                    if (r.startsWith("works")) {
+                        by = "play";
+                        evidence = r;
+                    }
+                }
+            }
+            if (by == null) {
                 String r = near(server, level, area, kinds, wanted);
                 if (r != null) {
                     tried.add("near: " + r);
@@ -415,6 +425,76 @@ final class WorksGrader {
      * them until its lever is pulled, as he would. They must be cut into its chest, a crop replanted. Null when there is
      * no farm.
      */
+    static String plays(MinecraftServer server, ServerLevel level, Area area) {
+        record Song(String id, Map<BlockPos, Integer> blocks, BlockPos control, int notes, int ticks) {
+        }
+        List<Song> songs = AgentBridge.onServer(() -> {
+            List<Song> out = new ArrayList<>();
+            var sb = server.getScoreboard();
+            for (MechanismStore.Entry e : MechanismStore.all(level)) {
+                if (!MechanismDrive.SONG.equals(e.kind()) || e.controls().isEmpty()) {
+                    continue;
+                }
+                Map<BlockPos, Integer> blocks = new LinkedHashMap<>();
+                boolean here = false;
+                for (MechanismWorld.Placed p : e.journal()) {
+                    BlockState s = level.getBlockState(p.pos());
+                    if (s.is(net.minecraft.world.level.block.Blocks.NOTE_BLOCK)) {
+                        blocks.put(p.pos(), s.getValue(net.minecraft.world.level.block.state.properties
+                                .BlockStateProperties.NOTE));
+                    }
+                    here |= area.holds(p.pos());
+                }
+                if (!here || blocks.isEmpty()) {
+                    continue;
+                }
+                int notes = 0, ticks = 0;
+                String tag = RedstoneScript.mechTag(e.id());
+                for (var en : level.getAllEntities()) {
+                    if (en instanceof net.minecraft.world.entity.Marker m && m.getTags().contains(tag)) {
+                        if (m.getTags().contains(RedstoneScript.NOTE)) {
+                            notes++;
+                        }
+                        var lo = sb.getObjective(RedstoneScript.LEN);
+                        var to = sb.getObjective(RedstoneScript.TEMPO);
+                        if (m.getTags().contains(RedstoneScript.SONG) && lo != null && to != null) {
+                            var l = sb.getPlayerScoreInfo(m, lo);
+                            var t = sb.getPlayerScoreInfo(m, to);
+                            ticks = l == null || t == null ? 0 : l.value() * t.value();
+                        }
+                    }
+                }
+                out.add(new Song(e.id(), blocks, e.controls().get(0), notes, ticks));
+            }
+            return out;
+        }, 10_000L);
+        if (songs.isEmpty()) {
+            return null;
+        }
+        StringBuilder said = new StringBuilder();
+        boolean all = true;
+        for (Song s : songs) {
+            Control c = AgentBridge.onServer(() -> {
+                BlockState st = level.getBlockState(s.control());
+                String kind = st.getBlock() instanceof LeverBlock ? "lever"
+                        : st.is(net.minecraft.tags.BlockTags.BUTTONS) ? "button" : "pressure_plate";
+                return new Control(kind, LevelView.rs(s.control()), List.of(), null, 0, false);
+            }, 10_000L);
+            SongWatch.Heard h = SongWatch.listen(level, s.blocks(), s.ticks() + 80, 40,
+                    () -> MechanismWorld.use(level, c, true));
+            AgentBridge.onServer(() -> MechanismWorld.use(level, c, false), 10_000L);
+            RubricGrader.waitTicks(server, 20);
+            boolean every = h.pitches().containsAll(s.blocks().values());
+            boolean most = h.notes() >= Math.ceil(s.notes() * 0.95);
+            all &= every && most;
+            said.append(" ").append(c.kind()).append(" at ").append(s.control().toShortString()).append(": heard ")
+                    .append(h.notes()).append(" of its ").append(s.notes()).append(" notes, ")
+                    .append(h.pitches().size()).append(" of its ").append(s.blocks().size()).append(" note blocks;");
+        }
+        return (all ? "works: the song played when its switch was used:" : "not enough: the song did not play through:")
+                + said;
+    }
+
     static String farms(MinecraftServer server, ServerLevel level, Area area) {
         List<JsonObject> fs = AgentBridge.onServer(() -> {
             List<JsonObject> out = new ArrayList<>();
