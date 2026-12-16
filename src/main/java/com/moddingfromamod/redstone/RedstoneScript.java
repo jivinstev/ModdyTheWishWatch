@@ -19,7 +19,7 @@ import java.util.List;
  * <ul>
  *   <li>{@value #ALL}: any part of any Moddy mechanism;</li>
  *   <li>{@value #IN} at a switch (and {@value #TOGGLE} when a press flips it), {@value #OUT} at a feed;</li>
- *   <li>{@code rs.<id>}, and {@code rs.<id>.in.<n>} or {@code rs.<id>.out}: which mechanism (its id in the mechanism
+ *   <li>{@code rs.m.<id>}, and {@code rs.m.<id>.in.<n>} or {@code rs.m.<id>.out}: which mechanism (its id in the mechanism
  *       store, e.g. {@code piston_door_2}) and which part, for a person or a datapack of the agent's own;</li>
  * </ul>
  * and holds the mechanism's number in the score {@value #ID}, which is how the engine pairs switches with feeds.
@@ -67,16 +67,20 @@ public final class RedstoneScript {
     private RedstoneScript() {
     }
 
+    /**
+     * The tag every marker of mechanism {@code id} carries. Under {@code rs.m.}, so no id (the agent names them) can
+     * equal a role tag ({@value #SONG}, {@value #IN}, …): a mechanism named "song" once made all its markers songs.
+     */
     public static String mechTag(String id) {
-        return "rs." + id;
+        return "rs.m." + id;
     }
 
     public static String inTag(String id, int n) {
-        return "rs." + id + ".in." + n;
+        return "rs.m." + id + ".in." + n;
     }
 
     public static String outTag(String id) {
-        return "rs." + id + ".out";
+        return "rs.m." + id + ".out";
     }
 
     /** The switch tests, each true at a switch's marker while that switch is on. */

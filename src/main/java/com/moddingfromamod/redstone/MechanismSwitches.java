@@ -45,7 +45,7 @@ public final class MechanismSwitches {
     public static final String KEY = "moddy_switch";
     /** How far from its mechanism a moved switch may go (the engine works where chunks are loaded; he stands there). */
     public static final int REACH = 48;
-    static final Pattern IN_TAG = Pattern.compile("^rs\\.([a-z0-9_]+)\\.in\\.(\\d+)$");
+    static final Pattern IN_TAG = Pattern.compile("^rs\\.m\\.([a-z0-9_]+)\\.in\\.(\\d+)$");
 
     private record Pending(String mech, int n, long tick) {
     }

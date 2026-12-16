@@ -477,9 +477,23 @@ final class WorksGrader {
             Control c = AgentBridge.onServer(() -> {
                 BlockState st = level.getBlockState(s.control());
                 String kind = st.getBlock() instanceof LeverBlock ? "lever"
-                        : st.is(net.minecraft.tags.BlockTags.BUTTONS) ? "button" : "pressure_plate";
-                return new Control(kind, LevelView.rs(s.control()), List.of(), null, 0, false);
+                        : st.is(net.minecraft.tags.BlockTags.BUTTONS) ? "button"
+                        : st.is(net.minecraft.tags.BlockTags.PRESSURE_PLATES) ? "pressure_plate" : null;
+                return kind == null ? null : new Control(kind, LevelView.rs(s.control()), List.of(), null, 0, false);
             }, 10_000L);
+            if (c == null) {
+                // its switch is a rule (a player near, a time of day): nothing here to press
+                said.append(" its switch at ").append(s.control().toShortString())
+                        .append(" is a rule, untested here;");
+                all = false;
+                continue;
+            }
+            // a tune already playing ignores a press (an earlier routine may have started it): wait for its end
+            String tag = RedstoneScript.mechTag(s.id());
+            for (int waited = 0; waited < s.ticks() + 100 && AgentBridge.onServer(() -> playing(level, tag), 10_000L);
+                 waited += 10) {
+                RubricGrader.waitTicks(server, 10);
+            }
             SongWatch.Heard h = SongWatch.listen(level, s.blocks(), s.ticks() + 80, 40,
                     () -> MechanismWorld.use(level, c, true));
             AgentBridge.onServer(() -> MechanismWorld.use(level, c, false), 10_000L);
@@ -489,10 +503,28 @@ final class WorksGrader {
             all &= every && most;
             said.append(" ").append(c.kind()).append(" at ").append(s.control().toShortString()).append(": heard ")
                     .append(h.notes()).append(" of its ").append(s.notes()).append(" notes, ")
-                    .append(h.pitches().size()).append(" of its ").append(s.blocks().size()).append(" note blocks;");
+                    .append(h.pitches().size()).append(" of its ").append(s.blocks().size()).append(" note blocks (listened ").append(h.ticks()).append(" of ").append(s.ticks() + 80)
+                    .append(" ticks, first note at ").append(h.firstTick()).append(");");
         }
         return (all ? "works: the song played when its switch was used:" : "not enough: the song did not play through:")
                 + said;
+    }
+
+    /** Whether the song tagged {@code tag} is playing (its marker's time is not -1). Server thread. */
+    static boolean playing(ServerLevel level, String tag) {
+        var sb = level.getServer().getScoreboard();
+        var t = sb.getObjective(RedstoneScript.T);
+        if (t == null) {
+            return false;
+        }
+        for (var en : level.getAllEntities()) {
+            if (en instanceof net.minecraft.world.entity.Marker m && m.getTags().contains(tag)
+                    && m.getTags().contains(RedstoneScript.SONG)) {
+                var v = sb.getPlayerScoreInfo(m, t);
+                return v != null && v.value() >= 0;
+            }
+        }
+        return false;
     }
 
     static String farms(MinecraftServer server, ServerLevel level, Area area) {

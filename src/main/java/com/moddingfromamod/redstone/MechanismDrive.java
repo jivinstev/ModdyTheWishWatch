@@ -256,7 +256,7 @@ public final class MechanismDrive {
         for (var e : level.getAllEntities()) {
             if (e instanceof Marker m && m.getTags().contains(RedstoneScript.mechTag(id))) {
                 b.append("; marker ").append(m.blockPosition().toShortString()).append(' ')
-                        .append(m.getTags().stream().filter(t -> t.startsWith("rs.") && t.length() < 12 || t.startsWith("rs." + id + "."))
+                        .append(m.getTags().stream().filter(t -> t.startsWith("rs.") && !t.startsWith("rs.m.") || t.startsWith(RedstoneScript.mechTag(id) + "."))
                                 .sorted().toList());
                 for (String o : RedstoneScript.OBJECTIVES) {
                     var info = sb.getPlayerScoreInfo(m, objective(sb, o));

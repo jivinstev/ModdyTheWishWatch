@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class SongWatch {
 
     /** What was heard: for each tick something was struck, the pitches struck on it (lowest first). */
-    public record Heard(List<List<Integer>> chords, int firstTick) {
+    public record Heard(List<List<Integer>> chords, int firstTick, int ticks) {
         public int notes() {
             return chords.stream().mapToInt(List::size).sum();
         }
@@ -75,7 +75,7 @@ public final class SongWatch {
             return w.done.get(Math.max(30, limit / 10 + 30), TimeUnit.SECONDS);
         } catch (Exception e) {
             RUNNING.remove(w);
-            return new Heard(List.copyOf(w.chords), w.first);
+            return new Heard(List.copyOf(w.chords), w.first, w.ticks);
         }
     }
 
@@ -122,7 +122,7 @@ public final class SongWatch {
 
     void finish() {
         RUNNING.remove(this);
-        done.complete(new Heard(List.copyOf(chords), first));
+        done.complete(new Heard(List.copyOf(chords), first, ticks));
     }
 
     /**

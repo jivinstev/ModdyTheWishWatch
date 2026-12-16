@@ -11,9 +11,27 @@ class RedstoneScriptTest {
 
     @Test
     void namesFollowTheConvention() {
-        assertEquals("rs.vault", RedstoneScript.mechTag("vault"));
-        assertEquals("rs.vault.in.2", RedstoneScript.inTag("vault", 2));
-        assertEquals("rs.vault.out", RedstoneScript.outTag("vault"));
+        assertEquals("rs.m.vault", RedstoneScript.mechTag("vault"));
+        assertEquals("rs.m.vault.in.2", RedstoneScript.inTag("vault", 2));
+        assertEquals("rs.m.vault.out", RedstoneScript.outTag("vault"));
+        // a moved switch finds its mechanism by reading this tag back
+        var m = MechanismSwitches.IN_TAG.matcher(RedstoneScript.inTag("song_2", 3));
+        assertTrue(m.matches());
+        assertEquals("song_2", m.group(1));
+        assertEquals("3", m.group(2));
+    }
+
+    @Test
+    void noMechanismIdCanTakeARolesTag() {
+        // a mechanism named "song" once tagged every one of its markers a song marker
+        for (String role : java.util.List.of(RedstoneScript.IN, RedstoneScript.OUT, RedstoneScript.TOGGLE,
+                RedstoneScript.SCRIPT, RedstoneScript.SONG, RedstoneScript.NOTE, RedstoneScript.LATCH,
+                RedstoneScript.RESET, RedstoneScript.PULSE)) {
+            String name = role.substring("rs.".length());
+            assertFalse(RedstoneScript.mechTag(name).equals(role), role);
+            assertFalse(RedstoneScript.inTag(name, 0).equals(role), role);
+            assertFalse(RedstoneScript.outTag(name).equals(role), role);
+        }
     }
 
     @Test

@@ -628,7 +628,8 @@ public class RedstoneRegressionGameTest {
         String id = "gt_rs_song";
         BlockPos anchor = site(helper, 320, HOUSE.replace("ID", id));
         drive(helper, id, "gt-rs-song", () -> {
-            String tune = "C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 C4+E4+G4";
+            // longer than the 80 ticks a grader once listened for (its length read as 0)
+            String tune = "C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 - G4 G4 F4 F4 E4 E4 D4:2 C4+E4+G4:2";
             ToolResult d = mech("{\"mechanism\":\"song\",\"at\":\"" + id + ":front\",\"tune\":\"" + tune
                     + "\",\"instrument\":\"bell\",\"controls\":[{\"kind\":\"button\",\"at\":\"" + id + ":front\"}]}");
             if (d.isError()) {
@@ -661,7 +662,13 @@ public class RedstoneRegressionGameTest {
             if (wrong != null) {
                 return "pressed, the song: " + wrong + " (heard " + h.chords() + ")";
             }
-            // pressed again while it plays, it is not started twice
+            // the graders hear it too, start to end (they read its length from its marker)
+            String graded = WorksGrader.plays(helper.getLevel().getServer(), level, new WorksGrader.Area(
+                    anchor.getX() - 12, anchor.getY() - 4, anchor.getZ() - 12, anchor.getX() + 12, anchor.getY() + 8,
+                    anchor.getZ() + 12));
+            if (graded == null || !graded.startsWith("works")) {
+                return "the grader: " + graded;
+            }
             nap(300);
             ToolResult rm = new com.moddingfromamod.agent.tools.RemoveMechanismTool().call(
                     JsonParser.parseString("{\"id\":\"" + e.id() + "\"}").getAsJsonObject());
