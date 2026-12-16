@@ -735,6 +735,31 @@ public class RedstoneRegressionGameTest {
         });
     }
 
+    /**
+     * Music while he is in the room: a looping song on a "player near" rule. The grader's stand-in walks up to its
+     * sensor: the tune plays over and over; he leaves, it stops.
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress14", timeoutTicks = 6000)
+    public static void aLoopingSongPlaysWhileAPlayerIsNearAndStopsWhenHeLeaves(GameTestHelper helper) {
+        String id = "gt_rs_near_song";
+        BlockPos anchor = site(helper, 100, HOUSE.replace("ID", id));
+        drive(helper, id, "gt-rs-near-song", () -> {
+            ToolResult d = mech("{\"mechanism\":\"song\",\"at\":\"" + id + ":front\",\"tune\":\"C4 E4 G4 -\","
+                    + "\"loop\":true,\"controls\":[{\"kind\":\"logic\",\"at\":\"" + id + ":inside\","
+                    + "\"when\":{\"if\":\"player_near\"}}]}");
+            if (d.isError()) {
+                return "the song was not built: " + d.text();
+            }
+            String graded = WorksGrader.plays(helper.getLevel().getServer(), helper.getLevel(), new WorksGrader.Area(
+                    anchor.getX() - 12, anchor.getY() - 4, anchor.getZ() - 12, anchor.getX() + 12, anchor.getY() + 8,
+                    anchor.getZ() + 12));
+            if (graded == null || !graded.startsWith("works") || !graded.contains("stopped when he left")) {
+                return "the grader: " + graded + " | " + d.text();
+            }
+            return "";
+        });
+    }
+
     static void nap(long ms) {
         try {
             Thread.sleep(ms);

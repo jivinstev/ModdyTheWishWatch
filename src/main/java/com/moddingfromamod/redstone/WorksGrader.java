@@ -426,7 +426,8 @@ final class WorksGrader {
      * no farm.
      */
     static String plays(MinecraftServer server, ServerLevel level, Area area) {
-        record Song(String id, Map<BlockPos, Integer> blocks, BlockPos control, int notes, int ticks, boolean loop) {
+        record Song(String id, Map<BlockPos, Integer> blocks, BlockPos control, int notes, int ticks, boolean loop,
+                    BlockPos near) {
         }
         List<Song> songs = AgentBridge.onServer(() -> {
             List<Song> out = new ArrayList<>();
@@ -466,7 +467,18 @@ final class WorksGrader {
                         }
                     }
                 }
-                out.add(new Song(e.id(), blocks, e.controls().get(0), notes, ticks, loop));
+                // a "player near" rule with no names: anyone walking up to its sensor starts it
+                BlockPos near = null;
+                for (JsonElement l : e.logic()) {
+                    JsonObject o = l.getAsJsonObject();
+                    JsonObject rule = o.getAsJsonObject("rule");
+                    if (rule != null && rule.has("kind") && rule.get("kind").getAsString().equals("player_near")
+                            && (!rule.has("who") || rule.get("who").isJsonArray() && rule.getAsJsonArray("who").isEmpty())
+                            && (o.has("sensor") || o.has("cell"))) {
+                        near = MechanismLogic.pos(o.has("sensor") ? o.get("sensor") : o.get("cell"));
+                    }
+                }
+                out.add(new Song(e.id(), blocks, e.controls().get(0), notes, ticks, loop, near));
             }
             return out;
         }, 10_000L);
@@ -483,6 +495,40 @@ final class WorksGrader {
                         : st.is(net.minecraft.tags.BlockTags.PRESSURE_PLATES) ? "pressure_plate" : null;
                 return kind == null ? null : new Control(kind, LevelView.rs(s.control()), List.of(), null, 0, false);
             }, 10_000L);
+            if (c == null && s.near() != null) {
+                // a stand-in walks up to its sensor and stays; then he goes, and a looping song must stop
+                String tag = RedstoneScript.mechTag(s.id());
+                for (int waited = 0; waited < s.ticks() + 100 && AgentBridge.onServer(() -> playing(level, tag),
+                        10_000L); waited += 10) {
+                    RubricGrader.waitTicks(server, 10);
+                }
+                ServerPlayer[] kid = new ServerPlayer[1];
+                SongWatch.Heard h = SongWatch.listen(level, s.blocks(), s.ticks() + 80, s.loop() ? 0 : 40,
+                        () -> kid[0] = StandIns.get().place(level, s.near(), "works-grader"));
+                if (kid[0] == null) {
+                    said.append(" its switch is a player walking up, and no stand-in player in this build;");
+                    all = false;
+                    continue;
+                }
+                AgentBridge.onServer(() -> {
+                    StandIns.get().remove(kid[0]);
+                    return null;
+                }, 10_000L);
+                RubricGrader.waitTicks(server, 20);
+                boolean every = h.pitches().containsAll(s.blocks().values());
+                boolean most = h.notes() >= Math.ceil(s.notes() * 0.95);
+                all &= every && most;
+                said.append(" a player walking up to ").append(s.near().toShortString()).append(": heard ")
+                        .append(h.notes()).append(" of its ").append(s.notes()).append(" notes;");
+                if (s.loop()) {
+                    SongWatch.Heard after = SongWatch.listen(level, s.blocks(), 60, 0, () -> { });
+                    boolean stopped = after.notes() == 0;
+                    all &= stopped;
+                    said.append(stopped ? " it loops, and stopped when he left;"
+                            : " it loops, and played on after he left (" + after.notes() + " notes);");
+                }
+                continue;
+            }
             if (c == null) {
                 // its switch is a rule (a player near, a time of day): nothing here to press
                 said.append(" its switch at ").append(s.control().toShortString())
