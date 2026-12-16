@@ -53,8 +53,8 @@ public final class RemoveMechanismTool implements McpTool {
             ServerLevel in = server.getLevel(net.minecraft.resources.ResourceKey.create(
                     net.minecraft.core.registries.Registries.DIMENSION, ResourceLocation.parse(e.dimension())));
             ServerLevel where = in == null ? level : in;
-            if ("sorter".equals(e.kind())) {
-                // a sorter's chests hold HIS things: they are given back (dropped where the chest stood), never emptied
+            if ("sorter".equals(e.kind()) || "farm".equals(e.kind())) {
+                // a sorter's (or a farm's) chests hold HIS things: they are given back (dropped where the chest stood), never emptied
                 for (MechanismWorld.Placed pl : e.journal()) {
                     if (where.getBlockEntity(pl.pos()) instanceof net.minecraft.world.Container c) {
                         net.minecraft.world.Containers.dropContents(where, pl.pos(), c);

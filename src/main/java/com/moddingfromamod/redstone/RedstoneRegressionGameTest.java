@@ -493,6 +493,132 @@ public class RedstoneRegressionGameTest {
         });
     }
 
+    /** A new carrot field with a lever: nothing is cut while it is off; on, the ripe ones go into the chest, replanted. */
+    @GameTest(template = "empty_test", batch = "redstone_regress10", timeoutTicks = 5000)
+    public static void aCarrotFieldWithALeverHarvestsIntoItsChest(GameTestHelper helper) {
+        String id = "gt_rs_farm_house";
+        BlockPos anchor = site(helper, 240, HOUSE.replace("ID", id));
+        drive(helper, id, "gt-rs-farm-house", () -> {
+            ToolResult d = mech("{\"mechanism\":\"farm\",\"at\":\"" + id + ":front\",\"crop\":\"carrots\","
+                    + "\"controls\":[{\"kind\":\"lever\",\"at\":\"" + id + ":front\"}]}");
+            if (d.isError()) {
+                return "the farm was not built: " + d.text();
+            }
+            ServerLevel level = helper.getLevel();
+            MechanismStore.Entry e = AgentBridge.onServer(() -> MechanismStore.all(level).stream()
+                    .filter(x -> x.kind().equals("farm")).min(java.util.Comparator.comparingDouble(
+                            x -> x.journal().get(0).pos().distSqr(anchor))).orElse(null), 10_000L);
+            if (e == null || e.logic().isEmpty()) {
+                return "no farm stored: " + d.text();
+            }
+            var f = e.logic().get(0).getAsJsonObject().getAsJsonObject("farm");
+            BlockPos chest = MechanismLogic.pos(f.get("chest"));
+            if (!f.has("lever")) {
+                return "the farm has no lever: " + f;
+            }
+            BlockPos lever = MechanismLogic.pos(f.get("lever"));
+            List<BlockPos> plants = new java.util.ArrayList<>();
+            f.getAsJsonArray("plants").forEach(p -> plants.add(MechanismLogic.pos(p)));
+            if (plants.size() < 6 || count(level, chest, null) != 0) {
+                return "plants " + plants.size() + ", chest " + count(level, chest, null) + ": " + d.text();
+            }
+            AgentBridge.onServer(() -> {
+                for (int i = 0; i < 4; i++) {
+                    FarmRun.ripen(level, plants.get(i), Farm.Crop.CARROTS);
+                }
+                return null;
+            }, 10_000L);
+            nap(1200);
+            if (count(level, chest, null) != 0) {
+                return "it harvested with its lever off";
+            }
+            AgentBridge.onServer(() -> {
+                var ls = level.getBlockState(lever);
+                level.setBlock(lever, ls.setValue(net.minecraft.world.level.block.state.properties
+                        .BlockStateProperties.POWERED, true), 3);
+                return null;
+            }, 10_000L);
+            nap(1500);
+            int carrots = count(level, chest, "minecraft:carrot");
+            boolean replanted = AgentBridge.onServer(() -> {
+                return plants.subList(0, 4).stream().allMatch(p -> level.getBlockState(p).getBlock()
+                        instanceof net.minecraft.world.level.block.CropBlock cb && !cb.isMaxAge(level.getBlockState(p)));
+            }, 10_000L);
+            if (carrots < 1 || !replanted) {
+                return "lever on: " + carrots + " carrots in the chest, replanted " + replanted;
+            }
+            ToolResult rm = new com.moddingfromamod.agent.tools.RemoveMechanismTool().call(
+                    JsonParser.parseString("{\"id\":\"" + e.id() + "\"}").getAsJsonObject());
+            if (rm.isError()) {
+                return "remove: " + rm.text();
+            }
+            int given = AgentBridge.onServer(() -> level.getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(chest).inflate(3))
+                    .stream().filter(x -> x.getItem().is(net.minecraft.world.item.Items.CARROT))
+                    .mapToInt(x -> x.getItem().getCount()).sum(), 10_000L);
+            boolean back = AgentBridge.onServer(() -> level.getBlockState(plants.get(0).below()).is(Blocks.DIRT)
+                    && level.getBlockState(plants.get(0)).isAir() && level.getBlockState(chest).isAir(), 10_000L);
+            if (given != carrots || !back) {
+                return "taken away: " + given + " carrots given back of " + carrots + ", ground back " + back;
+            }
+            return "";
+        });
+    }
+
+    /**
+     * Sugar cane he planted by the water is kept as a farm: grown cane is cut into the chest, its bottom left. (Its own
+     * batch: its site's ground, 40 blocks over the carrot field's, darkened that field until its crops dropped off.)
+     */
+    @GameTest(template = "empty_test", batch = "redstone_regress11", timeoutTicks = 5000)
+    public static void hisOwnSugarCaneIsKeptAsAFarm(GameTestHelper helper) {
+        String id = "gt_rs_farm_cane";
+        BlockPos anchor = site(helper, 280, HOUSE.replace("ID", id));
+        drive(helper, id, "gt-rs-farm-cane", () -> {
+            ServerLevel level = helper.getLevel();
+            // his planting: a short row of cane on dirt beside a water channel, a little in front of the house
+            List<BlockPos> canes = new java.util.ArrayList<>();
+            AgentBridge.onServer(() -> {
+                for (int i = 0; i < 4; i++) {
+                    BlockPos g = anchor.offset(4 + i, -1, -4);
+                    level.setBlock(g.north(), Blocks.WATER.defaultBlockState(), 3);
+                    level.setBlock(g.above(), Blocks.SUGAR_CANE.defaultBlockState(), 3);
+                    canes.add(g.above());
+                }
+                return null;
+            }, 10_000L);
+            ToolResult d = mech("{\"mechanism\":\"farm\",\"at\":\"" + id + ":front\",\"controls\":[]}");
+            if (d.isError()) {
+                return "the farm was not built: " + d.text();
+            }
+            MechanismStore.Entry e = AgentBridge.onServer(() -> MechanismStore.all(level).stream()
+                    .filter(x -> x.kind().equals("farm")).min(java.util.Comparator.comparingDouble(
+                            x -> x.journal().get(0).pos().distSqr(anchor))).orElse(null), 10_000L);
+            if (e == null) {
+                return "no farm stored: " + d.text();
+            }
+            var f = e.logic().get(0).getAsJsonObject().getAsJsonObject("farm");
+            if (!"SUGAR_CANE".equals(f.get("crop").getAsString()) || f.getAsJsonArray("plants").size() != 4) {
+                return "his cane was not adopted: " + f;
+            }
+            BlockPos chest = MechanismLogic.pos(f.get("chest"));
+            AgentBridge.onServer(() -> {
+                for (BlockPos c : canes) {
+                    level.setBlock(c.above(), Blocks.SUGAR_CANE.defaultBlockState(), 3);
+                    level.setBlock(c.above(2), Blocks.SUGAR_CANE.defaultBlockState(), 3);
+                }
+                return null;
+            }, 10_000L);
+            nap(1500);
+            int got = count(level, chest, "minecraft:sugar_cane");
+            boolean bottoms = AgentBridge.onServer(() -> canes.stream().allMatch(c -> level.getBlockState(c)
+                    .is(Blocks.SUGAR_CANE) && level.getBlockState(c.above()).isAir()), 10_000L);
+            if (got != 8 || !bottoms) {
+                return "grown cane: " + got + " in the chest (want 8), bottoms kept " + bottoms;
+            }
+            return "";
+        });
+    }
+
     static void nap(long ms) {
         try {
             Thread.sleep(ms);

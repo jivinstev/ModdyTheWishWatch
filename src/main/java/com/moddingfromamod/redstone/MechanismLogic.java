@@ -80,6 +80,10 @@ public final class MechanismLogic {
             SorterRun.step(level, o.getAsJsonObject("sorter"));
             return;
         }
+        if (FarmRun.is(o)) {
+            FarmRun.step(level, o.getAsJsonObject("farm"));
+            return;
+        }
         BlockPos cell = pos(o.get("cell"));
         if (!level.isLoaded(cell)) {
             return;

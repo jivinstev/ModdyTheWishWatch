@@ -370,6 +370,9 @@ public final class RubricGrader {
         // F1 built: every output kind the case names, and a control; a sorter has none (he works it by putting things
         // in), so it is built when there is one and works when what goes in reaches its own chest
         String sorted = WorksGrader.sorts(server, level, WorksGrader.Area.of(box, bbox));
+        if (sorted == null) {
+            sorted = WorksGrader.farms(server, level, WorksGrader.Area.of(box, bbox));
+        }
         boolean switched = !controls.isEmpty() || !rules.isEmpty();
         boolean f1 = switched || sorted != null;
         JsonArray wanted = spec.has("outputs") ? spec.getAsJsonArray("outputs") : new JsonArray();
@@ -488,7 +491,7 @@ public final class RubricGrader {
         if (f1 && !switched) {
             f2 = sorted.startsWith("works");
             if (!f2) {
-                notes.add("the sorter: " + sorted);
+                notes.add("by itself: " + sorted);
             }
         }
         if (f1 && switched) {

@@ -42,7 +42,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class BuildMechanismTool implements McpTool {
 
     static final List<String> MECHANISMS = List.of("piston_door", "iron_door", "lamps", "gate", "dispensers",
-            "droppers", "note_blocks", "trap_floor", "hidden_stairs", "alarm", "sorter");
+            "droppers", "note_blocks", "trap_floor", "hidden_stairs", "alarm", "sorter", "farm");
     static final List<String> INSTRUMENTS = List.of("harp", "bell", "flute", "chime", "guitar", "xylophone", "bass",
             "basedrum", "snare", "hat", "iron_xylophone", "cow_bell", "didgeridoo", "bit", "banjo", "pling");
     static final List<String> CONTROL_KINDS = List.of("lever", "button", "pressure_plate", "logic");
@@ -90,6 +90,11 @@ public final class BuildMechanismTool implements McpTool {
                 + "sorter: a row of chests near `at` that sorts by itself (no switches: pass controls []): he puts "
                 + "things in the first chest (a hopper on top to throw them on), each kind named in `items` goes to its "
                 + "own chest (shown in a frame on its front) and everything else to the last chest. "
+                + "farm: a crop farm at `at` that harvests itself: his own plantings there (sugar cane, bamboo, a "
+                + "field of wheat, carrots, potatoes or beetroots, pumpkin or melon stems) are kept as a farm, or a new "
+                + "field of `crop` (rows either side of a water channel, `count` long) is laid out on open ground; what "
+                + "is ripe is cut (a crop replanted) into a chest beside it. controls []: it works by itself; a lever "
+                + "control: only while the lever is on (\"harvests when I flip a lever\"). "
                 + "hidden_stairs: a secret hatch of 2 iron trapdoors in the floor at `at` (\"<house>:inside\": just "
                 + "inside the door, running into the room), over stairs down to a small room it digs underneath; a "
                 + "switch opens it, and a button in the room opens it from below. "
@@ -189,6 +194,8 @@ public final class BuildMechanismTool implements McpTool {
                 + "sorter: the things that each get their own chest, joined with ';' (\"minecraft:diamond;"
                 + "minecraft:dirt\"), up to " + com.moddingfromamod.redstone.Sorter.MAX + "; everything else goes in "
                 + "a last chest.");
+        Schemas.prop(s, "crop", "string", "farm: what a new field grows (wheat, carrots, potatoes, beetroots, "
+                + "sugar_cane, bamboo, pumpkin, melon); leave it out to keep his own plantings at `at` as the farm.");
         Schemas.prop(s, "aim", "string", "For dispensers/droppers: up, down, north/south/east/west, or a place "
                 + "(\"<thing>:<spot>\") to face. Default up.");
         Schemas.list(s, "notes", "For note_blocks: the notes, 0 (low F#) to 24 (high F#), one block each; 12 is "
@@ -238,6 +245,13 @@ public final class BuildMechanismTool implements McpTool {
         }
         if (mechanism.equals("sorter")) {
             return sorter(at, str(args, "items"));       // no switches: it sorts by itself
+        }
+        if (mechanism.equals("farm")) {
+            // by itself, or a lever beside its chest when he asked to work it with a switch
+            JsonElement fc = args.get("controls");
+            boolean lever = fc != null && fc.isJsonArray() && fc.getAsJsonArray().size() > 0;
+            int fcount = args.has("count") && args.get("count").isJsonPrimitive() ? args.get("count").getAsInt() : 0;
+            return farm(at, str(args, "crop"), fcount, lever);
         }
         List<String[]> asked = new ArrayList<>();
         List<String[]> resets = new ArrayList<>();
@@ -519,8 +533,11 @@ public final class BuildMechanismTool implements McpTool {
                     com.moddingfromamod.redstone.SorterRun.hang(level, LevelView.bp(plan.chests().get(i)), front,
                             kinds.get(i));
                 }
-                return new Made(level, placed, plan, player.getGameProfile().getName(),
-                        MechanismStore.freshId(level, "sorter"));
+                // the id is held at once, so a second mechanism built at the same moment cannot mint it too
+                String mid = MechanismStore.freshId(level, "sorter");
+                MechanismStore.put(level, new MechanismStore.Entry(mid, "sorter", player.getGameProfile().getName(),
+                        level.dimension().location().toString(), "", placed, List.of(), new JsonArray()));
+                return new Made(level, placed, plan, player.getGameProfile().getName(), mid);
             }, 30_000L);
         } catch (RuntimeException e) {
             return ToolResult.error("Could not build it: " + e.getMessage());
@@ -621,6 +638,173 @@ public final class BuildMechanismTool implements McpTool {
                 + "item frame on its front: TELL HIM to put things in the first chest (or throw them on the hopper on "
                 + "top), and that changing what a frame shows changes what that chest takes. remove_mechanism id '"
                 + m.id() + "' takes it back out and gives back what is in its chests.");
+    }
+
+    /**
+     * A farm ({@link com.moddingfromamod.redstone.Farm}): his own plantings near {@code at} adopted, or a new field laid
+     * out; a chest with a hopper beside it, and a lever when he asked for one. Placed, TESTED (a plant made ripe stands
+     * in for time; it must be cut and reach the chest), put back as it was, and stored with its keeping as the
+     * mechanism's logic.
+     */
+    ToolResult farm(String at, String cropArg, int count, boolean lever) {
+        com.moddingfromamod.redstone.Farm.Crop want = com.moddingfromamod.redstone.Farm.crop(cropArg);
+        if (cropArg != null && !cropArg.isBlank() && want == null) {
+            return ToolResult.error("'" + cropArg + "' is not a crop a farm grows: crop is one of wheat, carrots, "
+                    + "potatoes, beetroots, sugar_cane, bamboo, pumpkin, melon.");
+        }
+        record Made(ServerLevel level, List<MechanismWorld.Placed> placed, com.moddingfromamod.redstone.Farm.Plan plan,
+                    String owner, String id) {
+        }
+        Object r;
+        try {
+            r = AgentBridge.onServer(() -> {
+                var server = AgentBridge.serverOrNull();
+                ServerPlayer player = com.moddingfromamod.agent.ActingChild.of(server);
+                if (player == null) {
+                    return ToolResult.noPlayerOnline("Nobody is in the world to build it for.");
+                }
+                PlaceFinder.Place place = PlaceFinder.find(server, player, at,
+                        com.moddingfromamod.builder.BuildSpots.FRONT);
+                if (!place.ok()) {
+                    return ToolResult.error("Could not find " + at + ": " + place.why());
+                }
+                ServerLevel level = place.level();
+                LevelView view = new LevelView(level);
+                BlockPos feet = place.block();
+                RsDir in;
+                if ("building".equals(place.kind())) {
+                    in = snap(place.ox() - (feet.getX() + 0.5), place.oz() - (feet.getZ() + 0.5));
+                } else {
+                    double rot = Math.toRadians(player.getYRot());
+                    in = snap(-Math.sin(rot), Math.cos(rot));
+                }
+                RsPos ground = LevelView.rs(feet).up(-1);
+                // his own plantings there come first: a farm made of what he planted
+                var plan = com.moddingfromamod.redstone.Farm.adopt(view, ground, want, lever);
+                if (plan == null) {
+                    plan = com.moddingfromamod.redstone.Farm.field(view, ground, in,
+                            want != null ? want : com.moddingfromamod.redstone.Farm.Crop.WHEAT, count > 0 ? count : 7,
+                            lever);
+                }
+                if (!plan.ok()) {
+                    return ToolResult.error("No farm could go at " + at + ": " + plan.why() + ". Try another spot.");
+                }
+                Set<RsPos> clear = MechanismStore.keepClear(level);
+                for (com.moddingfromamod.redstone.RsCell c : plan.cells()) {
+                    if (clear.contains(c.pos())) {
+                        return ToolResult.error("Another mechanism stands where the farm would go at " + at
+                                + ". Try another spot.");
+                    }
+                }
+                List<MechanismWorld.Placed> placed = MechanismWorld.place(level, new MechanismPlan("farm",
+                        plan.cells(), List.of(), List.of(), List.of(), new ArrayList<>(), null));
+                // the id is held at once, so a second mechanism built at the same moment cannot mint it too
+                String mid = MechanismStore.freshId(level, "farm");
+                MechanismStore.put(level, new MechanismStore.Entry(mid, "farm", player.getGameProfile().getName(),
+                        level.dimension().location().toString(), "", placed, List.of(), new JsonArray()));
+                return new Made(level, placed, plan, player.getGameProfile().getName(), mid);
+            }, 30_000L);
+        } catch (RuntimeException e) {
+            return ToolResult.error("Could not build it: " + e.getMessage());
+        }
+        if (r instanceof ToolResult tr) {
+            return tr;
+        }
+        Made m = (Made) r;
+        var plan = m.plan();
+        List<BlockPos> plants = plan.plants().stream().map(LevelView::bp).toList();
+        BlockPos chest = LevelView.bp(plan.chest());
+        BlockPos lv = plan.lever() == null ? null : LevelView.bp(plan.lever());
+        JsonObject logic = com.moddingfromamod.redstone.FarmRun.json(plan.crop(), plants, chest, lv);
+        // TEST it: up to three plants made ripe (standing in for time; a carrot may give back only its replant),
+        // switched on if it has a lever; they must be cut and the harvest reach the chest. Everything it touched is put
+        // back after: his plants as they were, the chest empty
+        List<BlockPos> tps = plants.subList(0, Math.min(3, plants.size()));
+        BlockPos tp = tps.get(0);
+        java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> before = AgentBridge.onServer(() -> {
+            java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> b = new java.util.HashMap<>();
+            for (BlockPos q : tps) {
+                for (int dy = 0; dy <= 3; dy++) {
+                    b.putIfAbsent(q.above(dy), m.level().getBlockState(q.above(dy)));
+                }
+                for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    b.putIfAbsent(q.relative(d), m.level().getBlockState(q.relative(d)));
+                }
+            }
+            // every state is taken before any plant is ripened (they are each other's neighbours)
+            tps.forEach(q -> com.moddingfromamod.redstone.FarmRun.ripen(m.level(), q, plan.crop()));
+            if (lv != null) {
+                var ls = m.level().getBlockState(lv);
+                if (ls.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) {
+                    m.level().setBlock(lv, ls.setValue(
+                            net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, true), 3);
+                }
+            }
+            // the test keeps only the test plant, so nothing else of his ripe is cut into a chest that is emptied after
+            JsonArray la = new JsonArray();
+            la.add(com.moddingfromamod.redstone.FarmRun.json(plan.crop(), tps, chest, lv));
+            MechanismStore.put(m.level(), new MechanismStore.Entry(m.id(), "farm", m.owner(),
+                    m.level().dimension().location().toString(), "", m.placed(), List.of(), la));
+            return b;
+        }, 10_000L);
+        java.util.function.Supplier<Boolean> reached = () -> AgentBridge.onServer(() ->
+                m.level().getBlockEntity(chest) instanceof net.minecraft.world.Container c && !c.isEmpty(), 10_000L);
+        boolean ok = false;
+        for (int t = 0; t < 60 && !ok; t++) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+            ok = reached.get();
+        }
+        boolean worked = ok;
+        AgentBridge.onServer(() -> {
+            if (m.level().getBlockEntity(chest) instanceof net.minecraft.world.Container c) {
+                c.clearContent();
+            }
+            // top down, so a stalk does not break itself putting back
+            before.entrySet().stream().sorted((a, b) -> b.getKey().getY() - a.getKey().getY())
+                    .forEach(e -> m.level().setBlock(e.getKey(), e.getValue(), 2));
+            if (lv != null) {
+                var ls = m.level().getBlockState(lv);
+                if (ls.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) {
+                    m.level().setBlock(lv, ls.setValue(
+                            net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
+                }
+            }
+            // anything that fell loose while testing is picked up
+            m.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(tp).inflate(5)).forEach(net.minecraft.world.entity.Entity::discard);
+            if (!worked) {
+                MechanismStore.remove(m.level(), m.id());
+                MechanismWorld.takeBack(m.level(), m.placed());
+            }
+            return null;
+        }, 30_000L);
+        if (!worked) {
+            return ToolResult.error("Built a farm, TESTED it (a ripe " + plan.crop().plain() + " was not cut into the "
+                    + "chest in time), so it was taken back down. Try another spot.");
+        }
+        String what = plan.crop().plain();
+        String summary = (plan.adopted() ? "his own " + plan.plants().size() + " " + what + " kept as a farm"
+                : "a new field of " + plan.plants().size() + " " + what + " either side of a water channel")
+                + "; what is ripe is cut " + (lv != null ? "while its lever at " + where(plan.lever()) + " is on"
+                : "by itself as it grows") + (plan.crop().way == com.moddingfromamod.redstone.Farm.Way.CROP
+                ? " and replanted" : "") + ", and goes into the chest at " + where(plan.chest())
+                + " (a hopper on top)";
+        AgentBridge.onServer(() -> {
+            JsonArray la = new JsonArray();
+            la.add(logic);
+            MechanismStore.put(m.level(), new MechanismStore.Entry(m.id(), "farm", m.owner(),
+                    m.level().dimension().location().toString(), summary, m.placed(), List.of(), la));
+            return null;
+        }, 10_000L);
+        return ToolResult.ok("Built and TESTED '" + m.id() + "': " + summary + ". Test: a ripe " + what + " was cut and "
+                + "reached the chest (and was put back). TELL HIM where the chest is"
+                + (lv != null ? " and that the lever by it harvests" : "") + "; crops grow at the game's own pace. "
+                + "remove_mechanism id '" + m.id() + "' takes it back out and gives back what is in its chest.");
     }
 
     static DevicePlanner devicePlanner(boolean driven) {

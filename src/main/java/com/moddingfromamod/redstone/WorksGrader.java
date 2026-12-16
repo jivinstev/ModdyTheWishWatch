@@ -117,6 +117,16 @@ final class WorksGrader {
                 }
             }
             if (by == null) {
+                String r = farms(server, level, area);
+                if (r != null) {
+                    tried.add("farm: " + r);
+                    if (r.startsWith("works")) {
+                        by = "farm";
+                        evidence = r;
+                    }
+                }
+            }
+            if (by == null) {
                 String r = near(server, level, area, kinds, wanted);
                 if (r != null) {
                     tried.add("near: " + r);
@@ -382,6 +392,90 @@ final class WorksGrader {
             said.append(" ").append(String.join(", ", all)).append(" each reached its own chest;");
         }
         return "works: putting things in the sorter:" + said;
+    }
+
+    // ── farm: its crops grow ripe ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Each farm in the area has up to three of its plants made ripe (standing in for time); one with a lever must hold
+     * them until its lever is pulled, as he would. They must be cut into its chest, a crop replanted. Null when there is
+     * no farm.
+     */
+    static String farms(MinecraftServer server, ServerLevel level, Area area) {
+        List<JsonObject> fs = AgentBridge.onServer(() -> {
+            List<JsonObject> out = new ArrayList<>();
+            for (MechanismStore.Entry e : MechanismStore.all(level)) {
+                for (JsonElement l : e.logic()) {
+                    if (FarmRun.is(l.getAsJsonObject())
+                            && area.has(MechanismLogic.pos(l.getAsJsonObject().getAsJsonObject("farm").get("chest")))) {
+                        out.add(l.getAsJsonObject().getAsJsonObject("farm"));
+                    }
+                }
+            }
+            return out;
+        }, 10_000L);
+        if (fs.isEmpty()) {
+            return null;
+        }
+        StringBuilder said = new StringBuilder();
+        for (JsonObject f : fs) {
+            Farm.Crop crop = Farm.Crop.valueOf(f.get("crop").getAsString());
+            BlockPos chest = MechanismLogic.pos(f.get("chest"));
+            List<BlockPos> ripe = new ArrayList<>();
+            for (int i = 0; i < Math.min(3, f.getAsJsonArray("plants").size()); i++) {
+                ripe.add(MechanismLogic.pos(f.getAsJsonArray("plants").get(i)));
+            }
+            java.util.function.Supplier<Integer> inChest = () -> AgentBridge.onServer(() -> {
+                int n = 0;
+                if (level.getBlockEntity(chest) instanceof net.minecraft.world.Container c) {
+                    for (int i = 0; i < c.getContainerSize(); i++) {
+                        n += c.getItem(i).getCount();
+                    }
+                }
+                return n;
+            }, 10_000L);
+            int before = inChest.get();
+            AgentBridge.onServer(() -> {
+                ripe.forEach(p -> FarmRun.ripen(level, p, crop));
+                return null;
+            }, 10_000L);
+            RubricGrader.waitTicks(server, 30);
+            if (f.has("lever")) {
+                if (inChest.get() != before) {
+                    return "not as wished: the farm harvested with its lever off";
+                }
+                RubricGrader.pressReset(server, level, MechanismLogic.pos(f.get("lever")));
+            }
+            RubricGrader.waitTicks(server, 20);
+            int got = inChest.get() - before;
+            boolean cut = AgentBridge.onServer(() -> ripe.stream().noneMatch(p -> {
+                var st = level.getBlockState(p);
+                return switch (crop.way) {
+                    case CROP -> st.getBlock() instanceof net.minecraft.world.level.block.CropBlock cb && cb.isMaxAge(st);
+                    case STALK -> level.getBlockState(p.above()).getBlock() == st.getBlock() && !st.isAir();
+                    case GOURD -> java.util.Arrays.stream(new net.minecraft.core.Direction[] {
+                            net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.SOUTH,
+                            net.minecraft.core.Direction.EAST, net.minecraft.core.Direction.WEST})
+                            .anyMatch(d -> level.getBlockState(p.relative(d)).is(crop == Farm.Crop.MELON
+                                    ? net.minecraft.world.level.block.Blocks.MELON
+                                    : net.minecraft.world.level.block.Blocks.PUMPKIN));
+                };
+            }), 10_000L);
+            if (!cut || got <= 0) {
+                return "not harvested: " + ripe.size() + " ripe " + crop.plain() + (cut ? " were cut but nothing reached the "
+                        + "chest" : " were not cut");
+            }
+            // the grader's harvest comes back out
+            AgentBridge.onServer(() -> {
+                if (level.getBlockEntity(chest) instanceof net.minecraft.world.Container c) {
+                    c.clearContent();
+                }
+                return null;
+            }, 10_000L);
+            said.append(" ").append(ripe.size()).append(" ripe ").append(crop.plain()).append(" cut into its chest")
+                    .append(f.has("lever") ? " when its lever was pulled" : " by itself").append(";");
+        }
+        return "works: the farm's crops grew ripe:" + said;
     }
 
     // ── near: the mob he named comes up ────────────────────────────────────────────────────────
