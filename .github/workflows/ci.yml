@@ -131,6 +131,8 @@ jobs:
           python3 tools/secret-scan.py --history
       - name: The licence scanner's rules can still go red
         run: python3 tools/test-licence-scan.py
+      - name: The git hooks pass a clean push and refuse a leak, under every bash on the runner
+        run: python3 tools/test-public-hooks.py
       - name: Licence scan, the tree, the register and the history
         run: |
           python3 tools/licence-scan.py --tree
