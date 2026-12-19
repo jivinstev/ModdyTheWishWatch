@@ -372,6 +372,25 @@ public final class RigLocomotion {
         }
 
         Map<String, Move> moves = new LinkedHashMap<>();
+        // A clip-driven arm whose sculpt put the pivot away from the shoulder turns about the shoulder
+        // (RigAnatomy.shoulder): the clip's own turn, the same angles, moved to the joint.
+        for (Map.Entry<String, BedrockAnimation.BonePose> e : baseOrEmpty.entrySet()) {
+            float[] shoulder = a.shoulder(e.getKey());
+            BedrockAnimation.BonePose b = e.getValue();
+            if (shoulder == null || b == null) {
+                continue;
+            }
+            Move m = move(moves, e.getKey(), shoulder);
+            for (int ax = 0; ax < 3; ax++) {
+                m.rot[ax] += b.rotation() == null ? 0f : b.rotation()[ax];
+            }
+            if (b.position() != null) {
+                m.shift[0] += -b.position()[0];
+                m.shift[1] += b.position()[1];
+                m.shift[2] += b.position()[2];
+            }
+            m.keep = 0f;
+        }
         int nTail = a.tails().size();
         float[] tailYaw = new float[nTail];
         float[] tailRaise = new float[nTail];
@@ -381,10 +400,12 @@ public final class RigLocomotion {
         double beat = 2 * Math.PI * ticks / FLAP_TICKS;
         double still = 2 * Math.PI * ticks / REST_WING_TICKS;
         for (RigAnatomy.Wing wing : a.wings()) {
-            float lag = 0.35f * wing.rank();
-            float u = (float) ((FLAP_LIFT + FLAP_DEGREES * (1f + 0.12f * wing.rank())
-                    * Math.sin(beat - lag)) * fly
-                    + REST_WING_DEGREES * Math.sin(still - lag) * (1f - fly));
+            // Every panel of a side turns by the SAME angle about the side's one hinge, so the wing moves as one
+            // piece. A trailing wave (each panel later and wider than the one inside it) is what tore a
+            // membrane off its arm and a feather row off the next: a rigid box cannot bend, so a lagging
+            // panel can only open a gap.
+            float u = (float) ((FLAP_LIFT + FLAP_DEGREES * Math.sin(beat)) * fly
+                    + REST_WING_DEGREES * Math.sin(still) * (1f - fly));
             if (wing.upright() && fly > 0) {
                 // An upright panel turned about Z swings within its own plane, edge first: it
                 // slices the air. Laid flat first (X is applied before Z), the same turn about Z
@@ -396,7 +417,7 @@ public final class RigLocomotion {
                 float[] pivot = {h[0] + (at[0] - h[0]) * fly, h[1] + (at[1] - h[1]) * fly,
                         h[2] + (at[2] - h[2]) * fly};
                 Move m = move(moves, wing.bone(), pivot);
-                m.rot[0] += pitch(a, -LAY_FLAT_DEGREES * fly);
+                m.rot[0] += pitch(a, wing.lay() * LAY_FLAT_DEGREES * fly);
                 m.rot[2] += wing.side() * u;
                 m.keep = Math.min(m.keep, 1f - fly);
                 continue;
@@ -583,6 +604,10 @@ public final class RigLocomotion {
                     m.rot[0] += pitch(a, STRIDE_DEGREES * forward * k);
                     m.shift[1] += STEP_LIFT * l.length() * lift * k;
                 }
+                // A leg turned about its hip swings a long foot's toe down at the ends of the stride (a
+                // foot hung from its leg goes with it): that leg's swing is cut short where its toe meets
+                // the ground, rather than going through it. Lifting the leg instead pushes its hip into the body.
+                keepOnGround(a, l, m);
             }
         }
 
@@ -599,6 +624,48 @@ public final class RigLocomotion {
 
         Map<String, BedrockAnimation.BonePose> pose = assemble(a, baseOrEmpty, moves, chain);
         return new Out(pose, root.chain(a), 1f - sleep);
+    }
+
+    /**
+     * How far a stepping foot may go below the ground before its swing is cut short: the game's own hairline
+     * ({@code SculptConnectivity.SNAP_PX}). A box leg's front corner dips a little at the end of a full stride
+     * on most of the reference creatures (a person's 0.3), which reads as a planted foot; a long foot's toe
+     * going a pixel or more through the floor does not.
+     */
+    static final float FOOT_DIP = 1f;
+
+    /** Scale the leg's turn back, as little as it takes, until its lowest corner is no more than {@link #FOOT_DIP} under the ground. */
+    static void keepOnGround(RigAnatomy a, RigAnatomy.Leg l, Move m) {
+        float[] turn = m.rot.clone();
+        if (belowGround(a, l, turn, m.shift[1]) <= FOOT_DIP) {
+            return;
+        }
+        float lo = 0f;
+        float hi = 1f;
+        for (int i = 0; i < 12; i++) {
+            float mid = (lo + hi) / 2f;
+            if (belowGround(a, l, new float[]{turn[0] * mid, turn[1] * mid, turn[2] * mid}, m.shift[1]) > FOOT_DIP) {
+                hi = mid;
+            } else {
+                lo = mid;
+            }
+        }
+        for (int ax = 0; ax < 3; ax++) {
+            m.rot[ax] = turn[ax] * lo;
+        }
+    }
+
+    /** How far the leg's lowest corner goes below the ground turned by {@code rot} about its hip and raised by {@code lift}. */
+    static float belowGround(RigAnatomy a, RigAnatomy.Leg l, float[] rot, float lift) {
+        Quaternionf q = RigTransform.rotation(rot);
+        float[] h = l.hip();
+        Vector3f hv = new Vector3f(h[0], h[1], h[2]);
+        float lowest = Float.MAX_VALUE;
+        for (float[] c : a.restCorners(l.bone())) {
+            Vector3f v = new Vector3f(c[0], c[1], c[2]).sub(hv).rotate(q).add(hv);
+            lowest = Math.min(lowest, v.y + lift);
+        }
+        return lowest == Float.MAX_VALUE ? 0f : a.groundY() - lowest;
     }
 
     /**
