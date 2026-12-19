@@ -1,0 +1,3810 @@
+{
+ "classes": {
+  "ActionLogTaggingGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "AfterFinishGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "AgentReapGameTest": {
+   "median": 0,
+   "samples": [
+    0.4,
+    0.5,
+    0.4,
+    0.5,
+    0.4
+   ]
+  },
+  "AgentSessionGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "AggroBehaviourGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.2,
+    0.1,
+    0.2
+   ]
+  },
+  "AlwaysEdibleGameTest": {
+   "median": 0,
+   "samples": [
+    0.5,
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "AmbientIntentGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "ApplyEffectGameTest": {
+   "median": 3,
+   "samples": [
+    2.5,
+    2.9,
+    3.2,
+    2.9
+   ]
+  },
+  "ApprenticeGameTest": {
+   "median": 6,
+   "samples": [
+    6.9,
+    6.5,
+    7.2,
+    5.3,
+    4.1
+   ]
+  },
+  "ApprenticeNameGameTest": {
+   "median": 2,
+   "samples": [
+    1.8,
+    0.0,
+    1.5,
+    1.7,
+    1.9
+   ]
+  },
+  "ArchetypeLifeGameTest": {
+   "median": 7,
+   "samples": [
+    6.9,
+    6.6,
+    5.5,
+    6.6,
+    6.8
+   ]
+  },
+  "ArrowAndMineShapeGameTest": {
+   "median": 2,
+   "samples": [
+    2.9,
+    1.3,
+    2.3,
+    2.2,
+    1.3
+   ]
+  },
+  "ArtifactMemoryGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.1,
+    0.1,
+    0.1,
+    0.2
+   ]
+  },
+  "AutoSpotsGameTest": {
+   "median": 1,
+   "samples": [
+    0.8,
+    1.5,
+    0.4,
+    0.7
+   ]
+  },
+  "AwaitWishGameTest": {
+   "median": 1,
+   "samples": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "BagStartersGameTest": {
+   "median": 1,
+   "samples": [
+    0.6,
+    0.6,
+    0.3
+   ]
+  },
+  "BrowseGameTest": {
+   "median": 1,
+   "samples": [
+    1.6,
+    0.1,
+    1.3,
+    1.0
+   ]
+  },
+  "BuildAtGameTest": {
+   "median": 1,
+   "samples": [
+    0.4,
+    0.3,
+    1.0,
+    0.7,
+    0.6
+   ]
+  },
+  "BuildEditGameTest": {
+   "median": 3,
+   "samples": [
+    3.5,
+    3.3,
+    3.3,
+    3.2
+   ]
+  },
+  "BuildGroundGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.1,
+    0.0
+   ]
+  },
+  "BuildPositionRestartGameTest": {
+   "median": 1,
+   "samples": [
+    1.0,
+    0.6,
+    1.0,
+    2.6,
+    1.3
+   ]
+  },
+  "BuildSpotsGameTest": {
+   "median": 1,
+   "samples": [
+    1.2,
+    1.1,
+    1.7,
+    2.0
+   ]
+  },
+  "BuildUndoGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "BuildUndoGroundGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.2,
+    0.1
+   ]
+  },
+  "BuilderAbilityGameTest": {
+   "median": 91,
+   "samples": [
+    50.3,
+    57.1,
+    109.0,
+    90.8,
+    113.4
+   ]
+  },
+  "BuilderAgainGameTest": {
+   "median": 3,
+   "samples": [
+    4.4,
+    1.9,
+    4.4,
+    2.1,
+    3.2
+   ]
+  },
+  "BuilderAnyMobGameTest": {
+   "median": 1,
+   "samples": [
+    1.4,
+    0.9,
+    0.5
+   ]
+  },
+  "BuilderCreatureAbilityGameTest": {
+   "median": 19,
+   "samples": [
+    12.4,
+    18.6,
+    20.6,
+    15.0,
+    28.5
+   ]
+  },
+  "BuilderEditGameTest": {
+   "median": 6,
+   "samples": [
+    8.1,
+    3.8,
+    2.9,
+    7.5,
+    6.4
+   ]
+  },
+  "BuilderEventBossGameTest": {
+   "median": 4,
+   "samples": [
+    4.1,
+    4.2,
+    4.2
+   ]
+  },
+  "BuilderEventGameTest": {
+   "median": 3,
+   "samples": [
+    2.5,
+    2.6,
+    2.5,
+    7.7,
+    8.1
+   ]
+  },
+  "BuilderFarmAnimalsGameTest": {
+   "median": 1,
+   "samples": [
+    0.7,
+    0.5,
+    0.5,
+    0.8,
+    0.8
+   ]
+  },
+  "BuilderFightsGameTest": {
+   "median": 4,
+   "samples": [
+    7.0,
+    3.9,
+    5.0,
+    4.0
+   ]
+  },
+  "BuilderFindGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "BuilderGameTest": {
+   "median": 1,
+   "samples": [
+    1.1,
+    0.9,
+    1.3,
+    1.0
+   ]
+  },
+  "BuilderGoToGameTest": {
+   "median": 2,
+   "samples": [
+    2.0,
+    2.3,
+    2.9
+   ]
+  },
+  "BuilderGoToModsGameTest": {
+   "median": 2,
+   "samples": [
+    1.7,
+    1.8,
+    2.2
+   ]
+  },
+  "BuilderGoToPlayerGameTest": {
+   "median": 2,
+   "samples": [
+    1.9,
+    1.6,
+    1.5
+   ]
+  },
+  "BuilderItemSchemeGameTest": {
+   "median": 8,
+   "samples": [
+    2.7,
+    4.0,
+    7.8,
+    7.6,
+    7.8
+   ]
+  },
+  "BuilderLookTilesGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "BuilderLooksGameTest": {
+   "median": 3,
+   "samples": [
+    2.1,
+    2.8,
+    5.8,
+    60.0,
+    2.0
+   ]
+  },
+  "BuilderMakeGameTest": {
+   "median": 22,
+   "samples": [
+    25.0,
+    21.6,
+    28.1,
+    16.7,
+    17.5
+   ]
+  },
+  "BuilderMenusGameTest": {
+   "median": 0,
+   "samples": [
+    1.5,
+    0.2,
+    0.2,
+    0.2,
+    0.3
+   ]
+  },
+  "BuilderMobSizesGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.1,
+    0.2,
+    0.1,
+    0.1
+   ]
+  },
+  "BuilderPartsGameTest": {
+   "median": 5,
+   "samples": [
+    5.5,
+    5.7,
+    4.5,
+    3.5,
+    5.1
+   ]
+  },
+  "BuilderRuleGameTest": {
+   "median": 3,
+   "samples": [
+    2.8,
+    1.9,
+    2.7,
+    1.9,
+    2.8
+   ]
+  },
+  "BuilderRulesHideGameTest": {
+   "median": 3,
+   "samples": [
+    4.7,
+    3.3,
+    2.8
+   ]
+  },
+  "BuilderSnackGameTest": {
+   "median": 2,
+   "samples": [
+    1.9,
+    2.7,
+    1.9,
+    2.3,
+    1.5
+   ]
+  },
+  "BuilderSpikesGameTest": {
+   "median": 6,
+   "samples": [
+    5.1,
+    4.8,
+    10.4,
+    6.1,
+    7.7
+   ]
+  },
+  "BuilderSuggestGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "BuilderSuppliesGameTest": {
+   "median": 2,
+   "samples": [
+    1.8,
+    2.1,
+    1.7,
+    2.4,
+    1.7
+   ]
+  },
+  "BuilderWorkingBuildsGameTest": {
+   "median": 0,
+   "samples": [
+    0.4,
+    1.0,
+    0.5,
+    0.5,
+    0.7
+   ]
+  },
+  "BuildingPhotoGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "BuildingStressGameTest": {
+   "median": 5,
+   "samples": [
+    4.9,
+    5.0,
+    3.0,
+    4.6
+   ]
+  },
+  "BuiltInPresetsRetiredGameTest": {
+   "median": 2,
+   "samples": [
+    1.7,
+    2.1,
+    2.2,
+    1.0,
+    1.1
+   ]
+  },
+  "BurnCommandGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.1
+   ]
+  },
+  "CakeBitesGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.3,
+    0.4,
+    0.4,
+    0.3
+   ]
+  },
+  "CallPetsGameTest": {
+   "median": 2,
+   "samples": [
+    1.1,
+    1.9,
+    1.9,
+    1.2,
+    2.0
+   ]
+  },
+  "CameraNeedGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "CameraPoolGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "CameraPresenceGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "CapturePreconditionGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "CarrierFlyRideProbeGameTest": {
+   "median": 0,
+   "samples": [
+    1.3,
+    0.4,
+    0.5,
+    0.4
+   ]
+  },
+  "CarrierFollowProbeGameTest": {
+   "median": 5,
+   "samples": [
+    5.2,
+    17.6,
+    4.6,
+    4.5
+   ]
+  },
+  "CarrierRideProbeGameTest": {
+   "median": 2,
+   "samples": [
+    2.6,
+    1.4,
+    2.8,
+    1.4
+   ]
+  },
+  "ChangeBlockGameTest": {
+   "median": 1,
+   "samples": [
+    1.1,
+    0.7,
+    0.7,
+    1.0,
+    0.8
+   ]
+  },
+  "ChangeDropsGameTest": {
+   "median": 1,
+   "samples": [
+    1.0,
+    1.0,
+    1.0,
+    1.2
+   ]
+  },
+  "ChatGuardGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "CheckedClaimsGameTest": {
+   "median": 19,
+   "samples": [
+    18.9,
+    18.5,
+    18.4,
+    18.7
+   ]
+  },
+  "ChildExpectationsGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "ChildForkGameTest": {
+   "median": 1,
+   "samples": [
+    1.1,
+    1.2,
+    1.4,
+    1.1,
+    1.2
+   ]
+  },
+  "ChildSafetyEnforceGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.2,
+    0.3,
+    0.3,
+    0.1
+   ]
+  },
+  "ChildSafetyReaimGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.2,
+    0.1,
+    0.2,
+    0.3
+   ]
+  },
+  "ChildSafetyWiringGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.1,
+    0.2,
+    0.1,
+    0.2
+   ]
+  },
+  "ClaimIdentityGameTest": {
+   "median": 1,
+   "samples": [
+    1.1,
+    0.6,
+    0.6,
+    0.8
+   ]
+  },
+  "ClaimSubjectGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.2
+   ]
+  },
+  "ClampRuleGameTest": {
+   "median": 2,
+   "samples": [
+    2.2,
+    2.2,
+    2.2,
+    2.2,
+    2.3
+   ]
+  },
+  "ClearViewGameTest": {
+   "median": 0,
+   "samples": [
+    0.5,
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "ColourCycleGameTest": {
+   "median": 1,
+   "samples": [
+    0.6,
+    0.7,
+    0.7,
+    0.9
+   ]
+  },
+  "CommandBlockGuardGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.2,
+    0.1
+   ]
+  },
+  "CommandPolicyGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "CommandTrialGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ConcurrentWishGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.2,
+    0.2
+   ]
+  },
+  "ContentIndexGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.1,
+    0.0
+   ]
+  },
+  "ContentKitsGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.2
+   ]
+  },
+  "ContractRegionGameTest": {
+   "median": 0,
+   "samples": [
+    0.9,
+    0.2,
+    1.4,
+    0.3,
+    0.3
+   ]
+  },
+  "ContractWorldFactsGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ContractWorldGameTest": {
+   "median": 72,
+   "samples": [
+    55.6,
+    72.5,
+    84.4,
+    81.9,
+    13.4
+   ]
+  },
+  "ContractWorldKeptMagicianGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.2,
+    0.1
+   ]
+  },
+  "ContractWorldMagicianGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "CrafterGameTest": {
+   "median": 1,
+   "samples": [
+    1.3,
+    1.1,
+    1.7,
+    0.1,
+    1.1
+   ]
+  },
+  "CrafterJoinPoolGameTest": {
+   "median": 0,
+   "samples": [
+    0.4
+   ]
+  },
+  "CreatureResolverGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.3,
+    0.5,
+    0.2,
+    0.2
+   ]
+  },
+  "CreatureUndoGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "CrossClassStressGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.6,
+    0.2,
+    0.1
+   ]
+  },
+  "CustomCatchGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.3,
+    0.4,
+    0.4,
+    0.3
+   ]
+  },
+  "DatapackDisableGameTest": {
+   "median": 1,
+   "samples": [
+    0.6,
+    0.7,
+    0.9,
+    0.7,
+    0.8
+   ]
+  },
+  "DatapackGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "DatapackItemGivesGameTest": {
+   "median": 0,
+   "samples": [
+    0.5,
+    1.1,
+    0.4,
+    0.5,
+    1.4
+   ]
+  },
+  "DatapackReuseGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "DescribeAfterPhotoGameTest": {
+   "median": 15,
+   "samples": [
+    15.2,
+    15.2,
+    15.1,
+    15.2,
+    15.2
+   ]
+  },
+  "EatSpeedGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.3,
+    0.3,
+    0.2,
+    0.3
+   ]
+  },
+  "EffectTemplateSpikeGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "EffectVictimsGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "EmeraldWishChargeGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "EndForChildGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "EventAtGameTest": {
+   "median": 0,
+   "samples": [
+    0.5,
+    0.4,
+    0.4,
+    0.5
+   ]
+  },
+  "EventCatchGameTest": {
+   "median": 1,
+   "samples": [
+    0.8,
+    0.8,
+    1.1,
+    0.7,
+    0.8
+   ]
+  },
+  "EventDirectorGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.1,
+    0.0
+   ]
+  },
+  "EventMotionGameTest": {
+   "median": 6,
+   "samples": [
+    11.2,
+    4.3,
+    6.6,
+    5.2
+   ]
+  },
+  "EventToolGameTest": {
+   "median": 1,
+   "samples": [
+    0.9,
+    0.9,
+    0.8,
+    1.4,
+    1.4
+   ]
+  },
+  "EventWhenGameTest": {
+   "median": 2,
+   "samples": [
+    1.8,
+    2.7,
+    2.3,
+    2.3,
+    1.9
+   ]
+  },
+  "ExampleGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "FairShareGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "FightsAfterArrivalGameTest": {
+   "median": 76,
+   "samples": [
+    75.8,
+    6.9,
+    120.8
+   ]
+  },
+  "FightsGameTest": {
+   "median": 2,
+   "samples": [
+    1.9,
+    1.8,
+    1.9
+   ]
+  },
+  "FindableGameTest": {
+   "median": 0,
+   "samples": [
+    0.4,
+    0.1
+   ]
+  },
+  "FinishWishTurnAwayGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "FirstPositionGameTest": {
+   "median": 0,
+   "samples": [
+    0.4
+   ]
+  },
+  "FlierCarrierLightGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.3,
+    0.2,
+    0.2
+   ]
+  },
+  "ForeignItemEditGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "GitSyncGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "GiveAgainGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "GoHomeGameTest": {
+   "median": 2,
+   "samples": [
+    1.6,
+    1.5,
+    0.8,
+    2.0,
+    1.0
+   ]
+  },
+  "GoToCreatureGameTest": {
+   "median": 3,
+   "samples": [
+    2.9,
+    2.6
+   ]
+  },
+  "GoalGuideModTreeGameTest": {
+   "median": 0,
+   "samples": [
+    0.5,
+    0.0
+   ]
+  },
+  "GrandRevealGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.1,
+    0.0
+   ]
+  },
+  "GrappleGameTest": {
+   "median": 0,
+   "samples": [
+    0.5,
+    0.4,
+    0.5,
+    0.3,
+    0.4
+   ]
+  },
+  "GuardAndFightEditsGameTest": {
+   "median": 13,
+   "samples": [
+    13.1,
+    13.0
+   ]
+  },
+  "HeldPackReplaceGameTest": {
+   "median": 2,
+   "samples": [
+    4.4,
+    2.8,
+    2.1,
+    2.0
+   ]
+  },
+  "HisCreatureGameTest": {
+   "median": 1,
+   "samples": [
+    0.5,
+    0.5,
+    0.6,
+    0.7
+   ]
+  },
+  "HitPlanSavedGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "HitProxyCensusGameTest": {
+   "median": 2,
+   "samples": [
+    1.4,
+    1.6,
+    1.8,
+    1.7
+   ]
+  },
+  "HitProxyGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.2
+   ]
+  },
+  "HitProxyReshapeGameTest": {
+   "median": 7,
+   "samples": [
+    8.9,
+    5.6,
+    7.2,
+    7.1
+   ]
+  },
+  "HttpFeasibilityGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.0,
+    0.0,
+    0.1
+   ]
+  },
+  "IconOverlayGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ImpulseBehaviourGameTest": {
+   "median": 2,
+   "samples": [
+    1.5,
+    1.2,
+    1.5,
+    2.1
+   ]
+  },
+  "InViewGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "IncompleteWorldGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "InspectColourGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "InstinctGameTest": {
+   "median": 2,
+   "samples": [
+    1.8,
+    3.1,
+    2.3,
+    1.9
+   ]
+  },
+  "InventoryCountGameTest": {
+   "median": 1,
+   "samples": [
+    0.4,
+    0.4,
+    0.9,
+    0.6,
+    0.7
+   ]
+  },
+  "ItemActionAuditGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "ItemBaseRegistryGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ItemCardFromStackGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "ItemEditGameTest": {
+   "median": 2,
+   "samples": [
+    2.0,
+    1.2,
+    2.4,
+    1.7,
+    1.7
+   ]
+  },
+  "ItemFactsAtStartGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ItemMatrixGameTest": {
+   "median": 11,
+   "samples": [
+    10.9,
+    10.5,
+    9.0,
+    11.2
+   ]
+  },
+  "ItemPackGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.6,
+    0.1,
+    0.0,
+    0.1
+   ]
+  },
+  "ItemPropertiesGameTest": {
+   "median": 0,
+   "samples": [
+    0.6,
+    0.4,
+    0.3,
+    0.3
+   ]
+  },
+  "ItemRecipientGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ItemRefGameTest": {
+   "median": 0,
+   "samples": [
+    0.5,
+    0.3,
+    0.4,
+    0.6
+   ]
+  },
+  "ItemYieldGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.3,
+    0.3,
+    0.2
+   ]
+  },
+  "JoinCompatGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0
+   ]
+  },
+  "KeptIsNotAPropGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.2,
+    0.3,
+    0.6,
+    0.2
+   ]
+  },
+  "LadderClimbGameTest": {
+   "median": 2,
+   "samples": [
+    2.2,
+    2.3,
+    1.6,
+    2.1
+   ]
+  },
+  "LivingMobIsNotAPropGameTest": {
+   "median": 1,
+   "samples": [
+    0.5,
+    0.9,
+    1.2,
+    0.7,
+    0.8
+   ]
+  },
+  "LoadAndPourGameTest": {
+   "median": 2,
+   "samples": [
+    1.9,
+    3.9,
+    1.2,
+    3.7,
+    1.7
+   ]
+  },
+  "LocateGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.8,
+    0.3,
+    1.0,
+    0.2
+   ]
+  },
+  "LookFirstGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "MachineExplainsItselfGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.4,
+    0.5,
+    0.3,
+    0.4
+   ]
+  },
+  "MagicBlockGameTest": {
+   "median": 2,
+   "samples": [
+    1.4,
+    2.0,
+    1.9,
+    2.5,
+    5.8
+   ]
+  },
+  "MagicianItemGameTest": {
+   "median": 1,
+   "samples": [
+    0.6,
+    0.5,
+    0.7,
+    0.6,
+    0.7
+   ]
+  },
+  "MagicianOffApprenticeGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "MagicianOffOffersGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    1.3,
+    0.2,
+    0.3,
+    0.2
+   ]
+  },
+  "MagicianOneButtonGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.2,
+    0.1
+   ]
+  },
+  "MagicianSetupGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.1,
+    0.1,
+    0.7,
+    0.1
+   ]
+  },
+  "MagicianTouchGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "McpGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.0
+   ]
+  },
+  "MineAreaGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "MintStoreGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "MobIdentityGameTest": {
+   "median": 0,
+   "samples": [
+    0.4,
+    1.0,
+    0.4,
+    0.5,
+    0.3
+   ]
+  },
+  "MockSweepGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.0
+   ]
+  },
+  "ModifyMobGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.2
+   ]
+  },
+  "ModifyMobReachesTheRigGameTest": {
+   "median": 0,
+   "samples": [
+    0.9,
+    0.4,
+    0.2,
+    0.3,
+    0.3
+   ]
+  },
+  "ModifyPlayerGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "MountLeashAndHornGameTest": {
+   "median": 2,
+   "samples": [
+    1.6,
+    1.4,
+    1.1,
+    3.6
+   ]
+  },
+  "NativeItemPathGameTest": {
+   "median": 2,
+   "samples": [
+    1.3,
+    1.4,
+    1.6,
+    1.6
+   ]
+  },
+  "NewClassBehaviourGameTest": {
+   "median": 2,
+   "samples": [
+    1.3,
+    2.1,
+    1.8,
+    1.6
+   ]
+  },
+  "NextWishGameTest": {
+   "median": 1,
+   "samples": [
+    2.1,
+    0.9,
+    0.7,
+    0.8
+   ]
+  },
+  "NoDuplicateGameTest": {
+   "median": 1,
+   "samples": [
+    0.6,
+    0.5,
+    0.7,
+    1.0,
+    0.5
+   ]
+  },
+  "NoInternalsInChatGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.0
+   ]
+  },
+  "NoOpDoesNotAbortBatchGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "NoPythonGameTest": {
+   "median": 1,
+   "samples": [
+    0.8,
+    0.7,
+    0.9,
+    0.7,
+    0.6
+   ]
+  },
+  "NoWishModelApprenticeGameTest": {
+   "median": 0,
+   "samples": [
+    0.7,
+    0.1
+   ]
+  },
+  "NoiseMeterGameTest": {
+   "median": 4,
+   "samples": [
+    0.7,
+    6.9,
+    1.2,
+    8.0
+   ]
+  },
+  "OffhandClickMatrixGameTest": {
+   "median": 1,
+   "samples": [
+    0.3,
+    0.2,
+    1.7,
+    2.0
+   ]
+  },
+  "OnBlockShapeGameTest": {
+   "median": 3,
+   "samples": [
+    2.9,
+    3.3,
+    1.5,
+    4.2,
+    3.9
+   ]
+  },
+  "OnConsumeShapeGameTest": {
+   "median": 1,
+   "samples": [
+    2.2,
+    0.8,
+    1.0,
+    1.2,
+    1.0
+   ]
+  },
+  "OnShotShapeGameTest": {
+   "median": 2,
+   "samples": [
+    1.9,
+    2.0,
+    1.3,
+    3.5,
+    1.9
+   ]
+  },
+  "OneEndingGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.2,
+    0.1,
+    0.2,
+    0.6
+   ]
+  },
+  "OneKindBagGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.2,
+    0.3,
+    0.7,
+    0.2
+   ]
+  },
+  "OverlappingWishesGameTest": {
+   "median": 1,
+   "samples": [
+    1.5,
+    1.3,
+    0.7,
+    0.5
+   ]
+  },
+  "OverlayBackfillGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "OwnerOfflineGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.9,
+    0.2,
+    0.2,
+    0.1
+   ]
+  },
+  "PackHostGameTest": {
+   "median": 0,
+   "samples": [
+    0.4,
+    0.2,
+    0.5,
+    0.5
+   ]
+  },
+  "PaintPanelGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "PaintUndoGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "PendingPressGameTest": {
+   "median": 1,
+   "samples": [
+    0.2,
+    1.6,
+    1.7,
+    0.2
+   ]
+  },
+  "PeopleRulesGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.2,
+    0.0,
+    0.0
+   ]
+  },
+  "PerChildForkGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.0,
+    0.0,
+    0.1,
+    0.0
+   ]
+  },
+  "PersistentEditGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.3
+   ]
+  },
+  "PetBehavioursGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.2,
+    0.5,
+    0.5
+   ]
+  },
+  "PhotoHandOverGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "PhotoSubjectGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.1
+   ]
+  },
+  "PickOutInWorldGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.1,
+    0.4,
+    0.1
+   ]
+  },
+  "PickupRatchetGameTest": {
+   "median": 9,
+   "samples": [
+    8.9,
+    8.7,
+    8.6,
+    8.8,
+    8.7
+   ]
+  },
+  "PictureForkGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.2,
+    0.1,
+    0.3,
+    0.2
+   ]
+  },
+  "PictureReplayGameTest": {
+   "median": 1,
+   "samples": [
+    1.1,
+    3.0,
+    1.2,
+    1.3,
+    0.6
+   ]
+  },
+  "PillarGameTest": {
+   "median": 1,
+   "samples": [
+    0.6,
+    0.6,
+    0.6,
+    0.5,
+    0.8
+   ]
+  },
+  "PlanFirstGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "PlayerReachGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.2,
+    0.1,
+    0.3,
+    0.2
+   ]
+  },
+  "PlayerRescueGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "PlayerShelfGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "PlotCanaryGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "PolishGlintGameTest": {
+   "median": 1,
+   "samples": [
+    0.6,
+    0.5,
+    0.7,
+    0.7,
+    0.6
+   ]
+  },
+  "PoolShrinkGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "PoolStartOffThreadGameTest": {
+   "median": 2,
+   "samples": [
+    1.5,
+    1.5,
+    1.5,
+    1.5,
+    5.7
+   ]
+  },
+  "PowerSwitchGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1
+   ]
+  },
+  "PreAgentModelsGameTest": {
+   "median": 0,
+   "samples": [
+    0.9,
+    0.1,
+    0.1,
+    0.2,
+    0.1
+   ]
+  },
+  "PresetIconsGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "PrimedTntLimitGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.3,
+    0.2,
+    0.3
+   ]
+  },
+  "PropertyRideGameTest": {
+   "median": 2,
+   "samples": [
+    1.1,
+    3.4,
+    1.6,
+    1.6,
+    1.3
+   ]
+  },
+  "ProvenanceWiringGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "PublicModEconomyGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "PublicModWorldGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.4,
+    0.0
+   ]
+  },
+  "PutAtGameTest": {
+   "median": 1,
+   "samples": [
+    1.4,
+    0.5,
+    0.6,
+    0.8,
+    2.4
+   ]
+  },
+  "QuarantineGameTest": {
+   "median": 49,
+   "samples": [
+    49.1,
+    52.7,
+    41.5,
+    81.3,
+    40.9
+   ]
+  },
+  "QuietWorldGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ReadyMadeNudgeGameTest": {
+   "median": 6,
+   "samples": [
+    6.5,
+    6.5,
+    6.4,
+    6.6,
+    6.8
+   ]
+  },
+  "ReadyMadePrecompileGameTest": {
+   "median": 57,
+   "samples": [
+    61.2,
+    57.6,
+    56.9,
+    45.2,
+    54.1
+   ]
+  },
+  "RealItemHintGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.6,
+    0.8,
+    0.3,
+    0.5
+   ]
+  },
+  "RealItemKeepsItsUseGameTest": {
+   "median": 0,
+   "samples": [
+    0.5,
+    0.3,
+    0.4,
+    0.4,
+    1.8
+   ]
+  },
+  "RealMobBehavioursGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.6,
+    0.3,
+    0.4
+   ]
+  },
+  "ReferenceDecoderGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ReferentByAgentGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.3,
+    0.1,
+    0.3,
+    0.1
+   ]
+  },
+  "RemoveGuardrailsGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.2,
+    0.1,
+    0.1
+   ]
+  },
+  "RemoveItemGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ReplayContractGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ReplayNarrowGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ReplayWorldRulesGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ReshapeInPlaceGameTest": {
+   "median": 1,
+   "samples": [
+    1.2,
+    1.7,
+    1.5,
+    1.4,
+    1.2
+   ]
+  },
+  "RespawnGuardGameTest": {
+   "median": 1,
+   "samples": [
+    0.5,
+    0.7,
+    1.5,
+    1.3,
+    0.9
+   ]
+  },
+  "RevealGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.3
+   ]
+  },
+  "RewishFightsGameTest": {
+   "median": 4,
+   "samples": [
+    4.1,
+    4.0,
+    5.0
+   ]
+  },
+  "RewishGameTest": {
+   "median": 5,
+   "samples": [
+    2.0,
+    5.1,
+    2.7,
+    5.8,
+    4.7
+   ]
+  },
+  "RewishItemsGameTest": {
+   "median": 2,
+   "samples": [
+    0.9,
+    2.5,
+    1.7,
+    1.8,
+    1.7
+   ]
+  },
+  "RideAndTriggersGameTest": {
+   "median": 3,
+   "samples": [
+    4.4,
+    3.9,
+    2.7,
+    2.7
+   ]
+  },
+  "RideButtonTruthGameTest": {
+   "median": 1,
+   "samples": [
+    0.5,
+    0.6,
+    0.9,
+    0.5
+   ]
+  },
+  "RideFitProbeGameTest": {
+   "median": 1,
+   "samples": [
+    1.6,
+    0.9,
+    1.0,
+    1.2
+   ]
+  },
+  "RigAssemblyGameTest": {
+   "median": 2,
+   "samples": [
+    2.5,
+    1.5
+   ]
+  },
+  "RigFitGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "RigForkGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.6,
+    0.3,
+    0.4
+   ]
+  },
+  "RigGlowMirrorGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.3,
+    0.2,
+    0.4
+   ]
+  },
+  "RigInstinctsGameTest": {
+   "median": 2,
+   "samples": [
+    2.3,
+    2.8,
+    1.5,
+    1.2
+   ]
+  },
+  "RigLocomotionGameTest": {
+   "median": 1,
+   "samples": [
+    1.2,
+    1.1,
+    1.4,
+    1.1,
+    0.6
+   ]
+  },
+  "RigLookGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "RigPaintGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.3,
+    0.3,
+    0.4
+   ]
+  },
+  "RigPowersGameTest": {
+   "median": 2,
+   "samples": [
+    10.0,
+    1.8,
+    1.4,
+    4.2,
+    2.3
+   ]
+  },
+  "RigRebuildKeepsTheAnimalGameTest": {
+   "median": 1,
+   "samples": [
+    0.8,
+    2.1,
+    1.6,
+    0.9
+   ]
+  },
+  "RigReloadGameTest": {
+   "median": 1,
+   "samples": [
+    0.6,
+    0.4,
+    1.0,
+    1.1
+   ]
+  },
+  "RigRemovalGameTest": {
+   "median": 1,
+   "samples": [
+    1.3,
+    1.5,
+    1.3,
+    1.1
+   ]
+  },
+  "RigTalkGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.2,
+    0.4,
+    0.1
+   ]
+  },
+  "RigThrowGameTest": {
+   "median": 1,
+   "samples": [
+    0.6,
+    0.4,
+    1.9,
+    0.5
+   ]
+  },
+  "RigUndoGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "RigVeilGameTest": {
+   "median": 0,
+   "samples": [
+    0.5,
+    0.8,
+    0.3,
+    0.3
+   ]
+  },
+  "RouteRecheckGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.3,
+    1.7,
+    0.3,
+    0.8
+   ]
+  },
+  "RuleSwitchGameTest": {
+   "median": 0,
+   "samples": [
+    0.7,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "RunCommandBatchGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "SafeHopGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.1
+   ]
+  },
+  "SafeSpotGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.1
+   ]
+  },
+  "SafetyPlanGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "SafetyTextGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.4,
+    0.1,
+    0.4,
+    0.2
+   ]
+  },
+  "ScopedPacksGameTest": {
+   "median": 6,
+   "samples": [
+    4.3,
+    16.8,
+    4.4,
+    6.1,
+    25.5
+   ]
+  },
+  "SculptAbilitiesOnRigGameTest": {
+   "median": 7,
+   "samples": [
+    6.8,
+    8.4,
+    6.3,
+    7.0,
+    6.9
+   ]
+  },
+  "SculptEditGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "SculptFidelityGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.1,
+    0.1
+   ]
+  },
+  "SculptInheritsGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "SculptOnePieceGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.2,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "SecondSentenceGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.7,
+    0.3,
+    0.4
+   ]
+  },
+  "SelectorIndexGameTest": {
+   "median": 2,
+   "samples": [
+    2.2,
+    2.3,
+    1.9,
+    2.9,
+    2.7
+   ]
+  },
+  "SelfHarmGameTest": {
+   "median": 1,
+   "samples": [
+    0.6,
+    4.3,
+    0.9,
+    0.6
+   ]
+  },
+  "ServedFanfareGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.3,
+    0.6,
+    0.3,
+    1.4
+   ]
+  },
+  "ServiceClientGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.0,
+    0.1,
+    0.0
+   ]
+  },
+  "SettingsGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.1,
+    0.0
+   ]
+  },
+  "ShimmerHerdGameTest": {
+   "median": 0,
+   "samples": [
+    0.4,
+    0.3,
+    1.2,
+    0.3,
+    0.3
+   ]
+  },
+  "SkinPictureGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.3,
+    0.1,
+    0.2,
+    0.1
+   ]
+  },
+  "SkyIslandAimGameTest": {
+   "median": 3,
+   "samples": [
+    229.4,
+    1.8,
+    4.9,
+    3.0,
+    1.1
+   ]
+  },
+  "SmallBaseCreatureGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.1,
+    0.2,
+    0.5,
+    0.4
+   ]
+  },
+  "SoundLedgerGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "SpawnInPlainSightGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.3,
+    0.1,
+    0.2
+   ]
+  },
+  "SpawnTellsTheTruthGameTest": {
+   "median": 0,
+   "samples": [
+    0.5,
+    0.4,
+    0.3,
+    0.2
+   ]
+  },
+  "SpeciesGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.2,
+    0.2,
+    0.2
+   ]
+  },
+  "SpeciesOnRigGameTest": {
+   "median": 1,
+   "samples": [
+    1.0,
+    0.8,
+    1.0,
+    1.0
+   ]
+  },
+  "SpeciesRecordVersionGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "StaleWishGameTest": {
+   "median": 0,
+   "samples": [
+    0.6,
+    0.2,
+    0.4,
+    0.4,
+    0.6
+   ]
+  },
+  "StandInRigGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.1,
+    0.0,
+    0.3
+   ]
+  },
+  "StarterDatapackDialectGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.1
+   ]
+  },
+  "StarterEventsGameTest": {
+   "median": 3,
+   "samples": [
+    4.3,
+    2.0,
+    2.9,
+    2.9,
+    3.1
+   ]
+  },
+  "StarterRegenGameTest": {
+   "median": 3,
+   "samples": [
+    3.3,
+    3.6,
+    3.4,
+    2.3
+   ]
+  },
+  "StarterReplayGameTest": {
+   "median": 5,
+   "samples": [
+    4.6,
+    3.5,
+    7.8,
+    4.8
+   ]
+  },
+  "StatLineRepairGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "StatusEffectGameTest": {
+   "median": 1,
+   "samples": [
+    0.6,
+    0.4,
+    0.6,
+    0.8,
+    0.6
+   ]
+  },
+  "StepAndLandGameTest": {
+   "median": 4,
+   "samples": [
+    6.2,
+    1.2,
+    1.1,
+    7.2
+   ]
+  },
+  "StockClientStacksGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "StockCreatureFightGameTest": {
+   "median": 41,
+   "samples": [
+    33.7,
+    43.1,
+    198.6,
+    39.0
+   ]
+  },
+  "StoppedPoolIsNotOfflineGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    1.6,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "StoppedWishPlacesNothingGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "StoreLatchGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "StressCorpusGameTest": {
+   "median": 20,
+   "samples": [
+    17.7,
+    18.5,
+    22.3,
+    21.9
+   ]
+  },
+  "StressGameTest": {
+   "median": 2,
+   "samples": [
+    1.2,
+    2.8,
+    1.8,
+    2.2
+   ]
+  },
+  "StrongerWhenGameTest": {
+   "median": 1,
+   "samples": [
+    1.3,
+    1.1,
+    0.5,
+    1.0,
+    0.7
+   ]
+  },
+  "SubjectHoldGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "SummonSetupGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    1.1,
+    0.1,
+    0.3,
+    0.2
+   ]
+  },
+  "SummonThenQueryGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "SurroundingsGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.1,
+    0.0
+   ]
+  },
+  "SurviveDeathGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "TakeMeToCaveGameTest": {
+   "median": 0,
+   "samples": [
+    0.2
+   ]
+  },
+  "TakeMeToLandingGameTest": {
+   "median": 1,
+   "samples": [
+    0.8,
+    0.5
+   ]
+  },
+  "TemplateServabilityGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "TestMixinsAppliedGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "TestedClaimGateGameTest": {
+   "median": 0,
+   "samples": [
+    0.7,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "ThrowAndUseDoneShapeGameTest": {
+   "median": 2,
+   "samples": [
+    2.3,
+    3.0,
+    2.1,
+    1.7,
+    1.7
+   ]
+  },
+  "TickGuardGameTest": {
+   "median": 1,
+   "samples": [
+    2.9,
+    1.7,
+    0.8,
+    1.0,
+    0.6
+   ]
+  },
+  "TickScalingGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.1,
+    0.0,
+    0.1,
+    0.0
+   ]
+  },
+  "TickScalingPerfGameTest": {
+   "median": 2,
+   "samples": [
+    1.7,
+    3.4,
+    0.8,
+    3.2,
+    1.2
+   ]
+  },
+  "TidyGameTest": {
+   "median": 1,
+   "samples": [
+    0.9,
+    0.7,
+    0.5,
+    0.7,
+    0.9
+   ]
+  },
+  "ToolNarratorGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "TrailGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.3,
+    0.3,
+    0.3,
+    0.2
+   ]
+  },
+  "TravelEverywhereGameTest": {
+   "median": 1,
+   "samples": [
+    0.5,
+    0.9
+   ]
+  },
+  "TravelRingGameTest": {
+   "median": 5,
+   "samples": [
+    5.0,
+    3.3,
+    5.3
+   ]
+  },
+  "TriggerBehaviourGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "TriggerCorpusMatrixGameTest": {
+   "median": 7,
+   "samples": [
+    5.2,
+    7.1,
+    7.6,
+    7.6,
+    6.5
+   ]
+  },
+  "TriggerMatrixGameTest": {
+   "median": 1,
+   "samples": [
+    0.8,
+    0.8,
+    1.0,
+    1.0
+   ]
+  },
+  "TurnIntoGameTest": {
+   "median": 2,
+   "samples": [
+    2.5,
+    1.5,
+    2.1,
+    2.4,
+    1.7
+   ]
+  },
+  "TwoChildrenGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "TwoWorkersGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "UnlistedRootGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.0
+   ]
+  },
+  "VanillaArtGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "VanillaBuildGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.3,
+    0.3,
+    0.3
+   ]
+  },
+  "VanillaCarrierAbilityGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.2,
+    0.3,
+    0.2,
+    0.3
+   ]
+  },
+  "VanillaCarrierBehaviourGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "VanillaNativeGameTest": {
+   "median": 1,
+   "samples": [
+    0.8,
+    1.1,
+    0.7,
+    0.9,
+    2.8
+   ]
+  },
+  "VanillaRideProbeGameTest": {
+   "median": 15,
+   "samples": [
+    51.8,
+    10.1,
+    19.7,
+    7.0
+   ]
+  },
+  "VanillaRigBridgeGameTest": {
+   "median": 1,
+   "samples": [
+    1.4,
+    3.0,
+    0.9,
+    1.2
+   ]
+  },
+  "VanillaRigGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "VanillaRigSurvivalGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.2,
+    0.1
+   ]
+  },
+  "VanillaWatchGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    1.1,
+    0.4,
+    0.3,
+    0.4
+   ]
+  },
+  "VerifyDatapackAddendaGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "VictimTagInstallGameTest": {
+   "median": 0,
+   "samples": [
+    0.4,
+    0.4,
+    0.5,
+    0.3,
+    0.5
+   ]
+  },
+  "VoiceOnRigGameTest": {
+   "median": 2,
+   "samples": [
+    3.1,
+    1.7,
+    2.2,
+    1.8
+   ]
+  },
+  "VortexGameTest": {
+   "median": 11,
+   "samples": [
+    9.6,
+    11.8,
+    10.6,
+    15.3,
+    9.9
+   ]
+  },
+  "WalkThroughGameTest": {
+   "median": 56,
+   "samples": [
+    77.8,
+    52.1,
+    56.0,
+    55.5
+   ]
+  },
+  "WatchHideGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0
+   ]
+  },
+  "WatchHomeGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.1,
+    0.3,
+    0.9,
+    0.3
+   ]
+  },
+  "WatchIconStackGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WatchNewestFirstGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "WatchOneClickGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.2,
+    0.3
+   ]
+  },
+  "WatchOwnCreationsGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "WatchPinGameTest": {
+   "median": 1,
+   "samples": [
+    1.5,
+    0.9,
+    1.3,
+    0.9,
+    1.1
+   ]
+  },
+  "WearDirectGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.0,
+    0.1,
+    0.1
+   ]
+  },
+  "WishAffinityGameTest": {
+   "median": 3,
+   "samples": [
+    3.1,
+    3.3,
+    3.2,
+    3.2,
+    3.1
+   ]
+  },
+  "WishBagDatapackGameTest": {
+   "median": 0,
+   "samples": [
+    0.4,
+    0.4,
+    0.3,
+    0.4,
+    0.3
+   ]
+  },
+  "WishBagGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.3,
+    0.3,
+    0.1,
+    0.2
+   ]
+  },
+  "WishBagLibraryGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.7,
+    0.1,
+    0.1
+   ]
+  },
+  "WishBriefGameTest": {
+   "median": 6,
+   "samples": [
+    5.9,
+    6.7,
+    5.9,
+    6.0,
+    7.1
+   ]
+  },
+  "WishCancelGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.2,
+    0.3,
+    0.3
+   ]
+  },
+  "WishCatalogueGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.1,
+    0.0,
+    0.1,
+    0.1
+   ]
+  },
+  "WishChargeAskGameTest": {
+   "median": 1,
+   "samples": [
+    2.5,
+    0.3,
+    0.4,
+    1.5,
+    0.6
+   ]
+  },
+  "WishChatGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WishCuesGameTest": {
+   "median": 17,
+   "samples": [
+    16.9,
+    131.2,
+    13.9
+   ]
+  },
+  "WishDeliveryGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.2,
+    0.0
+   ]
+  },
+  "WishFlowGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WishGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WishGiveKindGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.8,
+    0.4,
+    0.5,
+    1.0
+   ]
+  },
+  "WishGoGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WishHotbarGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    1.0,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "WishItemCatalogueGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WishItemGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WishLadderGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "WishLibraryGameTest": {
+   "median": 0,
+   "samples": [
+    0.3,
+    0.3,
+    0.4,
+    0.3,
+    0.5
+   ]
+  },
+  "WishMobBossBarGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WishMobHitboxGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "WishMobIdentityGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WishMobLimitGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "WishMobRuntimeGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.1
+   ]
+  },
+  "WishMovesGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "WishOwnershipGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WishPartsGameTest": {
+   "median": 0,
+   "samples": [
+    0.7,
+    0.4,
+    0.3,
+    0.9,
+    0.3
+   ]
+  },
+  "WishPreviewGameTest": {
+   "median": 1,
+   "samples": [
+    0.6,
+    0.7,
+    0.6,
+    0.8,
+    0.9
+   ]
+  },
+  "WishPropsGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WishReachGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.0,
+    0.1
+   ]
+  },
+  "WishRejectionGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.1,
+    0.0
+   ]
+  },
+  "WishReopenGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.2,
+    0.3,
+    0.0
+   ]
+  },
+  "WishSpotGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.2,
+    0.2,
+    0.5,
+    0.6
+   ]
+  },
+  "WishStoreFileGameTest": {
+   "median": 0,
+   "samples": [
+    0.1,
+    0.1,
+    0.0,
+    0.0
+   ]
+  },
+  "WishThrowGameTest": {
+   "median": 0,
+   "samples": [
+    0.9,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "WishTryGameTest": {
+   "median": 3,
+   "samples": [
+    2.8,
+    2.5,
+    2.9,
+    2.6,
+    1.4
+   ]
+  },
+  "WishVisitGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.2,
+    0.1
+   ]
+  },
+  "WishedVanillaMobLimitsGameTest": {
+   "median": 1,
+   "samples": [
+    1.4,
+    0.4,
+    0.4,
+    30.2
+   ]
+  },
+  "WisherSelectorGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WorldOrderGameTest": {
+   "median": 0,
+   "samples": [
+    0.0,
+    0.1
+   ]
+  },
+  "WorldRuleWordsGameTest": {
+   "median": 1,
+   "samples": [
+    1.3,
+    1.2,
+    0.6,
+    0.3,
+    0.4
+   ]
+  },
+  "WorldRulesGameTest": {
+   "median": 1,
+   "samples": [
+    0.8,
+    0.7,
+    0.8,
+    4.7
+   ]
+  },
+  "WorldRulesPickupGameTest": {
+   "median": 0,
+   "samples": [
+    0.2,
+    0.4,
+    0.4,
+    0.6,
+    0.3
+   ]
+  },
+  "WorldWishesGameTest": {
+   "median": 1,
+   "samples": [
+    0.8,
+    3.2,
+    1.2,
+    1.5,
+    1.2
+   ]
+  },
+  "WornItemGameTest": {
+   "median": 1,
+   "samples": [
+    0.5,
+    0.4,
+    1.7,
+    0.7,
+    0.7
+   ]
+  }
+ },
+ "schema": 1
+}
