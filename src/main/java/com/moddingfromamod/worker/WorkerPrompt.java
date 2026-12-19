@@ -84,7 +84,17 @@ public final class WorkerPrompt {
                 + " option and every argument, which the rest of this brief refers to as their"
                 + " descriptions — come back with plan_wish's reply: name in plan_wish's `tools`"
                 + " every making tool you expect to use. One you did not name returns its manual"
-                + " on its first call instead of running, and costs you a turn.";
+                + " on its first call instead of running, and costs you a turn."
+                // A summary must not read as a smaller menu. Measured on real wishes: with the manuals out of
+                // sight at the moment of choosing, the agent answered more of them with something the game
+                // already has (a vanilla mob made bigger, plain items handed over, a one-off command) where the
+                // full descriptions led it to make the thing he named.
+                + " MAKE WHAT HE NAMED: a summary is short, not a smaller menu. When he names something the"
+                + " game does not have (his own creature, his own item, a power, a gadget), MAKE it with the"
+                + " making tool for that kind of thing. Never answer it with a stand-in the game already has"
+                + " (a vanilla mob or item made bigger, renamed or simply handed over), a one-off command or a"
+                + " watch button: those are right only when he named that game thing itself. If no ready-made"
+                + " option fits, author_datapack can make it.";
     }
 
     public static String text() {

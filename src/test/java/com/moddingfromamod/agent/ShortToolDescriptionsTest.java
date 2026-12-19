@@ -201,7 +201,8 @@ class ShortToolDescriptionsTest {
         String shrt = WorkerPrompt.text();
         assertTrue(shrt.contains("MANUALS:"), "the short prompt does not say how manuals arrive");
         int at = shrt.indexOf(" MANUALS:");
-        int end = shrt.indexOf("costs you a turn.", at) + "costs you a turn.".length();
+        assertTrue(shrt.contains("MAKE WHAT HE NAMED:"), "the short prompt does not say a summary is not a smaller menu");
+        int end = shrt.indexOf("author_datapack can make it.", at) + "author_datapack can make it.".length();
         assertEquals(full, shrt.substring(0, at) + shrt.substring(end), "the short prompt changed something else");
     }
 
