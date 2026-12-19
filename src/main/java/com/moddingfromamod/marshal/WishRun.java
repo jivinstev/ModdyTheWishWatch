@@ -1061,6 +1061,19 @@ public final class WishRun {
         return List.copyOf(taught);
     }
 
+    /** Template ids taught through {@code finish_wish}'s {@code template}: forgotten again if the wish ends FAILED. */
+    private final List<String> taughtAtFinish = new ArrayList<>();
+
+    public synchronized void taughtAtFinish(String templateId) {
+        if (templateId != null && !templateId.isBlank() && !taughtAtFinish.contains(templateId.trim())) {
+            taughtAtFinish.add(templateId.trim());
+        }
+    }
+
+    public synchronized List<String> taughtAtFinish() {
+        return List.copyOf(taughtAtFinish);
+    }
+
     public synchronized List<Made> made() {
         List<Made> out = new ArrayList<>(made);
         java.util.Collections.reverse(out);

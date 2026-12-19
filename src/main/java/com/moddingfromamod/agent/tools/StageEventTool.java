@@ -225,6 +225,7 @@ public final class StageEventTool implements McpTool {
                         + "building in the shot."));
         Schemas.prop(s, "note", "string", com.moddingfromamod.provenance.ProvenanceContext.NOTE_HINT);
         Schemas.required(s, "name", "motion", "size");
+        com.moddingfromamod.agent.PlanStep.addTo(s);
         return s;
     }
 

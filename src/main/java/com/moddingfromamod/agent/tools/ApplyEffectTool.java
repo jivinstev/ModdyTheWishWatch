@@ -101,6 +101,7 @@ public final class ApplyEffectTool implements McpTool {
                         + "{\"EFFECT\":\"minecraft:poison\",\"SECONDS\":30}. Anything you leave out "
                         + "uses the effect's default. A parameter name that does not exist is an "
                         + "ERROR, not ignored.");
+        com.moddingfromamod.agent.PlanStep.addTo(s);
         return Schemas.required(s, "effect", "tag");
     }
 

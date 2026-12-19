@@ -81,4 +81,21 @@ class WishVerdictTest {
                     v + " missing from the advertised choices: " + choices);
         }
     }
+
+    @Test
+    void theClaimedVerdictIsReadOneWay() {
+        java.util.function.Function<String, com.google.gson.JsonObject> j =
+                x -> com.google.gson.JsonParser.parseString(x).getAsJsonObject();
+        org.junit.jupiter.api.Assertions.assertEquals(WishVerdict.FAILED, WishVerdict.claimedIn(j.apply("{\"verdict\":\"failed\"}")));
+        org.junit.jupiter.api.Assertions.assertEquals(WishVerdict.COULD_BE_BETTER,
+                WishVerdict.claimedIn(j.apply("{\"verdict\":\"could_be_better\"}")));
+        org.junit.jupiter.api.Assertions.assertEquals(WishVerdict.FAILED, WishVerdict.claimedIn(j.apply("{\"granted\":false}")));
+        org.junit.jupiter.api.Assertions.assertEquals(WishVerdict.DONE, WishVerdict.claimedIn(j.apply("{\"granted\":true}")));
+        org.junit.jupiter.api.Assertions.assertEquals(WishVerdict.DONE, WishVerdict.claimedIn(j.apply("{}")));
+        org.junit.jupiter.api.Assertions.assertEquals(WishVerdict.DONE, WishVerdict.claimedIn(null));
+        org.junit.jupiter.api.Assertions.assertEquals(WishVerdict.DONE, WishVerdict.claimedIn(j.apply("{\"verdict\":{}}")),
+                "an unreadable verdict degrades to done, as it always did");
+        org.junit.jupiter.api.Assertions.assertEquals(WishVerdict.FAILED,
+                WishVerdict.claimedIn(j.apply("{\"verdict\":\"failed\",\"granted\":true}")), "verdict wins");
+    }
 }

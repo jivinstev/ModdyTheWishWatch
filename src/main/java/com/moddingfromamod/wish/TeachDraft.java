@@ -172,7 +172,8 @@ public final class TeachDraft {
                 .append(d.toJson()).append('\n')
                 .append("Add `id`, the words he'd say (`any`/`all`), an `icon` he'd recognise and "
                         + "the `say` line, fix anything that only made sense once (a test, a "
-                        + "clean-up), then call add_template and finish_wish again.");
+                        + "clean-up), then call finish_wish again with it as its `template` (one "
+                        + "call; add_template works too).");
         for (String w : d.warnings()) {
             sb.append("\n⚠ ").append(w);
         }

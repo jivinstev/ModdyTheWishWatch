@@ -80,6 +80,26 @@ public enum WishVerdict {
         }
     }
 
+    /**
+     * The verdict a {@code finish_wish} call CLAIMS, read the one way: {@code verdict} when given, else the old
+     * {@code granted} flag, else DONE (a wish that ends mislabelled beats one that cannot end). {@code FinishWishTool}
+     * and the {@code template} it carries ({@code FoldedCalls.before}) both read it here, so they cannot disagree.
+     */
+    public static WishVerdict claimedIn(com.google.gson.JsonObject args) {
+        if (args != null && args.has("verdict")) {
+            var v = args.get("verdict");
+            return parse(v.isJsonPrimitive() ? v.getAsString() : null);
+        }
+        if (args != null && args.has("granted") && args.get("granted").isJsonPrimitive()) {
+            try {
+                return args.get("granted").getAsBoolean() ? DONE : FAILED;
+            } catch (RuntimeException e) {
+                return DONE;
+            }
+        }
+        return DONE;
+    }
+
     /** The names the tool advertises, for the schema description. */
     public static String choices() {
         return "done | could_be_better | rough | failed";
