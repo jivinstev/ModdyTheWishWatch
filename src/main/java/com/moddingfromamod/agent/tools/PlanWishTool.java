@@ -379,7 +379,7 @@ public final class PlanWishTool implements McpTool {
                         com.moddingfromamod.library.WishLibrary.keys("buildings"))
                         + bodyShape(childWords(), com.moddingfromamod.library.WishLibrary.keys("species"));
 
-                return "Plan set, " + plan.size() + " step(s), and the child can see the bar."
+                return fit("Plan set, " + plan.size() + " step(s), and the child can see the bar."
                         + (firstPlan ? "" : " (He has already been told your plan, so this one "
                                 + "only moved his bar — nothing new was said in his chat.)")
                         + parts
@@ -388,11 +388,10 @@ public final class PlanWishTool implements McpTool {
                         + spotNote(run.anchor() != null, kind)
                         + " Now BUILD THEM ALL back to back, and do NOT stop to check anything until "
                         + "they are all done. " + stepsNote(plan.size())
-                        + " Then call finish_building (teach the button in its `template`, not a separate "
-                        + "add_template)." + claimNote
-                        + planLessons(firstPlan, kind)
+                        + finishNote(kind) + claimNote
                         + lookups(find, kind)
-                        + noAntecedentNote(run.text(), about);
+                        + noAntecedentNote(run.text(), about),
+                        planLessons(firstPlan, kind));
             }));
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage());
@@ -436,6 +435,70 @@ public final class PlanWishTool implements McpTool {
     }
 
     /**
+     * The most of a tool's reply Muse Code shows, in UTF-8 bytes, with room for its own header. Measured 2026-12-19
+     * on Wonder: a 40–43 KB plan reply came back as "Output too large (41.9KB) … only the first 31.8KB are shown; the
+     * rest was dropped". The Claude CLI's default (MAX_MCP_OUTPUT_TOKENS, 25K tokens) is about three times this.
+     */
+    static final int REPLY_BYTES = 30_000;
+
+    /** Said where the lessons are cut, so the agent knows the rest exists and that everything above is whole. */
+    static final String LESSONS_CUT = "\n\n[The rest of these lessons was left out so this reply fits what your "
+            + "tools show (about 32 KB); everything above is complete.]";
+
+    /**
+     * <b>The plan's reply, whole where it matters.</b> Everything the agent needs to act (the plan, the spot, the
+     * steps, how it ends, the lookups it asked for) goes first and is never cut; the kind's lessons go last and are
+     * cut, at a line, to keep the reply under {@link #REPLY_BYTES}. Before this the lessons came first and the
+     * harness cut the END: on every creature wish the folded lookups were the part dropped. Pure.
+     */
+    static String fit(String head, String lessons) {
+        String l = lessons == null ? "" : lessons;
+        int headBytes = utf8(head);
+        if (headBytes + utf8(l) <= REPLY_BYTES) {
+            return head + l;
+        }
+        int budget = REPLY_BYTES - headBytes - utf8(LESSONS_CUT);
+        if (budget <= 0) {
+            return head + LESSONS_CUT;
+        }
+        int bytes = 0;
+        int end = 0;
+        int lastLine = -1;
+        for (int i = 0; i < l.length(); ) {
+            int cp = l.codePointAt(i);
+            int n = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+            if (bytes + n > budget) {
+                break;
+            }
+            bytes += n;
+            i += Character.charCount(cp);
+            end = i;
+            if (cp == '\n') {
+                lastLine = i - 1;
+            }
+        }
+        int cut = lastLine > 0 ? lastLine : end;
+        return head + l.substring(0, cut) + LESSONS_CUT;
+    }
+
+    private static int utf8(String s) {
+        return s == null ? 0 : s.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+    }
+
+    /**
+     * How the wish ends: finish_building and its `template`, or for a plan with nothing to photograph
+     * ({@code CameraNeed} "none": a power, a rule, a command), finish_wish alone with the `template`.
+     */
+    static String finishNote(String kind) {
+        if (kind != null && "none".equals(com.moddingfromamod.wish.CameraNeed.classOfPlan(kind))) {
+            return " Nothing here needs a photo, so no finish_building: end with finish_wish, the button "
+                    + "in its `template`.";
+        }
+        return " Then call finish_building (teach the button in its `template`, not a separate "
+                + "add_template).";
+    }
+
+    /**
      * How the bar moves, said so a one-step plan spends no set_status: the plan's {@code status} and a making
      * tool's own {@code status} already say what is happening. Pure, so {@code PlanWishFoldTest} pins it.
      */
@@ -444,8 +507,8 @@ public final class PlanWishTool implements McpTool {
             return "His bar shows this step already: say what you are doing in the making tool's own "
                     + "`status` (sculpt_creature, build_structure, paint_surface…), not with set_status.";
         }
-        return "Step 1 is on his bar now. As you START step 2, 3…, call set_status with its `step` "
-                + "(in the same turn as that step's making call); words alone go in the making tool's `status`.";
+        return "Step 1 is on his bar now. The making call that STARTS step 2, 3… takes `step` (2, 3…) "
+                + "beside its `status`, and the bar moves with it: no set_status turn.";
     }
 
     /**

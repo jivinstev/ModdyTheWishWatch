@@ -346,27 +346,14 @@ public final class FinishBuildingTool implements McpTool {
         // THE ONE CELEBRATION, claimed NOW: a quick finish_wish must find it taken and not
         // celebrate a second time.
         finishRun.celebrate();
-        final boolean[] shownEarly = {false};
+        final boolean shownEarly;
         try {
-            AgentBridge.onServerRun(() -> {
-                var server = AgentBridge.serverOrNull();
-                com.moddingfromamod.wish.reveal.WishOrbs.holdForReveal(finishRun.wishId());
-                // Stop the shimmer and reap any superseded copies BEFORE the end plays, so the
-                // celebration lands on the finished creature in its own colours.
-                shownEarly[0] = com.moddingfromamod.wish.reveal.WishEarlyReveal.end(server,
-                        finishRun.wishId());
-                ServerPlayer owner = server.getPlayerList().getPlayer(finishRun.playerId());
-                if (owner != null) {
-                    // The plan is finished — fill the bar rather than leaving it stuck mid-way.
-                    WishProgress.completePlan(owner, finishRun.wishId());
-                    com.moddingfromamod.wish.BuildGate.forWish(finishRun.wishId()).markBuilt();
-                }
-            });
+            shownEarly = endOnServer(finishRun);
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage()
                     + " (Skip the photo and finish_wish with your honest verdict anyway.)");
         }
-        revealAndAnnounce(finishRun, say, celebratedBefore, brokenLine, trigger, shownEarly[0]);
+        revealAndAnnounce(finishRun, say, celebratedBefore, brokenLine, trigger, shownEarly, true);
         // The reveal plays for a couple of seconds; the photograph waits for it rather than
         // cutting it short (a child lending his own eyes to the shot would lose his reveal), and
         // so it shows the finished thing rather than the effects. Off the child's path: he has
@@ -410,9 +397,59 @@ public final class FinishBuildingTool implements McpTool {
      * The END, before the photograph (2026-10-21): give him his eyes back if they were
      * borrowed, play the reveal, and when it has played, release a creature to his client and tell him. Never throws.
      */
+    /**
+     * The end on the server thread: the orbs held for the reveal, the shimmer stopped, the bar filled.
+     *
+     * @return whether the thing had been shown early (a shimmer he was already watching)
+     */
+    private static boolean endOnServer(com.moddingfromamod.marshal.WishRun finishRun) {
+        final boolean[] shownEarly = {false};
+        AgentBridge.onServerRun(() -> {
+            var server = AgentBridge.serverOrNull();
+            com.moddingfromamod.wish.reveal.WishOrbs.holdForReveal(finishRun.wishId());
+            // Stop the shimmer and reap any superseded copies BEFORE the end plays, so the
+            // celebration lands on the finished creature in its own colours.
+            shownEarly[0] = com.moddingfromamod.wish.reveal.WishEarlyReveal.end(server,
+                    finishRun.wishId());
+            ServerPlayer owner = server.getPlayerList().getPlayer(finishRun.playerId());
+            if (owner != null) {
+                // The plan is finished — fill the bar rather than leaving it stuck mid-way.
+                WishProgress.completePlan(owner, finishRun.wishId());
+                com.moddingfromamod.wish.BuildGate.forWish(finishRun.wishId()).markBuilt();
+            }
+        });
+        return shownEarly[0];
+    }
+
+    /**
+     * <b>finish_building's end for the child, with no photograph</b>: for {@code finish_wish} closing a wish that made
+     * nothing to photograph (its plan said so and nothing it made changed that: {@code CameraNeed} NONE), so it needs
+     * no {@code finish_building} turn. The same reveal, bar and "it's here", told the same way and recorded the same
+     * way ({@code BuildGate}), so {@code finish_wish} then describes it exactly as after a {@code finish_building}.
+     * A wish with something to photograph never comes here: its verdict must read the photo.
+     */
+    public static void endWithoutPhoto(com.moddingfromamod.marshal.WishRun run) {
+        if (run == null) {
+            return;
+        }
+        com.moddingfromamod.wish.BuildGate.forWish(run.wishId()).markFinishBuildingCalled();
+        String brokenLine = com.moddingfromamod.wish.WishClaims.brokenSentence();
+        String trigger = com.moddingfromamod.wish.BuiltAbility.describe();
+        boolean celebratedBefore = run.celebrated();
+        run.celebrate();
+        boolean shownEarly;
+        try {
+            shownEarly = endOnServer(run);
+        } catch (AgentBridge.Unavailable e) {
+            return;   // finish_wish's own words still end it for him
+        }
+        revealAndAnnounce(run, "", celebratedBefore, brokenLine, trigger, shownEarly, false);
+    }
+
+    /** @param photoFollows a photograph is taken after this (finish_building), so he is told what it is for */
     private static void revealAndAnnounce(com.moddingfromamod.marshal.WishRun finishRun, String say,
                                           boolean celebratedBefore, String brokenLine,
-                                          String trigger, boolean shownEarly) {
+                                          String trigger, boolean shownEarly, boolean photoFollows) {
         try {
             AgentBridge.onServerRun(() -> {
                 var server = AgentBridge.serverOrNull();
@@ -447,7 +484,9 @@ public final class FinishBuildingTool implements McpTool {
                         // its clock come down now: the grading only recommends, and it is told in
                         // chat, so nothing on screen waits for it (2026-10-22).
                         if (p.getUUID().equals(finishRun.playerId())) {
-                            WishFeedback.closerLook(p);
+                            if (photoFollows) {
+                                WishFeedback.closerLook(p);
+                            }
                             WishProgress.endForChild(p, finishRun.wishId());
                         }
                         // ...and, only if a check found something broken, ONE sentence saying so

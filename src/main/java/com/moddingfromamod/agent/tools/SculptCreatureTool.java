@@ -257,6 +257,7 @@ public final class SculptCreatureTool implements McpTool {
         // BEHAVES_LIKE IS REQUIRED TOO: a creature that names no life lived its carrier's, which the
         // carrier was chosen for its hitbox, not for the wish (every flier fluttered like the bat it rides).
         // Left out it is still never refused: MagicianBehaviour names one, and the reply says which.
+        com.moddingfromamod.agent.PlanStep.addTo(s);
         return Schemas.required(s, "id", "parts", "palette", "note", com.moddingfromamod.species.BehavesLike.ARG);
     }
 

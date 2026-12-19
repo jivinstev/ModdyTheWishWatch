@@ -550,10 +550,12 @@ public final class AwaitWishTool implements McpTool {
           + "not in a turn of its own.");
         sb.append("\nFEWEST TURNS: every call you make is a turn he waits. plan_wish takes your first "
           + "status line and carries its lookups (`find` searches; a creature plan lists his "
-          + "creatures); each making call takes its own `status`; finish_building takes the button "
-          + "you teach as its `template` (commands that worked, his words, an icon). So a wish is "
-          + "plan_wish → the making calls → finish_building → finish_wish — then await_wish again "
-          + "immediately.");
+          + "creatures); each making call takes its own `status`, and `step` when it starts step 2, "
+          + "3… of your plan; finish_building takes the button you teach as its `template` "
+          + "(commands that worked, his words, an icon). So a wish is plan_wish → the making calls "
+          + "→ finish_building → finish_wish — then await_wish again immediately. A wish with "
+          + "nothing to photograph (a power, a rule) skips finish_building: finish_wish tells him "
+          + "and takes the `template`.");
         // on a briefed wish nothing in the wake may name the character (the backlog, the surroundings).
         return ToolResult.ok(com.moddingfromamod.reference.WishBriefs.veil(wish.id(), sb.toString()));
     }

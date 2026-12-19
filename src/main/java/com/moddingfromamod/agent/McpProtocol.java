@@ -465,6 +465,26 @@ public final class McpProtocol {
 
         McpTool tool = tools.byName(name);
         ToolResult out;
+        // A making call's `step` (PlanStep): what the agent is told about it, "" when nothing.
+        String stepNote = "";
+        // A FOLDED CALL that runs BEFORE this one: finish_wish's `template` is an add_template, and the button has
+        // to be taught while the wish is still open (finish_wish records the parts it made on what it taught).
+        boolean awaitingPhoto = runNow != null && "finish_wish".equals(name)
+                && !com.moddingfromamod.wish.BuildGate.forWish(runNow.wishId()).wasFinishBuildingCalled()
+                && com.moddingfromamod.wish.CameraNeed.shared().phase(runNow.wishId())
+                        != com.moddingfromamod.wish.CameraNeed.Phase.NONE;
+        FoldedCalls.Before before = FoldedCalls.before(name, args, runNow != null, awaitingPhoto,
+                runNow == null ? java.util.List.of() : runNow.taughtIds());
+        String beforeId = before.fold() != null && before.fold().args().has("id")
+                && before.fold().args().get("id").isJsonPrimitive()
+                ? before.fold().args().get("id").getAsString() : "";
+        // a button that was already his before this wish is never taken back by it, only a NEW one
+        boolean beforeIsNew = !beforeId.isBlank() && !com.moddingfromamod.wish.LearnedTemplates.isLearned(beforeId);
+        ToolResult beforeOut = before.fold() == null ? null
+                : callTool(before.fold().tool(), before.fold().args(), sessionId);
+        if (beforeOut != null && !beforeOut.isError() && runNow != null && beforeIsNew) {
+            runNow.taughtAtFinish(beforeId);
+        }
         java.util.List<String> aliased = java.util.List.of();
         long startedAt = System.currentTimeMillis();
         // DOES A STOP ACTUALLY STOP? One check here covers every tool, now and in future —
@@ -712,6 +732,8 @@ public final class McpProtocol {
             // inference and cannot send anything. Same argument as the action log below:
             // one hook here covers every tool, now and in future.
             var narrator = com.moddingfromamod.wish.ToolNarrator.begin(name, args);
+            // ...and its `step`, in the same moment: the bar moves to the plan step this call starts.
+            stepNote = planStep(name, args, runNow);
             try {
                 // ── CHILD SAFETY, L2 (docs/CHILD_SAFETY_PLAN.md §3) ──────────────────
                 //
@@ -1048,6 +1070,24 @@ public final class McpProtocol {
         // out what the child keeps asking for that the mod can't do well yet.
         ActionLog.toolCall(name, args, out, System.currentTimeMillis() - startedAt, wishId,
                 aliased);
+        if (!stepNote.isEmpty()) {
+            out = new ToolResult(out.text() + "\n\n" + stepNote, out.isError(), out.imageBase64(), out.imageMime());
+        }
+        if (before.fold() != null) {
+            out = new ToolResult(out.text() + FoldedCalls.reply(before.fold(), beforeOut), out.isError(),
+                    out.imageBase64(), out.imageMime());
+        } else if (!before.note().isEmpty()) {
+            out = new ToolResult(out.text() + before.note(), out.isError(), out.imageBase64(), out.imageMime());
+        }
+        // A BUTTON IS NEVER LEFT BY A FAILED WISH: a granted verdict the mod coerced to FAILED takes back what
+        // finish_wish's `template` taught (in this call or a refused one before it).
+        if (runNow != null && "finish_wish".equals(name) && FoldedCalls.endedFailed(out)
+                && !runNow.taughtAtFinish().isEmpty()) {
+            String forgot = forgetTaughtAtFinish(runNow);
+            if (!forgot.isEmpty()) {
+                out = new ToolResult(out.text() + forgot, false, out.imageBase64(), out.imageMime());
+            }
+        }
         // A FOLDED CALL rides this one (finish_building's `template` is an add_template): it runs now, after this
         // call stood, as its own call through every gate and hook, and its answer is added to this one's.
         for (FoldedCalls.Fold fold : FoldedCalls.of(name, args, out.isError())) {
@@ -1280,6 +1320,63 @@ public final class McpProtocol {
                         com.moddingfromamod.wish.WishPresets.labelFor(id), icon);
             }
         });
+    }
+
+    /**
+     * A making call's {@code step} ({@link PlanStep}): move this wish's bar to the plan step the call starts, on the
+     * server thread, the same way {@code set_status}'s own {@code step} does. Returns what the agent is told.
+     * {@code set_status} is not in {@link PlanStep#TOOLS}: it applies its own, and a step is never applied twice.
+     */
+    static String planStep(String name, JsonObject args, com.moddingfromamod.marshal.WishRun run) {
+        if (run == null || !PlanStep.TOOLS.contains(name)) {
+            return "";
+        }
+        int asked = PlanStep.read(args);
+        if (asked == PlanStep.NONE) {
+            return "";
+        }
+        String[] note = {""};
+        try {
+            AgentBridge.onServerRun(() -> {
+                var plan = com.moddingfromamod.wish.WishProgress.planFor(run.wishId());
+                PlanStep.Move move = PlanStep.resolve(asked, plan == null ? 0 : plan.size(),
+                        plan == null ? 0 : plan.current());
+                note[0] = move.note();
+                if (!move.moves()) {
+                    return;
+                }
+                var server = AgentBridge.serverOrNull();
+                var owner = server == null ? null : server.getPlayerList().getPlayer(run.playerId());
+                if (owner != null) {
+                    com.moddingfromamod.wish.WishProgress.startStep(owner, run.wishId(), move.to());
+                } else {
+                    plan.startStep(move.to());   // nobody to show: the plan still knows where it is
+                }
+            });
+        } catch (RuntimeException e) {
+            return "";   // never let the bar be the reason the work does not run (no world, or the server thread)
+        }
+        return note[0];
+    }
+
+    /** Forget the buttons {@code finish_wish}'s {@code template} taught for a wish that ended FAILED; what to say. */
+    private static String forgetTaughtAtFinish(com.moddingfromamod.marshal.WishRun run) {
+        java.util.List<String> gone = new java.util.ArrayList<>();
+        try {
+            AgentBridge.onServerRun(() -> {
+                var server = AgentBridge.serverOrNull();
+                for (String id : run.taughtAtFinish()) {
+                    if (com.moddingfromamod.wish.LearnedTemplates.forget(server, id)) {
+                        gone.add(id);
+                    }
+                }
+            });
+        } catch (RuntimeException e) {
+            LOGGER.warn("could not take back a failed wish's button: {}", e.toString());
+            return "";
+        }
+        return gone.isEmpty() ? "" : "\n\nThe wish ended FAILED, so the button its `template` taught ("
+                + String.join(", ", gone) + ") was taken back: a failed wish leaves no button.";
     }
 
     /** #70, after a kept wish's call stood: a taught recipe is remembered; finishing hands it over, once. */

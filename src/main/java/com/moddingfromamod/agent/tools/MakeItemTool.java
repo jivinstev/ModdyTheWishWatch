@@ -766,6 +766,7 @@ public final class MakeItemTool implements McpTool {
         // check below refuses the call with the same message and the same reasoning (— a
         // default cannot tell an ambiguous wish from an explicit one). It is enforced where the
         // condition can actually be evaluated.
+        com.moddingfromamod.agent.PlanStep.addTo(s);
         return s;
     }
 
