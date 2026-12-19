@@ -463,7 +463,7 @@ first question is always "what were you looking at", and it has to be answerable
 all-green frog knight. "Back and head green — about half of him — with belly, muzzle and limbs tan" will not.
 Proportion is what makes a creature read as itself.
 
-## Give the button a PICTURE: pass `icon` to `add_template`
+## Give the button a PICTURE: pass `icon` to the template (finish_building's `template`, or `add_template`)
 
 Every wish you teach becomes a button on Moddy's panel, and that button needs a picture. Pass
 `icon` — a vanilla item id — and pick the thing a child would point at and say *"that one"*:

@@ -543,19 +543,17 @@ public final class AwaitWishTool implements McpTool {
             }
         }
 
-        sb.append("\nDECIDE WHERE IT APPEARS FIRST: the wish is already anchored to the spot the "
-          + "child was pointing the watch at, and that's where the sparkles are gathering. Call "
-          + "conjure_at right away to LOCK that spot (or move it — e.g. up into the sky for "
-          + "'in the air') and set the sparkles there — IN THE SAME TURN as plan_wish, as "
-          + "parallel tool calls, not a turn of its own. Then just build: build_structure / "
-          + "etc. land at the locked spot automatically, so the thing appears exactly "
-          + "where the child is looking even if they walk off (no more mid-air surprises).");
-        sb.append("\nAs you work, keep the child's status bar alive with set_status — say what "
-          + "you're making the moment you start, and update it at every new step (dreaming → "
-          + "building → checking → finishing) in a few pithy, magical words. Grant it, tell the "
-          + "child with notify_player, then TEACH it with add_template (commands that worked, his "
-          + "words, an icon) so next time it is a button — then call "
-          + "await_wish again immediately.");
+        sb.append("\nWHERE IT APPEARS IS DECIDED: the wish is already locked to the spot the child was "
+          + "pointing the watch at, and the sparkles are gathering there; build_structure / etc. "
+          + "land there automatically, even if he walks off. Call conjure_at only to MOVE it (up "
+          + "into the sky for 'in the air', or `at` a place he named), and then beside plan_wish, "
+          + "not in a turn of its own.");
+        sb.append("\nFEWEST TURNS: every call you make is a turn he waits. plan_wish takes your first "
+          + "status line and carries its lookups (`find` searches; a creature plan lists his "
+          + "creatures); each making call takes its own `status`; finish_building takes the button "
+          + "you teach as its `template` (commands that worked, his words, an icon). So a wish is "
+          + "plan_wish → the making calls → finish_building → finish_wish — then await_wish again "
+          + "immediately.");
         // on a briefed wish nothing in the wake may name the character (the backlog, the surroundings).
         return ToolResult.ok(com.moddingfromamod.reference.WishBriefs.veil(wish.id(), sb.toString()));
     }

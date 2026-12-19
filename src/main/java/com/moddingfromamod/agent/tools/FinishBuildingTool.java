@@ -78,6 +78,12 @@ public final class FinishBuildingTool implements McpTool {
                         + "(never an earlier wish's), which is usually right.");
         Schemas.prop(s, "label", "string",
                 "OPTIONAL short name for the photo file. Defaults to the subject, or 'reveal'.");
+        // add_template, FOLDED (agent/FoldedCalls): a separate add_template straight after this call was a whole turn of
+        // the model re-reading its context, on every wish that teaches a button.
+        Schemas.prop(s, com.moddingfromamod.agent.FoldedCalls.TEMPLATE, "object",
+                "OPTIONAL: teach the button here instead of a separate add_template call: the same fields "
+                        + "add_template takes (id, all/any, commands, say, note, icon…). It is saved after the "
+                        + "reveal, tried and checked exactly as add_template would, and its answer follows the photo.");
         // A VERDICT ON EVERY THING HE ASKED FOR. See WishClaims: an agent finished one wish five
         // times claiming it worked, having verified only what was easy to measure.
         Schemas.prop(s, "claims", "array",
