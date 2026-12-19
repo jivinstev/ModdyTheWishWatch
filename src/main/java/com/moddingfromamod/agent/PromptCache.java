@@ -205,5 +205,12 @@ public final class PromptCache {
         // survives. Every other tool the wish agent has is ours and returns quickly, so nothing
         // else here wants backgrounding.
         env.put("CLAUDE_AUTO_BACKGROUND_TASKS", "0");
+        // tooldesc=short|shorter: plan_wish's reply carries the making tools' manuals beside the
+        // kind's lessons (an item plan is ~95,000 characters, ~25,000 tokens), and the CLI refuses a
+        // tool reply over MAX_MCP_OUTPUT_TOKENS (25,000 by default). Set only under those variants,
+        // so the full arm's worker is started exactly as before.
+        if (ToolDescriptions.variant() != ToolDescriptions.Variant.FULL) {
+            env.put("MAX_MCP_OUTPUT_TOKENS", String.valueOf(ToolDescriptions.MAX_REPLY_TOKENS));
+        }
     }
 }

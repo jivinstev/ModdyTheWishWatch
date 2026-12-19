@@ -57,6 +57,22 @@ public final class PlanWishTool implements McpTool {
                 + "it, call plan_wish again.";
     }
 
+    /**
+     * The tools a plan names in {@code tools} (offered only under {@code tooldesc=short|shorter}): their
+     * manuals ride on this call's reply ({@code ToolDescriptions.forPlan}).
+     */
+    public static List<String> namedTools(JsonObject args) {
+        List<String> out = new ArrayList<>();
+        if (args != null && args.has("tools") && args.get("tools").isJsonArray()) {
+            args.getAsJsonArray("tools").forEach(e -> {
+                if (e.isJsonPrimitive()) {
+                    out.add(e.getAsString());
+                }
+            });
+        }
+        return out;
+    }
+
     @Override
     public JsonObject inputSchema() {
         JsonObject s = Schemas.object();
@@ -118,6 +134,13 @@ public final class PlanWishTool implements McpTool {
                         + "that…\", \"a lamp\", \"another hat\" are 'new'; \"make him faster\" "
                         + "or \"put a hat on my horse\" are about one of his things. The plan "
                         + "line and his progress bar name it.");
+        if (com.moddingfromamod.agent.ToolDescriptions.variant()
+                != com.moddingfromamod.agent.ToolDescriptions.Variant.FULL) {
+            Schemas.prop(s, "tools", "array",
+                    "Every MAKING tool you expect to use for this wish (e.g. ['make_item'], "
+                            + "['sculpt_creature','apply_effect']): their full manuals come back with "
+                            + "this reply. Your kind's main tools come anyway.");
+        }
         return Schemas.required(s, "steps", "about");
     }
 
