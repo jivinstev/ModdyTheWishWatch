@@ -26,10 +26,12 @@ import org.junit.jupiter.api.Test;
 class ShortToolDescriptionsTest {
 
     private static final String KEY = "moddingfromamod." + ToolDescriptions.KEY;
+    private static final String PARTS = "moddingfromamod.manualparts";
 
     @AfterEach
     void reset() {
         System.clearProperty(KEY);
+        System.clearProperty(PARTS);
         ToolDescriptions.forget(null);
     }
 
@@ -191,13 +193,23 @@ class ShortToolDescriptionsTest {
                 "the item plan lacks make_item's core");
         assertTrue(plan.contains("Not enough room in this reply for the manual of set_rule"), "an over-budget manual was not deferred by name");
         assertNull(ToolDescriptions.manualFirst("w1", make), "make_item refused although its core came with the plan");
-        // a call that names an effect is refused once, with that effect's part, then runs
+        // a call that names an effect RUNS, and that effect's part comes with its answer, once
         JsonObject hurt = com.google.gson.JsonParser.parseString("{\"effect\":\"hurt\"}").getAsJsonObject();
-        String part = ToolDescriptions.manualFirst("w1", make, hurt);
+        assertNull(ToolDescriptions.manualFirst("w1", make, hurt), "make_item refused for a part although its core was read");
+        String after = ToolDescriptions.partsAfterCall("w1", make, hurt, true);
+        assertTrue(after.startsWith("MORE OF THE MANUAL: this make_item call RAN") && after.contains("effect hurt")
+                && !after.contains(((ToolDescriptions.Sectioned) make).manualCore()), "the effect part is wrong: " + after);
+        assertEquals("", ToolDescriptions.partsAfterCall("w1", make, hurt, true), "the effect part was handed over twice");
+        // with manualparts=first the call is refused once, with that effect's part, then runs
+        System.setProperty(PARTS, "first");
+        JsonObject fire = com.google.gson.JsonParser.parseString("{\"effect\":\"ignite\"}").getAsJsonObject();
+        assertEquals("", ToolDescriptions.partsAfterCall("w1", make, fire, true), "parts came after under manualparts=first");
+        String part = ToolDescriptions.manualFirst("w1", make, fire);
         assertNotNull(part, "make_item ran with effect hurt unread");
-        assertTrue(part.startsWith("MANUAL FIRST: make_item did not run") && part.contains("effect hurt")
+        assertTrue(part.startsWith("MANUAL FIRST: make_item did not run") && part.contains("effect ignite")
                 && !part.contains(((ToolDescriptions.Sectioned) make).manualCore()), "the effect part is wrong: " + part.substring(0, 200));
-        assertNull(ToolDescriptions.manualFirst("w1", make, hurt), "the effect part was handed over twice");
+        assertNull(ToolDescriptions.manualFirst("w1", make, fire), "the effect part was handed over twice");
+        System.clearProperty(PARTS);
         assertNotNull(ToolDescriptions.manualFirst("w1", reg.byName("set_rule")), "the deferred manual never came");
         // a tool the plan names, when it fits, comes with the plan
         String eventPlan = ToolDescriptions.forPlan("w4", "event", List.of("set_rule"), reg);

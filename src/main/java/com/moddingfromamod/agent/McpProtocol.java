@@ -1142,6 +1142,14 @@ public final class McpProtocol {
             out = new ToolResult(com.moddingfromamod.reference.WishBriefs.veil(running.wishId(), out.text()),
                     out.isError(), out.imageBase64(), out.imageMime());
         }
+        // tooldesc=short: the parts of a manual this call used (an effect, a property), once its core has been read,
+        // come with its answer instead of refusing it first (ToolDescriptions.partsAfterCall)
+        if (runNow != null && tool != null) {
+            String parts = ToolDescriptions.partsAfterCall(runNow.wishId().toString(), tool, args, !out.isError());
+            if (!parts.isEmpty()) {
+                out = new ToolResult(out.text() + "\n\n" + parts, out.isError(), out.imageBase64(), out.imageMime());
+            }
+        }
         // One hook here covers every tool, now and in future — the trail we mine to work
         // out what the child keeps asking for that the mod can't do well yet.
         ActionLog.toolCall(name, args, out, System.currentTimeMillis() - startedAt, wishId,

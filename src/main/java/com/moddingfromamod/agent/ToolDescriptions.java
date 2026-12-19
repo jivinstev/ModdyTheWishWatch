@@ -358,6 +358,8 @@ public final class ToolDescriptions {
         Map<String, String> parts = new LinkedHashMap<>();
         if (!given.contains(name + "#core")) {
             parts.put("core", corePart(tool, sec));
+        } else if (partsAfter()) {
+            return null;   // the core has been read: the parts this call uses come with its answer (partsAfterCall)
         }
         Map<String, String> sections = sec.manualSections();
         for (String key : sec.manualSectionsFor(args == null ? new JsonObject() : args)) {
@@ -393,6 +395,58 @@ public final class ToolDescriptions {
                     .append(" — so your next call to ").append(name).append(" hands it over before it runs.)");
         }
         return head + body;
+    }
+
+    /** Said above the parts of a manual handed over with the answer of the call that uses them. {tool}, {parts}. */
+    public static final String PARTS_AFTER_RAN = "MORE OF THE MANUAL: this {tool} call RAN (its answer is above). It "
+            + "uses {parts}, and the part of {tool}'s manual for each is below — given once per wish. Check your call "
+            + "against it now: if it shows the call left out or got wrong something HIS WORDS asked for, change it "
+            + "with another {tool} call (start_from what it made, sending only what is different); if not, carry on.";
+
+    /** The same, when the call was refused for its arguments: the parts are what to correct it by. */
+    public static final String PARTS_AFTER_ERROR = "MORE OF THE MANUAL: this call uses {parts}, and the part of "
+            + "{tool}'s manual for each is below — given once per wish. Correct your call by it.";
+
+    /**
+     * Whether a sectioned manual's PARTS come with the answer of the call that first uses them (on, the default under
+     * short and shorter) or refuse that call first ({@code manualparts=first}). Measured 2026-12-19 on 11 item wishes
+     * with the parts first: the refused call was re-sent unchanged 7 times in 11, a turn each for nothing, and the
+     * other 4 had empty parameters, which the tool refuses by itself with their names. The core still comes first.
+     */
+    public static boolean partsAfter() {
+        String v = com.moddingfromamod.runtime.RuntimeConfig.value("manualparts", "MANUALPARTS", "manualparts");
+        return v == null || v.isBlank() || !v.strip().equalsIgnoreCase("first");
+    }
+
+    /**
+     * The parts of a sectioned manual this call used that the wish has not had, with the header for a call that
+     * {@code ran} or was refused, or "" (FULL, the parts-first switch, a tool with no parts, or nothing new). Marks
+     * them delivered. Only once the core has been read: before that, {@link #manualFirst} refuses with the core.
+     */
+    public static String partsAfterCall(String wishId, McpTool tool, JsonObject args, boolean ran) {
+        if (variant() == Variant.FULL || !partsAfter() || wishId == null || wishId.isEmpty()
+                || !(tool instanceof Sectioned sec) || !isShortened(tool.name())) {
+            return "";
+        }
+        Set<String> given = DELIVERED.computeIfAbsent(wishId, k -> ConcurrentHashMap.newKeySet());
+        String name = tool.name();
+        if (!given.contains(name + "#core")) {
+            return "";
+        }
+        Map<String, String> sections = sec.manualSections();
+        StringBuilder body = new StringBuilder();
+        List<String> sent = new ArrayList<>();
+        for (String key : sec.manualSectionsFor(args == null ? new JsonObject() : args)) {
+            if (sections.containsKey(key) && given.add(name + "#" + key)) {
+                sent.add(key);
+                body.append("\n\n").append(sectionPart(tool, key, sections.get(key)));
+            }
+        }
+        if (sent.isEmpty()) {
+            return "";
+        }
+        return (ran ? PARTS_AFTER_RAN : PARTS_AFTER_ERROR).replace("{tool}", name)
+                .replace("{parts}", String.join(", ", sent)) + body;
     }
 
     /** {@link #manualFirst(String, McpTool, JsonObject)} for a call with no arguments. */
