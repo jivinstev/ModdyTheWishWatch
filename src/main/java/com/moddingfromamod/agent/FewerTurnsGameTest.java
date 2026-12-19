@@ -398,4 +398,66 @@ public class FewerTurnsGameTest {
             helper.succeed();
         });
     }
+
+    // ── plan_wish's reply fits what Muse Code shows ────────────────────────────────────────────────────────────
+
+    /**
+     * Every kind's first plan, with its lessons and a `find` lookup, through the REAL plan_wish: under
+     * {@link com.moddingfromamod.agent.tools.PlanWishTool#REPLY_BYTES} (Muse Code shows about 32 KiB and drops the
+     * rest), the lookup whole, and the lessons there (cut, if they had to be, and said so).
+     */
+    @GameTest(template = "empty_test", batch = "fewerTurnsPlanSize", timeoutTicks = 1000000)
+    public static void everyKindsPlanReplyFitsWhatMuseCodeShows(GameTestHelper helper) {
+        MockPlayerNetwork.clearStaleMocks(helper);
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper);
+        List<String> kinds = List.of("creature", "building", "picture", "event", "item", "other");
+        Map<String, String> replies = new java.util.LinkedHashMap<>();
+        List<java.util.UUID> wishes = new ArrayList<>();
+        MockPlayerNetwork.afterTest(helper, () -> {
+            for (java.util.UUID w : wishes) {
+                Marshal.global().finish(w);
+                BuildGate.settle(w);
+                WishProgress.clearWishBar(w);
+            }
+        });
+        drive(helper, "plan-size", () -> {
+            for (String kind : kinds) {
+                java.util.UUID wish = java.util.UUID.randomUUID();
+                wishes.add(wish);
+                String worker = TestIds.id("gt-fewer-plan-" + kind + "-");
+                Marshal.global().submit(wish, child.getUUID(), "a big " + kind + " with a dragon on it");
+                Marshal.global().assign(worker, wish);
+                BuildGate.startWish(wish);
+                WishProgress.startThinking(child, wish, kind);
+                JsonObject args = JsonParser.parseString("{\"steps\":[\"Make it\",\"Add the dragon\"],"
+                        + "\"status\":\"Dreaming it up\",\"about\":\"new\",\"kind\":\"" + kind + "\",\"find\":\"dragon\"}")
+                        .getAsJsonObject();
+                replies.put(kind, AgentContext.with(worker,
+                        () -> new com.moddingfromamod.agent.tools.PlanWishTool().call(args).text()));
+            }
+        }, () -> {
+            StringBuilder sizes = new StringBuilder();
+            for (var e : replies.entrySet()) {
+                sizes.append(e.getKey()).append('=').append(bytes(e.getValue())).append(' ');
+            }
+            for (var e : replies.entrySet()) {
+                String reply = e.getValue();
+                helper.assertTrue(reply.startsWith("Plan set"), Component.literal(e.getKey() + ": " + reply));
+                helper.assertTrue(bytes(reply) <= com.moddingfromamod.agent.tools.PlanWishTool.REPLY_BYTES,
+                        Component.literal(e.getKey() + "'s plan reply is over what Muse Code shows: " + sizes));
+                helper.assertTrue(reply.contains("FOUND FOR `find` \"dragon\""),
+                        Component.literal(e.getKey() + ": the lookup must ride whole: " + sizes));
+            }
+            String creature = replies.get("creature");
+            helper.assertTrue(creature.contains("HIS CREATURES") && creature.contains("LESSONS FROM REAL FAILURES"),
+                    Component.literal("a creature plan carries his creatures and then its lessons"));
+            helper.assertTrue(creature.indexOf("HIS CREATURES") < creature.indexOf("LESSONS FROM REAL FAILURES"),
+                    Component.literal("the lookups come BEFORE the lessons, so a cut never takes them"));
+            helper.succeed();
+        });
+    }
+
+    private static int bytes(String s) {
+        return s.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+    }
 }

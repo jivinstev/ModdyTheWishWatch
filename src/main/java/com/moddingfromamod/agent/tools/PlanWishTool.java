@@ -439,7 +439,7 @@ public final class PlanWishTool implements McpTool {
      * on Wonder: a 40–43 KB plan reply came back as "Output too large (41.9KB) … only the first 31.8KB are shown; the
      * rest was dropped". The Claude CLI's default (MAX_MCP_OUTPUT_TOKENS, 25K tokens) is about three times this.
      */
-    static final int REPLY_BYTES = 30_000;
+    public static final int REPLY_BYTES = 30_000;
 
     /** Said where the lessons are cut, so the agent knows the rest exists and that everything above is whole. */
     static final String LESSONS_CUT = "\n\n[The rest of these lessons was left out so this reply fits what your "
