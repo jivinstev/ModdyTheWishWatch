@@ -372,6 +372,25 @@ public final class RigLocomotion {
         }
 
         Map<String, Move> moves = new LinkedHashMap<>();
+        // A clip-driven arm whose sculpt put the pivot away from the shoulder turns about the shoulder
+        // (RigAnatomy.shoulder): the clip's own turn, the same angles, moved to the joint.
+        for (Map.Entry<String, BedrockAnimation.BonePose> e : baseOrEmpty.entrySet()) {
+            float[] shoulder = a.shoulder(e.getKey());
+            BedrockAnimation.BonePose b = e.getValue();
+            if (shoulder == null || b == null) {
+                continue;
+            }
+            Move m = move(moves, e.getKey(), shoulder);
+            for (int ax = 0; ax < 3; ax++) {
+                m.rot[ax] += b.rotation() == null ? 0f : b.rotation()[ax];
+            }
+            if (b.position() != null) {
+                m.shift[0] += -b.position()[0];
+                m.shift[1] += b.position()[1];
+                m.shift[2] += b.position()[2];
+            }
+            m.keep = 0f;
+        }
         int nTail = a.tails().size();
         float[] tailYaw = new float[nTail];
         float[] tailRaise = new float[nTail];

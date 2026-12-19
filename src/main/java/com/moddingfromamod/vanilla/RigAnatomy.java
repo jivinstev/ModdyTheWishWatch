@@ -272,7 +272,10 @@ public final class RigAnatomy {
         float bodyVolume = -1f;
         for (CreatureSculpt.Part p : parts) {
             String n = lower(p);
-            if (headName == null && RigPlan.isHeadBone(p.name())) {
+            // The head is THE head: a part called `head` before one called `*_head`, either before a `neck`.
+            // First in list order, a neck sculpted ahead of its head was taken for it, and the eyes were sunk
+            // towards the middle of the neck: off the face (a dragon's eye glint 6.1 px).
+            if (headRank(p.name()) > 0 && (headName == null || headRank(p.name()) < headRank(headName))) {
                 headName = p.name();
             }
             if (bodyName == null && (n.equals("body") || n.equals("torso"))) {
@@ -500,19 +503,31 @@ public final class RigAnatomy {
                     new float[]{(b[0] + b[3]) / 2f, b[4], (b[2] + b[5]) / 2f}, out));
         }
 
-        // ---- eyes: sink each one into the head along the axis it sticks out of
+        // ---- eyes: sink each one into what it sits on (the head) along the axis it sticks out of
         List<Eye> eyes = new ArrayList<>();
         if (headBox != null) {
-            float[] hc = centre(headBox);
-            float[] half = {(headBox[3] - headBox[0]) / 2f, (headBox[4] - headBox[1]) / 2f,
-                    (headBox[5] - headBox[2]) / 2f};
             for (CreatureSculpt.Part p : parts) {
                 String n = lower(p);
                 if (!(n.contains("eye") || n.contains("pupil")) || n.contains("brow")
-                        || n.contains("lash")) {
+                        || n.contains("lash") || n.contains("stalk") || n.contains("stem")) {
                     continue;
                 }
                 float[] b = box.get(p.name());
+                // An eye closes INTO what it sits on: the head, or else its parent (a jellyfish's eyes are on its
+                // bell). One on neither, a snail's at the end of a stalk far above its head, does not close:
+                // sunk "into the head" it flew through the air to it (10.3 px).
+                float[] into = headBox;
+                if (gap(b, headBox) > EYE_ON_HEAD) {
+                    float[] parentBox = p.parent() == null ? null : box.get(p.parent());
+                    // ...and only a small feature ON it (a quarter of its size at most): an eyeball at the end of a
+                    // stalk is as big as the stalk, and "sunk into" it goes out the other side.
+                    if (parentBox == null || gap(b, parentBox) > EYE_ON_HEAD || volume(b) > volume(parentBox) / 4f) {
+                        continue;
+                    }
+                    into = parentBox;
+                }
+                float[] hc = centre(into);
+                float[] half = {(into[3] - into[0]) / 2f, (into[4] - into[1]) / 2f, (into[5] - into[2]) / 2f};
                 float[] c = centre(b);
                 int axis = 0;
                 float best = -1f;
@@ -525,7 +540,7 @@ public final class RigAnatomy {
                 }
                 float sign = Math.signum(c[axis] - hc[axis]);
                 float[] sink = new float[3];
-                // Far enough that its outer face is behind the head's surface.
+                // Far enough that its outer face is behind the surface it sits on.
                 float outer = sign > 0 ? b[axis + 3] : b[axis];
                 float surface = hc[axis] + sign * half[axis];
                 float depth = Math.abs(outer - surface) + (b[axis + 3] - b[axis]) + 0.1f;
@@ -538,6 +553,166 @@ public final class RigAnatomy {
         return new RigAnatomy(parts, front, ground, top, bodyBottom, bodyName, headName,
                 List.copyOf(legs), List.copyOf(wings), List.copyOf(tails), List.copyOf(fins),
                 List.copyOf(tentacles), List.copyOf(eyes));
+    }
+
+    /** How far (units) an eye may sit from the head's box and still be one that closes into it. */
+    static final float EYE_ON_HEAD = 2f;
+
+    /** 1 for {@code head}, 2 for {@code *_head}, 3 for {@code neck}, 0 for a part that is no head bone. */
+    static int headRank(String name) {
+        if (!RigPlan.isHeadBone(name)) {
+            return 0;
+        }
+        String n = name.toLowerCase(Locale.ROOT);
+        return n.equals("head") ? 1 : n.equals("neck") ? 3 : 2;
+    }
+
+    private static float volume(float[] b) {
+        return (b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2]);
+    }
+
+    /** The gap between two axis-aligned boxes {@code {x0,y0,z0,x1,y1,z1}} (0 when they meet). */
+    static float gap(float[] a, float[] b) {
+        double d = 0;
+        for (int k = 0; k < 3; k++) {
+            float g = Math.max(0f, Math.max(a[k] - b[k + 3], b[k] - a[k + 3]));
+            d += g * g;
+        }
+        return (float) Math.sqrt(d);
+    }
+
+    // ===================== where a clip-driven arm turns =====================
+
+    private volatile Map<String, float[]> shoulders;
+
+    /** The turns the standard clips give an arm (about X: the walk's ±20, the attack's wind-up and swipe). */
+    static final float[] ARM_PROBE_DEGREES = {-40f, -20f, 20f, 50f, 95f};
+
+    /**
+     * <b>The shoulder a clip-driven arm turns about</b>, in its parent's frame, or null to turn it about its own
+     * pivot as the clip says.
+     *
+     * <p>The standard clips turn {@code armL/armR} (and a {@code legL/legR} that is no leg the rig walks) about
+     * the bone's pivot. A sculpt that put the pivot at the hand, or in the middle, swung the arm off the body:
+     * 22.6 px on a dragon whose arm points up. Like a leg's hip and a wing's hinge, the joint is where the bone
+     * MEETS what it hangs from: the end face of its long axis nearest that part (its parent when they touch,
+     * else the body; a tie to the higher end). This is null, and the arm turns as the clip says, when the
+     * authored pivot is already in that end third of the bone, or when turning about it through the clips'
+     * range ({@link #ARM_PROBE_DEGREES}) keeps that end within 1 px of what it hangs from: so every arm that
+     * swings whole today (all the reference creatures') moves exactly as before.
+     */
+    public float[] shoulder(String bone) {
+        Map<String, float[]> s = shoulders;
+        if (s == null) {
+            s = computeShoulders();
+            shoulders = s;
+        }
+        return s.get(bone);
+    }
+
+    private Map<String, float[]> computeShoulders() {
+        Map<String, float[]> out = new HashMap<>();
+        Map<String, float[][]> rest = RigLocomotion.corners(parts, Map.of(), null);
+        RigPose.Frame frame = RigPose.compose(parts, Map.of());
+        java.util.Set<String> moving = movable();
+        Map<String, CreatureSculpt.Part> byName = new HashMap<>();
+        for (CreatureSculpt.Part p : parts) {
+            byName.putIfAbsent(p.name(), p);
+        }
+        float[] bodyBox = body == null ? null : bounds(rest.get(body));
+        for (CreatureSculpt.Part p : parts) {
+            float[][] c = rest.get(p.name());
+            if (!com.moddingfromamod.runtime.SculptLimbAdoption.SWUNG.contains(p.name()) || moving.contains(p.name())
+                    || c == null) {
+                continue;
+            }
+            float[] own = bounds(c);
+            float[] anchor = null;
+            CreatureSculpt.Part up = p.parent() == null ? null : byName.get(p.parent());
+            if (up != null && rest.get(up.name()) != null && gap(own, bounds(rest.get(up.name()))) <= 1f) {
+                anchor = bounds(rest.get(up.name()));
+            } else if (bodyBox != null && !p.name().equals(body)) {
+                anchor = bodyBox;
+            }
+            if (anchor == null) {
+                continue;
+            }
+            int ax = 0;
+            for (int k = 1; k < 3; k++) {
+                if (Math.abs(p.to()[k] - p.from()[k]) > Math.abs(p.to()[ax] - p.from()[ax])) {
+                    ax = k;
+                }
+            }
+            // each end's face: its centre, and the box of its four corners (an arm alongside the body meets
+            // it with both ends' inner edges, so the faces, not their centres, say which end is the joint)
+            float[] lo = new float[3];
+            float[] hi = new float[3];
+            float[] loFace = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+            float[] hiFace = loFace.clone();
+            for (int i = 0; i < 8; i++) {
+                boolean atLo = ((i >> ax) & 1) == 0;
+                float[] e = atLo ? lo : hi;
+                float[] f = atLo ? loFace : hiFace;
+                for (int k = 0; k < 3; k++) {
+                    e[k] += c[i][k] / 4f;
+                    f[k] = Math.min(f[k], c[i][k]);
+                    f[k + 3] = Math.max(f[k + 3], c[i][k]);
+                }
+            }
+            float dLo = gap(loFace, anchor);
+            float dHi = gap(hiFace, anchor);
+            boolean loIsJoint = Math.abs(dLo - dHi) <= 0.5f ? lo[1] >= hi[1] : dLo < dHi;
+            float[] joint = loIsJoint ? lo : hi;
+            float[] far = loIsJoint ? hi : lo;
+            RigPose.Chain chain = frame.chains().get(p.name());
+            org.joml.Quaternionf q = chain == null ? new org.joml.Quaternionf()
+                    : new org.joml.Quaternionf(chain.rotationXyzw()[0], chain.rotationXyzw()[1],
+                    chain.rotationXyzw()[2], chain.rotationXyzw()[3]);
+            org.joml.Vector3f t = chain == null ? new org.joml.Vector3f()
+                    : new org.joml.Vector3f(chain.translation()[0], chain.translation()[1], chain.translation()[2]);
+            org.joml.Vector3f pivot = new org.joml.Vector3f(p.pivot()[0], p.pivot()[1], p.pivot()[2]).rotate(q).add(t);
+            float len2 = 0f;
+            float along = 0f;
+            for (int k = 0; k < 3; k++) {
+                float d = far[k] - joint[k];
+                len2 += d * d;
+                along += d * (pivot.get(k) - joint[k]);
+            }
+            if (len2 < 1e-6f || along / len2 <= 1f / 3f) {
+                continue;   // the authored pivot is the shoulder already
+            }
+            // ...and it is the joint only if turning about it takes the joint end off what the arm hangs from.
+            // Many arms are pivoted inside their box and swing fine (a t-rex's short arms): those are left alone.
+            float[] jointFace = loIsJoint ? loFace : hiFace;
+            float restGap = gap(jointFace, anchor);
+            boolean opens = false;
+            for (float deg : ARM_PROBE_DEGREES) {
+                org.joml.Quaternionf r = RigTransform.rotation(new float[]{deg, 0f, 0f});
+                float[] f = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+                for (int i = 0; i < 8; i++) {
+                    if ((((i >> ax) & 1) == 0) != loIsJoint) {
+                        continue;
+                    }
+                    org.joml.Vector3f v = new org.joml.Vector3f(c[i][0], c[i][1], c[i][2]).sub(pivot).rotate(r).add(pivot);
+                    for (int k = 0; k < 3; k++) {
+                        f[k] = Math.min(f[k], v.get(k));
+                        f[k + 3] = Math.max(f[k + 3], v.get(k));
+                    }
+                }
+                float g = gap(f, anchor);
+                if (g > 1f && g - restGap >= 0.5f) {
+                    opens = true;
+                    break;
+                }
+            }
+            if (!opens) {
+                continue;
+            }
+            org.joml.Vector3f h = new org.joml.Vector3f(joint[0], joint[1], joint[2]).sub(t)
+                    .rotate(new org.joml.Quaternionf(q).conjugate());
+            out.put(p.name(), new float[]{h.x, h.y, h.z});
+        }
+        return out;
     }
 
     /** Is this a limb by name (and not a finger, a claw or an "armour" plate)? */

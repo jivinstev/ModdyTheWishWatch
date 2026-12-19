@@ -29,6 +29,8 @@ import net.minecraft.world.entity.Mob;
  *   <li>A foot hung from the BODY beside a tilted leg (how generated creatures are built) moves with its leg.</li>
  *   <li>Each side of a kit wing flaps as one piece, in the air.</li>
  *   <li>An octopus's tentacles, roots under its head, hang from the head.</li>
+ *   <li>A neck sculpted ahead of the head is not taken for it: the eyes close into the head.</li>
+ *   <li>An arm pivoted at its hand swings about its shoulder in the attack.</li>
  * </ul>
  */
 @GameTestHolder(ModdingFromAModMod.MODID)
@@ -164,6 +166,66 @@ public final class RigAttachGameTest {
                 }
             }
             helper.assertTrue(hung == 8, Component.literal("the octopus has " + hung + " tentacles, not 8"));
+        });
+    }
+
+    private static float gap(float[][] a, float[][] b) {
+        return RigAnatomy.gap(RigAnatomy.bounds(a), RigAnatomy.bounds(b));
+    }
+
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
+    public static void aNeckBeforeItsHeadShutsItsEyesIntoTheHead(GameTestHelper helper) {
+        String spec = "{\"parts\":[{\"name\":\"body\",\"from\":[-4,6,-6],\"to\":[4,14,6],\"colour\":\"purple\"},"
+                + "{\"name\":\"neck\",\"from\":[-2,12,-9],\"to\":[2,20,-5],\"colour\":\"purple\"},"
+                + "{\"name\":\"head\",\"from\":[-3,18,-14],\"to\":[3,24,-8],\"colour\":\"purple\"},"
+                + "{\"name\":\"eyeL\",\"parent\":\"head\",\"from\":[1,21,-15],\"to\":[2,22,-14],\"colour\":\"black\"},"
+                + "{\"name\":\"eyeR\",\"parent\":\"head\",\"from\":[-2,21,-15],\"to\":[-1,22,-14],\"colour\":\"black\"},"
+                + "{\"name\":\"legL\",\"from\":[1,0,-1],\"to\":[3,6,1],\"colour\":\"purple\"},"
+                + "{\"name\":\"legR\",\"from\":[-3,0,-1],\"to\":[-1,6,1],\"colour\":\"purple\"}]}";
+        Mob m = creature(helper, "attach_necked", spec, new BlockPos(2, 1, 2));
+        helper.succeedWhen(() -> {
+            RigLocomotion.Plan plan = VanillaRigAnimator.planOf(m);
+            helper.assertTrue(plan != null, Component.literal("not driven yet"));
+            helper.assertTrue("head".equals(plan.anatomy().head()), Component.literal("the rig took "
+                    + plan.anatomy().head() + " for the head"));
+            var asleep = RigLocomotion.pose(plan, Map.of(), new RigLocomotion.Weights(0, 0, 0, 0, 1, 0, 0, 0, 0, 0), 0);
+            Map<String, float[][]> c = RigLocomotion.corners(plan.anatomy().parts(), asleep.pose(), asleep.root());
+            for (String eye : List.of("eyeL", "eyeR")) {
+                float g = gap(c.get(eye), c.get("head"));
+                helper.assertTrue(g < 0.01f, Component.literal("asleep, " + eye + " is " + g + " px off the head"));
+            }
+        });
+    }
+
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
+    public static void anArmPivotedAtItsHandSwingsFromItsShoulder(GameTestHelper helper) {
+        String spec = "{\"parts\":[{\"name\":\"body\",\"from\":[-4,8,-3],\"to\":[4,20,3],\"colour\":\"green\"},"
+                + "{\"name\":\"head\",\"from\":[-3,20,-3],\"to\":[3,26,3],\"colour\":\"green\"},"
+                + "{\"name\":\"legL\",\"from\":[0,0,-1],\"to\":[3,8,2],\"colour\":\"green\"},"
+                + "{\"name\":\"legR\",\"from\":[-3,0,-1],\"to\":[0,8,2],\"colour\":\"green\"},"
+                + "{\"name\":\"armR\",\"from\":[-7,9,-1.5],\"to\":[-4,20,1.5],\"pivot\":[-5.5,9,0],\"colour\":\"green\"},"
+                + "{\"name\":\"armL\",\"from\":[4,9,-1.5],\"to\":[7,20,1.5],\"pivot\":[5.5,20,0],\"colour\":\"green\"}]}";
+        Mob m = creature(helper, "attach_armed", spec, new BlockPos(2, 1, 2));
+        helper.succeedWhen(() -> {
+            RigLocomotion.Plan plan = VanillaRigAnimator.planOf(m);
+            helper.assertTrue(plan != null, Component.literal("not driven yet"));
+            var clips = com.moddingfromamod.runtime.BedrockAnimation.parseAll(CreatureFiles.animations());
+            List<CreatureSculpt.Part> parts = plan.anatomy().parts();
+            Map<String, float[][]> rest = RigLocomotion.corners(parts, Map.of(), null);
+            for (float progress : new float[]{0.2f, 0.4f, 0.6f, 0.8f}) {
+                var clip = com.moddingfromamod.runtime.AnimationState.pose(clips,
+                        com.moddingfromamod.runtime.AnimationState.select(true, progress, 0, 0, 0));
+                var o = RigLocomotion.pose(plan, clip, RigLocomotion.Weights.NONE, 0, RigLocomotion.Stride.of(0, 0));
+                Map<String, float[][]> c = RigLocomotion.corners(parts, o.pose(), o.root());
+                // the four corners of the arm's top end at rest: its shoulder, which met the body
+                float[][] r = rest.get("armR");
+                Integer[] idx = {0, 1, 2, 3, 4, 5, 6, 7};
+                java.util.Arrays.sort(idx, (x, y) -> Float.compare(r[y][1], r[x][1]));
+                float[][] top = {c.get("armR")[idx[0]], c.get("armR")[idx[1]], c.get("armR")[idx[2]], c.get("armR")[idx[3]],
+                        c.get("armR")[idx[0]], c.get("armR")[idx[1]], c.get("armR")[idx[2]], c.get("armR")[idx[3]]};
+                float g = gap(top, rest.get("body"));
+                helper.assertTrue(g <= 1f, Component.literal("mid-swing, armR's shoulder is " + g + " px off the body at " + progress));
+            }
         });
     }
 }
