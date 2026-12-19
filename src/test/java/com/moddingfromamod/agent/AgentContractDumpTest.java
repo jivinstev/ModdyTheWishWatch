@@ -93,13 +93,71 @@ class AgentContractDumpTest {
         assertFalse(names.contains("find_ready_made"), "the search tool is offered with search off");
     }
 
+    /**
+     * The short-description arms' contracts ({@code ToolDescriptions}): what tools/list serves under
+     * {@code tooldesc=short} and {@code shorter}, plus everything the stub needs to answer as the
+     * server does: each making tool's manual, which manuals each plan kind carries, the reply
+     * budget and the manual-first refusal. One file per variant.
+     */
+    @Test
+    void theShortDescriptionContractsAreWrittenDown() throws Exception {
+        String key = "moddingfromamod." + ToolDescriptions.KEY;
+        String was = System.getProperty(key);
+        try {
+            for (String v : java.util.List.of("short", "shorter")) {
+                System.setProperty(key, v);
+                JsonObject contract = contract();
+                JsonObject manuals = new JsonObject();
+                JsonObject sections = new JsonObject();
+                for (McpTool tool : WishAgent.buildTools().all()) {
+                    if (ToolDescriptions.isShortened(tool.name())) {
+                        manuals.addProperty(tool.name(), ToolDescriptions.manual(tool));
+                        if (tool instanceof ToolDescriptions.Sectioned sec) {
+                            JsonObject parts = new JsonObject();
+                            parts.addProperty("core", ToolDescriptions.corePartForDump(tool));
+                            sec.manualSections().forEach((k, text) ->
+                                    parts.addProperty(k, ToolDescriptions.sectionPartForDump(tool, k, text)));
+                            sections.add(tool.name(), parts);
+                        }
+                    }
+                }
+                JsonObject m = new JsonObject();
+                m.add("manuals", manuals);
+                JsonObject kinds = new JsonObject();
+                ToolDescriptions.KIND_TOOLS.forEach((k, list) -> {
+                    JsonArray a = new JsonArray();
+                    list.forEach(a::add);
+                    kinds.add(k, a);
+                });
+                m.add("kindTools", kinds);
+                m.add("sections", sections);
+                m.addProperty("replyCapBytes", ToolDescriptions.REPLY_CAP_BYTES);
+                m.addProperty("message", ToolDescriptions.MANUAL_FIRST);
+                m.addProperty("moreMessage", ToolDescriptions.MORE_FIRST);
+                contract.add("manualFirst", m);
+                Files.createDirectories(OUT.getParent());
+                Files.writeString(OUT.resolveSibling("agent-contract-tooldesc-" + v + ".json"),
+                        new GsonBuilder().setPrettyPrinting().create().toJson(contract), StandardCharsets.UTF_8);
+                assertTrue(manuals.size() == ToolDescriptions.SUMMARIES.size(),
+                        "a summarised tool is not offered: " + manuals.keySet());
+            }
+        } finally {
+            if (was == null) {
+                System.clearProperty(key);
+            } else {
+                System.setProperty(key, was);
+            }
+        }
+    }
+
     private static JsonObject contract() {
         JsonArray tools = new JsonArray();
+        ToolDescriptions.Variant variant = ToolDescriptions.variant();
         for (McpTool tool : WishAgent.buildTools().all()) {
             JsonObject t = new JsonObject();
             t.addProperty("name", tool.name());
-            t.addProperty("description", tool.description());
-            t.add("inputSchema", tool.inputSchema());
+            t.addProperty("description", ToolDescriptions.served(tool, variant));
+            t.add("inputSchema", ToolDescriptions.servedSchema(tool, variant));
             tools.add(t);
         }
         JsonObject contract = new JsonObject();

@@ -48,7 +48,7 @@ import com.moddingfromamod.datapack.ItemYield;
  *       green gates over an ability nobody had.</li>
  * </ul>
  */
-public final class MakeItemTool implements McpTool {
+public final class MakeItemTool implements McpTool, com.moddingfromamod.agent.ToolDescriptions.Sectioned {
 
     /** The id the last call derived, for the undo seam. Per-instance; tools are not shared. */
     private volatile String lastMadeId;
@@ -513,6 +513,237 @@ public final class MakeItemTool implements McpTool {
                 + "different wish. If the child did not say, choose from what he DID say and tell "
                 + "him what you chose. If nothing here fits, write it with author_datapack.");
         return sb.toString();
+    }
+
+    // ── the manual in parts (tooldesc=short|shorter) ─────────────────────────────────────
+    //
+    // Under the short tool list this tool's full text (description and every argument doc, ~61,000 characters) is
+    // more than any one reply can carry (ToolDescriptions.REPLY_CAP_BYTES). It is handed over as a CORE, every
+    // call's rules, and SECTIONS a call reads only when it uses them: one effect's parameters and what to read off
+    // his words for each, one property, the rules for a real base item, a magic block's dials, a named place, an
+    // edit of a thing he has. Every word of the full text is in the core or a section, verbatim (the one exception
+    // is the icon list, which the argument doc printed a second time under ICON; ShortToolDescriptionsTest).
+
+    /** The argument docs that become sections: their full text comes when a call uses them. */
+    static final java.util.List<String> SECTION_ARGS = java.util.List.of(
+            "properties", "base_item", "block", "at", "start_from", "as_new");
+
+    private static final String MACHINE_HEAD = "\n            A MACHINE IS ONE OF TWO EFFECTS";
+
+    /**
+     * Sentences of the full text that the short manual's CORE does not repeat, because the core already says
+     * them, each mapped to the words in the core that do. Only the short arm loses the repeat; the full text keeps it.
+     * ShortToolDescriptionsTest holds every key here to a value that is in the manual.
+     */
+    public static final java.util.Map<String, String> SAID_ONCE_IN_THE_MANUAL = java.util.Map.of(
+            "\n  • COUNT   how many to give, 1 to 64. One for a wand or a machine; a handful for something thrown, "
+                    + "because throwing the only one you have ends the game.",
+            "count: REQUIRED (unless you pass start_from, which inherits it). How many to give, 1 to 64. One for a "
+                    + "wand or a machine; a handful for something thrown, because throwing the only one you have ends the game.",
+            " The icons are drawn in grey and tinted, so this really is what he sees.",
+            "The icons are drawn in grey and tinted, so this really is what the child will see.",
+            // the shape argument's own one-line glosses: SHAPE, above it in the same manual, explains each shape
+            // at length (the list of names stays in the argument: without it, arrow and on_mine went unchosen)
+            " arrow: he SHOOTS it (a bow, crossbow or trident whose arrows make the wish happen where they land); "
+                    + "on_shot: he SHOOTS it and the wish happens the moment he does, where a beam from the bow stops "
+                    + "(a laser); on_consume: he EATS or DRINKS it and the wish happens when he finishes; on_block: his "
+                    + "SHIELD blocks a hit and the wish happens then; on_throw_land: a real throwable lands and the wish "
+                    + "happens there; on_use_done: a horn, brush or spyglass is used and the wish happens when he is "
+                    + "done; on_mine: he MINES with it (the wish happens at every block he breaks); worn_*: he puts it "
+                    + "on and it works while he wears it; `plain` does nothing. See this tool's description.",
+            "• on_shot he SHOOTS it and the wish happens THE MOMENT HE DOES");
+
+    /** An effect's summary may open with a note for us ("COVERAGE (no mined wishes)."): its one-liner skips it. */
+    static String withoutCoverageNote(String summary) {
+        String t = summary == null ? "" : summary.strip();
+        if (t.startsWith("COVERAGE (")) {
+            int close = t.indexOf(").");
+            if (close > 0) {
+                t = t.substring(close + 2).strip();
+            }
+        }
+        return t;
+    }
+
+    /** What a property is, to the first clause: the rest is its section's. */
+    static String clause(String what) {
+        String t = com.moddingfromamod.readymade.ReadyMade.oneLine(what);
+        int cut = -1;
+        for (String stop : new String[] {": ", ", as ", " (", "; "}) {
+            int i = t.indexOf(stop, 12);
+            if (i > 0 && (cut < 0 || i < cut)) {
+                cut = i;
+            }
+        }
+        if (cut > 0) {
+            t = t.substring(0, cut).strip() + ".";
+        }
+        return t.endsWith("…") ? t.substring(0, t.length() - 1).strip() + "." : t;
+    }
+
+    @Override
+    public String manualCore() {
+        String d = description();
+        StringBuilder index = new StringBuilder();
+        try {
+            for (ItemCatalogue.Entry e : ItemCatalogue.load().all()) {
+                String full = "\n  • " + com.moddingfromamod.readymade.ReadyMadeSources.itemDetail(e);
+                String one = "\n  • " + e.id() + " — " + com.moddingfromamod.readymade.ReadyMade.oneLine(withoutCoverageNote(e.summary()));
+                d = d.replace(full, one);
+            }
+        } catch (RuntimeException ex) {
+            // the description already says the catalogue could not be read
+        }
+        // the two machine paragraphs are about which effect a machine is: they come with shape machine
+        int m = d.indexOf(MACHINE_HEAD);
+        if (m >= 0) {
+            int end = d.indexOf("\n  • on_hit", m);
+            d = d.substring(0, m) + "\n            (Which of two effects a machine is, and how a machine he fills "
+                    + "works, comes the first time a call uses shape machine.)" + d.substring(end);
+        }
+        d = d.replace("\n\nEVERY parameter is REQUIRED.", "\n  Each effect's parameters, and what to read off his "
+                + "words for each, come the first time a call names that effect.\n\nEVERY parameter is REQUIRED.");
+        for (var cut : SAID_ONCE_IN_THE_MANUAL.entrySet()) {
+            d = d.replace(cut.getKey(), "");
+        }
+        StringBuilder sb = new StringBuilder(d).append("\n\nITS ARGUMENTS:");
+        java.util.Map<String, String> docs = com.moddingfromamod.agent.ToolDescriptions.argumentDocs(inputSchema());
+        for (var e : docs.entrySet()) {
+            String top = e.getKey().split("[.\\[{|]")[0];
+            String doc = e.getValue();
+            if ("icon".equals(e.getKey())) {
+                int list = doc.indexOf(":\n  shapes:");
+                int after = doc.indexOf("\nPick by what");
+                if (list >= 0 && after > list) {
+                    doc = doc.substring(0, list + 1) + " (the names listed under ICON above)" + doc.substring(after);
+                }
+            }
+            for (var cut : SAID_ONCE_IN_THE_MANUAL.entrySet()) {
+                doc = doc.replace(cut.getKey(), "");
+            }
+            if ("shape".equals(e.getKey())) {
+                doc = doc.replace(" — how the child sets it off.", " — how the child sets it off. Each one is explained under "
+                        + "SHAPE above, and `plain` under FIRST.");
+            }
+            if (SECTION_ARGS.contains(top)) {
+                if (!e.getKey().equals(top)) {
+                    continue;
+                }
+                if ("properties".equals(top)) {
+                    StringBuilder keys = new StringBuilder();
+                    for (com.moddingfromamod.datapack.ItemProperties.Rule r : com.moddingfromamod.datapack.ItemProperties.rules()) {
+                        keys.append("\n      ").append(r.key()).append(" — ")
+                                .append(clause(r.what()));
+                    }
+                    doc = com.moddingfromamod.agent.ToolDescriptions.firstSentence(doc, 200) + " One of:" + keys
+                            + "\n      (each one's full rules come the first time a call uses it)";
+                } else {
+                    doc = com.moddingfromamod.agent.ToolDescriptions.firstSentence(doc, 240)
+                            + " (its full rules come the first time a call uses it)";
+                }
+            }
+            sb.append("\n  • ").append(e.getKey()).append(": ").append(doc);
+        }
+        return sb.toString();
+    }
+
+    @Override
+    public java.util.Map<String, String> manualSections() {
+        java.util.Map<String, String> out = new java.util.LinkedHashMap<>();
+        String d = description();
+        int m = d.indexOf(MACHINE_HEAD);
+        if (m >= 0) {
+            out.put("shape machine", "SHAPE machine:" + d.substring(m, d.indexOf("\n  • on_hit", m)));
+        }
+        try {
+            for (ItemCatalogue.Entry e : ItemCatalogue.load().all()) {
+                out.put("effect " + e.id(), "  • " + com.moddingfromamod.readymade.ReadyMadeSources.itemDetail(e));
+            }
+        } catch (RuntimeException ex) {
+            // nothing to section: the core says the catalogue could not be read
+        }
+        java.util.Map<String, String> docs = com.moddingfromamod.agent.ToolDescriptions.argumentDocs(inputSchema());
+        String props = docs.get("properties");
+        java.util.List<String> lines = com.moddingfromamod.datapack.ItemProperties.catalogue();
+        if (props != null) {
+            String head = props;
+            for (String l : lines) {
+                head = head.replace("\n  " + l, "");
+            }
+            out.put("properties", "properties: " + head);
+            for (String l : lines) {
+                out.put("property " + l.substring(0, l.indexOf(' ')), "properties." + l);
+            }
+        }
+        for (String a : java.util.List.of("base_item", "block", "at")) {
+            if (docs.containsKey(a)) {
+                out.put(a, a + ": " + docs.get(a));
+            }
+        }
+        StringBuilder sf = new StringBuilder();
+        for (var e : docs.entrySet()) {
+            String top = e.getKey().split("[.\\[{|]")[0];
+            if ("start_from".equals(top) || "as_new".equals(top)) {
+                sf.append(sf.length() == 0 ? "" : "\n").append(e.getKey()).append(": ").append(e.getValue());
+            }
+        }
+        if (sf.length() > 0) {
+            out.put("start_from", sf.toString());
+        }
+        for (var e : docs.entrySet()) {   // a nested doc of a sectioned argument rides with that argument
+            String top = e.getKey().split("[.\\[{|]")[0];
+            if (!e.getKey().equals(top) && java.util.List.of("properties", "base_item", "block", "at").contains(top)) {
+                out.merge(top, e.getKey() + ": " + e.getValue(), (a, b) -> a + "\n" + b);
+            }
+        }
+        return out;
+    }
+
+    @Override
+    public java.util.List<String> manualSectionsFor(JsonObject args) {
+        java.util.LinkedHashSet<String> keys = new java.util.LinkedHashSet<>();
+        java.util.List<JsonObject> layers = new java.util.ArrayList<>();
+        layers.add(args);
+        if (args.has("variants") && args.get("variants").isJsonArray()) {
+            for (var v : args.getAsJsonArray("variants")) {
+                if (v.isJsonObject()) {
+                    layers.add(v.getAsJsonObject());
+                }
+            }
+        }
+        for (JsonObject a : layers) {
+            if (a.has("shape") && a.get("shape").isJsonPrimitive()) {
+                String sh = a.get("shape").getAsString().strip().toLowerCase(java.util.Locale.ROOT);
+                if (sh.equals("machine")) {
+                    keys.add("shape machine");
+                }
+                if (sh.equals("magic_block")) {
+                    keys.add("block");
+                }
+            }
+            if (a.has("effect") && a.get("effect").isJsonPrimitive()) {
+                for (String e : a.get("effect").getAsString().split("\\+")) {
+                    if (!e.isBlank()) {
+                        keys.add("effect " + e.strip().toLowerCase(java.util.Locale.ROOT));
+                    }
+                }
+            }
+            if (a.has("properties") && a.get("properties").isJsonObject()) {
+                keys.add("properties");
+                for (String k : a.getAsJsonObject("properties").keySet()) {
+                    keys.add("property " + k.strip().toLowerCase(java.util.Locale.ROOT));
+                }
+            }
+            for (String k : java.util.List.of("base_item", "block", "at")) {
+                if (a.has(k) && !a.get(k).isJsonNull()) {
+                    keys.add(k);
+                }
+            }
+            if ((a.has("start_from") && !a.get("start_from").isJsonNull()) || a.has("as_new")) {
+                keys.add("start_from");
+            }
+        }
+        return new java.util.ArrayList<>(keys);
     }
 
     @Override
