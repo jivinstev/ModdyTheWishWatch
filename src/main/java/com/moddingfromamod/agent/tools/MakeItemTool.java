@@ -48,7 +48,8 @@ import com.moddingfromamod.datapack.ItemYield;
  *       green gates over an ability nobody had.</li>
  * </ul>
  */
-public final class MakeItemTool implements McpTool, com.moddingfromamod.agent.ToolDescriptions.Sectioned {
+public final class MakeItemTool implements McpTool, com.moddingfromamod.agent.ToolDescriptions.Sectioned,
+        com.moddingfromamod.agent.ToolDescriptions.Menus {
 
     /** The id the last call derived, for the undo seam. Per-instance; tools are not shared. */
     private volatile String lastMadeId;
@@ -645,6 +646,31 @@ public final class MakeItemTool implements McpTool, com.moddingfromamod.agent.To
             sb.append("\n  • ").append(e.getKey()).append(": ").append(doc);
         }
         return sb.toString();
+    }
+
+    @Override
+    public java.util.Map<String, String> argumentMenus() {
+        java.util.Map<String, String> out = new java.util.LinkedHashMap<>();
+        out.put("shape", "One of: " + String.join(", ", ItemCatalogue.SHAPES) + ".");
+        try {
+            java.util.List<String> ids = new java.util.ArrayList<>();
+            for (ItemCatalogue.Entry e : ItemCatalogue.load().all()) {
+                ids.add(e.id());
+            }
+            out.put("effect", "Names: " + String.join(", ", ids) + ".");
+        } catch (RuntimeException ex) {
+            // the summary and the manual say the catalogue could not be read
+        }
+        StringBuilder keys = new StringBuilder();
+        for (com.moddingfromamod.datapack.ItemProperties.Rule r : com.moddingfromamod.datapack.ItemProperties.rules()) {
+            keys.append(keys.length() == 0 ? "" : ", ").append(r.key());
+            if (r.max() > r.min()) {   // a word- or object-valued key has no range
+                keys.append(" (").append(r.min()).append("–").append(r.max()).append(")");
+            }
+        }
+        out.put("properties", "Keys: " + keys + ".");
+        out.put("icon", "One of:" + ItemCatalogue.iconMenu());
+        return out;
     }
 
     @Override

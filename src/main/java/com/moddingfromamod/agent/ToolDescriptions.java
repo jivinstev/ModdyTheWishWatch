@@ -106,6 +106,18 @@ public final class ToolDescriptions {
      * section the first time a call uses it, before that call runs. So an item wish reads the parts of make_item's
      * catalogue it uses instead of all of it, and no part is ever longer than one reply can carry.
      */
+    /**
+     * A shortened tool's argument MENUS: the names an argument takes (its icons, effects, property keys), served in its
+     * schema under short and shorter as well. A summary says what a tool is for; the names are what its first call is
+     * written from, often before any manual has arrived. Measured without them: the first make_item guessed icon and
+     * effect names that do not exist, and a sword wished as the strongest never got attack_damage, which no summary
+     * named, while the full text, which lists every name, set it every time.
+     */
+    public interface Menus {
+        /** Argument name to the menu appended to its served description, e.g. {@code "One of: held, thrown, …"}. */
+        Map<String, String> argumentMenus();
+    }
+
     public interface Sectioned {
         /** Every call's rules: what the tool is for, its choices, and its arguments but the sectioned ones. */
         String manualCore();
@@ -159,6 +171,16 @@ public final class ToolDescriptions {
         }
         JsonObject copy = full.deepCopy();
         trim(copy, true, v);
+        if (tool instanceof Menus menus && copy.has("properties") && copy.get("properties").isJsonObject()) {
+            JsonObject props = copy.getAsJsonObject("properties");
+            for (var e : menus.argumentMenus().entrySet()) {
+                if (props.has(e.getKey()) && props.get(e.getKey()).isJsonObject()) {
+                    JsonObject arg = props.getAsJsonObject(e.getKey());
+                    String d = arg.has("description") ? arg.get("description").getAsString() + " " : "";
+                    arg.addProperty("description", d + e.getValue());
+                }
+            }
+        }
         return copy;
     }
 

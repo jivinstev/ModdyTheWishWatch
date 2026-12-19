@@ -128,6 +128,34 @@ class ShortToolDescriptionsTest {
     }
 
     @Test
+    void makeItemsMenusAreServedUpFront() {
+        // A first call is often written before any manual arrives: without the names, make_item guessed icons and
+        // effects that do not exist, and a sword wished as the strongest never got attack_damage.
+        for (ToolDescriptions.Variant v : List.of(ToolDescriptions.Variant.SHORT, ToolDescriptions.Variant.SHORTER)) {
+            McpTool make = WishAgent.buildTools().byName("make_item");
+            JsonObject props = ToolDescriptions.servedSchema(make, v).getAsJsonObject("properties");
+            String effect = props.getAsJsonObject("effect").get("description").getAsString();
+            for (var e : com.moddingfromamod.datapack.ItemCatalogue.load().all()) {
+                assertTrue(effect.matches("(?s).*\\b" + java.util.regex.Pattern.quote(e.id()) + "\\b.*"),
+                        v + ": the served effect argument does not name " + e.id());
+            }
+            String keys = props.getAsJsonObject("properties").get("description").getAsString();
+            for (var r : com.moddingfromamod.datapack.ItemProperties.rules()) {
+                assertTrue(keys.contains(r.key()), v + ": the served properties argument does not name " + r.key());
+            }
+            assertTrue(keys.contains("attack_damage (1–40)"), v + ": attack_damage is served without its range");
+            String shape = props.getAsJsonObject("shape").get("description").getAsString();
+            for (String sh : com.moddingfromamod.datapack.ItemCatalogue.SHAPES) {
+                assertTrue(shape.contains(sh), v + ": the served shape argument does not name " + sh);
+            }
+            String icon = props.getAsJsonObject("icon").get("description").getAsString();
+            for (String i : List.of("sword", "wand", "machine", "dragon", "cupcake")) {
+                assertTrue(icon.contains(i), v + ": the served icon argument does not name " + i);
+            }
+        }
+    }
+
+    @Test
     void everyEffectAndPropertyHasItsSection() {
         System.setProperty(KEY, "short");
         ToolRegistry reg = WishAgent.buildTools();
