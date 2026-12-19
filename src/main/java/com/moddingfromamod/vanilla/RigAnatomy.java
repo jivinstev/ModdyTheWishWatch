@@ -62,12 +62,13 @@ public final class RigAnatomy {
      * dragon and butterfly kits build them that way, and so do many hand-sculpted wings). Turned
      * about the body's long axis as it is, such a wing swings within its own plane and slices the
      * air edge first instead of pushing it down, so in flight it is first laid flat about
-     * {@code attach}: the point on its ATTACHMENT edge (the top of the innermost panel, where the
-     * leading edge meets the body), and the flap then turns about that same point. See
-     * {@link #uprightPanels}.
+     * {@code attach}: the point on its ATTACHMENT edge where it meets the body (the top of the innermost
+     * panel, held to the body's top and its length), and the flap then turns about that same point.
+     * {@code lay} is which way it lies: -1 turns the panel below the attachment back (a wing hung from its
+     * top), +1 the panel above it (a membrane standing up over the back). See {@link #uprightPanels}.
      */
     public record Wing(String bone, int side, float[] hinge, int rank, boolean hanging,
-                       boolean upright, float[] attach) {
+                       boolean upright, float[] attach, int lay) {
     }
 
     /**
@@ -108,6 +109,8 @@ public final class RigAnatomy {
     private final List<Fin> fins;
     private final List<Tentacle> tentacles;
     private final List<Eye> eyes;
+    /** Each bone's subtree corners at rest, asked for by the walk ({@link #restCorners}). */
+    private final Map<String, float[][]> restCorners = new java.util.concurrent.ConcurrentHashMap<>();
 
     private RigAnatomy(List<CreatureSculpt.Part> parts, int front, float groundY, float topY,
                        float bodyBottomY, String body, String head, List<Leg> legs,
@@ -162,6 +165,21 @@ public final class RigAnatomy {
         return legs;
     }
 
+    /** Every corner, at rest in rig space, of {@code bone} and everything that hangs from it. */
+    public float[][] restCorners(String bone) {
+        return restCorners.computeIfAbsent(bone, b -> {
+            Map<String, float[][]> all = RigLocomotion.corners(parts, Map.of(), null);
+            List<float[]> out = new ArrayList<>();
+            for (String n : RigLocomotion.subtree(parts, b)) {
+                float[][] cs = all.get(n);
+                if (cs != null) {
+                    out.addAll(List.of(cs));
+                }
+            }
+            return out.toArray(new float[0][]);
+        });
+    }
+
     public List<Wing> wings() {
         return wings;
     }
@@ -174,7 +192,7 @@ public final class RigAnatomy {
         List<Wing> flat = new ArrayList<>(wings.size());
         for (Wing w : wings) {
             flat.add(new Wing(w.bone(), w.side(), w.hinge(), w.rank(), w.hanging(), false,
-                    w.attach()));
+                    w.attach(), w.lay()));
         }
         return new RigAnatomy(parts, front, groundY, topY, bodyBottomY, body, head, legs,
                 List.copyOf(flat), tails, fins, tentacles, eyes);
@@ -217,9 +235,6 @@ public final class RigAnatomy {
     }
 
     // ===================== reading a sculpt =====================
-
-    private static final String[] LIMB = {"leg", "arm", "paw", "foot", "feet", "hoof", "thigh",
-            "shin", "limb"};
 
     /**
      * Read a creature's anatomy.
@@ -388,6 +403,10 @@ public final class RigAnatomy {
             // outwards (a dragon's, a bat's) at its middle height.
             boolean hanging = h > w;
             float hy = hanging ? in[4] : (in[1] + in[4]) / 2f;
+            if (bodyBox != null) {
+                // ...but never above the body: a hinge in the air over its back swings the wing off it.
+                hy = Math.max(in[1], Math.min(hy, bodyBox[4]));
+            }
             float hz = (in[2] + in[5]) / 2f;
             // Upright or not is decided for the whole SIDE (every panel and what hangs from it),
             // by plate area: a bat wing's arm is a thin flat strut, its membranes stand on edge,
@@ -402,10 +421,22 @@ public final class RigAnatomy {
                 }
             }
             boolean upright = uprightPanels(sideBoxes);
-            float[] attach = {innerX, in[4], hz};
+            // Laid flat about the top of a membrane that stands taller than the body, the wing would lie in
+            // the air over the back with nothing under it. Its attachment point is where it MEETS the body:
+            // the top of the innermost panel, but no higher than the body's top, nor in front of or behind it.
+            float ay = in[4];
+            float az = hz;
+            if (bodyBox != null) {
+                ay = Math.max(in[1], Math.min(ay, bodyBox[4]));
+                az = Math.max(Math.max(in[2], bodyBox[2]), Math.min(az, Math.min(in[5], bodyBox[5])));
+            }
+            float[] attach = {innerX, ay, az};
+            // Which way it lies: the bigger part of the panel trails back. Hung from its top (a kit's wing),
+            // that is what is below the attachment; a membrane standing up over the back, what is above it.
+            int lay = in[4] - ay > ay - in[1] ? 1 : -1;
             for (int i = 0; i < mine.size(); i++) {
                 wings.add(new Wing(mine.get(i).name(), side, new float[]{innerX, hy, hz}, i,
-                        hanging, upright, attach));
+                        hanging, upright, attach, lay));
             }
         }
 
@@ -511,21 +542,8 @@ public final class RigAnatomy {
 
     /** Is this a limb by name (and not a finger, a claw or an "armour" plate)? */
     static boolean limb(CreatureSculpt.Part p) {
-        String n = lower(p);
-        if (n.contains("armor") || n.contains("armour") || n.contains("finger")
-                || n.contains("claw")) {
-            return false;
-        }
-        if (n.startsWith(com.moddingfromamod.runtime.SculptKits.MARK)) {
-            // A kit's boxes are decoration -- except the leg row, which IS the legs.
-            return n.startsWith(com.moddingfromamod.runtime.SculptKits.MARK + "leg_row");
-        }
-        for (String w : LIMB) {
-            if (n.contains(w)) {
-                return true;
-            }
-        }
-        return false;
+        // One rule with the load's limb adoption, so a foot it hangs from a leg is the leg it swings.
+        return com.moddingfromamod.runtime.SculptLimbAdoption.isLimbName(p.name());
     }
 
     private static boolean ancestorMatches(CreatureSculpt.Part p,
