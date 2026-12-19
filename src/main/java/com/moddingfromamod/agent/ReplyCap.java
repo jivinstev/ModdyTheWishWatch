@@ -25,8 +25,10 @@ public final class ReplyCap {
     public static final int CAP_BYTES = ToolDescriptions.REPLY_CAP_BYTES;
 
     static final String CUT_NOTE = "\n\n[THIS REPLY CONTINUES: it was too long for one message ({total} characters). "
-            + "The rest ({rest} characters) comes with your NEXT tool call, before anything else; a call that would "
-            + "change the world will not run until you have read it.]";
+            + "The rest ({rest} characters) is held for you, and it may be the manual of the tool you are about to "
+            + "call. Read it BEFORE you write any call that makes or changes something: call set_status now (it "
+            + "only sets his progress line, so it is never refused) and the rest comes with its answer. A call that "
+            + "would change the world is refused, having done nothing, until you have read it.]";
 
     public static final String REST_REFUSAL = "REPLY CONTINUED: {tool} did not run and nothing changed. Your last reply "
             + "was too long for one message, and its rest is below. Read it, then make your call again.";

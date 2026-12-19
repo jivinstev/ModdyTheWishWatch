@@ -1126,7 +1126,12 @@ public final class McpProtocol {
             String manuals = ToolDescriptions.forPlan(running.wishId().toString(),
                     args.has("kind") && args.get("kind").isJsonPrimitive() ? args.get("kind").getAsString() : null,
                     com.moddingfromamod.agent.tools.PlanWishTool.namedTools(args), tools,
-                    ToolDescriptions.REPLY_CAP_BYTES - ToolDescriptions.bytes(out.text()) - 600);
+                    // under the reply cap a manual that does not fit beside the plan is continued, not deferred: the
+                    // cut note sends the worker to a look-only call for it, so it reads the manual BEFORE its first
+                    // making call (deferred, the first call was written from the summary, refused, and re-sent much
+                    // the same once the manual came; measured on item wishes, 2026-12-19)
+                    ReplyCap.on() ? Integer.MAX_VALUE
+                            : ToolDescriptions.REPLY_CAP_BYTES - ToolDescriptions.bytes(out.text()) - 600);
             if (!manuals.isEmpty()) {
                 out = new ToolResult(out.text() + manuals, false, out.imageBase64(), out.imageMime());
             }

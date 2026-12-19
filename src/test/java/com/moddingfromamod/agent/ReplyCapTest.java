@@ -51,4 +51,11 @@ class ReplyCapTest {
         assertEquals("small", ReplyCap.cap("w2", r).text());
         assertNull(ReplyCap.take("w2"));
     }
+
+    /** The cut note names a call that hands the rest over without being refused, so the rest is read before a making call is written. */
+    @Test
+    void theCutNoteSendsTheWorkerToALookOnlyCall() {
+        assertTrue(ReplyCap.CUT_NOTE.contains("call set_status now"), "the cut note does not say how to read the rest");
+        assertTrue(ReplyCap.readOnly("set_status"), "the call the cut note names would be refused");
+    }
 }
