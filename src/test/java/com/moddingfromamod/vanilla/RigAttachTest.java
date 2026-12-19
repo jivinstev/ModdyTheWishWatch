@@ -195,6 +195,28 @@ class RigAttachTest {
         assertEquals(List.of("eyeR"), eyes, "only the eye on the head closes");
     }
 
+    /** An eye on a muzzle in front of the head closes into the muzzle (it sits 6 px in front of the head box). */
+    @Test
+    void anEyeOnAMuzzleClosesIntoTheMuzzle() {
+        RigAnatomy a = anatomy("""
+                [{"name":"body","from":[-8,20,-6],"to":[8,40,8],"colour":"green"},
+                 {"name":"head","from":[-12,39,-19],"to":[12,58,-1],"colour":"green"},
+                 {"name":"muzzle","parent":"head","from":[-9,40,-26],"to":[9,52,-19],"colour":"green"},
+                 {"name":"eyeL","parent":"head","from":[4,48,-26],"to":[7,51,-25],"colour":"white"},
+                 {"name":"pupilL","parent":"head","from":[5,49,-27],"to":[6,50,-26],"colour":"black"}]""");
+        assertEquals(List.of("eyeL", "pupilL"), a.eyes().stream().map(RigAnatomy.Eye::bone).sorted().toList());
+        RigLocomotion.Plan plan = RigLocomotion.plan(a);
+        var asleep = RigLocomotion.pose(plan, Map.of(), new RigLocomotion.Weights(0, 0, 0, 0, 1, 0, 0, 0, 0, 0), 0);
+        Map<String, float[][]> c = RigLocomotion.corners(a.parts(), asleep.pose(), asleep.root());
+        float[] muzzle = bounds(c.get("muzzle"));
+        for (String eye : List.of("eyeL", "pupilL")) {
+            float[] e = bounds(c.get(eye));
+            assertTrue(RigAnatomy.gap(e, muzzle) < 0.01f, eye + " shut off the muzzle");
+            // closed: behind the muzzle's front face, not in front of it
+            assertTrue(e[2] >= muzzle[2] - 0.01f, eye + " still stands in front of the muzzle asleep: " + java.util.Arrays.toString(e));
+        }
+    }
+
     /** ...but an eye on what it hangs from still closes: the builder jellyfish's eyes are on its bell, below its head. */
     @Test
     void theJellyfishStillClosesTheEyesOnItsBell() throws Exception {

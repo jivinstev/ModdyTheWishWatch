@@ -503,9 +503,14 @@ public final class RigAnatomy {
                     new float[]{(b[0] + b[3]) / 2f, b[4], (b[2] + b[5]) / 2f}, out));
         }
 
-        // ---- eyes: sink each one into what it sits on (the head) along the axis it sticks out of
+        // ---- eyes: sink each one into what it sits on, along the axis it sticks out of
         List<Eye> eyes = new ArrayList<>();
         if (headBox != null) {
+            // What an eye may close into: the head and everything that hangs from it (a muzzle, a snout, a face
+            // plate), and the eye's own parent (a jellyfish's eyes are on its bell). Never another eye part (a pupil
+            // sunk into its eye-white would stay in front of the face while the white sank), nor a stalk (a pupil
+            // "closed" into the stalk under its eyeball leaves the eyeball).
+            java.util.Set<String> faceParts = new java.util.LinkedHashSet<>(RigLocomotion.subtree(parts, headName));
             for (CreatureSculpt.Part p : parts) {
                 String n = lower(p);
                 if (!(n.contains("eye") || n.contains("pupil")) || n.contains("brow")
@@ -513,18 +518,31 @@ public final class RigAnatomy {
                     continue;
                 }
                 float[] b = box.get(p.name());
-                // An eye closes INTO what it sits on: the head, or else its parent (a jellyfish's eyes are on its
-                // bell). One on neither, a snail's at the end of a stalk far above its head, does not close:
-                // sunk "into the head" it flew through the air to it (10.3 px).
-                float[] into = headBox;
-                if (gap(b, headBox) > EYE_ON_HEAD) {
-                    float[] parentBox = p.parent() == null ? null : box.get(p.parent());
-                    // ...and only a small feature ON it (a quarter of its size at most): an eyeball at the end of a
-                    // stalk is as big as the stalk, and "sunk into" it goes out the other side.
-                    if (parentBox == null || gap(b, parentBox) > EYE_ON_HEAD || volume(b) > volume(parentBox) / 4f) {
+                // It closes INTO the part it sits on: the nearest of those within EYE_ON_HEAD that is at least four
+                // times its size. One on none, a snail's at the end of a stalk far above its head, does not close:
+                // sunk "into the head" it flew through the air to it (10.3 px); an eyeball as big as its stalk
+                // "sunk into" the stalk went out the other side.
+                java.util.Set<String> candidates = new java.util.LinkedHashSet<>(faceParts);
+                if (p.parent() != null) {
+                    candidates.add(p.parent());
+                }
+                float[] into = null;
+                float nearest = Float.MAX_VALUE;
+                for (String cName : candidates) {
+                    float[] cb = box.get(cName);
+                    String cn = cName.toLowerCase(Locale.ROOT);
+                    if (cb == null || cName.equals(p.name()) || cn.contains("eye") || cn.contains("pupil")
+                            || cn.contains("stalk") || cn.contains("stem") || volume(cb) < 4f * volume(b)) {
                         continue;
                     }
-                    into = parentBox;
+                    float g = gap(b, cb);
+                    if (g <= EYE_ON_HEAD && g < nearest) {
+                        nearest = g;
+                        into = cb;
+                    }
+                }
+                if (into == null) {
+                    continue;
                 }
                 float[] hc = centre(into);
                 float[] half = {(into[3] - into[0]) / 2f, (into[4] - into[1]) / 2f, (into[5] - into[2]) / 2f};
