@@ -403,8 +403,9 @@ public class FewerTurnsGameTest {
 
     /**
      * Every kind's first plan, with its lessons and a `find` lookup, through the REAL plan_wish: under
-     * {@link com.moddingfromamod.agent.tools.PlanWishTool#REPLY_BYTES} (Muse Code shows about 32 KiB and drops the
-     * rest), the lookup whole, and the lessons there (cut, if they had to be, and said so).
+     * {@link com.moddingfromamod.agent.tools.PlanWishTool#REPLY_BYTES} (32,000 bytes; Muse Code passes a tool's output
+     * whole only up to 32,768 bytes, measured 2026-12-19, and drops the rest), the lookup whole, and the lessons there
+     * (cut, if they had to be, and said so).
      */
     @GameTest(template = "empty_test", batch = "fewerTurnsPlanSize", timeoutTicks = 1000000)
     public static void everyKindsPlanReplyFitsWhatMuseCodeShows(GameTestHelper helper) {

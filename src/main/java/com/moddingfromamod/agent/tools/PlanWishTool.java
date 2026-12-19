@@ -435,11 +435,13 @@ public final class PlanWishTool implements McpTool {
     }
 
     /**
-     * The most of a tool's reply Muse Code shows, in UTF-8 bytes, with room for its own header. Measured 2026-12-19
-     * on Wonder: a 40–43 KB plan reply came back as "Output too large (41.9KB) … only the first 31.8KB are shown; the
-     * rest was dropped". The Claude CLI's default (MAX_MCP_OUTPUT_TOKENS, 25K tokens) is about three times this.
+     * The most a plan reply may be, in UTF-8 bytes: under Muse Code's limit with 768 bytes to spare. Measured
+     * 2026-12-19 on Wonder: Muse Code passes a tool's output whole up to <b>32,768 bytes (32 KiB)</b> (a 32,758-byte
+     * reply came back whole) and cuts anything longer to that, dropping the END: a 40–43 KB plan reply came back as
+     * "Output too large (41.9KB) … only the first 31.8KB are shown". {@code muse exec --max-tool-output-bytes} lifts
+     * it only to about 39 KB. The Claude CLI's default (MAX_MCP_OUTPUT_TOKENS, 25K tokens) is about three times this.
      */
-    public static final int REPLY_BYTES = 30_000;
+    public static final int REPLY_BYTES = 32_000;
 
     /** Said where the lessons are cut, so the agent knows the rest exists and that everything above is whole. */
     static final String LESSONS_CUT = "\n\n[The rest of these lessons was left out so this reply fits what your "
