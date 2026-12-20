@@ -310,6 +310,7 @@ public final class RigAnatomy {
         }
 
         // ---- legs: ground-reaching limbs, the top of each limb chain only
+        Map<String, float[]> moved = new LinkedHashMap<>();
         List<Leg> legs = new ArrayList<>();
         for (CreatureSculpt.Part p : parts) {
             if (!limb(p) || ancestorMatches(p, byName, RigAnatomy::limb)) {
@@ -340,6 +341,10 @@ public final class RigAnatomy {
             if (sprawl) {
                 hip = root;
             }
+            // ...and wherever that is, a hinge that sitting or lying down would open is moved to where the leg
+            // MEETS what it hangs from (RigJoint): a leg hinged at its foot swung its top out of the body.
+            hip = closed(p.name(), hip, rest.get(p.name()), anchor(p, byName, rest, bodyName), LEG_SWING_DEGREES,
+                    moved);
             float length = Math.max(1f, hip[1] - ground);
             legs.add(new Leg(p.name(), false, hip, length, sprawl,
                     foot != null ? foot : new float[]{hip[0], ground, hip[2]}));
@@ -434,12 +439,18 @@ public final class RigAnatomy {
                 az = Math.max(Math.max(in[2], bodyBox[2]), Math.min(az, Math.min(in[5], bodyBox[5])));
             }
             float[] attach = {innerX, ay, az};
+            // Both turn the whole side about one point: kept where the innermost panel meets what it hangs from.
+            float[][] inner = rest.get(mine.get(0).name());
+            float[][] innerAnchor = anchor(mine.get(0), byName, rest, bodyName);
+            float[] hinge = closed(mine.get(0).name(), new float[]{innerX, hy, hz}, inner, innerAnchor,
+                    WING_SWING_DEGREES, moved);
+            attach = closed(mine.get(0).name() + "#attach", attach, inner, innerAnchor, LAY_FLAT_PROBE_DEGREES,
+                    moved);
             // Which way it lies: the bigger part of the panel trails back. Hung from its top (a kit's wing),
             // that is what is below the attachment; a membrane standing up over the back, what is above it.
             int lay = in[4] - ay > ay - in[1] ? 1 : -1;
             for (int i = 0; i < mine.size(); i++) {
-                wings.add(new Wing(mine.get(i).name(), side, new float[]{innerX, hy, hz}, i,
-                        hanging, upright, attach, lay));
+                wings.add(new Wing(mine.get(i).name(), side, hinge, i, hanging, upright, attach, lay));
             }
         }
 
@@ -465,8 +476,19 @@ public final class RigAnatomy {
             }
             // The end nearest the body: the front face when the tail runs backwards.
             float jz = front < 0 ? b[2] : b[5];
-            tails.add(new Tail(tailParts.get(i).name(),
-                    new float[]{(b[0] + b[3]) / 2f, (b[1] + b[4]) / 2f, jz}, i));
+            float[] joint = {(b[0] + b[3]) / 2f, (b[1] + b[4]) / 2f, jz};
+            // A tilted tail's bounding box is not the tail: the front of the box can be in the air over the body.
+            // Kept where the segment meets its parent, else the segment before it, else the body.
+            CreatureSculpt.Part seg = tailParts.get(i);
+            float[][] on = anchor(seg, byName, rest, bodyName);
+            if (on == null && i > 0) {
+                float[][] before = rest.get(tailParts.get(i - 1).name());
+                if (RigJoint.distance(rest.get(seg.name()), before) <= RigJoint.TOUCH) {
+                    on = before;
+                }
+            }
+            joint = closed(seg.name(), joint, rest.get(seg.name()), on, TAIL_SWING_DEGREES, moved);
+            tails.add(new Tail(seg.name(), joint, i));
         }
 
         // ---- fins
@@ -568,9 +590,140 @@ public final class RigAnatomy {
         }
 
         float bodyBottom = bodyBox == null ? ground : bodyBox[1];
-        return new RigAnatomy(parts, front, ground, top, bodyBottom, bodyName, headName,
+        RigAnatomy out = new RigAnatomy(parts, front, ground, top, bodyBottom, bodyName, headName,
                 List.copyOf(legs), List.copyOf(wings), List.copyOf(tails), List.copyOf(fins),
                 List.copyOf(tentacles), List.copyOf(eyes));
+        out.closedJoints = Map.copyOf(moved);
+        return out;
+    }
+
+    // ===================== joints that stay closed =====================
+
+    /**
+     * How far each kind of limb is probed, about each of X, Y and Z (degrees), before its hinge is moved
+     * ({@link RigJoint#keepClosed}): every axis, because a limb's box can still graze its parent somewhere while its
+     * root lifts off, and the rig turns most limbs about more than one axis (a leg pitches and lifts sideways, an
+     * upright wing is laid flat and then beats, a tail sweeps and lifts). The largest turn of each: a leg the lie's
+     * 90, a wing its beat ({@code FLAP_LIFT + FLAP_DEGREES}) and an upright one its laying flat, a tail its curl, a
+     * head its nod with the idle's sway. An arm is swung about X only, by the clips ({@link #ARM_PROBE_DEGREES}).
+     */
+    static final float[] LEG_SWING_DEGREES = all(90f);
+    static final float[] WING_SWING_DEGREES = all(RigLocomotion.FLAP_LIFT + RigLocomotion.FLAP_DEGREES);
+    static final float[] LAY_FLAT_PROBE_DEGREES = all(RigLocomotion.LAY_FLAT_DEGREES);
+    static final float[] TAIL_SWING_DEGREES = all(60f);
+    static final float[] HEAD_SWING_DEGREES = all(20f);
+
+    private static float[] all(float degrees) {
+        return new float[]{degrees, degrees, degrees};
+    }
+
+    /** Hinges this anatomy moved into the joint (bone, or {@code bone#attach}, to the new point), for the logs. */
+    private Map<String, float[]> closedJoints = Map.of();
+
+    /**
+     * The hinges {@link RigJoint#keepClosed} moved because turning about where the rig first put them opened the
+     * joint: bone (a wing's attachment as {@code bone#attach}, a head's neck as {@code bone#neck}) to the new point.
+     */
+    public Map<String, float[]> closedJoints() {
+        Map<String, float[]> out = new LinkedHashMap<>(closedJoints);
+        float[] n = neck();
+        if (n != null && head != null) {
+            out.put(head + "#neck", n);
+        }
+        return out;
+    }
+
+    /** {@code hinge}, or the point of the joint it is moved to (recorded in {@code moved}). */
+    private static float[] closed(String key, float[] hinge, float[][] limb, float[][] anchor, float[] degrees,
+                                  Map<String, float[]> moved) {
+        float[] h = RigJoint.keepClosed(hinge, limb, anchor, degrees);
+        if (h != hinge) {
+            moved.put(key, h);
+        }
+        return h;
+    }
+
+    /**
+     * What a limb hangs from, at rest: its parent when they touch, else the body when it touches that; null when
+     * it touches neither (a limb on nothing has no joint to keep).
+     */
+    static float[][] anchor(CreatureSculpt.Part p, Map<String, CreatureSculpt.Part> byName,
+                            Map<String, float[][]> rest, String bodyName) {
+        float[][] own = rest.get(p.name());
+        if (own == null) {
+            return null;
+        }
+        CreatureSculpt.Part up = p.parent() == null ? null : byName.get(p.parent());
+        if (up != null && up != p) {
+            float[][] c = rest.get(up.name());
+            if (c != null && RigJoint.distance(own, c) <= RigJoint.TOUCH) {
+                return c;
+            }
+        }
+        if (bodyName != null && !bodyName.equals(p.name())) {
+            float[][] c = rest.get(bodyName);
+            if (c != null && RigJoint.distance(own, c) <= RigJoint.TOUCH) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    private volatile float[] neck;
+    private volatile boolean neckDone;
+
+    /**
+     * <b>The point the head nods about</b>, in rig space, when its own pivot would open the neck: null to nod about
+     * the head bone's own pivot as before. The pivot a sculpt gave its head can be in front of the neck or above it;
+     * a sleeper's nod about it lifted the back of the head 1.7 px off its chest.
+     */
+    public float[] neck() {
+        if (!neckDone) {
+            neck = computeNeck();
+            neckDone = true;
+        }
+        return neck;
+    }
+
+    private float[] computeNeck() {
+        if (head == null) {
+            return null;
+        }
+        Map<String, CreatureSculpt.Part> byName = new HashMap<>();
+        for (CreatureSculpt.Part p : parts) {
+            byName.putIfAbsent(p.name(), p);
+        }
+        CreatureSculpt.Part h = byName.get(head);
+        Map<String, float[][]> rest = RigLocomotion.corners(parts, Map.of(), null);
+        float[][] anchor = anchor(h, byName, rest, body);
+        if (h == null || anchor == null) {
+            return null;
+        }
+        RigPose.Chain chain = RigPose.compose(parts, Map.of()).chains().get(head);
+        float[] pivot = worldPivot(h, chain);
+        float[] n = RigJoint.keepClosed(pivot, rest.get(head), anchor, HEAD_SWING_DEGREES);
+        if (n == pivot) {
+            return null;
+        }
+        // the nod is the head bone's own turn, so its hinge is in the frame the bone hangs in
+        org.joml.Vector3f v = new org.joml.Vector3f(n[0], n[1], n[2]);
+        if (chain != null) {
+            v.sub(chain.translation()[0], chain.translation()[1], chain.translation()[2])
+                    .rotate(new org.joml.Quaternionf(chain.rotationXyzw()[0], chain.rotationXyzw()[1],
+                            chain.rotationXyzw()[2], chain.rotationXyzw()[3]).conjugate());
+        }
+        return new float[]{v.x, v.y, v.z};
+    }
+
+    /** The part's pivot carried by every ancestor's rest pose into rig space. */
+    private static float[] worldPivot(CreatureSculpt.Part p, RigPose.Chain chain) {
+        org.joml.Vector3f v = new org.joml.Vector3f(p.pivot()[0], p.pivot()[1], p.pivot()[2]);
+        if (chain != null) {
+            v.rotate(new org.joml.Quaternionf(chain.rotationXyzw()[0], chain.rotationXyzw()[1],
+                    chain.rotationXyzw()[2], chain.rotationXyzw()[3]))
+                    .add(chain.translation()[0], chain.translation()[1], chain.translation()[2]);
+        }
+        return new float[]{v.x, v.y, v.z};
     }
 
     /** How far (units) an eye may sit from the head's box and still be one that closes into it. */
@@ -647,10 +800,13 @@ public final class RigAnatomy {
             float[] own = bounds(c);
             float[] anchor = null;
             CreatureSculpt.Part up = p.parent() == null ? null : byName.get(p.parent());
+            float[][] anchorCorners = null;
             if (up != null && rest.get(up.name()) != null && gap(own, bounds(rest.get(up.name()))) <= 1f) {
                 anchor = bounds(rest.get(up.name()));
+                anchorCorners = rest.get(up.name());
             } else if (bodyBox != null && !p.name().equals(body)) {
                 anchor = bodyBox;
+                anchorCorners = rest.get(body);
             }
             if (anchor == null) {
                 continue;
@@ -696,8 +852,11 @@ public final class RigAnatomy {
                 len2 += d * d;
                 along += d * (pivot.get(k) - joint[k]);
             }
+            float[] authored = {pivot.x, pivot.y, pivot.z};
             if (len2 < 1e-6f || along / len2 <= 1f / 3f) {
-                continue;   // the authored pivot is the shoulder already
+                // the authored pivot is the shoulder already -- if it is in the joint (RigJoint)
+                shoulderInJoint(out, p.name(), authored, authored, c, anchorCorners, q, t);
+                continue;
             }
             // ...and it is the joint only if turning about it takes the joint end off what the arm hangs from.
             // Many arms are pivoted inside their box and swing fine (a t-rex's short arms): those are left alone.
@@ -723,14 +882,26 @@ public final class RigAnatomy {
                     break;
                 }
             }
-            if (!opens) {
-                continue;
-            }
-            org.joml.Vector3f h = new org.joml.Vector3f(joint[0], joint[1], joint[2]).sub(t)
-                    .rotate(new org.joml.Quaternionf(q).conjugate());
-            out.put(p.name(), new float[]{h.x, h.y, h.z});
+            shoulderInJoint(out, p.name(), opens ? joint.clone() : authored, authored, c, anchorCorners, q, t);
         }
         return out;
+    }
+
+    /**
+     * Record {@code hinge} (rig space) as the bone's shoulder, moved into where the arm meets what it hangs from if
+     * turning about it through the clips' range opens that joint ({@link RigJoint#keepClosed}); nothing when the
+     * result is the authored pivot, so the arm turns about it as the clip says.
+     */
+    private static void shoulderInJoint(Map<String, float[]> out, String bone, float[] hinge, float[] authored,
+                                        float[][] arm, float[][] anchor, org.joml.Quaternionf q,
+                                        org.joml.Vector3f t) {
+        float[] h = RigJoint.keepClosed(hinge, arm, anchor, new float[]{ARM_PROBE_DEGREES[ARM_PROBE_DEGREES.length - 1], 0f, 0f});
+        if (h == authored) {
+            return;
+        }
+        org.joml.Vector3f v = new org.joml.Vector3f(h[0], h[1], h[2]).sub(t)
+                .rotate(new org.joml.Quaternionf(q).conjugate());
+        out.put(bone, new float[]{v.x, v.y, v.z});
     }
 
     /** Is this a limb by name (and not a finger, a claw or an "armour" plate)? */

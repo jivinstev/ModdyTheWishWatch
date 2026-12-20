@@ -809,8 +809,9 @@ public final class RigLocomotion {
         if (a.head() == null) {
             return;
         }
-        // The head's own pivot is its neck, so a nod is the bone's own rotation.
-        Move m = move(moves, a.head(), null);
+        // The head's own pivot is its neck, so a nod is the bone's own rotation -- unless that pivot is off the
+        // neck, when it nods about where the head meets what it sits on (RigAnatomy.neck).
+        Move m = move(moves, a.head(), a.neck());
         m.rot[0] += pitch(a, -degrees);
     }
 

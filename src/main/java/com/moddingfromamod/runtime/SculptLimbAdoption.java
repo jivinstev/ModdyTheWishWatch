@@ -87,8 +87,16 @@ public final class SculptLimbAdoption {
         return SWUNG.contains(p.name()) || isLimbName(p.name());
     }
 
-    /** The creature with each riding part hung from its limb; the SAME list when nothing moved. */
+    /**
+     * The creature with each riding part hung from its limb ({@link #adoptions}: what rides under a limb's end, and
+     * what is worn on it, {@link SculptRiders}), then every moving limb's root reaching into what it hangs from
+     * ({@link SculptJoints}); the SAME list when nothing changed.
+     */
     public static List<CreatureSculpt.Part> adopt(List<CreatureSculpt.Part> parts) {
+        return SculptJoints.close(hung(parts));
+    }
+
+    private static List<CreatureSculpt.Part> hung(List<CreatureSculpt.Part> parts) {
         Map<String, String> moves = adoptions(parts);
         if (moves.isEmpty()) {
             return parts;
@@ -165,6 +173,7 @@ public final class SculptLimbAdoption {
         // A part that something else rests on and stays behind with (a snail's sole under its shell and
         // tail) is the trunk's, not the limb's: moving it would leave what it carries in the air. Dropping
         // one may strand what rode it, so to a fixed point again.
+        Set<String> kept = new LinkedHashSet<>();   // what the trunk keeps: never a rider either
         boolean dropped = true;
         while (dropped) {
             dropped = false;
@@ -175,6 +184,7 @@ public final class SculptLimbAdoption {
                 CreatureSculpt.Part on = SculptBase.restsOn(q, parts);
                 if (on != null && out.containsKey(on.name())) {
                     out.remove(on.name());
+                    kept.add(on.name());
                     dropped = true;
                 }
             }
@@ -186,6 +196,12 @@ public final class SculptLimbAdoption {
                 }
             }
         }
+        // Then what is worn ON a moving limb, part way along it: a band, a stud, a smile on a snout.
+        Map<String, String> before = new LinkedHashMap<>(out);
+        for (String k : kept) {
+            before.put(k, null);
+        }
+        out.putAll(SculptRiders.riders(parts, before));
         return out;
     }
 
@@ -278,6 +294,32 @@ public final class SculptLimbAdoption {
                 new float[]{p.from()[0] + d[0], p.from()[1] + d[1], p.from()[2] + d[2]},
                 new float[]{p.to()[0] + d[0], p.to()[1] + d[1], p.to()[2] + d[2]},
                 p.colour(), rot, p.inflate(), p.pattern(), p.patternColour());
+    }
+
+    /**
+     * Every part's eight corners at rest, in the rig's mirrored model space (x turned round, the raw angles, as
+     * {@code RigLocomotion.corners} draws an unposed creature before it is centred). Corner {@code i} takes
+     * {@code to} on axis {@code k} when bit {@code k} is set ({@link SculptBoxes}).
+     */
+    static Map<String, float[][]> restCorners(List<CreatureSculpt.Part> parts) {
+        Map<String, CreatureSculpt.Part> byName = byName(parts);
+        Map<String, Rest> memo = new HashMap<>();
+        Map<String, float[][]> out = new LinkedHashMap<>();
+        for (CreatureSculpt.Part p : parts) {
+            if (out.containsKey(p.name())) {
+                continue;
+            }
+            Rest w = world(p, byName, memo, new LinkedHashSet<>());
+            float[][] cs = new float[8][];
+            for (int i = 0; i < 8; i++) {
+                Vector3f v = new Vector3f(-((i & 1) == 0 ? p.from()[0] : p.to()[0]),
+                        (i & 2) == 0 ? p.from()[1] : p.to()[1], (i & 4) == 0 ? p.from()[2] : p.to()[2]);
+                Vector3f r = w.apply(v);
+                cs[i] = new float[]{r.x, r.y, r.z};
+            }
+            out.put(p.name(), cs);
+        }
+        return out;
     }
 
     /** The part's rest transform from model space, every ancestor included (identity for null). */
