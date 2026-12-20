@@ -69,6 +69,34 @@ public final class WorkerPrompt {
      * <p>It names no Create machine and no train: those tools and their paragraphs were
      * removed with the Create mod, leaving exactly the brief a no-Create server was already given.
      */
+    /**
+     * Under {@code tooldesc=short|shorter}, how the making tools' manuals arrive (ToolDescriptions);
+     * under full, nothing, so the full prompt is byte for byte what it was ({@code ShortToolDescriptionsTest}).
+     */
+    static String manualsLine() {
+        if (com.moddingfromamod.agent.ToolDescriptions.variant()
+                == com.moddingfromamod.agent.ToolDescriptions.Variant.FULL) {
+            return "";
+        }
+        return " MANUALS: the MAKING tools (" + String.join(", ",
+                com.moddingfromamod.agent.ToolDescriptions.SUMMARIES.keySet())
+                + ") are listed as a SUMMARY. Their full manuals — every rule, every ready-made"
+                + " option and every argument, which the rest of this brief refers to as their"
+                + " descriptions — come back with plan_wish's reply: name in plan_wish's `tools`"
+                + " every making tool you expect to use. One you did not name returns its manual"
+                + " on its first call instead of running, and costs you a turn."
+                // A summary must not read as a smaller menu. Measured on real wishes: with the manuals out of
+                // sight at the moment of choosing, the agent answered more of them with something the game
+                // already has (a vanilla mob made bigger, plain items handed over, a one-off command) where the
+                // full descriptions led it to make the thing he named.
+                + " MAKE WHAT HE NAMED: a summary is short, not a smaller menu. When he names something the"
+                + " game does not have (his own creature, his own item, a power, a gadget), MAKE it with the"
+                + " making tool for that kind of thing. Never answer it with a stand-in the game already has"
+                + " (a vanilla mob or item made bigger, renamed or simply handed over), a one-off command or a"
+                + " watch button: those are right only when he named that game thing itself. If no ready-made"
+                + " option fits, author_datapack can make it.";
+    }
+
     public static String text() {
         return String.join(" ",
                 "You grant a child's wishes in Minecraft. Work in a LOOP and never stop.",
@@ -102,7 +130,8 @@ public final class WorkerPrompt {
                 // D16: McpProtocol enforces it (PlanFirst); this line may be generated later.
                 "     plan_wish is REQUIRED: every tool that makes or changes something is REFUSED",
                 "     until this wish has a plan, so plan first even for a one-step wish. (take_me_to",
-                "     only moves him and needs no plan.)",
+                // tooldesc=short|shorter adds the manuals line; "" in full, so the full prompt is unchanged.
+                "     only moves him and needs no plan.)" + manualsLine(),
                 // an orient-first turn cost ~12 s before the child saw any plan.
                 "     plan_wish CARRIES ITS LOOKUPS: put his own odd words in its `find` and the reply",
                 "     has the search (no find_content); a creature plan's reply lists his creatures",

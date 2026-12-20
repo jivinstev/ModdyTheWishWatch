@@ -392,15 +392,20 @@ public final class McpProtocol {
                 java.util.List<String> names = new java.util.ArrayList<>();
                 int descChars = 0;
                 int schemaChars = 0;
+                // tooldesc=short|shorter serves a making tool's summary and slimmed schema; its full
+                // text comes as its manual (ToolDescriptions). FULL, the default, is byte for byte.
+                ToolDescriptions.Variant variant = ToolDescriptions.variant();
                 for (McpTool tool : tools.all()) {
                     JsonObject t = new JsonObject();
+                    String desc = ToolDescriptions.served(tool, variant);
+                    JsonObject schema = ToolDescriptions.servedSchema(tool, variant);
                     t.addProperty("name", tool.name());
-                    t.addProperty("description", tool.description());
-                    t.add("inputSchema", tool.inputSchema());
+                    t.addProperty("description", desc);
+                    t.add("inputSchema", schema);
                     list.add(t);
                     names.add(tool.name());
-                    descChars += tool.description() == null ? 0 : tool.description().length();
-                    schemaChars += tool.inputSchema() == null ? 0 : tool.inputSchema().toString().length();
+                    descChars += desc == null ? 0 : desc.length();
+                    schemaChars += schema == null ? 0 : schema.toString().length();
                 }
                 // what this worker was offered, once per tools/list.
                 ActionLog.toolsOffered(sessionId, names, descChars, schemaChars);
@@ -440,7 +445,46 @@ public final class McpProtocol {
      * one call that does what another tool does, {@link FoldedCalls}) comes back through here as its own call, so
      * it meets exactly the gates and hooks the agent's own call of that tool would.
      */
+    /**
+     * A tool call as the worker receives it: {@link #callToolRaw}, under the reply cap ({@link ReplyCap}) — a
+     * reply too long for one message is cut and continued by name, and a world-changing call waits for the rest.
+     */
     private ToolResult callTool(String name, JsonObject args, String sessionId) {
+        if (!ReplyCap.on()) {
+            return callToolRaw(name, args, sessionId);
+        }
+        var run = marshal.runForWorker(sessionId);
+        String key = run == null ? "session:" + sessionId : run.wishId().toString();
+        String rest = ReplyCap.take(key);
+        if (run != null) {   // a rest held before the worker had this wish (a long await_wish brief)
+            String early = ReplyCap.take("session:" + sessionId);
+            rest = early == null ? rest : rest == null ? early : early + "\n\n" + rest;
+        }
+        if (rest != null && !ReplyCap.readOnly(name)) {
+            // the rest, and any part of this tool's manual the call will need, packed into as few replies as
+            // they fit: whatever does not fit is held again and comes with the next call, which is refused too
+            String text = ReplyCap.REST_REFUSAL.replace("{tool}", name) + "\n\n" + rest;
+            McpTool tool = tools.byName(name);
+            if (run != null && tool != null) {
+                String manual = ToolDescriptions.manualFirst(run.wishId().toString(), tool, args, Integer.MAX_VALUE);
+                if (manual != null) {
+                    text += "\n\n" + manual;
+                }
+            }
+            ToolResult out = ReplyCap.cap(key, ToolResult.error(text));
+            ActionLog.toolCall(name, args, out, 0, run == null ? "" : run.shortId());
+            return out;
+        }
+        ToolResult out = callToolRaw(name, args, sessionId);
+        if (rest != null) {
+            out = ReplyCap.withRest(rest, out);
+        }
+        var after = marshal.runForWorker(sessionId);
+        key = after == null ? "session:" + sessionId : after.wishId().toString();
+        return ReplyCap.cap(key, out);
+    }
+
+    private ToolResult callToolRaw(String name, JsonObject args, String sessionId) {
         // READY MEANS "ASKING FOR WORK", not "connected".
         //
         // The first version of this recorded readiness on any post-initialize message and
@@ -661,6 +705,18 @@ public final class McpProtocol {
             // in the one dispatch, so nothing a Magician does can place it. A Builder make decides its own.
             if ("plan_wish".equals(name) && !runNow.builderMade() && runNow.landing() == null) {
                 decideLanding(runNow, args, wishId);
+            }
+            // MANUAL FIRST: under tooldesc=short a making tool is served as a summary, and its first
+            // call in a wish whose plan did not hand over its manual is refused ONCE with the manual,
+            // so it never acts on the summary alone (ToolDescriptions).
+            // under the reply cap every part goes in one refusal, and the cap holds what does not fit for the next
+            // call (which is refused again until it has all been read): the fewest replies the parts fit in
+            String manual = ToolDescriptions.manualFirst(runNow.wishId().toString(), tool, args,
+                    ReplyCap.on() ? Integer.MAX_VALUE : ToolDescriptions.REPLY_CAP_BYTES);
+            if (manual != null) {
+                out = ToolResult.error(manual);
+                ActionLog.toolCall(name, args, out, 0, wishId);
+                return out;
             }
             String keptNo = KeptWish.refusal(name, args, runNow.landing());
             if (keptNo != null) {
@@ -931,6 +987,10 @@ public final class McpProtocol {
         }
         // Only a plan that went THROUGH counts — a diverted or refused plan_wish is
         // an error result, and it leaves the wish unplanned.
+        if (running != null && !out.isError() && "finish_wish".equals(name)) {
+            ToolDescriptions.forget(running.wishId().toString());
+            ReplyCap.forget(running.wishId().toString());
+        }
         if (running != null && !out.isError() && ("finish_building".equals(name) || "finish_wish".equals(name))) {
             // A wish whose thing never passed a making tool still gets its moment,
             // and a creature gets its summoning circle once it really stands there. On
@@ -1060,11 +1120,35 @@ public final class McpProtocol {
             out = new ToolResult(releaseNote + "\n\n" + out.text(), false, out.imageBase64(),
                     out.imageMime());
         }
+        // tooldesc=short: plan_wish's reply carries the manuals of the tools this wish will use
+        // (its kind's, and those it names in `tools`), once per wish.
+        if ("plan_wish".equals(name) && running != null && !out.isError()) {
+            String manuals = ToolDescriptions.forPlan(running.wishId().toString(),
+                    args.has("kind") && args.get("kind").isJsonPrimitive() ? args.get("kind").getAsString() : null,
+                    com.moddingfromamod.agent.tools.PlanWishTool.namedTools(args), tools,
+                    // under the reply cap a manual that does not fit beside the plan is continued, not deferred: the
+                    // cut note sends the worker to a look-only call for it, so it reads the manual BEFORE its first
+                    // making call (deferred, the first call was written from the summary, refused, and re-sent much
+                    // the same once the manual came; measured on item wishes, 2026-12-19)
+                    ReplyCap.on() ? Integer.MAX_VALUE
+                            : ToolDescriptions.REPLY_CAP_BYTES - ToolDescriptions.bytes(out.text()) - 600);
+            if (!manuals.isEmpty()) {
+                out = new ToolResult(out.text() + manuals, false, out.imageBase64(), out.imageMime());
+            }
+        }
         // and on a briefed wish, nothing the worker reads names the character (a lookup's
         // verdict, a colour check, a list of creatures): the name goes back to {{NAME}}.
         if (running != null && com.moddingfromamod.reference.WishBriefs.veiled(running.wishId())) {
             out = new ToolResult(com.moddingfromamod.reference.WishBriefs.veil(running.wishId(), out.text()),
                     out.isError(), out.imageBase64(), out.imageMime());
+        }
+        // tooldesc=short: the parts of a manual this call used (an effect, a property), once its core has been read,
+        // come with its answer instead of refusing it first (ToolDescriptions.partsAfterCall)
+        if (runNow != null && tool != null) {
+            String parts = ToolDescriptions.partsAfterCall(runNow.wishId().toString(), tool, args, !out.isError());
+            if (!parts.isEmpty()) {
+                out = new ToolResult(out.text() + "\n\n" + parts, out.isError(), out.imageBase64(), out.imageMime());
+            }
         }
         // One hook here covers every tool, now and in future — the trail we mine to work
         // out what the child keeps asking for that the mod can't do well yet.
@@ -1091,7 +1175,7 @@ public final class McpProtocol {
         // A FOLDED CALL rides this one (finish_building's `template` is an add_template): it runs now, after this
         // call stood, as its own call through every gate and hook, and its answer is added to this one's.
         for (FoldedCalls.Fold fold : FoldedCalls.of(name, args, out.isError())) {
-            ToolResult folded = callTool(fold.tool(), fold.args(), sessionId);
+            ToolResult folded = callToolRaw(fold.tool(), fold.args(), sessionId);
             out = new ToolResult(out.text() + FoldedCalls.reply(fold, folded), out.isError(),
                     out.imageBase64(), out.imageMime());
         }

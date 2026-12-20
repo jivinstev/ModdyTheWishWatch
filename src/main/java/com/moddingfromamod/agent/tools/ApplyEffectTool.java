@@ -40,7 +40,7 @@ import com.moddingfromamod.entity.WishMobTags;
  * <p>Reports the timings it can see — render and compile — so the before/after comparison this was
  * built for is measurable from the action log rather than from a stopwatch.
  */
-public final class ApplyEffectTool implements McpTool {
+public final class ApplyEffectTool implements McpTool, com.moddingfromamod.agent.ToolDescriptions.Sectioned {
 
     @Override
     public String name() {
@@ -84,6 +84,49 @@ public final class ApplyEffectTool implements McpTool {
             sb.append("\n  (the catalogue could not be read: ").append(ex).append(')');
         }
         return sb.toString();
+    }
+
+    // ── the manual in parts (tooldesc=short|shorter): every effect one line, and an effect's whole
+    // entry (when it fires, what it lands on, its parameters) the first time a call names it. Verbatim.
+
+    @Override
+    public String manualCore() {
+        String d = description();
+        try {
+            for (EffectCatalogue.Effect e : EffectCatalogue.load().all()) {
+                d = d.replace("\n  • " + com.moddingfromamod.readymade.ReadyMadeSources.effectDetail(e),
+                        "\n  • " + e.id() + " — " + com.moddingfromamod.readymade.ReadyMade.oneLine(e.summary()));
+            }
+        } catch (RuntimeException ex) {
+            // the description already says the catalogue could not be read
+        }
+        StringBuilder sb = new StringBuilder(d).append("\n  When it fires, what it lands on and its parameters "
+                + "come the first time a call names the effect.\n\nITS ARGUMENTS:");
+        for (var e : com.moddingfromamod.agent.ToolDescriptions.argumentDocs(inputSchema()).entrySet()) {
+            sb.append("\n  • ").append(e.getKey()).append(": ").append(e.getValue());
+        }
+        return sb.toString();
+    }
+
+    @Override
+    public java.util.Map<String, String> manualSections() {
+        java.util.Map<String, String> out = new java.util.LinkedHashMap<>();
+        try {
+            for (EffectCatalogue.Effect e : EffectCatalogue.load().all()) {
+                out.put("effect " + e.id(), "  • " + com.moddingfromamod.readymade.ReadyMadeSources.effectDetail(e));
+            }
+        } catch (RuntimeException ex) {
+            // nothing to section
+        }
+        return out;
+    }
+
+    @Override
+    public java.util.List<String> manualSectionsFor(JsonObject args) {
+        if (args != null && args.has("effect") && args.get("effect").isJsonPrimitive()) {
+            return java.util.List.of("effect " + args.get("effect").getAsString().strip().toLowerCase(java.util.Locale.ROOT));
+        }
+        return java.util.List.of();
     }
 
     @Override
