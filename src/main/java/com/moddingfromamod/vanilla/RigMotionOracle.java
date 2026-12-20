@@ -23,15 +23,21 @@ import com.moddingfromamod.runtime.SculptBoxes;
  * has), sitting, lying, asleep, and a jump (leaving the ground, at the top, landing). The clips are the creature's
  * own ({@link AnimationState}), as the rig plays them.
  *
- * <p>A JOINT is two parts that touch at rest (within {@link RigJoint#TOUCH}) where one hangs from the other: a part
- * and its parent, and a part and what it rests on (the biggest box at least its size it touches, the carrier the
- * sculpt checks use). Two parts that merely touch, a wing tip on a hind leg, are no joint; nor are the two sides of
- * a pair (left and right wings that meet over the back, two legs side by side), which move apart by design; nor what a
- * part rests on when the part hangs from a moving limb (a hand its arm swings off the body), nor an eye's (an eye
- * sinks into its head when it shuts). A joint
- * OPENS when, in some frame, the two boxes are more than {@link RigJoint#TOUCH} apart and half a unit further than
- * at rest. That covers both faults it was written for: a limb whose joint opens as it swings, and a decoration
- * left behind by the limb it sits on.
+ * <p>A JOINT is a part and its own chain, where they touch at rest (within {@link RigJoint#TOUCH}): the part and its
+ * parent (so also the part and its children), and the part and what its root hangs from
+ * ({@link RigAnatomy#hangsFrom}: the box the rig keeps its hinge in). A joint OPENS when, in some frame, the two
+ * boxes are more than {@link RigJoint#TOUCH} apart and half a unit further than at rest: that is a failure. It
+ * covers both faults the oracle was written for: a limb whose joint opens as it swings, and a decoration left
+ * behind by the limb it sits on (hung from that limb, it is that limb's child).
+ *
+ * <p>A part also RESTS on something: the biggest box at least its size it touches, the carrier the sculpt checks
+ * use. When that is not in its chain, the two touch by CHANCE, a wing tip on a hind leg, and parting in motion is
+ * what they do (the wing lifts off the leg): at most a warning. Unless the part HANGS FROM NOTHING: it touches
+ * neither its parent nor anything its root could hang from, so the chance contact is all that holds it, and its
+ * parting is a failure. Never a contact at all: the two sides of a pair (left and right wings that meet over the
+ * back, two legs side by side), which move apart by design; what a part rests on when the part hangs from a moving
+ * limb (a hand its arm swings off the body); another moving limb a moving limb rests against; and an eye's (an eye
+ * sinks into its head when it shuts).
  *
  * <p>Pure: no world, no client. {@code RigMotionOracleTest} holds the starter library and the committed creature
  * fixtures to it.
@@ -41,23 +47,58 @@ public final class RigMotionOracle {
     private RigMotionOracle() {
     }
 
-    /** One opened joint: the two parts, the motion and frame where it is widest, and how far apart they are. */
-    public record Opening(String part, String from, String motion, String frame, float px) {
+    /** What two touching parts are to each other ({@link RigMotionOracle}). */
+    public enum Contact {
+        /** A part and its own chain: opening is a failure. */
+        JOINT,
+        /** A chance contact of a part that touches nothing in its own chain: opening is a failure. */
+        HANGS_FROM_NOTHING,
+        /** Two parts that touch by chance: parting is at most a warning. */
+        CHANCE
+    }
+
+    /**
+     * One opened contact: the two parts, what they are to each other, the motion and frame where it is widest, and
+     * how far apart they are.
+     */
+    public record Opening(String part, String from, Contact contact, String motion, String frame, float px) {
         @Override
         public String toString() {
-            return String.format(Locale.ROOT, "%s opens %.1f px from %s (%s %s)", part, px, from, motion, frame);
+            return switch (contact) {
+                case JOINT -> String.format(Locale.ROOT, "%s opens %.1f px from %s (%s %s)",
+                        part, px, from, motion, frame);
+                case HANGS_FROM_NOTHING -> String.format(Locale.ROOT,
+                        "%s hangs from nothing: comes %.1f px off %s, a chance contact and all that holds it (%s %s)",
+                        part, px, from, motion, frame);
+                case CHANCE -> String.format(Locale.ROOT, "%s parts %.1f px from %s, a chance contact (%s %s)",
+                        part, px, from, motion, frame);
+            };
         }
+
+        /** Is this a failure (a joint that opens, or a part that hangs from nothing coming off)? */
+        public boolean failure() {
+            return contact != Contact.CHANCE;
+        }
+    }
+
+    /** The oracle's verdict: the failures, and the chance contacts that part (warnings). */
+    public record Review(List<Opening> failures, List<Opening> warnings) {
     }
 
     /** A posed frame: its name and the corners of every box. */
     record Frame(String motion, String label, Map<String, float[][]> corners) {
     }
 
-    /** Every joint of the creature that opens in some motion, widest frame each, in part order. */
+    /** Every joint of the creature that opens in some motion, widest frame each, in part order: the failures. */
     public static List<Opening> check(List<CreatureSculpt.Part> drawn, Map<String, BedrockAnimation> clips) {
+        return review(drawn, clips).failures();
+    }
+
+    /** Every contact of the creature that opens in some motion, widest frame each, in part order. */
+    public static Review review(List<CreatureSculpt.Part> drawn, Map<String, BedrockAnimation> clips) {
         List<Opening> out = new ArrayList<>();
         if (drawn == null || drawn.size() < 2) {
-            return out;
+            return new Review(out, List.of());
         }
         List<CreatureSculpt.Part> rig = RigFit.intoRigSpace(drawn);
         RigAnatomy a = RigAnatomy.of(rig);
@@ -72,34 +113,38 @@ public final class RigMotionOracle {
                 }
             }
         }
-        Map<String, String> joints = joints(rig, rest, a, clipBones);
+        Map<String, Contact> joints = joints(rig, rest, a, clipBones);
         Map<String, Float> restGap = new LinkedHashMap<>();
-        for (Map.Entry<String, String> j : joints.entrySet()) {
+        for (Map.Entry<String, Contact> j : joints.entrySet()) {
             String[] pq = j.getKey().split("\u0000");
             restGap.put(j.getKey(), SculptBoxes.distance(rest.get(pq[0]), rest.get(pq[1])));
         }
         Map<String, Opening> worst = new LinkedHashMap<>();
         for (Frame f : frames(rig, a, clips == null ? Map.of() : clips)) {
-            for (Map.Entry<String, String> j : joints.entrySet()) {
+            for (Map.Entry<String, Contact> j : joints.entrySet()) {
                 String[] pq = j.getKey().split("\u0000");
                 float d = SculptBoxes.distance(f.corners().get(pq[0]), f.corners().get(pq[1]));
                 if (d > RigJoint.TOUCH && d - restGap.get(j.getKey()) >= 0.5f) {
                     Opening was = worst.get(j.getKey());
                     if (was == null || d > was.px()) {
-                        worst.put(j.getKey(), new Opening(pq[0], pq[1], f.motion(), f.label(), d));
+                        worst.put(j.getKey(), new Opening(pq[0], pq[1], j.getValue(), f.motion(), f.label(), d));
                     }
                 }
             }
         }
-        out.addAll(worst.values());
-        return out;
+        List<Opening> warnings = new ArrayList<>();
+        for (Opening o : worst.values()) {
+            (o.failure() ? out : warnings).add(o);
+        }
+        return new Review(out, warnings);
     }
 
     /**
-     * The joints at rest, keyed {@code part \0 other}: each part with its parent and with its carrier, where they
-     * touch. Value: why ("parent" or "carrier").
+     * The contacts at rest, keyed {@code part \0 other}: each part with its parent and with what its root hangs
+     * from (joints), and with its carrier (a joint when that is one of those, else a chance contact), where they
+     * touch.
      */
-    static Map<String, String> joints(List<CreatureSculpt.Part> rig, Map<String, float[][]> rest, RigAnatomy a,
+    static Map<String, Contact> joints(List<CreatureSculpt.Part> rig, Map<String, float[][]> rest, RigAnatomy a,
                                       Set<String> clipBones) {
         Map<String, CreatureSculpt.Part> byName = new LinkedHashMap<>();
         for (CreatureSculpt.Part p : rig) {
@@ -113,17 +158,24 @@ public final class RigMotionOracle {
         }
         Set<String> eyes = new LinkedHashSet<>();
         a.eyes().forEach(e -> eyes.add(e.bone()));
-        Map<String, String> out = new LinkedHashMap<>();
+        Map<String, Contact> out = new LinkedHashMap<>();
         for (CreatureSculpt.Part p : byName.values()) {
             if (eyes.contains(p.name())) {
                 continue;   // an eye sinks into its head when it closes: that is the eye shutting, not coming off
             }
             float[][] mine = rest.get(p.name());
-            if (p.parent() != null && byName.containsKey(p.parent()) && !p.parent().equals(p.name())
-                    && !eyes.contains(p.parent())
-                    && SculptBoxes.distance(mine, rest.get(p.parent())) <= RigJoint.TOUCH) {
-                out.put(p.name() + "\u0000" + p.parent(), "parent");
+            boolean onParent = p.parent() != null && byName.containsKey(p.parent()) && !p.parent().equals(p.name())
+                    && SculptBoxes.distance(mine, rest.get(p.parent())) <= RigJoint.TOUCH;
+            if (onParent && !eyes.contains(p.parent())) {
+                out.put(p.name() + "\u0000" + p.parent(), Contact.JOINT);
             }
+            // what its root hangs from, where the rig keeps its hinge: its parent, else the body, else (a tail
+            // segment) the segment before it
+            String root = a.hangsFrom(p.name());
+            if (root != null && !root.equals(p.name()) && byName.containsKey(root) && !eyes.contains(root)) {
+                out.putIfAbsent(p.name() + "\u0000" + root, Contact.JOINT);
+            }
+            boolean hangsFromNothing = !onParent && root == null && !p.name().equals(a.body());
             // what a part RESTS on is a joint unless the part rides a moving limb (it goes where that limb goes,
             // a hand swung off the body by its arm), and never an eye (a brow stays when the eye under it shuts)
             String c = carrier(p, byName, rest);
@@ -133,7 +185,8 @@ public final class RigMotionOracle {
                     && (movers.contains(c) || ridesAMover(c, movers, byName));
             if (c != null && !c.equals(p.parent()) && !rides && !otherLimb && !eyes.contains(c)
                     && !paired(p.name(), c, pairOf, byName)) {
-                out.putIfAbsent(p.name() + "\u0000" + c, "carrier");
+                out.putIfAbsent(p.name() + "\u0000" + c,
+                        hangsFromNothing ? Contact.HANGS_FROM_NOTHING : Contact.CHANCE);
             }
         }
         return out;

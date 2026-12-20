@@ -31,6 +31,15 @@ class RigMotionSculptsTest {
         return RigMotionOracle.check(drawn(json), BedrockAnimation.parseAll(CreatureFiles.animations()));
     }
 
+    static RigMotionOracle.Review review(String json) {
+        return RigMotionOracle.review(drawn(json), BedrockAnimation.parseAll(CreatureFiles.animations()));
+    }
+
+    /** "part~from" of each opening, for comparing without the widths. */
+    static List<String> pairs(List<RigMotionOracle.Opening> os) {
+        return os.stream().map(o -> o.part() + "~" + o.from()).sorted().toList();
+    }
+
     /**
      * Shoes that stick out sideways make the rig read the legs as sprawled and hinge them at the inner face of the
      * whole leg, half way down it: sitting down swung each leg's top 3.7 px out of the body. Hinged where the leg
@@ -122,5 +131,54 @@ class RigMotionSculptsTest {
         RigAnatomy a = RigAnatomy.of(RigFit.intoRigSpace(placed));
         assertEquals(Map.of(), a.closedJoints(), "no hinge needed moving");
         assertEquals(List.of(), openings(fine));
+    }
+
+    // ===================== what is a joint, and what only touches by chance =====================
+
+    /**
+     * An arm hung from the body's side that also rests against the shell on its back: the attack swings it 3.9 px
+     * away from the shell, which is what an arm does. On {@code main} the oracle counted the shell (the biggest
+     * box the arm touches) as a joint and failed it; the arm's own chain (the body it hangs from) never opens, so
+     * that is a chance contact parting: a warning, not a failure.
+     */
+    @Test
+    void anArmThatRestsAgainstAShellSwingsAwayFromItWithAWarningNotAFailure() {
+        String shell = """
+                [{"name":"body","from":[-12,14,-9],"to":[12,33,4],"colour":"green"},
+                 {"name":"shell","from":[-13,15,2],"to":[13,34,10],"colour":"brown"},
+                 {"name":"head","from":[-6,33,-8],"to":[6,43,2],"colour":"green"},
+                 {"name":"legL","from":[3,0,-7],"to":[12,15,4],"colour":"green"},
+                 {"name":"legR","from":[-12,0,-7],"to":[-3,15,4],"colour":"green"},
+                 {"name":"armL","from":[12,20,-7],"to":[19,33,3],"colour":"green"},
+                 {"name":"armR","from":[-19,20,-7],"to":[-12,33,3],"colour":"green"}]""";
+        RigMotionOracle.Review r = review(shell);
+        assertEquals(List.of(), r.failures());
+        assertEquals(List.of("armR~shell"), pairs(r.warnings()), "the arm parts from the shell: " + r.warnings());
+        assertEquals(RigMotionOracle.Contact.CHANCE, r.warnings().get(0).contact());
+        assertTrue(r.warnings().get(0).px() > 3f, r.warnings().toString());
+    }
+
+    /**
+     * The guard: a wing hung from the body that does not touch it, its root resting only on the folded hind leg
+     * beside it. Its own chain never touches it, so the leg is all that holds it, and the beat lifts it 1.6 px off:
+     * it hangs from nothing, a failure (as it was on {@code main}, where the leg was its joint).
+     */
+    @Test
+    void aWingWhoseRootRestsOnlyOnALegHangsFromNothingAndFails() {
+        String hung = """
+                [{"name":"body","from":[-5,8,-8],"to":[5,16,8],"colour":"purple"},
+                 {"name":"head","from":[-3,12,-13],"to":[3,18,-8],"colour":"purple"},
+                 {"name":"legFL","from":[1,0,-6],"to":[4,8,-3],"colour":"purple"},
+                 {"name":"legFR","from":[-4,0,-6],"to":[-1,8,-3],"colour":"purple"},
+                 {"name":"hindLegL","from":[5,3,1],"to":[10,14,8],"colour":"purple"},
+                 {"name":"hindLegR","from":[-10,3,1],"to":[-5,14,8],"colour":"purple"},
+                 {"name":"wingL","from":[7,14,2],"to":[18,15,6],"colour":"purple"},
+                 {"name":"wingR","from":[-18,14,2],"to":[-7,15,6],"colour":"purple"}]""";
+        List<RigMotionOracle.Opening> f = openings(hung);
+        assertEquals(List.of("wingL~hindLegL", "wingR~hindLegR"), pairs(f), f.toString());
+        for (RigMotionOracle.Opening o : f) {
+            assertEquals(RigMotionOracle.Contact.HANGS_FROM_NOTHING, o.contact(), o.toString());
+            assertTrue(o.px() > 1f, o.toString());
+        }
     }
 }
