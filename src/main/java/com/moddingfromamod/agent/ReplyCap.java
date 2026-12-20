@@ -14,8 +14,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * the worker's next call. A next call that only looks ({@link #readOnly}) gets the rest above its own answer; any other
  * call is refused, having done nothing, with the rest — so no tool acts before the whole of the last reply was read.
  *
- * <p>On under {@code tooldesc=short|shorter}; {@code replycap=on|off} overrides ({@code -Dmoddingfromamod.replycap},
- * {@code MODDINGFROMAMOD_REPLYCAP}). Under {@code full}, the default, it is off and every reply is byte for byte today's.
+ * <p>On under {@code tooldesc=short} (the default) and {@code shorter}; {@code replycap=on|off} overrides
+ * ({@code -Dmoddingfromamod.replycap}, {@code MODDINGFROMAMOD_REPLYCAP}). Under {@code tooldesc=full}, the A/B arm, it is
+ * off and every reply is byte for byte the tool's own.
  */
 public final class ReplyCap {
 
@@ -104,7 +105,8 @@ public final class ReplyCap {
         if (r == null || r.text() == null || bytes(r.text()) <= CAP_BYTES) {
             return r;
         }
-        String[] hr = split(r.text(), CAP_BYTES, 400);
+        // room for the cut note as it is sent: its words and the two numbers put into it
+        String[] hr = split(r.text(), CAP_BYTES, bytes(CUT_NOTE) + 40);
         PENDING.merge(key, hr[1], (old, add) -> old + "\n\n" + add);
         String note = CUT_NOTE.replace("{total}", String.valueOf(r.text().length()))
                 .replace("{rest}", String.valueOf(hr[1].length()));

@@ -56,8 +56,17 @@ public class FewerTurnsGameTest {
 
     // ── the rig: a real protocol over a session bound to a real wish of a mock player ──────────────────────────
 
-    private record Rig(McpProtocol protocol, String session, Wish wish, WishRun run, ServerPlayer child,
-                       List<String> ran) {
+    private record Rig(McpProtocol protocol, ToolRegistry tools, String session, Wish wish, WishRun run,
+                       ServerPlayer child, List<String> ran) {
+        /**
+         * As plan_wish leaves a wish: planned (making calls run only after a plan), and, under the default tool text
+         * (tooldesc=short), its plan has handed over the manuals of the tools it will use.
+         */
+        void planned() {
+            run.markPlanned();
+            ToolDescriptions.forPlan(wish.id().toString(), run.plannedKind(), List.of("build_structure"), tools);
+        }
+
         JsonObject call(String tool, String args) {
             var reply = protocol.handlePost(headers(session),
                     "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\""
@@ -168,8 +177,9 @@ public class FewerTurnsGameTest {
             BuildGate.settle(wish.id());
             WishProgress.clearWishBar(wish.id());
             CameraNeed.shared().close(wish.id());
+            ToolDescriptions.forget(wish.id().toString());
         });
-        return new Rig(protocol, session, wish, run, child, ran);
+        return new Rig(protocol, tools, session, wish, run, child, ran);
     }
 
     private static String template(String id) {
@@ -220,7 +230,7 @@ public class FewerTurnsGameTest {
     public static void aMakingCallsStepMovesTheBarAndAWrongOneSaysWhy(GameTestHelper helper) {
         Rig r = rig(helper, "make me a castle with a tower and a moat", "building");
         WishProgress.setPlan(r.child(), r.wish().id(), WishPlan.of(List.of("Walls", "Tower", "Moat")));
-        r.run().markPlanned();   // as plan_wish leaves it: making calls run only after a plan
+        r.planned();
         List<Integer> bar = new ArrayList<>();
         List<String> said = new ArrayList<>();
         drive(helper, "step", () -> {
@@ -249,7 +259,7 @@ public class FewerTurnsGameTest {
     public static void setStatusStillMovesTheBarItsOwnWay(GameTestHelper helper) {
         Rig r = rig(helper, "make me a dragon with wings and fire", "creature");
         WishProgress.setPlan(r.child(), r.wish().id(), WishPlan.of(List.of("Body", "Wings", "Fire")));
-        r.run().markPlanned();
+        r.planned();
         List<Integer> bar = new ArrayList<>();
         AtomicReference<String> said = new AtomicReference<>("");
         drive(helper, "set_status", () -> {

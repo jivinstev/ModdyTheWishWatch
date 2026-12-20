@@ -392,8 +392,8 @@ public final class McpProtocol {
                 java.util.List<String> names = new java.util.ArrayList<>();
                 int descChars = 0;
                 int schemaChars = 0;
-                // tooldesc=short|shorter serves a making tool's summary and slimmed schema; its full
-                // text comes as its manual (ToolDescriptions). FULL, the default, is byte for byte.
+                // tooldesc=short (the default) or shorter serves a making tool's summary and slimmed schema; its
+                // full text comes as its manual (ToolDescriptions). FULL, the A/B arm, is byte for byte.
                 ToolDescriptions.Variant variant = ToolDescriptions.variant();
                 for (McpTool tool : tools.all()) {
                     JsonObject t = new JsonObject();
@@ -450,10 +450,12 @@ public final class McpProtocol {
      * reply too long for one message is cut and continued by name, and a world-changing call waits for the rest.
      */
     private ToolResult callTool(String name, JsonObject args, String sessionId) {
-        if (!ReplyCap.on()) {
+        var run = marshal.runForWorker(sessionId);
+        // A Builder or Apprentice make has no model to read a continued reply: its lowered calls get every reply
+        // whole, as under tooldesc=full (BuilderMake reads them; a held rest would refuse its next call).
+        if (!ReplyCap.on() || (run != null && run.builderMade())) {
             return callToolRaw(name, args, sessionId);
         }
-        var run = marshal.runForWorker(sessionId);
         String key = run == null ? "session:" + sessionId : run.wishId().toString();
         String rest = ReplyCap.take(key);
         if (run != null) {   // a rest held before the worker had this wish (a long await_wish brief)
@@ -711,8 +713,10 @@ public final class McpProtocol {
             // so it never acts on the summary alone (ToolDescriptions).
             // under the reply cap every part goes in one refusal, and the cap holds what does not fit for the next
             // call (which is refused again until it has all been read): the fewest replies the parts fit in
-            String manual = ToolDescriptions.manualFirst(runNow.wishId().toString(), tool, args,
-                    ReplyCap.on() ? Integer.MAX_VALUE : ToolDescriptions.REPLY_CAP_BYTES);
+            // A Builder or Apprentice make is lowered from a spec, not written from a summary: it has no reader for a
+            // manual, and is never refused for one.
+            String manual = runNow.builderMade() ? null : ToolDescriptions.manualFirst(runNow.wishId().toString(),
+                    tool, args, ReplyCap.on() ? Integer.MAX_VALUE : ToolDescriptions.REPLY_CAP_BYTES);
             if (manual != null) {
                 out = ToolResult.error(manual);
                 ActionLog.toolCall(name, args, out, 0, wishId);
@@ -1122,7 +1126,7 @@ public final class McpProtocol {
         }
         // tooldesc=short: plan_wish's reply carries the manuals of the tools this wish will use
         // (its kind's, and those it names in `tools`), once per wish.
-        if ("plan_wish".equals(name) && running != null && !out.isError()) {
+        if ("plan_wish".equals(name) && running != null && !running.builderMade() && !out.isError()) {
             String manuals = ToolDescriptions.forPlan(running.wishId().toString(),
                     args.has("kind") && args.get("kind").isJsonPrimitive() ? args.get("kind").getAsString() : null,
                     com.moddingfromamod.agent.tools.PlanWishTool.namedTools(args), tools,
@@ -1144,7 +1148,7 @@ public final class McpProtocol {
         }
         // tooldesc=short: the parts of a manual this call used (an effect, a property), once its core has been read,
         // come with its answer instead of refusing it first (ToolDescriptions.partsAfterCall)
-        if (runNow != null && tool != null) {
+        if (runNow != null && !runNow.builderMade() && tool != null) {
             String parts = ToolDescriptions.partsAfterCall(runNow.wishId().toString(), tool, args, !out.isError());
             if (!parts.isEmpty()) {
                 out = new ToolResult(out.text() + "\n\n" + parts, out.isError(), out.imageBase64(), out.imageMime());

@@ -48,10 +48,13 @@ public final class ContractWorldMagicianGameTest {
     }
 
     private static JsonObject call(McpProtocol protocol, String session, String tool, String args) {
-        var reply = protocol.handlePost(headers(session),
-                "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\""
-                        + tool + "\",\"arguments\":" + args + "}}", 0L);
-        return JsonParser.parseString(reply.body()).getAsJsonObject().getAsJsonObject("result");
+        // a worker reads a manual or a held rest that comes first, and calls again (ReadingWorker)
+        return com.moddingfromamod.testing.ReadingWorker.reads(() -> {
+            var reply = protocol.handlePost(headers(session),
+                    "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\""
+                            + tool + "\",\"arguments\":" + args + "}}", 0L);
+            return JsonParser.parseString(reply.body()).getAsJsonObject().getAsJsonObject("result");
+        });
     }
 
     private static McpTool recording(String name, AtomicReference<JsonObject> got) {
