@@ -174,4 +174,14 @@ class RigMotionOracleTest {
         List<RigMotionOracle.Opening> hung = RigMotionOracle.check(SculptLimbAdoption.adopt(parts), clips);
         assertTrue(hung.isEmpty(), "hung from the legs, nothing opens: " + hung);
     }
+
+    /** Two shoes side by side, each under its own leg: hung, neither is carried off by the other's leg. */
+    @Test
+    void twoShoesSideBySideStayWithTheirOwnLegs() {
+        List<CreatureSculpt.Part> parts = CreatureSculpt.parseParts(
+                JsonParser.parseString(com.moddingfromamod.runtime.SculptHangersTest.TWO_SHOES).getAsJsonArray());
+        Map<String, BedrockAnimation> clips = BedrockAnimation.parseAll(CreatureFiles.animations());
+        List<RigMotionOracle.Opening> hung = RigMotionOracle.check(SculptLimbAdoption.adopt(parts), clips);
+        assertTrue(hung.isEmpty(), "each shoe goes with its own leg: " + hung);
+    }
 }

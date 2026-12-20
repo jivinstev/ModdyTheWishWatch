@@ -66,6 +66,45 @@ public class SculptHangersTest {
         assertEquals(new java.util.TreeMap<>(want), new java.util.TreeMap<>(SculptLimbAdoption.adoptions(parse(WIDE_SHOE))));
     }
 
+    /**
+     * A second measured sculpt (stored px): two shoes the same size touching SIDE BY SIDE at x=0, each under its own
+     * leg, a thin sock inside each leg's bottom, a stripe hung from each shoe.
+     */
+    public static final String TWO_SHOES = """
+            [{"name":"legL","from":[-6,3,-2],"to":[-1,9,2],"colour":"brown"},
+             {"name":"legR","from":[1,3,-2],"to":[6,9,2],"colour":"brown"},
+             {"name":"sockL","from":[-6,3,-3],"to":[-1,4,3],"colour":"white"},
+             {"name":"sockR","from":[1,3,-3],"to":[6,4,3],"colour":"white"},
+             {"name":"shoeL","from":[-7,0,-6],"to":[0,3,3],"colour":"red"},
+             {"name":"shoeR","from":[0,0,-6],"to":[7,3,3],"colour":"red"},
+             {"name":"shoeStripeL","parent":"shoeL","from":[-7,1,-6],"to":[0,2,-5],"colour":"white"},
+             {"name":"shoeStripeR","parent":"shoeR","from":[0,1,-6],"to":[7,2,-5],"colour":"white"}]""";
+
+    /** The leg a part's chain reaches, following the adoptions, then the stored parents. */
+    private static String legAbove(String name, Map<String, String> adopted, List<CreatureSculpt.Part> parts) {
+        Map<String, String> parent = new LinkedHashMap<>();
+        parts.forEach(p -> parent.put(p.name(), p.parent()));
+        String at = name;
+        for (int i = 0; at != null && i < 10; i++) {
+            if (at.startsWith("leg")) {
+                return at;
+            }
+            at = adopted.containsKey(at) ? adopted.get(at) : parent.get(at);
+        }
+        return null;
+    }
+
+    @Test
+    void twoShoesSideBySideEachHangFromTheirOwnLeg() {
+        var parts = parse(TWO_SHOES);
+        var a = SculptLimbAdoption.adoptions(parts);
+        for (String s : new String[]{"L", "R"}) {
+            assertEquals("leg" + s, legAbove("shoe" + s, a, parts), "shoe" + s + " under its own leg: " + a);
+            assertEquals("leg" + s, legAbove("sock" + s, a, parts), "sock" + s + " under its own leg: " + a);
+            assertEquals("leg" + s, legAbove("shoeStripe" + s, a, parts), "stripe with its shoe: " + a);
+        }
+    }
+
     @Test
     void aSockAShoeAndWhatSitsOnTheShoeHangFromTheLeg() {
         Map<String, String> want = new LinkedHashMap<>();
