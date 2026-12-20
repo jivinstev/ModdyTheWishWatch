@@ -76,7 +76,9 @@ public final class SayClaim {
             new Family("follow",
                     Pattern.compile("\\bfollows (?:you|him)\\b|\\bby your side\\b"
                             + "|\\bstays? (?:right )?(?:with|by|next to) you\\b", F),
-                    Pattern.compile("follow|companion|tame|pet\\b|owner|friend|leash", F)),
+                    // A rule that happens to HIM ("who": player) goes wherever he goes: "growing magic
+                    // follows you" over a grow-around-him rule is true (archive, 2026-12-19).
+                    Pattern.compile("follow|companion|tame|pet\\b|owner|friend|leash|\"who\":(?:player|me)\\b", F)),
             new Family("stay",
                     // "when it stands still THEY stay put" is the monsters, not him (archive, 2026-11-18).
                     Pattern.compile("(?<!\\bthey )\\bstays? (?:\\w+ )?(?:where you left|put|right there|in place)"
