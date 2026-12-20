@@ -105,6 +105,43 @@ public class SculptHangersTest {
         }
     }
 
+    /**
+     * A biped whose arms hang down so each hand, resting on its arm's end, has its top at the thigh's bottom and its
+     * footprint over most of the thigh's; a claw on the hand. The hand passes the under-a-leg test, but it is the arm's.
+     */
+    public static final String HAND_BY_THIGH = """
+            [{"name":"body","from":[-6,12,-4],"to":[6,22,4],"colour":"green"},
+             {"name":"thighL","from":[1,6,-1],"to":[6,12,1],"colour":"green"},
+             {"name":"thighR","from":[-6,6,-1],"to":[-1,12,1],"colour":"green"},
+             {"name":"armL","from":[6,8,-2],"to":[10,20,2],"colour":"green"},
+             {"name":"armR","from":[-10,8,-2],"to":[-6,20,2],"colour":"green"},
+             {"name":"handL","from":[3,4,-2],"to":[10,8,2],"colour":"tan"},
+             {"name":"handR","from":[-10,4,-2],"to":[-3,8,2],"colour":"tan"},
+             {"name":"clawHandL1","from":[8,2,-1],"to":[10,4,1],"colour":"white"}]""";
+
+    @Test
+    void aHandAtTheThighsBottomStaysWithItsArm() {
+        var parts = parse(HAND_BY_THIGH);
+        var a = SculptLimbAdoption.adoptions(parts);
+        assertEquals("armL", legAbove2("handL", a, parts), "the hand is the arm's: " + a);
+        assertEquals("armR", legAbove2("handR", a, parts), "the hand is the arm's: " + a);
+        assertEquals("armL", legAbove2("clawHandL1", a, parts), "its claw goes with it: " + a);
+    }
+
+    /** The arm or leg a part's chain reaches, following the adoptions, then the stored parents. */
+    private static String legAbove2(String name, Map<String, String> adopted, List<CreatureSculpt.Part> parts) {
+        Map<String, String> parent = new LinkedHashMap<>();
+        parts.forEach(p -> parent.put(p.name(), p.parent()));
+        String at = name;
+        for (int i = 0; at != null && i < 10; i++) {
+            if (at.startsWith("arm") || at.startsWith("thigh")) {
+                return at;
+            }
+            at = adopted.containsKey(at) ? adopted.get(at) : parent.get(at);
+        }
+        return null;
+    }
+
     @Test
     void aSockAShoeAndWhatSitsOnTheShoeHangFromTheLeg() {
         Map<String, String> want = new LinkedHashMap<>();

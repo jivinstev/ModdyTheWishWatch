@@ -24,7 +24,9 @@ import java.util.Set;
  *       leg, and a shoe or a paw far wider than the ankle above it (the normal shape: measured, a shoe whose
  *       footprint was four times its sock's, so only a quarter of it lay under the sock), both meet their carrier
  *       over most of the narrower part;</li>
- *   <li>it hangs under ONE leg. A part under two legs (a board both feet stand on) stays where it is.</li>
+ *   <li>it hangs under ONE leg. A part under two legs (a board both feet stand on) stays where it is;</li>
+ *   <li>it touches no arm, nor anything hung from or resting on an arm or another limb that is no leg: a hand or a
+ *       claw at a thigh's bottom stays with its arm.</li>
  * </ul>
  * What sits ON a part once it hangs (a toe, a stripe on the shoe) then follows by the rules that were there
  * ({@link SculptLimbAdoption#adoptions}' "a second claw on the first", and {@link SculptRiders}).
@@ -92,7 +94,59 @@ public final class SculptHangers {
                 best = on;
             }
         }
-        return legs.size() == 1 ? best : null;
+        if (legs.size() != 1 || touchesAnotherLimb(name, byName, adopted, box)) {
+            return null;
+        }
+        return best;
+    }
+
+    /**
+     * Does {@code name} touch (within {@link SculptRiders#FLUSH}) an arm, or any part whose chain leads up to a limb
+     * that is no leg: by an adoption already made, its stored parent, or else what it rests on, the box the arm
+     * attachment would hang it from? Such a part belongs to that limb: measured, hands and claws hanging from a biped's
+     * arms with their tops at a thigh's bottom were taken from the arm and hung under the leg, and the sit dragged
+     * them 10 to 19 px off the arm. Two shoes side by side, each under its own leg, touch only leg chains, and pass.
+     */
+    private static boolean touchesAnotherLimb(String name, Map<String, CreatureSculpt.Part> byName,
+                                              Map<String, String> adopted, Map<String, float[][]> box) {
+        float[][] mine = box.get(name);
+        java.util.List<CreatureSculpt.Part> parts = new java.util.ArrayList<>(byName.values());
+        for (CreatureSculpt.Part o : parts) {
+            if (o.name().equals(name) || box.get(o.name()) == null
+                    || SculptBoxes.distance(mine, box.get(o.name())) > SculptRiders.FLUSH) {
+                continue;
+            }
+            if (leadsToAnotherLimb(o.name(), name, byName, adopted, parts)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Is {@code start}, or what it hangs from or rests on (never {@code from} itself), a limb that is no leg? */
+    private static boolean leadsToAnotherLimb(String start, String from, Map<String, CreatureSculpt.Part> byName,
+                                              Map<String, String> adopted, java.util.List<CreatureSculpt.Part> parts) {
+        Set<String> seen = new LinkedHashSet<>();
+        seen.add(from);
+        String at = start;
+        while (at != null && seen.add(at)) {
+            CreatureSculpt.Part p = byName.get(at);
+            if (p == null) {
+                return false;
+            }
+            if (SculptLimbAdoption.isLimb(p)) {
+                return !isLeg(p);
+            }
+            if (adopted.containsKey(at)) {
+                at = adopted.get(at);
+            } else if (p.parent() != null && byName.containsKey(p.parent())) {
+                at = p.parent();
+            } else {
+                CreatureSculpt.Part on = SculptBase.restsOn(p, parts);
+                at = on == null ? null : on.name();
+            }
+        }
+        return false;
     }
 
     /** The leg {@code name} is, or hangs under (by its parent, or by an adoption already made), or null. */
