@@ -392,8 +392,8 @@ public final class McpProtocol {
                 java.util.List<String> names = new java.util.ArrayList<>();
                 int descChars = 0;
                 int schemaChars = 0;
-                // tooldesc=short|shorter serves a making tool's summary and slimmed schema; its full
-                // text comes as its manual (ToolDescriptions). FULL, the default, is byte for byte.
+                // tooldesc=short (the default) or shorter serves a making tool's summary and slimmed schema; its
+                // full text comes as its manual (ToolDescriptions). FULL, the A/B arm, is byte for byte.
                 ToolDescriptions.Variant variant = ToolDescriptions.variant();
                 for (McpTool tool : tools.all()) {
                     JsonObject t = new JsonObject();

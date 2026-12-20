@@ -18,10 +18,15 @@ import com.google.gson.JsonObject;
  *
  * <p>The wish model re-reads the whole tool list on every step of a wish, and most of it is the
  * manuals of tools a given wish never calls (an item wish does not need the event tool's twelve
- * thousand characters). With {@code tooldesc=short} (or {@code shorter}) a MAKING tool ({@link #SUMMARIES})
- * is served as a summary of what it is for and when to choose it, plus its arguments' names and
- * types, and its full text arrives as its MANUAL when the wish needs it. The default, {@code full},
+ * thousand characters). Under {@code tooldesc=short}, THE DEFAULT, (or {@code shorter}) a MAKING tool
+ * ({@link #SUMMARIES}) is served as a summary of what it is for and when to choose it, plus its arguments' names and
+ * types, and its full text arrives as its MANUAL when the wish needs it. {@code tooldesc=full}, the A/B arm,
  * serves {@link McpTool#description()} and {@link McpTool#inputSchema()} byte for byte.
+ *
+ * <p>Short is the default everywhere (owner, 2026-12-20): live servers, development runs, tests and contract dumps all
+ * run it, so nothing is tested in a configuration production does not run. Measured before the switch: no regression
+ * against full on two models, with far fewer input tokens. {@code -Dmoddingfromamod.tooldesc=full} (testprops
+ * {@code tooldesc=full}) brings the old text back.
  *
  * <h2>Nothing is removed: it is moved, verbatim</h2>
  *
@@ -48,9 +53,10 @@ public final class ToolDescriptions {
     public static final String KEY = "tooldesc";
 
     /**
-     * Which words tools/list serves. FULL: today's. SHORT: summaries, argument docs cut to their
+     * Which words tools/list serves. SHORT, the default: summaries, argument docs cut to their
      * first sentence. SHORTER: summaries, argument docs left out (names, types, enums and
-     * {@code required} kept). The manual is the same full text under both.
+     * {@code required} kept). FULL: every tool's whole text, the A/B arm. The manual is the same full text under
+     * SHORT and SHORTER.
      */
     public enum Variant { FULL, SHORT, SHORTER }
 
@@ -137,12 +143,12 @@ public final class ToolDescriptions {
     public static Variant variant() {
         String v = com.moddingfromamod.runtime.RuntimeConfig.value("tooldesc", "TOOLDESC", KEY);
         if (v == null) {
-            return Variant.FULL;
+            return Variant.SHORT;
         }
         return switch (v.strip().toLowerCase(Locale.ROOT)) {
-            case "short" -> Variant.SHORT;
+            case "full" -> Variant.FULL;
             case "shorter" -> Variant.SHORTER;
-            default -> Variant.FULL;
+            default -> Variant.SHORT;
         };
     }
 

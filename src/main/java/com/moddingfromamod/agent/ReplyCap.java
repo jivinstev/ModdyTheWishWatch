@@ -14,8 +14,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * the worker's next call. A next call that only looks ({@link #readOnly}) gets the rest above its own answer; any other
  * call is refused, having done nothing, with the rest — so no tool acts before the whole of the last reply was read.
  *
- * <p>On under {@code tooldesc=short|shorter}; {@code replycap=on|off} overrides ({@code -Dmoddingfromamod.replycap},
- * {@code MODDINGFROMAMOD_REPLYCAP}). Under {@code full}, the default, it is off and every reply is byte for byte today's.
+ * <p>On under {@code tooldesc=short} (the default) and {@code shorter}; {@code replycap=on|off} overrides
+ * ({@code -Dmoddingfromamod.replycap}, {@code MODDINGFROMAMOD_REPLYCAP}). Under {@code tooldesc=full}, the A/B arm, it is
+ * off and every reply is byte for byte the tool's own.
  */
 public final class ReplyCap {
 

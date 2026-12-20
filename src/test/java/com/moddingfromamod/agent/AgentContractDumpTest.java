@@ -94,52 +94,36 @@ class AgentContractDumpTest {
     }
 
     /**
-     * The short-description arms' contracts ({@code ToolDescriptions}): what tools/list serves under
-     * {@code tooldesc=short} and {@code shorter}, plus everything the stub needs to answer as the
+     * Each tool-description arm's contract ({@code ToolDescriptions}): what tools/list serves under
+     * {@code tooldesc=short} (the default, so the same as {@code agent-contract.json}), {@code shorter} and
+     * {@code full} (the A/B arm), plus, for the shortened arms, everything the stub needs to answer as the
      * server does: each making tool's manual, which manuals each plan kind carries, the reply
      * budget and the manual-first refusal. One file per variant.
      */
     @Test
-    void theShortDescriptionContractsAreWrittenDown() throws Exception {
+    void theToolDescriptionContractsAreWrittenDown() throws Exception {
         String key = "moddingfromamod." + ToolDescriptions.KEY;
         String was = System.getProperty(key);
         try {
-            for (String v : java.util.List.of("short", "shorter")) {
+            System.clearProperty(key);
+            String shipped = new GsonBuilder().setPrettyPrinting().create().toJson(contract());
+            for (String v : java.util.List.of("short", "shorter", "full")) {
                 System.setProperty(key, v);
                 JsonObject contract = contract();
-                JsonObject manuals = new JsonObject();
-                JsonObject sections = new JsonObject();
-                for (McpTool tool : WishAgent.buildTools().all()) {
-                    if (ToolDescriptions.isShortened(tool.name())) {
-                        manuals.addProperty(tool.name(), ToolDescriptions.manual(tool));
-                        if (tool instanceof ToolDescriptions.Sectioned sec) {
-                            JsonObject parts = new JsonObject();
-                            parts.addProperty("core", ToolDescriptions.corePartForDump(tool));
-                            sec.manualSections().forEach((k, text) ->
-                                    parts.addProperty(k, ToolDescriptions.sectionPartForDump(tool, k, text)));
-                            sections.add(tool.name(), parts);
-                        }
-                    }
-                }
-                JsonObject m = new JsonObject();
-                m.add("manuals", manuals);
-                JsonObject kinds = new JsonObject();
-                ToolDescriptions.KIND_TOOLS.forEach((k, list) -> {
-                    JsonArray a = new JsonArray();
-                    list.forEach(a::add);
-                    kinds.add(k, a);
-                });
-                m.add("kindTools", kinds);
-                m.add("sections", sections);
-                m.addProperty("replyCapBytes", ToolDescriptions.REPLY_CAP_BYTES);
-                m.addProperty("message", ToolDescriptions.MANUAL_FIRST);
-                m.addProperty("moreMessage", ToolDescriptions.MORE_FIRST);
-                contract.add("manualFirst", m);
+                String json = new GsonBuilder().setPrettyPrinting().create().toJson(contract);
                 Files.createDirectories(OUT.getParent());
-                Files.writeString(OUT.resolveSibling("agent-contract-tooldesc-" + v + ".json"),
-                        new GsonBuilder().setPrettyPrinting().create().toJson(contract), StandardCharsets.UTF_8);
+                Files.writeString(OUT.resolveSibling("agent-contract-tooldesc-" + v + ".json"), json,
+                        StandardCharsets.UTF_8);
+                if ("full".equals(v)) {
+                    assertFalse(contract.has("manualFirst"), "the full arm carries manuals");
+                    continue;
+                }
+                JsonObject manuals = contract.getAsJsonObject("manualFirst").getAsJsonObject("manuals");
                 assertTrue(manuals.size() == ToolDescriptions.SUMMARIES.size(),
                         "a summarised tool is not offered: " + manuals.keySet());
+                if ("short".equals(v)) {
+                    assertTrue(shipped.equals(json), "the default contract is not tooldesc=short's");
+                }
             }
         } finally {
             if (was == null) {
@@ -148,6 +132,38 @@ class AgentContractDumpTest {
                 System.setProperty(key, was);
             }
         }
+    }
+
+    /** What a shortened arm's stub needs to answer as the server does; nothing under full. */
+    private static JsonObject manualFirst() {
+        JsonObject manuals = new JsonObject();
+        JsonObject sections = new JsonObject();
+        for (McpTool tool : WishAgent.buildTools().all()) {
+            if (ToolDescriptions.isShortened(tool.name())) {
+                manuals.addProperty(tool.name(), ToolDescriptions.manual(tool));
+                if (tool instanceof ToolDescriptions.Sectioned sec) {
+                    JsonObject parts = new JsonObject();
+                    parts.addProperty("core", ToolDescriptions.corePartForDump(tool));
+                    sec.manualSections().forEach((k, text) ->
+                            parts.addProperty(k, ToolDescriptions.sectionPartForDump(tool, k, text)));
+                    sections.add(tool.name(), parts);
+                }
+            }
+        }
+        JsonObject m = new JsonObject();
+        m.add("manuals", manuals);
+        JsonObject kinds = new JsonObject();
+        ToolDescriptions.KIND_TOOLS.forEach((k, list) -> {
+            JsonArray a = new JsonArray();
+            list.forEach(a::add);
+            kinds.add(k, a);
+        });
+        m.add("kindTools", kinds);
+        m.add("sections", sections);
+        m.addProperty("replyCapBytes", ToolDescriptions.REPLY_CAP_BYTES);
+        m.addProperty("message", ToolDescriptions.MANUAL_FIRST);
+        m.addProperty("moreMessage", ToolDescriptions.MORE_FIRST);
+        return m;
     }
 
     private static JsonObject contract() {
@@ -166,6 +182,9 @@ class AgentContractDumpTest {
         contract.add("planFirst", planFirst());
         contract.add("teachFirst", teachFirst());
         contract.add("propWarning", propWarning());
+        if (variant != ToolDescriptions.Variant.FULL) {
+            contract.add("manualFirst", manualFirst());
+        }
         return contract;
     }
 

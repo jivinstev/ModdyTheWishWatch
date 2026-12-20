@@ -21,7 +21,8 @@ import org.junit.jupiter.api.Test;
  * <b>Short tool descriptions lose no rule</b> ({@link ToolDescriptions}). Every sentence a tool's
  * full text carries — description and every argument doc — is in the text the agent is served
  * (the summary) or in the tool's manual, verbatim; the manual reaches the agent before the tool can
- * act; and with the setting off nothing the agent reads changes by a byte.
+ * act; short is what runs when nothing is set; and under {@code tooldesc=full}, the A/B arm, nothing the agent
+ * reads differs by a byte from each tool's own text.
  */
 class ShortToolDescriptionsTest {
 
@@ -55,10 +56,24 @@ class ShortToolDescriptionsTest {
     }
 
     @Test
-    void fullIsTodaysContractByteForByte() {
-        String before = WorkerPrompt.text();
+    void shortIsTheDefault() {
+        System.clearProperty(KEY);
+        assertEquals(ToolDescriptions.Variant.SHORT, ToolDescriptions.variant(), "an unset tooldesc is not short");
+        assertEquals("short", ToolDescriptions.label());
+        System.setProperty(KEY, "short");
+        String shrt = WorkerPrompt.text();
+        System.clearProperty(KEY);
+        assertEquals(shrt, WorkerPrompt.text(), "the default prompt is not the short one");
         System.setProperty(KEY, "full");
-        assertEquals(before, WorkerPrompt.text(), "tooldesc=full changed the prompt");
+        assertEquals(ToolDescriptions.Variant.FULL, ToolDescriptions.variant(), "tooldesc=full is no longer selectable");
+        System.setProperty(KEY, "shorter");
+        assertEquals(ToolDescriptions.Variant.SHORTER, ToolDescriptions.variant());
+    }
+
+    @Test
+    void fullIsEachToolsOwnTextByteForByte() {
+        System.setProperty(KEY, "full");
+        String before = WorkerPrompt.text();
         for (McpTool t : tools()) {
             assertEquals(t.description(), ToolDescriptions.served(t, ToolDescriptions.Variant.FULL), t.name());
             assertEquals(t.inputSchema(), ToolDescriptions.servedSchema(t, ToolDescriptions.Variant.FULL), t.name());
@@ -229,6 +244,7 @@ class ShortToolDescriptionsTest {
 
     @Test
     void underFullNothingIsHandedOverOrRefused() {
+        System.setProperty(KEY, "full");
         ToolRegistry reg = WishAgent.buildTools();
         assertEquals("", ToolDescriptions.forPlan("w", "item", List.of("set_rule"), reg));
         assertNull(ToolDescriptions.manualFirst("w", reg.byName("make_item")));
@@ -236,6 +252,7 @@ class ShortToolDescriptionsTest {
 
     @Test
     void theShortPromptOnlyAddsTheManualsLine() {
+        System.setProperty(KEY, "full");
         String full = WorkerPrompt.text();
         System.setProperty(KEY, "short");
         String shrt = WorkerPrompt.text();

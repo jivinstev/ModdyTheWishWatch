@@ -58,7 +58,7 @@ public final class PlanWishTool implements McpTool {
     }
 
     /**
-     * The tools a plan names in {@code tools} (offered only under {@code tooldesc=short|shorter}): their
+     * The tools a plan names in {@code tools} (offered under {@code tooldesc=short}, the default, and {@code shorter}; not under {@code full}): their
      * manuals ride on this call's reply ({@code ToolDescriptions.forPlan}).
      */
     public static List<String> namedTools(JsonObject args) {

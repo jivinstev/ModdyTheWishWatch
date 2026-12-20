@@ -70,8 +70,9 @@ public final class WorkerPrompt {
      * removed with the Create mod, leaving exactly the brief a no-Create server was already given.
      */
     /**
-     * Under {@code tooldesc=short|shorter}, how the making tools' manuals arrive (ToolDescriptions);
-     * under full, nothing, so the full prompt is byte for byte what it was ({@code ShortToolDescriptionsTest}).
+     * Under {@code tooldesc=short} (the default) or {@code shorter}, how the making tools' manuals arrive
+     * (ToolDescriptions); under full, the A/B arm, nothing, so the full prompt is the prompt without that line
+     * ({@code ShortToolDescriptionsTest}).
      */
     static String manualsLine() {
         if (com.moddingfromamod.agent.ToolDescriptions.variant()
@@ -130,7 +131,7 @@ public final class WorkerPrompt {
                 // D16: McpProtocol enforces it (PlanFirst); this line may be generated later.
                 "     plan_wish is REQUIRED: every tool that makes or changes something is REFUSED",
                 "     until this wish has a plan, so plan first even for a one-step wish. (take_me_to",
-                // tooldesc=short|shorter adds the manuals line; "" in full, so the full prompt is unchanged.
+                // tooldesc=short (the default) and shorter add the manuals line; "" in full, the A/B arm.
                 "     only moves him and needs no plan.)" + manualsLine(),
                 // an orient-first turn cost ~12 s before the child saw any plan.
                 "     plan_wish CARRIES ITS LOOKUPS: put his own odd words in its `find` and the reply",
