@@ -468,7 +468,12 @@ public final class RigAnatomy {
             float[] b = box.get(p.name());
             return b == null ? 0 : -f * ((b[2] + b[5]) / 2f);
         }));
+        // ...and a chain only through segments that touch: a tail that curls up past the backward-most point of
+        // its boxes is followed through its joints, not its depth
+        final String bodyForTail = bodyName;
+        tailParts = chained(tailParts, rest, seg -> anchor(seg, byName, rest, bodyForTail) != null);
         List<Tail> tails = new ArrayList<>();
+        Map<String, String> tailRoots = new LinkedHashMap<>();
         for (int i = 0; i < tailParts.size(); i++) {
             float[] b = box.get(tailParts.get(i).name());
             if (b == null) {
@@ -481,13 +486,19 @@ public final class RigAnatomy {
             // Kept where the segment meets its parent, else the segment before it, else the body.
             CreatureSculpt.Part seg = tailParts.get(i);
             float[][] on = anchor(seg, byName, rest, bodyName);
-            if (on == null && i > 0) {
-                float[][] before = rest.get(tailParts.get(i - 1).name());
-                if (RigJoint.distance(rest.get(seg.name()), before) <= RigJoint.TOUCH) {
-                    on = before;
-                }
+            float[][] before = i > 0 ? rest.get(tailParts.get(i - 1).name()) : null;
+            boolean onBefore = before != null && RigJoint.distance(rest.get(seg.name()), before) <= RigJoint.TOUCH;
+            if (on == null && onBefore) {
+                on = before;
+                tailRoots.put(seg.name(), tailParts.get(i - 1).name());
             }
             joint = closed(seg.name(), joint, rest.get(seg.name()), on, TAIL_SWING_DEGREES, moved);
+            // A segment turns about its joint carried by the one before it (RigLocomotion: F_i = F_(i-1) o turn_i),
+            // so it is to THAT segment that its joint must stay closed: kept in their overlap if turning would open
+            // it. A joint that already holds is left exactly where it was.
+            if (onBefore && on != before) {
+                joint = closed(seg.name(), joint, rest.get(seg.name()), before, SEGMENT_TURN_DEGREES, moved);
+            }
             tails.add(new Tail(seg.name(), joint, i));
         }
 
@@ -594,6 +605,7 @@ public final class RigAnatomy {
                 List.copyOf(legs), List.copyOf(wings), List.copyOf(tails), List.copyOf(fins),
                 List.copyOf(tentacles), List.copyOf(eyes));
         out.closedJoints = Map.copyOf(moved);
+        out.tailRoots = Map.copyOf(tailRoots);
         return out;
     }
 
@@ -612,6 +624,16 @@ public final class RigAnatomy {
     static final float[] LAY_FLAT_PROBE_DEGREES = all(RigLocomotion.LAY_FLAT_DEGREES);
     static final float[] TAIL_SWING_DEGREES = all(60f);
     static final float[] HEAD_SWING_DEGREES = all(20f);
+    /**
+     * The most one tail segment turns against the one before it, per axis, in any motion the rig gives it
+     * ({@link RigLocomotion}): lifted (about X) at the top of a jump or a beat, swung round (about Y) asleep, lying
+     * down or in the swim's sweep. A joint between two segments that holds through these is left where it is.
+     */
+    static final float[] SEGMENT_TURN_DEGREES = {
+            Math.max(RigLocomotion.TAIL_JUMP_RAISE, RigLocomotion.TAIL_FLY_RAISE),
+            Math.max(Math.max(RigLocomotion.TAIL_SLEEP_CURL, RigLocomotion.TAIL_LIE_REST),
+                    RigLocomotion.TAIL_SWEEP_DEGREES),
+            0f};
 
     private static float[] all(float degrees) {
         return new float[]{degrees, degrees, degrees};
@@ -649,6 +671,13 @@ public final class RigAnatomy {
      */
     static float[][] anchor(CreatureSculpt.Part p, Map<String, CreatureSculpt.Part> byName,
                             Map<String, float[][]> rest, String bodyName) {
+        String n = anchorName(p, byName, rest, bodyName);
+        return n == null ? null : rest.get(n);
+    }
+
+    /** The name of {@link #anchor}'s box, or null. */
+    static String anchorName(CreatureSculpt.Part p, Map<String, CreatureSculpt.Part> byName,
+                             Map<String, float[][]> rest, String bodyName) {
         float[][] own = rest.get(p.name());
         if (own == null) {
             return null;
@@ -657,16 +686,118 @@ public final class RigAnatomy {
         if (up != null && up != p) {
             float[][] c = rest.get(up.name());
             if (c != null && RigJoint.distance(own, c) <= RigJoint.TOUCH) {
-                return c;
+                return up.name();
             }
         }
         if (bodyName != null && !bodyName.equals(p.name())) {
             float[][] c = rest.get(bodyName);
             if (c != null && RigJoint.distance(own, c) <= RigJoint.TOUCH) {
-                return c;
+                return bodyName;
             }
         }
         return null;
+    }
+
+    /**
+     * The tail segments in chain order: {@code sorted} (outwards from the body) as it is, except where the next
+     * segment touches nothing of the chain so far and has nothing of its own to hang from ({@code anchored}: its
+     * parent or the body): then the first later segment that touches the one before it is taken in its place. A
+     * tail whose segments run outwards one after another, a fan of feathers each on the body, and spikes along a
+     * tail are returned in the same order; one whose last segments curl up past the backward-most point (a tip
+     * further back than the segment it hangs from) is followed through its joints. A segment that no later one can
+     * stand in for keeps its place.
+     */
+    static List<CreatureSculpt.Part> chained(List<CreatureSculpt.Part> sorted, Map<String, float[][]> rest,
+                                             java.util.function.Predicate<CreatureSculpt.Part> anchored) {
+        List<CreatureSculpt.Part> left = new ArrayList<>(sorted);
+        List<CreatureSculpt.Part> out = new ArrayList<>();
+        while (!left.isEmpty()) {
+            CreatureSculpt.Part first = left.get(0);
+            CreatureSculpt.Part next = first;
+            if (!out.isEmpty() && !anchored.test(first) && out.stream().noneMatch(q -> touches(first, q, rest))) {
+                for (CreatureSculpt.Part q : left) {
+                    if (touches(q, out.get(out.size() - 1), rest)) {
+                        next = q;
+                        break;
+                    }
+                }
+            }
+            left.remove(next);
+            out.add(next);
+        }
+        return out;
+    }
+
+    private static boolean touches(CreatureSculpt.Part a, CreatureSculpt.Part b, Map<String, float[][]> rest) {
+        float[][] ca = rest.get(a.name());
+        float[][] cb = rest.get(b.name());
+        return ca != null && cb != null && RigJoint.distance(ca, cb) <= RigJoint.TOUCH;
+    }
+
+    /** A tail segment's root, when it hangs from the segment before it rather than its {@link #anchor}. */
+    private Map<String, String> tailRoots = Map.of();
+
+    /**
+     * <b>What {@code bone}'s root hangs from, at rest</b>. For a limb the rig hinges (a leg, the innermost panel of
+     * a wing, a tail segment, the head, a swung arm), the box it keeps that hinge in: its {@link #anchor} (its parent
+     * when they touch, else the body when it touches that), or for a tail segment with none, the segment before it
+     * in the chain. For any other part, its parent when they touch: it goes where its parent goes. Null when none of
+     * that touches it: a part that hangs from nothing (and the body, which everything else hangs from).
+     */
+    public String hangsFrom(String bone) {
+        String t = tailRoots.get(bone);
+        if (t != null) {
+            return t;
+        }
+        Map<String, CreatureSculpt.Part> byName = new HashMap<>();
+        for (CreatureSculpt.Part p : parts) {
+            byName.putIfAbsent(p.name(), p);
+        }
+        CreatureSculpt.Part p = byName.get(bone);
+        if (p == null || bone.equals(body)) {
+            return null;
+        }
+        Map<String, float[][]> rest = restBoxes();
+        if (hinged(bone)) {
+            return anchorName(p, byName, rest, body);
+        }
+        CreatureSculpt.Part up = p.parent() == null ? null : byName.get(p.parent());
+        return up != null && up != p && rest.get(up.name()) != null
+                && RigJoint.distance(rest.get(bone), rest.get(up.name())) <= RigJoint.TOUCH ? up.name() : null;
+    }
+
+    /** Is {@code bone} a limb whose hinge the rig keeps in what it hangs from ({@link RigJoint#keepClosed})? */
+    private boolean hinged(String bone) {
+        if (bone.equals(head) || com.moddingfromamod.runtime.SculptLimbAdoption.SWUNG.contains(bone)) {
+            return true;
+        }
+        for (Leg l : legs) {
+            if (l.bone().equals(bone)) {
+                return true;
+            }
+        }
+        for (Wing w : wings) {
+            if (w.rank() == 0 && w.bone().equals(bone)) {
+                return true;
+            }
+        }
+        for (Tail t : tails) {
+            if (t.bone().equals(bone)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private volatile Map<String, float[][]> restBoxes;
+
+    private Map<String, float[][]> restBoxes() {
+        Map<String, float[][]> r = restBoxes;
+        if (r == null) {
+            r = RigLocomotion.corners(parts, Map.of(), null);
+            restBoxes = r;
+        }
+        return r;
     }
 
     private volatile float[] neck;
