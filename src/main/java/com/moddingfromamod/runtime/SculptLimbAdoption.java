@@ -23,7 +23,8 @@ import org.joml.Vector3f;
  * came apart when posed, every one this — Spikor's claws and Chucko's glove left behind by the
  * attack, the starter cat's back paws by its own hind legs.
  *
- * <p>A part is adopted by limb {@code L} when:
+ * <p>A part that hangs under a leg's end, though wider than the leg (a sock, the shoe under it), is adopted by
+ * {@link SculptHangers}' rule. Otherwise a part is adopted by limb {@code L} when:
  * <ul>
  *   <li>it is not itself in a limb chain: it is a root, or it hangs from a carrier that is no limb and
  *       hangs from none (the body, the torso) — generated creatures hang their feet from {@code body};</li>
@@ -141,6 +142,7 @@ public final class SculptLimbAdoption {
             return out;
         }
         Map<String, CreatureSculpt.Part> byName = byName(parts);
+        Map<String, float[][]> box = restCorners(parts);
         // To a fixed point: a second claw resting on the first rides the arm too (Spikor's did).
         boolean grew = true;
         while (grew) {
@@ -153,20 +155,27 @@ public final class SculptLimbAdoption {
                 if (movesOnItsOwn(p.name())) {
                     continue;
                 }
-                CreatureSculpt.Part on = SculptBase.restsOn(p, parts);
-                if (on == null || on.name().equals(p.parent()) || hangsFrom(on, p, byName)) {
+                // What hangs under a leg's end, whatever its size (a sock, the shoe under it), FIRST: a part whose top
+                // meets a leg's bottom belongs to THAT leg, never to a neighbour it touches side by side. Measured:
+                // two shoes the same size side by side, each under its own leg; the right one rested on the left
+                // shoe (the carrier rule takes the bigger box, and its leg was smaller) and was hung from it, so the
+                // sit carried it off with the left leg, 14.6 px from its own.
+                String under = SculptHangers.under(p.name(), byName, out, box);
+                String to = under == null || under.equals(p.parent()) ? null : under;
+                CreatureSculpt.Part on = to != null ? null : SculptBase.restsOn(p, parts);
+                if (on != null && !on.name().equals(p.parent()) && !hangsFrom(on, p, byName)) {
+                    boolean riding = out.containsKey(on.name());
+                    boolean limb = !riding && isLimb(on);
+                    // What rides a limb hangs from its far end: a foot, a hand, a claw sits LOWER than the limb's
+                    // middle; a belly, a haunch, a hip spike or an upper leg box beside it belongs to the body or
+                    // is the leg's own top. A second claw on the first may sit beside it, but not on top of it.
+                    boolean below = limb ? middle(p, 1) < middle(on, 1) : riding && middle(p, 1) < hi(on, 1);
+                    to = below ? on.name() : null;
+                }
+                if (to == null) {
                     continue;
                 }
-                boolean riding = out.containsKey(on.name());
-                boolean limb = !riding && isLimb(on);
-                // What rides a limb hangs from its far end: a foot, a hand, a claw sits LOWER than the limb's
-                // middle; a belly, a haunch, a hip spike or an upper leg box beside it belongs to the body or
-                // is the leg's own top. A second claw on the first may sit beside it, but not on top of it.
-                boolean below = limb ? middle(p, 1) < middle(on, 1) : riding && middle(p, 1) < hi(on, 1);
-                if (!below) {
-                    continue;
-                }
-                out.put(p.name(), on.name());
+                out.put(p.name(), to);
                 grew = true;
             }
         }

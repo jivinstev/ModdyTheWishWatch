@@ -86,7 +86,9 @@ public final class FinishWishTool implements McpTool {
                 + "calling this). Being honest here is the job, not a failure: a child would far "
                 + "rather hear 'this bit isn't great, want me to try again?' than be handed "
                 + "something broken with a fanfare. A wish with nothing to photograph (a power, a rule, a "
-                + "command) needs no finish_building: this call tells him itself.";
+                + "command) needs no finish_building: this call tells him itself. Teaching such a wish its "
+                + "button? Pass it HERE, in `template` (add_template's fields): one call, not an add_template "
+                + "and then this.";
     }
 
     /** True when the call named neither a {@code verdict} nor the old {@code granted} flag. */
