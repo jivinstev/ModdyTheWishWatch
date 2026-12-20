@@ -37,6 +37,35 @@ public class SculptHangersTest {
              {"name":"toeR","from":[-4,0,2],"to":[-1,1,3],"colour":"red"},
              {"name":"stripeR","from":[-5,1,-3],"to":[0,2,3],"colour":"white"}]""";
 
+    /**
+     * The measured hedgehog's left foot (stored px), and its mirror: a narrow ankle sock, a shoe four times its
+     * footprint flush under it (only a quarter of the shoe lies under the sock), a toe and a stripe on the shoe.
+     */
+    public static final String WIDE_SHOE = """
+            [{"name":"body","from":[-14,16,-14],"to":[14,26,4],"colour":"brown"},
+             {"name":"legL","from":[3,9,-7],"to":[7,16,-2],"colour":"brown"},
+             {"name":"sockL","from":[2,6,-8],"to":[8,11,-1],"colour":"white"},
+             {"name":"shoeL","from":[2,0,-15],"to":[13,6,1],"colour":"red"},
+             {"name":"shoeToeL","from":[3,0,-17],"to":[13,4,-13],"colour":"red"},
+             {"name":"shoeStripeL","from":[5,0,-16],"to":[7,7,1],"colour":"white"},
+             {"name":"legR","from":[-7,9,-7],"to":[-3,16,-2],"colour":"brown"},
+             {"name":"sockR","from":[-8,6,-8],"to":[-2,11,-1],"colour":"white"},
+             {"name":"shoeR","from":[-13,0,-15],"to":[-2,6,1],"colour":"red"},
+             {"name":"shoeToeR","from":[-13,0,-17],"to":[-3,4,-13],"colour":"red"},
+             {"name":"shoeStripeR","from":[-7,0,-16],"to":[-5,7,1],"colour":"white"}]""";
+
+    @Test
+    void aShoeFarWiderThanTheAnkleAboveItHangsFromTheLegToo() {
+        Map<String, String> want = new LinkedHashMap<>();
+        for (String s : new String[]{"L", "R"}) {
+            want.put("sock" + s, "leg" + s);
+            want.put("shoe" + s, "sock" + s);
+            want.put("shoeToe" + s, "shoe" + s);
+            want.put("shoeStripe" + s, "shoe" + s);
+        }
+        assertEquals(new java.util.TreeMap<>(want), new java.util.TreeMap<>(SculptLimbAdoption.adoptions(parse(WIDE_SHOE))));
+    }
+
     @Test
     void aSockAShoeAndWhatSitsOnTheShoeHangFromTheLeg() {
         Map<String, String> want = new LinkedHashMap<>();
@@ -74,13 +103,13 @@ public class SculptHangersTest {
     }
 
     @Test
-    void aPartMostlyOutsideTheLegsFootprintStays() {
+    void aPartThatOnlyMeetsTheLegsCornerStays() {
         var parts = parse("""
                 [{"name":"body","from":[-6,10,-6],"to":[6,18,6],"colour":"brown"},
                  {"name":"legL","from":[2,5,-1],"to":[4,10,1],"colour":"brown"},
-                 {"name":"mat","from":[-5,4,-5],"to":[5,5,5],"colour":"white"}]""");
+                 {"name":"rock","from":[3,2,0],"to":[8,5,5],"colour":"grey"}]""");
         var a = SculptLimbAdoption.adoptions(parts);
-        assertFalse(a.containsKey("mat"), "a mat a leg stands on is mostly outside its footprint: " + a);
+        assertFalse(a.containsKey("rock"), "a quarter of the leg's footprint is no contact face: " + a);
     }
 
     @Test

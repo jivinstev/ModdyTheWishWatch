@@ -152,4 +152,26 @@ class RigMotionOracleTest {
         List<RigMotionOracle.Opening> hung = RigMotionOracle.check(SculptLimbAdoption.adopt(parts), clips);
         assertTrue(hung.isEmpty(), "hung from the legs, nothing opens: " + hung);
     }
+
+    /** The measured shape: a shoe far wider than the ankle sock above it. Left behind, then hung. */
+    @Test
+    void aWideShoeALegLeavesBehindIsSeenAndHungFromIt() {
+        List<CreatureSculpt.Part> parts = CreatureSculpt.parseParts(
+                JsonParser.parseString(com.moddingfromamod.runtime.SculptHangersTest.WIDE_SHOE).getAsJsonArray());
+        Map<String, BedrockAnimation> clips = BedrockAnimation.parseAll(CreatureFiles.animations());
+        List<RigMotionOracle.Opening> asSculpted = RigMotionOracle.check(parts, clips);
+        assertTrue(asSculpted.stream().anyMatch(o -> o.part().startsWith("sock") && o.motion().equals("walk")),
+                "the walk leaves the socks behind: " + asSculpted);
+        // the sock hung from its leg but the shoe not: the shoe is what is left behind now
+        List<CreatureSculpt.Part> sockOnly = new ArrayList<>();
+        for (CreatureSculpt.Part p : parts) {
+            sockOnly.add(p.name().startsWith("sock") ? new CreatureSculpt.Part(p.name(), "leg" + p.name().substring(4),
+                    p.pivot(), p.from(), p.to(), p.colour(), p.rotation(), p.inflate(), p.pattern(), p.patternColour()) : p);
+        }
+        List<RigMotionOracle.Opening> shoeLeft = RigMotionOracle.check(sockOnly, clips);
+        assertTrue(shoeLeft.stream().anyMatch(o -> o.part().startsWith("shoe") && o.from().startsWith("sock")
+                && o.motion().equals("walk")), "the walk leaves the shoes behind the socks: " + shoeLeft);
+        List<RigMotionOracle.Opening> hung = RigMotionOracle.check(SculptLimbAdoption.adopt(parts), clips);
+        assertTrue(hung.isEmpty(), "hung from the legs, nothing opens: " + hung);
+    }
 }

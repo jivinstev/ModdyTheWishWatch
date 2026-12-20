@@ -20,7 +20,10 @@ import java.util.Set;
  *   <li>the part's top meets the carrier's bottom: no more than {@link SculptRiders#FLUSH} below it, and no higher
  *       than the carrier's middle (a sock pulled over the leg's end), while the part's own bottom is lower than the
  *       carrier's;</li>
- *   <li>seen from above, at least {@link #MOSTLY} of the part's own footprint lies within the carrier's;</li>
+ *   <li>seen from above, the two footprints share at least {@link #MOSTLY} of the SMALLER one: a sock wider than its
+ *       leg, and a shoe or a paw far wider than the ankle above it (the normal shape: measured, a shoe whose
+ *       footprint was four times its sock's, so only a quarter of it lay under the sock), both meet their carrier
+ *       over most of the narrower part;</li>
  *   <li>it hangs under ONE leg. A part under two legs (a board both feet stand on) stays where it is.</li>
  * </ul>
  * What sits ON a part once it hangs (a toe, a stripe on the shoe) then follows by the rules that were there
@@ -34,7 +37,7 @@ public final class SculptHangers {
     private SculptHangers() {
     }
 
-    /** At least this share of a part's footprint (x by z) within its carrier's makes it hang under that carrier. */
+    /** At least this share of the smaller footprint (x by z), shared with the other, makes a part hang under it. */
     static final float MOSTLY = 0.5f;
 
     /** A leg: a limb by name ({@link SculptLimbAdoption#isLimb}) that is no arm; arms are swung, not stood on. */
@@ -79,7 +82,7 @@ public final class SculptHangers {
             if (top < bottom - SculptRiders.FLUSH || top > middle || me[1] >= bottom) {
                 continue;
             }
-            if (footprintShare(me, it) < MOSTLY) {
+            if (footprintShare(me, it) < MOSTLY) {   // of the smaller of the two
                 continue;
             }
             legs.add(leg);
@@ -143,9 +146,11 @@ public final class SculptHangers {
         return b;
     }
 
-    /** How much of {@code me}'s footprint (x by z) lies within {@code it}'s; 0 for a part with no footprint. */
+    /** How much of the smaller of two footprints (x by z) the two share; 0 when either has none. */
     private static float footprintShare(float[] me, float[] it) {
-        float area = (me[3] - me[0]) * (me[5] - me[2]);
+        float mine = (me[3] - me[0]) * (me[5] - me[2]);
+        float its = (it[3] - it[0]) * (it[5] - it[2]);
+        float area = Math.min(mine, its);
         if (area <= 0f) {
             return 0f;
         }
