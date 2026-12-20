@@ -136,4 +136,20 @@ class RigMotionOracleTest {
         assertTrue(worse.isEmpty(), "a creature comes apart in motion more than it did:\n  " + String.join("\n  ", worse));
         assertTrue(total <= floorTotal, total + " joints open in all, floor " + floorTotal);
     }
+
+    /**
+     * Feet that hang under a leg, wider than it, and hang from nothing: the walk swings the legs and leaves the feet
+     * on the ground. The oracle sees it (a sock under a leg is a joint however it is parented), and adoption fixes it.
+     */
+    @Test
+    void feetALegLeavesBehindAreSeenAndHungFromIt() {
+        List<CreatureSculpt.Part> parts = CreatureSculpt.parseParts(
+                JsonParser.parseString(com.moddingfromamod.runtime.SculptHangersTest.FEET).getAsJsonArray());
+        Map<String, BedrockAnimation> clips = BedrockAnimation.parseAll(CreatureFiles.animations());
+        List<RigMotionOracle.Opening> asSculpted = RigMotionOracle.check(parts, clips);
+        assertTrue(asSculpted.stream().anyMatch(o -> o.part().startsWith("sock") && o.from().startsWith("leg")
+                && o.motion().equals("walk")), "the walk leaves the socks behind: " + asSculpted);
+        List<RigMotionOracle.Opening> hung = RigMotionOracle.check(SculptLimbAdoption.adopt(parts), clips);
+        assertTrue(hung.isEmpty(), "hung from the legs, nothing opens: " + hung);
+    }
 }

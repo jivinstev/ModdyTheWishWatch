@@ -12,6 +12,7 @@ import com.moddingfromamod.runtime.AnimationState;
 import com.moddingfromamod.runtime.BedrockAnimation;
 import com.moddingfromamod.runtime.CreatureSculpt;
 import com.moddingfromamod.runtime.SculptBoxes;
+import com.moddingfromamod.runtime.SculptHangers;
 
 /**
  * <b>Does a creature come apart when it moves?</b> Every motion the rig gives it, posed with the rig's own classes,
@@ -28,7 +29,9 @@ import com.moddingfromamod.runtime.SculptBoxes;
  * ({@link RigAnatomy#hangsFrom}: the box the rig keeps its hinge in). A joint OPENS when, in some frame, the two
  * boxes are more than {@link RigJoint#TOUCH} apart and half a unit further than at rest: that is a failure. It
  * covers both faults the oracle was written for: a limb whose joint opens as it swings, and a decoration left
- * behind by the limb it sits on (hung from that limb, it is that limb's child).
+ * behind by the limb it sits on (hung from that limb, it is that limb's child). What hangs under a leg's end (a sock,
+ * the shoe under it) is joined to that leg too, however it is parented, and opens when it is left behind
+ * ({@link #hungUnder}).
  *
  * <p>A part also RESTS on something: the biggest box at least its size it touches, the carrier the sculpt checks
  * use. When that is not in its chain, the two touch by CHANCE, a wing tip on a hind leg, and parting in motion is
@@ -114,16 +117,20 @@ public final class RigMotionOracle {
             }
         }
         Map<String, Contact> joints = joints(rig, rest, a, clipBones);
+        Set<String> under = hungUnder(rig, rest, a, clipBones);
         Map<String, Float> restGap = new LinkedHashMap<>();
         for (Map.Entry<String, Contact> j : joints.entrySet()) {
             String[] pq = j.getKey().split("\u0000");
-            restGap.put(j.getKey(), SculptBoxes.distance(rest.get(pq[0]), rest.get(pq[1])));
+            restGap.put(j.getKey(), under.contains(j.getKey()) ? 0f
+                    : SculptBoxes.distance(rest.get(pq[0]), rest.get(pq[1])));
         }
         Map<String, Opening> worst = new LinkedHashMap<>();
         for (Frame f : frames(rig, a, clips == null ? Map.of() : clips)) {
             for (Map.Entry<String, Contact> j : joints.entrySet()) {
                 String[] pq = j.getKey().split("\u0000");
-                float d = SculptBoxes.distance(f.corners().get(pq[0]), f.corners().get(pq[1]));
+                float d = under.contains(j.getKey())
+                        ? leftBehind(rest.get(pq[0]), rest.get(pq[1]), f.corners().get(pq[0]), f.corners().get(pq[1]))
+                        : SculptBoxes.distance(f.corners().get(pq[0]), f.corners().get(pq[1]));
                 if (d > RigJoint.TOUCH && d - restGap.get(j.getKey()) >= 0.5f) {
                     Opening was = worst.get(j.getKey());
                     if (was == null || d > was.px()) {
@@ -142,7 +149,7 @@ public final class RigMotionOracle {
     /**
      * The contacts at rest, keyed {@code part \0 other}: each part with its parent and with what its root hangs
      * from (joints), and with its carrier (a joint when that is one of those, else a chance contact), where they
-     * touch.
+     * touch; and with the leg end it hangs under ({@link #hungUnder}), a joint too.
      */
     static Map<String, Contact> joints(List<CreatureSculpt.Part> rig, Map<String, float[][]> rest, RigAnatomy a,
                                       Set<String> clipBones) {
@@ -189,7 +196,80 @@ public final class RigMotionOracle {
                         hangsFromNothing ? Contact.HANGS_FROM_NOTHING : Contact.CHANCE);
             }
         }
+        for (String k : hungUnder(rig, rest, a, clipBones)) {
+            out.put(k, Contact.JOINT);
+        }
         return out;
+    }
+
+    /**
+     * The joints of what hangs under a leg's end (a sock, the shoe under it), keyed as {@link #joints}: joined to it
+     * however it is parented and however big ({@link SculptHangers#under}), and judged by {@link #leftBehind}, whether
+     * it goes where the leg goes. A sock pulled 2 px over its leg still TOUCHES the leg as the leg swings away, so
+     * the gap between the boxes never opened and feet left on the ground passed.
+     */
+    static Set<String> hungUnder(List<CreatureSculpt.Part> rig, Map<String, float[][]> rest, RigAnatomy a,
+                                 Set<String> clipBones) {
+        Map<String, CreatureSculpt.Part> byName = new LinkedHashMap<>();
+        for (CreatureSculpt.Part p : rig) {
+            byName.putIfAbsent(p.name(), p);
+        }
+        Set<String> movers = new LinkedHashSet<>(a.movable());
+        movers.addAll(clipBones);
+        if (a.body() != null) {
+            movers.remove(a.body());
+        }
+        Set<String> eyes = new LinkedHashSet<>();
+        a.eyes().forEach(e -> eyes.add(e.bone()));
+        Map<String, String> under = new LinkedHashMap<>();
+        Set<String> out = new LinkedHashSet<>();
+        boolean grew = true;
+        while (grew) {
+            grew = false;
+            for (CreatureSculpt.Part p : byName.values()) {
+                if (!under.containsKey(p.name()) && !eyes.contains(p.name()) && !movers.contains(p.name())) {
+                    String c = SculptHangers.under(p.name(), byName, under, rest);
+                    if (c != null) {
+                        under.put(p.name(), c);
+                        out.add(p.name() + "\u0000" + c);
+                        grew = true;
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * How far (units) a part is from where its carrier would have taken it: the carrier's move from rest to this
+     * frame (a rigid turn and shift, read from its corners) applied to the part's rest corners, against the part's
+     * own corners in the frame; the farthest corner. 0 when the part goes where the carrier goes.
+     */
+    static float leftBehind(float[][] partRest, float[][] carrierRest, float[][] partNow, float[][] carrierNow) {
+        org.joml.Matrix3f r = basis(carrierNow).mul(basis(carrierRest).invert());
+        float worst = 0f;
+        for (int i = 0; i < 8; i++) {
+            org.joml.Vector3f v = new org.joml.Vector3f(partRest[i][0] - carrierRest[0][0],
+                    partRest[i][1] - carrierRest[0][1], partRest[i][2] - carrierRest[0][2]).mul(r)
+                    .add(carrierNow[0][0], carrierNow[0][1], carrierNow[0][2]);
+            float dx = v.x - partNow[i][0];
+            float dy = v.y - partNow[i][1];
+            float dz = v.z - partNow[i][2];
+            worst = Math.max(worst, (float) Math.sqrt(dx * dx + dy * dy + dz * dz));
+        }
+        return worst;
+    }
+
+    /** A box's three edges from corner 0, as the columns of a matrix (corner i takes {@code to} on axis k by bit k). */
+    private static org.joml.Matrix3f basis(float[][] c) {
+        float[][] e = new float[3][3];
+        int[] corner = {1, 2, 4};
+        for (int k = 0; k < 3; k++) {
+            for (int a = 0; a < 3; a++) {
+                e[k][a] = c[corner[k]][a] - c[0][a];
+            }
+        }
+        return new org.joml.Matrix3f(e[0][0], e[0][1], e[0][2], e[1][0], e[1][1], e[1][2], e[2][0], e[2][1], e[2][2]);
     }
 
     /** The biggest box at least as big as {@code p} that it shares the most of itself with, touching; or null. */
