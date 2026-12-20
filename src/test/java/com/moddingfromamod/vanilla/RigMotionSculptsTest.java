@@ -181,4 +181,65 @@ class RigMotionSculptsTest {
             assertTrue(o.px() > 1f, o.toString());
         }
     }
+
+    // ===================== joints between two moving tail segments =====================
+
+    /** The widest two boxes get over every frame the oracle poses. */
+    static float widest(String json, String p, String q) {
+        List<CreatureSculpt.Part> rig = RigFit.intoRigSpace(drawn(json));
+        RigAnatomy a = RigAnatomy.of(rig);
+        float w = 0f;
+        for (RigMotionOracle.Frame f : RigMotionOracle.frames(rig, a,
+                BedrockAnimation.parseAll(CreatureFiles.animations()))) {
+            w = Math.max(w, com.moddingfromamod.runtime.SculptBoxes.distance(f.corners().get(p), f.corners().get(q)));
+        }
+        return w;
+    }
+
+    /**
+     * A three-segment tail whose tip curls up over the middle segment: the tip's middle is nearer the body than the
+     * middle segment's, so the tail read outwards by depth was base, tip, middle, and the middle segment turned
+     * about the tip's joint, high in the air. The jump opened it 2.0 px from the base. Followed through its joints
+     * (base, middle, tip) and each hinged where it overlaps the one before it, it stays closed.
+     */
+    @Test
+    void aTailWhoseTipCurlsBackOverItStaysJoinedThroughTheJump() {
+        String curl = """
+                [{"name":"body","from":[-5,8,-8],"to":[5,16,8],"colour":"orange"},
+                 {"name":"head","from":[-3,12,-13],"to":[3,18,-8],"colour":"orange"},
+                 {"name":"legFL","from":[2,0,-7],"to":[4,8,-5],"colour":"orange"},
+                 {"name":"legFR","from":[-4,0,-7],"to":[-2,8,-5],"colour":"orange"},
+                 {"name":"legBL","from":[2,0,5],"to":[4,8,7],"colour":"orange"},
+                 {"name":"legBR","from":[-4,0,5],"to":[-2,8,7],"colour":"orange"},
+                 {"name":"tail1","from":[-1.5,10,7],"to":[1.5,14,16],"colour":"orange"},
+                 {"name":"tail2","from":[-1.5,12,15],"to":[1.5,16,30],"colour":"orange"},
+                 {"name":"tail3","from":[-1.5,16,18],"to":[1.5,40,26],"colour":"orange"}]""";
+        RigAnatomy a = RigAnatomy.of(RigFit.intoRigSpace(drawn(curl)));
+        assertEquals(List.of("tail1", "tail2", "tail3"), a.tails().stream().map(RigAnatomy.Tail::bone).toList());
+        assertTrue(widest(curl, "tail2", "tail1") <= RigJoint.TOUCH, "middle off the base: " + widest(curl, "tail2", "tail1"));
+        assertTrue(widest(curl, "tail3", "tail2") <= RigJoint.TOUCH, "tip off the middle: " + widest(curl, "tail3", "tail2"));
+        assertEquals(List.of(), openings(curl));
+    }
+
+    /**
+     * What it leaves alone: a three-segment tail running straight back, each segment overlapping the one before
+     * it. Read in the same order, no hinge moved, and no joint opens.
+     */
+    @Test
+    void aStraightThreeSegmentTailIsHingedExactlyAsBefore() {
+        String straight = """
+                [{"name":"body","from":[-5,8,-8],"to":[5,16,8],"colour":"orange"},
+                 {"name":"head","from":[-3,12,-13],"to":[3,18,-8],"colour":"orange"},
+                 {"name":"legFL","from":[2,0,-7],"to":[4,8,-5],"colour":"orange"},
+                 {"name":"legFR","from":[-4,0,-7],"to":[-2,8,-5],"colour":"orange"},
+                 {"name":"legBL","from":[2,0,5],"to":[4,8,7],"colour":"orange"},
+                 {"name":"legBR","from":[-4,0,5],"to":[-2,8,7],"colour":"orange"},
+                 {"name":"tail1","from":[-1.5,11,6],"to":[1.5,14,14],"colour":"orange"},
+                 {"name":"tail2","from":[-1,11.5,13],"to":[1,13.5,21],"colour":"orange"},
+                 {"name":"tail3","from":[-0.5,12,20],"to":[0.5,13,27],"colour":"orange"}]""";
+        RigAnatomy a = RigAnatomy.of(RigFit.intoRigSpace(drawn(straight)));
+        assertEquals(List.of("tail1", "tail2", "tail3"), a.tails().stream().map(RigAnatomy.Tail::bone).toList());
+        assertEquals(Map.of(), a.closedJoints(), "no hinge needed moving");
+        assertEquals(List.of(), openings(straight));
+    }
 }

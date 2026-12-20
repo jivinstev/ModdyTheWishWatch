@@ -80,6 +80,15 @@ public final class RigLocomotion {
     public static final int SWIM_TICKS = 18;
     /** Degrees of yaw the whole tail sweeps, shared down its segments. */
     public static final float TAIL_SWEEP_DEGREES = 24f;
+    /** Degrees each tail segment lifts at the top of a wing beat. */
+    static final float TAIL_FLY_RAISE = 5f;
+    /** Degrees each tail segment lifts at the top of a jump. */
+    static final float TAIL_JUMP_RAISE = 12f;
+    /** Degrees the first tail segment, and each one after it, swings round lying down. */
+    static final float TAIL_LIE_FIRST = 30f;
+    static final float TAIL_LIE_REST = 10f;
+    /** Degrees each tail segment curls round towards the front asleep. */
+    static final float TAIL_SLEEP_CURL = 28f;
 
     /** The longest a travel pitch may be, either way. A dolphin's is its head's, clamped. */
     public static final float MAX_SWIM_PITCH = 40f;
@@ -433,7 +442,7 @@ public final class RigLocomotion {
                 m.keep = Math.min(m.keep, 1f - fly);
             }
             for (int i = 0; i < nTail; i++) {
-                tailRaise[i] += (float) (5f * Math.sin(beat - 0.6 * i)) * fly;
+                tailRaise[i] += (float) (TAIL_FLY_RAISE * Math.sin(beat - 0.6 * i)) * fly;
             }
             // The body rises on the downstroke, a bee's bob, and tips forward to travel.
             root.shift[1] += (float) (0.6 * Math.sin(beat + Math.PI)) * fly;
@@ -484,7 +493,7 @@ public final class RigLocomotion {
                 m.keep = Math.min(m.keep, 1f - jump);
             }
             for (int i = 0; i < nTail; i++) {
-                tailRaise[i] += 12f * s * jump;
+                tailRaise[i] += TAIL_JUMP_RAISE * s * jump;
             }
             root.add(16f * (1f - 2f * pr) * jump, 0f, center(a), jump);
         }
@@ -539,7 +548,7 @@ public final class RigLocomotion {
                 }
                 root.shift[1] -= plan.lieDrop() * lie;
                 for (int i = 0; i < nTail; i++) {
-                    tailYaw[i] += (i == 0 ? 30f : 10f) * lie;
+                    tailYaw[i] += (i == 0 ? TAIL_LIE_FIRST : TAIL_LIE_REST) * lie;
                 }
             }
             headDown(a, moves, 8f * lie);
@@ -558,7 +567,7 @@ public final class RigLocomotion {
                 root.add(0f, plan.sleepRoll() * sleep, plan.sleepPivot(), sleep);
                 root.shift[1] += plan.sleepLift() * sleep;
                 for (int i = 0; i < nTail; i++) {
-                    tailYaw[i] += 28f * sleep;    // curled round towards the front
+                    tailYaw[i] += TAIL_SLEEP_CURL * sleep;    // curled round towards the front
                 }
             }
             headDown(a, moves, 14f * sleep);
