@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
  */
 class BuilderMakeNoManualTest {
 
-    private static final UUID CHILD = UUID.nameUUIDFromBytes("steve".getBytes());
+    private static final UUID PERSON = UUID.nameUUIDFromBytes("steve".getBytes());
     private static final String LONG = "a long answer. ".repeat(4_000);   // ~60 KB, past ReplyCap.CAP_BYTES
 
     private McpProtocol protocol;
@@ -106,7 +106,7 @@ class BuilderMakeNoManualTest {
 
     private WishRun planned(String session, boolean builder) {
         UUID wishId = UUID.randomUUID();
-        Marshal.global().submit(wishId, CHILD, "build me a castle");
+        Marshal.global().submit(wishId, PERSON, "build me a castle");
         WishRun run = Marshal.global().assign(session, wishId);
         if (builder) {
             run.markBuilderMade();
