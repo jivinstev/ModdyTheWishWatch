@@ -242,6 +242,11 @@ public final class SculptCreatureTool implements McpTool {
                         + "child's own words.");
         Schemas.prop(s, "note", "string",
                 com.moddingfromamod.provenance.ProvenanceContext.NOTE_HINT);
+        // QUALITY: fast (the default) or high. High is the one choice here that makes the child WAIT, so it is
+        // his, said in so many words, never the agent's (species/DetailedSculpt; lessons/creature.md).
+        Schemas.prop(s, com.moddingfromamod.species.DetailedSculpt.ARG, "string", QUALITY)
+                .getAsJsonObject("properties").getAsJsonObject(com.moddingfromamod.species.DetailedSculpt.ARG)
+                .add("enum", enumOf(com.moddingfromamod.species.DetailedSculpt.WORDS));
         // PALETTE IS REQUIRED, not optional.
         //
         // Required so the grader ALWAYS has a declaration to check against.
@@ -879,6 +884,20 @@ public final class SculptCreatureTool implements McpTool {
         return dir;
     }
 
+    /** {@code quality}'s description: the tradeoff, said plainly. */
+    public static final String QUALITY = "\"high\" only if the child explicitly asks for detail, realism or high "
+            + "quality: about 90 seconds slower; default \"fast\". \"high\" makes a more detailed creature, but it "
+            + "takes noticeably longer (about 90 seconds more) and the child waits for it. Use \"high\" ONLY when the "
+            + "child explicitly asks for detail, realism, high quality or a lifelike look (\"really detailed\", "
+            + "\"realistic\", \"HD\"). Never choose it on your own. Leave it out for fast. Where high quality is not "
+            + "available, the standard creature is made and the reply says so.";
+
+    private static com.google.gson.JsonArray enumOf(List<String> words) {
+        com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+        words.forEach(a::add);
+        return a;
+    }
+
     /**
      * How a creature MOVES and RESTS, said once for both creature tools (
      *). The rig draws all of it from the sculpt's own parts; what the agent decides is which
@@ -917,6 +936,19 @@ public final class SculptCreatureTool implements McpTool {
 
     @Override
     public ToolResult call(JsonObject args) {
+        // QUALITY FIRST: a detailed creature is the server's maker's shape built exactly as a fast one is
+        // (DetailedSculptRun); with no maker, or none that answered, the fast shape the call carried.
+        DetailedSculptRun.Result quality = DetailedSculptRun.resolve(args);
+        if (quality.outcome() == com.moddingfromamod.species.DetailedSculpt.Outcome.STOPPED) {
+            return ToolResult.error("The wish was stopped while its detailed creature was being made, so nothing "
+                    + "was built.");
+        }
+        ToolResult made = callShaped(quality.args());
+        return quality.note().isEmpty() || made.isError() ? made
+                : new ToolResult(made.text() + quality.note(), false, made.imageBase64(), made.imageMime());
+    }
+
+    private ToolResult callShaped(JsonObject args) {
         boolean edit = args != null && args.has("start_from") && args.get("start_from").isJsonPrimitive()
                 && !args.get("start_from").getAsString().isBlank();
         // AN EMPTY BOX ON AN EDIT MEANS "KEEP ITS BOX": Spark re-skins a base part as

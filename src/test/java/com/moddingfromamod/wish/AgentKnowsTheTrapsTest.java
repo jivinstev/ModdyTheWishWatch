@@ -61,6 +61,20 @@ class AgentKnowsTheTrapsTest {
     }
 
     @Test
+    void itIsToldADetailedCreatureIsOnlyForHisOwnWords() throws IOException {
+        // a detailed creature makes him wait about a minute and a half: only his own words choose it, never the agent.
+        String creature = WishLessons.text("creature").replace("**", "").replaceAll("\\s+", " ");
+        assertTrue(creature.contains("DETAILED only when he says so: `quality: \"high\"`")
+                        && creature.contains("\"really detailed\", \"detailed\", \"realistic\", \"lifelike\", \"high quality\", \"HD\"")
+                        && creature.contains("never choose it on your own")
+                        && creature.contains("Leave `quality` out for fast"),
+                "lessons/creature.md no longer says high quality is only for his explicit words, and fast is the default");
+        String tool = Files.readString(Path.of("src/main/java/com/moddingfromamod/agent/tools/SculptCreatureTool.java"));
+        assertTrue(tool.contains("Never choose it on your"),
+                "sculpt_creature's quality no longer says never to choose high on its own");
+    }
+
+    @Test
     void itIsToldHowACreatureLivesIsBehavesLike() throws IOException {
         // a wished dragon on a bat carrier flitted about like a bat and flew away from him; its
         // life is now its archetype's, chosen by naming the vanilla mob it lives like.

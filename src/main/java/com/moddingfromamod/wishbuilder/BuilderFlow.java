@@ -68,6 +68,8 @@ public final class BuilderFlow {
     /** parts added to a creature ({@code kit:horn}), as many as its body has room for. */
     private final Set<String> kits = new LinkedHashSet<>();
     private String temper = "friendly";
+    /** "Extra detailed" is on: a sculpted creature made detailed ({@link #DETAIL}). */
+    private boolean detail;
     /** the Magician-made creature this flow changes (null for every Builder make). */
     private MagicianCreature.Thing magician;
     /** slice 2: the Magician-made building this flow changes (null otherwise). */
@@ -259,6 +261,7 @@ public final class BuilderFlow {
             (Catalogue.prefix(pw).equals("ability") ? f.abilities : f.powers).add(pw);
         }
         f.temper = spec.temper().isEmpty() ? "friendly" : spec.temper();
+        f.detail = HIGH.equals(spec.opt(DETAIL));
         f.when = spec.opt("when");
         f.does = spec.opt("does");
         f.who = spec.opt("who");
@@ -471,6 +474,27 @@ public final class BuilderFlow {
 
     private boolean paced() {
         return (kind == BuilderSpec.Kind.CREATURE || kind == BuilderSpec.Kind.RIDE) && !realAnimal();
+    }
+
+    /**
+     * "Extra detailed": the slot and the spec's opt of a sculpted creature made detailed rather than fast. An on/off
+     * choice, so it is a tile on the creature's powers page (TuneDialog's rule: no toggles in a dialog, and its four
+     * inputs are taken), off by default.
+     */
+    public static final String DETAIL = "detail";
+    /** The opt's one value: made detailed (sculpt_creature's quality "high"). Fast, the default, is written as nothing. */
+    public static final String HIGH = "high";
+    /** The tile that turns it on and off. */
+    public static final String DETAIL_TILE = DETAIL + ":" + HIGH;
+    static final String DETAIL_LABEL = "Extra detailed";
+    static final String DETAIL_LINE = "Takes about a minute longer";
+
+    /**
+     * Is "Extra detailed" offered? On a sculpted creature only. A real game mob (a farm animal, one near him) looks as
+     * the game draws it, so there is no detailed shape of it to make; a ride is a vehicle's body.
+     */
+    boolean detailed() {
+        return kind == BuilderSpec.Kind.CREATURE && !realAnimal() && !changingInWorld();
     }
 
     /** a page where taps toggle picks and Next moves on (the editor presses Next to walk past it). */
@@ -1887,6 +1911,9 @@ public final class BuilderFlow {
                 out.add(new PickPage.Tile("temper:" + t, v[1], v[0], List.of("How it behaves"), temper.equals(t)));
             }
         });
+        if (detailed() && magician == null) {   //: last, so no older tile moves
+            out.add(new PickPage.Tile(DETAIL_TILE, "minecraft:spyglass", DETAIL_LABEL, List.of(DETAIL_LINE), detail));
+        }
         return out;
     }
 
@@ -2069,6 +2096,7 @@ public final class BuilderFlow {
                 abilities.clear();
                 kits.clear();
                 temper = "friendly";
+                detail = false;
                 step = switch (k) {
                     case RULE -> Step.WHEN;
                     case ITEM -> Step.SHAPE;
@@ -2569,6 +2597,11 @@ public final class BuilderFlow {
                 }
                 if (PickPage.NEXT_ID.equals(id)) {
                     step = magician != null || abilityTiles().isEmpty() ? Step.TUNE : Step.ABILITIES;
+                } else if (id.equals(DETAIL_TILE)) {
+                    if (!detailed() || magician != null) {
+                        return refused("That isn't on this world's Builder.");
+                    }
+                    detail = !detail;
                 } else if (id.startsWith("temper:")) {
                     String t = id.substring("temper:".length());
                     if (!allow.tempers().contains(t) || vehicle() && !t.equals("friendly")) {
@@ -3132,6 +3165,9 @@ public final class BuilderFlow {
             if (strength != 2) {
                 opts.put("strength", String.valueOf(strength));
             }
+        }
+        if (detailed() && detail) {
+            opts.put(DETAIL, HIGH);   // fast is written as nothing, so every older creature reads the same
         }
         if (eventMadeUp()) {
             opts.put("motion", "motion:" + BuilderEvents.byId(eventMotion).motion());

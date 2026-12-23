@@ -54,6 +54,9 @@ public final class ApprenticeMake {
                     if (!pick.first("temper").isEmpty()) {
                         press(f, pick.first("temper"));
                     }
+                    if (!pick.first(BuilderFlow.DETAIL).isEmpty()) {
+                        press(f, pick.first(BuilderFlow.DETAIL));   // "a really detailed dragon": Extra detailed on
+                    }
                     press(f, PickPage.NEXT_ID);
                 }
                 if (f.step() == BuilderFlow.Step.ABILITIES) {

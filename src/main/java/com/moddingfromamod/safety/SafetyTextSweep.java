@@ -263,6 +263,26 @@ public final class SafetyTextSweep {
         return Decision.PASS;
     }
 
+    /**
+     * <b>One line a plug-in puts in front of the child</b>, outside any tool call: today a detailed creature's progress
+     * words ({@code DetailedCreatures.Progress}), which a server's maker writes and the wish's bar shows. The same
+     * lexicon floor as a tool's child-visible field: {@code false} (do not show it) when the lexicon finds it CLEARLY
+     * unsafe, logged as a refusal of {@code source}; the caller shows its own words instead. Unlike a tool's field this
+     * holds the words back in shadow mode too (logged as a shadow refusal): replacing them refuses nothing, since the
+     * caller always has words of its own, so there is no wish for shadow mode to keep going.
+     */
+    public static boolean childMaySee(String text, String source, String wishId) {
+        if (text == null || text.isBlank()) {
+            return true;
+        }
+        Optional<SafetyVerdict> hit = SafetyLexicon.shared().check(text);
+        if (hit.isEmpty() || hit.get().overall() != SafetyVerdict.Band.CLEARLY) {
+            return true;
+        }
+        decide(Act.BLOCK, "", "words", hit.get(), wishId, source == null ? "plug-in words" : source);
+        return false;
+    }
+
     /** The rows for one tool, or empty. */
     static List<Field> fieldsFor(String tool) {
         List<Field> out = new ArrayList<>();

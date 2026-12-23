@@ -1,6 +1,6 @@
 {
   "_comment": "The Builder tree the Apprentice was last refreshed against (#2046). WRITTEN by ./tools/apprentice-refresh.sh as its last step; never by hand. ApprenticeTreeFingerprintTest fails Gate A when the tree no longer matches, naming what changed. docs/APPRENTICE.md, \"When the Builder's tree changes\".",
-  "hash": "d388b28ee258bc145f7e15a135712b956b054a09f0e2520808d6c1d7bcf0a0fd",
+  "hash": "ae1b607d753b5cea720b3e8aa469e2fc0ea481c53c2256d235d575584992ec24",
   "kinds": {
     "building": "0fe0231058c8",
     "creature": "b6db3ab9c889",
@@ -32,6 +32,7 @@
     "creature/animal/mobsize": "d3e79ba8b017",
     "creature/ready/abilities": "3b403b4ff79c",
     "creature/ready/count": "a44d4ad2bbc5",
+    "creature/ready/detail": "06d0d57c0d72",
     "creature/ready/foe": "c424ba32b839",
     "creature/ready/from": "17b76f338b13",
     "creature/ready/mobsize": "d3e79ba8b017",
@@ -266,6 +267,7 @@
     "creature/ready/count/50": "22bfcc0f0127",
     "creature/ready/count/6": "62a7d2c799ce",
     "creature/ready/count/8": "48fa0688fe41",
+    "creature/ready/detail/detail:high": "ae8b128d6f78",
     "creature/ready/foe/foe:monsters": "15ebb78f892c",
     "creature/ready/foe/mob:minecraft:chicken": "1f853bbe2d8e",
     "creature/ready/foe/mob:minecraft:cow": "4a656b33d794",
