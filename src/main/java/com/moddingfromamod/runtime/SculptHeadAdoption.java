@@ -42,6 +42,9 @@ import java.util.Set;
  *       hat...) OR it sits on the top or back of the head: its centre is inside {@code H}'s
  *       footprint in X and Z and no lower than {@code H}'s centre.</li>
  * </ol>
+ * Or, for a ROOT part, when the head is what it rests on most of the parts at least as big as it
+ * ({@link SculptBase}'s carrier rule): it then hangs from nothing else, as an octopus's tentacles hang
+ * under its head, which is its body.
  * The geometric half is what catches a box called {@code top} or {@code wig2}. It was tuned
  * against the committed sculpts rather than invented: across the 18 with a head bone, overlap
  * ALONE would have dragged a collar, a shell, a hood and two whole bodies into the head (they
@@ -134,6 +137,16 @@ public final class SculptHeadAdoption {
             }
             CreatureSculpt.Part best = null;
             float bestOverlap = -Float.MAX_VALUE;
+            if (p.parent() == null) {
+                // A root that rests on the head more than on anything at least as big hangs from nothing
+                // else: an octopus's tentacles under its head, which IS its body. Left a root, it stays put
+                // while the head nods.
+                CreatureSculpt.Part on = SculptBase.restsOn(p, parts);
+                if (on != null && heads.contains(on)) {
+                    out.put(p.name(), on.name());
+                    continue;
+                }
+            }
             for (CreatureSculpt.Part h : heads) {
                 if (h == p || !sitsOn(p, h)) {
                     continue;

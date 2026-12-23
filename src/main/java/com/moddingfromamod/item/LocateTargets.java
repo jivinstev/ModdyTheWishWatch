@@ -1,5 +1,7 @@
 package com.moddingfromamod.item;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -129,6 +131,78 @@ public final class LocateTargets {
             t = TARGETS.get(w.substring(0, w.length() - 1));
         }
         return t;
+    }
+
+    /**
+     * A biome named in his words, looked up among the biomes this world actually has: the answer to "take us to the
+     * Candy Cavity" when a mod adds it. Either {@code target} is set, or {@code choices} lists the ids it could mean
+     * (two mods with a biome of the same name), or both are empty and nothing here is called that.
+     */
+    public record BiomeMatch(Target target, List<String> choices) {
+        public boolean found() {
+            return target != null;
+        }
+    }
+
+    /**
+     * <b>Any installed biome by its id or its name</b>, the pure half (the server hands in its registry's ids).
+     *
+     * <p>The closed words above are the compass's own and stay first; this is for everything else a world has, every
+     * mod's biomes included, so a new mod needs no new word. "alexscaves:candy_cavity" matches that id; "Candy Cavity",
+     * "the candy cavity", "candy-cavity biome" and "candy cavities" match its name, the part of the id after the colon.
+     * A name two mods both use is not guessed: the choices come back, so he can be asked which.
+     */
+    public static BiomeMatch biome(String words, Collection<String> biomeIds) {
+        List<String> none = List.of();
+        if (words == null || biomeIds == null || biomeIds.isEmpty()) {
+            return new BiomeMatch(null, none);
+        }
+        String w = words.trim().toLowerCase(Locale.ROOT).replace('-', '_');
+        if (w.contains(":")) {
+            String id = w.replace(' ', '_');
+            for (String b : biomeIds) {
+                if (b.equals(id)) {
+                    return new BiomeMatch(biomeTarget(b), none);
+                }
+            }
+            return new BiomeMatch(null, none);
+        }
+        w = w.replaceFirst("^(the|a|an) ", "").replaceFirst(" biome$", "").strip().replace(' ', '_');
+        List<String> hits = named(w, biomeIds);
+        if (hits.isEmpty() && w.endsWith("ies")) {
+            hits = named(w.substring(0, w.length() - 3) + "y", biomeIds);
+        }
+        if (hits.isEmpty() && w.endsWith("s")) {
+            hits = named(w.substring(0, w.length() - 1), biomeIds);
+        }
+        if (hits.size() == 1) {
+            return new BiomeMatch(biomeTarget(hits.get(0)), none);
+        }
+        return new BiomeMatch(null, hits);
+    }
+
+    private static List<String> named(String name, Collection<String> biomeIds) {
+        List<String> hits = new ArrayList<>();
+        for (String b : biomeIds) {
+            String path = b.substring(b.indexOf(':') + 1);
+            if (path.equals(name) || path.substring(path.lastIndexOf('/') + 1).equals(name)) {
+                hits.add(b);
+            }
+        }
+        return hits;
+    }
+
+    /** One biome by its id: "the Candy Cavity" for {@code alexscaves:candy_cavity}. */
+    public static Target biomeTarget(String id) {
+        String path = id.substring(id.indexOf(':') + 1);
+        path = path.substring(path.lastIndexOf('/') + 1);
+        StringBuilder said = new StringBuilder("the");
+        for (String part : path.split("_")) {
+            if (!part.isEmpty()) {
+                said.append(' ').append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+            }
+        }
+        return new Target(path, Kind.BIOME, List.of(id), said.toString());
     }
 
     /** What he is told: which way and how far, in whole blocks. */

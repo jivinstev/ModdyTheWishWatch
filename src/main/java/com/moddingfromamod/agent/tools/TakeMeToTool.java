@@ -72,7 +72,9 @@ public final class TakeMeToTool implements McpTool {
         Schemas.prop(s, "what", "string", "What he called it — a name or an id, in his own words "
                 + "(\"my castle\", \"the big tower\"). Leave it out only if he has made just one thing.");
         Schemas.prop(s, "place", "string", "Instead of `what`: a kind of place the finding compass knows, one of "
-                + String.join(", ", placeWords()) + ". The nearest one is found and he is taken there.");
+                + String.join(", ", placeWords()) + ", or ANY biome this world has, every installed mod's too, by its id (somemod:crystal_caves) or its name "
+                + "in his words (\"the Candy Cavity\"). The nearest one is found and he is taken there: onto its "
+                + "ground, or into its caves when it is underground.");
         Schemas.prop(s, "dimension", "string", "Instead of `what`: a dimension, one of " + String.join(", ", dimensions())
                 + ". He lands on safe ground there.");
         Schemas.prop(s, "structure", "string", "Instead of `what`: an installed mod's structure id (like somemod:sky_temple). "
@@ -233,16 +235,28 @@ public final class TakeMeToTool implements McpTool {
         String word = com.moddingfromamod.wishbuilder.BuilderGoTo.word(
                 com.moddingfromamod.wishbuilder.BuilderGoTo.PREFIX + place.toLowerCase(java.util.Locale.ROOT)
                         .replace(' ', '_').replace("minecraft:", ""));
-        com.moddingfromamod.item.LocateTargets.Target t = word == null ? null : com.moddingfromamod.item.LocateTargets.of(word);
-        if (t == null) {
-            return ToolResult.error("'" + place + "' is not a place I can take him: one of "
-                    + String.join(", ", placeWords()) + ".");
-        }
+        com.moddingfromamod.item.LocateTargets.Target closed = word == null ? null
+                : com.moddingfromamod.item.LocateTargets.of(word);
         try {
             return AgentBridge.onServer(() -> {
                 var server = AgentBridge.serverOrNull();
                 if (server == null) {
                     return ToolResult.error("The world is not running.");
+                }
+                com.moddingfromamod.item.LocateTargets.Target t = closed;
+                if (t == null) {   // any biome this world has, every mod's too, by its id or its name
+                    var m = com.moddingfromamod.item.LocateTargets.biome(place, biomeIds(server));
+                    if (!m.choices().isEmpty()) {
+                        return ToolResult.ok("More than one biome is called '" + place + "': "
+                                + String.join(", ", m.choices()) + ". He was not moved. Ask him which, then call "
+                                + "take_me_to again with that id as `place`.");
+                    }
+                    if (!m.found()) {
+                        return ToolResult.error("'" + place + "' is not a place I can take him: one of "
+                                + String.join(", ", placeWords()) + ", or any biome this world has, by its id "
+                                + "(like somemod:crystal_caves) or its name.");
+                    }
+                    t = m.target();
                 }
                 ServerPlayer p = com.moddingfromamod.agent.ActingChild.person(server);
                 if (p == null) {
@@ -270,10 +284,18 @@ public final class TakeMeToTool implements McpTool {
                         from.toShortString());
                 return ToolResult.ok("Took him to " + t.said() + ". He is standing at " + at.toShortString()
                         + ". He came from " + from.toShortString() + "; if he asks to go back, that is the spot.");
-            }, 15_000L);
+            }, 60_000L);   // a rare mod biome far off is a longer search than a village
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage());
         }
+    }
+
+    /** Every biome this world has, vanilla's and every installed mod's, as ids. */
+    static List<String> biomeIds(net.minecraft.server.MinecraftServer server) {
+        List<String> out = new ArrayList<>();
+        server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).listElementIds()
+                .forEach(k -> out.add(k.location().toString()));
+        return out;
     }
 
     /**
@@ -662,13 +684,78 @@ public final class TakeMeToTool implements McpTool {
      * ring still judges the landing and looks near it when it is not safe.
      */
     static BlockPos landing(ServerLevel level, BlockPos found, com.moddingfromamod.item.LocateTargets.Target t) {
-        if (t.word().contains("cave")) {
-            return safeSpotAbove(level, found);
+        if (t.word().contains("cave") && com.moddingfromamod.item.LocateTargets.of(t.word()) != null) {
+            return safeSpotAbove(level, found);   // the compass's own cave words; a mod's caves are below
         }
         level.getChunk(found.getX() >> 4, found.getZ() >> 4);   // measure on the loaded chunk, never an empty heightmap
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 found.getX(), found.getZ());
-        return safeSpotAbove(level, new BlockPos(found.getX(), y, found.getZ()));
+        BlockPos surface = new BlockPos(found.getX(), y, found.getZ());
+        if (t.kind() == com.moddingfromamod.item.LocateTargets.Kind.BIOME && found.getY() < y - UNDERGROUND
+                && !isBiome(level, surface, t)) {
+            // An underground biome (a mod's cave world, like Alex's Caves' Candy Cavity): its surface is some other
+            // biome, so landing there would miss it. He goes into its own open air instead.
+            BlockPos cave = caveSpot(level, found);
+            if (cave != null) {
+                return cave;
+            }
+        }
+        return safeSpotAbove(level, surface);
+    }
+
+    /** How far under the surface a found biome must be before it counts as underground. */
+    static final int UNDERGROUND = 8;
+
+    private static boolean isBiome(ServerLevel level, BlockPos at, com.moddingfromamod.item.LocateTargets.Target t) {
+        var h = level.getBiome(at);
+        for (String id : t.ids()) {
+            if (id.startsWith("#") ? h.is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME,
+                    net.minecraft.resources.Identifier.parse(id.substring(1))))
+                    : h.is(net.minecraft.resources.Identifier.parse(id))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** How far, across and up or down, {@link #caveSpot} looks for open air. */
+    static final int CAVE_REACH = 16;
+
+    /**
+     * The nearest spot near {@code found} he can stand in underground: two blocks of air over a solid floor. The biome
+     * search samples every few blocks, so its answer is often inside rock; the cave it belongs to is close by. Null
+     * when there is no such air within reach.
+     */
+    static BlockPos caveSpot(ServerLevel level, BlockPos found) {
+        BlockPos best = null;
+        long bestD = Long.MAX_VALUE;
+        int minY = level.getMinY() + 1;
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int dx = -CAVE_REACH; dx <= CAVE_REACH; dx++) {
+            for (int dz = -CAVE_REACH; dz <= CAVE_REACH; dz++) {
+                for (int dy = -CAVE_REACH; dy <= CAVE_REACH; dy++) {
+                    long d = (long) dx * dx + (long) dy * dy * 4 + (long) dz * dz;   // level ground first
+                    if (d >= bestD) {
+                        continue;
+                    }
+                    int y = found.getY() + dy;
+                    if (y < minY) {
+                        continue;
+                    }
+                    at.set(found.getX() + dx, y, found.getZ() + dz);
+                    if (standable(level, at)) {
+                        best = at.immutable();
+                        bestD = d;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean standable(ServerLevel level, BlockPos at) {
+        return level.getBlockState(at).isAir() && level.getBlockState(at.above()).isAir()
+                && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP);
     }
 
     /**

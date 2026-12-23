@@ -249,6 +249,24 @@ public final class WorldModuleHost {
         WorldRulesService.stop();
     }
 
+    /**
+     * {@link WorldModule#beforeFirstPosition}, from {@code mixin/PlayerFirstPositionMixin}. A module that throws must
+     * not stop a join: the player is then placed where the game would have put him, and {@link #onLogin} still runs.
+     */
+    public static void beforeFirstPosition(ServerPlayer player) {
+        WorldModule m = liveModule();
+        if (m == null) {
+            return;
+        }
+        try {
+            m.beforeFirstPosition(player);
+        } catch (RuntimeException e) {
+            org.slf4j.LoggerFactory.getLogger(WorldModuleHost.class)
+                    .error("world module {} failed placing {} before login; he joins where the game put him",
+                            m.id(), player.getScoreboardName(), e);
+        }
+    }
+
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         WorldModule m = module;

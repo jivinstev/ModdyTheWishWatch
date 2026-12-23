@@ -173,8 +173,10 @@ public final class ScopedPacksGameTest {
             rpc.add("params", params);
             AgentContext.bind(session);
             try {
-                var reply = protocol.handlePost(headers(session), rpc.toString(), 0L);
-                JsonObject r = JsonParser.parseString(reply.body()).getAsJsonObject().getAsJsonObject("result");
+                // a worker reads a manual or a held rest that comes first, and calls again (ReadingWorker)
+                JsonObject r = com.moddingfromamod.testing.ReadingWorker.reads(() -> JsonParser.parseString(
+                        protocol.handlePost(headers(session), rpc.toString(), 0L).body())
+                        .getAsJsonObject().getAsJsonObject("result"));
                 return new String[]{String.valueOf(r.get("isError").getAsBoolean()), r.toString()};
             } finally {
                 AgentContext.unbind();

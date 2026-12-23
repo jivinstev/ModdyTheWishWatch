@@ -8,8 +8,9 @@ import java.util.List;
  * the clause most likely means, best first. {@link Apprentice#match(String, ClauseReader, double)} decides what to
  * do with the answer; a reader only reads.
  *
- * <p>A reader must be safe to call from any thread and must never keep, log or send the clause anywhere
- * (docs/CHILD_SAFETY.md: a Crafter's words are matched and dropped).
+ * <p>A reader must be safe to call from any thread and must never keep, log or send the clause anywhere: it only
+ * reads. The wish's words are logged once, by the wish path (the action log's {@code wish} record), and never sent
+ * off the machine.
  */
 @FunctionalInterface
 public interface ClauseReader {
