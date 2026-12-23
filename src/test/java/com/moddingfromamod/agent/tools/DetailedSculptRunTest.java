@@ -156,6 +156,28 @@ class DetailedSculptRunTest {
 
     // ---- a maker, and its steps on the bar ----
 
+    /** A maker that hangs a few bones of a larger shape: the shape reaches the build beside the bones, uncut. */
+    @Test
+    void aMakersFullShapeTravelsWithItsBones() {
+        StringBuilder big = new StringBuilder("[");
+        for (int i = 0; i < 100; i++) {
+            big.append(i == 0 ? "" : ",").append("{\"name\":\"s").append(i).append("\"}");
+        }
+        big.append("]");
+        DetailedCreatures maker = (a, p) -> DetailedCreatures.Answer.made(j("{\"parts\":[{\"name\":\"body\"},"
+                + "{\"name\":\"head\"}],\"" + DetailedSculpt.FULL_SHAPE + "\":" + big + "}"));
+        DetailedSculptRun.Result r = DetailedSculptRun.ask(maker, ask(),
+                new DetailedSculptRun.Shown("Ember", "", new Recorded()), DetailedSculpt.merged(j(HIGH_CALL), null),
+                () -> false);
+        assertEquals(DetailedSculpt.Outcome.MADE, r.outcome());
+        assertEquals(2, r.args().getAsJsonArray("parts").size());
+        assertEquals(100, r.args().getAsJsonArray(DetailedSculpt.FULL_SHAPE).size());
+        // and a fast call cannot carry one
+        JsonObject sneaky = j(HIGH_CALL.replace("\"high\"", "\"fast\"").replace("{\"id\"",
+                "{\"" + DetailedSculpt.FULL_SHAPE + "\":[],\"id\""));
+        assertFalse(DetailedSculptRun.resolve(sneaky).args().has(DetailedSculpt.FULL_SHAPE));
+    }
+
     @Test
     void aMakersStepsReachTheBarAsItReportsThemAndItsShapeIsBuilt() {
         Recorded bar = new Recorded();
