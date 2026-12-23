@@ -88,16 +88,20 @@ def write_json(path: str, value, compress: bool = False) -> None:
         write_text(path, text)
 
 
-def find_file(directory: str, name: str) -> Optional[str]:
-    """`name` in `directory` or below it: a downloaded artifact keeps the paths it was uploaded with, rooted wherever
-    upload-artifact found their common ancestor, so a job's job.json may be a level or two down."""
-    best = None
-    for dirpath, _dirs, files in os.walk(directory):
-        if name in files:
-            cand = os.path.join(dirpath, name)
-            if best is None or cand.count(os.sep) < best.count(os.sep):
-                best = cand
-    return best
+def job_files(paths) -> List[str]:
+    """Every job.json in `paths`, sorted: a file as given, a directory searched all the way down. download-artifact
+    puts each artifact in its own folder when a pattern matches several, but unpacks a lone one straight into the
+    path (covmap-red, 2026-12-18: a one-job night globbed `jobs/covmap-job-*`, matched nothing and said "no
+    analysis"); so the merges take the whole download folder and find each job wherever it landed."""
+    out = []
+    for path in paths:
+        if os.path.isdir(path):
+            for dirpath, _dirs, files in os.walk(path):
+                if "job.json" in files:
+                    out.append(os.path.join(dirpath, "job.json"))
+        elif os.path.exists(path):
+            out.append(path)
+    return sorted(set(out))
 
 
 def git(*args: str, cwd: str = ROOT) -> str:

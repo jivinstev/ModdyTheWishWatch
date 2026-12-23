@@ -68,7 +68,7 @@ def main(argv=None) -> int:
     m.add_argument("--register", default=os.path.join(g.ROOT, "corpus", "gate-flakes.json"))
     m.add_argument("--out", required=True, help="the merged run record (JSON)")
     m.add_argument("--report", help="a Markdown report of the run")
-    m.add_argument("jobs", nargs="+", help="each job's job.json, or the directory holding it")
+    m.add_argument("jobs", nargs="+", help="job.json files, or folders searched for every job.json below them (the artifact download folder)")
 
     sr = sub.add_parser("should-run", help="has the code changed since the last green full run? (prints true/false)")
     sr.add_argument("--data", required=True, help="a checkout of the gate-data branch (may be empty)")
@@ -107,7 +107,7 @@ def main(argv=None) -> int:
     cmg.add_argument("--costs", help="the previous costs.json, if any")
     cmg.add_argument("--out", required=True, help="a directory: map.json.gz, costs.json, report.md, problems.json")
     cmg.add_argument("--run-url", default="")
-    cmg.add_argument("jobs", nargs="+", help="each job's directory (job.json, analysis.json)")
+    cmg.add_argument("jobs", nargs="+", help="folders searched for every job.json below them (each with its analysis.json beside it)")
 
     cc = sub.add_parser("covmap-compare", help="two maps of one commit: equal but for costs and the listed classes")
     cc.add_argument("a")

@@ -16,6 +16,6 @@ case "${1:-}" in
         git -C "$top" config moddy.forbidden "$f" ;;
     *) echo "install: unknown argument $1" >&2; exit 2 ;;
 esac
-chmod +x "$top/tools/public-hooks/pre-push" "$top/tools/public-hooks/pre-commit"
+chmod +x "$top/tools/public-hooks/pre-push" "$top/tools/public-hooks/pre-commit" "$top/tools/public-hooks/commit-msg"
 git -C "$top" config core.hooksPath tools/public-hooks
-echo "install: pre-commit secret and licence checks and pre-push leak and licence checks on in $top$(git -C "$top" config --get moddy.forbidden >/dev/null && echo ' (with a forbidden list)')"
+echo "install: pre-commit secret, licence and leak checks, commit-msg leak check and pre-push leak and licence checks on in $top$(git -C "$top" config --get moddy.forbidden >/dev/null && echo ' (with a forbidden list)')"

@@ -37,7 +37,10 @@ public final class SetStatusTool implements McpTool {
                 + "fire', then 'Adding the last sparkles'. Update it every time you START A NEW STEP "
                 + "so the bar keeps changing and never looks stuck. Pass 'phase' so it gets the right "
                 + "bit of magic (dreaming/building/checking/finishing). This is just the status "
-                + "line — use notify_player for a full chat message.";
+                + "line — use notify_player for a full chat message. plan_wish's `status` and every making "
+                + "tool's own `status` (with `step` in a longer plan) already put a line on his bar: never "
+                + "call this straight after plan_wish, conjure_at or a making call. It is for a slow step "
+                + "none of them starts (looking things up, measuring, thinking a fix through).";
     }
 
     @Override
