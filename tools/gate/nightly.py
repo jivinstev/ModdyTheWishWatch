@@ -175,10 +175,7 @@ def _one_line(s: str) -> str:
 def merge_cmd(a) -> int:
     p = g.read_json(a.plan)
     jobs: List[Optional[dict]] = [None] * len(p["jobs"])
-    for path in a.jobs:
-        f = g.find_file(path, "job.json") if os.path.isdir(path) else path
-        if not f or not os.path.exists(f):
-            continue
+    for f in g.job_files(a.jobs):
         j = g.read_json(f)
         idx = _job_index(j, len(jobs))
         if idx is not None:

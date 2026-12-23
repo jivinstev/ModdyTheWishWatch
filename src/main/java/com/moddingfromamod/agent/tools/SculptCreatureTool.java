@@ -257,6 +257,7 @@ public final class SculptCreatureTool implements McpTool {
         // BEHAVES_LIKE IS REQUIRED TOO: a creature that names no life lived its carrier's, which the
         // carrier was chosen for its hitbox, not for the wish (every flier fluttered like the bat it rides).
         // Left out it is still never refused: MagicianBehaviour names one, and the reply says which.
+        com.moddingfromamod.agent.PlanStep.addTo(s);
         return Schemas.required(s, "id", "parts", "palette", "note", com.moddingfromamod.species.BehavesLike.ARG);
     }
 
@@ -572,9 +573,9 @@ public final class SculptCreatureTool implements McpTool {
             said.add("'" + e.getKey() + "' -> '" + e.getValue() + "'");
         }
         return "\n⚠ ATTACHED TO A LIMB — " + String.join(", ", said) + ": these sit on an arm or "
-                + "leg that swings when he walks or swipes, but had no 'parent', so they would "
-                + "have stayed in the air. They now hang from it. Next time give a hand, claw, "
-                + "glove or paw \"parent\" set to the limb it is on.\n";
+                + "leg that swings when he walks, swipes or lies down, but did not hang from it, so they "
+                + "would have stayed in the air. They now hang from it. Next time give a hand, claw, "
+                + "foot, glove or paw \"parent\" set to the limb it is on, not the body.\n";
     }
 
     /**

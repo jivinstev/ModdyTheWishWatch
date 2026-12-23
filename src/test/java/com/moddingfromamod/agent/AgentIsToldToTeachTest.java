@@ -81,7 +81,9 @@ class AgentIsToldToTeachTest {
         // produced ZERO photographs, on a run that otherwise passed. Both runs that photographed
         // correctly did finish_building THEN add_template. A deadline is not an order.
         String p = flattened();
-        assertTrue(p.contains("Do it AFTER finish_building"),
+        // Since the step merge the button rides finish_building itself (`template`), which saves it after the photo.
+        assertTrue(p.contains("Teach it IN finish_building's `template`") && p.contains("saved after")
+                        && p.contains("the photo"),
                 "the teach step must be ordered after the photo, not merely before finish_wish");
     }
 

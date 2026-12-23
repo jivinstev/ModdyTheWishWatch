@@ -461,6 +461,14 @@ public final class SculptBase {
                 return parent;
             }
         }
+        return restsOn(p, base);
+    }
+
+    /**
+     * The part {@code p} rests on most, whatever its {@code parent} says: of the parts at least as big as it (a tie
+     * goes to the one earlier in the list), the one its box shares the most contact with; null when it touches none.
+     */
+    static CreatureSculpt.Part restsOn(CreatureSculpt.Part p, List<CreatureSculpt.Part> base) {
         double mine = volume(p);
         int myIndex = base.indexOf(p);
         CreatureSculpt.Part best = null;

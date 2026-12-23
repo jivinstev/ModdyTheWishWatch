@@ -9,12 +9,16 @@
 @intent From the watch, one button sets up the Magician on the Claude subscription, and its check turns it on
 
 @step a clear stage
+# The step's end frame is the playtest's first: wait until the world is in (no "Loading terrain" screen)
+@expect screen none within 60s
 gamemode creative
 time set noon
 weather clear
 gamerule doDaylightCycle false
 gamerule doMobSpawning false
 tp @s ~ ~ ~ 0 10
+# a frame drawn after the stage is set (a @shot or step-end frame is the last frame the game drew)
+@wait 1s
 
 @step open the watch
 # The watch sits in the selected hotbar slot; using it opens the wish screen. The Magician is off for a new player.
@@ -37,8 +41,10 @@ tp @s ~ ~ ~ 0 10
 @click item "Use my Claude subscription"
 @expect chat /setting up the magician with your claude subscription/ within 10s
 @expect actionbar /magician setup 1\/3/ within 20s
+@wait 1s
 @shot checking-claude-code
 @expect actionbar /magician setup 2\/3/ within 120s
+@wait 1s
 @shot magician-check-running
 
 @step the check passes and the Magician is on

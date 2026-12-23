@@ -767,6 +767,20 @@ tasks.register('precompileReadyMades', JavaExec) {
     args((project.findProperty('skeletons') ?: '').toString())
 }
 
+// The same, recompiling what the store already holds (tools/precompile-ready-mades.sh --store) with no option to pass:
+// .port/GENERATED.json names it, so each version branch remakes its store with its own compiler after a merge, from
+// the entries the merge brought ("merge": "parent").
+tasks.register('precompileReadyMadesStore', JavaExec) {
+    group = 'build'
+    description = 'Recompile the skeletons the precompiled store holds (precompileReadyMades -Pskeletons=store)'
+    dependsOn 'testClasses'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.moddingfromamod.datapack.PrecompiledPacksBuild'
+    workingDir = projectDir
+    outputs.upToDateWhen { false }
+    args 'store'
+}
+
 // Gate A's budget, testJunit unwiring and the `test {}` task: gate-a.gradle.
 apply from: 'gate-a.gradle'
 

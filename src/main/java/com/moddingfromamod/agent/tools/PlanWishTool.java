@@ -49,11 +49,28 @@ public final class PlanWishTool implements McpTool {
                 + "me to, make it bigger) is about one the catalogue marks OUT IN THE WORLD, never "
                 + "a 'design only' one. If a wrong pick would DESTROY or REMOVE something and his "
                 + "words fit more than one of his things that are out, call ask_which first. CALL "
-                + "plan_wish IN THE SAME "
-                + "TURN AS YOUR FIRST LOOKUP: send it beside find_content / conjure_at / a list_* "
-                + "or inspect_* call as parallel tool calls, never a lookup turn and then the plan "
-                + "on the next — that turn is ~12 s he waits for a plan. If what you find changes "
+                + "plan_wish FIRST, WITH ITS LOOKUPS IN IT: put his own odd words in `find` and the "
+                + "reply carries what find_content would find; a creature plan's reply lists his "
+                + "creatures (as list_creatures does); the spot is already locked where he looked "
+                + "(conjure_at only for the sky or a place he named). Any other lookup goes BESIDE "
+                + "plan_wish in the same turn, never a turn before it. If what you find changes "
                 + "it, call plan_wish again.";
+    }
+
+    /**
+     * The tools a plan names in {@code tools} (offered under {@code tooldesc=short}, the default, and {@code shorter}; not under {@code full}): their
+     * manuals ride on this call's reply ({@code ToolDescriptions.forPlan}).
+     */
+    public static List<String> namedTools(JsonObject args) {
+        List<String> out = new ArrayList<>();
+        if (args != null && args.has("tools") && args.get("tools").isJsonArray()) {
+            args.getAsJsonArray("tools").forEach(e -> {
+                if (e.isJsonPrimitive()) {
+                    out.add(e.getAsString());
+                }
+            });
+        }
+        return out;
     }
 
     @Override
@@ -96,6 +113,11 @@ public final class PlanWishTool implements McpTool {
                         + "creature unless it names an object (a stone, a block, boots, a wand, a "
                         + "potion): children name their pets and monsters, and a creature can do "
                         + "something to him when he touches, pets or stands by it.");
+        // find_content, FOLDED: measured on Muse Wonder, plan_wish went out with find_content and list_creatures
+        // beside it, and each lookup is another tool result the model re-reads on every later turn.
+        Schemas.prop(s, "find", "string",
+                "OPTIONAL: his own distinctive words to search everything installed for (as "
+                        + "find_content's `query`), e.g. 'wither storm'. The answer comes back in this reply.");
         // a wish ABOUT an earlier one ("he stopped following me", "I can't see it", "I
         // didn't get a map") is help, not a new thing: it is never told "I can't save it" and
         // never asked to become a button.
@@ -112,6 +134,13 @@ public final class PlanWishTool implements McpTool {
                         + "that…\", \"a lamp\", \"another hat\" are 'new'; \"make him faster\" "
                         + "or \"put a hat on my horse\" are about one of his things. The plan "
                         + "line and his progress bar name it.");
+        if (com.moddingfromamod.agent.ToolDescriptions.variant()
+                != com.moddingfromamod.agent.ToolDescriptions.Variant.FULL) {
+            Schemas.prop(s, "tools", "array",
+                    "Every MAKING tool you expect to use for this wish (e.g. ['make_item'], "
+                            + "['sculpt_creature','apply_effect']): their full manuals come back with "
+                            + "this reply. Your kind's main tools come anyway.");
+        }
         return Schemas.required(s, "steps", "about");
     }
 
@@ -220,6 +249,8 @@ public final class PlanWishTool implements McpTool {
                 }
             });
         }
+        final String find = args != null && args.has("find") && args.get("find").isJsonPrimitive()
+                ? args.get("find").getAsString() : "";
         WishPlan plan = WishPlan.of(steps);
         if (plan == null) {
             return ToolResult.error("Give me at least one step, e.g. steps: ['Building the frog knight'].");
@@ -290,12 +321,13 @@ public final class PlanWishTool implements McpTool {
                 var server = AgentBridge.serverOrNull();
                 ServerPlayer player = com.moddingfromamod.agent.ActingChild.of(server);
                 if (player == null) {
-                    return "Nobody is in the world, so there's no bar to show — build anyway.";
+                    return "Nobody is in the world, so there's no bar to show — build anyway."
+                            + lookups(find, str(args, "kind"));
                 }
                 var run = com.moddingfromamod.agent.AgentContext.currentRun();
                 if (run == null) {
                     return "I can't tell which wish this plan is for, so there's no bar to show — "
-                            + "build anyway.";
+                            + "build anyway." + lookups(find, str(args, "kind"));
                 }
                 // D2: the plan read out loud is addressed to the child who asked, not to whoever
                 // joined first. `player` above is a findFirst() (D9, filed) and is kept only as the
@@ -343,8 +375,13 @@ public final class PlanWishTool implements McpTool {
                     if (run.announcePlanOnce()) {
                         com.moddingfromamod.wish.WishFeedback.planned(shownTo, plan.steps(), aboutSaid);
                     }
-                    // "See the sparkles?" — said here when conjure_at marked the spot before
-                    // the kind was known; once per wish either way (WishRun.saySparklesOnce).
+                    // THE SPOT IS LOCKED ALREADY: decided when he wished (WishAimer.lockAtWishTime), so a plan
+                    // confirms it as conjure_at did, and conjure_at is only for moving it (the sky, a named place).
+                    if (run.anchor() != null) {
+                        run.conjured();
+                    }
+                    // "See the sparkles?" — said here when the spot is marked and the kind is
+                    // known; once per wish either way (WishRun.saySparklesOnce).
                     if (run.saySparklesOnce()) {
                         com.moddingfromamod.wish.WishFeedback.sparklesHere(shownTo);
                     }
@@ -365,22 +402,138 @@ public final class PlanWishTool implements McpTool {
                         com.moddingfromamod.library.WishLibrary.keys("buildings"))
                         + bodyShape(childWords(), com.moddingfromamod.library.WishLibrary.keys("species"));
 
-                return "Plan set, " + plan.size() + " step(s), and the child can see the bar."
+                return fit("Plan set, " + plan.size() + " step(s), and the child can see the bar."
                         + (firstPlan ? "" : " (He has already been told your plan, so this one "
                                 + "only moved his bar — nothing new was said in his chat.)")
                         + parts
                         + (about.isEmpty() ? " (You did not say what this wish is ABOUT. Next "
                                 + "time pass `about`: one of his things' ids, or 'new'.)" : "")
-                        + " Now "
-                        + "BUILD THEM ALL back to back — call set_status with the step number as you "
-                        + "start each one, and do NOT stop to check anything until they are all "
-                        + "done. Then call finish_building." + claimNote
-                        + planLessons(firstPlan, kind)
-                        + noAntecedentNote(run.text(), about);
+                        + spotNote(run.anchor() != null, kind)
+                        + " Now BUILD THEM ALL back to back, and do NOT stop to check anything until "
+                        + "they are all done. " + stepsNote(plan.size())
+                        + finishNote(kind) + claimNote
+                        + lookups(find, kind)
+                        + noAntecedentNote(run.text(), about),
+                        planLessons(firstPlan, kind));
             }));
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage());
         }
+    }
+
+    /**
+     * What the plan's lookups found: {@code find}'s search (find_content's answer) and, for a creature, his
+     * creatures (list_creatures' answer, without its lessons, which {@link #planLessons} already gave). Server
+     * thread. Empty when there is nothing to look up.
+     */
+    static String lookups(String find, String kind) {
+        StringBuilder sb = new StringBuilder();
+        if (find != null && !find.isBlank()) {
+            String q = find.trim().toLowerCase(java.util.Locale.ROOT);
+            sb.append("\n\nFOUND FOR `find` \"").append(q).append("\" (find_content's answer):\n")
+              .append(FindContentTool.answer(q, "all", FindContentTool.defaultLimit()));
+        }
+        if (kind != null && com.moddingfromamod.wish.WishAim.Kind.parse(kind)
+                == com.moddingfromamod.wish.WishAim.Kind.CREATURE) {
+            sb.append("\n\nHIS CREATURES (list_creatures' answer; no need to call it):\n")
+              .append(ListCreaturesTool.listing());
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Where it will appear, said so the agent spends no conjure_at on a spot that is already locked. Pure, so
+     * {@code PlanWishFoldTest} pins it.
+     */
+    static String spotNote(boolean locked, String kind) {
+        if (!locked || kind == null) {
+            return "";
+        }
+        return switch (com.moddingfromamod.wish.WishAim.Kind.parse(kind)) {
+            case BUILDING, CREATURE, PICTURE, EVENT -> " The spot is LOCKED where he looked when he wished, "
+                    + "and the sparkles are there: what you make lands there by itself, so no conjure_at — "
+                    + "unless it belongs in the sky (`up`) or at a place he named (`at`).";
+            case ITEM, OTHER -> "";
+        };
+    }
+
+    /**
+     * The most a plan reply may be, in UTF-8 bytes: under Muse Code's limit with 768 bytes to spare. Measured
+     * 2026-12-19 on Wonder: Muse Code passes a tool's output whole up to <b>32,768 bytes (32 KiB)</b> (a 32,758-byte
+     * reply came back whole) and cuts anything longer to that, dropping the END: a 40–43 KB plan reply came back as
+     * "Output too large (41.9KB) … only the first 31.8KB are shown". {@code muse exec --max-tool-output-bytes} lifts
+     * it only to about 39 KB. The Claude CLI's default (MAX_MCP_OUTPUT_TOKENS, 25K tokens) is about three times this.
+     */
+    public static final int REPLY_BYTES = 32_000;
+
+    /** Said where the lessons are cut, so the agent knows the rest exists and that everything above is whole. */
+    static final String LESSONS_CUT = "\n\n[The rest of these lessons was left out so this reply fits what your "
+            + "tools show (about 32 KB); everything above is complete.]";
+
+    /**
+     * <b>The plan's reply, whole where it matters.</b> Everything the agent needs to act (the plan, the spot, the
+     * steps, how it ends, the lookups it asked for) goes first and is never cut; the kind's lessons go last and are
+     * cut, at a line, to keep the reply under {@link #REPLY_BYTES}. Before this the lessons came first and the
+     * harness cut the END: on every creature wish the folded lookups were the part dropped. Pure.
+     */
+    static String fit(String head, String lessons) {
+        String l = lessons == null ? "" : lessons;
+        int headBytes = utf8(head);
+        if (headBytes + utf8(l) <= REPLY_BYTES) {
+            return head + l;
+        }
+        int budget = REPLY_BYTES - headBytes - utf8(LESSONS_CUT);
+        if (budget <= 0) {
+            return head + LESSONS_CUT;
+        }
+        int bytes = 0;
+        int end = 0;
+        int lastLine = -1;
+        for (int i = 0; i < l.length(); ) {
+            int cp = l.codePointAt(i);
+            int n = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+            if (bytes + n > budget) {
+                break;
+            }
+            bytes += n;
+            i += Character.charCount(cp);
+            end = i;
+            if (cp == '\n') {
+                lastLine = i - 1;
+            }
+        }
+        int cut = lastLine > 0 ? lastLine : end;
+        return head + l.substring(0, cut) + LESSONS_CUT;
+    }
+
+    private static int utf8(String s) {
+        return s == null ? 0 : s.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+    }
+
+    /**
+     * How the wish ends: finish_building and its `template`, or for a plan with nothing to photograph
+     * ({@code CameraNeed} "none": a power, a rule, a command), finish_wish alone with the `template`.
+     */
+    static String finishNote(String kind) {
+        if (kind != null && "none".equals(com.moddingfromamod.wish.CameraNeed.classOfPlan(kind))) {
+            return " Nothing here needs a photo, so no finish_building: end with finish_wish, the button "
+                    + "in its `template`.";
+        }
+        return " Then call finish_building (teach the button in its `template`, not a separate "
+                + "add_template).";
+    }
+
+    /**
+     * How the bar moves, said so a one-step plan spends no set_status: the plan's {@code status} and a making
+     * tool's own {@code status} already say what is happening. Pure, so {@code PlanWishFoldTest} pins it.
+     */
+    static String stepsNote(int steps) {
+        if (steps <= 1) {
+            return "His bar shows this step already: say what you are doing in the making tool's own "
+                    + "`status` (sculpt_creature, build_structure, paint_surface…), not with set_status.";
+        }
+        return "Step 1 is on his bar now. The making call that STARTS step 2, 3… takes `step` (2, 3…) "
+                + "beside its `status`, and the bar moves with it: no set_status turn.";
     }
 
     /**
@@ -464,5 +617,9 @@ public final class PlanWishTool implements McpTool {
         run.lockAnchor(new com.moddingfromamod.marshal.Spot(spot.dimension(), to.x(), to.y(), to.z()));
         com.moddingfromamod.wish.WishProgress.focusOn(player, dest);
         com.moddingfromamod.wish.WishAimer.logMove(run.shortId(), at, dest, to.how());
+    }
+
+    private static String str(JsonObject o, String k) {
+        return o != null && o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsString() : "";
     }
 }

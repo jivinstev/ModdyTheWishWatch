@@ -11,13 +11,10 @@ import java.util.function.UnaryOperator;
  *
  * <ul>
  *   <li>{@code wonder-first} (the DEFAULT): a worker is launched on Muse Wonder through the server's
- *       Muse Code subscription when there is one that works, and on the world's configured model
- *       (Spark 1.2 contributor, through the API key) whenever there is not — no login, no active
- *       subscription, the window spent, the login failing. {@code tools/muse-cli-shim.py} makes that
- *       call at each launch. With no login ever set up it is exactly today's Spark-only behaviour,
- *       which is what makes "on by default" harmless before anyone has logged in.</li>
- *   <li>{@code spark-only}: never the subscription. The shim launches the configured model straight
- *       away, and the server's Muse alerts go quiet (a world that chose Spark has nothing to report).</li>
+ *       Muse Code subscription when there is one that works. Since 2026-12-13 there is no API-key
+ *       fallback (Meta retired Spark's contributor tier): when the subscription cannot serve, the server's
+ *       launcher starts no worker and Moddy is over quota, so the Apprentice answers typed wishes.</li>
+ *   <li>{@code spark-only}: never the subscription; on such a server that now means no wish model.</li>
  * </ul>
  *
  * <p>The value reaches the shim as one environment variable on each worker's launch, so a change
