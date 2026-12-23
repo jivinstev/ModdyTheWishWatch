@@ -1337,6 +1337,7 @@
      "jivinstev/ModdyTheWishWatch#1.21.11",
      "jivinstev/ModdyTheWishWatch!git"
     ],
+    "dispatched": "2026-12-23T19:31:58Z",
     "extra": {
      "decisions_file": true,
      "from": "1.21.10",
@@ -1385,7 +1386,8 @@
      ]
     },
     "finished": "2026-12-23T19:31:52Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
@@ -1396,8 +1398,8 @@
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@1.21.11_mergeup.log",
      "pre_merge": "91c089737461d80f4cbb5e4940dd02d5a669bda7"
     },
-    "started": "2026-12-23T19:28:59Z",
-    "status": "failed",
+    "started": "2026-12-23T19:31:58Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -3243,15 +3245,14 @@
      "jivinstev/Moddy-Worlds"
     ],
     "extra": {},
+    "finished": "2026-12-23T19:32:27Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:release",
     "kind": "tool",
     "lock": false,
+    "note": "pre-release arena-0.1.13-mc1.21.8, isle-0.1.12-mc1.21.8",
     "phase": "overhead",
-    "pid": 20753,
-    "pstart": "918405",
     "result": {
      "after_merge:arena": [],
      "after_merge:isle": [],
@@ -3261,11 +3262,17 @@
      "dispatching_at:isle": "2026-12-23T19:25:15Z",
      "from_run:arena": null,
      "from_run:isle": null,
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.8_release.log",
      "released_sha:arena": "fa3a1e231237e970e6418f708cb3dfa68bca1ec9",
-     "released_sha:isle": "fa3a1e231237e970e6418f708cb3dfa68bca1ec9"
+     "released_sha:isle": "fa3a1e231237e970e6418f708cb3dfa68bca1ec9",
+     "tag": "arena-0.1.13-mc1.21.8",
+     "tags": {
+      "arena": "arena-0.1.13-mc1.21.8",
+      "isle": "isle-0.1.12-mc1.21.8"
+     }
     },
     "started": "2026-12-23T19:16:55Z",
-    "status": "running",
+    "status": "ok",
     "step": "release",
     "version": "1.21.8"
    },
@@ -5051,5 +5058,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T19:31:52Z"
+ "updated_at": "2026-12-23T19:32:27Z"
 }
