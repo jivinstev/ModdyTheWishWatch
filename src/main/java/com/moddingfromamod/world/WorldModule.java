@@ -33,6 +33,17 @@ public interface WorldModule {
     default void onLogin(ServerPlayer player) {
     }
 
+    /**
+     * A player is joining and his client has not yet been told where he is: a module may move him now, within the
+     * level he is in ({@code player.level()}), with {@code player.snapTo(x, y, z, yRot, xRot)}, so his client loads
+     * one place once. Called from {@code PlayerList.placeNewPlayer} after his saved data is read, before the login
+     * packet ({@code mixin/PlayerFirstPositionMixin}), on the server thread. He has no connection yet and is in no
+     * level's entity list: send him nothing, teleport nothing, and never load a chunk here. An island world uses it
+     * to put a new child on his island rather than at the spawn and then 1,000+ blocks away. Default: nothing.
+     */
+    default void beforeFirstPosition(ServerPlayer player) {
+    }
+
     /** A player left (step 7: a module may record when he was last seen). */
     default void onLogout(ServerPlayer player) {
     }

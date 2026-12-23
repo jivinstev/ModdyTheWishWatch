@@ -148,6 +148,7 @@ public final class ReferenceResearcher {
      */
     static void quiesceForTest() {
         cacheDir = resolveCacheDir();
+        askerForTest = null;
         for (java.util.concurrent.CompletableFuture<ReferenceSpec> f : IN_FLIGHT.values()) {
             try {
                 f.get(TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS);
@@ -181,7 +182,7 @@ public final class ReferenceResearcher {
         if (readCache(key) != null || IN_FLIGHT.containsKey(key)) {
             return;
         }
-        if (route() == Route.NONE) {
+        if (askerForTest == null && route() == Route.NONE) {
             // smoke: with no researcher (Magician off, a Muse-only setup before it had one, no program), a lookup
             // "answered" NONE in milliseconds and that was cached as the character's answer, forever. Nothing started.
             return;
@@ -189,10 +190,18 @@ public final class ReferenceResearcher {
         IN_FLIGHT.computeIfAbsent(key, k ->
                 java.util.concurrent.CompletableFuture.supplyAsync(() -> {
                     try {
-                        ReferenceSpec spec = ask(character, kind);
+                        ReferenceSpec spec = askerForTest != null ? askerForTest.apply(character, kind)
+                                : ask(character, kind);
                         if (spec == null) {
                             // No answer (timeout, error, junk): never cached, so the next wish asks again.
                             return ReferenceSpec.none();
+                        }
+                        ReferenceSpec stale = readCache(k, true);
+                        if (spec.isEmpty() && stale != null && !stale.isEmpty()) {
+                            // A second look found nothing where the first had recalled an answer: keep the
+                            // recalled answer, dated now, so it is not looked up again until it expires.
+                            writeCache(k, stale);
+                            return stale;
                         }
                         writeCache(k, spec);
                         return spec;
@@ -258,26 +267,34 @@ public final class ReferenceResearcher {
         }
         // Not cached. Join an in-flight prefetch if there is one, otherwise start one -- but
         // either way wait only MAX_WAIT_SECONDS. A child must never sit through a 90 second fetch.
+        // An expired entry with no sources is looked up again, and stands in until the new answer lands.
+        ReferenceSpec stale = readCache(key, true);
         prefetch(character, kind);
         var pending = IN_FLIGHT.get(key);
         try {
             ReferenceSpec spec = pending == null ? ReferenceSpec.none()
                     : pending.get(waitSeconds, TimeUnit.SECONDS);
             IN_FLIGHT.remove(key);
+            if (spec.isEmpty() && stale != null) {
+                spec = stale;
+            }
             long waited = (System.nanoTime() - started) / 1_000_000;
             LOGGER.info("reference for '{}' ready after {}ms of waiting", character, waited);
             ReferenceUse.record(character, spec, false, waited);
             return spec;
         } catch (java.util.concurrent.TimeoutException e) {
-            LOGGER.info("reference for '{}' not ready within {}s — building without it; the fetch "
-                    + "continues and will be cached for next time", character, waitSeconds);
-            ReferenceUse.record(character, ReferenceSpec.none(), false,
+            LOGGER.info("reference for '{}' not ready within {}s — building {}; the fetch "
+                    + "continues and will be cached for next time", character, waitSeconds,
+                    stale == null ? "without it" : "from the expired one");
+            ReferenceSpec fallback = stale == null ? ReferenceSpec.none() : stale;
+            ReferenceUse.record(character, fallback, stale != null,
                     (System.nanoTime() - started) / 1_000_000);
-            return ReferenceSpec.none();
+            return fallback;
         } catch (Exception e) {
             IN_FLIGHT.remove(key);
-            ReferenceUse.record(character, ReferenceSpec.none(), false);
-            return ReferenceSpec.none();
+            ReferenceSpec fallback = stale == null ? ReferenceSpec.none() : stale;
+            ReferenceUse.record(character, fallback, stale != null);
+            return fallback;
         }
     }
 
@@ -285,10 +302,11 @@ public final class ReferenceResearcher {
      * The cached reference, or null. <b>Never fetches.</b>
      *
      * <p>For callers that want to enrich a wish only when the answer is already sitting there —
-     * the whole point being that nothing waits.
+     * the whole point being that nothing waits. An expired answer with no sources is still given here
+     * (it is the best there is until {@link #lookUp} or {@link #prefetch} has looked again).
      */
     public static ReferenceSpec cachedOnly(String character) {
-        return character == null || character.isBlank() ? null : readCache(key(character));
+        return character == null || character.isBlank() ? null : readCache(key(character), true);
     }
 
     /** The lookup's answer, or NULL when there was none to give (no researcher, timeout, error, junk): never cached. */
@@ -987,7 +1005,17 @@ public final class ReferenceResearcher {
                 ? com.moddingfromamod.store.SafeFileName.of(k) : k;
     }
 
+    /** The cached answer still to be believed, or null: a miss, so the caller looks again. */
     private static ReferenceSpec readCache(String key) {
+        return readCache(key, false);
+    }
+
+    /**
+     * The cached answer, or null. With {@code orExpired}, an answer with no sources past
+     * {@link #SOURCELESS_LIFETIME_MS} is given too: it is out of date for deciding whether to look again, but still
+     * the best palette to build from while the new lookup runs.
+     */
+    private static ReferenceSpec readCache(String key, boolean orExpired) {
         try {
             Path f = cacheDir.resolve(key + ".json");
             if (!Files.isRegularFile(f)) {
@@ -1002,7 +1030,12 @@ public final class ReferenceResearcher {
             // canonical design is not looked up again on every single wish -- but only for NONE_LIFETIME_MS,
             // and only when it says a lookup really happened (smoke: Tabbycat and Scruff-Pup were cached
             // NONE, for ever, by a setup that had no researcher to ask).
-            if (spec.isEmpty() && !negativeStillGood(lookedUpAt(raw), System.currentTimeMillis())) {
+            long at = lookedUpAt(raw);
+            long now = System.currentTimeMillis();
+            if (spec.isEmpty() && !negativeStillGood(at, now)) {
+                return null;
+            }
+            if (!orExpired && !stillGood(spec, at, now)) {
                 return null;
             }
             return spec;
@@ -1013,6 +1046,29 @@ public final class ReferenceResearcher {
 
     /** How long a genuine "nothing found" is believed before it is asked again. */
     static final long NONE_LIFETIME_MS = 7L * 24 * 60 * 60 * 1000;
+
+    /**
+     * How long an answer with NO sources is believed before it is looked up again: one day.
+     *
+     * <p>Sources are what the pictures come from ({@link #artworkFor}), so an entry without them gives a character no
+     * reference picture. Measured: two well-known characters' entries, written months earlier by lookups that had
+     * found no page, had no sources and were honoured on every wish since, so neither ever had a picture. A lookup
+     * that cites nothing is usually a passing failure (a timeout, a search that came back empty, an answer from
+     * memory), so it is worth one more background lookup a day per character, and no more: the next day's
+     * wishes get the picture, and a character that really has no pages costs one lookup a day.
+     */
+    static final long SOURCELESS_LIFETIME_MS = 24L * 60 * 60 * 1000;
+
+    /**
+     * Is this cached answer still to be believed, so nothing is looked up again? An answer with sources, always; one
+     * without, only while a real lookup wrote it less than {@link #SOURCELESS_LIFETIME_MS} ago. Pure.
+     */
+    static boolean stillGood(ReferenceSpec spec, long lookedUpAt, long now) {
+        if (!spec.sources().isEmpty()) {
+            return true;
+        }
+        return lookedUpAt > 0 && now - lookedUpAt < SOURCELESS_LIFETIME_MS && lookedUpAt <= now + 60_000L;
+    }
 
     /** The cache field that says when a real lookup wrote this entry. */
     static final String LOOKED_UP_AT = "lookedUpAt";
@@ -1033,6 +1089,14 @@ public final class ReferenceResearcher {
         } catch (RuntimeException e) {
             return 0L;
         }
+    }
+
+    /** Stands in for the researcher in Gate A (null: the real one). Its answer is cached as a real lookup's is. */
+    private static volatile java.util.function.BiFunction<String, SubjectKind, ReferenceSpec> askerForTest;
+
+    /** Answer lookups with this instead of a researcher (null restores the real one). */
+    static void askerForTest(java.util.function.BiFunction<String, SubjectKind, ReferenceSpec> asker) {
+        askerForTest = asker;
     }
 
     /** For the cache round-trip test — the write half is otherwise unreachable without a model. */

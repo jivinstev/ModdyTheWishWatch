@@ -138,6 +138,7 @@ public final class BuildStructureTool implements McpTool {
         // dark space in the first place.
 
         Schemas.prop(s, "note", "string", ProvenanceContext.NOTE_HINT);
+        com.moddingfromamod.agent.PlanStep.addTo(s);
         return Schemas.required(s, "id", "shapes", "note");
     }
 

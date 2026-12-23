@@ -138,11 +138,16 @@ public final class MuseWorker {
         JsonObject headers = new JsonObject();
         headers.addProperty("Authorization", "Bearer " + token);
         headers.addProperty(AgentSession.WORKER_HEADER, worker);
+        // Muse Code holds a call as long as tool_timeout_sec allows, so this worker parks far longer (AwaitHold)
+        headers.addProperty(AwaitHold.HEADER, String.valueOf(AwaitHold.MUSE_HOLD_MS / 1000L));
         JsonObject server = new JsonObject();
         server.addProperty("enabled", true);
         server.addProperty("type", "http");
         server.addProperty("url", "http://127.0.0.1:" + port + McpHttpServer.PATH);
         server.addProperty("timeout", timeoutMs);
+        // ⚠ Muse Code ignores `timeout` without a word and ends every tool call at 300 s unless this is set (measured
+        // 2026-12-15, 1.4.28): the key that lets await_wish hold AwaitHold.MUSE_HOLD_MS.
+        server.addProperty("tool_timeout_sec", AwaitHold.MUSE_TOOL_TIMEOUT_S);
         server.add("headers", headers);
         JsonObject servers = new JsonObject();
         servers.add(SERVER, server);

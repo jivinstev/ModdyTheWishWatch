@@ -91,6 +91,32 @@ public final class AgentContext {
         WORKER_NAME.remove();
     }
 
+    /**
+     * The hold the calling worker's MCP config declared ({@link AwaitHold#HEADER}), in ms; 0 when none. Bound per
+     * request beside the slot name and unbound with it. {@code await_wish} runs on the request's own thread, so it
+     * needs no carrying across a thread hop.
+     */
+    private static final ThreadLocal<Long> AWAIT_HOLD = new ThreadLocal<>();
+
+    public static void bindAwaitHold(String header) {
+        long ms = AwaitHold.declaredMs(header);
+        if (ms > 0) {
+            AWAIT_HOLD.set(ms);
+        } else {
+            AWAIT_HOLD.remove();
+        }
+    }
+
+    public static void unbindAwaitHold() {
+        AWAIT_HOLD.remove();
+    }
+
+    /** The calling worker's declared hold in ms, or 0 when its request declared none. */
+    public static long awaitHoldMs() {
+        Long ms = AWAIT_HOLD.get();
+        return ms == null ? 0L : ms;
+    }
+
     /** The calling slot's name, or "" when the request carried none (a gate, a stock client). */
     public static String workerName() {
         String s = WORKER_NAME.get();

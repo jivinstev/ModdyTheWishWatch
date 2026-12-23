@@ -456,7 +456,12 @@ public final class WishAgent {
             // a join is ACTIVITY, so a child joining a quiet pool does not find it reaped moments
             // later. A wish made before the start finishes is queued (WishQueue) and the child is
             // told Moddy is waking up (wakeForWish) — the same path a reaped pool always took.
-            AgentSession.wake("a join");
+            //
+            // A MAGICIAN'S join only (IdlePolicy.wakesThePool): a Wish Crafter never has a wish a worker takes.
+            if (com.moddingfromamod.marshal.IdlePolicy.wakesThePool(
+                    com.moddingfromamod.wish.CrafterService.role(player))) {
+                AgentSession.wake("a join");
+            }
         }
     }
 

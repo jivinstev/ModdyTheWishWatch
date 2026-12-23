@@ -101,11 +101,11 @@ class ServerConfigRulesTest {
     @Test
     void theFallbackChainIsCheckedLikeTheRestOfTheFile() {
         var f = file("muse", "subscription", "muse-wonder-1.0", "muse-ember-1.0");
-        f.put(SettingsCatalog.MAIN_FALLBACK, "muse-spark-1.2-contributor:api, opus-5.5:api");
+        f.put(SettingsCatalog.MAIN_FALLBACK, "muse-spark-1.2:api, opus-5.5:api");
         f.put(SettingsCatalog.CHEAP_FALLBACK, "muse-ember-1.0:api");
         var r = ServerConfigRules.apply(f, KEYS::get, true);
         assertTrue(r.magician(), r.log().toString());
-        assertEquals("muse-spark-1.2-contributor:api,opus-5.5:api", r.values().get(SettingsCatalog.MAIN_FALLBACK));
+        assertEquals("muse-spark-1.2:api,opus-5.5:api", r.values().get(SettingsCatalog.MAIN_FALLBACK));
         assertEquals("muse-ember-1.0:api", r.values().get(SettingsCatalog.CHEAP_FALLBACK));
 
         var none = ServerConfigRules.apply(file("muse", "subscription", "muse-wonder-1.0", "muse-ember-1.0"), KEYS::get,
@@ -117,7 +117,7 @@ class ServerConfigRulesTest {
         assertFalse(r.magician());
         assertTrue(r.log().get(0).contains("not a Claude subscription"), r.log().toString());
 
-        f.put(SettingsCatalog.MAIN_FALLBACK, "muse-spark-1.2-contributor:api");
+        f.put(SettingsCatalog.MAIN_FALLBACK, "muse-spark-1.2:api");
         r = ServerConfigRules.apply(f, Map.<String, String>of()::get, true);
         assertFalse(r.magician());
         assertTrue(r.log().get(0).contains("needs MUSE_API_KEY"), r.log().toString());

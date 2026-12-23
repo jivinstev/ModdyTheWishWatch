@@ -57,6 +57,16 @@ public final class ModdyTired {
         public String wire() {
             return wire;
         }
+
+        /**
+         * True when this tiredness means only that NO MODEL can grant a wish right now (its quota is spent, or the
+         * day's spend cap is reached), so a typed wish is handed to the Apprentice instead of being refused. False
+         * for a safety grader that cannot be reached or an agent that does not answer: those still refuse, because
+         * the first is a safety question and the second may be a fault the Apprentice would hide. Pure.
+         */
+        public boolean apprenticeServes() {
+            return this == OVER_QUOTA || this == SPEND_CAP;
+        }
     }
 
     /**
@@ -143,6 +153,11 @@ public final class ModdyTired {
     private long quotaSinceMs;
     private String quotaWhy = "";
 
+    private boolean chainOut;
+    private long chainSinceMs;
+    private long chainUntilMs;
+    private String chainWhy = "";
+
     private boolean spendCapped;
     private long spendSinceMs;
     private long spendUntilMs;
@@ -189,6 +204,23 @@ public final class ModdyTired {
     }
 
     /**
+     * The seam: every model in the host's wish chain is unavailable right now ({@code true}, until {@code untilMs}
+     * when the soonest skip ends, 0 when none will), or a launch found one again ({@code false}). Kept apart from
+     * {@link #overQuota}, which an operator's plug-in owns, so neither clears the other. Read as
+     * {@link Cause#OVER_QUOTA}. Returns true when this call changed it (on to off, or off to on).
+     */
+    public synchronized boolean chainExhausted(boolean on, String why, long untilMs, long atMs) {
+        boolean changed = on != chainOut;
+        if (on && !chainOut) {
+            chainSinceMs = atMs;
+        }
+        chainOut = on;
+        chainUntilMs = on ? untilMs : 0L;
+        chainWhy = on ? (why == null ? "" : why) : "";
+        return changed;
+    }
+
+    /**
      * The seam: this world's daily spend cap is reached ({@code true}, until {@code untilMs} —
      * the next UTC midnight) or lifted (the cap raised, or no fresh reading says it is reached).
      */
@@ -213,6 +245,10 @@ public final class ModdyTired {
     public synchronized Optional<Tired> current(long nowMs, boolean graderEnforced) {
         if (overQuota) {
             return Optional.of(new Tired(Cause.OVER_QUOTA, quotaWhy, quotaSinceMs));
+        }
+        // the chain's soonest skip ending lifts it by itself, so a pool that is not relaunching cannot keep it on
+        if (chainOut && (chainUntilMs <= 0 || nowMs < chainUntilMs)) {
+            return Optional.of(new Tired(Cause.OVER_QUOTA, chainWhy, chainSinceMs));
         }
         // NEVER STUCK: the cap is a day's, and it ends at the day boundary whether or not anything
         // reads the spend file again (a stopped timer must not keep Moddy tired into tomorrow).
@@ -262,6 +298,10 @@ public final class ModdyTired {
         overQuota = false;
         quotaSinceMs = 0;
         quotaWhy = "";
+        chainOut = false;
+        chainSinceMs = 0;
+        chainUntilMs = 0;
+        chainWhy = "";
         spendCapped = false;
         spendSinceMs = 0;
         spendUntilMs = 0;
