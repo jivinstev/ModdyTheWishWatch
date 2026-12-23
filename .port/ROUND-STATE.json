@@ -1291,12 +1291,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:ci",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 20753,
+    "pstart": "918405",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-23T19:40:31Z",
+    "status": "running",
     "step": "ci",
     "version": "1.21.10"
    },
@@ -3415,20 +3419,20 @@
      "from": "neoforge-1.21.8",
      "head_cascade": true
     },
+    "finished": "2026-12-23T19:43:22Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
+    "note": "fork-branches.py exit 1: | version | result | detail | | |---|---|---| | | 1.21.10 | merged, RED (fork-port exit 10) | .port/1.21.10/RESIDUE.md | | fork-branches: cascade plan: $FORK_DIR{jivinstev/Moddy-Worlds}/build/fork-branches/plan/CASCADE-PLAN.json (4 decision(s), 1 escalated; the owner's issue body: $FORK_DIR{jivinstev/Moddy-Worlds}/build/fork-branches/plan/ISSUE.md) | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-1.21.10:keep-current/<date>-1.21.10, then open its PR into neoforge-1.21.10; never git push origin neoforge-1.21.10 | fork-branches: --apply-decisions: the cascade --apply stopped; no decision applied",
     "phase": "upstream",
-    "pid": 20753,
-    "pstart": "918405",
     "result": {
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.10_mergeup.log",
      "pre_merge": "2baccbd48ee8507eacac532c8f1b6d06c764650e"
     },
     "started": "2026-12-23T19:40:17Z",
-    "status": "running",
+    "status": "failed",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -5110,5 +5114,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T19:40:28Z"
+ "updated_at": "2026-12-23T19:43:22Z"
 }
