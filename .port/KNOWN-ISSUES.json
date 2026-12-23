@@ -183,7 +183,7 @@
       ],
       "id": "KI-9",
       "lowest": "1.21.8",
-      "notes": "found by the round at 1.21.8 (fix); keep-current 2026-11-27 (authors' merge of origin/main at cdc44cc3ef23 into neoforge-1.21.8): decision keep (still open at 1.21.8) -- the merge's 40 files do not include .port/1.21.8/GATES-AB.md (git diff --stat 6d6eb02 bf7fe0a), and the port carries no fix commit for it to reconcile; no A/B (keep needs none) | keep-current 2026-12-23 (merge of origin/main at 676fd4c418d8 into keep-current/2026-12-23, b6cb4b9a): decision keep (still open at 1.21.8) -- .port/1.21.8/GATES-AB.md is a port-only file main does not carry; its 'every film' line is still there; the port carries no fix commit for it to reconcile (fix-ledger.py worksheet 99540ce3 <- 676fd4c4: 0 fix commits of ours); no A/B (keep needs none)",
+      "notes": "found by the round at 1.21.8 (fix); keep-current 2026-11-27 (authors' merge of origin/main at cdc44cc3ef23 into neoforge-1.21.8): decision keep (still open at 1.21.8) -- the merge's 40 files do not include .port/1.21.8/GATES-AB.md (git diff --stat 6d6eb02 bf7fe0a), and the port carries no fix commit for it to reconcile; no A/B (keep needs none)",
       "override": null,
       "rubric": {
         "failure": "cosmetic",
@@ -207,7 +207,7 @@
       ],
       "id": "KI-10",
       "lowest": "1.21.8",
-      "notes": "found by the round at 1.21.8 (fix); keep-current 2026-11-27 (authors' merge of origin/main at cdc44cc3ef23 into neoforge-1.21.8): decision keep (still open at 1.21.8) -- the merge's 40 files do not include docs/EXTENDING.md, world/WorldMakes.java (git diff --stat 6d6eb02 bf7fe0a), and the port carries no fix commit for it to reconcile; no A/B (keep needs none) | keep-current 2026-12-23 (merge of origin/main at 676fd4c418d8 into keep-current/2026-12-23, b6cb4b9a): decision keep (still open at 1.21.8) -- docs/EXTENDING.md:391 and world/WorldMakes.java:50 still say the core never polls limits(player) after the merge (EXTENDING.md changed elsewhere); the port carries no fix commit for it to reconcile (fix-ledger.py worksheet 99540ce3 <- 676fd4c4: 0 fix commits of ours); no A/B (keep needs none)",
+      "notes": "found by the round at 1.21.8 (fix); keep-current 2026-11-27 (authors' merge of origin/main at cdc44cc3ef23 into neoforge-1.21.8): decision keep (still open at 1.21.8) -- the merge's 40 files do not include docs/EXTENDING.md, world/WorldMakes.java (git diff --stat 6d6eb02 bf7fe0a), and the port carries no fix commit for it to reconcile; no A/B (keep needs none)",
       "override": null,
       "rubric": {
         "failure": "cosmetic",
@@ -228,7 +228,7 @@
       ],
       "id": "KI-11",
       "lowest": "1.21.8",
-      "notes": "found by the round at 1.21.8 (fix); keep-current 2026-11-27 (authors' merge of origin/main at cdc44cc3ef23 into neoforge-1.21.8): decision keep (still open at 1.21.8) -- the merge's 40 files do not include agent/tools/MakeItemTool.java (git diff --stat 6d6eb02 bf7fe0a), and the port carries no fix commit for it to reconcile; no A/B (keep needs none) | keep-current 2026-12-23 (merge of origin/main at 676fd4c418d8 into keep-current/2026-12-23, b6cb4b9a): decision keep (still open at 1.21.8) -- MakeItemTool.java changed in the merge, but the alwaysEdibleFood Javadoc still sits between ownModifiers' Javadoc and alwaysEdibleFood (lines ~2983-3003); the port carries no fix commit for it to reconcile (fix-ledger.py worksheet 99540ce3 <- 676fd4c4: 0 fix commits of ours); no A/B (keep needs none)",
+      "notes": "found by the round at 1.21.8 (fix); keep-current 2026-11-27 (authors' merge of origin/main at cdc44cc3ef23 into neoforge-1.21.8): decision keep (still open at 1.21.8) -- the merge's 40 files do not include agent/tools/MakeItemTool.java (git diff --stat 6d6eb02 bf7fe0a), and the port carries no fix commit for it to reconcile; no A/B (keep needs none)",
       "override": null,
       "rubric": {
         "failure": "cosmetic",
@@ -1104,7 +1104,7 @@
       ],
       "id": "KI-50",
       "lowest": "1.21.8",
-      "notes": "found by the round at 1.21.8 (review) | keep-current 2026-12-23 (merge of origin/main at 676fd4c418d8 into keep-current/2026-12-23, b6cb4b9a): decision keep (still open at 1.21.8) -- build.gradle changed in the merge (precompileReadyMadesStore added, PR #488; refreshContentIndex came with the 2026-12-12 merge), but refreshingContentIndex() still sits between the deployToMods guards' comment and tasks.register('deployToMods'); the port carries no fix commit for it to reconcile (fix-ledger.py worksheet 99540ce3 <- 676fd4c4: 0 fix commits of ours); no A/B (keep needs none)",
+      "notes": "found by the round at 1.21.8 (review)",
       "override": null,
       "rubric": {
         "failure": "cosmetic",
