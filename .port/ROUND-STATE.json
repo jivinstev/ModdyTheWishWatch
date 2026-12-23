@@ -1206,12 +1206,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:gates",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
+    "pid": 20753,
+    "pstart": "918405",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-23T19:32:58Z",
+    "status": "running",
     "step": "gates",
     "version": "1.21.10"
    },
@@ -1399,19 +1403,18 @@
     },
     "finished": "2026-12-23T19:31:52Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: | version | result | detail | | |---|---|---| | | 1.21.11 | merged, RED (regenerate) | ./gradlew refreshContentIndex exited 1 (log: $FORK_DIR{jivinstev/ModdyTheWishWatch}/build/fork-branches/1.21.11/build/regenerate-1.21.11.log) | | fork-branches: cascade plan: $FORK_DIR{jivinstev/ModdyTheWishWatch}/build/fork-branches/plan/CASCADE-PLAN.json (1 decision(s), 0 escalated) | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-1.21.11:keep-current/<date>-1.21.11, then open its PR into neoforge-1.21.11; never git push origin neoforge-1.21.11 | fork-branches: --apply-decisions: the cascade --apply stopped; no decision applied",
+    "note": "fixed by ModdyTheWishWatch@1.21.11_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@1.21.11_mergeup.log",
      "pre_merge": "91c089737461d80f4cbb5e4940dd02d5a669bda7"
     },
     "started": "2026-12-23T19:31:58Z",
-    "status": "running",
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -5074,5 +5077,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T19:32:54Z"
+ "updated_at": "2026-12-23T19:33:38Z"
 }
