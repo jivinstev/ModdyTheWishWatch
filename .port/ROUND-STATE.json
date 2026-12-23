@@ -1378,12 +1378,22 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:release",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 20753,
+    "pstart": "918405",
+    "result": {
+     "after_merge": [],
+     "dispatched_at": "2026-12-23T20:16:17Z",
+     "dispatching_at": "2026-12-23T20:16:17Z",
+     "from_run": 51421463446,
+     "released_sha": "206fe992a372a8e0e459eedd63070386370577f3"
+    },
+    "started": "2026-12-23T20:16:12Z",
+    "status": "running",
     "step": "release",
     "version": "1.21.10"
    },
@@ -1831,23 +1841,20 @@
       }
      ]
     },
-    "finished": "2026-12-23T20:06:24Z",
+    "finished": "2026-12-23T20:20:15Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@26.1.2_mergeup+fix; runs again",
+    "note": "1.21.11 merged into neoforge-26.1.2, A/B green; post-merge: nothing to run (java-port-26.1.2 is still at eace6ad57804)",
     "phase": "upstream",
-    "pid": 20753,
-    "pstart": "918405",
     "result": {
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@26.1.2_mergeup.log",
-     "pre_merge": "79ba474f4777b0709ede4b4332c9786634d799a3"
+     "pre_merge": null
     },
     "started": "2026-12-23T20:08:11Z",
-    "status": "running",
+    "status": "ok",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -5145,5 +5152,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T20:16:09Z"
+ "updated_at": "2026-12-23T20:20:15Z"
 }
