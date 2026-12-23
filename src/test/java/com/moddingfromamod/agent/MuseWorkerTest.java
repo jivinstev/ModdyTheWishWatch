@@ -66,6 +66,12 @@ class MuseWorkerTest {
         assertEquals("Bearer tok", s.getAsJsonObject("headers").get("Authorization").getAsString());
         assertEquals("wish-granter-2", s.getAsJsonObject("headers").get(AgentSession.WORKER_HEADER).getAsString());
         assertEquals(900_000L, s.get("timeout").getAsLong());
+        // Muse Code ends a call at 300 s without tool_timeout_sec, and the header tells await_wish it may hold longer
+        assertEquals(AwaitHold.MUSE_TOOL_TIMEOUT_S, s.get("tool_timeout_sec").getAsLong());
+        assertTrue(AwaitHold.MUSE_TOOL_TIMEOUT_S * 1000L > AwaitHold.MUSE_HOLD_MS,
+                "the client's limit stays above the hold, so the game always ends a wait");
+        assertEquals(AwaitHold.MUSE_HOLD_MS, AwaitHold.declaredMs(
+                s.getAsJsonObject("headers").get(AwaitHold.HEADER).getAsString()));
     }
 
     @Test

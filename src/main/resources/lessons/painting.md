@@ -61,7 +61,7 @@ the hat, the clouds, the exact green he liked.
 
 ## A new picture becomes a button: teach it
 
-Once a NEW picture is hung, call `add_template` with commands `["wishpaint <its id>"]` and icon
+Once a NEW picture is hung, teach it in finish_building's `template` (add_template's fields) with commands `["wishpaint <its id>"]` and icon
 `minecraft:painting`, the same as a machine or a creature. Without it he cannot hang his picture
 again without a whole wish; with it, it is one tap on the watch. A CHANGE to a picture he already
 has needs no new button — the one he has hangs the changed picture.

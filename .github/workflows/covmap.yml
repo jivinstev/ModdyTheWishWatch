@@ -217,7 +217,7 @@ jobs:
           set +e
           python3 tools/gate/gate.py covmap-merge --plan plan.json --map current/map.json.gz --costs current/costs.json \
             --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            --out new jobs/covmap-job-*
+            --out new jobs
           echo "status=$?" >> "$GITHUB_OUTPUT"
           echo "publish=$(python3 -c 'import json; print(str(json.load(open("new/problems.json", encoding="utf-8")).get("publish", False)).lower())')" >> "$GITHUB_OUTPUT"
           cat new/report.md >> "$GITHUB_STEP_SUMMARY"

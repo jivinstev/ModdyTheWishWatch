@@ -57,7 +57,6 @@ public final class MagicianSetup {
     static final String PAY = "pay";
     static final String CHECK = "check";
     static final String OFF = "off";
-    static final String CONTRIBUTOR = "contributor";
     static final String FALLBACK = "fallback";
     static final String CHEAP_FALLBACK = "cheap_fallback";
     static final String CLEAR = "clear";
@@ -277,21 +276,10 @@ public final class MagicianSetup {
         boolean dedicated = ServerSettings.dedicated();
         List<PickPage.Tile> tiles = new ArrayList<>();
         for (SupportedModels.Model m : SupportedModels.of(SupportedModels.Role.MAIN)) {
-            if (m.id().equals(SupportedModels.SPARK_CONTRIBUTOR)) {
-                continue;   // the Contributor toggle below, not a model of its own
-            }
-            boolean selected = picks.mainModel().equals(m.id())
-                    || m.id().equals(SupportedModels.SPARK) && picks.mainModel().equals(SupportedModels.SPARK_CONTRIBUTOR);
+            boolean selected = picks.mainModel().equals(m.id());
             tiles.add(modelTile(m, selected, MagicianOffer.blocked(m, probed, env, dedicated)));
         }
-        boolean spark = picks.mainModel().startsWith(SupportedModels.SPARK);
-        if (spark) {
-            boolean contributor = picks.mainModel().equals(SupportedModels.SPARK_CONTRIBUTOR);
-            tiles.add(new PickPage.Tile(CONTRIBUTOR, contributor ? "minecraft:lime_dye" : "minecraft:gray_dye",
-                    "Contributor: " + (contributor ? "on" : "off"), lines("Spark's contributor tier: "
-                    + SupportedModels.find(SupportedModels.SPARK_CONTRIBUTOR).orElseThrow().apiPrice() + "."),
-                    contributor));
-        }
+        // a retired pick (Spark Contributor, 2026-12-13) selects no tile: he is told why on the setup page, never moved
         return PickPage.of("Wish model", tiles, true);
     }
 
@@ -511,16 +499,11 @@ public final class MagicianSetup {
         }
         MagicianPicks picks = MagicianPicks.current();
         String value = id;
-        if (CONTRIBUTOR.equals(id)) {
-            value = picks.mainModel().equals(SupportedModels.SPARK_CONTRIBUTOR) ? SupportedModels.SPARK
-                    : SupportedModels.SPARK_CONTRIBUTOR;
-        } else {
-            Optional<SupportedModels.Model> m = SupportedModels.find(id);
-            Optional<String> blocked = m.flatMap(mm -> MagicianOffer.blocked(mm, probed, env, ServerSettings.dedicated()));
-            if (blocked.isPresent()) {
-                say(p, blocked.get(), false);
-                return;
-            }
+        Optional<SupportedModels.Model> m = SupportedModels.find(id);
+        Optional<String> blocked = m.flatMap(mm -> MagicianOffer.blocked(mm, probed, env, ServerSettings.dedicated()));
+        if (blocked.isPresent()) {
+            say(p, blocked.get(), false);
+            return;
         }
         if (!value.equals(picks.mainModel())) {
             changed(p, SettingsCatalog.MAIN_MODEL, value);

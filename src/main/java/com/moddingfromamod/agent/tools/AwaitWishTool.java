@@ -102,10 +102,10 @@ public final class AwaitWishTool implements McpTool {
      * <p>⚠ Each parked worker holds one HTTP thread for this whole duration — see
      * {@code McpHttpServer.HTTP_THREADS}. That constraint gets tighter the longer this is.
      */
-    private static final long DEFAULT_TIMEOUT_MS = 110_000L;
+    private static final long DEFAULT_TIMEOUT_MS = com.moddingfromamod.agent.AwaitHold.DEFAULT_MS;   // a Muse Code worker: AwaitHold
 
     /** Also under the 121 s backgrounding wall — an agent asking for more would fall off it. */
-    private static final long MAX_TIMEOUT_MS = 115_000L;
+    private static final long MAX_TIMEOUT_MS = com.moddingfromamod.agent.AwaitHold.DEFAULT_MAX_MS;
 
     /** Extra wishes reported alongside the one that woke us, so a backlog isn't invisible. */
     private static final int BACKLOG_LIMIT = 5;
@@ -149,20 +149,28 @@ public final class AwaitWishTool implements McpTool {
     @Override
     public JsonObject inputSchema() {
         return Schemas.prop(Schemas.object(), "timeoutSeconds", "integer",
-                "How long to wait before giving up and letting you loop, default 110. Leave it alone: every extra loop costs a full turn, and above ~115 the call is moved to the background and you stop listening.");
+                "Leave it out: the game picks the longest wait your connection can hold. Every extra loop costs a full turn, and above ~115 seconds the call is moved to the background and you stop listening.");
+    }
+
+    /**
+     * How long this call holds: the worker's declared hold if its config set one ({@code AwaitHold}: a Muse Code worker,
+     * 19 minutes), else the call's {@code timeoutSeconds} within the 110 s rule.
+     */
+    static long holdFor(JsonObject args, long declaredMs) {
+        Long requested = null;
+        if (args != null && args.has("timeoutSeconds")) {
+            try {
+                requested = args.get("timeoutSeconds").getAsLong();
+            } catch (RuntimeException ignored) {
+                requested = null;
+            }
+        }
+        return com.moddingfromamod.agent.AwaitHold.holdMs(declaredMs, requested);
     }
 
     @Override
     public ToolResult call(JsonObject args) {
-        long timeout = DEFAULT_TIMEOUT_MS;
-        if (args != null && args.has("timeoutSeconds")) {
-            try {
-                timeout = Math.max(1_000L,
-                        Math.min(MAX_TIMEOUT_MS, args.get("timeoutSeconds").getAsLong() * 1000L));
-            } catch (RuntimeException ignored) {
-                timeout = DEFAULT_TIMEOUT_MS;
-            }
-        }
+        long timeout = holdFor(args, com.moddingfromamod.agent.AgentContext.awaitHoldMs());
 
         // ── STEP 0 — REFUSE IF THIS WORKER IS STILL HOLDING A WISH.
         //
@@ -535,19 +543,19 @@ public final class AwaitWishTool implements McpTool {
             }
         }
 
-        sb.append("\nDECIDE WHERE IT APPEARS FIRST: the wish is already anchored to the spot the "
-          + "child was pointing the watch at, and that's where the sparkles are gathering. Call "
-          + "conjure_at right away to LOCK that spot (or move it — e.g. up into the sky for "
-          + "'in the air') and set the sparkles there — IN THE SAME TURN as plan_wish, as "
-          + "parallel tool calls, not a turn of its own. Then just build: build_structure / "
-          + "etc. land at the locked spot automatically, so the thing appears exactly "
-          + "where the child is looking even if they walk off (no more mid-air surprises).");
-        sb.append("\nAs you work, keep the child's status bar alive with set_status — say what "
-          + "you're making the moment you start, and update it at every new step (dreaming → "
-          + "building → checking → finishing) in a few pithy, magical words. Grant it, tell the "
-          + "child with notify_player, then TEACH it with add_template (commands that worked, his "
-          + "words, an icon) so next time it is a button — then call "
-          + "await_wish again immediately.");
+        sb.append("\nWHERE IT APPEARS IS DECIDED: the wish is already locked to the spot the child was "
+          + "pointing the watch at, and the sparkles are gathering there; build_structure / etc. "
+          + "land there automatically, even if he walks off. Call conjure_at only to MOVE it (up "
+          + "into the sky for 'in the air', or `at` a place he named), and then beside plan_wish, "
+          + "not in a turn of its own.");
+        sb.append("\nFEWEST TURNS: every call you make is a turn he waits. plan_wish takes your first "
+          + "status line and carries its lookups (`find` searches; a creature plan lists his "
+          + "creatures); each making call takes its own `status`, and `step` when it starts step 2, "
+          + "3… of your plan; finish_building takes the button you teach as its `template` "
+          + "(commands that worked, his words, an icon). So a wish is plan_wish → the making calls "
+          + "→ finish_building → finish_wish — then await_wish again immediately. A wish with "
+          + "nothing to photograph (a power, a rule) skips finish_building: finish_wish tells him "
+          + "and takes the `template`.");
         // on a briefed wish nothing in the wake may name the character (the backlog, the surroundings).
         return ToolResult.ok(com.moddingfromamod.reference.WishBriefs.veil(wish.id(), sb.toString()));
     }

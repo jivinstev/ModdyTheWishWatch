@@ -383,6 +383,51 @@ public final class PillarGameTest {
     }
 
     /**
+     * A give that comes AFTER the item handoff has popped (a server that ticked the reveal past its pop before the
+     * give's take-back ran): it is still taken back and held, the handoff swaps its stand-in for the real thing and
+     * shows its name as a title, and the item is his only when it lands. Before this, the late give was refused: the
+     * item sat in his slots while a nether star rose with no title.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
+    public static void aGiveAfterThePopIsStillHeldAndTitled(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer child = MockPlayerNetwork.inLevel(helper);
+        child.getInventory().clearContent();
+        UUID wish = UUID.randomUUID();
+        double[] ground = at(helper, 2, 1, 2);
+        MockPlayerNetwork.afterTest(helper, () -> {
+            Reveals.cut(wish);
+            MockPlayerNetwork.remove(child);
+        });
+        var server = level.getServer();
+        WishOrbs.showForTest(level, wish, ground[0], ground[1], ground[2], 1, 1f, 0, PillarLook.Style.EVOLVED,
+                PillarLook.Character.APPRENTICE, null, PillarPalette.CYAN);
+        // the made item queues its handoff before its give runs
+        Reveals.served(wish, child.getUUID(), java.util.List.of("give @p minecraft:golden_sword"));
+        for (int t = 0; t < PillarLook.ITEM_POP + 3; t++) {
+            Reveals.tick(server);
+        }
+        ItemStack sword = new ItemStack(Items.GOLDEN_SWORD);
+        sword.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("Zap Blade"));
+        helper.assertTrue(Reveals.given(wish, child.getUUID(), sword),
+                Component.literal("a give after the pop was refused: it would sit in his slots before the item landed"));
+        Reveals.hold(wish, new Reveals.Held(child.getUUID(), sword.copy(), 3, false));
+        for (int t = PillarLook.ITEM_POP + 3; t < PillarLook.ITEM_TICKS; t++) {
+            Reveals.tick(server);
+            helper.assertTrue(child.getInventory().countItem(Items.GOLDEN_SWORD) == 0,
+                    Component.literal("the sword was in his inventory " + t + " ticks into the handoff, before it reached him"));
+        }
+        String title = Titles.lastSent(child.getUUID());
+        helper.assertTrue(title != null && title.toUpperCase(java.util.Locale.ROOT).contains("ZAP BLADE"),
+                Component.literal("the late sword's name was not shown as a title: " + title));
+        Reveals.tick(server);
+        Reveals.tick(server);
+        helper.assertTrue(child.getInventory().getItem(3).is(Items.GOLDEN_SWORD),
+                Component.literal("the sword did not land in the slot it came from: " + child.getInventory().getItem(3)));
+        helper.succeed();
+    }
+
+    /**
      * The Apprentice's "no match": where the pillar would have stood, a brief snap in his colour,
      * then the fizzle, and nothing is left.
      */

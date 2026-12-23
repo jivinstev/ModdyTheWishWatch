@@ -64,6 +64,7 @@ public final class PaintCreatureTool implements McpTool {
         Schemas.prop(s, "colour", "string",
                 "A colour name (" + String.join(", ", Species.colourNames())
                         + ") or hex like '#00A000'.");
+        com.moddingfromamod.agent.PlanStep.addTo(s);
         return Schemas.required(s, "id", "part", "colour");
     }
 

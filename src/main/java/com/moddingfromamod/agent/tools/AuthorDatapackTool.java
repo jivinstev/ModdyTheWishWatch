@@ -130,6 +130,7 @@ public final class AuthorDatapackTool implements McpTool {
                 "Optional friendly line shown when the button is pressed, e.g. 'Here are your fireballs!'.");
         Schemas.prop(s, "note", "string",
                 com.moddingfromamod.provenance.ProvenanceContext.NOTE_HINT);
+        com.moddingfromamod.agent.PlanStep.addTo(s);
         return Schemas.required(s, "feature_id", "cbscript", "note");
     }
 

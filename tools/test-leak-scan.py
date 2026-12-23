@@ -140,6 +140,26 @@ class TheForbiddenList(unittest.TestCase):
         self.assertEqual([c for _r, _n, c, _w in self.fx.scan([hit], lst)], ["names"])
         self.assertEqual(self.fx.scan([miss], lst), [])
 
+    def test_names_from_the_environment_are_whole_word_rules_and_never_echoed(self):
+        import os
+        old = os.environ.get("FORBIDDEN_NAMES")
+        os.environ["FORBIDDEN_NAMES"] = "Zorbax, " + ROBIN + "\n"
+        try:
+            f = LS["Forbidden"]()
+            self.assertEqual(LS["env_names"](f), 2)
+            hit = self.fx.file("a.md", "made for " + ROBIN.lower() + "'s birthday")
+            miss = self.fx.file("b.md", ROBIN + "son and zorbaxes")
+            found = LS["scan"]([hit, miss], f, root=self.fx.root)
+            self.assertEqual([(r, c) for r, _n, c, _w in found], [("a.md", "name")])
+            self.assertNotIn(ROBIN.lower(), " ".join(w for *_x, w in found).lower())
+            os.environ["FORBIDDEN_NAMES"] = " , "
+            self.assertEqual(LS["env_names"](LS["Forbidden"]()), 0)
+        finally:
+            if old is None:
+                os.environ.pop("FORBIDDEN_NAMES", None)
+            else:
+                os.environ["FORBIDDEN_NAMES"] = old
+
     def test_a_regex_an_allow_and_a_skip(self):
         lst = "[hosts]\nre:\\b(?!www\\.)[a-z]+\\.acme\\.test\\b\nallow:^ok\\.acme\nskip:docs/*\n"
         a = self.fx.file("a.java", "join admin.acme.test or www.acme.test or ok.acme.test")

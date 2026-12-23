@@ -89,7 +89,7 @@ public final class ModelFallback {
         }
     }
 
-    /** Parse {@code muse-spark-1.2-contributor:api}; empty when it is not a supported model of {@code role}. */
+    /** Parse {@code muse-spark-1.2:api}; empty when it is not a supported model of {@code role}. */
     public static Optional<Entry> entry(String text, SupportedModels.Role role) {
         if (text == null) {
             return Optional.empty();

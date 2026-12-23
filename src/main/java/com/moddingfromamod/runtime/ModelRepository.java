@@ -440,11 +440,12 @@ public final class ModelRepository {
      * in the space the agent wrote it in.
      */
     public static List<CreatureSculpt.Part> drawnParts(String key) {
-        // a creature saved hangs its claws, hands and paws as roots beside the limb, and its
-        // clips leave them in the air. adopts them at sculpt time only; this adopts them where the creature
-        // is PLACED, so every saved creature is drawn whole without rewriting its source. The same rule, and a
-        // no-op on a creature already adopted (an adopted part is no longer a root).
-        return SculptLimbAdoption.adopt(SculptOrientation.faceForward(sculptedParts(key)));
+        // A saved creature may hang its claws, hands and feet beside the limb (or from the body), and what
+        // sits on its head beside the head, so its clips and the rig leave them in the air. The sculpt tool
+        // adopts them when it builds; this adopts them where the creature is PLACED, so every saved creature is
+        // drawn whole without rewriting its source. The same rules in the same order as the sculpt tool's, and a
+        // no-op on a creature already adopted.
+        return SculptLimbAdoption.adopt(SculptHeadAdoption.adopt(SculptOrientation.faceForward(sculptedParts(key))));
     }
 
     public static List<CreatureSculpt.Part> sculptedParts(String key) {

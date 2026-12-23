@@ -365,7 +365,7 @@ hands the agent the worked answer to the test it is about to sit, and the run th
 of this page rather than whether the lesson generalises. Describe the shape of the mistake; never
 the case that found it.*
 
-## Give the button a PICTURE: pass `icon` to `add_template`
+## Give the button a PICTURE: pass `icon` to the template (finish_building's `template`, or `add_template`)
 
 Every wish you teach becomes a button on Moddy's panel, and that button needs a picture. Pass
 `icon` — a vanilla item id — and pick the thing a child would point at and say *"that one"*:
