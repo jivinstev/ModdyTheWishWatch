@@ -381,11 +381,36 @@ public final class RigFit {
 
     /** As {@link #intoRigSpace}, for parts that are already mirrored. */
     public static List<CreatureSculpt.Part> centreFootprint(List<CreatureSculpt.Part> mirrored) {
-        float[] c = massCentreUnits(mirrored);
-        if (c[0] == 0f && c[1] == 0f) {
-            return mirrored;
+        return centreOn(mirrored, mirrored);
+    }
+
+    /**
+     * <b>A rig whose parts are not its whole shape, in rig space</b>: {@code rawRig} mirrored, then
+     * slid by the MASS centre of {@code rawShape} rather than its own. A creature drawn by other
+     * means needs only a few bones to animate (one box per moving part); those bones must stand
+     * where the same bones of the full shape stand over the carrier, and the full shape's middle is
+     * where the carrier is. With {@code rawShape == rawRig} this is {@link #intoRigSpace(List)}.
+     */
+    public static List<CreatureSculpt.Part> intoRigSpace(List<CreatureSculpt.Part> rawRig,
+                                                         List<CreatureSculpt.Part> rawShape) {
+        if (rawShape == null || rawShape == rawRig) {
+            return intoRigSpace(rawRig);
         }
-        return shift(mirrored, -c[0], -c[1]);
+        return centreOn(RigTransform.mirrorIntoWorldSpace(rawRig),
+                RigTransform.mirrorIntoWorldSpace(rawShape));
+    }
+
+    /**
+     * Mirrored {@code rig} parts slid so the mass centre of the mirrored {@code shape} is over the
+     * carrier's feet ({@link #centreFootprint} is {@code centreOn(parts, parts)}).
+     */
+    public static List<CreatureSculpt.Part> centreOn(List<CreatureSculpt.Part> mirroredRig,
+                                                     List<CreatureSculpt.Part> mirroredShape) {
+        float[] c = massCentreUnits(mirroredShape);
+        if (c[0] == 0f && c[1] == 0f) {
+            return mirroredRig;
+        }
+        return shift(mirroredRig, -c[0], -c[1]);
     }
 
     /**
