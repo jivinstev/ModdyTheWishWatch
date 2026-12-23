@@ -135,6 +135,26 @@ public final class BuilderFightsGameTest {
      * the block 3 east of it, and wait up to 25 s
      * for the creature to hit it; null when it did, else what was seen. Off the server thread. Cleans both up.
      */
+    /** Half a vindicator's width: the most of it that may stand past the block it is placed in. */
+    static final double FOE_HALF_WIDTH = 0.3;
+
+    /**
+     * Where the foe stands across the plot from a creature at {@code x}: the FAR side of the block 3 east of its own,
+     * or, when that would put any of the foe outside {@code [minX, maxX]}, the far side of the block 3 west.
+     *
+     * <p>Since 1.21.5 a plot is walled and roofed with barrier just outside its structure. A creature that had
+     * wandered to the east of the plot (x 6 or more of 0 to 8) had its foe set inside that wall: ground navigation
+     * lifts a path's goal out of a solid block, so the chase aimed at the roof nine blocks up, its path ended where
+     * it stood, and it never hit (the "2.6 blocks off ... never hit" red of {@code RewishFightsGameTest}).
+     */
+    static double foeX(double x, double minX, double maxX) {
+        double east = Math.floor(x) + 3.95;
+        if (east + FOE_HALF_WIDTH <= maxX) {
+            return east;
+        }
+        return Math.floor(x) - 2.95;
+    }
+
     public static String goesForAVindicator(GameTestHelper helper, MinecraftServer server, ServerPlayer p, String id)
             throws Exception {
         ServerLevel level = helper.getLevel();
@@ -148,9 +168,10 @@ public final class BuilderFightsGameTest {
             foe.setNoAi(true);
             foe.setPersistenceRequired();
             foe.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, -1, 4, false, false));
-            // At the FAR side of its block, 3 east: the worst case for a chase that stops a block short (#469's red tier
-            // stood a cat 1.5 to 1.7 blocks off a foe placed there by chance, and never hit it).
-            foe.setPos(Math.floor(body.getX()) + 3.95, body.getY(), body.getZ());
+            // At the FAR side of its block, 3 off: the worst case for a chase that stops a block short (#469's red tier
+            // stood a cat 1.5 to 1.7 blocks off a foe placed there by chance, and never hit it). East, or west when
+            // east is the plot's barrier wall (foeX).
+            foe.setPos(foeX(body.getX(), helper.getBounds().minX, helper.getBounds().maxX), body.getY(), body.getZ());
             foe.addTag(FOE_TAG);
             level.addFreshEntity(foe);
             return (Supplier<String>) () -> {
