@@ -2434,6 +2434,7 @@
      "jivinstev/ModdyTheWishWatch#26.2",
      "jivinstev/ModdyTheWishWatch!git"
     ],
+    "dispatched": "2026-12-23T22:46:37Z",
     "extra": {
      "before": "nochange",
      "from": "neoforge-26.1.2",
@@ -2481,7 +2482,8 @@
      ]
     },
     "finished": "2026-12-23T22:46:32Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:resync",
     "kind": "tool",
@@ -2492,8 +2494,8 @@
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@26.2_resync.log",
      "pre_merge": "fff81198127f69e9c7e6b08122a1ec3ce3423d95"
     },
-    "started": "2026-12-23T22:46:26Z",
-    "status": "failed",
+    "started": "2026-12-23T22:46:37Z",
+    "status": "running",
     "step": "resync",
     "version": "26.2"
    },
@@ -4518,18 +4520,19 @@
     "extra": {
      "library": "jivinstev/ModdyTheWishWatch"
     },
+    "finished": "2026-12-23T22:46:41Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.11:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
+    "note": "library record 8f5bb0e50301",
     "phase": "overhead",
-    "pid": 11688,
-    "pstart": "2241850",
-    "result": {},
+    "result": {
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.11_librecord_ModdyTheWishWatch.log"
+    },
     "started": "2026-12-23T22:46:26Z",
-    "status": "running",
+    "status": "ok",
     "step": "librecord",
     "version": "1.21.11"
    },
@@ -5615,5 +5618,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T22:46:32Z"
+ "updated_at": "2026-12-23T22:46:41Z"
 }
