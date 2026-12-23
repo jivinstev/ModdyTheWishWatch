@@ -95,6 +95,13 @@ public final class DisplayRig {
     /** The name plate, if this creature has been named. Never one of {@link #displays}. */
     private Entity nameplate;
     private final List<RigPlan.Group> groups;
+    /**
+     * The creature's whole shape in rig space, which the carrier, its proxies, the seat on its back and
+     * its drawn top are decided from. The same list as {@link #groups} unless the rig was spawned from a
+     * few bones of a larger shape ({@link #spawn(ServerLevel, Vec3, float, List, List, double, String,
+     * CarrierPool.Move)}).
+     */
+    private final List<RigPlan.Group> shapeGroups;
     private final double scale;
     /** The carrier the plan chose; changed only by {@link #fitSeatToBack}. */
     private RigBase.Choice choice;
@@ -107,13 +114,14 @@ public final class DisplayRig {
     /** The plan that chose the carrier and the proxies, or null for a rig built without one. */
     private HitProxyPlan.Plan hitPlan;
     private DisplayRig(Mob base, List<Entity> displays, List<RigPlan.Group> groups,
-                       double scale, RigBase.Choice choice) {
+                       List<RigPlan.Group> shapeGroups, double scale, RigBase.Choice choice) {
         this.base = base;
         this.displays = displays;
         this.groups = groups;
+        this.shapeGroups = shapeGroups == null ? groups : shapeGroups;
         this.scale = scale;
         this.choice = choice;
-        RigFit.Box drawn = RigFit.bounds(RigFit.atoms(groups, scale));
+        RigFit.Box drawn = RigFit.bounds(RigFit.atoms(this.shapeGroups, scale));
         this.drawnTop = drawn == null ? 0 : drawn.maxY();
         // ONE carrier-motion smoothing for the whole rig, written here because this is the
         // one place both a fresh rig (spawn) and a reloaded one (adopt) pass through. An adopted
@@ -232,6 +240,14 @@ public final class DisplayRig {
         return List.copyOf(groups);
     }
 
+    /**
+     * The creature's whole shape in rig space: what its carrier, proxies, seat and drawn top were
+     * decided from. {@link #groups} unless the rig hangs only a few bones of a larger shape.
+     */
+    public List<RigPlan.Group> shapeGroups() {
+        return List.copyOf(shapeGroups);
+    }
+
     public RigBase.Choice choice() {
         return choice;
     }
@@ -255,7 +271,7 @@ public final class DisplayRig {
         boolean rides = Boolean.TRUE.equals(com.moddingfromamod.mob.PetBehaviours.of(base).rideable());
         if (!rides && plan != null && plan.proxies().stream()
                 .anyMatch(p -> HitProxyPlan.LOOKS_RIDEABLE.contains(p.id()))) {
-            HitProxyPlan.Plan clean = HitProxies.planAround(RigFit.atoms(groups, scale), base, candidates(level),
+            HitProxyPlan.Plan clean = HitProxies.planAround(RigFit.atoms(shapeGroups, scale), base, candidates(level),
                     HitProxyPlan.proxyPool(false));
             if (clean != null) {
                 plan = clean;
@@ -265,7 +281,7 @@ public final class DisplayRig {
         // Saved with the carrier, so the next load reuses it instead of planning on the server
         // thread (the join stall, 2026-11-08). Every path that gives a rig proxies comes through
         // here — spawn, reshape, adopt — so the save is always the plan the creature really has.
-        HitProxies.remember(base, RigFit.atoms(groups, scale), candidates(level), plan);
+        HitProxies.remember(base, RigFit.atoms(shapeGroups, scale), candidates(level), plan);
         if (plan == null || plan.proxies().isEmpty()) {
             proxyPlan = List.of();
             return;
@@ -294,7 +310,7 @@ public final class DisplayRig {
             return false;
         }
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(base.getType()).getPath();
-        List<RigFit.Atom> atoms = RigFit.atoms(groups, scale);
+        List<RigFit.Atom> atoms = RigFit.atoms(shapeGroups, scale);
         HitProxyPlan.Plan plan = HitProxyPlan.fitUnderBack(atoms, candidates(level), id, carrierSeat, back);
         var attr = base.getAttribute(Attributes.SCALE);
         if (plan == null || attr == null) {
@@ -794,6 +810,19 @@ public final class DisplayRig {
     }
 
     /**
+     * {@code rigParts} in rig space, slid by {@code shapeParts}' middle ({@link RigFit#intoRigSpace(List, List)}):
+     * what to hand {@code VanillaRigAnimator.drive} for a rig spawned from a few bones of a larger shape.
+     */
+    public static List<CreatureSculpt.Part> rigSpace(List<CreatureSculpt.Part> rigParts,
+                                                     List<CreatureSculpt.Part> shapeParts) {
+        if (shapeParts == null || shapeParts == rigParts) {
+            return rigSpace(rigParts);
+        }
+        return "off".equalsIgnoreCase(MIRROR_MODE)
+                ? RigFit.centreOn(rigParts, shapeParts) : RigFit.intoRigSpace(rigParts, shapeParts);
+    }
+
+    /**
      * Is this type a non-hostile Mob? Asked of a created instance, as before — and now asked ONCE
      * per type per server rather than once per type per SPAWN: the answer is a fact about the
      * class, and the old path created and discarded twenty-one probe entities for every creature
@@ -866,12 +895,38 @@ public final class DisplayRig {
     public static DisplayRig spawn(ServerLevel level, Vec3 at, float yaw,
                                    List<CreatureSculpt.Part> parts, double scale,
                                    String species, CarrierPool.Move move) {
+        return spawn(level, at, yaw, parts, parts, scale, species, move);
+    }
+
+    /**
+     * <b>A rig that hangs a few bones of a larger shape.</b> A creature drawn by other means needs
+     * only a few bones to animate (one box per moving part: body, head, legs, wings, tail), but its
+     * CARRIER is the creature's: the mob that walks, collides and is hit is chosen from the whole
+     * shape, as it would be if every part were hung. So:
+     * <ul>
+     *   <li>{@code rigParts} are the displays spawned and animated, in the order they are hung;</li>
+     *   <li>{@code shapeParts} decide the carrier, its size, its proxies, the seat on its back, the
+     *       drawn top the name plate stands over, and where the middle is (the slide over the
+     *       carrier, which the bones take too, so they stand where the shape's own would);</li>
+     *   <li>{@code move} should be {@link CarrierPool#movementOf} of the SHAPE: a skeleton's part names
+     *       can miss what makes it fly or swim.</li>
+     * </ul>
+     * Drive it with {@link #rigSpace(List, List)} of the same two lists.
+     * {@code shapeParts == rigParts} (or null) is {@link #spawn(ServerLevel, Vec3, float, List, double,
+     * String, CarrierPool.Move)} exactly.
+     *
+     * @param rigParts   the bones, in RAW sculpt space
+     * @param shapeParts the whole shape they were reduced from, in RAW sculpt space
+     */
+    public static DisplayRig spawn(ServerLevel level, Vec3 at, float yaw,
+                                   List<CreatureSculpt.Part> rigParts, List<CreatureSculpt.Part> shapeParts,
+                                   double scale, String species, CarrierPool.Move move) {
         // Rig space: mirrored, and slid so the creature's middle is over the carrier. Every
         // path that places a display goes through this one conversion (RigFit.intoRigSpace).
-        List<CreatureSculpt.Part> rigSpace = rigSpace(parts);
         // NOT run through a scale: there is one shared model, so there is nothing per-creature to
         // fold a scale into (RigPlanAtomTest). The display transform carries it instead.
-        List<RigPlan.Group> groups = RigPlan.atoms(rigSpace);
+        Shaped shaped = shaped(rigParts, shapeParts);
+        List<RigPlan.Group> groups = shaped.groups();
 
         // THE CARRIER IS CHOSEN ON THE CREATURE AS DRAWN: its resting box, from the same
         // transforms the displays are about to be given, against every carrier its movement class
@@ -881,7 +936,7 @@ public final class DisplayRig {
         // sprawling body, so the plan may choose a tighter carrier plus a few invisible proxy mobs
         // over the parts it leaves out -- as few as make clicks and arrows land the way they do on
         // a vanilla mob, and none at all for a creature that is its own box (HitProxyPlan).
-        Planned planned = plan(level, at, groups, scale, species, move);
+        Planned planned = plan(level, at, shaped.shapeGroups(), scale, species, move);
         HitProxyPlan.Plan hits = planned.hits();
         double seat = planned.seat();
         RigBase.Choice pick = hits == null ? null : hits.core();
@@ -972,7 +1027,7 @@ public final class DisplayRig {
         // because none of them was this.
         List<Entity> made = hang(level, mob, at, yaw, groups, scale, 0, species);
         WishShimmer.spawned(species, mob.getUUID(), level.getGameTime());
-        DisplayRig rig = new DisplayRig(mob, made, groups, scale, pick);
+        DisplayRig rig = new DisplayRig(mob, made, groups, shaped.shapeGroups(), scale, pick);
         rig.takeProxies(level, hits, yaw);
         return rig;
     }
@@ -1003,12 +1058,23 @@ public final class DisplayRig {
     public static DisplayRig reshapeInPlace(ServerLevel level, DisplayRig old,
                                             List<CreatureSculpt.Part> parts, double scale,
                                             String species, CarrierPool.Move move) {
+        return reshapeInPlace(level, old, parts, parts, scale, species, move);
+    }
+
+    /** {@link #reshapeInPlace(ServerLevel, DisplayRig, List, double, String, CarrierPool.Move)} for a
+     *  rig that hangs a few bones of a larger shape (as {@link #spawn(ServerLevel, Vec3, float, List,
+     *  List, double, String, CarrierPool.Move)} takes them). */
+    public static DisplayRig reshapeInPlace(ServerLevel level, DisplayRig old,
+                                            List<CreatureSculpt.Part> rigParts,
+                                            List<CreatureSculpt.Part> shapeParts, double scale,
+                                            String species, CarrierPool.Move move) {
         if (old == null || old.base() == null || !old.base().isAlive()) {
             return null;
         }
         Mob mob = old.base();
-        List<RigPlan.Group> groups = RigPlan.atoms(rigSpace(parts));
-        Planned planned = plan(level, mob.position(), groups, scale, species, move);
+        Shaped shaped = shaped(rigParts, shapeParts);
+        List<RigPlan.Group> groups = shaped.groups();
+        Planned planned = plan(level, mob.position(), shaped.shapeGroups(), scale, species, move);
         RigBase.Choice pick = planned.hits() == null ? null : planned.hits().core();
         if (pick == null || !sameCarrier(pick.id(),
                 BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath())) {
@@ -1045,7 +1111,7 @@ public final class DisplayRig {
             displays = hang(level, mob, mob.position(), mob.yBodyRot, groups, scale, 0, species);
         }
         old.discardProxies();
-        DisplayRig rig = new DisplayRig(mob, displays, groups, scale, pick);
+        DisplayRig rig = new DisplayRig(mob, displays, groups, shaped.shapeGroups(), scale, pick);
         if (old.displays.size() != groups.size()) {
             rig.leaving = List.copyOf(old.displays);
         }
@@ -1065,15 +1131,32 @@ public final class DisplayRig {
     }
 
     /** The carrier and proxies a rig of these atoms gets where it stands, and where he would sit. */
-    private record Planned(HitProxyPlan.Plan hits, double seat) {
+    record Planned(HitProxyPlan.Plan hits, double seat) {
+    }
+
+    /** A rig's bones and the shape its carrier is decided from, both in rig space. */
+    record Shaped(List<RigPlan.Group> groups, List<RigPlan.Group> shapeGroups) {
     }
 
     /**
-     * Choose the carrier and its proxies for these atoms at {@code at}: the one
+     * The groups to hang and the groups to fit a carrier to. Pure. One list when the shape is the
+     * rig; otherwise the bones are slid by the shape's middle, so both stand over the same carrier.
+     */
+    static Shaped shaped(List<CreatureSculpt.Part> rigParts, List<CreatureSculpt.Part> shapeParts) {
+        if (shapeParts == null || shapeParts == rigParts) {
+            List<RigPlan.Group> one = RigPlan.atoms(rigSpace(rigParts));
+            return new Shaped(one, one);
+        }
+        return new Shaped(RigPlan.atoms(rigSpace(rigParts, shapeParts)),
+                RigPlan.atoms(rigSpace(shapeParts)));
+    }
+
+    /**
+     * Choose the carrier and its proxies for this shape at {@code at}: the one
      * decision {@link #spawn} and {@link #reshapeInPlace} share, so an in-place reshape keeps its
      * carrier exactly when a fresh spawn would have picked the same one.
      */
-    private static Planned plan(ServerLevel level, Vec3 at, List<RigPlan.Group> groups, double scale,
+    private static Planned plan(ServerLevel level, Vec3 at, List<RigPlan.Group> shape, double scale,
                                 String species, CarrierPool.Move move) {
         boolean inWater = level.getFluidState(net.minecraft.core.BlockPos.containing(at))
                 .is(net.minecraft.tags.FluidTags.WATER);
@@ -1089,16 +1172,28 @@ public final class DisplayRig {
                 || sp.base() == com.moddingfromamod.species.Species.Base.HUNTER);
         // 2026-10-11: and a creature he RIDES never gets a carrier that throws him off.
         boolean rides = sp != null && sp.has(com.moddingfromamod.species.Species.Power.RIDEABLE);
+        return planFor(RigFit.atoms(shape, scale), candidates(level), move, inWater, follows, fights, rides,
+                sp != null && sp.archetype() != null);
+    }
+
+    /**
+     * The carrier decision itself, with the world's answers already read: pure, so a test can ask it
+     * what a shape gets ({@code RigShapeCarrierTest}).
+     *
+     * @param atoms the SHAPE's atoms in rig space at the creature's scale ({@link #shapeGroups})
+     */
+    static Planned planFor(List<RigFit.Atom> atoms, List<RigBase.Candidate> candidates, CarrierPool.Move move,
+                           boolean inWater, boolean follows, boolean fights, boolean rides, boolean archetype) {
         // And where he sits: the top of its back, which the carrier's own seat must not be above
         // (RideSeat -- a seat can be raised and never lowered).
-        double seat = rides ? RigFit.backTop(RigFit.atoms(groups, scale), BACK_COLUMN) : Double.NaN;
+        double seat = rides ? RigFit.backTop(atoms, BACK_COLUMN) : Double.NaN;
         // the CARRIER is not filtered for a creature he cannot ride (only its proxies are, takeProxies):
         // filtering it changed the carrier of every such creature, which SafeSpotGameTest and
         // VanillaRigBridgeGameTest measured as a different rig. A camel/horse/llama carrier is the partial left.
-        return new Planned(HitProxies.plan(RigFit.atoms(groups, scale), candidates(level),
+        return new Planned(HitProxies.plan(atoms, candidates,
                 CarrierPool.forArchetype(CarrierPool.forInstinct(CarrierPool.allowed(
                         move == null ? CarrierPool.Move.WALK : move, inWater, follows, rides), fights),
-                        sp != null && sp.archetype() != null),
+                        archetype),
                 seat), seat);
     }
 
@@ -1291,7 +1386,16 @@ public final class DisplayRig {
     public static DisplayRig adopt(ServerLevel level, Mob carrier,
                                    List<CreatureSculpt.Part> parts, double scale,
                                    CarrierPool.Move move) {
-        List<RigPlan.Group> groups = RigPlan.atoms(rigSpace(parts));
+        return adopt(level, carrier, parts, parts, scale, move);
+    }
+
+    /** {@link #adopt(ServerLevel, Mob, List, double, CarrierPool.Move)} for a rig that hangs a few bones
+     *  of a larger shape: the same two lists it was spawned with. */
+    public static DisplayRig adopt(ServerLevel level, Mob carrier,
+                                   List<CreatureSculpt.Part> rigParts, List<CreatureSculpt.Part> shapeParts,
+                                   double scale, CarrierPool.Move move) {
+        Shaped shaped = shaped(rigParts, shapeParts);
+        List<RigPlan.Group> groups = shaped.groups();
 
         String want = RIG_OWNER_PREFIX + carrier.getUUID();
         java.util.TreeMap<Integer, Entity> byIndex = new java.util.TreeMap<>();
@@ -1336,7 +1440,7 @@ public final class DisplayRig {
         for (int i = 0; i < groups.size(); i++) {
             apply(ordered.get(i), RigTransform.placeAtom(groups.get(i), scale), 0);
         }
-        DisplayRig rig = new DisplayRig(carrier, ordered, groups, scale, null);
+        DisplayRig rig = new DisplayRig(carrier, ordered, groups, shaped.shapeGroups(), scale, null);
         // The plate saved with the world is THIS rig's: adopted, so the first wearLook re-reads the
         // carrier's name into it rather than standing a second plate beside it on every load.
         if (!plates.isEmpty()) {
@@ -1352,7 +1456,7 @@ public final class DisplayRig {
         // plan was made from exactly this creature on exactly this carrier (HitProxies.recall),
         // and otherwise planned around the carrier it already has, which keeps its health, name
         // and leash. Planning was ~57% of a load's stall, at 40-100 ms a creature on a dedicated server.
-        List<RigFit.Atom> atoms = RigFit.atoms(groups, scale);
+        List<RigFit.Atom> atoms = RigFit.atoms(shaped.shapeGroups(), scale);
         List<RigBase.Candidate> cands = candidates(level);
         HitProxyPlan.Plan saved = HitProxies.recall(carrier, atoms, cands);
         HitProxyPlan.Plan hits;
