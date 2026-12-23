@@ -47,6 +47,11 @@ public final class WishBook {
     }
 
     /** A book over a journal of the test's own, never the singleton. Unit tests only. */
+    /** A wish made with no model: a Builder make, or anything settled inside a local make ({@code LocalOnly}). */
+    static boolean localMake(Wish w) {
+        return w.source() == WishSource.BUILDER || com.moddingfromamod.marshal.LocalOnly.active();
+    }
+
     static WishBook forTest(WishJournal journal) {
         return new WishBook(journal);
     }
@@ -86,11 +91,14 @@ public final class WishBook {
                     updated.status().name(),
                     updated.source() == null ? "" : updated.source().name(),
                     updated.tookMs(),
-                    // the model that SERVED it when the Muse shim chose per worker
-                    // (finish_wish settles on that worker's own call), else the requested spec.
-                    com.moddingfromamod.agent.MuseShimState.servedSpecForCurrentWorker()
-                            .orElseGet(com.moddingfromamod.agent.AgentSession::resolvedModel),
-                    com.moddingfromamod.agent.AgentSession.resolvedEffort());
+                    // `local` for a Builder make (no model is called); else the model that SERVED it
+                    // when the Muse shim chose per worker (finish_wish settles on that worker's own
+                    // call), else the requested spec.
+                    com.moddingfromamod.provenance.ModelStamp.model(localMake(updated),
+                            com.moddingfromamod.agent.MuseShimState.servedSpecForCurrentWorker(),
+                            com.moddingfromamod.agent.AgentSession::resolvedModel),
+                    com.moddingfromamod.provenance.ModelStamp.effort(localMake(updated),
+                            com.moddingfromamod.agent.AgentSession::resolvedEffort));
             // however it ended, the wish's gate and its claims, trigger sentences and
             // machine complaints go with it — and only ITS; another wish in flight keeps its own.
             BuildGate.settle(updated.id());

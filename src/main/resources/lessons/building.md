@@ -313,7 +313,7 @@ bigger just shrinks the face.
 shape in a 256 picture, and the very next villain came back as a postage stamp on the nose of his
 own train. Transparency worked perfectly and the result was WORSE than before.)*
 
-## Give the button a PICTURE: pass `icon` to `add_template`
+## Give the button a PICTURE: pass `icon` to the template (finish_building's `template`, or `add_template`)
 
 Every wish you teach becomes a button on Moddy's panel, and that button needs a picture. Pass
 `icon` — a vanilla item id — and pick the thing a child would point at and say *"that one"*:

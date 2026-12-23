@@ -166,6 +166,7 @@ public final class PaintSurfaceTool implements McpTool {
         // x/y/z/facing are NOT required: left out, the picture hangs on a new board in front of
         // him. picture is not required either: with start_from, a picture can be re-hung or re-sized
         // with no change at all, and PictureEdit refuses an empty NEW picture by itself.
+        com.moddingfromamod.agent.PlanStep.addTo(s);
         return Schemas.required(s, "id", "note");
     }
 

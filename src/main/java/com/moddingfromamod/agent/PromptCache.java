@@ -205,5 +205,8 @@ public final class PromptCache {
         // survives. Every other tool the wish agent has is ours and returns quickly, so nothing
         // else here wants backgrounding.
         env.put("CLAUDE_AUTO_BACKGROUND_TASKS", "0");
+        // tooldesc=short|shorter: no MAX_MCP_OUTPUT_TOKENS. Measured 2026-12-19: it does not let a reply
+        // over 50,000 characters through the Claude CLI, and Muse Code ignores it; every reply is kept under
+        // ToolDescriptions.REPLY_CAP_BYTES instead (ReplyCap), so the worker is started the same on every arm.
     }
 }

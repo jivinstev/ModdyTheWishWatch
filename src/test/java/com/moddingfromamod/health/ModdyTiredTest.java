@@ -179,4 +179,40 @@ class ModdyTiredTest {
         t.overQuota(true, "q", T0);
         assertEquals(0L, t.current(T0 + 1, false).get().untilMs());
     }
+
+    // ── no wish model: the chain exhausted (owner, 2026-12-13) ────────────────────────────────────
+
+    /** Every model in the host's chain unavailable is OVER_QUOTA until the soonest skip ends, then lifts by itself. */
+    @Test
+    void anExhaustedChainIsOverQuotaUntilItsSkipEnds() {
+        ModdyTired t = new ModdyTired();
+        assertTrue(t.chainExhausted(true, "window spent", T0 + 60_000, T0), "the first call turns it on");
+        assertFalse(t.chainExhausted(true, "window spent", T0 + 60_000, T0 + 1), "a second says nothing new");
+        var tired = t.current(T0 + 1_000, false);
+        assertEquals(ModdyTired.Cause.OVER_QUOTA, tired.get().cause());
+        assertEquals("window spent", tired.get().detail());
+        assertTrue(t.current(T0 + 60_000, false).isEmpty(), "the skip ended: no longer tired, with no relaunch");
+    }
+
+    /** The chain and an operator's own over-quota are kept apart: neither clears the other. */
+    @Test
+    void theChainAndTheOperatorsQuotaDoNotClearEachOther() {
+        ModdyTired t = new ModdyTired();
+        t.overQuota(true, "operator", T0);
+        t.chainExhausted(true, "chain", 0L, T0);
+        assertTrue(t.chainExhausted(false, null, 0L, T0 + 1), "the chain coming back is a change");
+        assertEquals("operator", t.current(T0 + 2, false).get().detail(), "the operator's still holds");
+        t.overQuota(false, null, T0 + 3);
+        t.chainExhausted(true, "chain", 0L, T0 + 4);
+        assertEquals("chain", t.current(T0 + 5, false).get().detail(), "no end known: it holds until a launch");
+    }
+
+    /** Only "no model can grant right now" hands a wish to the Apprentice; safety and a silent agent still refuse. */
+    @Test
+    void onlyQuotaAndTheCapAreServedByTheApprentice() {
+        assertTrue(ModdyTired.Cause.OVER_QUOTA.apprenticeServes());
+        assertTrue(ModdyTired.Cause.SPEND_CAP.apprenticeServes());
+        assertFalse(ModdyTired.Cause.GRADER_UNREACHABLE.apprenticeServes());
+        assertFalse(ModdyTired.Cause.AGENT_UNRESPONSIVE.apprenticeServes());
+    }
 }

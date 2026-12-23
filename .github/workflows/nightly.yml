@@ -196,7 +196,7 @@ jobs:
           set +e
           python3 tools/gate/gate.py merge --kind "$KIND" --plan plan.json \
             --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
-            --out run-record.json --report report.md jobs/gate-job-*
+            --out run-record.json --report report.md jobs
           echo "status=$?" >> "$GITHUB_OUTPUT"
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Record the run on gate-data

@@ -113,7 +113,10 @@ public final class ApprenticeGameTest {
 
             // ── A CRAFTER, DOOR 1: the wish box ────────────────────────────────────────────────
             String words = "a green dino i can ride";
+            long logAt = logSize();
             run(p, "moddy wishbox " + words);
+            helper.assertTrue(loggedSince(logAt, "wish", "text", words),
+                    Component.literal("a Crafter's words are in the action log, like a Magician's"));
             helper.assertTrue(p.containerMenu instanceof MenuKit.PickMenu, Component.literal("the wish box opened the Apprentice's page: " + p.containerMenu));
             int offered = ApprenticeService.pendingOffers(p.getUUID());
             helper.assertTrue(offered >= 3 && offered <= 5, Component.literal("three to five makes: " + offered));
@@ -590,5 +593,45 @@ public final class ApprenticeGameTest {
                 Component.literal(why + ": the line is what it was: " + since(p, mark)));
         p.closeContainer();
         ApprenticeService.forget(p.getUUID());
+    }
+
+    /** The action log's size now, so a test can read only what it wrote after. */
+    static long logSize() {
+        try {
+            java.nio.file.Path f = com.moddingfromamod.agent.ActionLog.path();
+            return f != null && java.nio.file.Files.exists(f) ? java.nio.file.Files.size(f) : 0;
+        } catch (java.io.IOException e) {
+            return 0;
+        }
+    }
+
+    /** Was a record of {@code kind} with {@code field} equal to {@code value} written after byte {@code from}? */
+    static boolean loggedSince(long from, String kind, String field, String value) {
+        try {
+            java.nio.file.Path f = com.moddingfromamod.agent.ActionLog.path();
+            if (f == null || !java.nio.file.Files.exists(f)) {
+                return false;
+            }
+            byte[] all = java.nio.file.Files.readAllBytes(f);
+            String tail = new String(all, (int) Math.min(from, all.length), (int) (all.length - Math.min(from, all.length)),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            for (String line : tail.split("\n")) {
+                if (line.isBlank()) {
+                    continue;
+                }
+                try {
+                    var o = com.google.gson.JsonParser.parseString(line).getAsJsonObject();
+                    if (o.has("kind") && kind.equals(o.get("kind").getAsString()) && o.has(field)
+                            && value.equals(o.get(field).getAsString())) {
+                        return true;
+                    }
+                } catch (RuntimeException e) {
+                    // a line another writer was half-way through: not ours
+                }
+            }
+            return false;
+        } catch (java.io.IOException e) {
+            return false;
+        }
     }
 }

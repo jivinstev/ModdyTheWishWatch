@@ -36,7 +36,7 @@ public final class ServerConfigFile {
                     "start-up check (one small wish, every safety grader, a forced refusal) passes.")
             .define("mode", "api");
     private static final ModConfigSpec.ConfigValue<String> MODEL = B
-            .comment("The main model: opus-5.5 (claude); muse-spark-1.2, muse-spark-1.2-contributor or muse-wonder-1.0",
+            .comment("The main model: opus-5.5 (claude); muse-spark-1.2 or muse-wonder-1.0",
                     "(muse). Anything else keeps Magician off.")
             .define("model", "opus-5.5");
     private static final ModConfigSpec.ConfigValue<String> CHEAP = B
@@ -45,7 +45,7 @@ public final class ServerConfigFile {
     private static final ModConfigSpec.ConfigValue<String> FALLBACK = B
             .comment("What grants wishes when the main model is out of quota, rate-limited or its sign-in or key fails:",
                     "an ordered, comma-separated list of model:mode, tried in turn (\"none\": no fallback). For example",
-                    "\"muse-spark-1.2-contributor:api,opus-5.5:api\". Each paid entry is charged to its key only when",
+                    "\"muse-spark-1.2:api,opus-5.5:api\". Each paid entry is charged to its key only when",
                     "Moddy falls back to it; a misspelt entry keeps Magician off.")
             .define("fallback", "none");
     private static final ModConfigSpec.ConfigValue<String> CHEAP_FALLBACK = B

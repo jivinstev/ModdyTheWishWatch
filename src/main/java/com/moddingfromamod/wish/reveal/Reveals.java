@@ -790,8 +790,9 @@ public final class Reveals {
             return false;
         }
         if (SEEN.contains(wishId + "/any")) {
-            // its item handoff is already queued or under way (a made item queues it before its give runs): if it has
-            // not popped yet, it pops THIS and gives it when it lands
+            // its item handoff is already queued or under way (a made item queues it before its give runs): until it
+            // has given, it shows THIS (swapped in for its stand-in when the give came after the pop: a busy or fast
+            // server can tick the reveal past its pop before the give's take-back runs) and gives it when it lands
             if (itemPopWaiting(wishId) && GIVEN.putIfAbsent(wishId, stack.copy()) == null) {
                 return true;
             }
@@ -804,7 +805,7 @@ public final class Reveals {
         return true;
     }
 
-    /** Is an item handoff of this wish queued, or running and not yet popped? */
+    /** Is an item handoff of this wish queued, or running and not yet given? */
     private static boolean itemPopWaiting(UUID wishId) {
         for (Pending p : QUEUE) {
             if (wishId.equals(p.wishId()) && p.look() == Look.ITEM) {
@@ -812,7 +813,8 @@ public final class Reveals {
             }
         }
         for (Anim a : RUNNING) {
-            if (a instanceof Handoffs.ItemPop pop && wishId.equals(pop.wishId) && pop.age < PillarLook.ITEM_POP) {
+            if (a instanceof Handoffs.ItemPop pop && wishId.equals(pop.wishId) && !pop.delivered
+                    && pop.age < PillarLook.ITEM_TICKS) {
                 return true;
             }
         }
