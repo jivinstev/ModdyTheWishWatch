@@ -273,7 +273,7 @@
   "week": "2026-12-22"
  },
  "host": "vm",
- "pid": 19294,
+ "pid": 20753,
  "schema": 1,
  "state": {
   "allow": [
@@ -890,14 +890,25 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
+    "finished": "2026-12-23T18:56:20Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:release",
     "kind": "tool",
     "lock": false,
+    "note": "pre-release moddingfromamod-1.0.29-mc1.21.8",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "after_merge": [],
+     "dispatched_at": "2026-12-23T18:27:48Z",
+     "dispatching_at": "2026-12-23T18:27:48Z",
+     "from_run": null,
+     "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@1.21.8_release.log",
+     "released_sha": "2f8469b952ec4202d4126c019732e18209c6a4ed",
+     "tag": "moddingfromamod-1.0.29-mc1.21.8"
+    },
+    "started": "2026-12-23T18:54:12Z",
+    "status": "ok",
     "step": "release",
     "version": "1.21.8"
    },
@@ -4933,5 +4944,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T18:27:37Z"
+ "updated_at": "2026-12-23T18:56:20Z"
 }
