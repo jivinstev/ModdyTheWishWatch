@@ -74,7 +74,10 @@ public final class DetailedSculptRun {
         String id = com.moddingfromamod.runtime.ModelRepository.sanitizeKey(str(args, "id"));
         String name = SculptCreatureTool.nameIn(args, id.replace('_', ' '));
         String words = run == null ? "" : run.text();
-        String character = com.moddingfromamod.reference.CharacterLineage.resolve(words, id).orElse("");
+        String character = com.moddingfromamod.marshal.LocalOnly.active() ? ""   // a make names no character
+                : characterFor(com.moddingfromamod.reference.CharacterResolver.resolveSubject(words),
+                        com.moddingfromamod.reference.CharacterLineage.forSpecies(id),
+                        com.moddingfromamod.reference.CharacterResolver::resolveSubject);
         com.moddingfromamod.world.Bases.Pos where = null;
         var spot = run == null ? null : run.anchor();
         if (spot != null) {
@@ -89,6 +92,31 @@ public final class DetailedSculptRun {
         } finally {
             shown.close();
         }
+    }
+
+    /**
+     * The Ask's {@code character}: a NAMED character only, never a real animal. The wish's own subject wins: a
+     * {@code CHARACTER} gives its name, a {@code CREATURE} (a wolf, a real animal) or a person gives "" so the maker
+     * makes it from the words (a real run sent "Wolf" as a character, and the maker built a cartoon wolf in a jacket).
+     * With no subject in the words, the creature's remembered lineage counts only when that name is itself a
+     * character.
+     */
+    static String characterFor(java.util.Optional<com.moddingfromamod.reference.CharacterResolver.Resolved> fromWords,
+                               java.util.Optional<String> lineage,
+                               java.util.function.Function<String,
+                                       java.util.Optional<com.moddingfromamod.reference.CharacterResolver.Resolved>> classify) {
+        if (fromWords != null && fromWords.isPresent()) {
+            return isCharacter(fromWords) ? fromWords.get().name() : "";
+        }
+        if (lineage == null || lineage.isEmpty() || lineage.get().isBlank()) {
+            return "";
+        }
+        return isCharacter(classify.apply(lineage.get())) ? lineage.get() : "";
+    }
+
+    private static boolean isCharacter(java.util.Optional<com.moddingfromamod.reference.CharacterResolver.Resolved> r) {
+        return r != null && r.isPresent() && r.get().kind() == com.moddingfromamod.reference.SubjectKind.CHARACTER
+                && r.get().name() != null && !r.get().name().isBlank();
     }
 
     /**

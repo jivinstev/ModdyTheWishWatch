@@ -39,7 +39,9 @@ public interface DetailedCreatures {
      * @param player    who wished it
      * @param wish      the wish it is part of, or {@code null} outside a wish (a test)
      * @param words     the wish's own words (typed words, or a Builder make's {@code Builder: …} line)
-     * @param character the named character the wish is about, when there is one ("" for an invented creature)
+     * @param character the named character the wish is about, when there is one ("" for an invented creature or a
+     *                  real animal: "a really detailed wolf" is a wolf made from the words, not a character called
+     *                  Wolf)
      * @param id        the creature's id ({@code frog_knight}); the answer is made under this id, whatever it says
      * @param name      the name shown above it
      * @param where     where it was aimed, locked when the wish was made, or {@code null}

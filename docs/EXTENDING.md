@@ -691,7 +691,8 @@ Apprentice reads the same words into that choice. All three reach your maker thr
   called **on a thread of its own** (never the server thread) and may take minutes. The player **waits** for the
   detailed creature: nothing is made first and swapped later.
 - **`ask`** (`DetailedCreatures.Ask`) is what the fast sculpt receives: `player()`, `wish()`, `words()` (the wish's
-  words; a Builder make's `Builder: …` line), `character()` (the named character the wish is about, or `""`),
+  words; a Builder make's `Builder: …` line), `character()` (the named character the wish is about; `""` for an invented creature or a real animal, so
+  "a really detailed wolf" is made from the words, not as a character called Wolf),
   `id()`, `name()`, `where()` (a `Bases.Pos`: where the wish was aimed, locked when it was made; `null` if none) and
   `sculpt()` (a copy of the whole fast sculpt: parts, kits, palette, scale, stats).
 - **The answer:** `Answer.notHandled()` makes the fast creature instead (the reply says the detailed one could not be

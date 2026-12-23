@@ -271,6 +271,34 @@ class DetailedSculptRunTest {
         assertTrue(DetailedSculptRun.standsIn(DetailedSculpt.Outcome.FAILED));
     }
 
+    // ---- the Ask's character: a named character, never a real animal ----
+
+    private static java.util.Optional<com.moddingfromamod.reference.CharacterResolver.Resolved> subject(String name,
+            com.moddingfromamod.reference.SubjectKind kind) {
+        return java.util.Optional.of(new com.moddingfromamod.reference.CharacterResolver.Resolved(name, kind));
+    }
+
+    @Test
+    void aRealAnimalIsNoCharacterAndANamedCharacterIs() {
+        var none = java.util.Optional.<com.moddingfromamod.reference.CharacterResolver.Resolved>empty();
+        java.util.function.Function<String, java.util.Optional<com.moddingfromamod.reference.CharacterResolver.Resolved>>
+                classify = n -> n.equals("Spikor") ? subject(n, com.moddingfromamod.reference.SubjectKind.CHARACTER)
+                        : subject(n, com.moddingfromamod.reference.SubjectKind.CREATURE);
+        assertEquals("", DetailedSculptRun.characterFor(subject("Wolf", com.moddingfromamod.reference.SubjectKind.CREATURE),
+                java.util.Optional.empty(), classify), "\"a really detailed wolf\" is a wolf, made from the words");
+        assertEquals("Spikor", DetailedSculptRun.characterFor(
+                subject("Spikor", com.moddingfromamod.reference.SubjectKind.CHARACTER), java.util.Optional.empty(), classify));
+        assertEquals("", DetailedSculptRun.characterFor(subject("Someone", com.moddingfromamod.reference.SubjectKind.PERSON),
+                java.util.Optional.empty(), classify));
+        assertEquals("", DetailedSculptRun.characterFor(subject("Wolf", com.moddingfromamod.reference.SubjectKind.CREATURE),
+                java.util.Optional.of("Spikor"), classify), "the words' own subject wins over the creature's lineage");
+        assertEquals("Spikor", DetailedSculptRun.characterFor(none, java.util.Optional.of("Spikor"), classify),
+                "a creature whose lineage is a character keeps it");
+        assertEquals("", DetailedSculptRun.characterFor(none, java.util.Optional.of("Wolf"), classify),
+                "a lineage that is a real animal is no character");
+        assertEquals("", DetailedSculptRun.characterFor(none, java.util.Optional.empty(), classify));
+    }
+
     private static void sleep(long ms) {
         try {
             Thread.sleep(ms);
