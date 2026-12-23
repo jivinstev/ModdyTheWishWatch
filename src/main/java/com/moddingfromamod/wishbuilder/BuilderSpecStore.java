@@ -181,7 +181,8 @@ public final class BuilderSpecStore {
         return idFor(mine, arg, label);
     }
 
-    static String idFor(Map<String, Made> mine, String arg, String label) {
+    /** {@link #idFor(String, String, String)} among rows already read ({@link #all}). */
+    public static String idFor(Map<String, Made> mine, String arg, String label) {
         if (arg != null && mine.containsKey(arg)) {
             return mine.get(arg).magicianTouched() ? null : arg;   //: the Magician changed it; no Builder edit
         }

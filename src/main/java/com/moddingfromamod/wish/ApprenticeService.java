@@ -146,7 +146,7 @@ public final class ApprenticeService {
             // #425: the creature facts the tree reads are built here, on the server thread (the warm-up would hand
             // the build back to it and wait).
             com.moddingfromamod.content.ContentIndexes.facts();
-            Thread t = new Thread(() -> WarmUp.run("the Apprentice's matcher", running, () -> matcher(s.allow()),
+            Thread t = new Thread(() -> WarmUp.run("the Apprentice's matcher", running, () -> NextIdeas.warm(s.allow()),
                     WARM_LOG), "moddy-apprentice-warm");
             t.setDaemon(true);
             t.start();

@@ -1,10 +1,14 @@
 package com.moddingfromamod.wish;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -35,21 +39,27 @@ public final class Recommender {
 
     /**
      * One idea that could go in the box. {@code grant} is opaque here: how the caller grants it when it is sent as
-     * offered (a recipe, a Builder edit), or null for an ordinary typed wish.
+     * offered (a recipe, a Builder edit), or null for an ordinary typed wish. {@code sure}: would it be granted as
+     * offered, here and now? Asked only when this idea is about to be the one, because it is the dear part.
      */
-    public record Candidate(String words, Kind kind, Object grant) {
+    public record Candidate(String words, Kind kind, Object grant, BooleanSupplier sure) {
         public Candidate {
             words = words == null ? "" : words.strip();
+        }
+
+        /** An idea already known to be sure. */
+        public Candidate(String words, Kind kind, Object grant) {
+            this(words, kind, grant, () -> true);
         }
     }
 
     /**
      * What the choice is made from.
      *
-     * @param buildOn        changes to the newest thing he still keeps, each one sure
-     * @param sameInterest   new makes of another kind in the interest he keeps coming back to (empty without a streak)
-     * @param somethingNew   new wishes he has not made
-     * @param goTo           "take me to my …" for each thing of his that stands far away
+     * @param ideas          the candidates of one kind, listed only for a kind whose turn comes: BUILD_ON, changes to
+     *                       the newest thing he still keeps; SAME_INTEREST, new makes of another kind in the interest he
+     *                       keeps coming back to (empty without a streak); SOMETHING_NEW, new wishes he has not made;
+     *                       GO_TO, "take me to my …" for his newest things
      * @param justMade       he made something since the last idea he was offered
      * @param streak         how many of his last three makes are of one kind (1 when they are all different)
      * @param sessionStart   no idea has been offered him yet since he joined
@@ -58,14 +68,9 @@ public final class Recommender {
      * @param last           the kind of the last idea he was offered, or null
      * @param shown          the words of every idea he was shown and did not send (compared as {@link #key})
      */
-    public record Input(List<Candidate> buildOn, List<Candidate> sameInterest, List<Candidate> somethingNew,
-                        List<Candidate> goTo, boolean justMade, int streak, boolean sessionStart, int ignoredInARow,
-                        boolean busy, Kind last, Set<String> shown) {
+    public record Input(Function<Kind, List<Candidate>> ideas, boolean justMade, int streak, boolean sessionStart,
+                        int ignoredInARow, boolean busy, Kind last, Set<String> shown) {
         public Input {
-            buildOn = List.copyOf(buildOn);
-            sameInterest = List.copyOf(sameInterest);
-            somethingNew = List.copyOf(somethingNew);
-            goTo = List.copyOf(goTo);
             shown = Set.copyOf(shown);
         }
     }
@@ -78,8 +83,8 @@ public final class Recommender {
         if (in.busy() || in.ignoredInARow() >= BACK_OFF_AFTER) {
             return null;
         }
-        for (List<Candidate> kind : order(in)) {
-            Candidate c = first(kind, in.shown(), safe, random);
+        for (Kind kind : new LinkedHashSet<>(order(in))) {   // a kind with nothing sure is not asked twice
+            Candidate c = first(in.ideas().apply(kind), in.shown(), safe, random);
             if (c != null) {
                 return c;
             }
@@ -88,43 +93,48 @@ public final class Recommender {
     }
 
     /** The kinds to try, in order, for this moment. */
-    static List<List<Candidate>> order(Input in) {
-        List<List<Candidate>> out = new ArrayList<>();
+    static List<Kind> order(Input in) {
+        List<Kind> out = new ArrayList<>();
         boolean goToTurn = in.last() != Kind.GO_TO;
         if (in.justMade()) {
             boolean interestTurn = in.streak() >= 2 && in.last() != Kind.SAME_INTEREST;
             if (interestTurn) {
-                out.add(in.sameInterest());
+                out.add(Kind.SAME_INTEREST);
             }
-            out.add(in.buildOn());
+            out.add(Kind.BUILD_ON);
             if (!interestTurn && in.streak() >= 2) {
-                out.add(in.sameInterest());
+                out.add(Kind.SAME_INTEREST);
             }
             return out;   // right after a make, only what follows from it
         }
         if (in.sessionStart() || in.ignoredInARow() > 0) {
-            out.add(in.somethingNew());
+            out.add(Kind.SOMETHING_NEW);
         }
         if (goToTurn) {
-            out.add(in.goTo());
+            out.add(Kind.GO_TO);
         }
-        out.add(in.buildOn());
+        out.add(Kind.BUILD_ON);
         if (in.streak() >= 2) {
-            out.add(in.sameInterest());
+            out.add(Kind.SAME_INTEREST);
         }
-        out.add(in.somethingNew());
+        out.add(Kind.SOMETHING_NEW);
         return out;
     }
 
-    /** A random one of these that may be offered, or null. */
+    /**
+     * A random one of these that may be offered, or null. Shuffled first and then asked in turn, so each one that may be
+     * offered is as likely as another and only the ones up to it are checked ({@link Candidate#sure} last, the dear one).
+     */
     static Candidate first(List<Candidate> kind, Set<String> shown, Predicate<String> safe, Random random) {
-        List<Candidate> ok = new ArrayList<>();
-        for (Candidate c : kind) {
-            if (offerable(c.words()) && !shown.contains(key(c.words())) && safe.test(c.words())) {
-                ok.add(c);
+        List<Candidate> shuffled = new ArrayList<>(kind);
+        Collections.shuffle(shuffled, random);
+        for (Candidate c : shuffled) {
+            if (offerable(c.words()) && !shown.contains(key(c.words())) && safe.test(c.words())
+                    && c.sure().getAsBoolean()) {
+                return c;
             }
         }
-        return ok.isEmpty() ? null : ok.get(random.nextInt(ok.size()));
+        return null;
     }
 
     /**

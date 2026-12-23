@@ -45,6 +45,32 @@ public final class PresetIconsGameTest {
                         + "\"texture\":\"spider\",\"tint\":\"hot_pink\"}").getAsJsonObject());
         helper.assertValueEqual(PresetIcons.creatureIcon(tinted),
                 WatchIcons.forCreature(tinted.tint()), Component.literal("a tinted creature keeps its colour"));
+        // The colour is kept, not read from the whole sculpt at every look, and read again when the sculpt changes.
+        var file = com.moddingfromamod.runtime.ModelRepository.sculptFile("icon_probe_repainted");
+        try {
+            java.nio.file.Files.createDirectories(file.getParent());
+            int[] seen = new int[2];
+            for (int i = 0; i < 2; i++) {
+                java.nio.file.Files.writeString(file, "{\"parts\":[{\"name\":\"body\",\"from\":[0,0,0],\"to\":[8,8,8],"
+                        + "\"color\":\"" + (i == 0 ? "#ff0000" : "#0000ff") + "\"}]}"
+                        + " ".repeat(i));
+                seen[i] = com.moddingfromamod.runtime.ModelRepository.sculptColour("icon_probe_repainted");
+                helper.assertValueEqual(seen[i], com.moddingfromamod.runtime.SculptCritique.dominantColour(
+                        com.moddingfromamod.runtime.ModelRepository.sculptedParts("icon_probe_repainted")),
+                        Component.literal("the kept colour is the sculpt's, look " + i));
+            }
+            helper.assertTrue(seen[0] >= 0 && seen[0] != seen[1],
+                    Component.literal("a repainted sculpt kept its old colour: " + seen[0] + ", " + seen[1]));
+        } catch (java.io.IOException e) {
+            helper.fail(Component.literal("could not write the probe sculpt: " + e));
+        } finally {
+            try {
+                java.nio.file.Files.deleteIfExists(file);
+                java.nio.file.Files.deleteIfExists(file.getParent());
+            } catch (java.io.IOException ignored) {
+                // a leftover probe file in the run folder harms nothing
+            }
+        }
         // No template, or a template nobody knows: nothing, so the words-based answer stands.
         helper.assertValueEqual(PresetIcons.forRecipe("", "x"), "", Component.literal("no template"));
         helper.assertValueEqual(PresetIcons.forRecipe("no_such_template_anywhere", "x"), "",
