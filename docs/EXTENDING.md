@@ -678,6 +678,49 @@ plugins.add(SettingsOverride.class, new SettingsOverride() {
 });
 ```
 
+### `DetailedCreatures`
+*`com.moddingfromamod.species.DetailedCreatures`, read with `first`.* **A maker of detailed creatures**: what a
+creature is handed to when the player asked for it in high quality. `sculpt_creature` takes `quality`: `"fast"` (the
+default) or `"high"`. The Magician's agent passes `"high"` only when the player asked for detail in words ("a really
+detailed dragon", "realistic", "HD"); the Builder's creature pages offer **Detail: Fast / Detailed**, and the
+Apprentice reads the same words into that choice. All three reach your maker through the same call.
+
+- **Default (nothing registered):** every creature is the ordinary fast sculpt. A `"high"` call makes the fast one,
+  and the tool's reply tells the agent high quality is not available here. Nothing waits, and nothing is called.
+- **When:** a `sculpt_creature` call with `quality: "high"`, before anything is built. `make(ask, progress)` is
+  called **on a thread of its own** (never the server thread) and may take minutes. The player **waits** for the
+  detailed creature: nothing is made first and swapped later.
+- **`ask`** (`DetailedCreatures.Ask`) is what the fast sculpt receives: `player()`, `wish()`, `words()` (the wish's
+  words; a Builder make's `Builder: …` line), `character()` (the named character the wish is about, or `""`),
+  `id()`, `name()`, `where()` (a `Bases.Pos`: where the wish was aimed, locked when it was made; `null` if none) and
+  `sculpt()` (a copy of the whole fast sculpt: parts, kits, palette, scale, stats).
+- **The answer:** `Answer.notHandled()` makes the fast creature instead (the reply says the detailed one could not be
+  made). `Answer.made(shape)` gives the detailed shape as `sculpt_creature` arguments, of which only `parts`, `kits`,
+  `palette` and `scale` are read; a `parts` list is the whole body (the fast kits and any `start_from` base are
+  dropped). The id, the name, where it lands, its stats, powers and voice stay the call's, and the shape is built
+  exactly as a fast sculpt is, with every rule and limit of the tool (its part cap included). `Answer.made(shape,
+  note)` adds a line for the agent, never shown to the player. An exception or `null` is read as not handled.
+- **Progress, which the player sees:** call `progress.step(words, fraction)` as you work, from any thread: `words`
+  for the player ("Sculpting your dragon in 3D..."), `fraction` from 0 to 1 through the whole creature. While your
+  maker works, the wish's bar shows your steps inside the plan's current step and fills by your fraction; when it
+  answers, the bar goes back to the plan. Blank words, or words that do not pass the same text check as everything
+  else a child reads, are replaced by the core's own for that point ("Imagining your dragon...", "Sculpting your
+  dragon in 3D...", "Teaching your dragon to walk...", "Bringing your dragon into Minecraft..."). Keep them short
+  (48 characters), cheerful and honest about what is really happening.
+- **Limits:** the core waits at most four minutes, then makes the fast creature. When the wish is stopped it stops
+  waiting at once and builds nothing; `progress.stopped()` turns true, so stop working.
+- **A Builder or Apprentice make:** a make calls no model and no web service; the one exception is this hook, which
+  runs outside a make's local-only guard on its own thread, and only when the player picked Detailed or said so.
+- **Example:**
+
+```java
+plugins.add(DetailedCreatures.class, (ask, progress) -> {
+    progress.step("Imagining your " + ask.name() + "...", 0.1);
+    JsonObject shape = myMaker.parts(ask.words(), ask.character(), progress);   // yours
+    return shape == null ? DetailedCreatures.Answer.notHandled() : DetailedCreatures.Answer.made(shape);
+});
+```
+
 ### Removed, kept for older world jars
 
 These were part of the "a child in distress" path, which read four self-harm phrasings in the safety lexicon and let

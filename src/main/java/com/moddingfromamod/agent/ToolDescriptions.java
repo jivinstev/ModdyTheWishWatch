@@ -541,7 +541,9 @@ public final class ToolDescriptions {
                 + "character, 'a purple baby dragon'), including 'make me <character>' when he then calls "
                 + "that character he/she/them. Not define_creature for those. A variant of a creature that "
                 + "exists ('a baby version of my dragon') is this tool with start_from it, not thirty boxes "
-                + "again. Re-sculpting the same id updates every one in the world. Call list_creatures first.");
+                + "again. Re-sculpting the same id updates every one in the world. Call list_creatures first. "
+                + "quality \"high\" (a more detailed creature, about 90 seconds slower) ONLY when the child "
+                + "explicitly asks for detail, realism or high quality; never on your own; default fast.");
         m.put("define_creature", "LAST RESORT: invent a creature from a vanilla body shape and skin, only when "
                 + "find_content shows nothing installed is what he asked for, or he needs a specific BODY "
                 + "colour. Never for a named character or a cheerful look (its tint only darkens: use "

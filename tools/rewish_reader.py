@@ -153,7 +153,7 @@ def load_vocab(path=TREE):
     """phrase (tuple of words) -> list of (slot, value, weak) from the Builder's own entries."""
     t = _tree(path)
     slots = {"powers": "powers", "temper": "temper", "abilities": "abilities", "parts": "parts", "scheme": "scheme",
-             "outside": "outside", "roof": "roof", "windows": "windows", "foe": "foe"}
+             "outside": "outside", "roof": "roof", "windows": "windows", "foe": "foe", "detail": "detail"}
     out = {}
     for k in t["kinds"]:
         for f in k["forms"]:
@@ -233,7 +233,7 @@ FITS = {"powers": {"creature"}, "temper": {"creature"}, "abilities": {"creature"
         "outside": {"building"}, "strength": {"item", "creature", "machine", "magic_block"}, "itemlook": {"item"},
         "power": {"item", "magic_block"}, "roof": {"building"}, "windows": {"building"}, "floors": {"building"},
         "look": {"machine"}, "ingredient": {"machine"}, "snack_powers": {"machine"}, "fill": {"machine"},
-        "material": {"magic_block"}, "shape": {"item"}, "foe": {"creature"}}
+        "material": {"magic_block"}, "shape": {"item"}, "foe": {"creature"}, "detail": {"creature"}}
 FITS["scheme"] = FITS["scheme"] | {"magic_block"}
 # the slots a kind has of its own, read ONLY when every thing the wish names is of that kind, from that kind's own
 # entries ("power" is an item's in one and a magic block's in the other: each reads its own)
@@ -243,7 +243,7 @@ OWN_SLOTS = {"item": {"itemlook", "power", "shape"}, "machine": {"look", "ingred
 ONE_CHOICE = {"itemlook", "power", "shape", "look", "ingredient", "fill", "material"}
 TURN_INTO = "itempower:turn_into"
 # a drawn building's roof and windows: one of each, so a word for one SETS it
-SET_SLOTS = {"roof", "windows", "foe"}   # #445: whom it fights is one
+SET_SLOTS = {"roof", "windows", "foe", "detail"}   # #445: whom it fights is one; a detailed creature is one choice
 # a drawn building's floors, said RELATIVE to what it has ("one more floor", "another storey"); a count ("3 floors")
 # depends on how many it has now, which the words do not say, so it is never read (the wish goes on as typed)
 FLOOR_WORDS = {"floor", "floors", "storey", "storeys", "story", "stories", "level", "levels"}

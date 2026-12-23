@@ -60,6 +60,7 @@ public final class BuilderPaths {
                 + "change of that creature (#452: the Builder's \"A creature near me\" and typed \"make that golem fight…\")");
         row("creature/ready/abilities", true, true, "");
         row("creature/ready/foe", true, true, "");   // #445: whom "Fights…" fights
+        row("creature/ready/detail", true, true, "");   // a detailed creature (sculpt_creature's quality "high")
         row("creature/ready/count", false, false, "not on the make dialog since #103 (How strong took its place); said in typed words at make time (the Apprentice); how many to make is a new make, never a change of the ones he has");
         row("creature/ready/from", true, false, "a new make, not a change of his");
         row("creature/ready/mobsize", true, true, "");

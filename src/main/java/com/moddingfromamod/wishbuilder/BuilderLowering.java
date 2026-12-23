@@ -589,6 +589,7 @@ public final class BuilderLowering {
         // its carrier's life: a flying cat fluttered like the bat it rides.
         a.addProperty(com.moddingfromamod.species.BehavesLike.ARG, behaviourOf(spec, sculpt));
         speed(spec, a);
+        detail(spec, a);
         // opts "spawn":"no": the design alone (#178: a world makes a champion once and spawns copies itself)
         a.addProperty("spawn", !"no".equals(spec.opt("spawn")));
         at(spec, a);
@@ -672,6 +673,17 @@ public final class BuilderLowering {
             }
         }
         return out;
+    }
+
+    /**
+     * The tune dialog's "Detail" as sculpt_creature's {@code quality}: "high" for Detailed, nothing for fast (the
+     * tool's default), so a fast make lowers to the very call it did before.
+     */
+    static void detail(BuilderSpec spec, JsonObject sculpt) {
+        if (BuilderFlow.HIGH.equals(spec.opt(BuilderFlow.DETAIL))) {
+            sculpt.addProperty(com.moddingfromamod.species.DetailedSculpt.ARG,
+                    com.moddingfromamod.species.DetailedSculpt.Quality.HIGH.word);
+        }
     }
 
     /** step 6: the tune dialog's "How fast" (1 slow, 2 its own pace, 3 fast) as sculpt_creature's speed. */
