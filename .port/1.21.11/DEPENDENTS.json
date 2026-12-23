@@ -31,5 +31,16 @@
   "library_commit": "606a96914019ed85b169b01bf5f6456d2e240092",
   "jar_sha256": "4d58d0e1a19d20c292b5a6c0a511e0c188f7142234fa0dd28879505fc7061e75",
   "recorded": "2026-12-08"
+ },
+ {
+  "dependent": "jivinstev/Moddy-Worlds",
+  "dependent_commit": "0d15bf1ffa5e0883664ed9468ec5dc191c7cb20b",
+  "gates_commit": "0d15bf1",
+  "gate_c": "PASS",
+  "library": "com.moddingfromamod:moddingfromamod",
+  "library_tag": "moddingfromamod-1.0.29-mc1.21.11",
+  "library_commit": "5f0eab994a13a26099ba1474c46f3217456cc943",
+  "jar_sha256": "87b9aa0cd876af454362122625d64c93c84d53c57e1e908db4e0af2068d3f9e7",
+  "recorded": "2026-12-23"
  }
 ]
