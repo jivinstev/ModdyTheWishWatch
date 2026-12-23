@@ -35,13 +35,13 @@ public final class TakeMeToCaveGameTest {
     public static void anUndergroundBiomeIsLandedInItsCave(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos plot = helper.absolutePos(new BlockPos(1, 0, 1));
-        ChunkPos chunk = new ChunkPos(new BlockPos(plot.getX() - 30_000, 0, plot.getZ()));   // its own far chunk
+        ChunkPos chunk = ChunkPos.containing(new BlockPos(plot.getX() - 30_000, 0, plot.getZ()));   // its own far chunk
         BlockPos base = new BlockPos(chunk.getMinBlockX(), level.getMinY() + 1, chunk.getMinBlockZ());
         Map<BlockPos, BlockState> was = new HashMap<>();
-        level.setChunkForced(chunk.x, chunk.z, true);
+        level.setChunkForced(chunk.x(), chunk.z(), true);
         com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
             was.forEach((at, state) -> level.setBlock(at, state, 2));
-            level.setChunkForced(chunk.x, chunk.z, false);
+            level.setChunkForced(chunk.x(), chunk.z(), false);
         });
         for (int x = 0; x < SIZE; x++) {
             for (int z = 0; z < SIZE; z++) {

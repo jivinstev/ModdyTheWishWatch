@@ -160,20 +160,20 @@ public final class PetBehavioursGameTest {
         carrier.setNoAi(true);
 
         child.teleportTo(plain.getX(), plain.getY(), plain.getZ() - 1);
-        child.interactOn(plain, InteractionHand.MAIN_HAND);
+        com.moddingfromamod.mv.Interact.on(child, plain, InteractionHand.MAIN_HAND);
         helper.assertTrue(child.getVehicle() == plain, Component.literal(
                 "the control did not seat him: an empty hand on a plain llama should, the vanilla way (vehicle "
                         + child.getVehicle() + ")"));
         child.stopRiding();
         helper.runAfterDelay(1, () -> {
             child.teleportTo(carrier.getX(), carrier.getY(), carrier.getZ() - 1);
-            child.interactOn(carrier, InteractionHand.MAIN_HAND);
+            com.moddingfromamod.mv.Interact.on(child, carrier, InteractionHand.MAIN_HAND);
             helper.assertTrue(child.getVehicle() == null, Component.literal(
                     "a click seated him on a creature's llama carrier that is not for riding (vehicle "
                             + child.getVehicle() + ")"));
             PetBehaviours.apply(carrier, pet("{rideable:true}"), child.getUUID());
             helper.runAfterDelay(1, () -> {
-                child.interactOn(carrier, InteractionHand.MAIN_HAND);
+                com.moddingfromamod.mv.Interact.on(child, carrier, InteractionHand.MAIN_HAND);
                 helper.assertTrue(RideSeat.mountOf(child) == carrier, Component.literal(
                         "made rideable, the same click did not seat him (vehicle " + child.getVehicle() + ")"));
                 child.stopRiding();

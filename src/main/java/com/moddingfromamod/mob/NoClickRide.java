@@ -48,7 +48,7 @@ public final class NoClickRide {
      * the carrier is a tamed, saddled horse he can already ride the vanilla way.
      */
     public static boolean mayClimbOnByClick(Entity mount) {
-        return mount == null || !mount.getTags().contains(DisplayRig.RIG_TAG)
+        return mount == null || !mount.entityTags().contains(DisplayRig.RIG_TAG)
                 || Boolean.TRUE.equals(PetBehaviours.of(mount).rideable()) || RideSeat.vanillaMount(mount);
     }
 
