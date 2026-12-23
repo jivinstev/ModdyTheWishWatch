@@ -2345,7 +2345,13 @@
     "phase": "overhead",
     "pid": 11688,
     "pstart": "2241850",
-    "result": {},
+    "result": {
+     "after_merge": [],
+     "dispatched_at": "2026-12-23T22:46:41Z",
+     "dispatching_at": "2026-12-23T22:46:41Z",
+     "from_run": 51450775703,
+     "released_sha": "33810a40c7bc196cdb490054a7d4651574cc5bbc"
+    },
     "started": "2026-12-23T22:46:26Z",
     "status": "running",
     "step": "release",
@@ -2483,19 +2489,18 @@
     },
     "finished": "2026-12-23T22:46:32Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.2:resync",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: fork-branches: cascade STOPPED at 26.2: the generated files (.port/GENERATED.json) could not be remade: the working tree has uncommitted changes -- fix it on neoforge-26.2, commit, then cascade 26.2..26.2 |  | | version | result | detail | | |---|---|---| | | 26.2 | merged, RED (regenerate) | the working tree has uncommitted changes | | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-26.2:keep-current/<date>-26.2, then open its PR into neoforge-26.2; never git push origin neoforge-26.2",
+    "note": "fixed by ModdyTheWishWatch@26.2_resync+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@26.2_resync.log",
      "pre_merge": "fff81198127f69e9c7e6b08122a1ec3ce3423d95"
     },
     "started": "2026-12-23T22:46:37Z",
-    "status": "running",
+    "status": "pending",
     "step": "resync",
     "version": "26.2"
    },
@@ -5618,5 +5623,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T22:46:41Z"
+ "updated_at": "2026-12-23T22:47:05Z"
 }
