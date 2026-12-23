@@ -2008,20 +2008,21 @@
       }
      ]
     },
-    "finished": "2026-12-23T21:52:43Z",
+    "finished": "2026-12-23T22:00:15Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.1.2:resync",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@26.1.2_resync+fix; runs again",
+    "note": "neoforge-1.21.11 brought up again: nothing shipped changed; post-merge: nothing to run (java-port-26.1.2 is still at eace6ad57804)",
     "phase": "upstream",
     "result": {
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@26.1.2_resync.log",
-     "pre_merge": "d36335b1e5790b170d6c17121f04bf6666711a8d"
+     "moved": [],
+     "pre_merge": null
     },
-    "started": "2026-12-23T21:52:48Z",
-    "status": "pending",
+    "started": "2026-12-23T21:53:12Z",
+    "status": "ok",
     "step": "resync",
     "version": "26.1.2"
    },
@@ -5427,5 +5428,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T21:53:08Z"
+ "updated_at": "2026-12-23T22:00:15Z"
 }
