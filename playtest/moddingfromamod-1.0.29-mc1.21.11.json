@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "tag": "moddingfromamod-1.0.29-mc1.21.11",
+  "mc": "1.21.11",
+  "run": "https://github.com/jivinstev/ModdyTheWishWatch/actions/runs/51450190376",
+  "at": "2026-12-23T22:15:49Z",
+  "green": true,
+  "missing": [],
+  "failed": [],
+  "legs": {
+    "model-free": {
+      "1": {
+        "01-builder-wish": {
+          "script": "repo\\tools\\client-validation\\playtests\\01-builder-wish.playtest",
+          "verdict": "PASS",
+          "versions": [
+            {
+              "mc": "1.21.11",
+              "verdict": "PASS",
+              "detail": "6/6 steps; result D:\\a\\_temp\\out\\01-builder-wish\\1.21.11\\frames\\playtest-result.json",
+              "steps": [
+                {
+                  "n": 1,
+                  "name": "a clear stage",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 2,
+                  "name": "open the Wish Builder",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 3,
+                  "name": "a creature, from the first body (a cat)",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 4,
+                  "name": "no extra parts, powers or moves",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 5,
+                  "name": "make it",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 6,
+                  "name": "the creature is in the world",
+                  "verdict": "PASS"
+                }
+              ],
+              "frames": {
+                "01-step-1-end.png": "808b1aded1b9a4d65bb3f8a4de8feb307de4b05941fc616d9f11bad68291e9f9",
+                "02-what-shall-we-make.png": "0d41e1fce687aef63ed39c35b998cc02a5ad2fae7649949bc6da2445e1b035b8",
+                "03-step-2-end.png": "ad59c1def72bd604baaa9755350d4b08c2714558f0be3e522ead83b2263f5c6c",
+                "04-parts.png": "48247eff480f05a987ac76842c80afcf1d414ad8ab48b92946b55a6ebe599e06",
+                "05-step-3-end.png": "b4ed1fd6abf5e31e8aac7a790e6880aef389cdbde7ece163be0e9939d0e37223",
+                "06-tune-dialog.png": "efe202dec8d09d7e2df7c6a73b22df3785436736f256e29789b11db72489d0c6",
+                "07-step-4-end.png": "a938328c0f8fe1ab10a0dd156bd3c5a552e0ccca0d5838cdd0ca87664452236a",
+                "08-the-wish-made.png": "86842fb44d5e7198bcd86382e1315fc2eb12f81447339ebf31cfd4b2371fa7b3",
+                "09-step-5-end.png": "e3f2ed7a51f715f7822f59f39f49ceb84467c3e07b8838a128e36df04ae1bfb9",
+                "10-step-6-end.png": "8e49a2c38b5e25381f0ae51489130e80c399697e96289dc6b14530c9cf971383"
+              },
+              "video": "playtest-1.21.11.mp4"
+            }
+          ]
+        },
+        "02-apprentice-wish": {
+          "script": "repo\\tools\\client-validation\\playtests\\02-apprentice-wish.playtest",
+          "verdict": "PASS",
+          "versions": [
+            {
+              "mc": "1.21.11",
+              "verdict": "PASS",
+              "detail": "4/4 steps; result D:\\a\\_temp\\out\\02-apprentice-wish\\1.21.11\\frames\\playtest-result.json",
+              "steps": [
+                {
+                  "n": 1,
+                  "name": "a clear stage",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 2,
+                  "name": "type a wish for the Apprentice",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 3,
+                  "name": "pick its best offer",
+                  "verdict": "PASS"
+                },
+                {
+                  "n": 4,
+                  "name": "the creature is in the world",
+                  "verdict": "PASS"
+                }
+              ],
+              "frames": {
+                "01-step-1-end.png": "d75f05129911d2417adde8c951e37d12265cfe93ceee57c2b8d825c7b87852ad",
+                "02-the-apprentice-offers.png": "28c4c7e5831d534521dde9ce71221ec09d564503575d66d579b787375448b770",
+                "03-step-2-end.png": "ba71511c0d2375c32e43187662ca816fe88f2d6e58b446e531a7291246f99bbd",
+                "04-the-wish-made.png": "2e9d6f24924b4c5581adbae9d95ad20a8c320a2ceb5b35e63d15d32f77e4bac0",
+                "05-step-3-end.png": "5b15f22edb8ac8e7ab674fc299eac858e01d8c3eac43df20c00addc5d1110277",
+                "06-step-4-end.png": "40171b9c7d810af46400008050aece9e97980d838965b693b3a81b91738a354a"
+              },
+              "video": "playtest-1.21.11.mp4"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
