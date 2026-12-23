@@ -4150,14 +4150,21 @@
      "before": "nochange",
      "from": "neoforge-1.21.10"
     },
+    "finished": "2026-12-23T22:20:40Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:resync",
     "kind": "tool",
     "lock": false,
+    "note": "neoforge-1.21.10 brought up again: nothing shipped changed",
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.11_resync.log",
+     "moved": [],
+     "pre_merge": null
+    },
+    "started": "2026-12-23T22:20:38Z",
+    "status": "ok",
     "step": "resync",
     "version": "1.21.11"
    },
@@ -5492,5 +5499,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T22:20:35Z"
+ "updated_at": "2026-12-23T22:20:40Z"
 }
