@@ -273,7 +273,7 @@
   "week": "2026-12-22"
  },
  "host": "vm",
- "pid": 10930,
+ "pid": 11688,
  "schema": 1,
  "state": {
   "allow": [
@@ -2280,12 +2280,19 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 11688,
+    "pstart": "2241850",
+    "result": {
+     "dispatched_at:arena": "2026-12-23T22:34:50Z",
+     "dispatched_for:arena": 51450775703
+    },
+    "started": "2026-12-23T22:34:47Z",
+    "status": "running",
     "step": "depgate",
     "version": "26.1.2"
    },
@@ -4419,14 +4426,21 @@
      "jivinstev/Moddy-Worlds#1.21.11"
     ],
     "extra": {},
+    "finished": "2026-12-23T22:34:52Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:merge",
     "kind": "tool",
     "lock": false,
+    "note": "#146 merged (0d15bf1ffa5e)",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.11_merge.log",
+     "merge_sha": "0d15bf1ffa5e0883664ed9468ec5dc191c7cb20b",
+     "merged_at": "2026-12-23T22:34:52Z"
+    },
+    "started": "2026-12-23T22:34:47Z",
+    "status": "ok",
     "step": "merge",
     "version": "1.21.11"
    },
@@ -5556,5 +5570,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T22:34:36Z"
+ "updated_at": "2026-12-23T22:34:52Z"
 }
