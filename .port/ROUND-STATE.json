@@ -2968,19 +2968,18 @@
     },
     "finished": "2026-12-23T23:49:35Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:resync",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: fork-branches: cascade STOPPED at 26.3: the generated files (.port/GENERATED.json) could not be remade: the working tree has uncommitted changes -- fix it on neoforge-26.3, commit, then cascade 26.3..26.3 |  | | version | result | detail | | |---|---|---| | | 26.3 | merged, RED (regenerate) | the working tree has uncommitted changes | | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-26.3:keep-current/<date>-26.3, then open its PR into neoforge-26.3; never git push origin neoforge-26.3",
+    "note": "fixed by ModdyTheWishWatch@26.3_resync+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@26.3_resync.log",
      "pre_merge": "864c6d27c3553504c0fd31b5c7a1a2e0d1e5ae45"
     },
     "started": "2026-12-23T23:49:39Z",
-    "status": "running",
+    "status": "pending",
     "step": "resync",
     "version": "26.3"
    },
@@ -5066,12 +5065,16 @@
     },
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.1.2:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 11688,
+    "pstart": "2241850",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-23T23:49:59Z",
+    "status": "running",
     "step": "librecord",
     "version": "26.1.2"
    },
@@ -5817,5 +5820,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T23:49:55Z"
+ "updated_at": "2026-12-23T23:49:59Z"
 }
