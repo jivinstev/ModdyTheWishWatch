@@ -542,14 +542,19 @@
      "branch": "keep-current/2026-12-23",
      "bumps": []
     },
+    "finished": "2026-12-23T16:25:47Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:setup",
     "kind": "tool",
     "lock": false,
+    "note": "on keep-current/2026-12-23",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@1.21.8_setup.log"
+    },
+    "started": "2026-12-23T16:25:46Z",
+    "status": "ok",
     "step": "setup",
     "version": "1.21.8"
    },
@@ -4771,5 +4776,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T16:25:43Z"
+ "updated_at": "2026-12-23T16:25:47Z"
 }
