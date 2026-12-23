@@ -2278,21 +2278,25 @@
     "extra": {
      "dependent": "jivinstev/Moddy-Worlds"
     },
+    "finished": "2026-12-23T22:46:12Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@26.1.2:depgate:jivinstev/Moddy-Worlds",
     "kind": "tool",
     "lock": true,
+    "note": "jivinstev/Moddy-Worlds 26.1.2: every mod's CI green against jivinstev/ModdyTheWishWatch's candidate jar (PR run 51450775703)",
     "phase": "overhead",
-    "pid": 11688,
-    "pstart": "2241850",
     "result": {
+     "candidate_run": 51450775703,
      "dispatched_at:arena": "2026-12-23T22:34:50Z",
-     "dispatched_for:arena": 51450775703
+     "dispatched_at:isle": "2026-12-23T22:41:02Z",
+     "dispatched_for:arena": 51450775703,
+     "dispatched_for:isle": 51450775703,
+     "evidence": "arena: Port CI arena (NeoForge 26.1.2.130 (Minecraft 26.1.2)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/51454526836; isle: Port CI isle (NeoForge 26.1.2.130 (Minecraft 26.1.2)) workflow_dispatch success https://github.com/jivinstev/Moddy-Worlds/actions/runs/51455607374",
+     "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@26.1.2_depgate_jivinstev_Moddy-Worlds.log"
     },
     "started": "2026-12-23T22:34:47Z",
-    "status": "running",
+    "status": "ok",
     "step": "depgate",
     "version": "26.1.2"
    },
@@ -4455,12 +4459,27 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.11:release",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 11688,
+    "pstart": "2241850",
+    "result": {
+     "after_merge:arena": [],
+     "after_merge:isle": [],
+     "dispatched_at:arena": "2026-12-23T22:35:00Z",
+     "dispatched_at:isle": "2026-12-23T22:41:12Z",
+     "dispatching_at:arena": "2026-12-23T22:35:00Z",
+     "dispatching_at:isle": "2026-12-23T22:41:12Z",
+     "from_run:arena": null,
+     "from_run:isle": null,
+     "released_sha:arena": "0d15bf1ffa5e0883664ed9468ec5dc191c7cb20b",
+     "released_sha:isle": "0d15bf1ffa5e0883664ed9468ec5dc191c7cb20b"
+    },
+    "started": "2026-12-23T22:34:57Z",
+    "status": "running",
     "step": "release",
     "version": "1.21.11"
    },
@@ -5570,5 +5589,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T22:34:52Z"
+ "updated_at": "2026-12-23T22:46:12Z"
 }
