@@ -884,13 +884,6 @@ public final class SculptCreatureTool implements McpTool {
         return dir;
     }
 
-    /**
-     * How a creature MOVES and RESTS, said once for both creature tools (
-     *). The rig draws all of it from the sculpt's own parts; what the agent decides is which
-     * powers the creature gets and what its boxes are CALLED, because a wing that is not called a
-     * wing does not flap.
-     */
-    /** Its moves — shared with {@code modify_mob}, which gives them to a REAL mob too. */
     /** {@code quality}'s description: the tradeoff, said plainly. */
     public static final String QUALITY = "\"high\" only if the child explicitly asks for detail, realism or high "
             + "quality: about 90 seconds slower; default \"fast\". \"high\" makes a more detailed creature, but it "
@@ -905,6 +898,13 @@ public final class SculptCreatureTool implements McpTool {
         return a;
     }
 
+    /**
+     * How a creature MOVES and RESTS, said once for both creature tools (
+     *). The rig draws all of it from the sculpt's own parts; what the agent decides is which
+     * powers the creature gets and what its boxes are CALLED, because a wing that is not called a
+     * wing does not flap.
+     */
+    /** Its moves — shared with {@code modify_mob}, which gives them to a REAL mob too. */
     public static final String ABILITIES = "Any of: ranged, slam, charge, summon, teleport, heal. Leave empty for a harmless "
             + "character.";
 
