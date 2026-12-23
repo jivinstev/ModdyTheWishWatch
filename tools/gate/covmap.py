@@ -286,11 +286,8 @@ def merge_cmd(a) -> int:
     replicas: Dict[int, List[Optional[dict]]] = {}
     jobs_meta: Dict[int, List[Optional[dict]]] = {}
     problems: List[str] = []
-    for d in a.jobs:
-        # an artifact keeps the paths it was uploaded with, so look below each directory
-        jf = g.find_file(d, "job.json") if os.path.isdir(d) else None
-        if not jf:
-            continue
+    for jf in g.job_files(a.jobs):
+        # each job's analysis is beside its job.json, wherever its artifact unpacked
         af = os.path.join(os.path.dirname(jf), "analysis.json")
         j = g.read_json(jf)
         idx = int(str(j.get("label", "job-0-r0")).split("-")[1])

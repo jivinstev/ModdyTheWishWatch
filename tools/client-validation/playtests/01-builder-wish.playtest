@@ -5,16 +5,22 @@
 @intent The Wish Builder's pages, clicked like a player, make a creature that appears in the world
 
 @step a clear stage
+# The step's end frame is the playtest's first: wait until the world is in (no "Loading terrain" screen)
+@expect screen none within 60s
 gamemode creative
 time set noon
 weather clear
 gamerule advance_time false
 gamerule spawn_mobs false
 tp @s ~ ~ ~ 0 10
+# a frame drawn after the stage is set (a @shot or step-end frame is the last frame the game drew)
+@wait 1s
 
 @step open the Wish Builder
 /moddy builder
 @expect screen Wish Builder within 10s
+# the menu opened this tick; the shot is the last frame drawn, so let one be drawn with it
+@wait 1s
 @shot what-shall-we-make
 
 @step a creature, from the first body (a cat)
@@ -22,6 +28,7 @@ tp @s ~ ~ ~ 0 10
 @expect screen Pick a body within 5s
 @click slot 0
 @expect screen Parts within 5s
+@wait 1s
 @shot parts
 
 @step no extra parts, powers or moves
@@ -31,17 +38,23 @@ tp @s ~ ~ ~ 0 10
 @expect screen Special moves within 5s
 @click slot 22
 @expect screen /tune your/ within 5s
+@wait 1s
 @shot tune-dialog
 
 @step make it
 @click button "Make it!"
 @expect chat is ready within 120s
-@wait 2s
-@shot the-wish-made
-
-@step the creature is in the world
-# A wished creature's body carries the tags wishmob and mfamrig ("Buddy the Cat" here).
+# A wished creature's body carries the tags wishmob and mfamrig ("Buddy the Cat" here): the shot waits for it and
+# looks at it
 @repeat 10 until execute if entity @e[tag=wishmob,tag=mfamrig]
 @wait 1s
 @end-repeat
+@aim entity @e[tag=wishmob,tag=mfamrig,sort=nearest,limit=1]
+# the aim puts it mid-screen, where the chat box is: hide the HUD (F1) for this shot
+@key key.keyboard.f1
+@wait 1s
+@shot the-wish-made
+@key key.keyboard.f1
+
+@step the creature is in the world
 @assert execute if entity @e[tag=wishmob,tag=mfamrig,distance=..60]

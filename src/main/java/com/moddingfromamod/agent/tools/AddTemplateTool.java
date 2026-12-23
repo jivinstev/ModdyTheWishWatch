@@ -32,7 +32,10 @@ public final class AddTemplateTool implements McpTool {
                 + "silently half-ignore is not saved. Granted it with modify_mob? Teach "
                 + "`wishsummon <mob> <the same JSON you gave modify_mob>`, e.g. "
                 + "`wishsummon hybrid-aquatic:great_white_shark {\"scale\":4,\"health\":300}` — never "
-                + "hand-written summon NBT. Saved to the world and used immediately.";
+                + "hand-written summon NBT. Saved to the world and used immediately. This call is for "
+                + "teaching OUTSIDE the end of a wish (a button that was not saved, one taught later): at "
+                + "the end of a wish, pass these same fields as finish_building's `template`, or "
+                + "finish_wish's `template` when nothing is photographed, not as a call of their own.";
     }
 
     @Override

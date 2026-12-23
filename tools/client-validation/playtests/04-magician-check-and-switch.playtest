@@ -7,6 +7,8 @@
 
 @step a clear stage
 # the world finishes loading here: a key pressed while it is still loading reaches nothing
+# The step's end frame is the playtest's first: wait until the world is in (no "Loading terrain" screen)
+@expect screen none within 60s
 gamemode creative
 time set noon
 weather clear
@@ -14,6 +16,8 @@ gamerule doDaylightCycle false
 gamerule doMobSpawning false
 execute if entity @e[type=!minecraft:player] run kill @e[type=!minecraft:player]
 tp @s ~ ~ ~ 0 10
+# a frame drawn after the stage is set (a @shot or step-end frame is the last frame the game drew)
+@wait 1s
 
 @step the watch shows the Magician is on
 # the world must have finished loading first: on a busy Windows runner the level screen was still up when the

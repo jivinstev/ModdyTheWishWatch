@@ -357,6 +357,10 @@ maintainer reviews and merges it. Nobody pushes to `main` directly, and nothing 
   and for the live values of the keys in your environment, and never prints a value; CI runs it too. A test that needs a
   fake token builds it by concatenation so the file is not a hit. If a real key ever reaches a commit, rotate it first.
   Never bypass a refusal with `--no-verify`.
+- **Names kept out of this repository live in the environment, never in a file.** `$FORBIDDEN_NAMES` (comma
+  separated) is read by `tools/leak-scan.py`; with the hooks installed (`./tools/public-hooks/install.sh`) a commit
+  whose added lines or message carry one is refused at commit time, and a push again. A finding names the entry by
+  number, never the name. Upstream text under `third_party/` is not checked for them.
 - **Third-party code and text.** Nothing written by someone else is copied, ported, translated or closely paraphrased
   into this repository unless its licence is on the allow-list: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, MPL-2.0,
   ISC, Zlib, the Unlicense, CC0 / public domain; CC BY 4.0 for art and presets only. Anything else stops the work and

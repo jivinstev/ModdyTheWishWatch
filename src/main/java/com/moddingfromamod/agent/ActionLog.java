@@ -397,9 +397,19 @@ public final class ActionLog {
         }
     }
 
-    /** a typed re-wish read by the local reader: what it read and what it did, never the words. */
+    /** a typed re-wish read by the local reader: what it read and what it did. */
     public static void rewish(String playerId, String intent, String band, String verb, java.util.List<String> slots,
                               String outcome) {
+        rewish(playerId, "", intent, band, verb, slots, outcome, null, java.util.List.of());
+    }
+
+    /**
+     * …with his words, the thing the reader took them to mean ({@code label}: a thing's id, {@code starter:<id>}, or null)
+     * and the words it could not read: what the reader is tuned from. The words stay on this machine, like a
+     * wish record's.
+     */
+    public static void rewish(String playerId, String text, String intent, String band, String verb,
+                              java.util.List<String> slots, String outcome, String label, java.util.List<String> unread) {
         try {
             JsonObject o = new JsonObject();
             o.addProperty("at", java.time.Instant.now().toString());
@@ -416,6 +426,17 @@ public final class ActionLog {
             (slots == null ? java.util.List.<String>of() : slots).forEach(s::add);
             o.add("slots", s);
             o.addProperty("outcome", outcome == null ? "" : outcome);
+            if (text != null && !text.isBlank()) {
+                o.addProperty("text", text);
+            }
+            if (label != null && !label.isBlank()) {
+                o.addProperty("label", label);
+            }
+            if (unread != null && !unread.isEmpty()) {
+                com.google.gson.JsonArray u = new com.google.gson.JsonArray();
+                unread.forEach(u::add);
+                o.add("unread", u);
+            }
             append(o);
         } catch (RuntimeException e) {
             // the log never stands between a child and his wish
@@ -857,8 +878,8 @@ public final class ActionLog {
      * and {@code tools/wish-cost.py} stays the one place that counts it, because a Java copy of
      * that count would be a second definition of what a wish cost.
      *
-     * <p>{@code model} is the requested SPEC ({@code opus}, {@code muse:muse-spark-1.2-contributor})
-     * because a foreign endpoint chooses what model id to echo, and the contributor tier is a
+     * <p>{@code model} is the requested SPEC ({@code opus}, {@code muse:muse-wonder-1.0})
+     * because a foreign endpoint chooses what model id to echo, and a tier of a model can be a
      * different price reached only by asking for it by name.
      */
     public static void settled(String wishId, String playerId, String status, String source,

@@ -71,9 +71,12 @@ public final class MagicianPresets {
     /** Opus 5.5 and Haiku 5.5 on ANTHROPIC_API_KEY. */
     public static final Preset ANTHROPIC_KEY = new Preset(API, "Use API keys", SupportedModels.Harness.CLAUDE_CODE,
             SupportedModels.Mode.API, SupportedModels.OPUS, SupportedModels.HAIKU, "your Anthropic API key");
-    /** Spark Contributor (the low-cost one) and Ember on MUSE_API_KEY, when only that key is set. */
+    /**
+     * Spark 1.2 (list price) and Ember on MUSE_API_KEY, when only that key is set. It was Spark Contributor until Meta
+     * retired that tier (2026-12-16); a player who pressed it then is not moved here (SupportedModels.retired).
+     */
     public static final Preset MUSE_KEY = new Preset(API, "Use API keys", SupportedModels.Harness.MUSE_CODE,
-            SupportedModels.Mode.API, SupportedModels.SPARK_CONTRIBUTOR, SupportedModels.EMBER, "your Muse API key");
+            SupportedModels.Mode.API, SupportedModels.SPARK, SupportedModels.EMBER, "your Muse API key");
 
     private static boolean set(Function<String, String> env, SupportedModels.Provider p) {
         String v = env.apply(p.keyVar);

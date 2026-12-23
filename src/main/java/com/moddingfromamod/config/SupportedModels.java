@@ -95,6 +95,11 @@ public final class SupportedModels {
     public static final String EMBER = "muse-ember-1.0";
     public static final String OPUS = "opus-5.5";
     public static final String SPARK = "muse-spark-1.2";
+    /**
+     * RETIRED, not a choice (2026-12-13): Meta removed Spark's contributor tier from its Model API on 2026-12-16. A
+     * player's saved pick of it is NOT moved to another model, because every other one costs more: the Magician stays
+     * off until he picks again, and the setup says why ({@link #retired}).
+     */
     public static final String SPARK_CONTRIBUTOR = "muse-spark-1.2-contributor";
     public static final String WONDER = "muse-wonder-1.0";
 
@@ -108,10 +113,20 @@ public final class SupportedModels {
                     "$4 in / $20 out per million tokens"),
             new Model(SPARK, "Muse Spark 1.2", Role.MAIN, Provider.MUSE, "muse:muse-spark-1.2",
                     "$1.25 in / $4.25 out per million tokens"),
-            new Model(SPARK_CONTRIBUTOR, "Muse Spark 1.2 Contributor", Role.MAIN, Provider.MUSE,
-                    "muse:muse-spark-1.2-contributor", "$0.10 in / $0.20 out per million tokens"),
             new Model(WONDER, "Muse Wonder 1.0", Role.MAIN, Provider.MUSE, "muse:muse-wonder-1.0",
                     "$4 in / $20 out per million tokens, list only (no Contributor tier)"));
+
+    /**
+     * Why a saved pick that is no longer in the table cannot be used, in the words the setup shows; empty for an id
+     * that was never a model here.
+     */
+    public static Optional<String> retired(String id) {
+        if (SPARK_CONTRIBUTOR.equals(id)) {
+            return Optional.of("Muse Spark 1.2 Contributor was retired by Meta on 16 December 2026, so the Magician is off. "
+                    + "Nothing was changed for you: pick a wish model (each one shows its price).");
+        }
+        return Optional.empty();
+    }
 
     public static Optional<Model> find(String id) {
         for (Model m : ALL) {
@@ -124,6 +139,25 @@ public final class SupportedModels {
 
     public static List<Model> of(Role role) {
         return ALL.stream().filter(m -> m.role() == role).toList();
+    }
+
+    /**
+     * {@code agent.model}'s value as a worker launches with it: a supported WISH-model id ({@code muse-wonder-1.0},
+     * {@code opus-5.5}) becomes its {@link Model#workerSpec}; anything else (an alias such as {@code opus}, a
+     * {@code provider:id} spec, {@code default}) is returned as it was. One name for the model, so a server's setting
+     * and the Magician's pick are spelt the same way and a retired id is never typed as a spec somewhere else.
+     */
+    public static String wishSpec(String value) {
+        if (value == null) {
+            return "";
+        }
+        String v = value.trim();
+        return find(v).filter(m -> m.role() == Role.MAIN).map(Model::workerSpec).orElse(v);
+    }
+
+    /** Whether {@code spec} is what some supported wish model launches with (its {@link Model#workerSpec}). */
+    public static boolean isWishSpec(String spec) {
+        return spec != null && of(Role.MAIN).stream().anyMatch(m -> m.workerSpec().equals(spec.trim()));
     }
 
     public static List<String> ids(Role role) {

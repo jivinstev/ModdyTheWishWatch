@@ -215,4 +215,24 @@ class IdlePolicyTest {
             }
         }
     }
+
+    @Test
+    @DisplayName("only a Magician's join or watch starts the wish pool; a Wish Crafter's never does")
+    void onlyAMagicianWakesThePool() {
+        assertTrue(IdlePolicy.wakesThePool(com.moddingfromamod.wish.Crafters.Role.MAGICIAN));
+        assertFalse(IdlePolicy.wakesThePool(com.moddingfromamod.wish.Crafters.Role.CRAFTER));
+        assertFalse(IdlePolicy.wakesThePool(null));
+    }
+
+    @Test
+    @DisplayName("the join and both doors ask IdlePolicy.wakesThePool before they wake the pool")
+    void theWakesAreGuarded() throws Exception {
+        java.nio.file.Path root = java.nio.file.Path.of("src/main/java/com/moddingfromamod");
+        String join = java.nio.file.Files.readString(root.resolve("agent/WishAgent.java"));
+        int at = join.indexOf("AgentSession.wake(\"a join\")");
+        assertTrue(at > 0 && join.lastIndexOf("IdlePolicy.wakesThePool(", at) > join.lastIndexOf("onPlayerJoin", at),
+                "the join wakes the pool only for a Magician");
+        String session = java.nio.file.Files.readString(root.resolve("agent/AgentSession.java"));
+        assertTrue(session.contains("if (!wakesThePool) {"), "intent notes the signal but wakes only for a Magician");
+    }
 }

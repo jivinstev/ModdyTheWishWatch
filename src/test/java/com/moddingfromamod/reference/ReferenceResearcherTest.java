@@ -96,7 +96,8 @@ class ReferenceResearcherTest {
                 "{\"colours\":[],\"parts\":[],\"confidence\":\"NONE\",\"lookedUpAt\":"
                         + (System.currentTimeMillis() - eightDays) + "}");
         assertEquals(null, ReferenceResearcher.cachedOnly("Scruff Pup"), "a NONE past its lifetime is retried");
-        // A POSITIVE answer has no lifetime: an old entry with no provenance is still the answer.
+        // A POSITIVE answer is still given: an old entry with no provenance is the best there is (it has no sources,
+        // so a lookup is looked up again in the background: aSourcelessAnswerPastItsLifetimeIsLookedUpAgain).
         Files.writeString(dir.resolve("puffo.json"),
                 "{\"colours\":[{\"colour\":\"pink\",\"percent\":80}],\"parts\":[\"body\"],\"confidence\":\"HIGH\"}");
         assertEquals(ReferenceSpec.Confidence.HIGH, ReferenceResearcher.cachedOnly("Puffo").confidence());
@@ -106,6 +107,104 @@ class ReferenceResearcherTest {
         assertFalse(ReferenceResearcher.negativeStillGood(0, now), "no provenance");
         assertFalse(ReferenceResearcher.negativeStillGood(now - ReferenceResearcher.NONE_LIFETIME_MS, now));
         assertFalse(ReferenceResearcher.negativeStillGood(now + 3_600_000L, now), "a clock from the future");
+    }
+
+    private static final String SOURCED = "{\"colours\":[{\"colour\":\"blue\",\"percent\":70}],"
+            + "\"parts\":[\"body\"],\"confidence\":\"HIGH\",\"sources\":[\"https://example.org/wiki/Pip\"]}";
+
+    /** A cached answer with a palette and no sources, written by a lookup {@code ageMs} ago. */
+    private static void writeSourceless(Path dir, String key, long ageMs) throws Exception {
+        Files.writeString(dir.resolve(key + ".json"),
+                "{\"colours\":[{\"colour\":\"red\",\"percent\":60}],\"parts\":[\"body\"],"
+                        + "\"confidence\":\"MEDIUM\",\"sources\":[],\"lookedUpAt\":"
+                        + (System.currentTimeMillis() - ageMs) + "}");
+    }
+
+    @Test
+    @DisplayName("an answer with no sources, past its day, is looked up again and the new answer replaces it")
+    void aSourcelessAnswerPastItsLifetimeIsLookedUpAgain(@TempDir Path dir) throws Exception {
+        ReferenceResearcher.cacheDir(dir);
+        writeSourceless(dir, "pip", ReferenceResearcher.SOURCELESS_LIFETIME_MS + 60_000L);
+        var asked = new java.util.concurrent.atomic.AtomicInteger();
+        ReferenceResearcher.askerForTest((c, k) -> {
+            asked.incrementAndGet();
+            return ReferenceSpec.parse(SOURCED);
+        });
+        var spec = ReferenceResearcher.lookUp("Pip", 10);
+        assertEquals(1, asked.get(), "an expired answer with no sources is a miss");
+        assertEquals(List.of("https://example.org/wiki/Pip"), spec.sources());
+        ReferenceResearcher.quiesceForTest();
+        ReferenceResearcher.cacheDir(dir);
+        assertTrue(Files.readString(dir.resolve("pip.json")).contains("example.org/wiki/Pip"),
+                "the new answer is the cached one");
+        assertEquals(1, ReferenceResearcher.cachedOnly("Pip").sources().size());
+    }
+
+    @Test
+    @DisplayName("an answer with no sources, within its day, is not looked up again")
+    void aSourcelessAnswerWithinItsLifetimeIsKept(@TempDir Path dir) throws Exception {
+        ReferenceResearcher.cacheDir(dir);
+        writeSourceless(dir, "pip", 60L * 60 * 1000);
+        var asked = new java.util.concurrent.atomic.AtomicInteger();
+        ReferenceResearcher.askerForTest((c, k) -> {
+            asked.incrementAndGet();
+            return ReferenceSpec.parse(SOURCED);
+        });
+        var spec = ReferenceResearcher.lookUp("Pip", 10);
+        ReferenceResearcher.prefetch("Pip");
+        assertEquals(0, asked.get());
+        assertEquals("red", spec.colours().get(0).colour());
+    }
+
+    @Test
+    @DisplayName("an answer WITH sources is never looked up again, however old or undated")
+    void aSourcedAnswerIsNeverLookedUpAgain(@TempDir Path dir) throws Exception {
+        ReferenceResearcher.cacheDir(dir);
+        Files.writeString(dir.resolve("pip.json"), SOURCED);   // no lookedUpAt at all
+        Files.writeString(dir.resolve("old_pip.json"),
+                SOURCED.substring(0, SOURCED.length() - 1) + ",\"lookedUpAt\":1000}");
+        var asked = new java.util.concurrent.atomic.AtomicInteger();
+        ReferenceResearcher.askerForTest((c, k) -> {
+            asked.incrementAndGet();
+            return ReferenceSpec.none();
+        });
+        assertEquals(1, ReferenceResearcher.lookUp("Pip", 10).sources().size());
+        assertEquals(1, ReferenceResearcher.lookUp("Old Pip", 10).sources().size());
+        ReferenceResearcher.prefetch("Pip");
+        ReferenceResearcher.prefetch("Old Pip");
+        assertEquals(0, asked.get());
+    }
+
+    @Test
+    @DisplayName("while the new look finds nothing, the expired answer still stands in, and is kept dated now")
+    void anExpiredAnswerStandsInWhenTheNewLookFindsNothing(@TempDir Path dir) throws Exception {
+        ReferenceResearcher.cacheDir(dir);
+        writeSourceless(dir, "pip", 3 * ReferenceResearcher.SOURCELESS_LIFETIME_MS);
+        assertEquals("red", ReferenceResearcher.cachedOnly("Pip").colours().get(0).colour(),
+                "cachedOnly never fetches, so it gives the best there is");
+        var asked = new java.util.concurrent.atomic.AtomicInteger();
+        ReferenceResearcher.askerForTest((c, k) -> {
+            asked.incrementAndGet();
+            return ReferenceSpec.parse("{\"colours\":[],\"parts\":[],\"confidence\":\"NONE\"}");
+        });
+        var spec = ReferenceResearcher.lookUp("Pip", 10);
+        assertEquals(1, asked.get());
+        assertEquals("red", spec.colours().get(0).colour(), "a NONE never replaces a recalled palette");
+        ReferenceResearcher.lookUp("Pip", 10);
+        assertEquals(1, asked.get(), "re-dated now: not looked up again on the next wish");
+    }
+
+    @Test
+    @DisplayName("the lifetime rule itself: sources keep an answer; without them, one day from a real lookup")
+    void stillGoodIsOneDayWithoutSources() {
+        long now = 1_000_000_000_000L;
+        var none = ReferenceSpec.parse("{\"colours\":[{\"colour\":\"red\",\"percent\":60}],\"confidence\":\"MEDIUM\"}");
+        var sourced = ReferenceSpec.parse(SOURCED);
+        assertTrue(ReferenceResearcher.stillGood(sourced, 0, now));
+        assertTrue(ReferenceResearcher.stillGood(none, now - 1000, now));
+        assertFalse(ReferenceResearcher.stillGood(none, now - ReferenceResearcher.SOURCELESS_LIFETIME_MS, now));
+        assertFalse(ReferenceResearcher.stillGood(none, 0, now), "no provenance");
+        assertFalse(ReferenceResearcher.stillGood(none, now + 3_600_000L, now), "a clock from the future");
     }
 
     @Test

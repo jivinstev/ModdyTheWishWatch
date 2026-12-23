@@ -1628,26 +1628,28 @@ class AgentKnowsTheTrapsTest {
     }
 
     @Test
-    @DisplayName("#1380: plan_wish rides in the SAME turn as the first lookup, and a teleport needs no plan")
+    @DisplayName("#1380: plan_wish carries its lookups (any other rides in the SAME turn), and a teleport needs no plan")
     void thePlanRidesWithTheFirstLookup() throws IOException {
         // Measured on a live server (2026-10-04): a lookup turn before the plan costs ~12 s of the
         // child's wait for "here's my plan". The words have to be where the agent reads them BEFORE
         // its first turn — the worker prompt, the wish brief and plan_wish's own description; the
         // kind lessons ride on the lookup's RESULT, which is a turn too late to say this.
+        // Since the step merge, plan_wish CARRIES the usual lookups (`find`, a creature plan's listing, the locked
+        // spot), and any other lookup still goes BESIDE it, never in a turn before it.
         String prompt = com.moddingfromamod.worker.WorkerPrompt.text();
-        assertTrue(prompt.contains("CALL plan_wish IN THE SAME TURN AS YOUR FIRST LOOKUP")
-                        && prompt.contains("parallel tool calls"),
-                "the worker prompt must say to plan in the same turn as the first lookup");
+        assertTrue(prompt.contains("plan_wish CARRIES ITS LOOKUPS")
+                        && prompt.contains("goes BESIDE plan_wish as a parallel call in one turn"),
+                "the worker prompt must say the plan carries its lookups and any other goes beside it");
         // The description is a chain of concatenated literals; join them to read it as the agent does.
         String plan = Files.readString(Path.of(
                 "src/main/java/com/moddingfromamod/agent/tools/PlanWishTool.java"))
                 .replaceAll("\"\\s*\\+\\s*\"", "");
-        assertTrue(plan.contains("CALL plan_wish IN THE SAME TURN AS YOUR FIRST LOOKUP")
-                        && plan.contains("parallel tool calls"),
-                "plan_wish's description must say to call it in the same turn as the first lookup");
+        assertTrue(plan.contains("plan_wish FIRST, WITH ITS LOOKUPS IN IT")
+                        && plan.contains("goes BESIDE plan_wish in the same turn, never a turn before it"),
+                "plan_wish's description must say it carries its lookups and any other goes beside it");
         String brief = Files.readString(Path.of(
                 "src/main/java/com/moddingfromamod/agent/tools/AwaitWishTool.java"));
-        assertTrue(brief.contains("IN THE SAME TURN as plan_wish"),
+        assertTrue(brief.contains("then beside plan_wish"),
                 "the wish brief's conjure_at line must say it goes beside plan_wish, not before it");
         assertFalse(prompt.contains("BEFORE YOU CALL plan_wish, OPEN THE CATALOGUE"),
                 "the prompt must not ask for a lookup turn BEFORE the plan any more (#1380)");

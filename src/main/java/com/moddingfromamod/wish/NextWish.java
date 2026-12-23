@@ -40,7 +40,7 @@ public final class NextWish {
      * Where an idea came from, for the action log: the agent, the world guide, or one of #202's kinds (its
      * {@link Recommender.Kind} by name).
      */
-    public enum Rung { AGENT, GUIDE, BUILD_ON, SAME_INTEREST, SOMETHING_NEW, GO_TO }
+    public enum Rung { AGENT, GUIDE, BUILD_ON, SAME_INTEREST, SOMETHING_NEW, GO_TO, KEPT }
 
     /**
      * An idea in the box: its words, where it came from, and how to grant it as it is ({@code recipe} for a starter,
@@ -64,6 +64,8 @@ public final class NextWish {
     }
 
     private static final Map<UUID, String> AGENT = new ConcurrentHashMap<>();
+    /** his own words, kept after Moddy could not answer them as typed: the next box opens with them in it. */
+    private static final Map<UUID, String> KEPT = new ConcurrentHashMap<>();
     private static final Map<UUID, Set<String>> GUIDED = new ConcurrentHashMap<>();
     private static final Map<UUID, Idea> OFFERED = new ConcurrentHashMap<>();
     private static final Set<UUID> QUIET = ConcurrentHashMap.newKeySet();
@@ -77,6 +79,18 @@ public final class NextWish {
     public static void rememberAgent(UUID player, String suggestion) {
         if (player != null && suggestion != null && !suggestion.isBlank()) {
             AGENT.put(player, suggestion.strip());
+        }
+    }
+
+    /**
+     * His own words, kept for his next box: Moddy could not answer them as typed (a change the Builder makes, with instant
+     * changes off here), so a misread or a refusal never costs him what he wrote. Ahead of every other idea, and only
+     * for the next box. Kept whether or not ideas are on: they are his words, not an idea.
+     */
+    public static void keepWords(UUID player, String words) {
+        if (player != null && words != null && !words.isBlank()) {
+            KEPT.put(player, words.strip());
+            CLEARED.remove(player);
         }
     }
 
@@ -107,7 +121,17 @@ public final class NextWish {
      * A suggestion from the agent since still takes its place (and is said). Null: no idea. Server thread.
      */
     public static Held hold(ServerPlayer player) {
-        if (player == null || !on() || QUIET.contains(player.getUUID())) {
+        if (player == null) {
+            return null;
+        }
+        String mine = KEPT.remove(player.getUUID());
+        if (mine != null) {
+            Idea idea = Idea.typed(mine, Rung.KEPT);
+            OFFERED.put(player.getUUID(), idea);
+            com.moddingfromamod.agent.ActionLog.prefill(player.getUUID().toString(), idea.rung().name(), "offered");
+            return new Held(idea, false);
+        }
+        if (!on() || QUIET.contains(player.getUUID())) {
             return null;
         }
         if (CLEARED.remove(player.getUUID())) {
@@ -332,6 +356,7 @@ public final class NextWish {
     public static void forget(UUID player) {
         QUIET.remove(player);
         AGENT.remove(player);
+        KEPT.remove(player);
         GUIDED.remove(player);
         OFFERED.remove(player);
         CLEARED.remove(player);

@@ -58,26 +58,32 @@ class McpCancelSeamTest {
     }
 
     /**
-     * A build for a bound wish is refused until the wish has planned (PlanFirst). These
-     * tests are about the CANCEL seam, so every wish here has already planned.
+     * A build for a bound wish is refused until the wish has planned (PlanFirst), and under the default
+     * tool text (tooldesc=short) a making tool's first call is refused once with its manual unless the plan
+     * handed it over. These tests are about the CANCEL seam, so every wish here has already planned, and its
+     * plan carried build_structure's manual, as plan_wish's reply does.
      */
-    private static com.moddingfromamod.marshal.WishRun planned(com.moddingfromamod.marshal.WishRun run) {
+    private com.moddingfromamod.marshal.WishRun planned(com.moddingfromamod.marshal.WishRun run) {
         run.markPlanned();
+        ToolDescriptions.forPlan(run.wishId().toString(), "building", java.util.List.of(), registry);
         return run;
     }
+
+    private ToolRegistry registry;
 
     @BeforeEach
     void setUp() {
         Marshal.global().clear();
         ran.set(0);
-        protocol = new McpProtocol(new ToolRegistry()
+        registry = new ToolRegistry()
                 .add(countingTool("build_structure"))
-                .add(countingTool("await_wish")),
-                new McpSessions());
+                .add(countingTool("await_wish"));
+        protocol = new McpProtocol(registry, new McpSessions());
     }
 
     @AfterEach
     void tearDown() {
+        Marshal.global().all().forEach(r -> ToolDescriptions.forget(r.wishId().toString()));
         Marshal.global().clear();
     }
 
