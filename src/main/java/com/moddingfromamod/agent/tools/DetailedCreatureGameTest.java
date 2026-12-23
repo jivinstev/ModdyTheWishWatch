@@ -123,4 +123,54 @@ public final class DetailedCreatureGameTest {
                     Component.literal("the fast cat: " + parts.size() + " parts"));
         });
     }
+
+    /**
+     * A detailed creature's reply asks for no second make. The boxes that move it are not what the player sees: a real
+     * detailed wish was told its 7 bones were "97% blue, white MISSED", and made the whole creature again.
+     */
+    @GameTest(template = "empty_test", batch = "detailedCreatureReply", timeoutTicks = 6000)
+    public static void aDetailedCreaturesReplyNeverAsksForAnotherMake(GameTestHelper helper) {
+        Plugins.shared().replaceForTest(DetailedCreatures.class, (ask, progress) ->
+                DetailedCreatures.Answer.made(shape()));
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper,
+                () -> Plugins.shared().replaceForTest(DetailedCreatures.class, null));
+        JsonObject call = JsonParser.parseString("{\"id\":\"gt_detailed_reply\",\"name\":\"Reply\",\"spawn\":false,"
+                + "\"note\":\"a test\",\"behaves_like\":\"wolf\","
+                + "\"palette\":[{\"colour\":\"blue\",\"percent\":70},{\"colour\":\"yellow\",\"percent\":30}],"
+                + "\"parts\":[{\"name\":\"body\",\"from\":[-4,0,-4],\"to\":[4,12,4],\"colour\":\"blue\"}]}")
+                .getAsJsonObject();
+        AtomicReference<String> detailed = new AtomicReference<>();
+        AtomicReference<String> fast = new AtomicReference<>();
+        Thread t = new Thread(() -> {
+            try {
+                JsonObject high = call.deepCopy();
+                high.addProperty("quality", "high");
+                detailed.set(new SculptCreatureTool().call(high).text());
+                JsonObject plain = shape();   // the same boxes, sent by the agent itself: these ARE judged
+                call.entrySet().forEach(e -> {
+                    if (!e.getKey().equals("parts")) {
+                        plain.add(e.getKey(), e.getValue());
+                    }
+                });
+                plain.addProperty("id", "gt_detailed_reply_fast");
+                fast.set(new SculptCreatureTool().call(plain).text());
+            } catch (Throwable e) {
+                detailed.compareAndSet(null, "threw " + e);
+                fast.set("threw " + e);
+            }
+        }, "gt-detailed-reply");
+        t.setDaemon(true);
+        t.start();
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+            helper.assertTrue(fast.get() != null, Component.literal("still sculpting"));
+            String d = detailed.get();
+            helper.assertTrue(d.contains("Made in HIGH QUALITY") && d.contains("Sculpted 'gt_detailed_reply'"),
+                    Component.literal("the detailed one: " + d));
+            for (String judged : List.of("MISSED", "WHAT YOU ACTUALLY BUILT", "call sculpt_creature again")) {
+                helper.assertFalse(d.contains(judged), Component.literal("it judges the bones (" + judged + "): " + d));
+                helper.assertTrue(fast.get().contains(judged),
+                        Component.literal("a fast one is still judged (" + judged + "): " + fast.get()));
+            }
+        });
+    }
 }

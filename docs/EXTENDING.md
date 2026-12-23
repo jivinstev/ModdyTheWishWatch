@@ -701,6 +701,8 @@ Apprentice reads the same words into that choice. All three reach your maker thr
   dropped). The id, the name, where it lands, its stats, powers and voice stay the call's, and the shape is built
   exactly as a fast sculpt is, with every rule and limit of the tool (its part cap included). `Answer.made(shape,
   note)` adds a line for the agent, never shown to the player. An exception or `null` is read as not handled.
+  Your shape's looks are yours: the reply carries none of the fast sculpt's checks (colours, missing or buried parts)
+  and tells the agent not to make it again.
 - **A few bones of a larger shape (`full_shape`):** a maker that draws its creature by other means may give, beside
   `parts`, a `full_shape` array in the same part format: the creature's whole shape. Then `parts` are only the bones
   hung and animated (one box per moving part: body, head, legs, wings, tail), and the carrier (the mob that walks,

@@ -79,6 +79,8 @@ class DetailedSculptTest {
                 "HIGH QUALITY is not available here, so this is the standard creature"));
         assertTrue(DetailedSculpt.noteForAgent(DetailedSculpt.Outcome.MADE, "two wings left out").contains(
                 "two wings left out"));
+        assertTrue(DetailedSculpt.noteForAgent(DetailedSculpt.Outcome.MADE, "").contains("sculpting it again"),
+                "a made one is finished: a second make costs the child the whole wait again");
         assertTrue(DetailedSculpt.noteForAgent(DetailedSculpt.Outcome.NOT_HANDLED, "").contains("standard creature"));
         assertTrue(DetailedSculpt.noteForAgent(DetailedSculpt.Outcome.FAILED, "").contains("standard creature"));
     }
