@@ -3908,15 +3908,14 @@
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
     "extra": {},
+    "finished": "2026-12-23T21:30:39Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.10:release",
     "kind": "tool",
     "lock": false,
+    "note": "pre-release arena-0.1.13-mc1.21.10, isle-0.1.12-mc1.21.10",
     "phase": "overhead",
-    "pid": 10930,
-    "pstart": "1607586",
     "result": {
      "after_merge:arena": [],
      "after_merge:isle": [],
@@ -3926,11 +3925,17 @@
      "dispatching_at:isle": "2026-12-23T21:23:24Z",
      "from_run:arena": null,
      "from_run:isle": null,
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.10_release.log",
      "released_sha:arena": "3c6fe9339b25d2091bba8a56e4eb9bb784524679",
-     "released_sha:isle": "3c6fe9339b25d2091bba8a56e4eb9bb784524679"
+     "released_sha:isle": "3c6fe9339b25d2091bba8a56e4eb9bb784524679",
+     "tag": "arena-0.1.13-mc1.21.10",
+     "tags": {
+      "arena": "arena-0.1.13-mc1.21.10",
+      "isle": "isle-0.1.12-mc1.21.10"
+     }
     },
     "started": "2026-12-23T21:18:06Z",
-    "status": "running",
+    "status": "ok",
     "step": "release",
     "version": "1.21.10"
    },
@@ -4314,12 +4319,18 @@
     },
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@26.1.2:mergeup",
     "kind": "tool",
     "lock": false,
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "pid": 10930,
+    "pstart": "1607586",
+    "result": {
+     "pre_merge": "71555e0d0eac166ae9540a974ef7f5d5144f6fc7"
+    },
+    "started": "2026-12-23T21:28:32Z",
+    "status": "running",
     "step": "mergeup",
     "version": "26.1.2"
    },
@@ -5361,5 +5372,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T21:28:28Z"
+ "updated_at": "2026-12-23T21:30:39Z"
 }
