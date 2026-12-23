@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.moddingfromamod.agent.AgentBridge;
 import com.moddingfromamod.species.DetailedCreatures;
 import com.moddingfromamod.species.DetailedSculpt;
+import com.moddingfromamod.marshal.WishRun;
 import com.moddingfromamod.wish.WishPlan;
 import com.moddingfromamod.wish.WishProgress;
 import org.slf4j.Logger;
@@ -82,10 +83,41 @@ public final class DetailedSculptRun {
         DetailedCreatures.Ask ask = new DetailedCreatures.Ask(player, wish, words, character, id, name, where, fast);
         Shown shown = Shown.onTheBar(player, wish, name);
         try {
-            return ask(maker.get(), ask, shown, fast, com.moddingfromamod.agent.AgentContext::ownWishEnded);
+            Result r = ask(maker.get(), ask, shown, fast, com.moddingfromamod.agent.AgentContext::ownWishEnded);
+            remember(run, id, r.outcome());
+            return r;
         } finally {
             shown.close();
         }
+    }
+
+    /**
+     * Is this outcome the fast creature standing in for a detailed one a maker could still make next time? Declined
+     * and failed (or too slow) are; made, stopped and "no maker here" are not (with no maker, the fast creature is what
+     * every wish for it gets, so it may be taught).
+     */
+    public static boolean standsIn(DetailedSculpt.Outcome o) {
+        return o == DetailedSculpt.Outcome.NOT_HANDLED || o == DetailedSculpt.Outcome.FAILED;
+    }
+
+    /** Put the outcome on the wish's own run, which {@code add_template} reads ({@link WishRun#detailedStandIns}). */
+    static void remember(WishRun run, String id, DetailedSculpt.Outcome o) {
+        if (run != null && o != null && o != DetailedSculpt.Outcome.STOPPED) {
+            run.detailedStandIn(id, standsIn(o));
+        }
+    }
+
+    /**
+     * Why this wish teaches no button, or null when it may: a creature of it stands in for a detailed one that could
+     * not be made. Read by {@code add_template} (finish_building's and finish_wish's {@code template} fold into it).
+     */
+    public static String noButtonBecause(WishRun run) {
+        if (run == null || run.detailedStandIns().isEmpty()) {
+            return null;
+        }
+        return "NOT SAVED: " + String.join(", ", new java.util.TreeSet<>(run.detailedStandIns()))
+                + " is a stand-in for a detailed creature that could not be made, so it is not saved as a button; the "
+                + "next wish for it asks for the detailed one again. Finish the wish without a template.";
     }
 
     /** Ask the maker and wait for it, giving up when {@code ended} turns true. The seam a test drives. */

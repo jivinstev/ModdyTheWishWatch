@@ -313,6 +313,31 @@ public final class WishRun {
         builderMade = true;
     }
 
+    /**
+     * The creatures of this wish asked for in high quality whose detailed maker did not make them (it declined, failed
+     * or took too long), so the fast creature stands in. Such a wish teaches no button ({@code add_template}): a
+     * button would replay the stand-in for every later wish and never ask the maker again. A later detailed sculpt of
+     * the same id in this wish that the maker made takes it off.
+     */
+    private final Set<String> detailedStandIns = new LinkedHashSet<>();
+
+    /** Record whether creature {@code id}'s detailed sculpt stood in with the fast one. */
+    public synchronized void detailedStandIn(String id, boolean standIn) {
+        if (id == null || id.isBlank()) {
+            return;
+        }
+        if (standIn) {
+            detailedStandIns.add(id);
+        } else {
+            detailedStandIns.remove(id);
+        }
+    }
+
+    /** The creatures of this wish standing in for a detailed one that could not be made. */
+    public synchronized Set<String> detailedStandIns() {
+        return Set.copyOf(detailedStandIns);
+    }
+
     private volatile com.moddingfromamod.world.Landing landing;
     private volatile String landingKind;
     private final Object landingLock = new Object();

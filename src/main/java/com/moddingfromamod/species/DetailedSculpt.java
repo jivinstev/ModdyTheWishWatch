@@ -141,9 +141,11 @@ public final class DetailedSculpt {
             case NOT_AVAILABLE -> "\n\nHIGH QUALITY is not available here, so this is the standard creature, made "
                     + "the fast way. If the child asked for a detailed one, tell them it is the standard kind.";
             case NOT_HANDLED -> "\n\nThe detailed maker could not make this one, so this is the standard creature, "
-                    + "made the fast way." + extra;
+                    + "made the fast way. It stands in for the detailed one, so this wish teaches no button (no "
+                    + "template): the next wish for it asks for the detailed one again." + extra;
             case FAILED -> "\n\nThe detailed creature took too long, so this is the standard creature, made the "
-                    + "fast way. Do not ask for high quality again for this wish.";
+                    + "fast way. Do not ask for high quality again for this wish. It stands in for the detailed one, so "
+                    + "this wish teaches no button (no template): the next wish for it asks again.";
             case STOPPED -> "";
         };
     }

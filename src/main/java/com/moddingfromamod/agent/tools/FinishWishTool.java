@@ -942,8 +942,9 @@ public final class FinishWishTool implements McpTool {
      */
     static String teachingRefusal(Wish wish, com.moddingfromamod.marshal.WishRun run, boolean granted,
                                   java.util.function.Predicate<String> datapackOnDisk) {
-        if (!granted || run == null || run.toolsUsed().contains("add_template")) {
-            return null;
+        if (!granted || run == null || run.toolsUsed().contains("add_template")
+                || DetailedSculptRun.noButtonBecause(run) != null) {
+            return null;   // nothing to teach, or a stand-in for a detailed creature: never asked to teach it
         }
         if (!com.moddingfromamod.wish.OneOffWish.isOneOff(run.made(), run.toolsUsed(),
                 run.creaturesEdited(), datapackOnDisk)

@@ -240,6 +240,37 @@ class DetailedSculptRunTest {
         shown.close();
     }
 
+    // ---- a stand-in teaches no button ----
+
+    @Test
+    void aWishWhoseDetailedCreatureFellBackTeachesNoButton() {
+        var run = com.moddingfromamod.marshal.WishRun.detachedForTest(UUID.randomUUID(), UUID.randomUUID(),
+                "a really detailed wolf");
+        assertNull(DetailedSculptRun.noButtonBecause(run), "nothing yet");
+        DetailedSculptRun.remember(run, "detailed_wolf", DetailedSculpt.Outcome.NOT_HANDLED);
+        String why = DetailedSculptRun.noButtonBecause(run);
+        assertTrue(why != null && why.contains("detailed_wolf is a stand-in for a detailed creature")
+                && why.contains("the next wish for it asks for the detailed one again"), why);
+        assertNull(FinishWishTool.teachingRefusal(null, run, true, p -> false),
+                "and finish_wish does not ask it to teach one");
+        DetailedSculptRun.remember(run, "detailed_wolf", DetailedSculpt.Outcome.STOPPED);
+        assertTrue(DetailedSculptRun.noButtonBecause(run) != null, "a stop changes nothing");
+        DetailedSculptRun.remember(run, "detailed_wolf", DetailedSculpt.Outcome.MADE);
+        assertNull(DetailedSculptRun.noButtonBecause(run), "made after all: it may be taught");
+        DetailedSculptRun.remember(run, "other", DetailedSculpt.Outcome.FAILED);
+        assertTrue(DetailedSculptRun.noButtonBecause(run) != null, "too slow is a stand-in too");
+    }
+
+    @Test
+    void withNoMakerTheFastCreatureMayBeTaught() {
+        var run = com.moddingfromamod.marshal.WishRun.detachedForTest(UUID.randomUUID(), UUID.randomUUID(), "w");
+        DetailedSculptRun.remember(run, "wolf", DetailedSculpt.Outcome.NOT_AVAILABLE);
+        assertNull(DetailedSculptRun.noButtonBecause(run), "with no maker every wish for it is the fast one");
+        assertFalse(DetailedSculptRun.standsIn(DetailedSculpt.Outcome.MADE));
+        assertTrue(DetailedSculptRun.standsIn(DetailedSculpt.Outcome.NOT_HANDLED));
+        assertTrue(DetailedSculptRun.standsIn(DetailedSculpt.Outcome.FAILED));
+    }
+
     private static void sleep(long ms) {
         try {
             Thread.sleep(ms);

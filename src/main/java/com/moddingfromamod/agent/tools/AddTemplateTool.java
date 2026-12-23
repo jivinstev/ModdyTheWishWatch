@@ -72,6 +72,12 @@ public final class AddTemplateTool implements McpTool {
 
     @Override
     public ToolResult call(JsonObject args) {
+        // A CREATURE STANDING IN FOR A DETAILED ONE IS NO BUTTON: learned, every later wish for it replayed the fast
+        // stand-in and never asked the detailed maker again (DetailedSculptRun). Keyed on this wish's own outcome.
+        String standIn = DetailedSculptRun.noButtonBecause(com.moddingfromamod.agent.AgentContext.currentRun());
+        if (standIn != null) {
+            return ToolResult.error(standIn);
+        }
         String id = args.has("id") ? args.get("id").getAsString() : "";
         if (id.isBlank()) {
             return ToolResult.error("A template needs an id.");
