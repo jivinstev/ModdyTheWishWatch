@@ -3580,14 +3580,19 @@
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
     "extra": {},
+    "finished": "2026-12-23T20:50:27Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:reviewref",
     "kind": "tool",
     "lock": false,
+    "note": "a fresh review: REVIEW.md 44 file(s) changed since 4d7a5eb, e.g. .port/1.21.10/REMERGE.json: re-review and name the new commit",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.10_reviewref.log"
+    },
+    "started": "2026-12-23T20:50:09Z",
+    "status": "ok",
     "step": "reviewref",
     "version": "1.21.10"
    },
@@ -5201,5 +5206,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T20:50:05Z"
+ "updated_at": "2026-12-23T20:50:27Z"
 }
