@@ -1104,7 +1104,7 @@
       ],
       "id": "KI-50",
       "lowest": "1.21.8",
-      "notes": "found by the round at 1.21.8 (review) | keep-current 2026-12-23 (merge of origin/main at 676fd4c418d8 into keep-current/2026-12-23, b6cb4b9a): decision keep (still open at 1.21.8) -- build.gradle changed in the merge (refreshContentIndex added), but refreshingContentIndex() still sits between the deployToMods guards' comment and tasks.register('deployToMods'); the port carries no fix commit for it to reconcile (fix-ledger.py worksheet 99540ce3 <- 676fd4c4: 0 fix commits of ours); no A/B (keep needs none)",
+      "notes": "found by the round at 1.21.8 (review) | keep-current 2026-12-23 (merge of origin/main at 676fd4c418d8 into keep-current/2026-12-23, b6cb4b9a): decision keep (still open at 1.21.8) -- build.gradle changed in the merge (precompileReadyMadesStore added, PR #488; refreshContentIndex came with the 2026-12-12 merge), but refreshingContentIndex() still sits between the deployToMods guards' comment and tasks.register('deployToMods'); the port carries no fix commit for it to reconcile (fix-ledger.py worksheet 99540ce3 <- 676fd4c4: 0 fix commits of ours); no A/B (keep needs none)",
       "override": null,
       "rubric": {
         "failure": "cosmetic",
