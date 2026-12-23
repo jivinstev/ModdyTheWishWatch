@@ -701,6 +701,14 @@ Apprentice reads the same words into that choice. All three reach your maker thr
   dropped). The id, the name, where it lands, its stats, powers and voice stay the call's, and the shape is built
   exactly as a fast sculpt is, with every rule and limit of the tool (its part cap included). `Answer.made(shape,
   note)` adds a line for the agent, never shown to the player. An exception or `null` is read as not handled.
+- **A few bones of a larger shape (`full_shape`):** a maker that draws its creature by other means may give, beside
+  `parts`, a `full_shape` array in the same part format: the creature's whole shape. Then `parts` are only the bones
+  hung and animated (one box per moving part: body, head, legs, wings, tail), and the carrier (the mob that walks,
+  collides and is hit), its size, its hit boxes, the seat on its back, the name plate's height and its movement class
+  (fly, swim, walk) are decided from `full_shape`, which is never hung and is read past the 64-part cap (up to 4096
+  parts). It is saved with the creature (`sculpt.json`), so a reloaded world gives it the same carrier. It is read
+  only with `parts`; the core drops a `full_shape` from any call (the agent cannot send one), and a later re-sculpt of
+  the creature drops it.
 - **Progress, which the player sees:** call `progress.step(words, fraction)` as you work, from any thread: `words`
   for the player ("Sculpting your dragon in 3D..."), `fraction` from 0 to 1 through the whole creature. While your
   maker works, the wish's bar shows your steps inside the plan's current step and fills by your fraction; when it

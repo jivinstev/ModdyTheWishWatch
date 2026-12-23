@@ -56,12 +56,7 @@ public final class DetailedSculptRun {
     /** Resolve a call's quality. Called on the tool's thread, never the server thread. */
     public static Result resolve(JsonObject args) {
         if (DetailedSculpt.of(args) != DetailedSculpt.Quality.HIGH) {
-            if (args != null && args.has(DetailedSculpt.ARG)) {
-                JsonObject plain = args.deepCopy();
-                plain.remove(DetailedSculpt.ARG);
-                return new Result(plain, null, "");
-            }
-            return new Result(args, null, "");
+            return new Result(DetailedSculpt.plain(args), null, "");
         }
         JsonObject fast = DetailedSculpt.merged(args, null);
         Optional<DetailedCreatures> maker = DetailedCreatures.provider();

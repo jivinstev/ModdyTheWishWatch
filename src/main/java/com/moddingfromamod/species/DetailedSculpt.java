@@ -55,6 +55,29 @@ public final class DetailedSculpt {
     /** The shape keys a maker's answer may set; everything else stays what the call said. */
     public static final List<String> SHAPE_KEYS = List.of("parts", "kits", "palette", "scale");
 
+    /**
+     * <b>The creature's whole shape, when its maker hangs only a few bones of it</b>: an array of parts in
+     * {@code sculpt_creature}'s part format, optional in a maker's answer. A maker that draws its creature by other
+     * means gives {@code parts} as the few bones to hang and animate (one box per moving part) and this as the whole
+     * shape: the carrier, its size, its hit boxes, the seat on its back, the name plate's height and its movement
+     * class are decided from it ({@code DisplayRig.spawn(level, at, yaw, rigParts, shapeParts, ...)}), and it is never
+     * hung. It may be far over the 64 parts a rig hangs ({@code CreatureSculpt.parseShapeParts} reads up to 4096). Saved
+     * in the creature's {@code sculpt.json}, so a reload gets the same carrier. Only a maker sets it: the core drops
+     * it from any call ({@link #merged}, {@link #plain}), so the agent cannot.
+     */
+    public static final String FULL_SHAPE = "full_shape";
+
+    /** The call's arguments as a fast sculpt reads them: no {@link #ARG}, and no {@link #FULL_SHAPE}. */
+    public static JsonObject plain(JsonObject call) {
+        if (call == null || !(call.has(ARG) || call.has(FULL_SHAPE))) {
+            return call;
+        }
+        JsonObject out = call.deepCopy();
+        out.remove(ARG);
+        out.remove(FULL_SHAPE);
+        return out;
+    }
+
     /** The keys that build on the fast shape, dropped when a maker gives a whole body of {@code parts}. */
     static final List<String> FAST_SHAPE_ONLY = List.of("kits", "start_from", "reshape", "remove", "recolour");
 
@@ -64,14 +87,20 @@ public final class DetailedSculpt {
     /**
      * The call's arguments with a maker's shape in place of the fast one. A maker that gives {@code parts} gives the
      * whole body, so what built on the fast body (its kits, a {@code start_from} base, a reshape, a removal, a recolour)
-     * is dropped; then each of {@link #SHAPE_KEYS} the answer has replaces the call's. The id, the name, where it lands
-     * and everything else stay the call's. {@code quality} is gone, so the shape is built once, as a fast sculpt is.
+     * is dropped; then each of {@link #SHAPE_KEYS} the answer has replaces the call's, and its {@link #FULL_SHAPE} is
+     * kept when it gives {@code parts} too (the call's own is always dropped). The id, the name, where it lands and
+     * everything else stay the call's. {@code quality} is gone, so the shape is built once, as a fast sculpt is.
      */
     public static JsonObject merged(JsonObject call, JsonObject shape) {
         JsonObject out = call == null ? new JsonObject() : call.deepCopy();
         out.remove(ARG);
+        out.remove(FULL_SHAPE);
         if (shape == null) {
             return out;
+        }
+        if (shape.has(FULL_SHAPE) && shape.get(FULL_SHAPE).isJsonArray()
+                && shape.has("parts") && shape.get("parts").isJsonArray()) {
+            out.add(FULL_SHAPE, shape.get(FULL_SHAPE).deepCopy());
         }
         if (shape.has("parts") && shape.get("parts").isJsonArray()) {
             FAST_SHAPE_ONLY.forEach(out::remove);

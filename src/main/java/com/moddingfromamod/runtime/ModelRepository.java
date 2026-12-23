@@ -448,6 +448,47 @@ public final class ModelRepository {
         return SculptLimbAdoption.adopt(SculptHeadAdoption.adopt(SculptOrientation.faceForward(sculptedParts(key))));
     }
 
+    /**
+     * <b>The creature's whole shape as it is DRAWN, when it hangs only a few bones of it</b>: the
+     * {@code full_shape} a detailed creature's maker gave ({@code species/DetailedSculpt#FULL_SHAPE}), saved in its
+     * {@code sculpt.json}, read past the 64-part rig budget ({@link CreatureSculpt#parseShapeParts}), and turned round
+     * exactly when its bones are ({@link #drawnParts}), so both stand the same way. {@code null} for a creature whose
+     * shape is its own parts (every other creature): then the rig's parts are the shape. What a spawn, an adopt on
+     * reload and a reshape decide the carrier from.
+     */
+    public static List<CreatureSculpt.Part> drawnShape(String key) {
+        if (!isValidKey(key)) {
+            return null;
+        }
+        Path f = sculptSource(key);
+        if (f == null) {
+            return null;
+        }
+        try {
+            JsonObject spec = JsonParser.parseString(
+                    Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject();
+            String k = com.moddingfromamod.species.DetailedSculpt.FULL_SHAPE;
+            if (!spec.has(k) || !spec.get(k).isJsonArray()) {
+                return null;
+            }
+            List<CreatureSculpt.Part> shape = CreatureSculpt.parseShapeParts(spec.getAsJsonArray(k));
+            if (shape.isEmpty()) {
+                return null;
+            }
+            if (!SculptOrientation.facesBackwards(sculptedParts(key))) {
+                return shape;
+            }
+            List<CreatureSculpt.Part> out = new java.util.ArrayList<>(shape.size());
+            for (CreatureSculpt.Part p : shape) {
+                out.add(SculptOrientation.mirrorZ(p));
+            }
+            return out;
+        } catch (IOException | RuntimeException e) {
+            LOGGER.warn("could not read the full shape in {}: {}", f, e.toString());
+            return null;
+        }
+    }
+
     public static List<CreatureSculpt.Part> sculptedParts(String key) {
         if (!isValidKey(key)) {
             return List.of();

@@ -65,6 +65,10 @@ public interface DetailedCreatures {
      * {@code parts}, {@code kits}, {@code palette}, {@code scale}); everything else (the id, the name, where it lands,
      * its stats, powers and voice) stays what the call said. The shape is then built exactly as a fast sculpt is,
      * with every rule and limit the tool has.
+     *
+     * <p>A maker that hangs only a few bones of its creature gives those as {@code parts} and the whole shape as
+     * {@link DetailedSculpt#FULL_SHAPE}, which the carrier, its hit boxes, seat, name plate and movement are decided
+     * from; never hung, and not held to the 64 parts a rig hangs.
      */
     final class Answer {
         private final JsonObject shape;
