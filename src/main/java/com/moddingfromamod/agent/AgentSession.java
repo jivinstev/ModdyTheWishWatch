@@ -120,7 +120,7 @@ public final class AgentSession {
         if (explicit.equalsIgnoreCase("default")) {
             return "";
         }
-        return explicit.isEmpty() ? DEFAULT_MODEL : explicit;
+        return explicit.isEmpty() ? DEFAULT_MODEL : com.moddingfromamod.config.SupportedModels.wishSpec(explicit);
     }
 
     /**
@@ -387,8 +387,21 @@ public final class AgentSession {
      *
      * @param kind watch | anvil | key
      */
-    public static void intent(java.util.UUID player, String kind) {
+    public static void intent(net.minecraft.server.level.ServerPlayer player, String kind) {
+        boolean magician = com.moddingfromamod.marshal.IdlePolicy.wakesThePool(
+                com.moddingfromamod.wish.CrafterService.role(player));
+        intent(player.getUUID(), kind, magician);
+    }
+
+    /**
+     * {@link #intent(net.minecraft.server.level.ServerPlayer, String)} with the player's role already read:
+     * the signal is always noted, and the pool is woken only for a Magician ({@code IdlePolicy.wakesThePool}).
+     */
+    public static void intent(java.util.UUID player, String kind, boolean wakesThePool) {
         com.moddingfromamod.marshal.WishIntent.global().note(player, kind, System.currentTimeMillis());
+        if (!wakesThePool) {
+            return;
+        }
         wake(switch (kind) {
             case "anvil" -> "the Wish-now anvil";
             case "key" -> "typing a wish";
@@ -970,9 +983,18 @@ public final class AgentSession {
             if (d.exhausted()) {
                 String why = "wish agent " + worker + " not started: every model in the chain is unavailable ("
                         + String.join("; ", d.passed().stream().map(ModelFallback.Passed::why).toList()) + ")";
-                LOGGER.warn(why);
-                com.moddingfromamod.health.AgentWarnings.note(why);
+                // NO WISH MODEL: Moddy is over quota until the soonest skip ends, so a typed wish goes to the
+                // Apprentice rather than waiting for a worker that cannot start (WishService). Said once per episode.
+                if (com.moddingfromamod.health.ModdyTired.global().chainExhausted(true, why, d.retryAtMs(),
+                        System.currentTimeMillis())) {
+                    LOGGER.warn(why);
+                    com.moddingfromamod.health.AgentWarnings.note(why);
+                }
                 return;
+            }
+            if (com.moddingfromamod.health.ModdyTired.global().chainExhausted(false, null, 0L,
+                    System.currentTimeMillis())) {
+                LOGGER.info("wish agent {}: a model in the chain is available again", worker);
             }
             entry = d.entry();
             ModelFallbackRuntime.launched(name, entry.get());
@@ -1074,11 +1096,7 @@ public final class AgentSession {
             // Only tools/muse-cli-shim.py reads it; any other CLI ignores the variable.
             String arm = WishModelArm.resolved();
             WishModelArm.applyTo(pb.environment(), arm);
-            // which program runs Spark when the arm is the API-key fallback (the
-            // agent.sparkHarness knob, claude-cli by default). Read at THIS launch, like the arm.
-            String harness = SparkHarness.resolved();
-            SparkHarness.applyTo(pb.environment(), harness);
-            LOGGER.info("wish agent {}: agent.wishModel={} agent.sparkHarness={}", worker, arm, harness);
+            LOGGER.info("wish agent {}: agent.wishModel={}", worker, arm);
             // Pin the cache TTL and the CLI version. Identical for every worker on purpose: an
             // environment that differed between them is one more way to split the prefix.
             // The TTL is withheld from a REDIRECTED worker: a foreign endpoint rejects
@@ -1363,6 +1381,11 @@ public final class AgentSession {
     /** The {@link #canAnswer()} seam for a gate, which can launch no pool; {@code null} restores it. */
     public static void answerableForTest(Boolean answerable) {
         answerableForTest = answerable;
+    }
+
+    /** Restores {@link #canAnswer()} to the real answer after {@link #answerableForTest}. */
+    public static void resetAnswerableForTest() {
+        answerableForTest = null;
     }
 
     private static volatile Boolean answerableForTest;

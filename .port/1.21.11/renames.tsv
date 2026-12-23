@@ -19,6 +19,7 @@ re:(\bserver|\.getServer\(\))\.getGameRules\(\)	\1.overworld().getGameRules()
 re:\.key\(\)\.location\(\)	.key().identifier()
 re:\b(Level\.(?:OVERWORLD|NETHER|END))\.location\(\)	\1.identifier()
 re:\.map\(k -> k\.location\(\)	.map(k -> k.identifier()
+re:\.listElementIds\(\)(\s*)\.forEach\(k -> out\.add\(k\.location\(\)	.listElementIds()\1.forEach(k -> out.add(k.identifier()
 re:\bGameRules\.RULE_MOBGRIEFING\b	GameRules.MOB_GRIEFING
 re:\bGameRules\.RULE_KEEPINVENTORY\b	GameRules.KEEP_INVENTORY
 re:\bGameRules\.RULE_DOMOBSPAWNING\b	GameRules.SPAWN_MOBS

@@ -190,6 +190,14 @@ public final class WishFeedback {
                 .setStyle(Style.EMPTY.withColor(ChatFormatting.AQUA)));
     }
 
+    /** What the typed-change reader tells him about one of his things (a change it cannot make, or where to make it). */
+    public static void rewishTold(ServerPlayer player, String line) {
+        if (player == null || line == null || line.isBlank()) {
+            return;
+        }
+        tell(player, Component.literal(line).withStyle(ChatFormatting.AQUA));
+    }
+
     /** Some of it worked, some didn't — say so honestly rather than claiming success. */
     public static void partial(ServerPlayer player, String say) {
         tell(player, Component.literal("✨ " + (say == null || say.isBlank()
@@ -374,6 +382,13 @@ public final class WishFeedback {
     public static void tired(ServerPlayer player, com.moddingfromamod.health.ModdyTired.Tired why) {
         show(player,
                 Component.literal(com.moddingfromamod.health.OpsWords.sayTired(why, System.currentTimeMillis()))
+                        .setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)), true);
+    }
+
+    /** Moddy has no wish model right now and the Apprentice answers instead ({@code OpsWords.sayApprenticeInstead}). */
+    public static void apprenticeInstead(ServerPlayer player) {
+        show(player,
+                Component.literal(com.moddingfromamod.health.OpsWords.sayApprenticeInstead())
                         .setStyle(Style.EMPTY.withColor(ChatFormatting.GRAY)), true);
     }
 

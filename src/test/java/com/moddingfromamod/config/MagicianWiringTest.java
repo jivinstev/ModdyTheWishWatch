@@ -20,7 +20,7 @@ class MagicianWiringTest {
     void aMuseWishModelRunsOnMuseCodeAndSaysHowItIsPaid() {
         assertEquals(Optional.of(SupportedModels.Mode.SUBSCRIPTION), muse(SupportedModels.WONDER, "subscription"));
         assertEquals(Optional.of(SupportedModels.Mode.SUBSCRIPTION), muse(SupportedModels.SPARK, "subscription"));
-        assertEquals(Optional.of(SupportedModels.Mode.API), muse(SupportedModels.SPARK_CONTRIBUTOR, "api"));
+        assertEquals(Optional.of(SupportedModels.Mode.API), muse(SupportedModels.SPARK, "api"));
     }
 
     @Test
@@ -79,9 +79,9 @@ class MagicianWiringTest {
         player.set(SettingsCatalog.CHEAP_MODE, "subscription");
         assertEquals(List.of("muse-wonder-1.0:subscription"), keys(MagicianWiring.chain(s, SupportedModels.Role.MAIN)),
                 "no fallback set: the pick alone");
-        player.set(SettingsCatalog.MAIN_FALLBACK, "muse-spark-1.2-contributor:api,opus-5.5:api");
+        player.set(SettingsCatalog.MAIN_FALLBACK, "muse-spark-1.2:api,opus-5.5:api");
         player.set(SettingsCatalog.CHEAP_FALLBACK, "muse-ember-1.0:api");
-        assertEquals(List.of("muse-wonder-1.0:subscription", "muse-spark-1.2-contributor:api", "opus-5.5:api"),
+        assertEquals(List.of("muse-wonder-1.0:subscription", "muse-spark-1.2:api", "opus-5.5:api"),
                 keys(MagicianWiring.chain(s, SupportedModels.Role.MAIN)));
         assertEquals(List.of("muse-ember-1.0:subscription", "muse-ember-1.0:api"),
                 keys(MagicianWiring.chain(s, SupportedModels.Role.CHEAP)));
@@ -93,7 +93,7 @@ class MagicianWiringTest {
         PlayerSettings player = new PlayerSettings(dir.resolve("settings.json"));
         ModdySettings s = new ModdySettings(List::of, k -> Optional.empty(), () -> false, player);
         assertTrue(MagicianWiring.claudeCodeChosen(s), "no picks in charge: unchanged");
-        player.set(SettingsCatalog.MAIN_MODEL, SupportedModels.SPARK_CONTRIBUTOR);
+        player.set(SettingsCatalog.MAIN_MODEL, SupportedModels.SPARK);
         player.set(SettingsCatalog.MAIN_MODE, "api");
         player.set(SettingsCatalog.CHEAP_MODEL, SupportedModels.EMBER);
         player.set(SettingsCatalog.CHEAP_MODE, "api");
