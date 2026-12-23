@@ -1051,20 +1051,20 @@
       }
      ]
     },
-    "finished": "2026-12-23T19:20:54Z",
+    "finished": "2026-12-23T19:28:55Z",
     "fixes": 2,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@1.21.10_mergeup+fix; runs again",
+    "note": "neoforge-1.21.8 merged into neoforge-1.21.10, A/B green; post-merge: nothing to run (java-port-1.21.10 is still at e86a0f37e472)",
     "phase": "upstream",
     "result": {
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@1.21.10_mergeup.log",
-     "pre_merge": "1a73b0ca7a8d9eb6236715eadffc9f1739f80eb2"
+     "pre_merge": null
     },
-    "started": "2026-12-23T19:20:55Z",
-    "status": "pending",
+    "started": "2026-12-23T19:21:21Z",
+    "status": "ok",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -3233,10 +3233,15 @@
     "pstart": "918405",
     "result": {
      "after_merge:arena": [],
+     "after_merge:isle": [],
      "dispatched_at:arena": "2026-12-23T19:16:59Z",
+     "dispatched_at:isle": "2026-12-23T19:25:15Z",
      "dispatching_at:arena": "2026-12-23T19:16:59Z",
+     "dispatching_at:isle": "2026-12-23T19:25:15Z",
      "from_run:arena": null,
-     "released_sha:arena": "fa3a1e231237e970e6418f708cb3dfa68bca1ec9"
+     "from_run:isle": null,
+     "released_sha:arena": "fa3a1e231237e970e6418f708cb3dfa68bca1ec9",
+     "released_sha:isle": "fa3a1e231237e970e6418f708cb3dfa68bca1ec9"
     },
     "started": "2026-12-23T19:16:55Z",
     "status": "running",
@@ -5025,5 +5030,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T19:21:18Z"
+ "updated_at": "2026-12-23T19:28:55Z"
 }
