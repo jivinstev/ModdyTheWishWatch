@@ -7,11 +7,13 @@
 # *_TOKEN, *_SECRET with a long value). A finding names the file, the line and the kind; never the value. pre-push
 # scans every outgoing commit again (tools/leak-scan.py --commits, which holds the same secret rules). Then
 # tools/licence-scan.py --staged: licence wording, ids and provenance off the allow-list, and a foreign copyright with
-# no THIRD_PARTY.md row.
+# no THIRD_PARTY.md row. Then tools/leak-scan.py --staged over the lines the commit adds: the built-in rules, the
+# forbidden list when one is configured, and the names in $FORBIDDEN_NAMES (kept in the environment, never in a
+# file a commit could carry). The commit-msg hook scans the message the same way.
 set -uo pipefail
 top="$(git rev-parse --show-toplevel)" || exit 1
 scan="$top/tools/secret-scan.py"
-for f in secret-scan.py licence-scan.py licence-rules.json; do
+for f in secret-scan.py licence-scan.py licence-rules.json leak-scan.py; do
     if [ ! -f "$top/tools/$f" ]; then
         echo "pre-commit: tools/$f is missing, so nothing can be checked; refusing the commit" >&2
         exit 1
@@ -26,6 +28,14 @@ fi
 if ! python3 "$top/tools/licence-scan.py" --repo "$top" --staged >&2; then
     echo "pre-commit: REFUSED. Code or text from someone else comes in only under an allow-listed licence; anything" >&2
     echo "pre-commit: else goes to the owner first (CLAUDE.md). A foreign copyright needs a THIRD_PARTY.md row." >&2
+    rc=1
+fi
+args=()
+listed="$(git config --get moddy.forbidden || true)"
+[ -n "$listed" ] && args=(--forbidden "$listed")
+if ! python3 "$top/tools/leak-scan.py" ${args[@]+"${args[@]}"} --repo "$top" --staged >&2; then
+    echo "pre-commit: REFUSED. A staged line carries private work or a name kept out of this repository (above)." >&2
+    echo "pre-commit: Take it out of the file; this repository is public." >&2
     rc=1
 fi
 exit "$rc"

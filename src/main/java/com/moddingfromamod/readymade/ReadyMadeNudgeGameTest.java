@@ -185,9 +185,12 @@ public class ReadyMadeNudgeGameTest {
 
     private static Call call(McpProtocol p, String session, String tool, String argsJson) {
         long t0 = System.currentTimeMillis();
-        HttpReply r = p.handlePost(headers(session), "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\","
-                + "\"params\":{\"name\":\"" + tool + "\",\"arguments\":" + argsJson + "}}", 0L);
-        JsonObject result = JsonParser.parseString(r.body()).getAsJsonObject().getAsJsonObject("result");
+        // a worker reads a manual or a held rest that comes first, and calls again (ReadingWorker)
+        JsonObject result = com.moddingfromamod.testing.ReadingWorker.reads(() -> {
+            HttpReply r = p.handlePost(headers(session), "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\","
+                    + "\"params\":{\"name\":\"" + tool + "\",\"arguments\":" + argsJson + "}}", 0L);
+            return JsonParser.parseString(r.body()).getAsJsonObject().getAsJsonObject("result");
+        });
         boolean err = result.has("isError") && result.get("isError").getAsBoolean();
         String text = result.has("content")
                 ? result.getAsJsonArray("content").get(0).getAsJsonObject().get("text").getAsString()

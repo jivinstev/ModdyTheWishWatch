@@ -447,6 +447,34 @@ final class Handoffs {
                     stack.getCount());
         }
 
+        /**
+         * A give that came after the pop (#3195): the reveal ticked past its pop before the give's take-back ran. Show
+         * THAT in place of the stand-in, and when the glint has already been, its name as the title now, so he still
+         * sees what it is before it reaches his hands (the hold itself is picked up by {@link #giveHeld}).
+         */
+        void adoptLate(int age) {
+            ItemStack late = Reveals.takeGiven(wishId);
+            if (late == null || late.isEmpty()) {
+                return;
+            }
+            stack = late;
+            if (item != null) {
+                Entity was = item;
+                ItemStack shown = late.copy();
+                shown.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+                item = keep(Fx.item(level, shown, was.getX(), was.getY(), was.getZ(), tag));
+                Fx.itemPose(item, 1.3f, new Quaternionf(), 0);
+                drop(was);
+            }
+            if (age > PillarLook.ITEM_SPIN && titled == null) {
+                String name = titleName(stack);
+                if (name != null) {
+                    Titles.send(level, ix, iy, iz, CreatureTitle.of(name), pal.halo() & 0xFFFFFF, owner);
+                }
+                titled = name;
+            }
+        }
+
         /** Give what it holds, once. */
         void giveHeld() {
             if (held == null && !delivered) {
@@ -499,6 +527,9 @@ final class Handoffs {
                 Fx.flash(level, ix, iy, iz, 1, 0);
                 Fx.dust(level, pal.halo(), 0.8f, ix, iy, iz, p(12), 0.7, 0.7, 0.7);
                 level.playSound(null, ix, iy, iz, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 2f, 1.6f);
+            }
+            if (age > PillarLook.ITEM_POP && !delivered) {
+                adoptLate(age);
             }
             if (age == PillarLook.ITEM_POP + 1) {
                 Fx.itemPose(item, 1.3f, new Quaternionf().rotationY((float) (Math.PI / 2)), PillarLook.ITEM_SPIN - PillarLook.ITEM_POP - 1);

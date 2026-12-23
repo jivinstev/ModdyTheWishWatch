@@ -63,6 +63,7 @@ class McpStoppedWishSeamTest {
     private static final String SAFETY_PROP = ModdingFromAModMod.MODID + ".childsafety";
 
     private McpProtocol protocol;
+    private ToolRegistry registry;
     private WishQueue queue;
     private final AtomicInteger ran = new AtomicInteger();
     private String safetyBefore;
@@ -98,7 +99,7 @@ class McpStoppedWishSeamTest {
         Marshal.global().clear();
         ran.set(0);
         queue = new WishQueue();
-        ToolRegistry registry = new ToolRegistry().add(new AwaitWishTool(queue));
+        registry = new ToolRegistry().add(new AwaitWishTool(queue));
         ACTING.forEach(t -> registry.add(countingTool(t)));
         protocol = new McpProtocol(registry, new McpSessions());
     }
@@ -106,6 +107,7 @@ class McpStoppedWishSeamTest {
     @AfterEach
     void tearDown() {
         Marshal.global().all().forEach(r -> {
+            ToolDescriptions.forget(r.wishId().toString());
             PickupHold.global().forget(r.wishId());
             PickupHold.plans().forget(r.wishId());
         });
@@ -234,7 +236,7 @@ class McpStoppedWishSeamTest {
         String theirs = openSession();
         Wish other = wish(OTHER_CHILD, "a dragon");
         WishRun otherRun = Marshal.global().assign(theirs, other.id());
-        otherRun.markPlanned();
+        planned(otherRun);
         queue.clear();
         Wish w = wish(CHILD, "give my owl a tiny top hat");
         Marshal.global().cancel(w.id(), CancelMode.UNDO, "", null);
@@ -260,7 +262,7 @@ class McpStoppedWishSeamTest {
         String mine = openSession();
         String theirs = openSession();
         Wish other = wish(OTHER_CHILD, "a dragon");
-        Marshal.global().assign(theirs, other.id()).markPlanned();
+        planned(Marshal.global().assign(theirs, other.id()));
         UUID stopped = UUID.randomUUID();
         Marshal.global().submit(stopped, CHILD, "give my owl a tiny top hat");
         Marshal.global().cancel(stopped, CancelMode.UNDO, "", null);
@@ -288,8 +290,16 @@ class McpStoppedWishSeamTest {
     private WishRun boundAndPlanned(String session, String words) {
         Wish w = wish(CHILD, words);
         queue.clear();
-        WishRun run = Marshal.global().assign(session, w.id());
+        return planned(Marshal.global().assign(session, w.id()));
+    }
+
+    /**
+     * A wish that has planned, and whose plan carried the creature tools' manuals, as plan_wish's reply does under
+     * the default tool text (tooldesc=short): these tests are about the stop seam, not the once-per-wish manual.
+     */
+    private WishRun planned(WishRun run) {
         run.markPlanned();
+        ToolDescriptions.forPlan(run.wishId().toString(), "creature", ACTING, registry);
         return run;
     }
 
@@ -342,7 +352,7 @@ class McpStoppedWishSeamTest {
         assertNotNull(run, "await_wish did not bind the worker");
         assertEquals(w.id(), run.wishId());
         assertEquals(RunState.WORKING, run.state());
-        run.markPlanned();
+        planned(run);
         assertFalse(isError(call(session, "modify_mob")));
         assertFalse(isError(call(session, "say")));
         assertEquals(2, ran.get());

@@ -9,6 +9,8 @@ import java.util.Set;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.moddingfromamod.vanilla.RigLocomotion;
+import com.moddingfromamod.vanilla.RigTransform;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -84,14 +86,98 @@ class SculptLimbAdoptionTest {
         assertEquals(Map.of(), SculptLimbAdoption.adoptions(parts));
     }
 
+    /** Every corner of every part at rest, as the rig draws it. */
+    private static Map<String, float[][]> rest(List<CreatureSculpt.Part> parts) {
+        return RigLocomotion.corners(RigTransform.mirrorIntoWorldSpace(parts), Map.of(), null);
+    }
+
+    /** The largest move of any corner between two drawings of the same creature at rest. */
+    private static float restMove(List<CreatureSculpt.Part> before, List<CreatureSculpt.Part> after) {
+        Map<String, float[][]> a = rest(before);
+        Map<String, float[][]> b = rest(after);
+        float worst = 0f;
+        for (var e : a.entrySet()) {
+            for (int i = 0; i < 8; i++) {
+                for (int k = 0; k < 3; k++) {
+                    worst = Math.max(worst, Math.abs(e.getValue()[i][k] - b.get(e.getKey())[i][k]));
+                }
+            }
+        }
+        return worst;
+    }
+
+    private static CreatureSculpt.Part named(List<CreatureSculpt.Part> parts, String name) {
+        return parts.stream().filter(p -> p.name().equals(name)).findFirst().orElseThrow();
+    }
+
     @Test
-    void aTiltedLimbAdoptsNothingBecauseThatWouldMoveThePart() {
+    void aClawOnATiltedArmHangsFromItWithoutMovingAtRest() {
         var parts = parse("""
                 [{"name":"body","from":[-6,8,-4],"to":[6,20,4],"colour":"green"},
                  {"name":"armR","from":[-9,10,-2],"to":[-6,20,2],"pivot":[-7.5,20,0],
                   "rotation":[0,0,20],"colour":"green"},
                  {"name":"clawR1","from":[-9,8,-2],"to":[-7,10,0],"colour":"white"}]""");
-        assertSame(parts, SculptLimbAdoption.adopt(parts));
+        var adopted = SculptLimbAdoption.adopt(parts);
+        assertEquals("armR", named(adopted, "clawR1").parent());
+        assertTrue(restMove(parts, adopted) < 0.01f, "the claw moved at rest: " + restMove(parts, adopted));
+    }
+
+    /**
+     * The shape a generated creature has: feet hung from the BODY beside legs that are tilted and named
+     * for their corner (legFL), toes hung from the foot. Lying down, the legs folded and the feet stayed
+     * where they stood, 6.5 px from their legs.
+     */
+    private static final String SPLAYED = """
+            [{"name":"body","from":[-5,8,-8],"to":[5,16,8],"colour":"purple"},
+             {"name":"legFL","parent":"body","from":[2,3,-7],"to":[5,10,-4],"pivot":[3.5,10,-5.5],
+              "rotation":[10,0,-12],"colour":"purple"},
+             {"name":"legFR","parent":"body","from":[-5,3,-7],"to":[-2,10,-4],"pivot":[-3.5,10,-5.5],
+              "rotation":[10,0,12],"colour":"purple"},
+             {"name":"footFL","parent":"body","from":[2,0,-8],"to":[6,3,-4],"colour":"purple"},
+             {"name":"footFR","parent":"body","from":[-6,0,-8],"to":[-2,3,-4],"colour":"purple"},
+             {"name":"toeFL","parent":"footFL","from":[3,0,-9],"to":[4,1,-8],"colour":"white"},
+             {"name":"belly","parent":"body","from":[-4,7,-6],"to":[4,9,6],"colour":"pink"}]""";
+
+    @Test
+    void aFootHungFromTheBodyBesideATiltedLegHangsFromTheLeg() {
+        var parts = parse(SPLAYED);
+        assertEquals(Map.of("footFL", "legFL", "footFR", "legFR"), SculptLimbAdoption.adoptions(parts));
+        var adopted = SculptLimbAdoption.adopt(parts);
+        assertEquals("footFL", named(adopted, "toeFL").parent(), "the toe still hangs from its foot");
+        assertTrue(restMove(parts, adopted) < 0.01f,
+                "the creature moved at rest (the foot or the toe that hangs from it): " + restMove(parts, adopted));
+        assertSame(adopted, SculptLimbAdoption.adopt(adopted), "a second read adopts nothing");
+    }
+
+    @Test
+    void aBellyOrAWingBesideALegStaysWithTheBody() {
+        var parts = parse("""
+                [{"name":"body","from":[-5,8,-8],"to":[5,16,8],"colour":"purple"},
+                 {"name":"legFL","from":[2,0,-7],"to":[5,10,-4],"colour":"purple"},
+                 {"name":"haunch","from":[2,8,-7],"to":[6,12,-3],"colour":"purple"},
+                 {"name":"wingTipL","parent":"body","from":[5,1,-6],"to":[6,9,-5],"colour":"black"}]""");
+        assertEquals(Map.of(), SculptLimbAdoption.adoptions(parts),
+                "a box beside the top of a leg is the body's, and a wing hinges on its own");
+    }
+
+    @Test
+    void aSoleThatCarriesTheTailStaysPut() {
+        // a snail whose body box is called "foot": the sole under it carries the tail, which stays.
+        var parts = parse("""
+                [{"name":"foot","from":[-3,0,-10],"to":[3,4,10],"colour":"grey"},
+                 {"name":"sole","from":[-2,-1,-8],"to":[2,0,12],"colour":"grey"},
+                 {"name":"tail","from":[-1,-1,12],"to":[1,0,16],"colour":"grey"}]""");
+        assertFalse(SculptLimbAdoption.adoptions(parts).containsKey("sole"));
+    }
+
+    @Test
+    void theRigReadsALimbByTheSameRule() {
+        for (String n : List.of("legFL", "footFR", "frontPawL", "hoofBR", "armR", "kit_leg_row3", "shin")) {
+            assertTrue(SculptLimbAdoption.isLimbName(n), n);
+        }
+        for (String n : List.of("armorPlate", "clawR1", "fingerL", "kit_spike_row2", "body", "tail")) {
+            assertFalse(SculptLimbAdoption.isLimbName(n), n);
+        }
     }
 
     @Test

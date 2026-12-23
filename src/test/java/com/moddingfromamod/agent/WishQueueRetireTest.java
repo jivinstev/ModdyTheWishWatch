@@ -112,4 +112,44 @@ class WishQueueRetireTest {
         assertFalse(q.retireIfParked("mcp-a"),
                 "it holds a wish now — stopping it would strand the wish the child just made");
     }
+
+    @Test
+    @DisplayName("a worker the pool stops while parked frees its await within seconds, not at its 19-minute deadline")
+    void aStoppedWorkersLongAwaitEndsPromptly() throws Exception {
+        WishQueue q = new WishQueue();
+        java.util.concurrent.atomic.AtomicBoolean alive = new java.util.concurrent.atomic.AtomicBoolean(true);
+        AtomicReference<Long> returnedAfter = new AtomicReference<>();
+        Thread t = new Thread(() -> {
+            long t0 = System.currentTimeMillis();
+            try {
+                q.await(AwaitHold.MUSE_HOLD_MS, "mcp-stopped", alive::get);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            returnedAfter.set(System.currentTimeMillis() - t0);
+        }, "park-stopped");
+        t.setDaemon(true);
+        t.start();
+        waitFor(q, 1);
+        alive.set(false);   // the pool stopped it: the roster no longer names this session as the slot's live one
+        t.join(WishQueue.LIVENESS_SLICE_MS + 3_000L);
+        assertFalse(t.isAlive(), "the stopped worker's await still holds its MCP thread");
+        assertTrue(returnedAfter.get() <= WishQueue.LIVENESS_SLICE_MS + 2_000L, "took " + returnedAfter.get() + " ms");
+        assertEquals(0, q.waitingWorkers());
+
+        // …and retireIfParked (the pool's shrink) ends it the same way
+        Thread r = new Thread(() -> {
+            try {
+                q.await(AwaitHold.MUSE_HOLD_MS, "mcp-shrunk");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }, "park-shrunk");
+        r.setDaemon(true);
+        r.start();
+        waitFor(q, 1);
+        assertTrue(q.retireIfParked("mcp-shrunk"));
+        r.join(WishQueue.LIVENESS_SLICE_MS + 3_000L);
+        assertFalse(r.isAlive(), "the retired worker's await still holds its MCP thread");
+    }
 }

@@ -144,6 +144,46 @@ public final class PetBehavioursGameTest {
     }
 
     /**
+     * A right-click on a creature that is not for riding never seats him on its carrier, even where the carrier is
+     * a llama, whose own click seats an empty-handed player ({@link NoClickRide}). The control is the
+     * same click on a plain llama, which must seat him: without it a refusal could be the click never arriving.
+     * Then the creature made rideable: the same click seats him, through {@link PetBehaviours#onInteract}.
+     */
+    @GameTest(template = "empty_test", batch = "mockplayer", timeoutTicks = 100)
+    public static void aClickNeverClimbsOnACreatureThatIsNotForRiding(GameTestHelper helper) {
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, "mfam-no-ride");
+        child.getInventory().clearContent();
+        int y = floor(helper) + 1;
+        var plain = helper.spawn(net.minecraft.world.entity.EntityTypes.LLAMA, new BlockPos(2, y, 2));
+        var carrier = helper.spawn(net.minecraft.world.entity.EntityTypes.LLAMA, new BlockPos(6, y, 6));
+        carrier.addTag(com.moddingfromamod.vanilla.DisplayRig.RIG_TAG);
+        plain.setNoAi(true);
+        carrier.setNoAi(true);
+
+        child.teleportTo(plain.getX(), plain.getY(), plain.getZ() - 1);
+        com.moddingfromamod.mv.Interact.on(child, plain, InteractionHand.MAIN_HAND);
+        helper.assertTrue(child.getVehicle() == plain, Component.literal(
+                "the control did not seat him: an empty hand on a plain llama should, the vanilla way (vehicle "
+                        + child.getVehicle() + ")"));
+        child.stopRiding();
+        helper.runAfterDelay(1, () -> {
+            child.teleportTo(carrier.getX(), carrier.getY(), carrier.getZ() - 1);
+            com.moddingfromamod.mv.Interact.on(child, carrier, InteractionHand.MAIN_HAND);
+            helper.assertTrue(child.getVehicle() == null, Component.literal(
+                    "a click seated him on a creature's llama carrier that is not for riding (vehicle "
+                            + child.getVehicle() + ")"));
+            PetBehaviours.apply(carrier, pet("{rideable:true}"), child.getUUID());
+            helper.runAfterDelay(1, () -> {
+                com.moddingfromamod.mv.Interact.on(child, carrier, InteractionHand.MAIN_HAND);
+                helper.assertTrue(RideSeat.mountOf(child) == carrier, Component.literal(
+                        "made rideable, the same click did not seat him (vehicle " + child.getVehicle() + ")"));
+                child.stopRiding();
+                helper.succeed();
+            });
+        });
+    }
+
+    /**
      * a cow told to STAY is pushed six blocks off its spot and walks back; its staying
      * survives a save and load (a chunk reload, a restart); and the tool refuses follow AND stay.
      */

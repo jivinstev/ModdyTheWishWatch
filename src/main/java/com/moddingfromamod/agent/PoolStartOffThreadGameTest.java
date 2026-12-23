@@ -33,10 +33,16 @@ import net.minecraft.server.level.ServerPlayer;
 @GameTestHolder(GateShards.DEFAULT)
 public class PoolStartOffThreadGameTest {
 
-    static final long SLOW_MS = 1500;
-    static final long BUDGET_MS = 400;
+    /**
+     * The fake start's sleep, and the join's budget: far apart, because the budget must hold a cold server's ordinary
+     * join and nothing else. A first join itself measured 422 ms in a full tier run and 621–745 ms run alone, on main
+     * too (2026-12-15), against the 400 ms this used to allow, so the test was red for a join that never waited for the
+     * pool. A start moved back onto the server thread still takes the whole 5 s, twice the budget.
+     */
+    static final long SLOW_MS = 5000;
+    static final long BUDGET_MS = 2500;
 
-    @GameTest(template = "empty_test", batch = "poolStartOffThread", timeoutTicks = 2400)
+    @GameTest(template = "empty_test", batch = "poolStartOffThread", timeoutTicks = 12000)
     public static void aFirstJoinNeverWaitsForThePoolToStart(GameTestHelper helper) {
         MockPlayerNetwork.clearStaleMocks(helper);
         var realWanted = AgentSession.wakeWanted;

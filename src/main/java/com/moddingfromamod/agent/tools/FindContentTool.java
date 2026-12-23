@@ -94,72 +94,83 @@ public final class FindContentTool implements McpTool {
         }
         try {
             // Registry reads are cheap but still game state — do them on the server thread.
-            return ToolResult.ok(AgentBridge.onServer(() -> {
-                StringBuilder sb = new StringBuilder();
-                if (query.isEmpty()) {
-                    sb.append("Installed mods (").append(ModList.get().size()).append("):\n");
-                    List<String> mods = new ArrayList<>();
-                    ModList.get().forEachModContainer((id, c) -> mods.add(id));
-                    mods.sort(String::compareTo);
-                    sb.append("  ").append(String.join(", ", mods));
-                    sb.append("\n\nSearch with a word to see what they add, e.g. query='wither'.");
-                    return sb.toString();
-                }
-                boolean all = type.equals("all");
-                // the ONE search the Builder and the Apprentice use too (content/ContentIndex), so the
-                // Magician and the menus can never find different things for the same words.
-                if (all || type.startsWith("mob") || type.startsWith("entit")) {
-                    section(sb, "MOBS (summon these with run_command)",
-                            search(query, java.util.EnumSet.of(com.moddingfromamod.content.ContentIndex.Kind.MOB,
-                                    com.moddingfromamod.content.ContentIndex.Kind.ENTITY), max));
-                }
-                if (all || type.startsWith("item")) {
-                    section(sb, "ITEMS (give these)",
-                            search(query, java.util.EnumSet.of(com.moddingfromamod.content.ContentIndex.Kind.ITEM), max));
-                }
-                if (all || type.startsWith("block")) {
-                    section(sb, "BLOCKS (setblock/fill with these)",
-                            search(query, java.util.EnumSet.of(com.moddingfromamod.content.ContentIndex.Kind.BLOCK), max));
-                }
-                // a mod's places and verbs: structures, dimensions and command paths whose words match
-                if (all || type.startsWith("place") || type.startsWith("struct") || type.startsWith("dim")) {
-                    section(sb, "PLACES (structures: locate structure / take_me_to; dimensions: execute in <id> run tp)",
-                            modPlaces(query, max));
-                }
-                if (all || type.startsWith("command")) {
-                    section(sb, "MOD COMMANDS (run_command; mod_facts <mod> for what each does)", modCommands(query, max));
-                }
-                if (sb.length() == 0) {
-                    // RECORDED, so a substitute cannot later be scored as a grant. Asked
-                    // for a machine making a fluid from a mod that was not installed, the agent
-                    // was told this, built a flour mill, told the child it made that fluid, and
-                    // the snapshot said `delivered: 4, working: true`. Nothing could disagree.
-                    com.moddingfromamod.wish.MissingContent.record(query);
-                    // ⚠ "No mod provides it" is a claim about the WHOLE WORLD, and it is FALSE when
-                    // the harness simply failed to boot the mod that does provide it. The
-                    // agent then builds a lookalike on the strength of an incomplete world and is
-                    // never wrong at any step. Inert unless a launcher declared what it meant to
-                    // boot, so a real session is untouched.
-                    List<String> loadedMods = new ArrayList<>();
-                    ModList.get().forEachModContainer((id, c) -> loadedMods.add(id));
-                    String incomplete = com.moddingfromamod.wish.ExpectedMods.qualifier(
-                            com.moddingfromamod.wish.ExpectedMods.expected(), loadedMods);
-                    return "Nothing installed matches \"" + query + "\". No mod provides it, so now"
-                            + " it IS right to build a lookalike: define_creature plus run_command."
-                            + "\n  ⚠ Say so when you hand it over. A lookalike is a fair answer to "
-                            + "\"make me an X\" when no mod has an X — but telling the child it IS "
-                            + "an X is not, and this is the one thing they cannot check by looking."
-                            + incomplete;
-                }
-                sb.append("\nModded results are listed FIRST because they are usually what the child"
-                        + " actually means. If one of these IS what they asked for, summon the REAL"
-                        + " one with run_command — then use modify_mob to make it bigger, glow a"
-                        + " colour, or take a name. Do NOT rebuild it as a wish creature.");
-                return sb.toString();
-            }, 8_000L));
+            return ToolResult.ok(AgentBridge.onServer(() -> answer(query, type, max), 8_000L));
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage());
         }
+    }
+
+    /**
+     * The search's answer for {@code query} (lower case, trimmed) over {@code type}, as the agent reads it. Server
+     * thread. {@code plan_wish}'s {@code find} answers with this too, so a plan and a search can never disagree.
+     */
+    public static String answer(String query, String type, int max) {
+        StringBuilder sb = new StringBuilder();
+        if (query.isEmpty()) {
+            sb.append("Installed mods (").append(ModList.get().size()).append("):\n");
+            List<String> mods = new ArrayList<>();
+            ModList.get().forEachModContainer((id, c) -> mods.add(id));
+            mods.sort(String::compareTo);
+            sb.append("  ").append(String.join(", ", mods));
+            sb.append("\n\nSearch with a word to see what they add, e.g. query='wither'.");
+            return sb.toString();
+        }
+        boolean all = type.equals("all");
+        // the ONE search the Builder and the Apprentice use too (content/ContentIndex), so the
+        // Magician and the menus can never find different things for the same words.
+        if (all || type.startsWith("mob") || type.startsWith("entit")) {
+            section(sb, "MOBS (summon these with run_command)",
+                    search(query, java.util.EnumSet.of(com.moddingfromamod.content.ContentIndex.Kind.MOB,
+                            com.moddingfromamod.content.ContentIndex.Kind.ENTITY), max));
+        }
+        if (all || type.startsWith("item")) {
+            section(sb, "ITEMS (give these)",
+                    search(query, java.util.EnumSet.of(com.moddingfromamod.content.ContentIndex.Kind.ITEM), max));
+        }
+        if (all || type.startsWith("block")) {
+            section(sb, "BLOCKS (setblock/fill with these)",
+                    search(query, java.util.EnumSet.of(com.moddingfromamod.content.ContentIndex.Kind.BLOCK), max));
+        }
+        // a mod's places and verbs: structures, dimensions and command paths whose words match
+        if (all || type.startsWith("place") || type.startsWith("struct") || type.startsWith("dim")) {
+            section(sb, "PLACES (structures: locate structure / take_me_to; dimensions: execute in <id> run tp)",
+                    modPlaces(query, max));
+        }
+        if (all || type.startsWith("command")) {
+            section(sb, "MOD COMMANDS (run_command; mod_facts <mod> for what each does)", modCommands(query, max));
+        }
+        if (sb.length() == 0) {
+            // RECORDED, so a substitute cannot later be scored as a grant. Asked
+            // for a machine making a fluid from a mod that was not installed, the agent
+            // was told this, built a flour mill, told the child it made that fluid, and
+            // the snapshot said `delivered: 4, working: true`. Nothing could disagree.
+            com.moddingfromamod.wish.MissingContent.record(query);
+            // ⚠ "No mod provides it" is a claim about the WHOLE WORLD, and it is FALSE when
+            // the harness simply failed to boot the mod that does provide it. The
+            // agent then builds a lookalike on the strength of an incomplete world and is
+            // never wrong at any step. Inert unless a launcher declared what it meant to
+            // boot, so a real session is untouched.
+            List<String> loadedMods = new ArrayList<>();
+            ModList.get().forEachModContainer((id, c) -> loadedMods.add(id));
+            String incomplete = com.moddingfromamod.wish.ExpectedMods.qualifier(
+                    com.moddingfromamod.wish.ExpectedMods.expected(), loadedMods);
+            return "Nothing installed matches \"" + query + "\". No mod provides it, so now"
+                    + " it IS right to build a lookalike: define_creature plus run_command."
+                    + "\n  ⚠ Say so when you hand it over. A lookalike is a fair answer to "
+                    + "\"make me an X\" when no mod has an X — but telling the child it IS "
+                    + "an X is not, and this is the one thing they cannot check by looking."
+                    + incomplete;
+        }
+        sb.append("\nModded results are listed FIRST because they are usually what the child"
+                + " actually means. If one of these IS what they asked for, summon the REAL"
+                + " one with run_command — then use modify_mob to make it bigger, glow a"
+                + " colour, or take a name. Do NOT rebuild it as a wish creature.");
+        return sb.toString();
+    }
+
+    /** The default number of results per category, for a caller with no {@code limit}. */
+    public static int defaultLimit() {
+        return DEFAULT_LIMIT;
     }
 
     /**

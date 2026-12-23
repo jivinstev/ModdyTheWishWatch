@@ -62,7 +62,7 @@ public record MagicianPicks(String mainModel, String mainMode, String cheapModel
     public List<String> problems(Function<String, String> env, boolean dedicated) {
         List<String> out = new ArrayList<>();
         if (main().isEmpty()) {
-            out.add("Pick a wish model.");
+            out.add(SupportedModels.retired(mainModel).orElse("Pick a wish model."));
         }
         if (mainPay().isEmpty()) {
             out.add("Pick how the wish model is paid for.");

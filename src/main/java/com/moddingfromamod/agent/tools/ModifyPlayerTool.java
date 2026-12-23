@@ -104,6 +104,7 @@ public final class ModifyPlayerTool implements McpTool {
         Schemas.prop(s, "remove", "boolean",
                 "True = take these powers away again instead of giving them.");
         Schemas.required(s, "powers");
+        com.moddingfromamod.agent.PlanStep.addTo(s);
         return s;
     }
 
