@@ -1531,17 +1531,20 @@
     "finished": "2026-12-23T20:20:23Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.11:resync",
     "kind": "tool",
     "lock": false,
     "note": "fixed by ModdyTheWishWatch@1.21.11_resync+fix; runs again",
     "phase": "upstream",
+    "pid": 20753,
+    "pstart": "918405",
     "result": {
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@1.21.11_resync.log",
      "pre_merge": "7996c9e1a00d6bf62d1bc874d42ff6c2919e185d"
     },
-    "started": "2026-12-23T20:20:27Z",
-    "status": "pending",
+    "started": "2026-12-23T20:36:40Z",
+    "status": "running",
     "step": "resync",
     "version": "1.21.11"
    },
@@ -3467,23 +3470,20 @@
      "from": "neoforge-1.21.8",
      "head_cascade": true
     },
-    "finished": "2026-12-23T19:43:22Z",
+    "finished": "2026-12-23T20:39:48Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by Moddy-Worlds@1.21.10_mergeup+fix; runs again",
+    "note": "neoforge-1.21.8 merged into neoforge-1.21.10, A/B green",
     "phase": "upstream",
-    "pid": 20753,
-    "pstart": "918405",
     "result": {
      "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.10_mergeup.log",
-     "pre_merge": "2baccbd48ee8507eacac532c8f1b6d06c764650e"
+     "pre_merge": null
     },
     "started": "2026-12-23T20:16:04Z",
-    "status": "running",
+    "status": "ok",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -5165,5 +5165,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T20:36:36Z"
+ "updated_at": "2026-12-23T20:39:48Z"
 }
