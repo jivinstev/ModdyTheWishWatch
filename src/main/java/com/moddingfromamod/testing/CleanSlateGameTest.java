@@ -36,6 +36,8 @@ public final class CleanSlateGameTest {
         Marshal.global().submit(wish, UUID.randomUUID(), "a wish nobody finished");
         String species = TestIds.id("gt_left_creature_");
         SpeciesRegistry.put(server, SpeciesOnRigGameTest.plantedSpecies(species, "{\"powers\":[]}"));
+        // If the sweep misses it, it still goes when this test does.
+        MockPlayerNetwork.afterTest(helper, () -> SpeciesRegistry.restoreForTest(server, species, null));
         String pack = TestIds.id("gt_left_pack_");
         WishItemCatalogue.remember(server, com.moddingfromamod.bag.WishBagGameTest.wished("Left Behind Gem"), "");
         var cow = helper.spawn(EntityType.COW, new BlockPos(1, 2, 1));

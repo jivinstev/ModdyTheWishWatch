@@ -21,7 +21,7 @@ after it was written.
 - **Every timeout is also a wall-clock floor** (`GameTestWallClockMixin`: at least `timeoutTicks × 50 ms`, at most
   60 s). A test that fails at exactly that floor waited the whole time for something that never happened.
 
-## The six ways a test here goes flaky
+## The seven ways a test here goes flaky
 
 From every recorded flake of a month (about 60 tests). The first theme is the biggest by far.
 
@@ -33,6 +33,7 @@ From every recorded flake of a month (about 60 tests). The first theme is the bi
 | **Waiting for what never happens** | fails at exactly 30, 45 or 60 s | rules 7 and 8: say why it never happened |
 | **Real terrain, real position** | landed 4 blocks off, "within 2" expected | assert what the product promises, not what one plot gave (rule 14) |
 | **Too early** | the pack was not live yet | rule 13 |
+| **Too late** | the cows were made, then a building landed on them, and a busy machine looked after that | check each thing while it is there and remember it was seen |
 
 **A new test is born clean.** A pull request that adds or edits a GameTest class runs it on two more servers, and a test
 there that fails once and passes once makes the pull request red, though the same flake in a class it did not touch does

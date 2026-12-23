@@ -36,7 +36,7 @@ import org.slf4j.LoggerFactory;
  * <p>All of Gate B shares one world and one JVM, and nothing used to clear what a finished test left. Batches run in a
  * new order every run, so a leftover met a different victim each time: most of this suite's flakes were a test reading
  * another test's wish, datapack, creature or item, and every one of them passed when it was run again alone. The rule
- * "undo what you make" was written down and still broken again and again, so the harness does it.
+ * "undo what you make" was written down and tests kept forgetting it, so the harness does it.
  *
  * <p>Batches are strictly sequential, so when a test starts and no other is running, nothing in the game belongs to a
  * live test. {@link #beforeTest} then puts the shared registries back to what they held before the first test: live
