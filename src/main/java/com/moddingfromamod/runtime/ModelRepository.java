@@ -489,6 +489,38 @@ public final class ModelRepository {
         }
     }
 
+    /** A sculpt file's colour, and the file it was read from as it stood then. */
+    private record Coloured(Path file, java.nio.file.attribute.FileTime at, long size, int rgb) {
+    }
+
+    /** One small row per creature drawn on a watch, by model key. Read again when its file changes. */
+    private static final java.util.Map<String, Coloured> COLOURS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The colour most of the creature {@code key} is ({@link SculptCritique#dominantColour}), or below zero for none.
+     * Kept until its file changes: every list of his things draws every creature of his in its own colour, and reading
+     * and parsing each whole sculpt for that made one list cost more the more, and the finer, the creatures he owned.
+     */
+    public static int sculptColour(String key) {
+        Path f = sculptSource(key);
+        if (f == null) {
+            return SculptCritique.dominantColour(List.of());
+        }
+        try {
+            var now = Files.readAttributes(f, java.nio.file.attribute.BasicFileAttributes.class);
+            Coloured had = COLOURS.get(key);
+            if (had != null && had.file().equals(f) && had.at().equals(now.lastModifiedTime())
+                    && had.size() == now.size()) {
+                return had.rgb();
+            }
+            int rgb = SculptCritique.dominantColour(sculptedParts(key));
+            COLOURS.put(key, new Coloured(f, now.lastModifiedTime(), now.size(), rgb));
+            return rgb;
+        } catch (IOException e) {
+            return SculptCritique.dominantColour(sculptedParts(key));
+        }
+    }
+
     public static List<CreatureSculpt.Part> sculptedParts(String key) {
         if (!isValidKey(key)) {
             return List.of();

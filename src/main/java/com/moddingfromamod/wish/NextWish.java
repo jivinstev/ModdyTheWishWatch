@@ -63,6 +63,10 @@ public final class NextWish {
         }
     }
 
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("mfam-idea");
+    /** An idea is worked out while the box waits on the server thread: over this it is logged. */
+    static final long SLOW_MS = 50;
+
     private static final Map<UUID, String> AGENT = new ConcurrentHashMap<>();
     /** his own words, kept after Moddy could not answer them as typed: the next box opens with them in it. */
     private static final Map<UUID, String> KEPT = new ConcurrentHashMap<>();
@@ -187,6 +191,7 @@ public final class NextWish {
     /** #202: his own history, the candidates {@link NextIdeas} makes from it, and {@link Recommender}'s choice. */
     static Idea recommend(ServerPlayer player) {
         UUID id = player.getUUID();
+        long began = System.nanoTime();
         History h = HISTORY.computeIfAbsent(id, k -> new History());
         NextIdeas.Made made;
         try {
@@ -199,11 +204,18 @@ public final class NextWish {
         if (justMade) {
             h.ignoredInARow = 0;   //: he made something: the back-off is over
         }
-        Recommender.Input in = new Recommender.Input(made.buildOn(), made.sameInterest(), made.somethingNew(),
-                made.goTo(), justMade, made.streak(), !h.offeredThisSession, h.ignoredInARow, made.busy(), h.last,
+        Recommender.Input in = new Recommender.Input(made.ideas(), justMade, made.streak(), !h.offeredThisSession, h.ignoredInARow, made.busy(), h.last,
                 h.shown);
-        Recommender.Candidate c = Recommender.choose(in,
-                w -> com.moddingfromamod.safety.SafetyLexicon.shared().check(w).isEmpty(), random);
+        Recommender.Candidate c;
+        try {
+            c = Recommender.choose(in, w -> com.moddingfromamod.safety.SafetyLexicon.shared().check(w).isEmpty(), random);
+        } catch (RuntimeException e) {
+            return null;   // his things did not read: no idea rather than a wrong one
+        }
+        long ms = (System.nanoTime() - began) / 1_000_000L;
+        if (ms > SLOW_MS) {
+            LOG.warn("[idea] the wish box waited {} ms for an idea (over {} ms)", ms, SLOW_MS);
+        }
         if (c == null) {
             return null;
         }

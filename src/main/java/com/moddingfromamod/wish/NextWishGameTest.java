@@ -64,7 +64,11 @@ public class NextWishGameTest {
         });
         java.util.function.Supplier<java.util.Set<String>> starters = () -> {
             java.util.Set<String> out = new java.util.HashSet<>();
-            for (Recommender.Candidate c : NextIdeas.of(p, new java.util.Random(1)).somethingNew()) {
+            for (Recommender.Candidate c : NextIdeas.of(p, new java.util.Random(1)).ideas()
+                    .apply(Recommender.Kind.SOMETHING_NEW)) {
+                if (!c.sure().getAsBoolean()) {
+                    continue;
+                }
                 String recipe = ((NextWish.Idea) c.grant()).recipe();
                 if (!recipe.isEmpty()) {
                     out.add(recipe);
