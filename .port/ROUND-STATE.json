@@ -3685,15 +3685,39 @@
     "dirs": [
      "jivinstev/Moddy-Worlds#1.21.10"
     ],
+    "dispatched": "2026-12-23T20:53:42Z",
     "extra": {},
+    "finished": "2026-12-23T20:54:42Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:recheck",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "review",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "findings": [
+      {
+       "failure": "cosmetic",
+       "files": [
+        ".port/INVENTORY.json",
+        ".port/1.21.10/INVENTORY-CHECK.json"
+       ],
+       "lowest": "1.21.10",
+       "reach": "latent",
+       "title": "Behaviour inventory misses shared/ hooks and multi-line addListener lambdas (layer-inventory.py tool limit)",
+       "visibility": "invisible",
+       "workaround": "yes"
+      }
+     ],
+     "fixed": [],
+     "not_ok": 1,
+     "summary": "$ROUND_DIR/round/summaries/Moddy-Worlds@1.21.10_recheck.md"
+    },
+    "started": "2026-12-23T20:53:42Z",
+    "status": "ok",
     "step": "recheck",
     "version": "1.21.10"
    },
@@ -5247,5 +5271,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T20:53:38Z"
+ "updated_at": "2026-12-23T20:54:42Z"
 }
