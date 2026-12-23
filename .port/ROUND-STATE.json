@@ -1051,23 +1051,20 @@
       }
      ]
     },
-    "finished": "2026-12-23T19:06:36Z",
+    "finished": "2026-12-23T19:20:54Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@1.21.10_mergeup+fix; runs again",
+    "note": "fork-branches.py exit 1:  | | version | result | detail | | |---|---|---| | | 1.21.10 | merged, RED (regenerate) | the working tree has uncommitted changes | | fork-branches: cascade plan: $FORK_DIR{jivinstev/ModdyTheWishWatch}/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated) | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-1.21.10:keep-current/<date>-1.21.10, then open its PR into neoforge-1.21.10; never git push origin neoforge-1.21.10",
     "phase": "upstream",
-    "pid": 20753,
-    "pstart": "918405",
     "result": {
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@1.21.10_mergeup.log",
      "pre_merge": "1a73b0ca7a8d9eb6236715eadffc9f1739f80eb2"
     },
     "started": "2026-12-23T19:09:01Z",
-    "status": "running",
+    "status": "failed",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -3227,12 +3224,22 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:release",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "pid": 20753,
+    "pstart": "918405",
+    "result": {
+     "after_merge:arena": [],
+     "dispatched_at:arena": "2026-12-23T19:16:59Z",
+     "dispatching_at:arena": "2026-12-23T19:16:59Z",
+     "from_run:arena": null,
+     "released_sha:arena": "fa3a1e231237e970e6418f708cb3dfa68bca1ec9"
+    },
+    "started": "2026-12-23T19:16:55Z",
+    "status": "running",
     "step": "release",
     "version": "1.21.8"
    },
@@ -5018,5 +5025,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T19:16:51Z"
+ "updated_at": "2026-12-23T19:20:54Z"
 }
