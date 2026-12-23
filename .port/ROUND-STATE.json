@@ -799,14 +799,32 @@
      "jivinstev/ModdyTheWishWatch"
     ],
     "extra": {},
+    "finished": "2026-12-23T17:37:36Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.8:pr",
     "kind": "tool",
     "lock": false,
+    "note": "#522 (keep-current/2026-12-23 -> neoforge-1.21.8); the ledger change outside the driver (12fd2ac5 Known issues: KI-50's 2026-12-23 note names the build.gradle change this merge made; cd1990e6 Known issues: the 2026-12-23 authors' merge reconciled at 1.21.8) was taken out by the driver; dropped (changes to rows already there): KI-9, KI-10, KI-11, KI-50",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "findings": [],
+     "ledger_commits": [
+      "417d2173aefdb1511100fbf28d71096a0fc9c3e9"
+     ],
+     "ledger_dropped": [
+      "KI-9",
+      "KI-10",
+      "KI-11",
+      "KI-50"
+     ],
+     "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@1.21.8_pr.log",
+     "pr": 522,
+     "sha": "417d2173aefdb1511100fbf28d71096a0fc9c3e9",
+     "work": "keep-current/2026-12-23"
+    },
+    "started": "2026-12-23T17:37:30Z",
+    "status": "ok",
     "step": "pr",
     "version": "1.21.8"
    },
@@ -4902,5 +4920,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T17:37:27Z"
+ "updated_at": "2026-12-23T17:37:36Z"
 }
