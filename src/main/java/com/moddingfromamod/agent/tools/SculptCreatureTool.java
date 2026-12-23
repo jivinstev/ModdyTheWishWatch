@@ -1006,7 +1006,7 @@ public final class SculptCreatureTool implements McpTool {
         String key = ModelRepository.sanitizeKey(rawId);
         Species existing = key.isEmpty() ? null : SpeciesRegistry.get(key);
         if (existing == null) {
-            return callResolved(args, "");
+            return callResolved(args, "", detailed);
         }
         String asker = com.moddingfromamod.agent.AgentContext.currentPlayerId();
         var decision = com.moddingfromamod.species.CreatureFork.decide(existing, asker);
@@ -1015,7 +1015,7 @@ public final class SculptCreatureTool implements McpTool {
                     + "bound to this wish there is nobody to make a copy for. Nothing was written.");
         }
         if (decision != com.moddingfromamod.marshal.ForkPolicy.Decision.FORK) {
-            ToolResult edited = callResolved(args, "");
+            ToolResult edited = callResolved(args, "", detailed);
             if (!edited.isError()) {
                 // a re-sculpt of a creature an earlier wish made is an EDIT of his creature.
                 com.moddingfromamod.agent.CreatureEdits.record(new com.moddingfromamod.agent
@@ -1071,7 +1071,7 @@ public final class SculptCreatureTool implements McpTool {
                 + (his == null ? "" : " The " + existing.name() + " standing nearest him is now "
                         + "his copy and changes in a moment; nothing new was spawned.")
                 + " Use '" + forkKey + "' for his next change.";
-        ToolResult out = callResolved(forked, note);
+        ToolResult out = callResolved(forked, note, detailed);
         if (his != null && !out.isError()) {
             LivingEntity moving = his;
             AgentBridge.onServer(() -> {
@@ -1296,7 +1296,7 @@ public final class SculptCreatureTool implements McpTool {
         return b.append('.').toString();
     }
 
-    private ToolResult callResolved(JsonObject args, String forkNote) {
+    private ToolResult callResolved(JsonObject args, String forkNote, boolean detailed) {
         String rawId = args.has("id") && args.get("id").isJsonPrimitive()
                 ? args.get("id").getAsString() : "";
         String key = ModelRepository.sanitizeKey(rawId);
@@ -1370,7 +1370,8 @@ public final class SculptCreatureTool implements McpTool {
         // once, so the agent fixes it before a child sees ears hanging beside the head. The same
         // creature sent again goes through with the warning, so a wish is never trapped.
         var connected = com.moddingfromamod.runtime.SculptConnectivity.check(assembled);
-        if (!connected.onePiece() && Pieces.firstTime(key, connected.fingerprint())) {
+        // Never a maker's: sending it back would make the whole detailed creature again.
+        if (!detailed && !connected.onePiece() && Pieces.firstTime(key, connected.fingerprint())) {
             return ToolResult.error(piecesRefusal(connected));
         }
         // a named character keeps its MAIN colour. Lever A turns it server-side (default);
@@ -1381,7 +1382,9 @@ public final class SculptCreatureTool implements McpTool {
             return ToolResult.error(keep.refusal());
         }
         final List<CreatureSculpt.Part> parts = keep.parts();
-        forkNote = carriedNote(args) + snappedNote(connected) + looksApartNote(parts) + keep.note() + forkNote;
+        if (!detailed) {
+            forkNote = carriedNote(args) + snappedNote(connected) + looksApartNote(parts) + keep.note() + forkNote;
+        }
         // EVERY CREATURE LIVES A CHOSEN LIFE: none named is chosen for it, a flier never lives on the ground.
         // Before the species is built from args below, so the settled word is the one it keeps.
         String behavesNote = settleBehaviour(args, parts);
