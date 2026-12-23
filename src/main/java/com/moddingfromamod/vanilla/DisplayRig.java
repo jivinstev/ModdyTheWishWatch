@@ -916,7 +916,10 @@ public final class DisplayRig {
      * String, CarrierPool.Move)} exactly.
      *
      * @param rigParts   the bones, in RAW sculpt space
-     * @param shapeParts the whole shape they were reduced from, in RAW sculpt space
+     * @param shapeParts the whole shape they were reduced from, in RAW sculpt space, and WHOLE: nothing
+     *                   here caps it, so read it with {@link CreatureSculpt#parseShapeParts}, not
+     *                   {@link CreatureSculpt#parseParts}, whose 64-part drawing budget would cut it
+     *                   before the carrier is fitted
      */
     public static DisplayRig spawn(ServerLevel level, Vec3 at, float yaw,
                                    List<CreatureSculpt.Part> rigParts, List<CreatureSculpt.Part> shapeParts,

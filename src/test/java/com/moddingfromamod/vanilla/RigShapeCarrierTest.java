@@ -171,6 +171,75 @@ class RigShapeCarrierTest {
                 "a swimmer's carrier: " + reduced.hits().core().id());
     }
 
+    /**
+     * <b>A shape over the 64-part drawing budget is fitted whole.</b> Large fitted shapes run to hundreds of
+     * boxes, and the parser a drawn sculpt goes through keeps the first 64. Here the first 70 boxes are
+     * small scales on the head, and the body, neck, legs and tail come after them: cut at 64, the shape is
+     * a cluster of scales in the air and is fitted that carrier; read whole, it is a long four-legged body.
+     */
+    @Test
+    void aShapeOverTheDrawingBudgetIsFittedWhole() {
+        com.google.gson.JsonArray arr = new com.google.gson.JsonArray();
+        arr.add(box("head", null, -4, 18, -26, 4, 26, -18));
+        for (int i = 0; i < 70; i++) {
+            float x = -4 + (i % 8);
+            float y = 26 + (i / 8) % 2;
+            float z = -26 + (i / 16);
+            arr.add(box("scale" + i, "head", x, y, z, x + 1, y + 1, z + 1));
+        }
+        arr.add(box("neck", null, -3, 14, -20, 3, 22, -12));
+        arr.add(box("body", null, -8, 8, -14, 8, 20, 22));
+        arr.add(box("legFL", null, -8, 0, -12, -3, 8, -7));
+        arr.add(box("legFR", null, 3, 0, -12, 8, 8, -7));
+        arr.add(box("legBL", null, -8, 0, 15, -3, 8, 20));
+        arr.add(box("legBR", null, 3, 0, 15, 8, 8, 20));
+        arr.add(box("tail", null, -2, 12, 22, 2, 16, 40));
+
+        List<CreatureSculpt.Part> capped = CreatureSculpt.parseParts(arr);
+        List<CreatureSculpt.Part> whole = CreatureSculpt.parseShapeParts(arr);
+        assertEquals(CreatureSculpt.MAX_PARTS, capped.size(), "the drawing parser keeps 64");
+        assertEquals(arr.size(), whole.size(), "the shape parser keeps every box");
+        assertEquals(capped.stream().map(CreatureSculpt.Part::name).toList(),
+                whole.subList(0, capped.size()).stream().map(CreatureSculpt.Part::name).toList(),
+                "the same parse, in the same order, for the boxes both keep");
+        List<CreatureSculpt.Part> bones = skeleton(whole);
+        CarrierPool.Move move = CarrierPool.movementOf(null, whole, null);
+
+        DisplayRig.Planned right = carrier(whole, whole, 1.0, move);
+        DisplayRig.Planned cut = carrier(bones, capped, 1.0, move);
+        DisplayRig.Planned reduced = carrier(bones, whole, 1.0, move);
+        assertNotNull(right.hits());
+        assertNotNull(reduced.hits());
+        // the control: cut at 64, the carrier is another one
+        assertTrue(cut.hits() == null || !cut.hits().core().id().equals(right.hits().core().id())
+                        || Math.abs(cut.hits().core().scale() - right.hits().core().scale()) > 1e-6,
+                "the capped shape got the whole shape's carrier, so this test proves nothing: "
+                        + right.hits().core());
+        assertEquals(right.hits().core().id(), reduced.hits().core().id(), "the bones get the whole shape's carrier");
+        assertEquals(right.hits().core().scale(), reduced.hits().core().scale(), 1e-9);
+    }
+
+    static com.google.gson.JsonObject box(String name, String parent,
+                                          float x0, float y0, float z0, float x1, float y1, float z1) {
+        com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+        o.addProperty("name", name);
+        if (parent != null) {
+            o.addProperty("parent", parent);
+        }
+        com.google.gson.JsonArray from = new com.google.gson.JsonArray();
+        from.add(x0);
+        from.add(y0);
+        from.add(z0);
+        com.google.gson.JsonArray to = new com.google.gson.JsonArray();
+        to.add(x1);
+        to.add(y1);
+        to.add(z1);
+        o.add("from", from);
+        o.add("to", to);
+        o.addProperty("colour", "green");
+        return o;
+    }
+
     static CreatureSculpt.Part part(String name, float x0, float y0, float z0, float x1, float y1, float z1) {
         return new CreatureSculpt.Part(name, null, new float[]{0, 0, 0}, new float[]{x0, y0, z0},
                 new float[]{x1, y1, z1}, 0x888888);
