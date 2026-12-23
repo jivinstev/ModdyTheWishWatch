@@ -3973,20 +3973,20 @@
      "from": "1.21.10",
      "head_cascade": false
     },
-    "finished": "2026-12-23T21:09:10Z",
+    "finished": "2026-12-23T21:28:28Z",
     "fixes": 1,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.11:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by Moddy-Worlds@1.21.11_mergeup+fix; runs again",
+    "note": "1.21.10 merged into neoforge-1.21.11, A/B green",
     "phase": "upstream",
     "result": {
      "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.11_mergeup.log",
-     "pre_merge": "648e38dbba254993993ef69178e1b402c9df5aa9"
+     "pre_merge": null
     },
-    "started": "2026-12-23T21:09:14Z",
-    "status": "pending",
+    "started": "2026-12-23T21:25:42Z",
+    "status": "ok",
     "step": "mergeup",
     "version": "1.21.11"
    },
@@ -5361,5 +5361,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T21:25:38Z"
+ "updated_at": "2026-12-23T21:28:28Z"
 }
