@@ -166,7 +166,9 @@ public final class DetailedSculpt {
     public static String noteForAgent(Outcome outcome, String makerNote) {
         String extra = makerNote == null || makerNote.isBlank() ? "" : " " + makerNote.strip();
         return switch (outcome) {
-            case MADE -> "\n\nMade in HIGH QUALITY: this is the detailed creature." + extra;
+            case MADE -> "\n\nMade in HIGH QUALITY: this is the detailed creature." + extra + " Its looks are "
+                    + "finished: the parts you sent did not shape it, so sculpting it again with other parts or colours "
+                    + "fixes nothing and makes the child wait again. Go on with the wish.";
             case NOT_AVAILABLE -> "\n\nHIGH QUALITY is not available here, so this is the standard creature, made "
                     + "the fast way. If the child asked for a detailed one, tell them it is the standard kind.";
             case NOT_HANDLED -> "\n\nThe detailed maker could not make this one, so this is the standard creature, "

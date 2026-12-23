@@ -943,12 +943,14 @@ public final class SculptCreatureTool implements McpTool {
             return ToolResult.error("The wish was stopped while its detailed creature was being made, so nothing "
                     + "was built.");
         }
-        ToolResult made = callShaped(quality.args());
+        ToolResult made = callShaped(quality.args(),
+                quality.outcome() == com.moddingfromamod.species.DetailedSculpt.Outcome.MADE);
         return quality.note().isEmpty() || made.isError() ? made
                 : new ToolResult(made.text() + quality.note(), false, made.imageBase64(), made.imageMime());
     }
 
-    private ToolResult callShaped(JsonObject args) {
+    /** {@code detailed}: a {@code DetailedCreatures} maker made this shape, so its boxes are not judged. */
+    private ToolResult callShaped(JsonObject args, boolean detailed) {
         boolean edit = args != null && args.has("start_from") && args.get("start_from").isJsonPrimitive()
                 && !args.get("start_from").getAsString().isBlank();
         // AN EMPTY BOX ON AN EDIT MEANS "KEEP ITS BOX": Spark re-skins a base part as
@@ -983,7 +985,7 @@ public final class SculptCreatureTool implements McpTool {
         List<String> mirrored = args != null && args.has("parts") && args.get("parts").isJsonArray()
                 ? com.moddingfromamod.runtime.SculptSymmetry.apply(args.getAsJsonArray("parts"))
                 : List.of();
-        ToolResult r = callChecked(args);
+        ToolResult r = callChecked(args, detailed);
         String said = com.moddingfromamod.runtime.SculptThickness.note(thickened) + faced.note()
                 + com.moddingfromamod.runtime.SculptSymmetry.note(mirrored)
                 + com.moddingfromamod.runtime.SculptSides.movedNote(toFace)
@@ -992,7 +994,7 @@ public final class SculptCreatureTool implements McpTool {
                 : new ToolResult(r.text() + said, false, r.imageBase64(), r.imageMime());
     }
 
-    private ToolResult callChecked(JsonObject args) {
+    private ToolResult callChecked(JsonObject args, boolean detailed) {
         // ── COPY-ON-REFINE, BEFORE ANYTHING IS WRITTEN. Re-sculpting reuses the id,
         // and SpeciesRegistry.put keeps the owner's stamp while it REPLACES the body — so a child
         // re-sculpting his brother's Spikor, or the curated one, rewrote it for everyone. modify_mob
@@ -1004,7 +1006,7 @@ public final class SculptCreatureTool implements McpTool {
         String key = ModelRepository.sanitizeKey(rawId);
         Species existing = key.isEmpty() ? null : SpeciesRegistry.get(key);
         if (existing == null) {
-            return callResolved(args, "");
+            return callResolved(args, "", detailed);
         }
         String asker = com.moddingfromamod.agent.AgentContext.currentPlayerId();
         var decision = com.moddingfromamod.species.CreatureFork.decide(existing, asker);
@@ -1013,7 +1015,7 @@ public final class SculptCreatureTool implements McpTool {
                     + "bound to this wish there is nobody to make a copy for. Nothing was written.");
         }
         if (decision != com.moddingfromamod.marshal.ForkPolicy.Decision.FORK) {
-            ToolResult edited = callResolved(args, "");
+            ToolResult edited = callResolved(args, "", detailed);
             if (!edited.isError()) {
                 // a re-sculpt of a creature an earlier wish made is an EDIT of his creature.
                 com.moddingfromamod.agent.CreatureEdits.record(new com.moddingfromamod.agent
@@ -1069,7 +1071,7 @@ public final class SculptCreatureTool implements McpTool {
                 + (his == null ? "" : " The " + existing.name() + " standing nearest him is now "
                         + "his copy and changes in a moment; nothing new was spawned.")
                 + " Use '" + forkKey + "' for his next change.";
-        ToolResult out = callResolved(forked, note);
+        ToolResult out = callResolved(forked, note, detailed);
         if (his != null && !out.isError()) {
             LivingEntity moving = his;
             AgentBridge.onServer(() -> {
@@ -1294,7 +1296,7 @@ public final class SculptCreatureTool implements McpTool {
         return b.append('.').toString();
     }
 
-    private ToolResult callResolved(JsonObject args, String forkNote) {
+    private ToolResult callResolved(JsonObject args, String forkNote, boolean detailed) {
         String rawId = args.has("id") && args.get("id").isJsonPrimitive()
                 ? args.get("id").getAsString() : "";
         String key = ModelRepository.sanitizeKey(rawId);
@@ -1368,17 +1370,21 @@ public final class SculptCreatureTool implements McpTool {
         // once, so the agent fixes it before a child sees ears hanging beside the head. The same
         // creature sent again goes through with the warning, so a wish is never trapped.
         var connected = com.moddingfromamod.runtime.SculptConnectivity.check(assembled);
-        if (!connected.onePiece() && Pieces.firstTime(key, connected.fingerprint())) {
+        // Never a maker's: sending it back would make the whole detailed creature again.
+        if (!detailed && !connected.onePiece() && Pieces.firstTime(key, connected.fingerprint())) {
             return ToolResult.error(piecesRefusal(connected));
         }
         // a named character keeps its MAIN colour. Lever A turns it server-side (default);
         // lever B, the comparison arm, refuses the first such build once instead.
-        var keep = standInColour(key, connected.parts());
+        // A maker's own shape keeps the maker's colours: its boxes are not what the player sees.
+        var keep = detailed ? new Kept(connected.parts(), "", null) : standInColour(key, connected.parts());
         if (keep.refusal() != null) {
             return ToolResult.error(keep.refusal());
         }
         final List<CreatureSculpt.Part> parts = keep.parts();
-        forkNote = carriedNote(args) + snappedNote(connected) + looksApartNote(parts) + keep.note() + forkNote;
+        if (!detailed) {
+            forkNote = carriedNote(args) + snappedNote(connected) + looksApartNote(parts) + keep.note() + forkNote;
+        }
         // EVERY CREATURE LIVES A CHOSEN LIFE: none named is chosen for it, a flier never lives on the ground.
         // Before the species is built from args below, so the settled word is the one it keeps.
         String behavesNote = settleBehaviour(args, parts);
@@ -1461,7 +1467,7 @@ public final class SculptCreatureTool implements McpTool {
             // Arithmetic, not an opinion: the sourced palette and the built one use the same
             // buckets, so the comparison is a subtraction.
             String checked = "";
-            if (character.isPresent()) {
+            if (character.isPresent() && !detailed) {
                 var spec = com.moddingfromamod.reference.ReferenceResearcher
                         .lookUp(character.get());
                 if (!spec.isEmpty()) {
@@ -1538,7 +1544,11 @@ public final class SculptCreatureTool implements McpTool {
             //
             // A creation still grades against everything it built, because there the two are the
             // same list.
-            String critique = critiqueFor(args, partsBefore, parts, childWordsFor(), checked);
+            //
+            // A DETAILED CREATURE IS NOT GRADED AT ALL: its parts are the few boxes that move the maker's model, so
+            // every check here would judge something the player never sees, and tell the agent to make it again.
+            String critique = detailed ? com.moddingfromamod.wish.WishLessons.appendOnce("creature")
+                    : critiqueFor(args, partsBefore, parts, childWordsFor(), checked);
             return ToolResult.ok(critique + forkNote + (behavesNote.isEmpty() ? "" : "\n\n" + behavesNote)
                     + "\n\n" + AgentBridge.onServer(() -> {
                 var server = AgentBridge.serverOrNull();
@@ -1645,9 +1655,12 @@ public final class SculptCreatureTool implements McpTool {
                 } else if (spawn) {
                     sb.append(" (Nobody is in the world, so I didn't spawn one.)");
                 }
-                sb.append(" It has a spawn egg too. If it doesn't look right, call sculpt_creature "
-                        + "again with the same id and fixed parts — every one already in the world "
-                        + "updates.");
+                sb.append(" It has a spawn egg too.");
+                if (!detailed) {
+                    sb.append(" If it doesn't look right, call sculpt_creature "
+                            + "again with the same id and fixed parts — every one already in the world "
+                            + "updates.");
+                }
                 if (growth.capped()) {
                     // TOLD, not silently clamped. A size instruction that appears to have had no
                     // effect is usually answered with a bigger number.
