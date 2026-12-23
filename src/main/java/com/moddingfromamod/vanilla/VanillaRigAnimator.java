@@ -304,7 +304,11 @@ public final class VanillaRigAnimator {
      * Start driving a rig.
      *
      * @param mirrored the sculpt in the SAME space the groups are in — {@link RigPose#compose}
-     *                 composes against it, so handing it the raw sculpt animates a mirror image
+     *                 composes against it, so handing it the raw sculpt animates a mirror image.
+     *                 For a rig that hangs a few bones of a larger shape, the BONES slid by the
+     *                 shape's middle: {@link DisplayRig#rigSpace(List, List)}. The anatomy and gait
+     *                 are read from these (they name the bones that move); the carrier was chosen
+     *                 from the shape when the rig was spawned
      */
     public static void drive(DisplayRig rig, List<CreatureSculpt.Part> mirrored,
                              Map<String, BedrockAnimation> clips) {
