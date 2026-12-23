@@ -294,7 +294,7 @@ public final class TakeMeToTool implements McpTool {
     static List<String> biomeIds(net.minecraft.server.MinecraftServer server) {
         List<String> out = new ArrayList<>();
         server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).listElementIds()
-                .forEach(k -> out.add(k.location().toString()));
+                .forEach(k -> out.add(k.identifier().toString()));
         return out;
     }
 
