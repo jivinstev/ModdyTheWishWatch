@@ -2776,14 +2776,25 @@
      "upstream_branch": "main",
      "upstream_commit": "82a1d6153b7c7ecbf7a65daf2f81cc2835674df4"
     },
+    "finished": "2026-12-23T16:35:03Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:bump",
     "kind": "tool",
     "lock": false,
+    "note": "#143 merged (90d6c949b8fc): main moves arena/gradle.properties 0.1.12 -> 0.1.13; isle/gradle.properties 0.1.11 -> 0.1.12",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.8_bump.log",
+     "merge_sha": "90d6c949b8fc471a023f3e789e582b33571c1559",
+     "pr": 143,
+     "versions": {
+      "arena/gradle.properties": "0.1.13",
+      "isle/gradle.properties": "0.1.12"
+     }
+    },
+    "started": "2026-12-23T16:26:46Z",
+    "status": "ok",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -4785,5 +4796,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T16:26:43Z"
+ "updated_at": "2026-12-23T16:35:03Z"
 }
