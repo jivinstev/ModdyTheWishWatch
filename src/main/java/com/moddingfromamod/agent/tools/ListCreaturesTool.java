@@ -63,6 +63,14 @@ public final class ListCreaturesTool implements McpTool {
 
     @Override
     public ToolResult call(JsonObject args) {
+        return ToolResult.ok(lessonsFirst() + listing());
+    }
+
+    /**
+     * The listing itself, without the lessons: what {@code list_creatures} answers, and what {@code plan_wish} answers
+     * for a creature plan so the agent needs no separate call.
+     */
+    public static String listing() {
         var all = SpeciesRegistry.all();
         // The library's ready-made BODIES. A shipped species is read from the library on
         // demand and enters SpeciesRegistry only once somebody spawns it, so until then this list —
@@ -74,9 +82,9 @@ public final class ListCreaturesTool implements McpTool {
         }
         String bodies = libraryBodies(com.moddingfromamod.library.WishLibrary.keys("species"), designed);
         if (all.isEmpty()) {
-            return ToolResult.ok(lessonsFirst() + "No creatures have been designed in this world yet — this one is "
-                    + "new, so make it, then teach it with add_template so the next one is instant."
-                    + bodies);
+            return "No creatures have been designed in this world yet — this one is "
+                    + "new, so make it, then teach it (finish_building's `template`) so the next one is instant."
+                    + bodies;
         }
         // WHICH ONE IS HE TALKING ABOUT —.
         //
@@ -125,7 +133,7 @@ public final class ListCreaturesTool implements McpTool {
         sb.append("\nCall inspect_creature <id> before aiming anything at one — it gives the real "
                 + "position of its mouth, eyes and hands in blocks.");
         sb.append(bodies);
-        return ToolResult.ok(lessonsFirst() + sb.toString());
+        return sb.toString();
     }
 
     /**

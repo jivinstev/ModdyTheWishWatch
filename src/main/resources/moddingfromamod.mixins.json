@@ -18,6 +18,7 @@
     "ItemCombinerMenuAccessor",
     "ParticleNoiseMixin",
     "PlaySoundNoiseMixin",
+    "PlayerFirstPositionMixin",
     "ProjectileHitInvoker",
     "ProxyProjectileMixin",
     "RigMoveRotationMixin",

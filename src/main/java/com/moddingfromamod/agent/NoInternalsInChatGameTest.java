@@ -197,14 +197,17 @@ public class NoInternalsInChatGameTest {
         msg.addProperty("id", 2);
         msg.addProperty("method", "tools/call");
         msg.add("params", params);
-        var reply = protocol.handlePost(headers(session), msg.toString(), System.currentTimeMillis());
-        String body = reply.body();
-        int at = body.indexOf('{');     // an SSE reply carries the JSON after "data: "
-        JsonObject o = JsonParser.parseString(at < 0 ? "{}" : body.substring(at, body.lastIndexOf('}') + 1))
-                .getAsJsonObject();
-        if (!o.has("result")) {
-            throw new IllegalStateException(tool + " gave no result: " + body);
-        }
-        return o.getAsJsonObject("result");
+        // a worker reads a manual or a held rest that comes first, and calls again (ReadingWorker)
+        return com.moddingfromamod.testing.ReadingWorker.reads(() -> {
+            var reply = protocol.handlePost(headers(session), msg.toString(), System.currentTimeMillis());
+            String body = reply.body();
+            int at = body.indexOf('{');     // an SSE reply carries the JSON after "data: "
+            JsonObject o = JsonParser.parseString(at < 0 ? "{}" : body.substring(at, body.lastIndexOf('}') + 1))
+                    .getAsJsonObject();
+            if (!o.has("result")) {
+                throw new IllegalStateException(tool + " gave no result: " + body);
+            }
+            return o.getAsJsonObject("result");
+        });
     }
 }

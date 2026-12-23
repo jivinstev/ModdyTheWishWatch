@@ -158,18 +158,18 @@ public final class MagicianSetupGameTest {
         helper.assertTrue(MagicianSetup.fallbackPage(SupportedModels.Role.MAIN).tiles().stream()
                         .noneMatch(t -> t.id().equals(SupportedModels.OPUS + ":api")),
                 Component.literal("the pick itself was offered as its own fallback"));
-        MagicianSetup.pressFallback(host, SupportedModels.Role.MAIN, SupportedModels.SPARK_CONTRIBUTOR + ":api");
+        MagicianSetup.pressFallback(host, SupportedModels.Role.MAIN, SupportedModels.SPARK + ":api");
         MagicianSetup.pressFallback(host, SupportedModels.Role.MAIN, SupportedModels.WONDER + ":subscription");
-        helper.assertTrue("muse-spark-1.2-contributor:api,muse-wonder-1.0:subscription".equals(
+        helper.assertTrue("muse-spark-1.2:api,muse-wonder-1.0:subscription".equals(
                         ModdySettings.get(SettingsCatalog.MAIN_FALLBACK).orElse("")),
                 Component.literal("the fallback list: " + ModdySettings.get(SettingsCatalog.MAIN_FALLBACK)));
-        helper.assertTrue(MockPlayerNetwork.chat(host).stream().anyMatch(l -> l.contains("$0.10 in / $0.20 out")),
+        helper.assertTrue(MockPlayerNetwork.chat(host).stream().anyMatch(l -> l.contains("$1.25 in / $4.25 out")),
                 Component.literal("the paid fallback's price was not said: " + MockPlayerNetwork.chat(host)));
         helper.assertTrue(MagicianSetup.fallbackPage(SupportedModels.Role.MAIN).tiles().stream()
-                        .anyMatch(t -> t.label().startsWith("1. Muse Spark 1.2 Contributor") && t.selected()),
+                        .anyMatch(t -> t.label().startsWith("1. Muse Spark 1.2") && t.selected()),
                 Component.literal("the first fallback is not numbered 1"));
         MagicianSetup.pressFallback(host, SupportedModels.Role.MAIN, SupportedModels.WONDER + ":subscription");
-        helper.assertTrue("muse-spark-1.2-contributor:api".equals(ModdySettings.get(SettingsCatalog.MAIN_FALLBACK)
+        helper.assertTrue("muse-spark-1.2:api".equals(ModdySettings.get(SettingsCatalog.MAIN_FALLBACK)
                 .orElse("")), Component.literal("pressing a chosen fallback did not take it out"));
         helper.getLevel().getServer().getCommands().performPrefixedCommand(guest.createCommandSourceStack(),
                 "moddy setting magician.fallback none");

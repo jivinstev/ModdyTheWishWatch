@@ -1,3 +1,21 @@
 {
- "conflicts": []
+ "conflicts": [
+  {
+   "overlay": "src/main/java/com/moddingfromamod/mixin/PlayerFirstPositionMixin.java",
+   "reason": "the authors' change is not in 1.21.11's file (no merge brought it, or a merge kept 1.21.11's)",
+   "since": "921ba8ea8f71..a66f8a3ef6a1",
+   "from": "921ba8ea8f713f2d7a59678dbabbd49e422f8934",
+   "to": "a66f8a3ef6a1cd4ad36aec5457a2d9908191e241",
+   "diff": "diff --git a/src/main/java/com/moddingfromamod/mixin/PlayerFirstPositionMixin.java b/src/main/java/com/moddingfromamod/mixin/PlayerFirstPositionMixin.java\nnew file mode 100644\nindex 00000000..4f461ac9\n--- /dev/null\n+++ b/src/main/java/com/moddingfromamod/mixin/PlayerFirstPositionMixin.java\n@@ -0,0 +1,32 @@\n+package com.moddingfromamod.mixin;\n+\n+import com.moddingfromamod.world.WorldModuleHost;\n+\n+import net.minecraft.network.Connection;\n+import net.minecraft.server.level.ServerPlayer;\n+import net.minecraft.server.network.CommonListenerCookie;\n+import net.minecraft.server.players.PlayerList;\n+\n+import org.spongepowered.asm.mixin.Mixin;\n+import org.spongepowered.asm.mixin.injection.At;\n+import org.spongepowered.asm.mixin.injection.Inject;\n+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;\n+\n+/**\n+ * <b>A world module places a joining player before his client is told where he is</b>\n+ * ({@link com.moddingfromamod.world.WorldModule#beforeFirstPosition}). {@code placeNewPlayer} reads his saved data\n+ * (or puts a new player at the spawn), then waits for the chunk he stands in and sends the login packet with that\n+ * position. Moved later (in {@code PlayerLoggedInEvent}) his client loads the spawn, then the new place: two\n+ * \"Loading terrain\" waits. This runs just before the chunk wait, the last point before anything is sent.\n+ */\n+@Mixin(PlayerList.class)\n+public abstract class PlayerFirstPositionMixin {\n+\n+    @Inject(method = \"placeNewPlayer\",\n+            at = @At(value = \"INVOKE\",\n+                    target = \"Lnet/minecraft/server/level/ServerLevel;waitForChunkAndEntities(Lnet/minecraft/world/level/ChunkPos;I)V\"))\n+    private void moddingfromamod$beforeFirstPosition(Connection connection, ServerPlayer player,\n+                                                     CommonListenerCookie cookie, CallbackInfo ci) {\n+        WorldModuleHost.beforeFirstPosition(player);\n+    }\n+}\n",
+   "id": "aa1853eb5d77",
+   "class": "authors-fix",
+   "escalate": false,
+   "default": "take the authors' change through the rows, our change re-applied around it",
+   "choice": "patch",
+   "reasoning": "their fix, adapted through the rows (the authors' design intent)",
+   "source": "authors",
+   "inherited_from": "1.21.11",
+   "digest": "7ec4fd2cb07d61a5763e3d11f7cf3687f6aef352d288d78e298359b6f2f01866"
+  }
+ ]
 }

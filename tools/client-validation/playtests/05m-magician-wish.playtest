@@ -4,6 +4,8 @@
 @intent A typed wish goes to the Magician on a Muse API key, which makes a new creature that appears in the world
 
 @step a clear stage
+# The step's end frame is the playtest's first: wait until the world is in (no "Loading terrain" screen)
+@expect screen none within 60s
 gamemode creative
 time set noon
 weather clear
@@ -11,6 +13,8 @@ gamerule doDaylightCycle false
 gamerule doMobSpawning false
 execute if entity @e[type=!minecraft:player] run kill @e[type=!minecraft:player]
 tp @s ~ ~ ~ 0 10
+# a frame drawn after the stage is set (a @shot or step-end frame is the last frame the game drew)
+@wait 1s
 
 @step wish for something new, on the watch
 # the world must have finished loading first: on a busy Windows runner the level screen was still up when the
@@ -26,16 +30,24 @@ tp @s ~ ~ ~ 0 10
 @click button "Make my wish"
 # While it works, the action bar shows what it is doing and a running timer: "🏗 🔧 Reshaping it… (30s)".
 @expect actionbar /\([0-9]+s\)/ within 90s
+@wait 1s
 @shot the-magician-at-work
 
 @step the wish comes true
 # The wish model plans, builds and checks it: a few minutes is normal.
 @expect chat /is ready|came true|all done/ within 600s
-@wait 3s
-@shot the-wish-made
-
-@step the creature is in the world
+# The shot is of the creature: wait for it, stand a few blocks from it and look at it (the Magician may put it
+# farther off than the camera can show it).
 @repeat 15 until execute if entity @e[tag=wishmob]
 @wait 1s
 @end-repeat
+execute at @e[tag=wishmob,sort=nearest,limit=1] run tp @s ~ ~ ~5
+@aim entity @e[tag=wishmob,sort=nearest,limit=1]
+# the aim puts it mid-screen, where the chat box is: hide the HUD (F1) for this shot
+@key key.keyboard.f1
+@wait 1s
+@shot the-wish-made
+@key key.keyboard.f1
+
+@step the creature is in the world
 @assert execute if entity @e[tag=wishmob]

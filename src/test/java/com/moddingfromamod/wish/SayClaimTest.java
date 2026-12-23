@@ -137,7 +137,12 @@ class SayClaimTest {
         assertEquals(List.of(), families("Walk with it and monsters bump out of its path, but when it "
                 + "stands still they stay put", nothing));
         // ...while "it stays put" is still his claim.
-        assertEquals(List.of("stay"), families("When you leave, it stays put.", nothing));
+        assertEquals(List.of("stay"), families("When you leave, it stays put.", nothing));        // A rule that happens to HIM goes where he goes: "follows you" is true of it...
+        assertEquals(List.of(), families("Growing magic follows you now!",
+                ev("set_rule", "{\"name\":\"super_crops\",\"when\":\"every\",\"who\":\"player\",\"grow\":8}")));
+        // ...but not of a rule on the cows.
+        assertEquals(List.of("follow"), families("Growing magic follows you now!",
+                ev("set_rule", "{\"name\":\"cow_crops\",\"when\":\"every\",\"who\":\"cow\",\"grow\":8}")));
     }
 
     @Test

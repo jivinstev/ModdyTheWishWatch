@@ -86,6 +86,7 @@ public final class DefineSpeciesTool implements McpTool {
                         + "— never at its anchor, which is its foundations. A boss on \"castle:throne\", "
                         + "a herd at \"castle:around\" spreads round it."));
         // as on sculpt_creature, required, and never refused: one left out is chosen (MagicianBehaviour).
+        com.moddingfromamod.agent.PlanStep.addTo(s);
         return Schemas.required(s, "id", com.moddingfromamod.species.BehavesLike.ARG);
     }
 
