@@ -61,8 +61,8 @@ class WishIntentTest {
         String watch = Files.readString(root.resolve("wish/WatchMenu.java"));
         String box = Files.readString(root.resolve("wish/WishCompose.java"));
         String submit = Files.readString(root.resolve("wish/WishService.java"));
-        assertTrue(watch.contains("AgentSession.intent(player.getUUID(), \"watch\")"), "the panel opening");
-        assertTrue(box.contains("AgentSession.intent(player.getUUID(), \"wishbox\")"), "the wish box opening");
+        assertTrue(watch.contains("AgentSession.intent(player, \"watch\")"), "the panel opening");
+        assertTrue(box.contains("AgentSession.intent(player, \"wishbox\")"), "the wish box opening");
         assertTrue(submit.contains("WishIntent.global()") && submit.contains("ActionLog.intent("),
                 "the wish records its run-up");
     }

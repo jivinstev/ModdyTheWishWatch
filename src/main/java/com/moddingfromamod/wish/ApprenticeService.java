@@ -210,7 +210,9 @@ public final class ApprenticeService {
 
     /** Would words sent to the Magician reach him, or come back to the Apprentice (Magician mode off)? */
     static boolean magicianAnswers(ServerPlayer p) {
-        return MagicianDoor.offered(p);
+        // while no model can grant (quota spent, the day's cap), the Apprentice answers everything itself: handing the
+        // words to the Magician would only bring them back here (WishService's no-wish-model branch).
+        return MagicianDoor.offered(p) && !WishService.outOfWishModel();
     }
 
     // ── the wish ─────────────────────────────────────────────────────────────────────────────────

@@ -414,12 +414,50 @@ class Merge(unittest.TestCase):
     def test_the_merge_finds_each_jobs_result_however_deep_its_artifact_put_it(self):
         d = tempfile.mkdtemp()
         try:
-            g.write_json(os.path.join(d, "gate-job-0", "gate-job", "job.json"), job("job-0", [(IDS[0], "passed")]))
-            self.assertEqual(g.find_file(os.path.join(d, "gate-job-0"), "job.json"),
-                             os.path.join(d, "gate-job-0", "gate-job", "job.json"))
-            self.assertIsNone(g.find_file(os.path.join(d, "gate-job-0"), "other.json"))
+            deep = os.path.join(d, "gate-job-0", "gate-job", "job.json")
+            g.write_json(deep, job("job-0", [(IDS[0], "passed")]))
+            g.write_json(os.path.join(d, "gate-job-1", "job.json"), job("job-1", [(IDS[2], "passed")]))
+            self.assertEqual(g.job_files([d]), sorted([deep, os.path.join(d, "gate-job-1", "job.json")]))
+            self.assertEqual(g.job_files([deep]), [deep], "a job.json named directly is taken as it is")
+            self.assertEqual(g.job_files([os.path.join(d, "nothing-here")]), [])
         finally:
             shutil.rmtree(d)
+
+    def test_a_lone_artifact_unpacked_straight_into_the_download_folder_is_found(self):
+        # download-artifact unpacks a pattern's only match into the path itself, not into a folder of its name
+        # (covmap-red, 2026-12-18: the one-job night that said "no analysis")
+        d = tempfile.mkdtemp()
+        try:
+            g.write_json(os.path.join(d, "job.json"), job("job-0", [(IDS[0], "passed")]))
+            self.assertEqual(g.job_files([d]), [os.path.join(d, "job.json")])
+        finally:
+            shutil.rmtree(d)
+
+    def test_the_merge_of_the_whole_download_folder_sees_every_job(self):
+        d = tempfile.mkdtemp()
+        try:
+            jobs = os.path.join(d, "jobs")
+            g.write_json(os.path.join(jobs, "gate-job-0", "job.json"),
+                         job("job-0", [(IDS[0], "passed"), (IDS[1], "passed")]))
+            g.write_json(os.path.join(jobs, "gate-job-1", "job.json"), job("job-1", [(IDS[2], "passed")]))
+            g.write_json(os.path.join(d, "plan.json"), PLAN)
+            a = types.SimpleNamespace(plan=os.path.join(d, "plan.json"), register="", kind="nightly", run_url="",
+                                      out=os.path.join(d, "rec.json"), report=None, jobs=[jobs])
+            nightly.merge_cmd(a)
+            rec = g.read_json(os.path.join(d, "rec.json"))
+            self.assertNotIn("job 1", " ".join(rec["problems"]), rec["problems"])
+            self.assertEqual(rec["verdict"], "green", rec["problems"])
+        finally:
+            shutil.rmtree(d)
+
+    def test_each_workflow_merges_the_download_folder_not_a_glob_of_artifact_names(self):
+        wf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows")
+        for name, prefix in (("covmap.yml", "covmap-job-"), ("nightly.yml", "gate-job-")):
+            with open(os.path.join(wf, name), encoding="utf-8") as f:
+                text = f.read()
+            self.assertIn("pattern: %s*" % prefix, text, name)
+            self.assertNotIn("jobs/%s*" % prefix, text,
+                             "%s globs the artifact folders, which a lone artifact does not have" % name)
 
     def test_the_report_names_what_failed(self):
         r = nightly.merge(PLAN, self.jobs([(IDS[0], "failed"), (IDS[1], "passed")]), {}, "nightly")

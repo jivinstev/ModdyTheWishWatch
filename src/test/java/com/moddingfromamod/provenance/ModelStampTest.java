@@ -113,4 +113,16 @@ class ModelStampTest {
         assertEquals(List.of(OPUS), stamped.grants(), "a refinement keeps the grants");
         assertEquals(stamped, WishProvenance.fromJson(stamped.toJson()));
     }
+
+    @Test
+    void aLocalMakeIsStampedLocalNeverTheConfiguredModel() {
+        // #3162: a Builder or Apprentice make calls no model, so its record must not name one.
+        assertEquals(ModelStamp.LOCAL, ModelStamp.model(true, java.util.Optional.of("muse:muse-wonder-1.0"), () -> "opus"));
+        assertEquals("", ModelStamp.effort(true, () -> "low"));
+        assertEquals("muse:muse-wonder-1.0", ModelStamp.model(false, java.util.Optional.of("muse:muse-wonder-1.0"), () -> "opus"),
+                "a granted wish names what actually served");
+        assertEquals("opus", ModelStamp.model(false, java.util.Optional.of(" "), () -> "opus"));
+        assertEquals("opus", ModelStamp.model(false, java.util.Optional.empty(), () -> "opus"));
+        assertEquals("low", ModelStamp.effort(false, () -> "low"));
+    }
 }

@@ -298,7 +298,8 @@ public final class WishService {
         // Apprentice: a local, deterministic matcher that offers Builder makes, and never the agent. A Magician's go
         // there when his watch's toggle says so, or when he asked for it by name. BELOW the lexicon (a CLEARLY is
         // answered as one) and ABOVE the graders and the book (the world's charge is asked first, below): the page spends
-        // nothing, and nothing of a Crafter's words is kept. His words are not in this record either.
+        // nothing, and nothing of a Crafter's words leaves the machine (no model, no network). His words ARE logged, like a
+        // Magician's, so the Apprentice can be tuned from real play.
         // ── THE WORLD'S CHARGE IS ASKED FIRST (#13): before the re-wish reader or the Apprentice opens a page, so a world
         // that refuses this wish refuses it before anything opens. Told truthfully what will answer, which is decided
         // here with nothing done: a named recipe is a REPLAY; typed words the Apprentice's route or the re-wish reader
@@ -313,7 +314,14 @@ public final class WishService {
                 && Rewish.wouldRead(player, text, source, hint);
         TypedMatch typed = named.isEmpty() && route != WishRoute.Route.APPRENTICE && !readerTakes
                 ? typedMatch(player, text, source) : null;
-        WishAsk ask = askFor(player, source, text, named, namedTemplateId, route, readerTakes, typed);
+        // ── NO WISH MODEL (quota spent, every model in the chain out, the day's cap): THE APPRENTICE ANSWERS INSTEAD
+        // (owner, 2026-12-13). Decided HERE, with the route and ABOVE the graders, the rate limiter and the book, exactly
+        // like the Apprentice's own route: the Apprentice is local and needs no safety grader, so a grader that is down too
+        // cannot turn this into a refusal, and no model is called for words no model will read. A recipe his words match
+        // is still served as one (no model either), and a question keeps the tired line below.
+        boolean noModel = !readerTakes && apprenticeInstead(named, route, typed);
+        WishRoute.Route answering = noModel ? WishRoute.Route.APPRENTICE : route;
+        WishAsk ask = askFor(player, source, text, named, namedTemplateId, answering, readerTakes, typed);
         WorldSays world = askWorld(player, ask, text, source, named.isPresent() ? named : typed == null ? Optional.empty() : typed.matched());
         if (world.refused()) {
             return Outcome.NOT_HERE;
@@ -326,7 +334,7 @@ public final class WishService {
         // of one, undo / stop — is answered here, at once, by the paths that already exist; anything else goes on as
         // typed. After the lexicon (L0) and the world's charge, before the route (each path it takes is charged as it is).
         if (named.isEmpty() && Rewish.tryAnswer(player, text, source, hint)) {
-            com.moddingfromamod.agent.ActionLog.wish(CrafterService.isCrafter(player) ? "" : text, "REWISH", source.name(), "",
+            com.moddingfromamod.agent.ActionLog.wish(text, "REWISH", source.name(), "",
                     player.getStringUUID());
             return Outcome.APPRENTICE;
         }
@@ -334,7 +342,9 @@ public final class WishService {
             // the reader found no instant way after all, and his words go on as typed: the charge is asked again about
             // what answers them now.
             typed = typedMatch(player, text, source);
-            ask = askFor(player, source, text, named, namedTemplateId, route, false, typed);
+            noModel = apprenticeInstead(named, route, typed);
+            answering = noModel ? WishRoute.Route.APPRENTICE : route;
+            ask = askFor(player, source, text, named, namedTemplateId, answering, false, typed);
             world = askWorld(player, ask, text, source, named.isPresent() ? named : typed.matched());
             if (world.refused()) {
                 return Outcome.NOT_HERE;
@@ -343,10 +353,15 @@ public final class WishService {
                 return Outcome.BANK_EMPTY;
             }
         }
-        if (route == WishRoute.Route.APPRENTICE) {
-            boolean crafter = CrafterService.isCrafter(player);
+        if (answering == WishRoute.Route.APPRENTICE) {
+            if (noModel) {
+                WishFeedback.apprenticeInstead(player);
+                LOGGER.info("typed wish handed to the Apprentice: no wish model ({})",
+                        tiredNow(System.currentTimeMillis()).map(t -> t.cause().wire()).orElse("?"));
+                com.moddingfromamod.health.WishSweeper.announceTiredness(System.currentTimeMillis()); // the operator hears it
+            }
             ApprenticeService.offer(player, text, source);
-            com.moddingfromamod.agent.ActionLog.wish(crafter ? "" : text, "APPRENTICE", source.name(), "",
+            com.moddingfromamod.agent.ActionLog.wish(text, "APPRENTICE", source.name(), "",
                     player.getStringUUID());
             return Outcome.APPRENTICE;
         }
@@ -488,6 +503,24 @@ public final class WishService {
         // than being told "Moddy's on it" and then — two minutes later, or forty
         // seconds later at the dequeue — "Moddy fell asleep". The lexicon has ALREADY graded this
         // wish above (a CLEARLY never gets this far), so L0 grades every input throughout.
+        // ── NO WISH MODEL (quota spent, or the day's cap): THE APPRENTICE ANSWERS INSTEAD (owner, 2026-12-13).
+        // Only a cause that means "no model can grant right now" (Cause.apprenticeServes); a grader that cannot be
+        // reached or an agent that does not answer still refuses below. A question is not a make: it keeps the
+        // tired line. The Apprentice never hands these words back to the Magician while this lasts
+        // (ApprenticeService.magicianAnswers asks outOfWishModel), so this cannot loop.
+        if (tired.isPresent() && tired.get().cause().apprenticeServes() && !question) {
+            WishBook.get(player.level().getServer()).complete(wish.id(), WishStatus.REJECTED,
+                    "Moddy had no wish model (" + tired.get().cause().wire() + ") — the Apprentice answered instead. "
+                            + tired.get().detail());
+            WishFeedback.apprenticeInstead(player);
+            LOGGER.info("wish {} handed to the Apprentice — no wish model ({})", wish.shortId(),
+                    tired.get().cause().wire());
+            com.moddingfromamod.agent.ActionLog.wish(text, "APPRENTICE", source.name(), wish.shortId(),
+                    player.getStringUUID());
+            com.moddingfromamod.health.WishSweeper.announceTiredness(now);   // the operator still hears it
+            ApprenticeService.offer(player, text, source);
+            return Outcome.APPRENTICE;
+        }
         if (tired.isPresent()) {
             WishBook.get(serverOf(player)).complete(wish.id(), WishStatus.REJECTED,
                     "Moddy was tired (" + tired.get().cause().wire() + ") — this new wish was "
@@ -607,6 +640,16 @@ public final class WishService {
     }
 
     /** What typed words come to before anything answers them: a question, a pointer at his things, a cached recipe. */
+    /**
+     * Would these typed words have gone to the Magician while no model can grant ({@link #outOfWishModel})? Then the
+     * Apprentice answers them. Not a named recipe or a recipe his words match (both are served with no model), not a
+     * question (the tired line answers it), and not words already on the Apprentice's route.
+     */
+    private static boolean apprenticeInstead(Optional<WishTemplates.Match> named, WishRoute.Route route, TypedMatch typed) {
+        return named.isEmpty() && route != WishRoute.Route.APPRENTICE && typed != null
+                && typed.matched().isEmpty() && !typed.question() && outOfWishModel();
+    }
+
     private record TypedMatch(boolean question, boolean contextual, Optional<WishTemplates.Match> matched) {
     }
 
@@ -691,7 +734,7 @@ public final class WishService {
         }
         MakeGate.say(player, v);
         LOGGER.info("not making '{}' here: the world says {}", ask.recipe(), v.state());
-        com.moddingfromamod.agent.ActionLog.wish(CrafterService.isCrafter(player) ? "" : text, "NOT_HERE",
+        com.moddingfromamod.agent.ActionLog.wish(text, "NOT_HERE",
                 source.name(), "", player.getStringUUID());
         return new WorldSays(true, null, List.of());
     }
@@ -703,7 +746,7 @@ public final class WishService {
             return false;
         }
         ChargeGate.say(player, r);
-        com.moddingfromamod.agent.ActionLog.wish(CrafterService.isCrafter(player) ? "" : text, "BANK_EMPTY",
+        com.moddingfromamod.agent.ActionLog.wish(text, "BANK_EMPTY",
                 source.name(), "", player.getStringUUID());
         return true;
     }
@@ -863,6 +906,15 @@ public final class WishService {
      *: it is an undo + refund done here, with no agent,
      * so a tired Moddy still takes the thing away and gives the wish back.
      */
+    /**
+     * True while no model can grant a wish (Moddy is tired for a cause the Apprentice serves: quota spent, or the
+     * day's cap). The Apprentice asks it before handing words to the Magician, so a hand-off cannot come straight
+     * back to it.
+     */
+    public static boolean outOfWishModel() {
+        return tiredNow(System.currentTimeMillis()).map(t -> t.cause().apprenticeServes()).orElse(false);
+    }
+
     public static Optional<com.moddingfromamod.health.ModdyTired.Tired> tiredNow(long now) {
         return com.moddingfromamod.health.ModdyTired.armed()
                 ? com.moddingfromamod.health.ModdyTired.global().current(now,
