@@ -297,7 +297,9 @@ change.
 - **Writing a test? Read part 1 of [`docs/TESTING.md`](docs/TESTING.md) first** (one screen). Fixing a flaky one?
   Its part 2 is the one-pass playbook. Most flakes here were a test looking at more than it made: other tests'
   leftovers, a global count, a wish another test left running. A flake fix comes with a test that is red without it;
-  a longer timeout or an own batch is a last resort that the pull request has to justify.
+  a longer timeout or an own batch is a last resort that the pull request has to justify. A GameTest class you add or edit
+  runs three times in your pull request and must pass all three. A new shared store that tests write to gets its line in
+  `testing/CleanSlate`, which puts the shared world back between batches.
 - **Wait on the log, not the process.** `runGameTestServer` exits 0 even when it never ran the tests. Wait for the
   line `[0-9]+ required tests (passed|failed)` and do not anchor on `All` (only the passing line has it). A
   `pgrep -f pattern` wait loop matches its own shell and never ends.

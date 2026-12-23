@@ -97,6 +97,11 @@ public final class GateBTimings implements TestReporter {
         }
     }
 
+    /** Before a test's body starts: with no other running, the world goes back to its baseline ({@link CleanSlate}). */
+    public static void cleanSlate(net.minecraft.server.MinecraftServer server) {
+        CleanSlate.beforeTest(server, BATCHES.idle(), BATCHES.current());
+    }
+
     /** Milliseconds a test ran: the framework's own number when it has one, else from its body's start. */
     static long runMillis(long frameworkMs, Long startedAt, long now) {
         if (frameworkMs > 0) {

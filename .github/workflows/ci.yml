@@ -276,7 +276,7 @@ jobs:
         run: |
           # the game runs with python and python3 replaced by stubs that fail: a player's game never starts Python
           python3 tools/gate/gate.py run --shard "$(cat shard.txt)" --classes-file classes.txt --no-python \
-            --kind pr --label "pr-${PR:-none}" --timeout 80 --out gate-job
+            --born-clean selection.json --kind pr --label "pr-${PR:-none}" --timeout 80 --out gate-job
       - name: Keep the result (the nightly records it, docs/GATE_B.md "Run history")
         if: always()
         uses: actions/upload-artifact@v5

@@ -436,7 +436,7 @@ public final class PlanWishTool implements McpTool {
         if (kind != null && com.moddingfromamod.wish.WishAim.Kind.parse(kind)
                 == com.moddingfromamod.wish.WishAim.Kind.CREATURE) {
             sb.append("\n\nHIS CREATURES (list_creatures' answer; no need to call it):\n")
-              .append(ListCreaturesTool.listing());
+              .append(ListCreaturesTool.listing(CREATURES_BYTES));
         }
         return sb.toString();
     }
@@ -465,6 +465,9 @@ public final class PlanWishTool implements McpTool {
      * it only to about 39 KB. The Claude CLI's default (MAX_MCP_OUTPUT_TOKENS, 25K tokens) is about three times this.
      */
     public static final int REPLY_BYTES = 32_000;
+
+    /** The most of {@link #REPLY_BYTES} the world's creatures may take, however many there are: about 45 of them. */
+    static final int CREATURES_BYTES = 12_000;
 
     /** Said where the lessons are cut, so the agent knows the rest exists and that everything above is whole. */
     static final String LESSONS_CUT = "\n\n[The rest of these lessons was left out so this reply fits what your "

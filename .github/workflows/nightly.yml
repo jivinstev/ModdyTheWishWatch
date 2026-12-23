@@ -207,6 +207,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/gate/gate.py issue --record run-record.json --report report.md --label nightly-red
+      - name: Keep the list of flaking tests (docs/GATE_B.md, "The list of flaking tests")
+        if: env.DRY != 'true' && env.KIND == 'nightly'
+        continue-on-error: true   # a list, never the verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/gate/gate.py flakes --data gate-data --repo "${{ github.repository }}"
       - name: The verdict
         run: |
           python3 -c 'import json; r=json.load(open("run-record.json", encoding="utf-8")); print(r["verdict"].upper(), r["counts"])'

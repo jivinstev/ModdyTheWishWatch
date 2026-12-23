@@ -71,6 +71,39 @@ public final class ListCreaturesTool implements McpTool {
      * for a creature plan so the agent needs no separate call.
      */
     public static String listing() {
+        return listing(Integer.MAX_VALUE);
+    }
+
+    /** One creature's lines in the listing, and how soon it must be there when they do not all fit (0 first). */
+    record Row(String text, int rank, long at) {
+    }
+
+    /**
+     * The rows that fit {@code maxBytes}, in the order they came: the creature this wish is about first, then the one he
+     * touched last, then his own, then the rest, newest first within each. Pure.
+     */
+    static java.util.List<Row> fitting(java.util.List<Row> rows, int maxBytes) {
+        java.util.List<Row> byNeed = new java.util.ArrayList<>(rows);
+        byNeed.sort(java.util.Comparator.comparingInt(Row::rank)
+                .thenComparing(java.util.Comparator.comparingLong(Row::at).reversed()));
+        java.util.Set<Row> in = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        long used = 0;
+        for (Row r : byNeed) {
+            used += r.text().getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+            if (used > maxBytes) {
+                break;
+            }
+            in.add(r);
+        }
+        return rows.stream().filter(in::contains).toList();
+    }
+
+    /**
+     * {@link #listing()} with at most {@code maxBytes} of creatures, and a line saying how many were left out. For
+     * {@code plan_wish}: a world with a couple of hundred creatures made its reply 60 KB, past what the agent is shown,
+     * so everything after the list was lost.
+     */
+    public static String listing(int maxBytes) {
         var all = SpeciesRegistry.all();
         // The library's ready-made BODIES. A shipped species is read from the library on
         // demand and enters SpeciesRegistry only once somebody spawns it, so until then this list —
@@ -100,7 +133,11 @@ public final class ListCreaturesTool implements McpTool {
                 : run.aboutArtifact();
         String last = run == null ? null : com.moddingfromamod.wish.WishTopic.lastOf(run.playerId());
         StringBuilder sb = new StringBuilder("Creatures already designed in this world:\n");
+        String him = run == null || run.playerId() == null ? "" : run.playerId().toString();
+        java.util.List<Row> rows = new java.util.ArrayList<>();
+        StringBuilder head = sb;
         for (Species s : all) {
+            sb = new StringBuilder();
             sb.append("- ").append(s.id()).append(" — \"").append(s.name()).append("\": ")
               .append("scale ").append(String.format("%.2f", s.scale()))
               .append(", ").append(String.format("%.0f", s.health())).append(" health");
@@ -120,6 +157,18 @@ public final class ListCreaturesTool implements McpTool {
             sb.append("\n    spawn it again with: wishmob spawn ").append(s.id())
               .append("   |   select it with: ")
               .append(com.moddingfromamod.entity.WishMobTags.selector(s.id())).append('\n');
+            int rank = s.id().equalsIgnoreCase(current) ? 0 : s.id().equalsIgnoreCase(last) ? 1
+                    : !him.isEmpty() && him.equals(s.ownerId()) ? 2 : 3;
+            rows.add(new Row(sb.toString(), rank, SpeciesRegistry.timesOf(s.id()).recency()));
+        }
+        sb = head;
+        java.util.List<Row> shown = fitting(rows, maxBytes);
+        for (Row r : shown) {
+            sb.append(r.text());
+        }
+        if (shown.size() < rows.size()) {
+            sb.append("(and ").append(rows.size() - shown.size())
+              .append(" more creatures of this world, left out so this fits: list_creatures names them)\n");
         }
         // DISCOVERABILITY, not a rule. The repo's most-repeated failure is a capability that was
         // built, wired and never used; the listing is where the agent already looks, so this is

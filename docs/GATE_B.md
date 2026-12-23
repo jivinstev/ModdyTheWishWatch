@@ -19,6 +19,12 @@ tests are `python3 tools/gate/test_gate.py`, which Gate A's CI job runs.
 - **A failed test is retried once, by itself.** `-Pgametests=Class.method` boots a server with that one test
   (`testing/GameTestClassFilter`). If it passes alone, the test is `flaky` in the record and the job stays green; if it
   fails again, it is `failed`. Past eight failures (a broken build, not eight flakes) the retries share one server.
+- **A new test is born clean.** On a pull request, the GameTest classes the change itself wrote or edited (`own` in
+  `gate.py select`'s output) run on two more servers, and a test in one of them that failed once and passed once turns
+  the job red (`gate.py run --born-clean selection.json`): `FLAKY IN THIS CHANGE`, with its message. Its author is still
+  looking at it; a month later nobody is. It never charges anybody for an old flake: a flaky test in a class the change
+  did not touch stays green, and so does one on the flake register. A change that edits more than eight classes is a
+  sweep and is not run again. A flake found this way is still the change's own on the next push.
 - **A test that skips is counted and reported, never a pass.** Nothing in the tier can skip today; the record keeps
   the column so a future skip is a red `skipped`, not a quiet green.
 - The vanilla server adds its own `minecraft:always_pass` to every run; it is not ours and is not counted.
@@ -138,6 +144,12 @@ The report answers three questions without re-running anything:
 
 **A renamed test keeps its history:** add `"OldClass.oldMethod": "NewClass.newMethod"` (or a whole class,
 `"OldGameTest": "NewGameTest"`) to `corpus/gate-renames.json` in the pull request that renames it.
+
+## The list of flaking tests
+
+A flake is green in the pull request it happens in, so each night the nightly writes every test that flaked in the last
+seven days, worst first, into one open issue labelled `flaky-tests` (`gate.py flakes`). It is the work list for a round of
+fixes. A fixed test leaves it within the week, and the issue closes by itself when the list is empty.
 
 ## The flake register
 

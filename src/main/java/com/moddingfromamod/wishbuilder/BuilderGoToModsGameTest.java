@@ -133,8 +133,10 @@ public final class BuilderGoToModsGameTest {
                     if (!level.getFluidState(feet).isEmpty()) {
                         wrong.add("he landed in lava at " + feet.toShortString());
                     }
-                    if (asked[0] == null || Math.abs(feet.getX() - (asked[0].getX() + 40)) > 2
-                            || Math.abs(feet.getZ() - asked[0].getZ()) > 2) {
+                    // the landing looks up to 16 blocks out for ground to stand on (TakeMeToTool.netherGround), and the Nether
+                    // under a random plot is real: 2 blocks was only right when the first column happened to be good
+                    if (asked[0] == null || Math.abs(feet.getX() - (asked[0].getX() + 40)) > 17
+                            || Math.abs(feet.getZ() - asked[0].getZ()) > 17) {
                         wrong.add("he is not where the fortress was found: " + feet.toShortString() + ", found at "
                                 + (asked[0] == null ? null : asked[0].offset(40, 0, 0).toShortString()));
                     }
