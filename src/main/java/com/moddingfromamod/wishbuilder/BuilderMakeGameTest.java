@@ -147,7 +147,16 @@ public final class BuilderMakeGameTest {
                         buildings.add(res.madeId());
                     }
                     if (res.outcome() == BuilderMake.Outcome.MADE || res.outcome() == BuilderMake.Outcome.PARTIAL) {
-                        landed.put(spec.kind().id() + " " + json.hashCode(), landedCheck(helper, child, spec, res.madeId()));
+                        // SEEN once is landed: every make goes to the same spot, so the building comes down on the cows and
+                        // they suffocate. A busy machine looked after that and said they were never made.
+                        var look = landedCheck(helper, child, spec, res.madeId());
+                        boolean mob = spec.kind() == BuilderSpec.Kind.CREATURE || spec.kind() == BuilderSpec.Kind.RIDE;
+                        java.util.concurrent.atomic.AtomicBoolean seen = new java.util.concurrent.atomic.AtomicBoolean();
+                        landed.put(spec.kind().id() + " " + json.hashCode(), () -> {
+                            String why = seen.get() ? null : look.get();
+                            seen.set(mob && why == null);
+                            return why;
+                        });
                         landed.put(spec.kind().id() + " held " + json.hashCode(), heldIconCheck(child, spec, res.madeId()));
                         // LOCKED like a wish, and it went THERE — never wherever a tool defaults to.
                         BlockPos aimed = BuilderMake.aimedAt(res.wishId());
@@ -166,7 +175,12 @@ public final class BuilderMakeGameTest {
             });
             chain.set(next);
         }
-        CompletableFuture<?> all = chain.get();
+        // The CONTROL: the cows are gone before the last look, as they are when the building lands on them. What he got
+        // was read while he had it, so this must not matter.
+        CompletableFuture<?> all = chain.get().thenRunAsync(() -> helper.getLevel()
+                .getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class, round, c -> !cowsBefore.contains(c.getUUID())
+                        && c.hasCustomName() && c.getCustomName().getString().equals("Daisy"))
+                .forEach(net.minecraft.world.entity.Entity::discard), server);
         com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
             //, LOCAL ONLY: not one model or web call was asked during any make (marshal/LocalOnly refuses and
             // counts each). Before, every creature make asked Muse Ember who the creature was and could start a web

@@ -148,11 +148,7 @@ public final class BuilderFightsGameTest {
      * it stood, and it never hit (the "2.6 blocks off ... never hit" red of {@code RewishFightsGameTest}).
      */
     static double foeX(double x, double minX, double maxX) {
-        double east = Math.floor(x) + 3.95;
-        if (east + FOE_HALF_WIDTH <= maxX) {
-            return east;
-        }
-        return Math.floor(x) - 2.95;
+        return com.moddingfromamod.testing.PlotFit.beside(x, 3.45, FOE_HALF_WIDTH, minX, maxX);
     }
 
     public static String goesForAVindicator(GameTestHelper helper, MinecraftServer server, ServerPlayer p, String id)

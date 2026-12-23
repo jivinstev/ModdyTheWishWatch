@@ -421,6 +421,13 @@ public class FewerTurnsGameTest {
     public static void everyKindsPlanReplyFitsWhatMuseCodeShows(GameTestHelper helper) {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer child = MockPlayerNetwork.inLevel(helper);
+        // PERMANENT CONTROL: a crowded world. 300 creatures of nobody's once made the creature plan 60 KB.
+        List<com.moddingfromamod.species.Species> crowd = new ArrayList<>();
+        for (int i = 0; i < 300; i++) {
+            crowd.add(com.moddingfromamod.vanilla.SpeciesOnRigGameTest.plantedSpecies(TestIds.id("gt_plan_crowd_"),
+                    "{\"powers\":[]}"));
+        }
+        MockPlayerNetwork.afterTest(helper, com.moddingfromamod.species.SpeciesRegistry.putForTest(crowd));
         List<String> kinds = List.of("creature", "building", "picture", "event", "item", "other");
         Map<String, String> replies = new java.util.LinkedHashMap<>();
         List<java.util.UUID> wishes = new ArrayList<>();

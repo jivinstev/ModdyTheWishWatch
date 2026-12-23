@@ -12,12 +12,32 @@ after it was written.
 
 - **One world, one JVM, about an hour.** Every test's plot is a cell of one grid (14 blocks apart in X, 16 in Z, from a
   random origin up to about 15 million blocks out, so a far coordinate in a message is the plot, not a teleport).
-- **Nothing clears a finished plot**, or anything a test built outside its 9×9×9 structure. What a test leaves is the
-  next test's input.
 - **Batches run one after another, in an order that changes every run; tests inside a batch run at once** and share
   every static.
+- **Between batches the harness puts the shared world back** (`testing/CleanSlate`): live wishes, datapacks, creature
+  and item designs, items, buildings, taught buttons, talked-about mobs and loose mobs that a batch left are gone before
+  the next one starts, and a `[gt-leftover]` line names the batch that left them. It does not clear blocks, scores,
+  players' own settings or a static of yours, and it cannot help two tests of one batch.
 - **Every timeout is also a wall-clock floor** (`GameTestWallClockMixin`: at least `timeoutTicks × 50 ms`, at most
   60 s). A test that fails at exactly that floor waited the whole time for something that never happened.
+
+## The seven ways a test here goes flaky
+
+From every recorded flake of a month (about 60 tests). The first theme is the biggest by far.
+
+| theme | what it looked like | what stops it now |
+|---|---|---|
+| **Somebody else's leftovers** | a rule refused for a datapack another test made; 60 KB of other tests' creatures in a reply; "the wolf he was talking about is gone" | `CleanSlate` between batches; rules 1 to 6 within one |
+| **A real bug that needs company** | a creature never came to its maker while another wish was in flight | stage the stranger (rule 2): a flake is a bug report until you know better |
+| **A mob that cannot get there** | the foe stood in the plot's barrier wall | `PlotFit` (rule 9) |
+| **Waiting for what never happens** | fails at exactly 30, 45 or 60 s | rules 7 and 8: say why it never happened |
+| **Real terrain, real position** | landed 4 blocks off, "within 2" expected | assert what the product promises, not what one plot gave (rule 14) |
+| **Too early** | the pack was not live yet | rule 13 |
+| **Too late** | the cows were made, then a building landed on them, and a busy machine looked after that | check each thing while it is there and remember it was seen |
+
+**A new test is born clean.** A pull request that adds or edits a GameTest class runs it on two more servers, and a test
+there that fails once and passes once makes the pull request red, though the same flake in a class it did not touch does
+not ([`docs/GATE_B.md`](GATE_B.md)). New tests used to be about five times as likely to flake as old ones.
 
 ## Part 1: writing a test
 
@@ -59,6 +79,8 @@ after it was written.
 9. **Pin what you only move, with margins wider than the slack.** Strip random spawn gear; set the time of day. A
    distance band's margin must exceed the hold's tolerance (#346). To stop a mob wandering, remove its goals and keep
    `FloatGoal`: on 1.21.8 a `NoAI` mob is not moved by velocity either. Never poll an AI mob for thousands of ticks.
+   A mob you put beside another goes through `testing/PlotFit`: 3 blocks east of a creature that wandered is often inside
+   the plot's barrier wall, where it can be seen and never reached.
 10. **Re-resolve a sampled entity every sample.** A rebuild (a species edit, a rig rebuild) replaces the entity; the
     object you held is sampled forever.
 11. **Judge the product's own decision through a seam, not your guess at the scene.** The level and AI tick first,
@@ -113,7 +135,8 @@ before yours, not how fast your subject works. Work in this order.
   floor), `batch`, `batchIndex` and plot origin, and `retries[]`.
 - The job console carries the server-log excerpt of every failed or flaky test, with the `[gt-batch]` lines of the
   batches before it (`gh api repos/<owner>/<repo>/actions/jobs/<id>/logs`); the full `run.log` is in the run's
-  artifact. Markers: `[gt-hygiene]` (a leaked wish), `[gt-wallclock]` (held to the floor), `GATE B STALL:`,
+  artifact. Markers: `[gt-hygiene]` (a leaked wish), `[gt-leftover]` (what a batch left; `cleanslate=off` in
+  `-Ptestprops` keeps it, to reproduce a leftover flake), `[gt-wallclock]` (held to the floor), `GATE B STALL:`,
   `rig animator failed for`.
 
 ### 2. Read the signature

@@ -293,8 +293,29 @@ class DownloadRetry(unittest.TestCase):
         self.assertNotIn("leaked a live wish", run.summary(res))
 
 
+class FlakingNow(unittest.TestCase):
+    """The list of flaking tests: what a green retry hides, for as long as it keeps happening."""
+
+    def rec(self, day, outcome, name="AGameTest.t0", tree=None):
+        return {"startedUtc": "2026-12-%02dT00:00:00Z" % day, "tree": tree or "t%d" % day, "kind": "pr",
+                "tests": [{"name": name, "outcome": outcome, "seconds": 1, "error": "a | b" if outcome == "flaky" else None}]}
+
+    def test_only_recent_flakes_are_listed_and_a_fixed_one_leaves(self):
+        import calendar
+        import time
+        now = calendar.timegm(time.strptime("2026-12-20", "%Y-%m-%d"))
+        recs = [self.rec(1, "flaky", "OldGameTest.t"), self.rec(17, "flaky"), self.rec(18, "flaky"), self.rec(19, "passed"),
+                self.rec(19, "failed", "BGameTest.red")]
+        rows = issues.flaking_now(recs, now)
+        self.assertEqual([(r["test"], r["failures"], r["runs"]) for r in rows], [("AGameTest.t0", 2, 3)],
+                         "an old flake has left, and a plain red is no flake")
+        self.assertIn("| `AGameTest.t0` | 2 of 3 runs | 2026-12-18 | `a / b` |", issues.flakes_body(rows, 7))
+
+
 class Retry(unittest.TestCase):
     """run_job with the server replaced: a failure is retried once, by itself, and flaky only if it then passes."""
+
+    again, born = [], None
 
     def drive(self, first_failed, retry_passes, n_fail_names=None):
         names = n_fail_names or IDS
@@ -302,6 +323,13 @@ class Retry(unittest.TestCase):
 
         def fake_attempt(name, out_dir, shard, classes, not_classes, exclude, timeout, extra):
             calls.append((name, list(classes)))
+            if name.startswith("again"):
+                ids = [i for i in names if g.short_name(i, ["AGameTest", "BGameTest"]).split(".")[0] in classes]
+                n = int(name.split("-")[1]) - 1
+                bad = [i for i in ids if i in self.again[n]]
+                text = LOG_OK.replace("4 required", "%d required" % (len(ids) + 1)).replace("3 tests", "%d tests" % len(ids))
+                return {"log": g.parse_log(text), "record": rec(ids, failed=bad), "timedOut": False, "seconds": 1.0,
+                        "logFile": name + ".log"}
             if name == "run":
                 return {"log": g.parse_log(LOG_OK.replace("4 required", "%d required" % (len(names) + 1))),
                         "record": rec(names, failed=first_failed), "timedOut": False, "seconds": 1.0,
@@ -322,7 +350,8 @@ class Retry(unittest.TestCase):
         try:
             a = types.SimpleNamespace(shard="ci,default", classes=None, classes_file=None, not_classes=None, no_python=False,
                                       not_classes_file=None, exclude=None, flake_register=None, out=out, retry=True,
-                                      timeout=1, kind="nightly", label="job-0", gradle_arg=None, plan=None, job=0)
+                                      timeout=1, kind="nightly", label="job-0", gradle_arg=None, plan=None, job=0,
+                                      born_clean=self.born)
             code = run.run_job(a)
             return code, g.read_json(os.path.join(out, "job.json")), calls
         finally:
@@ -336,6 +365,46 @@ class Retry(unittest.TestCase):
         row = next(r for r in res["tests"] if r["id"] == IDS[0])
         self.assertEqual(row["outcome"], "flaky")
         self.assertEqual(row["retry"], {"ran": True, "passed": True, "seconds": 1.0, "error": None, "alone": True})
+
+    def own(self, first_failed, again_failed, own=("AGameTest",), registered=()):
+        """The same job for a change that wrote or edited `own`; `again_failed`: what fails on each extra server."""
+        d = tempfile.mkdtemp()
+        g.write_json(os.path.join(d, "selection.json"), {"own": list(own)})
+        g.write_json(os.path.join(d, "reg.json"), {"tests": [{"test": t} for t in registered]})
+        old = run.REGISTER
+        run.REGISTER = os.path.join(d, "reg.json")
+        self.again, self.born = list(again_failed), os.path.join(d, "selection.json")
+        try:
+            return self.drive(first_failed, IDS)
+        finally:
+            run.REGISTER, self.again, self.born = old, [], None
+            shutil.rmtree(d)
+
+    def test_a_test_this_change_wrote_that_flakes_is_red_and_says_what_to_do(self):
+        code, res, _ = self.own([IDS[0]], [[], []])
+        self.assertEqual(code, 1)
+        self.assertEqual([b["test"].lower() for b in res["bornFlaky"]], ["agametest.t0"])
+        self.assertIn("FLAKY IN THIS CHANGE", run.summary(res))
+
+    def test_somebody_elses_flake_never_blocks_a_change(self):
+        code, res, _ = self.own([IDS[0]], [[], []], own=("BGameTest",))
+        self.assertEqual((code, res["bornFlaky"]), (0, []))
+        code, res, _ = self.own([IDS[0]], [[], []], registered=("AGameTest.t0",))
+        self.assertEqual((code, res["bornFlaky"]), (0, []), "a registered flake in an edited class has its issue")
+
+    def test_a_class_this_change_wrote_runs_twice_more_and_a_failure_there_is_red(self):
+        code, res, calls = self.own([], [[], [IDS[0]]])
+        self.assertEqual([c for c in calls if c[0].startswith("again")],
+                         [("again-1", ["AGameTest"]), ("again-2", ["AGameTest"])])
+        self.assertEqual(code, 1)
+        self.assertEqual(res["bornFlaky"][0]["where"], "again-2")
+        self.assertEqual(next(r for r in res["tests"] if r["id"] == IDS[0])["outcome"], "flaky", "the history sees it")
+        code, res, _ = self.own([], [[], []])
+        self.assertEqual((code, res["bornFlaky"]), (0, []))
+
+    def test_a_change_to_no_test_runs_nothing_more(self):
+        _, _, calls = self.own([], [[], []], own=())
+        self.assertEqual([c[0] for c in calls], ["run"])
 
     def test_a_failure_that_fails_alone_too_is_red(self):
         code, res, _ = self.drive([IDS[0]], [])
@@ -587,6 +656,18 @@ class Selection(unittest.TestCase):
         self.assertIn("runs Foo#b", s["classes"]["CGameTest"])
         self.assertEqual(s["classes"]["AGameTest"], ["the ci shard"], "only as ci: it never ran Foo#b")
         self.assertEqual(s["classes"]["DGameTest"], ["the map has not placed it"])
+
+    def test_the_test_classes_a_change_wrote_or_edited_are_its_own_and_the_rest_are_not(self):
+        path = TIER3["CGameTest"]["path"]
+        for c in (selection.Change("A", None, path), selection.Change("M", path, path, [(1, 1)])):
+            self.assertEqual(pick([c])["own"], ["CGameTest"])
+        self.assertEqual(pick([selection.Change("M", J + "x/Foo.java", J + "x/Foo.java", [(32, 33)])])["own"], [],
+                         "a test that only runs the changed code is not the change's own")
+
+    def test_a_flake_the_last_run_found_stays_this_changes_own(self):
+        self.assertEqual(selection.born_flaky_classes({"bornFlaky": [{"test": "CGameTest.t0"}, {"test": "CGameTest.t1"}]}),
+                         ["CGameTest"])
+        self.assertEqual(selection.born_flaky_classes(None), [])
 
     def test_a_change_outside_every_method_is_the_whole_file(self):
         s = pick([selection.Change("M", J + "x/Foo.java", J + "x/Foo.java", [(1, 2)], ["import x.Y;"])])

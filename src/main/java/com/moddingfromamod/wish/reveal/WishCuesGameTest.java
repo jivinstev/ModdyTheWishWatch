@@ -507,7 +507,12 @@ public final class WishCuesGameTest {
         }
         ServerLevel level = helper.getLevel();
         MockPlayerNetwork.clearStaleMocks(helper);
-        RevealStart.stageStranger(helper, who + "x");
+        ServerPlayer stranger = RevealStart.stageStranger(helper, who + "x");
+        // PERMANENT CONTROL: the stranger's own wish is in flight all the while. Two at once is any game with a friend
+        // in it, and it is when the creature was not known for this wish's: no reveal, and no hearts.
+        java.util.UUID other = java.util.UUID.randomUUID();
+        Marshal.global().submit(other, stranger.getUUID(), "a castle made of ice");
+        MockPlayerNetwork.afterTest(helper, () -> Marshal.global().finish(other));
         ServerPlayer child = MockPlayerNetwork.inLevel(helper, who);
         BlockPos at = helper.absolutePos(new BlockPos(1, floor(helper) + 1, 1));
         child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
