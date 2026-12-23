@@ -17,14 +17,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * ({@link com.moddingfromamod.world.WorldModule#beforeFirstPosition}). {@code placeNewPlayer} reads his saved data
  * (or puts a new player at the spawn), then waits for the chunk he stands in and sends the login packet with that
  * position. Moved later (in {@code PlayerLoggedInEvent}) his client loads the spawn, then the new place: two
- * "Loading terrain" waits. This runs just before the chunk wait, the last point before anything is sent.
+ * "Loading terrain" waits. On 1.21.10 the configuration phase's {@code PrepareSpawnTask} reads his saved data, loads
+ * the chunks and puts him there, then calls {@code placeNewPlayer}, which sends the login packet; so this runs at its
+ * HEAD, after his data is read and before his connection exists or anything is sent.
  */
 @Mixin(PlayerList.class)
 public abstract class PlayerFirstPositionMixin {
 
     @Inject(method = "placeNewPlayer",
-            at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/server/level/ServerLevel;waitForChunkAndEntities(Lnet/minecraft/world/level/ChunkPos;I)V"))
+            at = @At("HEAD"))
     private void moddingfromamod$beforeFirstPosition(Connection connection, ServerPlayer player,
                                                      CommonListenerCookie cookie, CallbackInfo ci) {
         WorldModuleHost.beforeFirstPosition(player);
