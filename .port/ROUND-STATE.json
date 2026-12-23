@@ -2969,17 +2969,20 @@
     "finished": "2026-12-23T23:49:35Z",
     "fixes": 1,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:resync",
     "kind": "tool",
     "lock": false,
     "note": "fixed by ModdyTheWishWatch@26.3_resync+fix; runs again",
     "phase": "upstream",
+    "pid": 11688,
+    "pstart": "2241850",
     "result": {
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@26.3_resync.log",
      "pre_merge": "864c6d27c3553504c0fd31b5c7a1a2e0d1e5ae45"
     },
-    "started": "2026-12-23T23:49:39Z",
-    "status": "pending",
+    "started": "2026-12-23T23:50:03Z",
+    "status": "running",
     "step": "resync",
     "version": "26.3"
    },
@@ -5063,18 +5066,19 @@
     "extra": {
      "library": "jivinstev/ModdyTheWishWatch"
     },
+    "finished": "2026-12-23T23:50:07Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@26.1.2:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
+    "note": "library record 9017ddfa6dda",
     "phase": "overhead",
-    "pid": 11688,
-    "pstart": "2241850",
-    "result": {},
+    "result": {
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@26.1.2_librecord_ModdyTheWishWatch.log"
+    },
     "started": "2026-12-23T23:49:59Z",
-    "status": "running",
+    "status": "ok",
     "step": "librecord",
     "version": "26.1.2"
    },
@@ -5820,5 +5824,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-23T23:49:59Z"
+ "updated_at": "2026-12-23T23:50:07Z"
 }
