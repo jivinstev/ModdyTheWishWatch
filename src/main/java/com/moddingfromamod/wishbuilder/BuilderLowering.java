@@ -913,6 +913,9 @@ public final class BuilderLowering {
         // its carrier's life: a flying cat fluttered like the bat it rides.
         a.addProperty(com.moddingfromamod.species.BehavesLike.ARG, behaviourOf(spec, sculpt));
         speed(spec, a);
+        // A Builder body made detailed: the same quality "high" a ready-made carries (it was dropped here, so a
+        // detailed body was silently the fast one; DetailedSlots).
+        detail(spec, a);
         // opts "spawn":"no": the design alone (#178: a world makes a champion once and spawns copies itself)
         a.addProperty("spawn", !"no".equals(spec.opt("spawn")));
         at(spec, a);
