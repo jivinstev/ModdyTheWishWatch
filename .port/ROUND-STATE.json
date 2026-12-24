@@ -273,7 +273,7 @@
   "week": "2026-12-22"
  },
  "host": "vm",
- "pid": 11688,
+ "pid": 24193,
  "schema": 1,
  "state": {
   "allow": [
@@ -3170,14 +3170,19 @@
     "extra": {
      "libraries": []
     },
+    "finished": "2026-12-24T00:21:25Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:freeze",
     "kind": "tool",
     "lock": false,
+    "note": "freeze moved, fdab1241019a",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@26.3_freeze.log"
+    },
+    "started": "2026-12-24T00:21:24Z",
+    "status": "ok",
     "step": "freeze",
     "version": "26.3"
    },
@@ -5218,12 +5223,14 @@
      "jivinstev/Moddy-Worlds#26.2",
      "jivinstev/Moddy-Worlds!git"
     ],
+    "dispatched": "2026-12-24T00:21:20Z",
     "extra": {
      "before": "nochange",
      "from": "neoforge-26.1.2"
     },
     "finished": "2026-12-24T00:21:16Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:resync",
     "kind": "tool",
@@ -5234,8 +5241,8 @@
      "log": "$ROUND_DIR/round/logs/Moddy-Worlds@26.2_resync.log",
      "pre_merge": "bdeca0bad06876f278d8e5bf0394c5bb188a1996"
     },
-    "started": "2026-12-24T00:19:44Z",
-    "status": "failed",
+    "started": "2026-12-24T00:21:20Z",
+    "status": "running",
     "step": "resync",
     "version": "26.2"
    },
@@ -5891,5 +5898,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-24T00:21:16Z"
+ "updated_at": "2026-12-24T00:21:25Z"
 }
