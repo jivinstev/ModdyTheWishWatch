@@ -15,7 +15,7 @@ after it was written.
 - **Batches run one after another, in an order that changes every run; tests inside a batch run at once** and share
   every static.
 - **Between batches the harness puts the shared world back** (`testing/CleanSlate`): live wishes, datapacks, creature
-  and item designs, items, buildings, taught buttons, talked-about mobs and loose mobs that a batch left are gone before
+  and item designs, items, buildings, taught buttons, talked-about mobs, events still playing and loose mobs that a batch left are gone before
   the next one starts, and a `[gt-leftover]` line names the batch that left them. It does not clear blocks, scores,
   players' own settings or a static of yours, and it cannot help two tests of one batch.
 - **Every timeout is also a wall-clock floor** (`GameTestWallClockMixin`: at least `timeoutTicks × 50 ms`, at most
