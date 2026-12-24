@@ -16,6 +16,9 @@ import com.moddingfromamod.datapack.DatapackReloader;
 import com.moddingfromamod.datapack.DatapackStore;
 import com.moddingfromamod.item.ItemSpecStore;
 import com.moddingfromamod.item.WishItemCatalogue;
+import com.moddingfromamod.event.EventDirector;
+import com.moddingfromamod.event.EventPhase;
+import com.moddingfromamod.event.StagedEvent;
 import com.moddingfromamod.marshal.Marshal;
 import com.moddingfromamod.marshal.WishRun;
 import com.moddingfromamod.mob.EntityHandles;
@@ -41,7 +44,7 @@ import org.slf4j.LoggerFactory;
  * <p>Batches are strictly sequential, so when a test starts and no other is running, nothing in the game belongs to a
  * live test. {@link #beforeTest} then puts the shared registries back to what they held before the first test: live
  * wishes are finished; datapacks, creatures and their designs, items, buildings and taught buttons made since are
- * forgotten; loose mobs are removed. What it had to remove is logged ({@link #TAG}) with the batch that left it.
+ * forgotten; events still playing are ended; loose mobs are removed. What it had to remove is logged ({@link #TAG}) with the batch that left it.
  *
  * <p>It is a net, not a licence. Tests in ONE batch still share everything, so a test still looks only at what it made
  * and still undoes it. And a crowded world is a real player's world: a test about one must stage the crowd itself
@@ -148,6 +151,13 @@ public final class CleanSlate {
         if (EntityHandles.global().size() > 0) {
             note(left, "talked-about mobs", EntityHandles.global().size() + "");
             EntityHandles.global().clearTable();
+        }
+        // before the mobs: an event still playing goes on bringing its own in (it rained chickens on the next batch)
+        for (StagedEvent e : EventDirector.all(server)) {
+            if (e.phase() == EventPhase.RUNNING) {
+                note(left, "events", e.id());
+                EventDirector.endForTest(server, e.id());
+            }
         }
         for (Mob m : mobs(server)) {
             if (!baseline.mobs().contains(m.getUUID())) {

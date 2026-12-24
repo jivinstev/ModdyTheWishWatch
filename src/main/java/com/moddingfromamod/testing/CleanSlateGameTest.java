@@ -9,6 +9,9 @@ import java.util.UUID;
 
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.datapack.DatapackStore;
+import com.moddingfromamod.event.EventDirector;
+import com.moddingfromamod.event.EventGuard;
+import com.moddingfromamod.event.EventScale;
 import com.moddingfromamod.item.WishItemCatalogue;
 import com.moddingfromamod.marshal.Marshal;
 import com.moddingfromamod.species.SpeciesRegistry;
@@ -41,6 +44,11 @@ public final class CleanSlateGameTest {
         String pack = TestIds.id("gt_left_pack_");
         WishItemCatalogue.remember(server, com.moddingfromamod.bag.WishBagGameTest.wished("Left Behind Gem"), "");
         var cow = helper.spawn(EntityType.COW, new BlockPos(1, 2, 1));
+        // an event still playing: it would go on raining its creatures into the next batch's plots
+        String event = TestIds.id("gt_left_event_");
+        EventDirector.start(helper.getLevel(), event, "", EventScale.LITTLE, EventGuard.Policy.INTO_OPEN, false,
+                (w, age) -> false);
+        MockPlayerNetwork.afterTest(helper, () -> EventDirector.endForTest(server, event));
         try {
             Path dir = Files.createDirectories(DatapackStore.featureDir(pack));
             Files.writeString(DatapackStore.sourceFor(pack), "# left behind", StandardCharsets.UTF_8);
@@ -59,9 +67,10 @@ public final class CleanSlateGameTest {
         helper.assertFalse(DatapackStore.listIds().contains(pack), Component.literal("the datapack is still there"));
         helper.assertTrue(WishItemCatalogue.all().stream().noneMatch(e -> "Left Behind Gem".equals(e.name())),
                 Component.literal("the item is still there"));
+        helper.assertTrue(EventDirector.get(server, event) == null, Component.literal("the event is still playing"));
         helper.assertTrue(cow.isRemoved(), Component.literal("the cow is still there"));
         helper.assertTrue(left.keySet().containsAll(List.of("live wishes", "datapacks", "creature designs", "items",
-                "mobs")), Component.literal("the sweep does not say what it removed: " + left));
+                "events", "mobs")), Component.literal("the sweep does not say what it removed: " + left));
         // and what was there before the first test stays: a second sweep finds nothing to do
         Map<String, List<String>> again = CleanSlate.sweep(server);
         helper.assertTrue(again.isEmpty(), Component.literal("a second sweep still removed something: " + again));

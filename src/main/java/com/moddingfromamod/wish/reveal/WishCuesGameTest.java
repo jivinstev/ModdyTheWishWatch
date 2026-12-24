@@ -529,6 +529,14 @@ public final class WishCuesGameTest {
                 made[0].discard();
             }
         });
+        // PERMANENT CONTROL: a creature somebody else's event brings in beside him, before his own arrives (an earlier
+        // batch's "it's raining chickens" was still raining here). It is wished too, but not by HIS wish.
+        Mob rained = com.moddingfromamod.mob.SpawnScope.during("event:" + java.util.UUID.randomUUID(),
+                com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER,
+                () -> helper.spawn(net.minecraft.world.entity.EntityType.CHICKEN, new BlockPos(1, floor(helper) + 1, 1)));
+        MockPlayerNetwork.afterTest(helper, rained::discard);
+        helper.assertTrue(com.moddingfromamod.mob.WishMobLimit.wishOf(rained.getUUID()) != null,
+                Component.literal("control: the event's chicken is not recorded as wished"));
         BuilderSpec spec = BuilderSpec.read(JsonParser.parseString(specJson).getAsJsonObject());
         CompletableFuture<BuilderMake.Result> result = new CompletableFuture<>();
         MinecraftServer server = level.getServer();
@@ -543,12 +551,15 @@ public final class WishCuesGameTest {
                     }
                 }));
         RevealStart reveal = RevealStart.of(helper, child, result);
+        java.util.Set<String> his = new java.util.HashSet<>();      // his own wish's id, while it is live
         boolean[] arriving = new boolean[1], cuedWhileArriving = new boolean[1], cuedAfter = new boolean[1];
         helper.onEachTick(() -> {
+            for (WishRun r : Marshal.global().liveFor(child.getUUID())) {
+                his.add(r.wishId().toString());
+            }
             if (made[0] == null) {
                 for (Mob m : level.getEntitiesOfClass(Mob.class, near, m -> !before.contains(m.getUUID())
-                        && m.tickCount < 40 && (com.moddingfromamod.mob.WishMobLimit.wishOf(m.getUUID()) != null
-                                || Fx.has(m, com.moddingfromamod.vanilla.DisplayRig.RIG_TAG)))) {
+                        && m.tickCount < 40 && madeBy(his, m))) {
                     made[0] = m;
                 }
             }
@@ -582,6 +593,12 @@ public final class WishCuesGameTest {
                         Component.literal("it does not follow him: " + PetBehaviours.of(made[0])));
             }
         }, reveal::passed);
+    }
+
+    /** Did one of {@code wishes} bring {@code m} in? A rig's carrier with no wish on record counts: only a make stands one. */
+    private static boolean madeBy(java.util.Set<String> wishes, Mob m) {
+        String wish = com.moddingfromamod.mob.WishMobLimit.wishOf(m.getUUID());
+        return wish != null ? wishes.contains(wish) : Fx.has(m, com.moddingfromamod.vanilla.DisplayRig.RIG_TAG);
     }
 
     /**
