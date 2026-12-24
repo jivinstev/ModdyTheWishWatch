@@ -3225,12 +3225,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@26.3:ci",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 24193,
+    "pstart": "2881587",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-24T00:21:38Z",
+    "status": "running",
     "step": "ci",
     "version": "26.3"
    },
@@ -5238,19 +5242,18 @@
     },
     "finished": "2026-12-24T00:21:16Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:resync",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: fork-branches: cascade: 26.2: .github/workflows/port-ci-isle.yml: 26.2's own kept (regenerate it on neoforge-26.2 with tools/fork-branches.py ci if neoforge-26.1.2 changed it on purpose) | fork-branches: cascade STOPPED at 26.2: neoforge-26.1.2 does not merge into neoforge-26.2 by itself -- arena/core.lock, isle/core.lock. Merge it by hand (git checkout neoforge-26.2 && git merge neoforge-26.1.2), resolve, commit, put the merged data in 26.2's forms (python3 tools/port-sync.py --repo <its checkout> --data-forms), then: python3 tools/fork-branches.py cascade --repo $FORK_DIR{jivinstev/Moddy-Worlds} 26.2..26.2 (or plan the whole chain first: cascade --plan, then --apply) |  | | version | result | detail | | |---|---|---| | | 26.2 | STOPPED: conflict | arena/core.lock, isle/core.lock |",
+    "note": "fixed by Moddy-Worlds@26.2_resync+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "$ROUND_DIR/round/logs/Moddy-Worlds@26.2_resync.log",
      "pre_merge": "bdeca0bad06876f278d8e5bf0394c5bb188a1996"
     },
     "started": "2026-12-24T00:21:20Z",
-    "status": "running",
+    "status": "pending",
     "step": "resync",
     "version": "26.2"
    },
@@ -5906,5 +5909,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-24T00:21:34Z"
+ "updated_at": "2026-12-24T00:24:18Z"
 }
