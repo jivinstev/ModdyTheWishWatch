@@ -208,6 +208,7 @@ public final class ModifyMobTool implements McpTool {
                 com.moddingfromamod.species.BehavesLike.DESCRIBE + " A sculpted creature only: a real mob "
                         + "already lives its own mob's life.");
         Schemas.required(s, "scope");
+        com.moddingfromamod.agent.PlanStep.addTo(s);
         return s;
     }
 

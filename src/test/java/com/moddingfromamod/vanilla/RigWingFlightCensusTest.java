@@ -444,6 +444,69 @@ class RigWingFlightCensusTest {
         }
     }
 
+    /**
+     * <b>A wing side moves as ONE piece</b>, in the air and on the ground: every corner of every panel (and
+     * what hangs from them) keeps its distance to every other. A trailing wave -- each panel later and wider
+     * than the one inside it -- can only open gaps between rigid boxes; on the game's own griffin and phoenix
+     * it opened 2.5 px between feathers and 3.8 px at the body.
+     */
+    @Test
+    void everyWingSideMovesAsOnePiece() throws IOException {
+        for (Flier f : census()) {
+            RigAnatomy a = f.anatomy();
+            Map<String, float[][]> rest = RigLocomotion.corners(a.parts(), Map.of(), null);
+            for (int side : new int[]{-1, 1}) {
+                List<float[]> r = new ArrayList<>();
+                for (String b : sideBoxes(a, side)) {
+                    r.addAll(List.of(rest.get(b)));
+                }
+                for (float fly : new float[]{0f, 0.5f, 1f}) {
+                    for (int t = 0; t < Math.max(RigLocomotion.FLAP_TICKS, RigLocomotion.REST_WING_TICKS); t += 3) {
+                        Map<String, float[][]> c = RigLocomotion.corners(a.parts(),
+                                RigLocomotion.pose(f.plan(), Map.of(), fly(fly), t).pose(), null);
+                        List<float[]> p = new ArrayList<>();
+                        for (String b : sideBoxes(a, side)) {
+                            p.addAll(List.of(c.get(b)));
+                        }
+                        for (int i = 0; i < r.size(); i++) {
+                            for (int j = i + 1; j < r.size(); j++) {
+                                double d0 = dist(r.get(i), r.get(j));
+                                double d1 = dist(p.get(i), p.get(j));
+                                assertTrue(Math.abs(d1 - d0) < 0.01, f + ": side " + side + " bent by "
+                                        + String.format("%.2f", Math.abs(d1 - d0)) + " px at fly " + fly + ", t=" + t);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * <b>An upright wing is laid flat where it meets the body</b>, not in the air over its back: its
+     * attachment point is on the body's box. Laid flat about the top of a membrane standing over the back
+     * (a generated dragon's), the wing lay 18 px above the body.
+     */
+    @Test
+    void anUprightWingIsLaidFlatWhereItMeetsTheBody() throws IOException {
+        for (Flier f : census()) {
+            RigAnatomy a = f.anatomy();
+            if (a.body() == null) {
+                continue;
+            }
+            float[] body = RigAnatomy.bounds(RigLocomotion.corners(a.parts(), Map.of(), null).get(a.body()));
+            for (RigAnatomy.Wing w : a.wings()) {
+                if (!w.upright()) {
+                    continue;
+                }
+                float[] at = w.attach();
+                assertTrue(at[1] <= body[4] + 0.01f && at[2] >= body[2] - 0.01f && at[2] <= body[5] + 0.01f,
+                        f + ": " + w.bone() + " is laid flat about " + java.util.Arrays.toString(at)
+                                + ", off the body " + java.util.Arrays.toString(body));
+            }
+        }
+    }
+
     private static double dist(float[] a, float[] b) {
         return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])
                 + (a[2] - b[2]) * (a[2] - b[2]));

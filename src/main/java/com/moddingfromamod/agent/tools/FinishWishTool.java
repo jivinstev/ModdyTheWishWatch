@@ -85,7 +85,10 @@ public final class FinishWishTool implements McpTool {
                 + "'failed' (rare — you couldn't do it; clean up whatever you half-made BEFORE "
                 + "calling this). Being honest here is the job, not a failure: a child would far "
                 + "rather hear 'this bit isn't great, want me to try again?' than be handed "
-                + "something broken with a fanfare.";
+                + "something broken with a fanfare. A wish with nothing to photograph (a power, a rule, a "
+                + "command) needs no finish_building: this call tells him itself. Teaching such a wish its "
+                + "button? Pass it HERE, in `template` (add_template's fields): one call, not an add_template "
+                + "and then this.";
     }
 
     /** True when the call named neither a {@code verdict} nor the old {@code granted} flag. */
@@ -126,6 +129,33 @@ public final class FinishWishTool implements McpTool {
             return WishVerdict.FAILED;
         }
         return claimed;
+    }
+
+    /** What finish_wish does about a wish that has not called {@code finish_building}. */
+    enum NoFinishBuilding {
+        /** finish_building was called: nothing to do. */
+        NOT_NEEDED,
+        /** Nothing to photograph and granted: this call ends it for the child itself. */
+        REVEAL_HERE,
+        /** Nothing to photograph and not granted: closed with the verdict's own words, no "it's here". */
+        CLOSE,
+        /** Something to photograph: the old once-only refusal asks for finish_building first. */
+        ASK
+    }
+
+    /**
+     * Pure: {@code finishBuildingCalled} from BuildGate, {@code camera} from CameraNeed (null when unknown, which
+     * asks, as before), {@code granted} from the verdict.
+     */
+    static NoFinishBuilding withoutFinishBuilding(boolean finishBuildingCalled,
+                                                  com.moddingfromamod.wish.CameraNeed.Phase camera, boolean granted) {
+        if (finishBuildingCalled) {
+            return NoFinishBuilding.NOT_NEEDED;
+        }
+        if (camera == com.moddingfromamod.wish.CameraNeed.Phase.NONE) {
+            return granted ? NoFinishBuilding.REVEAL_HERE : NoFinishBuilding.CLOSE;
+        }
+        return NoFinishBuilding.ASK;
     }
 
     @Override
@@ -197,6 +227,11 @@ public final class FinishWishTool implements McpTool {
                         + "even bigger'. When the wish made several things, NAME the one that could "
                         + "be better ('make the seahorses darker'), never 'make it better'. Keep it under " + WishText.SUGGESTION_MAX
                         + " characters so it fits on screen.");
+        // add_template, FOLDED (agent/FoldedCalls.before): for the wish that ends here with no finish_building.
+        Schemas.prop(s, com.moddingfromamod.agent.FoldedCalls.TEMPLATE, "object",
+                "OPTIONAL, for a wish with nothing to photograph (a power, a rule, a command), which ends with "
+                        + "this call alone: its button, the same fields add_template takes. Saved first, only when "
+                        + "the wish is granted, and never twice: not when finish_building's `template` taught it.");
         return Schemas.required(s, "id", "verdict");
     }
 
@@ -249,11 +284,7 @@ public final class FinishWishTool implements McpTool {
         // A missing or unknown verdict degrades to DONE rather than refusing. A wish that ends
         // mislabelled is a small problem; a wish that CANNOT end is the problem this whole tool
         // exists to fix. The old 'granted' flag is still honoured for the same reason.
-        WishVerdict claimed = args != null && args.has("verdict")
-                ? WishVerdict.parse(str(args, "verdict"))
-                : (args != null && args.has("granted") && args.get("granted").isJsonPrimitive()
-                        && !args.get("granted").getAsBoolean()
-                                ? WishVerdict.FAILED : WishVerdict.DONE);
+        WishVerdict claimed = WishVerdict.claimedIn(args);
 
         // ── "WHICH WISH?" IS A QUESTION THIS SERVER CAN ANSWER ITSELF ─────────────────────────
         //
@@ -324,6 +355,25 @@ public final class FinishWishTool implements McpTool {
                     + "written as a wish the child can press, e.g. 'make his fire even bigger'. "
                     + "If you haven't got one, your verdict is 'done'.");
         }
+        // ── A WISH WITH NOTHING TO PHOTOGRAPH ENDS HERE, IN ONE CALL ─────────────────────
+        //
+        // A power, a rule, a command with no thing to look at: its plan said so (CameraNeed NONE) and nothing it made
+        // changed that. finish_building's photo would show nothing the verdict needs, so this call does its end for
+        // the child itself (FinishBuildingTool.endWithoutPhoto) instead of refusing and spending two more turns
+        // (measured 2026-12-19: "give me night vision" went finish_wish REFUSED → finish_building → finish_wish).
+        // A wish with something to photograph is untouched: the refusal below still sends it to finish_building,
+        // because its verdict must read the photo (the class note).
+        final boolean ownRun = mine != null && mine.shortId().equalsIgnoreCase(shortId);
+        final NoFinishBuilding noFinish = ownRun
+                ? withoutFinishBuilding(BuildGate.forWish(mine.wishId()).wasFinishBuildingCalled(),
+                        com.moddingfromamod.wish.CameraNeed.shared().phase(mine.wishId()), verdict.granted())
+                : NoFinishBuilding.ASK;
+        if (noFinish == NoFinishBuilding.REVEAL_HERE) {
+            FinishBuildingTool.endWithoutPhoto(mine);
+            // "It's here!" first, then this call's own words, as after a finish_building
+            com.moddingfromamod.wish.reveal.Reveals.awaitAnnounced(mine.wishId(),
+                    com.moddingfromamod.wish.reveal.Reveals.FINALE_DEADLINE_MS + 1_000);
+        }
         // Set from inside the server hop when finish_building guard turns this attempt away, so the
         // refusal comes back as a real error the agent will act on rather than a chatty success.
         final boolean[] refused = {false};
@@ -377,7 +427,7 @@ public final class FinishWishTool implements McpTool {
                 // The child has to have SEEN it before it can be judged and closed. Refuses once
                 // and then gives way — a hard block would trap the agent bouncing between the two
                 // if finish_building itself failed, which is how the reload storm worked. See BuildGate.
-                if (BuildGate.forWish(wish.id()).refuseFinish()) {
+                if (noFinish != NoFinishBuilding.CLOSE && BuildGate.forWish(wish.id()).refuseFinish()) {
                     refused[0] = true;
                     // ⚠ THE ESCAPE HATCH IS NO LONGER ADVERTISED, AND THAT IS THE FIX.
                     //

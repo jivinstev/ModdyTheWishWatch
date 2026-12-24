@@ -46,6 +46,12 @@ AGAIN = {"another", "again", "agen", "agian", "agin", "anuther", "anothr", "same
          "one", "more", "remake", "redo"}
 CHANGE_CUES = {"make", "turn", "give", "change", "let", "can", "should", "needs", "need", "want", "put", "add"}
 NEW_CUES = {"new", "like", "build", "summon", "spawn", "create"}
+DESCRIBES = {"that", "which", "who", "whose", "where"}   # start a description of the thing before them
+# a pronoun followed by one of these is the subject of a description ("the best pickaxe IT CAN break bedrock")
+MODALS = {"can", "could", "will", "would", "should", "shall", "might", "must", "does", "is", "has", "gets", "goes"}
+# a word that makes a thing he names a NEW one ("the best pickaxe"), never his
+NEW_ADJ = {"best", "bestest", "greatest", "strongest", "coolest", "awesomest", "ultimate", "new", "different", "other",
+           "epic", "legendary", "perfect", "most"}
 UNDO = [("undo",), ("take", "it", "back"), ("take", "that", "back"), ("go", "back"), ("undo", "that"),
         ("never", "mind")]
 BACK = [("take", "me", "back"), ("bring", "me", "back"), ("send", "me", "back")]
@@ -331,6 +337,34 @@ def introduced_by_a(toks, i):
     return j >= 0 and toks[j] in ("a", "an")
 
 
+HIS = {"the", "my", "that", "this", "those", "these", "his", "her", "your", "its"}   # make the thing after them his
+
+
+def described_as_new(toks, i):
+    """Is token i a NEW thing's word? When a word of its phrase before it says so ("the BEST pickaxe"), or when nothing
+    makes it his and a description follows it ("boots that make him faster", "make me boots that glow")."""
+    j = i - 1
+    while j >= 0 and toks[j] not in STOP:
+        if toks[j] in NEW_ADJ:
+            return True
+        j -= 1
+    return (j < 0 or toks[j] not in HIS) and i + 1 < len(toks) and toks[i + 1] in DESCRIBES
+
+
+def after_noun(toks, i):
+    """Does token i come straight after a word that is not a common word, a change or a copy (so after a noun)?"""
+    return i > 0 and toks[i - 1] not in STOP and toks[i - 1] not in CHANGE_CUES and toks[i - 1] not in AGAIN
+
+
+def describing(toks, i):
+    """Is the pronoun at i part of a description of a NEW thing, so never pointing at his last one? When a description
+    began before it ("a sword THAT sets it on fire"), or it is the subject of one straight after its thing ("the best
+    pickaxe IT CAN break bedrock"). A pronoun before any of that still points: "make it blue"."""
+    if any(toks[k] in DESCRIBES and after_noun(toks, k) for k in range(1, i)):
+        return True
+    return after_noun(toks, i) and i + 1 < len(toks) and toks[i + 1] in MODALS
+
+
 def stem(w):
     for suf in ("ing", "es", "s", "ed"):
         if len(w) > 4 and w.endswith(suf):
@@ -532,7 +566,7 @@ def read(wish, things, starters, last):
     if not toks:
         return out
     names, used, named = find_names(toks, things)
-    if names and all(introduced_by_a(toks, i) for i in named):
+    if names and all(introduced_by_a(toks, i) or described_as_new(toks, i) for i in named):
         # "a flying pig" is a new pig, never his Piggy. Asked of the words the WINNING things matched (the winners' rule):
         # a word only a losing thing matched ("ride" in another thing's *_ride_* id) never makes the winner his.
         names, used, named = [], set(), set()
@@ -546,8 +580,8 @@ def read(wish, things, starters, last):
             used, named = set(), set()
     st = find_starters(toks, starters)
     # "that"/"those"/"this" right after a NOUN starts a description ("the boots that make me jump"): not pointing.
-    pointing = any(t in POINT and not (t in {"that", "those", "this", "these"} and i > 0 and toks[i - 1] not in STOP
-                                       and toks[i - 1] not in CHANGE_CUES and toks[i - 1] not in AGAIN)
+    pointing = any(t in POINT and not (t in {"that", "those", "this", "these"} and after_noun(toks, i))
+                   and not describing(toks, i)
                    for i, t in enumerate(toks))
     referent = names if names else ([last] if pointing and last else [])
 
