@@ -6135,15 +6135,19 @@
     "close": true,
     "deps": [],
     "dirs": [],
+    "dispatched": "2026-12-24T01:28:54Z",
     "extra": {},
     "fixes": 0,
     "fork": "",
+    "host": "vm",
     "id": "round:close",
     "kind": "agent",
     "lock": false,
     "phase": "overhead",
+    "pstart": "2881587",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-24T01:29:46Z",
+    "status": "running",
     "step": "close",
     "version": ""
    }
@@ -6158,5 +6162,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-24T01:28:51Z"
+ "updated_at": "2026-12-24T01:30:06Z"
 }
