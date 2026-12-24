@@ -5904,14 +5904,19 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
+    "finished": "2026-12-24T01:19:29Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:freeze",
     "kind": "tool",
     "lock": false,
+    "note": "freeze moved (unchanged); 7 reviewed change(s) recorded",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@26.3_freeze.log"
+    },
+    "started": "2026-12-24T01:19:28Z",
+    "status": "ok",
     "step": "freeze",
     "version": "26.3"
    },
@@ -6083,5 +6088,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-24T01:19:24Z"
+ "updated_at": "2026-12-24T01:19:29Z"
 }
