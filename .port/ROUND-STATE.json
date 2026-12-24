@@ -6023,14 +6023,28 @@
      "jivinstev/Moddy-Worlds#26.3"
     ],
     "extra": {},
+    "finished": "2026-12-24T01:28:11Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:release",
     "kind": "tool",
     "lock": false,
+    "note": "pre-release arena-0.1.13-mc26.3",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "after_merge:arena": [],
+     "dispatched_at:arena": "2026-12-24T01:24:02Z",
+     "dispatching_at:arena": "2026-12-24T01:24:02Z",
+     "from_run:arena": null,
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@26.3_release.log",
+     "released_sha:arena": "0b1f717a173a2f8e65caa9ff8952a6e31b385a7e",
+     "tag": "arena-0.1.13-mc26.3",
+     "tags": {
+      "arena": "arena-0.1.13-mc26.3"
+     }
+    },
+    "started": "2026-12-24T01:24:00Z",
+    "status": "ok",
     "step": "release",
     "version": "26.3"
    },
@@ -6122,5 +6136,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-24T01:23:57Z"
+ "updated_at": "2026-12-24T01:28:11Z"
 }
