@@ -3308,14 +3308,25 @@
      "jivinstev/ModdyTheWishWatch#26.3"
     ],
     "extra": {},
+    "finished": "2026-12-24T01:09:11Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@26.3:release",
     "kind": "tool",
     "lock": false,
+    "note": "pre-release moddingfromamod-1.0.29-mc26.3",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "after_merge": [],
+     "dispatched_at": "2026-12-24T00:49:34Z",
+     "dispatching_at": "2026-12-24T00:49:34Z",
+     "from_run": 51472201205,
+     "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@26.3_release.log",
+     "released_sha": "f33e09df085b1ab487f20e306a3117abe0724f7f",
+     "tag": "moddingfromamod-1.0.29-mc26.3"
+    },
+    "started": "2026-12-24T00:49:29Z",
+    "status": "ok",
     "step": "release",
     "version": "26.3"
    },
@@ -6015,5 +6026,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-24T00:49:26Z"
+ "updated_at": "2026-12-24T01:09:11Z"
 }
