@@ -5481,14 +5481,20 @@
      "jivinstev/Moddy-Worlds#26.2"
     ],
     "extra": {},
+    "finished": "2026-12-24T00:34:04Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:ci",
     "kind": "tool",
     "lock": false,
+    "note": "PR #148 CI green",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@26.2_ci.log",
+     "run_id": null
+    },
+    "started": "2026-12-24T00:28:59Z",
+    "status": "ok",
     "step": "ci",
     "version": "26.2"
    },
@@ -5959,5 +5965,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-24T00:28:56Z"
+ "updated_at": "2026-12-24T00:34:04Z"
 }
