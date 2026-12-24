@@ -6085,14 +6085,27 @@
     ],
     "extra": {},
     "final": true,
+    "finished": "2026-12-24T01:28:51Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:ledger",
     "kind": "tool",
     "lock": false,
+    "note": "0 status update(s), pushed; new in the ledger: KI-1",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "added": [
+      "KI-1"
+     ],
+     "ledger_commits": [
+      "b74226bf8a319a1ab7efe2b10228add7f10e8f26"
+     ],
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.8_ledger.log",
+     "refused": [],
+     "unmerged": []
+    },
+    "started": "2026-12-24T01:28:24Z",
+    "status": "ok",
     "step": "ledger",
     "version": "1.21.8"
    },
@@ -6145,5 +6158,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-24T01:28:21Z"
+ "updated_at": "2026-12-24T01:28:51Z"
 }
