@@ -5453,14 +5453,22 @@
      "jivinstev/Moddy-Worlds#26.2"
     ],
     "extra": {},
+    "finished": "2026-12-24T00:28:56Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.2:pr",
     "kind": "tool",
     "lock": false,
+    "note": "#148 (keep-current/2026-12-23-26.2 -> neoforge-26.2)",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@26.2_pr.log",
+     "pr": 148,
+     "sha": "573e0b6b95b99f9b20be0690fef763be1b992ce6",
+     "work": "keep-current/2026-12-23-26.2"
+    },
+    "started": "2026-12-24T00:28:50Z",
+    "status": "ok",
     "step": "pr",
     "version": "26.2"
    },
@@ -5951,5 +5959,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-24T00:28:46Z"
+ "updated_at": "2026-12-24T00:28:56Z"
 }
