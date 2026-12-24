@@ -6061,14 +6061,19 @@
     "extra": {
      "library": "jivinstev/ModdyTheWishWatch"
     },
+    "finished": "2026-12-24T01:28:21Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@26.3:librecord:ModdyTheWishWatch",
     "kind": "tool",
     "lock": false,
+    "note": "library record 3020abfa380b",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@26.3_librecord_ModdyTheWishWatch.log"
+    },
+    "started": "2026-12-24T01:28:14Z",
+    "status": "ok",
     "step": "librecord",
     "version": "26.3"
    },
@@ -6095,16 +6100,20 @@
     "arg": "",
     "deps": [],
     "dirs": [],
+    "dispatched": "2026-12-24T01:28:14Z",
     "extra": {},
     "fixes": 0,
     "fork": "",
+    "host": "vm",
     "id": "round:review",
     "kind": "agent",
     "lock": false,
     "phase": "overhead",
+    "pstart": "2881587",
     "result": {},
     "review": true,
-    "status": "pending",
+    "started": "2026-12-24T01:28:14Z",
+    "status": "running",
     "step": "promote-review",
     "version": ""
    },
@@ -6136,5 +6145,5 @@
   "round_start": "2026-12-23T16:22:51Z",
   "schema": 1
  },
- "updated_at": "2026-12-24T01:28:11Z"
+ "updated_at": "2026-12-24T01:28:21Z"
 }
