@@ -109,6 +109,8 @@ public final class VanillaRigAnimator {
         int steepSeen;
         /** Where the carrier stood last tick, to tell a teleport from a walk. */
         double lastX = Double.NaN, lastZ = Double.NaN;
+        /** The rig's own walk clock ({@link RigLocomotion#limbClock}) and the carrier's limb distance it last read. */
+        float limbClock, limbSeen;
         com.moddingfromamod.mob.PetBehaviour pet = com.moddingfromamod.mob.PetBehaviour.NONE;
         /**
          * Which {@code SpeciesRegistry} revision this rig's GEOMETRY was built from.
@@ -1106,8 +1108,11 @@ public final class VanillaRigAnimator {
                     live.builtFrom == null ? "?" : live.builtFrom.id(), base.getUUID(), now,
                     !talking ? "its motion clip" : clip != null ? clip.name() : "IDLE (no talk clip)");
         }
+        float limb = base.walkAnimation.position();
+        live.limbClock = RigLocomotion.limbClock(live.limbClock, live.limbSeen, limb);
+        live.limbSeen = limb;
         RigAnimator.Motion motion = new RigAnimator.Motion(attacking, attackProgress,
-                hopper ? 0f : base.walkAnimation.speed(), base.walkAnimation.position(),
+                hopper ? 0f : base.walkAnimation.speed(), live.limbClock,
                 base.tickCount / 20.0f, talking, talking ? (now - live.talkSince) / 20.0f : 0f);
         int interval = talkFlipped ? 1 : INTERVAL;
         if (live.builtFrom != null && live.builtFrom.archetype() != null && live.builtFrom.archetype().rigid()) {
