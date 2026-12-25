@@ -116,6 +116,58 @@ public final class RigLocomotionGameTest {
         });
     }
 
+    /**
+     * A fast creature on its own legs, up a real block, driven by its own move control: the game jumps it, and it keeps
+     * stepping. The control is the same creature jumping from standing still, which tucks: the jump is still drawn.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
+    public static void aRunnerGoesUpABlockOnItsStride(GameTestHelper helper) {
+        String id = plant(helper, "loco_runner", true, "");
+        Mob m = spawn(helper, id, new BlockPos(0, 1, 2));
+        m.removeAllGoals(g -> true);
+        m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0.5);
+        m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT).setBaseValue(0.5);
+        for (int z = 1; z <= 3; z++) {
+            for (int x = 4; x <= 5; x++) {
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.STONE.defaultBlockState());
+            }
+        }
+        BlockPos start = helper.absolutePos(new BlockPos(0, 1, 2));
+        double top = start.getY() + 1;
+        int[] air = {0};
+        float[] tuck = {0f, 0f};
+        boolean[] up = {false};
+        int[] stood = {0};
+        helper.onEachTick(() -> {
+            var w = VanillaRigAnimator.weightsOf(m);
+            if (w == null) {
+                return;
+            }
+            if (!up[0]) {
+                m.getMoveControl().setWantedPosition(start.getX() + 4.6, top, start.getZ() + 0.5, 1.0);
+                if (!m.onGround() && m.getDeltaMovement().y > 0.15) {
+                    air[0]++;
+                }
+                tuck[0] = Math.max(tuck[0], Math.max(w.jump(), w.crouch()));
+                up[0] = air[0] > 0 && m.onGround() && m.getY() >= top;
+                return;
+            }
+            m.getNavigation().stop();
+            if (++stood[0] == 30) {
+                m.setDeltaMovement(0, 0.42, 0);
+                m.setOnGround(true);
+            } else if (stood[0] > 30) {
+                tuck[1] = Math.max(tuck[1], w.jump());
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(up[0], Component.literal("it never jumped up the block: at "
+                    + helper.relativeVec(m.position()) + ", step " + m.maxUpStep() + ", rising ticks " + air[0]));
+            helper.assertTrue(tuck[0] == 0f, Component.literal("going up a block held its legs: " + tuck[0]));
+            helper.assertTrue(tuck[1] >= 1f, Component.literal("a jump from standing is not drawn: " + tuck[1]));
+        });
+    }
+
     @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 200)
     public static void aSwimmerSwimsInWaterAndNotOnLand(GameTestHelper helper) {
         // The runner never clears a finished plot: put the pool back to air so no plot beside this one stays wet.

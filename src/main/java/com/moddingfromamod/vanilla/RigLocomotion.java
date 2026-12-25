@@ -111,6 +111,20 @@ public final class RigLocomotion {
     public static final float STEP_LIFT = 0.07f;
     /** The limb speed at which the stride is at full swing; slower is a smaller step. */
     public static final float FULL_STRIDE_SPEED = 0.25f;
+    /** The limb speed a walk becomes a run at: from here to 1 (the game's own ceiling) the step grows. */
+    public static final float RUN_SPEED = 0.7f;
+    /** How much bigger an upright leg's step is at a full run. */
+    public static final float RUN_STEP = 1.6f;
+    /**
+     * The fewest ticks one full stride may take on a rig. A rig is posed every {@code VanillaRigAnimator.INTERVAL}
+     * (3) ticks and the client draws a straight glide between poses, so a stride needs four poses to be seen as one.
+     * At a full run the walk clip's clock asks for 6.7 ticks, 2.2 poses: each pose then lands wherever the leg
+     * happens to be, and for half a second at a time that is the middle, a creature sliding along with still legs.
+     */
+    public static final int MIN_STRIDE_TICKS = 12;
+    /** The most limb distance one tick may add to a rig's walk clock ({@link #MIN_STRIDE_TICKS}). */
+    public static final float MAX_LIMB_STEP =
+            1f / (MIN_STRIDE_TICKS * com.moddingfromamod.runtime.AnimationState.WALK_CYCLE_SCALE);
 
     // ===================== inputs and outputs =====================
 
@@ -141,12 +155,17 @@ public final class RigLocomotion {
     /**
      * <b>Where a walking creature is in its stride</b>: {@code phase} 0..1 through one full
      * cycle (the walk clip's own clock, {@code AnimationState}'s limb distance), and {@code amount}
-     * 0..1, how big the step is. {@link #NONE} when it is not walking: the legs are then left to
-     * every other layer and to the clip.
+     * 0..1, how big the step is; {@code run} 1..{@link #RUN_STEP}, how much a run lengthens an
+     * upright leg's. {@link #NONE} when it is not walking: the legs are then left to every other
+     * layer and to the clip.
      */
-    public record Stride(float phase, float amount) {
+    public record Stride(float phase, float amount, float run) {
 
         public static final Stride NONE = new Stride(0f, 0f);
+
+        public Stride(float phase, float amount) {
+            this(phase, amount, 1f);
+        }
 
         /** The stride for the limb speed and distance the renderer reads (the walk clip's input). */
         public static Stride of(float walkSpeed, float walkPosition) {
@@ -155,8 +174,18 @@ public final class RigLocomotion {
             }
             float t = walkPosition * com.moddingfromamod.runtime.AnimationState.WALK_CYCLE_SCALE;
             return new Stride(t - (float) Math.floor(t),
-                    Math.min(1f, walkSpeed / FULL_STRIDE_SPEED));
+                    Math.min(1f, walkSpeed / FULL_STRIDE_SPEED),
+                    1f + (RUN_STEP - 1f) * Math.max(0f, Math.min(1f, (walkSpeed - RUN_SPEED) / (1f - RUN_SPEED))));
         }
+    }
+
+    /**
+     * A rig's own walk clock: the carrier's limb distance, never faster than a rig can show
+     * ({@link #MAX_LIMB_STEP}). One tick: {@code clock} is what this returned last tick, {@code from} and
+     * {@code to} the carrier's limb distance then and now.
+     */
+    public static float limbClock(float clock, float from, float to) {
+        return clock + Math.max(0f, Math.min(MAX_LIMB_STEP, to - from));
     }
 
     /**
@@ -610,7 +639,7 @@ public final class RigLocomotion {
                     m.rot[1] += -out * a.front() * g[1] * forward * k;
                     m.rot[2] += out * SPRAWL_LIFT_DEGREES * lift * k;
                 } else {
-                    m.rot[0] += pitch(a, STRIDE_DEGREES * forward * k);
+                    m.rot[0] += pitch(a, STRIDE_DEGREES * stride.run() * forward * k);
                     m.shift[1] += STEP_LIFT * l.length() * lift * k;
                 }
                 // A leg turned about its hip swings a long foot's toe down at the ends of the stride (a

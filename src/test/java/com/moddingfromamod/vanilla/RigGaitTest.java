@@ -38,10 +38,50 @@ class RigGaitTest {
         }
     }
 
+    /** One tick of a walker at {@code h} blocks a tick, rising at {@code vy} (off the ground unless {@code on}). */
+    private static RigGait.Sense at(boolean on, double h, double vy, boolean hops) {
+        return new RigGait.Sense(on, false, false, false, false, hops, false, false, true,
+                false, false, false, h, vy, 0);
+    }
+
+    /** The most of the tuck and of the landing crouch seen over a jump taken at {@code run}, left at {@code off}. */
+    private static float[] worstOver(double run, double off, boolean hops) {
+        RigGait g = new RigGait();
+        for (int i = 0; i < 20; i++) {
+            g.tick(at(true, run, -0.08, false));
+        }
+        float[] worst = new float[2];
+        double vy = 0.33;                       // what the game's own jump leaves after its first tick
+        for (int i = 0; i < 30; i++) {
+            boolean on = i >= 11;
+            g.tick(at(on, on ? run : off, on ? -0.08 : vy, hops));
+            vy = (vy - 0.08) * 0.98;
+            worst[0] = Math.max(worst[0], g.weights().jump());
+            worst[1] = Math.max(worst[1], g.weights().crouch());
+        }
+        return worst;
+    }
+
+    @Test
+    void aRunnerGoingUpABlockKeepsStepping() {
+        // the numbers of a fast creature on rough ground: 0.33 blocks a tick, stopped dead by the block's face
+        float[] w = worstOver(0.33, 0.05, false);
+        assertEquals(0f, w[0], "going up a block tucked its legs");
+        assertEquals(0f, w[1], "and landing crouched it while it ran on");
+    }
+
+    @Test
+    void aPounceAndAHopStillTuckAndARunningLandingDoesNotCrouch() {
+        float[] pounce = worstOver(0.2, 0.7, false);
+        assertTrue(pounce[0] >= 1f, "a pounce leaves the ground faster than it ran: it tucks");
+        assertEquals(0f, pounce[1], "it lands running: its legs are its stride's at once");
+        assertTrue(worstOver(0.2, 0.2, true)[0] >= 1f, "a hopper's jump is its walk");
+    }
+
     @Test
     void aJumpRunsFromTakeOffToTheTopToTheLandingThenEasesOut() {
         RigGait g = new RigGait();
-        g.tick(ground(false, true));
+        g.tick(ground(false, false));
         double vy = 0.42;
         float last = -1f;
         int air = 0;
@@ -59,10 +99,10 @@ class RigGaitTest {
         assertTrue(last > 0.9f, "it should have come down: " + last);
         float jump = g.weights().jump();
         assertTrue(jump > 0.5f);
-        g.tick(ground(false, true));
+        g.tick(ground(false, false));
         assertTrue(g.weights().crouch() > 0f, "a landing is taken in the legs");
         float before = g.weights().jump();
-        g.tick(ground(false, true));
+        g.tick(ground(false, false));
         assertTrue(g.weights().jump() < before && g.weights().jump() > 0f,
                 "and the jump eases out rather than snapping off");
     }
