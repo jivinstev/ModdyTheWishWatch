@@ -620,10 +620,7 @@ public final class TakeMeToTool implements McpTool {
             }
             return ledge(level, new BlockPos(centre.getX(), Math.max(level.getMinY() + 8, 70), centre.getZ()));
         }
-        BlockPos spawn = level.getSharedSpawnPos();
-        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                spawn.getX(), spawn.getZ());
-        return safeSpotAbove(level, new BlockPos(spawn.getX(), y, spawn.getZ()));
+        return safeSpotAbove(level, com.moddingfromamod.item.GoHome.surface(level, level.getSharedSpawnPos()));
     }
 
     /** A 3x3 obsidian ledge with air above it, as a portal's arrival makes; where he stands on it. */
