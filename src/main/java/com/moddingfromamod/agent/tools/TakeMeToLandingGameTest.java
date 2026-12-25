@@ -2,6 +2,7 @@ package com.moddingfromamod.agent.tools;
 
 import java.util.List;
 
+import com.moddingfromamod.item.GoHome;
 import com.moddingfromamod.item.LocateTargets;
 import com.moddingfromamod.testing.GateShards;
 import com.moddingfromamod.testing.gt.GameTest;
@@ -65,6 +66,40 @@ public final class TakeMeToLandingGameTest {
                                     + " (the bottom of the world is y " + level.getMinY() + ")"));
                     helper.assertTrue(landed[0].getX() == far.getX() && landed[0].getZ() == far.getZ(),
                             Component.literal("landed beside the column: " + landed[0].toShortString()));
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * The trip to the Overworld and the trip home both aim at the world's spawn through {@link GoHome#surface}. On a
+     * Minecraft that does not keep the spawn chunks loaded, that read the bottom of the world, and the trip was refused
+     * as unsafe wherever the ground stood more than the climb above it.
+     */
+    @GameTest(template = "empty_test", batch = "takeMeToLanding", timeoutTicks = 1200)
+    public static void theSpawnSurfaceIsMeasuredOnALoadedChunk(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos plot = helper.absolutePos(new BlockPos(1, 0, 1));
+        BlockPos far = new BlockPos(plot.getX(), 0, plot.getZ() + 30_000);   // this test's own far column
+        ChunkPos chunk = new ChunkPos(far);
+        int bottom = level.getMinY() + 1;
+        int top = bottom + COLUMN;
+        helper.startSequence()
+                .thenExecute(() -> {
+                    level.setChunkForced(chunk.x, chunk.z, true);
+                    com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper,
+                            () -> level.setChunkForced(chunk.x, chunk.z, false));
+                    for (int y = bottom; y < top; y++) {
+                        level.setBlock(new BlockPos(far.getX(), y, far.getZ()), Blocks.STONE.defaultBlockState(), 2);
+                    }
+                    level.setChunkForced(chunk.x, chunk.z, false);   // let it go: nobody else is near it
+                })
+                .thenWaitUntil(() -> helper.assertTrue(!level.hasChunk(chunk.x, chunk.z),
+                        Component.literal("the far chunk is still loaded")))
+                .thenExecute(() -> {
+                    BlockPos on = GoHome.surface(level, far);
+                    helper.assertTrue(on.equals(new BlockPos(far.getX(), top, far.getZ())),
+                            Component.literal("the surface came back as " + on.toShortString() + ", not the column's top at y "
+                                    + top + " (the bottom of the world is y " + level.getMinY() + ")"));
                 })
                 .thenSucceed();
     }
