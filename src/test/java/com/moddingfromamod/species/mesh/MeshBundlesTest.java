@@ -142,6 +142,19 @@ class MeshBundlesTest {
     }
 
     @Test
+    void aStoreFromBeforeTheUseRecordStillOffersEveryMeshAtItsFirstStart(@TempDir Path tmp) throws IOException {
+        MeshStore store = new MeshStore(tmp.resolve("moddy-meshes"));
+        add(store, tmp, "aa_000001", "aa");
+        add(store, tmp, "bb_000002", "bb");
+        Files.delete(store.root().resolve("used.txt"));     // as a world made before the record
+        MeshStore.Bundles b = store.buildBundles(TWO, MeshStore.today(), true);
+        assertEquals(2, b.offered(), "the first joiner after the upgrade gets every mesh as before");
+        assertTrue(Files.exists(store.root().resolve("used.txt")), "seeded once; the window runs from today");
+        assertEquals(0, store.buildBundles(TWO, MeshStore.today() + 31, true).offered(),
+                "and a month on, only what was used since is offered");
+    }
+
+    @Test
     void aMeshWithNoJ3PiecesLoadsAtRuntimeAndIsNeverBundled(@TempDir Path tmp) throws IOException {
         MeshStore store = new MeshStore(tmp.resolve("moddy-meshes"));
         add(store, tmp, "aa_000001", "aa");

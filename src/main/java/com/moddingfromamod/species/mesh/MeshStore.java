@@ -141,12 +141,26 @@ public final class MeshStore {
         return java.time.LocalDate.now().toEpochDay();
     }
 
-    /** Each mesh's last day of use in this world ({@code used.txt}). */
+    /**
+     * Each mesh's last day of use in this world ({@code used.txt}). A store from before the record (meshes, no file) is
+     * seeded once with every mesh used today, so the first start after the upgrade offers what it always did and the
+     * window starts from there, rather than offering nothing to the first joiner.
+     */
     public synchronized java.util.Map<String, Long> used() {
         Path f = root.resolve("used.txt");
         try {
-            return Files.exists(f) ? com.moddingfromamod.pack.BundlePolicy.readUsed(Files.readString(f))
-                    : new java.util.HashMap<>();
+            if (Files.exists(f)) {
+                return com.moddingfromamod.pack.BundlePolicy.readUsed(Files.readString(f));
+            }
+            java.util.Map<String, Long> seed = new java.util.HashMap<>();
+            long today = today();
+            for (String m : meshes()) {
+                seed.put(m, today);
+            }
+            if (!seed.isEmpty()) {
+                write(f, com.moddingfromamod.pack.BundlePolicy.writeUsed(seed));
+            }
+            return seed;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

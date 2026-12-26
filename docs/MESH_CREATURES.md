@@ -149,7 +149,10 @@ really detailed red panda" (a creature the game has no mob for: "a detailed fox"
 detailedfilm` with `TESTPROPS="agent=on,hqmesh=on,wishb64=<base64 wish>"` wishes in a fresh world, waits for the mesh
 and films the creature as the camera circles it (it follows its player, so it walks and turns), then a close-up:
 `<sigdir>/frames/` and `closeup.png`. That first film is J4 (made after the player joined). `openworld=<save id>`
-(printed in the result) opens that world again with no wish and films it as J3, from the join packs.
+(printed in the result) opens that world again with no wish and films it as J3, from the join packs. With
+`forget=<character>` the player runs `/moddy forget <character>` once the creature wearing that character's linked
+mesh is found, and the film and close-up are shot after it (FAILS if the creature lost its mesh); both modes note the
+join packs (`N pack(s) … carrying K of M stored meshes`) at the join and for the next join.
 
 ## The drawing code and its tests (`species/mesh/draw/`)
 `MeshFollow` learns stored meshes by species and poses the J3 part displays and the J4 pose from the rig every tick;

@@ -55,6 +55,12 @@ public final class DetailedFilmClientTest {
      * so this film is J3.
      */
     private static final String OPEN = System.getProperty(P + "openworld", "");
+    /**
+     * {@code forget=<character>}: once the creature is found, the player runs {@code /moddy forget <character>}, and the
+     * film and the close-up are shot AFTER it: a forgotten character's creature already standing must keep drawing.
+     */
+    private static final String FORGET = System.getProperty(P + "forget", "");
+    private static String meshBeforeForget;
     private static String levelId;
 
     private static Phase phase = Phase.TITLE;
@@ -90,7 +96,14 @@ public final class DetailedFilmClientTest {
                 }
                 case INGAME -> {
                     if (!OPEN.isBlank()) {
-                        // a world that already has its detailed creature: no wish, straight to the camera
+                        // a world that already has its detailed creature: no wish, straight to the camera (a fresh run
+                        // folder first shows the accessibility screen, which never became the title screen)
+                        mc.options.pauseOnLostFocus = false;
+                        if (mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) {
+                            mc.options.onboardAccessibility = false;
+                            mc.options.save();
+                            mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen());
+                        }
                         if (ticks > ClientHarness.TITLE_SETTLE && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
                             mc.createWorldOpenFlows().openWorld(OPEN,
                                     () -> mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen()));
@@ -121,6 +134,7 @@ public final class DetailedFilmClientTest {
                 case REOPEN -> {
                     if (ClientHarness.inWorld(mc) && ticks > 200) {
                         NOTES.add("reopened " + levelId);
+                        NOTES.add("join packs at join: " + joinPacks());
                         go(Phase.WAIT);
                     }
                 }
@@ -161,8 +175,10 @@ public final class DetailedFilmClientTest {
                         parts[1]++;
                     }
                 }
-                if (e instanceof Mob && e.getTags().contains(com.moddingfromamod.vanilla.DisplayRig.RIG_TAG)) {
-                    found = e;
+                if (e instanceof Mob && e.getTags().contains(com.moddingfromamod.vanilla.DisplayRig.RIG_TAG)
+                        && (forgetMesh() == null || forgetMesh().equals(
+                        com.moddingfromamod.species.mesh.draw.MeshFollow.attachedMesh(e.getUUID())))) {
+                    found = e;   // with forget=: the creature wearing the forgotten character's mesh
                 }
             }
         }
@@ -179,6 +195,9 @@ public final class DetailedFilmClientTest {
                     + com.moddingfromamod.species.mesh.draw.MeshFollow.attachedMesh(found.getUUID()));
             // the camera stands to the creature's side, a little above, looking at it; the creature then walks
             // across the frame and back
+            if (!FORGET.isBlank()) {
+                forget(server, found);
+            }
             camX = found.getX();
             camY = found.getY() + 2.2;
             camZ = found.getZ() - SIDE;
@@ -243,6 +262,16 @@ public final class DetailedFilmClientTest {
         hold(mc);
         if (ticks > 40) {
             save(mc, SIG.resolve("closeup.png"));
+            if (meshBeforeForget != null) {
+                String now = com.moddingfromamod.species.mesh.draw.MeshFollow.attachedMesh(carrier.getUUID());
+                NOTES.add("after the forget, at the close-up: the creature wears " + now);
+                if (!meshBeforeForget.equals(now)) {
+                    finish(false, "the forgotten character's creature lost its mesh (" + meshBeforeForget + " -> "
+                            + now + ")");
+                    return;
+                }
+            }
+            NOTES.add("join packs now, for the next join: " + joinPacks());
             MinecraftServer server = mc.getSingleplayerServer();
             if (server != null) {
                 NOTES.add("world: " + server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)
@@ -251,6 +280,61 @@ public final class DetailedFilmClientTest {
             boolean moved = frames > 10;
             finish(moved, moved ? "" : "too few frames");
         }
+    }
+
+    private static String forgetMesh;
+    private static boolean forgetMeshRead;
+
+    /** With {@code forget=}: the mesh the character's link names (read once, before the forget), else null. */
+    private static String forgetMesh() {
+        if (!forgetMeshRead && !FORGET.isBlank()) {
+            forgetMeshRead = true;
+            forgetMesh = com.moddingfromamod.reference.CharacterLinks.read(
+                    com.moddingfromamod.reference.CharacterLinks.key(FORGET))
+                    .flatMap(l -> l.meshes().stream().reduce((a, b) -> b))
+                    .map(com.moddingfromamod.reference.CharacterLinks.Mesh::mesh).orElse(null);
+            NOTES.add("forget=" + FORGET + ": its link names mesh " + forgetMesh);
+        }
+        return forgetMesh;
+    }
+
+    /** {@code /moddy forget <character>} as the player, on the server thread, and what it left. */
+    private static void forget(MinecraftServer server, Entity found) {
+        meshBeforeForget = com.moddingfromamod.species.mesh.draw.MeshFollow.attachedMesh(found.getUUID());
+        String key = com.moddingfromamod.reference.CharacterLinks.key(FORGET);
+        var link = com.moddingfromamod.reference.CharacterLinks.read(key);
+        NOTES.add("before the forget: link " + (link.isPresent() ? link.get().files() + " meshes "
+                + link.get().meshes().stream().map(com.moddingfromamod.reference.CharacterLinks.Mesh::mesh).toList()
+                : "none") + "; the creature wears " + meshBeforeForget);
+        try {
+            server.submit(() -> {
+                var p = server.getPlayerList().getPlayers().get(0);
+                try {
+                    int r = server.getCommands().getDispatcher().execute("moddy forget " + FORGET,
+                            p.createCommandSourceStack());
+                    NOTES.add("/moddy forget " + FORGET + " -> " + r);
+                } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+                    NOTES.add("/moddy forget did not parse: " + e.getMessage());
+                }
+            }).get();
+        } catch (Exception e) {
+            NOTES.add("/moddy forget threw " + e);
+        }
+        NOTES.add("after the forget: link " + (com.moddingfromamod.reference.CharacterLinks.read(key).isPresent()
+                ? "STILL THERE" : "gone") + ", kept picture "
+                + (java.nio.file.Files.exists(com.moddingfromamod.reference.CharacterLinks.picturePath(FORGET))
+                ? "STILL THERE" : "gone"));
+    }
+
+    /** The join packs published now: how many, and how many of the world's stored meshes they carry. */
+    private static String joinPacks() {
+        var pushes = com.moddingfromamod.species.mesh.draw.MeshAudience.pushes();
+        java.util.Set<String> carried = new java.util.TreeSet<>();
+        pushes.forEach(u -> carried.addAll(u.meshes()));
+        MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
+        int stored = server == null ? -1 : com.moddingfromamod.species.mesh.MeshLive.store(server).meshes().size();
+        return pushes.size() + " pack(s) (the shader pack + " + Math.max(0, pushes.size() - 1) + " bundle(s)) carrying "
+                + carried.size() + " of " + stored + " stored meshes " + carried;
     }
 
     private static void walk(Minecraft mc, double dx) {
