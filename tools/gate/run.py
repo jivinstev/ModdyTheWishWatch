@@ -187,6 +187,13 @@ def _attempt(name: str, out_dir: str, shard: str, classes: List[str], not_classe
         why = gradle_error(text)
         if why:
             print("gate: %s: Gradle failed before the server started:\n%s" % (name, why), flush=True)
+    else:
+        unfinished = unfinished_excerpt(text)
+        if unfinished:
+            print("::group::gate: %s: the server ended with no result; what its log ends on (%s)" % (
+                name, os.path.basename(log_path)))
+            print(unfinished)
+            print("::endgroup::", flush=True)
     records = sorted(glob.glob(os.path.join(home, "gate-runs", "*.json")))
     record = g.read_json(records[-1]) if records else None
     return {"log": g.parse_log(text), "record": record, "timedOut": timed_out,
@@ -210,6 +217,8 @@ def check_attempt(a: dict, expect: List[str], known: List[str]) -> List[str]:
         problems.append("the server ran out of memory (OutOfMemoryError)")
     if log.get("crash"):
         problems.append("the server crashed: %s" % log["crash"])
+    if log.get("stall"):
+        problems.append("the server stopped ticking and the stall watchdog ended it: %s" % log["stall"])
     if log["result"] is None:
         problems.append("the server never printed `N required tests passed|failed`: it did not finish its tests")
     if rec is None:
@@ -453,6 +462,26 @@ def failure_excerpt(log_text: str, test_id: str, before: int = EXCERPT_BEFORE, a
     if at is None:
         return None
     return "\n".join(lines[max(0, at - before):at + after + 1])
+
+
+# A server that ended with no result line has no failed test to excerpt. Its console shows this instead.
+UNFINISHED_STALL_LINES = 400
+UNFINISHED_TAIL = 80
+
+
+def unfinished_excerpt(log_text: str) -> Optional[str]:
+    """Why a server that started never finished: the stall watchdog's dump (the Server thread's stack is first) with the
+    batches that ran before it, or the end of the log when there is no dump. None when it printed its result. The run.log
+    is in the job's artifact too, but a reader who has only the Actions API has only the console (#539)."""
+    if g.RESULT_LINE.search(log_text):
+        return None
+    lines = [ln for ln in log_text.splitlines() if not _PROGRESS.search(ln)]
+    batches = [ln for ln in lines if BATCH_TAG in ln][-10:]
+    # the watchdog writes its dump to the log and to stdout: the first copy is enough
+    stall = [ln for ln in lines if g.STALL_MARK in ln]
+    again = next((i for i, ln in enumerate(stall) if i and stall[0].split(g.STALL_MARK, 1)[1] in ln), len(stall))
+    shown = stall[:min(again, UNFINISHED_STALL_LINES)] if stall else lines[-UNFINISHED_TAIL:]
+    return "\n".join(batches + ["-- " + ("the stall watchdog's dump:" if stall else "the end of the log:")] + shown)
 
 
 # VanillaRigAnimator drops a rig that throws and logs this; the creature then stops moving and its test fails as an

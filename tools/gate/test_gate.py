@@ -1067,6 +1067,27 @@ class FailureExcerpts(unittest.TestCase):
         self.assertEqual(8, len(lines), "5 before, the failure, 2 after")
         self.assertFalse(any("[+++_" in ln for ln in lines), "a progress bar is not evidence")
 
+    def test_a_server_that_stopped_ticking_says_where_and_prints_its_stacks(self):
+        dump = ["GATE B STALL: no tick for 900 s, stuck in moddingfromamod:pkgtest.itworks",
+                'GATE B STALL: "Server thread" WAITING', "GATE B STALL:     at a.B.waits(B.java:7)"]
+        log = "\n".join(["[00:00:01] [Server thread/INFO] [moddingfromamod/]: [gt-batch] #4 pkg tests=[x]", "noise"]
+                        + ["[00:15:00] [stall/ERROR] [moddingfromamod/stall/]: " + dump[0]] + dump[1:] + dump
+                        + ["BUILD FAILED in 15m 48s"])
+        a = {"log": g.parse_log(log), "record": None, "timedOut": False}
+        self.assertTrue(any("stopped ticking" in p and "pkgtest.itworks" in p for p in run.check_attempt(a, [], [])))
+        ex = run.unfinished_excerpt(log)
+        self.assertIn("[gt-batch] #4", ex)
+        self.assertIn("at a.B.waits(B.java:7)", ex)
+        self.assertEqual(1, ex.count("a.B.waits"), "the dump is in the log twice and shown once")
+        self.assertNotIn("noise", ex)
+
+    def test_a_server_that_died_with_no_dump_prints_the_end_of_its_log(self):
+        ex = run.unfinished_excerpt(self.LOG + "\nthe last word")
+        self.assertTrue(ex.endswith("the last word"))
+        self.assertNotIn("line 1\n", ex)
+        self.assertIsNone(run.unfinished_excerpt(LOG_OK), "a server that printed its result has nothing to explain")
+        self.assertIsNone(g.parse_log(LOG_OK)["stall"])
+
     def test_no_failure_line_is_none(self):
         self.assertIsNone(run.failure_excerpt(self.LOG, "moddingfromamod:pkgtest.another"))
 
