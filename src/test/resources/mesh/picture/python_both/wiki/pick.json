@@ -1,0 +1,101 @@
+{
+ "char": "reynard_the_fox",
+ "arm": null,
+ "sources": [
+  "https://fables.fandom.com/wiki/Reynard_the_Fox",
+  "https://beasts.example.org/wiki/Reynard"
+ ],
+ "n_candidates": 10,
+ "kept": [
+  {
+   "title": "File:Reynard the Fox (official artwork).png",
+   "url": "https://static.fables.example/thumb/official.png",
+   "w": 600,
+   "h": 800,
+   "src": "https://fables.fandom.com/wiki/Reynard_the_Fox",
+   "origin": "page",
+   "file": "cand_01.png"
+  },
+  {
+   "title": "File:Reynard render.png",
+   "url": "https://static.fables.example/thumb/render.png",
+   "w": 400,
+   "h": 500,
+   "src": "https://fables.fandom.com/wiki/Reynard_the_Fox",
+   "origin": "page",
+   "file": "cand_02.png"
+  },
+  {
+   "title": "File:Reynard running render.png",
+   "url": "https://static.fables.example/thumb/running.png",
+   "w": 640,
+   "h": 480,
+   "src": "https://fables.fandom.com/wiki/Reynard_the_Fox",
+   "origin": "files",
+   "file": "cand_03.png"
+  },
+  {
+   "title": "File:Reynard sitting.png",
+   "url": "https://static.fables.example/thumb/sitting.png",
+   "w": 420,
+   "h": 380,
+   "src": "https://fables.fandom.com/wiki/Reynard_the_Fox",
+   "origin": "page",
+   "file": "cand_04.png"
+  },
+  {
+   "title": "File:Fable plate.png",
+   "url": "https://beasts.example.org/images/plate.png",
+   "w": 300,
+   "h": 300,
+   "src": "https://beasts.example.org/wiki/Reynard",
+   "origin": "page",
+   "file": "cand_05.png"
+  },
+  {
+   "title": "File:Reynard beast.png",
+   "url": "https://beasts.example.org/images/beast.png",
+   "w": 260,
+   "h": 300,
+   "src": "https://beasts.example.org/wiki/Reynard",
+   "origin": "files",
+   "file": "cand_06.png"
+  },
+  {
+   "title": "File:Old woodcut.png",
+   "url": "https://static.fables.example/thumb/woodcut.png",
+   "w": 220,
+   "h": 260,
+   "src": "https://fables.fandom.com/wiki/Reynard_the_Fox",
+   "origin": "files",
+   "file": "cand_07.png"
+  },
+  {
+   "title": "File:Reynard and Tibert.webp",
+   "url": "https://static.fables.example/thumb/tibert.png",
+   "w": 700,
+   "h": 500,
+   "src": "https://fables.fandom.com/wiki/Reynard_the_Fox",
+   "origin": "page",
+   "file": "cand_08.png"
+  }
+ ],
+ "pick": 2,
+ "why": "Reynard alone, the whole body, standing",
+ "unsuitable": [
+  6
+ ],
+ "fetch_s": 0.2,
+ "pick_s": 0.2,
+ "retried": false,
+ "ref": {
+  "title": "File:Reynard render.png",
+  "url": "https://static.fables.example/thumb/render.png",
+  "w": 400,
+  "h": 500,
+  "src": "https://fables.fandom.com/wiki/Reynard_the_Fox",
+  "origin": "page",
+  "file": "cand_02.png"
+ },
+ "list_s": 0.0
+}

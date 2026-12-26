@@ -9,8 +9,10 @@ import java.util.UUID;
 /**
  * <b>A maker of detailed creatures</b>: what {@code sculpt_creature} hands a creature to when the player asked for
  * one in high quality ({@code quality: "high"}) — from the Magician's agent, the Builder's "Detail: Detailed" or the
- * Apprentice's "a really detailed dragon". A server may provide one; the public mod has none, and then every creature
- * is the ordinary fast sculpt and the tool's reply says high quality is not available here.
+ * Apprentice's "a really detailed dragon". Moddy has its own ({@code species/mesh/MeshMaker}: a 3D model made on the
+ * player's own Muse Code subscription, docs/MESH_CREATURES.md), used when the Magician is on with Muse Code and no
+ * plug-in registered one; a plug-in's maker comes first. With none, every creature is the ordinary fast sculpt and the
+ * tool's reply says high quality is not available here.
  *
  * <p><b>A documented extension point</b> ({@code docs/EXTENDING.md}, "{@code DetailedCreatures}"), read with
  * {@code first}.
@@ -132,8 +134,13 @@ public interface DetailedCreatures {
         boolean stopped();
     }
 
-    /** The registered maker, if a server provides one. */
+    /** The maker: a plug-in's, else Moddy's own when detailed creatures are on here, else none. */
     static Optional<DetailedCreatures> provider() {
-        return com.moddingfromamod.plugin.Plugins.shared().first(DetailedCreatures.class);
+        Optional<DetailedCreatures> p = com.moddingfromamod.plugin.Plugins.shared().first(DetailedCreatures.class);
+        if (p.isPresent()) {
+            return p;
+        }
+        return com.moddingfromamod.species.mesh.MeshMaker.available()
+                ? Optional.of(com.moddingfromamod.species.mesh.MeshMaker.SHARED) : Optional.empty();
     }
 }

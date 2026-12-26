@@ -17,9 +17,9 @@ import org.slf4j.LoggerFactory;
  * Ember who the creature was (2–3 s, blocking the make) and started a web research agent on the make's own name.
  *
  * <p>One step of a make may leave the guard, and only on the player's own choice: a creature he asked for in high
- * quality ({@code sculpt_creature}'s {@code quality: "high"}, the Builder's "Detail: Detailed") is handed to a server's
- * {@code species/DetailedCreatures} maker, which runs on a thread of its own ({@code DetailedSculptRun}). The core
- * itself makes no call there, and the public mod has no maker.
+ * quality ({@code sculpt_creature}'s {@code quality: "high"}, the Builder's "Detail: Detailed") is handed to the
+ * {@code species/DetailedCreatures} maker (a plug-in's, or Moddy's own {@code species/mesh/MeshMaker} when the Magician
+ * is on with Muse Code), which runs on a thread of its own ({@code DetailedSculptRun}).
  *
  * <p>So every place the mod reaches a model or the web asks {@link #refuse} first: the helper route
  * ({@code HelperRoute.first}, which every helper job's model calls go through), {@code MuseExec}, and the web fetchers.

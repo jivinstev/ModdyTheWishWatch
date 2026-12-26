@@ -37,6 +37,10 @@ Moddy is made for children. Everything a player reads or types goes through the 
     `tools/` the tools the agent calls; `safety/` the child-safety layers; `config/` the settings; `ui/` the menu kit;
     `plugin/` how plug-ins are found; `world/` world modules; `datapack/` the bundled CBScript compiler's wrapper;
     `provenance/` what each wish records about how it was made.
+  - `species/mesh/` **detailed (mesh) creatures**: a 3D model made on the player's own Muse Code subscription
+    and drawn on stock clients by their own shaders with ours added. Read
+    [`docs/MESH_CREATURES.md`](docs/MESH_CREATURES.md) before touching it, `meshpack/` or
+    `mixin/UnsentDisplayMixin`.
   - `example/ExampleLogic.java`: **the pure-helper pattern** (below).
   - `test/`, `testing/`: the GameTests and their harness. They never ship in the jar (the build checks the finished
     jar for them).
@@ -207,8 +211,8 @@ or internal-seam row in `docs/EXTENDING.md` in the same change, and so does a ne
   already standing in the world.
 - **A Builder or Apprentice make is local only: no model and no web call.** Every make, the Apprentice's reading of
   typed words and the re-wish reader run inside `marshal/LocalOnly`, which refuses and records any such call (only
-  the hand-off to the Magician steps outside, and a server's `DetailedCreatures` maker when the player picked a
-  detailed creature: it runs on its own thread, and the public mod has none); `BuilderMakeGameTest` and `ApprenticeGameTest` require none. Code that opens an HTTP connection, starts a process or calls a model asks `LocalOnly.refuse(…)` first or
+  the hand-off to the Magician steps outside, and the `DetailedCreatures` maker when the player picked a
+  detailed creature: it runs on its own thread); `BuilderMakeGameTest` and `ApprenticeGameTest` require none. Code that opens an HTTP connection, starts a process or calls a model asks `LocalOnly.refuse(…)` first or
   says in `LocalOnlyCoverageTest` why it can never run inside a make (Gate A fails it otherwise).
 - **Mechanisms are general.** Never special-case a particular wish, character or noun in engine code to make one
   example pass; fix the mechanism or the lesson so every similar wish gets it.

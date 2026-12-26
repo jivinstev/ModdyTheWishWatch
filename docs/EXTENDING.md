@@ -685,8 +685,11 @@ default) or `"high"`. The Magician's agent passes `"high"` only when the player 
 detailed dragon", "realistic", "HD"); the Builder's creature pages offer **Detail: Fast / Detailed**, and the
 Apprentice reads the same words into that choice. All three reach your maker through the same call.
 
-- **Default (nothing registered):** every creature is the ordinary fast sculpt. A `"high"` call makes the fast one,
-  and the tool's reply tells the agent high quality is not available here. Nothing waits, and nothing is called.
+- **Default (nothing registered):** Moddy's own maker (`species/mesh/MeshMaker`, [`MESH_CREATURES.md`](MESH_CREATURES.md))
+  when detailed creatures are on: the Magician on with a Muse model on the player's Muse Code subscription, or
+  `-Dmoddingfromamod.hqmesh=on`. It makes a 3D model drawn on stock clients by the client's own shaders. Otherwise
+  every creature is the ordinary fast sculpt: a `"high"` call makes the fast one, and the tool's reply tells the agent
+  high quality is not available here. Nothing waits, and nothing is called. A registered maker comes first.
 - **When:** a `sculpt_creature` call with `quality: "high"`, before anything is built. `make(ask, progress)` is
   called **on a thread of its own** (never the server thread) and may take minutes. The player **waits** for the
   detailed creature: nothing is made first and swapped later.
@@ -798,6 +801,7 @@ change or disappear without notice.
 | `BusWiring` (`plugin/`) | `all` | a dedicated server's own event listeners (operator commands, AFK kick, join timings) |
 | `AlwaysMagician` (`wish/`) | `all` | a monitoring test player, whose wishes always go to the AI |
 | `PlayerRekey` (`store/`) | `all` | a plug-in's own per-player stores (a level's islands, its wish bank's book), moved or re-read when our proxy re-keys a player to a new id |
+| `MeshLive.onLearned` (`species/mesh/`) | a static listener, added at plug-in registration | a server that draws detailed creatures for another kind of client: told of each stored mesh as it is learned (its `info.json` and J3 texture folder) |
 
 ## Settings
 

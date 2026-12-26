@@ -1,0 +1,110 @@
+{
+ "https://beasts.example.org/images/beast.png": {
+  "file": "img_beast.png",
+  "status": 200
+ },
+ "https://beasts.example.org/images/plate.png": {
+  "file": "img_plate.png",
+  "status": 200
+ },
+ "https://beasts.example.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=Reynard%20render&prop=imageinfo&iiprop=url%7Csize%7Cmime&iiurlwidth=512&format=json": {
+  "file": "w2_files_none.json",
+  "status": 200
+ },
+ "https://beasts.example.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=Reynard&prop=imageinfo&iiprop=url%7Csize%7Cmime&iiurlwidth=512&format=json": {
+  "file": "w2_files.json",
+  "status": 200
+ },
+ "https://beasts.example.org/w/api.php?action=query&list=search&srlimit=3&format=json&srsearch=Reynard": {
+  "file": "w2_search.json",
+  "status": 200
+ },
+ "https://beasts.example.org/w/api.php?action=query&prop=imageinfo&iiprop=url%7Csize%7Cmime&iiurlwidth=512&format=json&titles=File%3AFable%20plate.png": {
+  "file": "w2_info.json",
+  "status": 200
+ },
+ "https://beasts.example.org/w/api.php?action=query&redirects=1&prop=images%7Cpageprops&ppprop=disambiguation&imlimit=max&format=json&titles=Reynard": {
+  "file": "w2_disambig.json",
+  "status": 200
+ },
+ "https://beasts.example.org/w/api.php?action=query&redirects=1&prop=images%7Cpageprops&ppprop=disambiguation&imlimit=max&format=json&titles=Reynard%20%28fable%29": {
+  "file": "w2_fable.json",
+  "status": 200
+ },
+ "https://beasts.example.org/w/index.php?title=Special:FilePath/Reynard_pose.png": {
+  "file": "img_pose.png",
+  "status": 200
+ },
+ "https://fables.fandom.com/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=Reynard%20the%20Fox%20render&prop=imageinfo&iiprop=url%7Csize%7Cmime&iiurlwidth=512&format=json": {
+  "file": "w1_files.json",
+  "status": 200
+ },
+ "https://fables.fandom.com/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=Reynard%20the%20Fox&prop=imageinfo&iiprop=url%7Csize%7Cmime&iiurlwidth=512&format=json": {
+  "file": "w1_files_html.txt",
+  "status": 200
+ },
+ "https://fables.fandom.com/api.php?action=query&prop=imageinfo&iiprop=url%7Csize%7Cmime&iiurlwidth=512&format=json&titles=File%3AReynard%20the%20Fox%20%28official%20artwork%29.png%7CFile%3AReynard%20render.png%7CFile%3AFox%20logo.png%7CFile%3AReynard%20and%20Tibert.webp%7CFile%3AReynard%20sitting.png%7CFile%3AReynard%20tiny.png%7CFile%3AReynard%20jpeg-mime.png%7CFile%3AIsegrim%20the%20Wolf.png": {
+  "file": "w1_info.json",
+  "status": 200
+ },
+ "https://fables.fandom.com/api.php?action=query&redirects=1&prop=images%7Cpageprops&ppprop=disambiguation&imlimit=max&format=json&titles=Reynard_the_Fox": {
+  "file": "w1_images_1.json",
+  "status": 200
+ },
+ "https://fables.fandom.com/api.php?action=query&redirects=1&prop=images%7Cpageprops&ppprop=disambiguation&imlimit=max&format=json&titles=Reynard_the_Fox&imcontinue=77%7CReynard_tiny.png": {
+  "file": "w1_images_2.json",
+  "status": 200
+ },
+ "https://fables.fandom.com/wiki/Special:FilePath/Reynard_standing.png": {
+  "file": "img_standing.png",
+  "status": 200
+ },
+ "https://img.example.net/art/big-reynard.png": {
+  "file": "img_big.png",
+  "status": 200
+ },
+ "https://img.example.net/art/reynard-cut.webp": {
+  "file": "img_cut.webp",
+  "status": 200
+ },
+ "https://img.example.net/art/reynard-cutout.png": {
+  "file": "img_cutout.png",
+  "status": 200
+ },
+ "https://img.example.net/art/reynard-photo.png": {
+  "file": "img_photo.png",
+  "status": 200
+ },
+ "https://img.example.net/art/reynard-small.png": {
+  "file": "img_small.png",
+  "status": 200
+ },
+ "https://static.fables.example/thumb/logo.png": {
+  "file": "img_logo.png",
+  "status": 200
+ },
+ "https://static.fables.example/thumb/official.png": {
+  "file": "img_official.png",
+  "status": 200
+ },
+ "https://static.fables.example/thumb/render.png": {
+  "file": "img_render.png",
+  "status": 200
+ },
+ "https://static.fables.example/thumb/running.png": {
+  "file": "img_running.png",
+  "status": 200
+ },
+ "https://static.fables.example/thumb/sitting.png": {
+  "file": "img_sitting.png",
+  "status": 200
+ },
+ "https://static.fables.example/thumb/tibert.png": {
+  "file": "img_tibert.webp",
+  "status": 200
+ },
+ "https://static.fables.example/thumb/woodcut.png": {
+  "file": "img_woodcut.png",
+  "status": 200
+ }
+}
