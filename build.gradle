@@ -266,7 +266,13 @@ neoForge.runs {
         if (!apprenticeModelOff() && new File(apprenticeModelCache(), 'model.onnx').isFile()) {
             systemProperty 'moddingfromamod.apprenticeModelDir', apprenticeModelCache().absolutePath
         }
-        systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        // No GameTests on a dev server unless asked (-Pdevtests): a server that registers them carries
+        // test_environment/test_instance registry entries a production server never has, and a newer stock client
+        // joining through ViaProxy (26.2, 26.3) fails on them. With no namespace enabled GameTestAdapter registers
+        // nothing, exactly as on a player's server. -Pdevtests puts them back (e.g. to run /test by hand).
+        if (project.hasProperty('devtests')) {
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
         programArgument '--nogui'
         // The SAME arbitrary-knob mapping the client and gameTestServer runs have. Without it a
         // real dedicated server is the ONE run config that cannot be configured, which is exactly
