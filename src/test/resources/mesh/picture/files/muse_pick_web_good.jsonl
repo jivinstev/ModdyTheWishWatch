@@ -1,0 +1,4 @@
+{"payload_type": "run.lifecycle.started", "payload": {"kind": "run_started"}}
+not json: a stray line
+{"payload_type": "run.output.delta", "payload": {"kind": "run_output_delta", "text": "{\"pick\": 3, \"why\": \"the cut-out, whole body\", \"unsuitable\": []}"}}
+{"payload_type": "run.terminal.completed", "payload": {"kind": "run_terminal"}}

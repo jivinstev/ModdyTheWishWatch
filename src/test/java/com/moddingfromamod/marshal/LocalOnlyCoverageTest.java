@@ -57,6 +57,11 @@ class LocalOnlyCoverageTest {
             "readymade/ReadyMadeNudge.java",
             "reference/BriefLooks.java");
 
+    /** Why the detailed-creature maker's job reaches out where a make cannot. */
+    private static final String MESH_JOB = "the detailed-creature maker's job (DetailedCreatures, the documented "
+            + "exception): it runs on a thread of its own, only when the player asked for a detailed creature, outside a "
+            + "make's local-only guard";
+
     /** Reaches out, but can never run inside a Builder make — and why. */
     private static final Map<String, String> NEVER_IN_A_MAKE = Map.ofEntries(
             Map.entry("agent/AgentSession.java", "starts the Magician's wish agent; a Builder make has no agent"),
@@ -68,7 +73,14 @@ class LocalOnlyCoverageTest {
                             + "carries nothing to a model or a third-party service"),
             Map.entry("wish/CameraHang.java", "the house's own wish camera, a local Minecraft client process"),
             Map.entry("wish/CameraSupervisor.java", "starts the house's own wish camera, a local Minecraft client process"),
-            Map.entry("judge/VisionJudge.java", "the evals' vision judge, run by eval tooling over stored photographs"));
+            Map.entry("judge/VisionJudge.java", "the evals' vision judge, run by eval tooling over stored photographs"),
+            Map.entry("species/mesh/MeshPipeline.java", MESH_JOB),
+            Map.entry("species/mesh/MeshDescribe.java", MESH_JOB),
+            Map.entry("species/mesh/MeshPictures.java", MESH_JOB),
+            Map.entry("species/mesh/MeshPictureRace.java", MESH_JOB),
+            Map.entry("species/mesh/MeshQuota.java", MESH_JOB),
+            Map.entry("species/mesh/MeshShaderPack.java", "a dedicated server fetching its clients' vanilla shaders "
+                    + "from Mojang at start, off the server thread; never in a wish"));
 
     @Test
     void everyCallThatReachesOutIsGuardedOrNamedAside() throws IOException {

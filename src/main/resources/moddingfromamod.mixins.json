@@ -35,7 +35,8 @@
     "SelectorIndexMixin",
     "LevelEntityGetterAdapterAccessor",
     "AttributeTouchMixin",
-    "LivingEntityAttributesMixin"
+    "LivingEntityAttributesMixin",
+    "UnsentDisplayMixin"
   ],
   "injectors": {
     "defaultRequire": 1

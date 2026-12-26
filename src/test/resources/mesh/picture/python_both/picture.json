@@ -1,0 +1,44 @@
+{
+ "name": "Reynard the Fox",
+ "run": 1,
+ "lanes": {
+  "wiki": {
+   "start_s": 0.5,
+   "done_s": 1.0,
+   "picture": true,
+   "ref": "r1/reynard_the_fox/refs_wiki/reynard_the_fox/ref.png",
+   "file": "File:Reynard render.png",
+   "n_urls": 2,
+   "n_candidates": 10,
+   "list_s": 0.0,
+   "fetch_s": 0.2,
+   "pick_s": 0.2,
+   "why": "Reynard alone, the whole body, standing"
+  },
+  "web": {
+   "start_s": 0.5,
+   "done_s": 1.0,
+   "picture": false,
+   "ref": null,
+   "file": null,
+   "n_urls": 9,
+   "n_candidates": 7,
+   "list_s": 0.0,
+   "fetch_s": 0.3,
+   "pick_s": 0.2,
+   "why": "1 is fan art"
+  }
+ },
+ "classify_s": 0.5,
+ "pages": [
+  "https://fables.fandom.com/wiki/Reynard_the_Fox",
+  "https://beasts.example.org/wiki/Reynard"
+ ],
+ "web_search_s": 0.5,
+ "web_named": null,
+ "won": "wiki",
+ "picture_s": 1.0,
+ "in_time": true,
+ "ref": "r1/reynard_the_fox/refs_wiki/reynard_the_fox/ref.png",
+ "file": "File:Reynard render.png"
+}
