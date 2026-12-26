@@ -318,11 +318,12 @@ public final class MeshLive {
             List<MeshAudience.Push> all = new ArrayList<>();
             String url = com.moddingfromamod.vanilla.PackHost.publish(shaders, host);
             all.add(new MeshAudience.Push(uuid("moddy-mesh-shaders"), url,
-                    com.moddingfromamod.vanilla.PackHost.sha1Of(url), java.util.Set.of()));
+                    com.moddingfromamod.vanilla.PackHost.sha1Of(url), java.util.Set.of(), shaders));
             for (MeshStore.BuiltBundle b : s.buildBundles(MeshBundles.configuredSize())) {
                 String u = com.moddingfromamod.vanilla.PackHost.publish(b.dir(), host);
                 all.add(new MeshAudience.Push(uuid("moddy-mesh-bundle " + b.bundle().index()), u,
-                        com.moddingfromamod.vanilla.PackHost.sha1Of(u), new java.util.HashSet<>(b.bundle().meshes())));
+                        com.moddingfromamod.vanilla.PackHost.sha1Of(u), new java.util.HashSet<>(b.bundle().meshes()),
+                        b.dir()));
             }
             MeshAudience.publishBundles(all);
             published = true;

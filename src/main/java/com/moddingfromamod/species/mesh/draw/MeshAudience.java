@@ -36,9 +36,13 @@ public final class MeshAudience {
      * One server pack the server pushes at join: its own UUID (stable per bundle, so a client keeps a full bundle cached
      * and replaces an open one when it grows), url and sha1, and the meshes it carries (none for the shader pack).
      */
-    public record Push(UUID id, String url, String sha1, Set<String> meshes) {
+    public record Push(UUID id, String url, String sha1, Set<String> meshes, java.nio.file.Path dir) {
         public Push {
             meshes = Set.copyOf(meshes);
+        }
+
+        public Push(UUID id, String url, String sha1, Set<String> meshes) {
+            this(id, url, sha1, meshes, null);
         }
     }
 
@@ -126,7 +130,12 @@ public final class MeshAudience {
         String name = p.getGameProfile().getName();
         List<Push> now = pushes;
         String[] single = pack;
-        if (!now.isEmpty()) {
+        if (!now.isEmpty() && integratedHost(p)) {
+            // the player whose game this server runs in (single-player, a LAN host): his client is in this process, so
+            // the packs are handed to it as local packs, by file. No HTTP, and no "this server needs a resource pack"
+            // prompt on his own world (a prompt left open pauses the world and nothing is ever drawn).
+            hostPacks(now);
+        } else if (!now.isEmpty()) {
             // the store's packs: the shader pack and every bundle, each its own UUID; exactly their meshes are J3. Pushed
             // under the switch too: it chooses who is SHOWN J3, and a J4 player needs the shader pack as much as anyone
             // (found 2026-12-22: a forced-J4 client got no shaders and drew the raw map pixels)
@@ -146,6 +155,33 @@ public final class MeshAudience {
                 single == null ? null : packMeshes, FORCED.isBlank() ? Set.of() : MeshFollow.catalogueIds());
         PACKS.put(p.getUUID(), held);
         MeshFollow.note("audience: " + name + " holds J3 for " + held);
+    }
+
+    /** Is this player the host of an integrated server (his game runs this server)? A LAN guest is not. */
+    static boolean integratedHost(ServerPlayer p) {
+        var server = p.getServer();
+        return server != null && !server.isDedicatedServer() && server.isSingleplayerOwner(p.getGameProfile());
+    }
+
+    /** The packs as zips beside their folders, handed to the client in this process ({@code client/HostPacks}). */
+    private static void hostPacks(List<Push> now) {
+        List<java.util.Map.Entry<UUID, java.nio.file.Path>> zips = new java.util.ArrayList<>();
+        for (Push u : now) {
+            if (u.dir() == null) {
+                continue;
+            }
+            try {
+                java.nio.file.Path zip = u.dir().resolveSibling(u.dir().getFileName() + ".zip");
+                java.nio.file.Files.write(zip, com.moddingfromamod.vanilla.PackHost.zipOf(u.dir()));
+                zips.add(java.util.Map.entry(u.id(), zip));
+            } catch (java.io.IOException e) {
+                MeshFollow.note("host pack " + u.dir() + " not written: " + e);
+            }
+        }
+        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) {
+            com.moddingfromamod.species.mesh.client.HostPacks.push(zips);
+            MeshFollow.note("host packs: " + zips.size() + " handed to this game's client");
+        }
     }
 
     @SubscribeEvent

@@ -26,7 +26,12 @@ Stock Java clients draw it, with no mod on the client and no pack reload mid-ses
 `species/mesh/draw/MeshAudience` decides per player.
 
 ## Turning it on
-- **Single-player and LAN:** on by itself when the Magician is on with a Muse model on its subscription
+- **Single-player and LAN:** the server runs inside the player's game, so the host's client is handed the shader pack
+  and the bundles as LOCAL packs, by file, as a world's own pack is (`client/HostPacks`): no HTTP and no "this server
+  needs a resource pack" prompt on his own world. ⚠ A prompt left open is a pause screen, and a paused world never
+  draws the creature (the first single-player run did exactly that: the mesh was learned and never attached). A LAN
+  guest is sent the packs over HTTP like any other player.
+- **Turning it on in single-player and LAN:** on by itself when the Magician is on with a Muse model on its subscription
   (`MeshJob.decide`). Muse Code must be installed (`muse` on the PATH or `~/.local/bin/muse`) and signed in, which the
   Magician setup already checks. Detailed creatures turned on in a running world start the next time the world is
   opened: the shader pack is pushed when a player joins, so until then the maker answers "not now" and the creature is
@@ -46,7 +51,7 @@ Stock Java clients draw it, with no mod on the client and no pack reload mid-ses
 | 6 | `MeshStore` | `<world>/moddy-meshes/<species>_<hex>/` (sculpt, skeleton, info, j4, j3, provenance with the step times) + `index.json` |
 | 7 | `MeshLive` | learns the mesh (J4 maps, J3 attachment BY SPECIES), builds the shader pack at start (`MeshShaderPack`), republishes the join bundles |
 | 8 | `draw/MeshFollow`, `draw/J4MapFrames`, `mixin/UnsentDisplayMixin` | each frame of the rig poses the J3 parts / J4 ring; each player is sent only their form |
-| 9 | `MeshBundles` | join packs: ONE constant shader pack + stable bundles of 16 meshes (a full bundle never changes, so a returning player downloads only the newest) |
+| 9 | `MeshBundles` | join packs: ONE constant shader pack + stable bundles of 16 meshes (a full bundle never changes, so a returning player downloads only the newest). Pushed at join through the core's pack host; the HOST of a single-player or LAN world is handed them as local packs instead (`client/HostPacks`), by file, with no prompt |
 
 Each step is a Java port of the Python prototype it was proven in, held to that prototype's own output by its test
 (`MeshCleanTest`, `MeshFitTest`, `MeshPartsTest`, `MeshGameStepsTest`, `MeshTrianglesTest`, `MeshPacksTest`; fixtures
@@ -85,7 +90,13 @@ session would load it as rules). `--quota-stop` (stop at that % of the 5-hour wi
 development run only; a player's game never sets it, so it makes no extra Muse calls.
 
 In the game: `./gradlew runClient` with the Magician on with Muse Code (or `-Ptestprops="hqmesh=on"`), then wish for "a
-really detailed fox".
+really detailed red panda" (a creature the game has no mob for: "a detailed fox" may be granted as the game's own fox).
+
+**The film** (Gate C, run by hand: it costs a real wish and a detailed-creature job): `./tools/client-test.sh
+detailedfilm` with `TESTPROPS="agent=on,hqmesh=on,wishb64=<base64 wish>"` wishes in a fresh world, waits for the mesh
+and films the creature as the camera circles it (it follows its player, so it walks and turns), then a close-up:
+`<sigdir>/frames/` and `closeup.png`. That first film is J4 (made after the player joined). `openworld=<save id>`
+(printed in the result) opens that world again with no wish and films it as J3, from the join packs.
 
 ## The drawing code and its tests (`species/mesh/draw/`)
 `MeshFollow` learns stored meshes by species and poses the J3 part displays and the J4 pose from the rig every tick;

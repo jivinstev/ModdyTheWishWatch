@@ -430,6 +430,10 @@ public final class PackHost {
      * every republish look like a change — turning "an unchanged pack costs nothing" into a
      * multi-second reload on a stock client for no reason at all.
      */
+    public static byte[] zipOf(Path packRoot) throws IOException {
+        return zip(packRoot);
+    }
+
     static byte[] zip(Path packRoot) throws IOException {
         if (!Files.isDirectory(packRoot)) {
             throw new IOException("no pack at " + packRoot);
