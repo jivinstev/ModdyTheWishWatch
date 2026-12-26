@@ -629,6 +629,8 @@ public final class MeshFollow {
                     LIVE.get(c).mesh = stored;
                     ATTACHED.put(c, stored.id());
                     LOG.add("by id: " + stored.id() + " on a " + v.rig().base().getType().toShortString());
+                    // worn in the world: the join packs keep it (pack/BundlePolicy's use record)
+                    com.moddingfromamod.species.mesh.MeshLive.used(v.rig().base().level().getServer(), stored.id());
                 } catch (Exception e) {
                     LOG.add("by id " + stored.id() + " failed: " + e);
                 }

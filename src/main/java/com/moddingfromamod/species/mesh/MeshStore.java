@@ -27,13 +27,16 @@ import com.google.gson.JsonParser;
  * <pre>
  * &lt;world&gt;/moddy-meshes/
  *   index.json                 {"v":1,"meshes":[{mesh, species, made, bones}, ...]} in the order they were made
+ *                              (a mesh REUSED for a second species is a second row with the same mesh)
+ *   used.txt                   each mesh's last day of use in this world (BundlePolicy's record)
  *   &lt;mesh&gt;/sculpt.json         the full fitted sculpt (hundreds of boxes: the creature's SHAPE)
  *   &lt;mesh&gt;/skeleton.json       one box per moving part (what the rig spawns and poses)
  *   &lt;mesh&gt;/info.json           J3's info (parts, axes, clips, roots, raise, grips, pivots)
  *   &lt;mesh&gt;/j4.json             J4's maps (the 6-bit format)
  *   &lt;mesh&gt;/j3/assets/j3/...     J3's item models, models and texture (what a join bundle carries)
  *   &lt;mesh&gt;/provenance.json     the wish's words, the character, who and which wish, the job's times
- *   packs/bundle-&lt;k&gt;/          the join bundles (MeshBundles), rebuilt only when their meshes change
+ *   packs/plan.txt             the join bundles' plan (BundlePolicy, MeshBundles)
+ *   packs/bundle-&lt;key&gt;/        each join bundle, named by its content: written once, never rewritten
  *   shaders/                   the ONE constant shader pack (J3 + J4, every client dialect), placed by the tools
  * </pre>
  *
@@ -95,6 +98,74 @@ public final class MeshStore {
         }
     }
 
+    /** Every stored mesh id once, in the order the meshes were first stored. */
+    public List<String> meshes() {
+        java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
+        entries().forEach(e -> out.add(e.mesh()));
+        return new ArrayList<>(out);
+    }
+
+    /** True if {@code mesh} is a stored mesh whose files are here. */
+    public boolean has(String mesh) {
+        return mesh != null && Files.isRegularFile(dir(mesh).resolve("skeleton.json"))
+                && Files.isRegularFile(dir(mesh).resolve("sculpt.json"))
+                && meshes().contains(mesh);
+    }
+
+    /**
+     * <b>Reuse</b> a stored mesh for another creature ({@code species}): a second index row naming the same mesh, so
+     * the new species attaches it and both keep it. No files are copied. Recorded as used today.
+     */
+    public synchronized Entry addSpecies(String mesh, String species) throws IOException {
+        Entry first = null;
+        for (Entry e : entries()) {
+            if (e.mesh().equals(mesh)) {
+                first = e;
+                break;
+            }
+        }
+        if (first == null) {
+            throw new IOException("no stored mesh " + mesh);
+        }
+        Entry e = new Entry(mesh, species, System.currentTimeMillis(), first.bones());
+        List<Entry> all = new ArrayList<>(entries());
+        all.removeIf(x -> x.mesh().equals(mesh) && x.species().equals(species));
+        all.add(e);
+        writeIndex(all);
+        use(mesh, today());
+        return e;
+    }
+
+    /** Today, as the use record counts days. */
+    public static long today() {
+        return java.time.LocalDate.now().toEpochDay();
+    }
+
+    /** Each mesh's last day of use in this world ({@code used.txt}). */
+    public synchronized java.util.Map<String, Long> used() {
+        Path f = root.resolve("used.txt");
+        try {
+            return Files.exists(f) ? com.moddingfromamod.pack.BundlePolicy.readUsed(Files.readString(f))
+                    : new java.util.HashMap<>();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * Record that {@code mesh} was used on {@code day} (made, reused, or worn by a creature in a loaded part of the
+     * world). Writes the record unless it already says that day; answers what the use changed for the join packs.
+     */
+    public synchronized com.moddingfromamod.pack.BundlePolicy.Use use(String mesh, long day) throws IOException {
+        java.util.Map<String, Long> u = used();
+        com.moddingfromamod.pack.BundlePolicy.Use r = com.moddingfromamod.pack.BundlePolicy.use(u, mesh, day,
+                MeshBundles.rules());
+        if (r != com.moddingfromamod.pack.BundlePolicy.Use.SAME_DAY) {
+            write(root.resolve("used.txt"), com.moddingfromamod.pack.BundlePolicy.writeUsed(u));
+        }
+        return r;
+    }
+
     /** The newest mesh made for {@code species}, if any. */
     public Optional<Entry> forSpecies(String species) {
         Entry found = null;
@@ -150,6 +221,7 @@ public final class MeshStore {
         all.removeIf(x -> x.mesh().equals(mesh));
         all.add(e);
         writeIndex(all);
+        use(mesh, today());   // a mesh just made is in use: the next join's packs carry it
         return e;
     }
 
@@ -172,33 +244,71 @@ public final class MeshStore {
     }
 
     /** A built join bundle: the bundle, its pack folder, and its content digest. */
-    public record BuiltBundle(MeshBundles.Bundle bundle, Path dir, String digest) {
+    public record BuiltBundle(com.moddingfromamod.pack.BundlePolicy.Bundle bundle, Path dir, String digest) {
+    }
+
+    /** The join bundles' plan and what it was made from: how many meshes are stored, and how many it offers. */
+    public record Bundles(List<BuiltBundle> bundles, int stored, int offered, int removed) {
     }
 
     /**
-     * The join bundles of every stored mesh, {@code size} to a bundle, each written to {@code packs/bundle-<k>/} only
-     * when its meshes changed ({@code meshes.txt} names them): a full bundle is never rewritten. Its digest is over
-     * its files' paths and bytes, so it changes exactly when its content does.
+     * <b>The join bundles</b>, by the shared policy ({@link com.moddingfromamod.pack.BundlePolicy}, Java's rules in
+     * {@link MeshBundles}): only the meshes this world used within the window, in stable bundles named by their
+     * content. A bundle's folder ({@code packs/bundle-<key>/}) is written once and never rewritten, so its digest (what
+     * a returning player's client has cached) never changes. {@code compact} when nobody is on: a closed bundle mostly
+     * of meshes no longer offered is opened up, and the folders no longer in the plan are deleted.
      */
-    public synchronized List<BuiltBundle> buildBundles(int size) throws IOException {
-        List<String> order = entries().stream().map(Entry::mesh).toList();
+    public synchronized Bundles buildBundles(com.moddingfromamod.pack.BundlePolicy.Rules rules, long today,
+                                             boolean compact) throws IOException {
+        List<String> all = meshes();
+        List<String> offered = com.moddingfromamod.pack.BundlePolicy.offered(used(), today, java.util.Map.of(), all,
+                java.util.Set.of(), m -> MeshBundles.need(dir(m)), rules);
+        Path packs = root.resolve("packs");
+        Path planFile = packs.resolve(MeshBundles.PLAN);
+        List<com.moddingfromamod.pack.BundlePolicy.Bundle> last = Files.exists(planFile)
+                ? com.moddingfromamod.pack.BundlePolicy.read(Files.readString(planFile), MeshBundles::dirName)
+                : List.of();
+        // a closed bundle of meshes whose files are gone cannot be kept, whoever is on
+        last = last.stream().filter(b -> b.ids().stream().allMatch(m -> MeshBundles.need(dir(m))
+                == com.moddingfromamod.pack.BundlePolicy.Need.PACK)).toList();
+        List<com.moddingfromamod.pack.BundlePolicy.Bundle> plan = com.moddingfromamod.pack.BundlePolicy.plan(last,
+                offered, compact, rules);
         List<BuiltBundle> out = new ArrayList<>();
-        for (MeshBundles.Bundle b : MeshBundles.of(order, size)) {
-            Path p = root.resolve("packs").resolve("bundle-" + b.index());
+        java.util.Set<String> keep = new java.util.HashSet<>();
+        for (com.moddingfromamod.pack.BundlePolicy.Bundle b : plan) {
+            Path p = packs.resolve(MeshBundles.dirName(b));
+            keep.add(p.getFileName().toString());
             Path list = p.resolve("meshes.txt");
-            String want = String.join("\n", b.meshes()) + "\n";
+            String want = String.join("\n", b.ids()) + "\n";
             if (!Files.exists(list) || !Files.readString(list).equals(want)) {
-                deleteTree(p);
-                Files.createDirectories(p);
-                write(p.resolve("pack.mcmeta"), mcmeta("Moddy's detailed creatures, bundle " + b.index()));
-                for (String m : b.meshes()) {
-                    copyTree(dir(m).resolve("j3"), p);
+                Path tmp = packs.resolve("." + p.getFileName() + ".tmp");
+                deleteTree(tmp);
+                Files.createDirectories(tmp);
+                write(tmp.resolve("pack.mcmeta"), mcmeta("Moddy's detailed creatures (" + b.ids().size() + ")"));
+                for (String m : b.ids()) {
+                    copyTree(dir(m).resolve("j3"), tmp);
                 }
-                write(list, want);
+                write(tmp.resolve("meshes.txt"), want);
+                deleteTree(p);
+                Files.move(tmp, p, StandardCopyOption.ATOMIC_MOVE);
             }
             out.add(new BuiltBundle(b, p, digest(p)));
         }
-        return out;
+        write(planFile, com.moddingfromamod.pack.BundlePolicy.write(plan, MeshBundles::dirName));
+        int removed = 0;
+        if (compact && Files.isDirectory(packs)) {
+            try (Stream<Path> s = Files.list(packs)) {
+                for (Path p : s.toList()) {
+                    String n = p.getFileName().toString();
+                    String base = n.endsWith(".zip") ? n.substring(0, n.length() - 4) : n;
+                    if (base.startsWith("bundle-") && !keep.contains(base)) {
+                        deleteTree(p);
+                        removed++;
+                    }
+                }
+            }
+        }
+        return new Bundles(out, all.size(), offered.size(), removed);
     }
 
     /** A pack.mcmeta every client from 1.21.8 (format 64) up reads. */

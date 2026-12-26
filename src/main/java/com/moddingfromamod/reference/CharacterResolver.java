@@ -409,6 +409,32 @@ public final class CharacterResolver {
         return Optional.empty();
     }
 
+    /**
+     * Forget every kept classification whose answer is the character of {@code key} ({@link CharacterLinks#forget}):
+     * the next wish naming it is classified again. Removed by the recorded ANSWER, never by matching wish words.
+     * Answers how many were forgotten.
+     */
+    static int forgetClassifications(String key) {
+        int n = 0;
+        for (var it = RESOLVED.entrySet().iterator(); it.hasNext(); ) {
+            Optional<Resolved> r = it.next().getValue();
+            if (r.isPresent() && r.get().name() != null && ReferenceResearcher.key(r.get().name()).equals(key)) {
+                it.remove();
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** The character this wish text was already classified as, with no model call: empty if none or not asked yet. */
+    public static Optional<String> classifiedAs(String wishText) {
+        if (wishText == null) {
+            return Optional.empty();
+        }
+        Optional<Resolved> r = RESOLVED.get(wishText.strip());
+        return r == null ? Optional.empty() : r.filter(x -> x.kind() == SubjectKind.CHARACTER).map(Resolved::name);
+    }
+
     /** Between runs and tests. */
     public static void clear() {
         RESOLVED.clear();

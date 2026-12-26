@@ -38,6 +38,12 @@ import org.slf4j.LoggerFactory;
  *       the full fit as {@code full_shape} (the carrier and its size come from the whole creature).</li>
  * </ol>
  * Any failure answers "not handled", and the core makes the fast creature.
+ *
+ * <p><b>Reuse</b> (docs/MESH_CREATURES.md, "Reuse and forget"): a wish for a NAMED character whose finished mesh this
+ * world already holds ({@link com.moddingfromamod.reference.CharacterLinks#meshFor}) gets that mesh at once, with no job
+ * and no place in line: the new creature's species is added to the mesh ({@link MeshStore#addSpecies}). A character's
+ * reference picture is kept too ({@link MeshKeptPicture}). Forgetting the character ({@code /moddy forget}) drops both,
+ * so the next wish runs every step again.
  */
 public final class MeshMaker implements DetailedCreatures {
 
@@ -72,6 +78,10 @@ public final class MeshMaker implements DetailedCreatures {
         }
         // named by the wish's short id, so a trace of the server log shows the line with the wish
         String wish = "wish " + (ask.wish() == null ? "none" : ask.wish().toString().substring(0, 8));
+        Answer reused = reuse(ask, progress, server, wish);
+        if (reused != null) {
+            return reused;
+        }
         String who = MeshJob.who(MeshJob.subject(ask.words(), ask.name()), ask.character());
         MeshQueue.Ticket ticket = QUEUE.enter(ask.id());
         try {
@@ -102,6 +112,64 @@ public final class MeshMaker implements DetailedCreatures {
         } finally {
             QUEUE.leave(ticket);   // a job that made, failed, threw or was stopped frees its slot for the next in line
         }
+    }
+
+    /**
+     * The character's finished mesh in this world, reused for this creature, or null to make one: only for a named
+     * character, only when its link names a mesh this store still holds.
+     */
+    private Answer reuse(Ask ask, Progress progress, MinecraftServer server, String wish) {
+        if (ask.character().isBlank()) {
+            return null;
+        }
+        try {
+            Optional<Reused> r = reuseFrom(MeshLive.store(server), ask.character(), ask.id());
+            if (r.isEmpty()) {
+                return null;
+            }
+            MeshLive.added(server, r.get().entry());
+            progress.step("", 1.0);
+            int bones = r.get().answer().getAsJsonArray("parts").size();
+            LOGGER.info("{}: detailed {}: REUSED mesh {} made for {} before (no job; forget the character to make it "
+                    + "again)", wish, ask.id(), r.get().entry().mesh(), ask.character());
+            return Answer.made(r.get().answer(), "It is drawn as the detailed 3D model already made for "
+                    + ask.character() + "; its " + bones + " parts move it.");
+        } catch (Exception ex) {
+            LOGGER.warn("{}: detailed {}: the kept mesh could not be reused, making a new one: {}", wish, ask.id(),
+                    ex.toString());
+            return null;
+        }
+    }
+
+    /** A reused mesh: the answer a fresh job would give, and the store's new row for the new species. */
+    record Reused(JsonObject answer, MeshStore.Entry entry) {
+    }
+
+    /**
+     * The mesh {@code character}'s link names in {@code store}, added for {@code species} (no job), or empty when there
+     * is none to reuse: no link (never made here, or forgotten) or the store no longer holds it.
+     */
+    static Optional<Reused> reuseFrom(MeshStore store, String character, String species) throws IOException {
+        Optional<com.moddingfromamod.reference.CharacterLinks.Mesh> link =
+                com.moddingfromamod.reference.CharacterLinks.meshFor(character, store.root());
+        if (link.isEmpty() || !store.has(link.get().mesh())) {
+            return Optional.empty();
+        }
+        JsonObject answer = reusedShape(store, link.get().mesh());
+        return Optional.of(new Reused(answer, store.addSpecies(link.get().mesh(), species)));
+    }
+
+    /** A stored mesh's answer, as a fresh job's: its skeleton as the parts, its whole fit as {@code full_shape}. */
+    static JsonObject reusedShape(MeshStore store, String mesh) throws IOException {
+        Path d = store.dir(mesh);
+        JsonArray bones = JsonParser.parseString(Files.readString(d.resolve("skeleton.json"))).getAsJsonObject()
+                .getAsJsonArray("parts");
+        JsonArray shape = JsonParser.parseString(Files.readString(d.resolve("sculpt.json"))).getAsJsonObject()
+                .getAsJsonArray("parts");
+        JsonObject answer = new JsonObject();
+        answer.add("parts", bones);
+        answer.add(FULL_SHAPE, shape);
+        return answer;
     }
 
     /** One job, once it holds a slot: its {@link MeshJob#timeoutMs()} counts from here. */
@@ -216,6 +284,8 @@ public final class MeshMaker implements DetailedCreatures {
                 return Answer.notHandled();
             }
             MeshStore.Entry e = store.add(mesh, ask.id(), out, prov);
+            // the reuse link: the next wish for this character gets this mesh, until the character is forgotten
+            com.moddingfromamod.reference.CharacterLinks.recordMesh(ask.character(), store.root(), mesh, ask.id());
             MeshLive.added(server, e);
             progress.step("", 1.0);
             JsonArray bones = JsonParser.parseString(Files.readString(skel)).getAsJsonObject().getAsJsonArray("parts");
@@ -316,7 +386,10 @@ public final class MeshMaker implements DetailedCreatures {
         private JobThread(String words, String character, String mesh, Path prog, Path jobs, Path sessions, Path log) {
             MeshPipeline.Options opt = new MeshPipeline.Options(MeshJob.ember(), sessions, MeshJob.quotaStop(),
                     MeshJob.meshTimeoutMs(), false);
-            MeshPipeline.Tools tools = MeshPipeline.real(MeshJob.muse(), opt.ember(), sessions, cancel);
+            MeshPipeline.Tools real = MeshPipeline.real(MeshJob.muse(), opt.ember(), sessions, cancel);
+            // a character's reference picture is found once and kept, until the character is forgotten
+            MeshPipeline.Tools tools = new MeshPipeline.Tools(real.session(), real.describer(),
+                    new MeshKeptPicture(real.picture()), real.quota());
             thread = new Thread(() -> {
                 try {
                     JsonObject t = MeshPipeline.job(words, character, jobs, mesh, prog, tools, opt, cancel,

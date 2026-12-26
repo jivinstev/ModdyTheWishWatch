@@ -63,12 +63,53 @@ Stock Java clients draw it, with no mod on the client and no pack reload mid-ses
 | 6 | `MeshStore` | `<world>/moddy-meshes/<species>_<hex>/` (sculpt, skeleton, info, j4, j3, provenance with the step times) + `index.json` |
 | 7 | `MeshLive` | learns the mesh (J4 maps, J3 attachment BY SPECIES), builds the shader pack at start (`MeshShaderPack`), republishes the join bundles |
 | 8 | `draw/MeshFollow`, `draw/J4MapFrames`, `mixin/UnsentDisplayMixin` | each frame of the rig poses the J3 parts / J4 ring; each player is sent only their form |
-| 9 | `MeshBundles` | join packs: ONE constant shader pack + stable bundles of 16 meshes (a full bundle never changes, so a returning player downloads only the newest). Pushed at join through the core's pack host; the HOST of a single-player or LAN world is handed them as local packs instead (`client/HostPacks`), by file, with no prompt |
+| 9 | `MeshBundles`, `pack/BundlePolicy` | join packs: ONE constant shader pack + stable bundles of the meshes this world uses ("Join packs" below). Pushed at join through the core's pack host; the HOST of a single-player or LAN world is handed them as local packs instead (`client/HostPacks`), by file, with no prompt |
 
 Each step is a Java port of the Python prototype it was proven in, held to that prototype's own output by its test
 (`MeshCleanTest`, `MeshFitTest`, `MeshPartsTest`, `MeshGameStepsTest`, `MeshTrianglesTest`, `MeshPacksTest`; fixtures
 under `src/test/resources/mesh/`). Where the Python broke a TIE by its set order, the parts step and the rig take the
 NEAREST PIVOT (`MeshRigTieTest`). `MeshPipelineTest` drives the whole job with a fake Muse.
+
+## Join packs: only what this world uses, in stable bundles
+The join bundles follow the core's ONE pack policy, `pack/BundlePolicy` (pure, Gate A: `BundlePolicyTest`); any other
+platform's join packs plan with the same class and their own numbers (a pure library, not a hook).
+`MeshBundles` holds Java's: 16 meshes a closed bundle (`-Dmoddingfromamod.meshBundle`), a 30-day window
+(`-Dmoddingfromamod.meshWindowDays`).
+- **What is offered: only the meshes this world uses.** A mesh is used when it is made, reused, or worn by a creature in
+  a loaded part of the world (`MeshFollow` attaching it calls `MeshLive.used`). `<store>/used.txt` keeps each mesh's
+  last day; a mesh not used for the window leaves the join packs (never the store: its files stay, so a creature that
+  comes back is drawn, as J4 until the next join, and is offered again).
+- **What must be in the pack, and what loads at runtime.** J3 is triangles as item models: it needs the pack. J4 is map
+  pixels sent while the player plays: no pack, so it loads at once. So a mesh outside the bundles is never invisible,
+  only J4 (`MeshAudience`). A mesh with no J3 pieces is J4 only and never bundled. (A platform with no runtime form
+  bundles everything it offers.)
+- **Stable bundles.** Closed bundles never change while anybody plays; one recent bundle takes new meshes and closes as
+  it is when full; a closed bundle more than half of whose meshes are no longer offered is opened up only when nobody is
+  on (at start, or a publish while the server is empty), and the folders no longer in the plan are deleted then. A
+  bundle is named by its content (`packs/bundle-<key>/`, its pack UUID from the key, `packs/plan.txt` the plan), so a
+  returning player's client keeps every bundle it already holds and downloads at most the recent one.
+- The log says what it offered: `mesh join packs: N of M stored meshes offered (used in this world within 30 days) in
+  C closed + R recent bundle(s)`.
+
+## Reuse and forget (a named character)
+A second wish for the same named character reuses its finished work, and anyone may make Moddy forget it.
+- **What is kept, by a recorded link.** Each writer records what it wrote in the character's link,
+  `<reference cache>/links/<key>.json` (`reference/CharacterLinks`): the looked-up facts (`<key>.json`), the checked
+  description (`briefs/<mode>-<key>.txt`), the detailed job's reference picture (`pictures/<key>.png`, kept by
+  `MeshKeptPicture` when the search finds a clean one) and, per world, the finished mesh a later wish may reuse.
+- **Reuse.** `MeshMaker` gives a wish for a character whose link names a mesh this world's store holds that mesh at once:
+  no job and no place in line; the new creature's species is a second row for the same mesh (`MeshStore.addSpecies`).
+  A character whose picture is kept skips the picture search.
+- **Forget: `/moddy forget <character>`** (anyone; bare, it lists the characters Moddy remembers). It deletes exactly
+  the files the link names, the link (and so the reuse link), and the name's in-memory classifications
+  (`CharacterResolver`, by their recorded answer). The next wish for it runs every step again. It never deletes a mesh:
+  a creature already standing keeps drawing (`MeshForgetGameTest`), and the mesh leaves the join packs only once nothing
+  in the world has used it for the window.
+- **"Make him again" is forget and remake**: when the player's own recent wish named the character, the forget's answer
+  carries a link that wishes those words again, made from scratch.
+- Tests: `CharacterLinksTest` (linked as written; forget leaves nothing and never deletes outside the cache),
+  `MeshPipelineTest.aCharactersPictureIsKeptUntilItIsForgottenThenEveryStepRunsAgain`,
+  `MeshBundlesTest.aSecondWishReusesTheMeshUntilTheCharacterIsForgotten`, `CharacterForgetTest`.
 
 ## The shader pack: only our code, on the client's own shaders
 A detailed creature is drawn by two of the client's own shaders with sections of ours added (`meshpack/j3.glsl`,
@@ -169,7 +210,8 @@ is told of each one learned.
 - **Server:** a skeleton poses 6-10 bones, not 159-587 boxes (~30x less posing per creature). J4 map and pose packets go
   only to players TRACKING the creature and shown J4; a J3 player gets none.
 - **Network:** J4 ~2 MB per player per ~2 min for 4 creatures (the first maps dominate). J3 costs nothing after the join.
-- **Join:** a bundle is ~150 KB a creature × 16; a full bundle never changes, so it is downloaded once.
+- **Join:** a bundle is ~150 KB a creature × 16, and only meshes this world used in the last 30 days are offered; a
+  closed bundle never changes while anybody plays, so it is downloaded once.
 - **Client:** J3 ~0.3 µs per triangle per frame; J4 2.5-3x J3 per creature (ray-cast). J4 is meant for the few made since
   a player joined, not a crowd. Measured on one Mac GPU only.
 

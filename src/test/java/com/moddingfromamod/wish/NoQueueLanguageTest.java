@@ -78,6 +78,8 @@ class NoQueueLanguageTest {
             "src/main/java/com/moddingfromamod/wish/WishGiveAgain.java",
             // `/moddy try <wish id>`: says "not a wish id" / "can't find a wish" to him.
             "src/main/java/com/moddingfromamod/wish/WishTry.java",
+            // `/moddy forget <character>`: what Moddy forgot, or that there was nothing.
+            "src/main/java/com/moddingfromamod/wish/CharacterForget.java",
             // The Wish Bag: the pin tells him where slot 2's thing went, the bag tells him
             // why an ordinary item will not go in, and every hand-over says where it landed.
             "src/main/java/com/moddingfromamod/wish/WatchPinService.java",

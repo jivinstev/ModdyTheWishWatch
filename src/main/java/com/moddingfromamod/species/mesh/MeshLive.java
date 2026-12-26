@@ -25,8 +25,10 @@ import org.slf4j.LoggerFactory;
 /**
  * <b>The mesh store, live on a server</b> (docs/MESH_CREATURES.md steps 5, 6 and 9): at start every stored mesh is
  * learned (MeshFollow attaches it BY SPECIES to any rig of that creature; J4MapFrames holds its maps) and the join packs are
- * published: the ONE constant shader pack and the stable bundles ({@link MeshBundles}). A mesh made while the server
- * runs is learned at once and joins the open bundle, republished for the next joins; nobody online is pushed anything.
+ * published: the ONE constant shader pack and the stable bundles of the meshes this world uses ({@link MeshBundles},
+ * {@link com.moddingfromamod.pack.BundlePolicy}). A mesh made while the server runs is learned at once and joins the
+ * recent bundle, republished for the next joins; nobody online is pushed anything. A mesh worn by a creature is
+ * recorded as used ({@link #used}), which keeps it in the join packs.
  *
  * <p>The shader pack is a folder the tools assemble (J3 and J4 shaders in every client dialect, base plus overlays
  * {@code v26_2}/{@code v26_3}): {@code -Dmoddingfromamod.meshShaders=DIR}, else {@code <world>/moddy-meshes/shaders/}.
@@ -304,6 +306,35 @@ public final class MeshLive {
         return published;
     }
 
+    /**
+     * A creature in the world wears stored mesh {@code mesh} (MeshFollow, server thread): recorded as used today, and if
+     * the join packs did not offer it, they are planned again for the next joins. A mesh the store does not hold (a
+     * test's, a catalogue's) is not recorded.
+     */
+    public static void used(MinecraftServer server, String mesh) {
+        if (server == null || mesh == null) {
+            return;
+        }
+        MeshStore s = store(server);
+        long today = MeshStore.today();
+        if (today == lastUse.getOrDefault(mesh, -1L)) {
+            return;                                  // once a day per mesh: no file read on every attach
+        }
+        lastUse.put(mesh, today);
+        if (!s.meshes().contains(mesh)) {
+            return;
+        }
+        try {
+            if (s.use(mesh, today) == com.moddingfromamod.pack.BundlePolicy.Use.NEWLY_OFFERED && published) {
+                server.execute(() -> publish(server));
+            }
+        } catch (IOException ex) {
+            LOGGER.warn("mesh {}: its use was not recorded: {}", mesh, ex.toString());
+        }
+    }
+
+    private static final java.util.Map<String, Long> lastUse = new java.util.concurrent.ConcurrentHashMap<>();
+
     /** Build the bundles from the store and publish them with the shader pack, for the next joins. */
     static void publish(MinecraftServer server) {
         MeshStore s = store(server);
@@ -319,13 +350,22 @@ public final class MeshLive {
             String url = com.moddingfromamod.vanilla.PackHost.publish(shaders, host);
             all.add(new MeshAudience.Push(uuid("moddy-mesh-shaders"), url,
                     com.moddingfromamod.vanilla.PackHost.sha1Of(url), java.util.Set.of(), shaders));
-            for (MeshStore.BuiltBundle b : s.buildBundles(MeshBundles.configuredSize())) {
+            // the plan may open up a mostly unused closed bundle only while nobody is on (at start, or a quiet server)
+            boolean compact = server.getPlayerCount() == 0;
+            MeshStore.Bundles bundles = s.buildBundles(MeshBundles.rules(), MeshStore.today(), compact);
+            for (MeshStore.BuiltBundle b : bundles.bundles()) {
                 String u = com.moddingfromamod.vanilla.PackHost.publish(b.dir(), host);
-                all.add(new MeshAudience.Push(uuid("moddy-mesh-bundle " + b.bundle().index()), u,
-                        com.moddingfromamod.vanilla.PackHost.sha1Of(u), new java.util.HashSet<>(b.bundle().meshes()),
+                // the UUID is the bundle's CONTENT name: a returning client keeps every bundle it already holds
+                all.add(new MeshAudience.Push(uuid("moddy-mesh-bundle " + b.bundle().key()), u,
+                        com.moddingfromamod.vanilla.PackHost.sha1Of(u), new java.util.HashSet<>(b.bundle().ids()),
                         b.dir()));
             }
             MeshAudience.publishBundles(all);
+            long closed = bundles.bundles().stream().filter(b -> b.bundle().closed()).count();
+            LOGGER.info("mesh join packs: {} of {} stored meshes offered (used in this world within {} days) in {} closed "
+                    + "+ {} recent bundle(s){}{}", bundles.offered(), bundles.stored(), MeshBundles.rules().windowDays(),
+                    closed, bundles.bundles().size() - closed, compact ? ", nobody on" : "",
+                    bundles.removed() > 0 ? ", " + bundles.removed() + " old bundle folder(s) removed" : "");
             published = true;
         } catch (Exception ex) {
             LOGGER.warn("mesh packs: publish failed", ex);

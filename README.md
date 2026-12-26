@@ -99,6 +99,7 @@ Every command this build registers. A player only ever needs the watch; the rest
 | `/moddy report <player> [what]` | Tell the people who run the world about someone. It does nothing to that player. |
 | `/moddy credits` | Who made the world you are standing in. |
 | `/moddy findme [on\|off]` | Whether other players can find you and come to you on this world (off: Moddy can't find you). |
+| `/moddy forget [character]` | Forget what Moddy kept about a character (what it looks like, its picture, its detailed model), so the next wish for it starts from scratch; its link makes your last wish for it again. Creatures already in the world stay as they are. Bare, it lists the characters Moddy remembers. |
 
 **For the host** (the single-player owner, or whoever opened the world to LAN):
 

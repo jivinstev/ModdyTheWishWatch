@@ -1,50 +1,57 @@
 package com.moddingfromamod.species.mesh;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import com.moddingfromamod.pack.BundlePolicy;
 
 /**
- * <b>Which join-pack bundle each detailed creature's mesh rides in</b> (docs/MESH_CREATURES.md, "Performance → Join").
- * Pure, no Minecraft.
+ * <b>Java's rules for the detailed creatures' join bundles</b> (docs/MESH_CREATURES.md, "Join packs"). The policy itself
+ * (stable closed bundles, one recent bundle, compaction only when nobody is on, offered only what this world uses) is
+ * the shared {@link BundlePolicy}; this class says what is Java's: the numbers, and which meshes need the pack.
  *
- * <p>One mesh pack per world would grow with every mesh (~150 KB a creature) and change its hash with each new one, so
- * every join would download all of it again. Instead meshes go into BUNDLES of {@code size}, in the order they were made:
- * bundle {@code k} holds meshes {@code k*size .. k*size+size-1}. A bundle that is full never changes again, so a
- * returning player's client keeps it cached; a new mesh joins the last, open bundle, and only that bundle's content
- * (and hash) changes. Java takes several server packs at once, each pushed with its own UUID.
+ * <p>On Java a mesh is drawn two ways. J3 is its triangles as item models, which must be in a join pack; J4 is the same
+ * mesh as map pixels, sent while the player plays, which needs no pack and loads at once. So the join bundles carry
+ * only the meshes this world uses ({@link BundlePolicy#offered}); any other mesh that turns up is drawn as J4 until the
+ * player's next join. A mesh with no J3 pieces is J4 only ({@link BundlePolicy.Need#RUNTIME}) and never bundled.
  */
 public final class MeshBundles {
 
-    /** Meshes in a bundle unless the server says otherwise ({@code -Dmoddingfromamod.meshBundle=N}). */
+    /** Meshes in a closed bundle unless the server says otherwise ({@code -Dmoddingfromamod.meshBundle=N}). */
     public static final int DEFAULT_SIZE = 16;
+    /**
+     * Days a mesh stays in the join packs after it was last used in this world (made, or worn by a creature in a loaded
+     * part of the world): {@code -Dmoddingfromamod.meshWindowDays=N}.
+     */
+    public static final int DEFAULT_WINDOW_DAYS = 30;
+    /** The plan's file in {@code packs/}. */
+    public static final String PLAN = "plan.txt";
 
     private MeshBundles() {
     }
 
-    /** A bundle: its index (its pack's UUID is made from it), its meshes in order, and whether it is full. */
-    public record Bundle(int index, List<String> meshes, boolean full) {
-        public Bundle {
-            meshes = List.copyOf(meshes);
-        }
+    /** The rules the server runs with. */
+    public static BundlePolicy.Rules rules() {
+        return new BundlePolicy.Rules(intProp("moddingfromamod.meshBundle", DEFAULT_SIZE, 1),
+                intProp("moddingfromamod.meshWindowDays", DEFAULT_WINDOW_DAYS, 0));
     }
 
-    /** The bundles of {@code ordered} (meshes in the order they were made), {@code size} to a bundle. */
-    public static List<Bundle> of(List<String> ordered, int size) {
-        int n = Math.max(1, size);
-        List<Bundle> out = new ArrayList<>();
-        for (int i = 0; i < ordered.size(); i += n) {
-            List<String> chunk = ordered.subList(i, Math.min(ordered.size(), i + n));
-            out.add(new Bundle(i / n, chunk, chunk.size() == n));
-        }
-        return out;
+    /** A bundle's folder name in {@code packs/}: named by its content, so the same meshes are the same pack. */
+    public static String dirName(BundlePolicy.Bundle b) {
+        return "bundle-" + b.key();
     }
 
-    /** The bundle size the server runs with. */
-    public static int configuredSize() {
+    /** Java's answer for one stored mesh: J3 pieces need the pack; a mesh without them is J4 only, loaded at runtime. */
+    public static BundlePolicy.Need need(Path meshDir) {
+        return Files.isDirectory(meshDir.resolve("j3").resolve("assets").resolve("j3"))
+                ? BundlePolicy.Need.PACK : BundlePolicy.Need.RUNTIME;
+    }
+
+    private static int intProp(String name, int dflt, int min) {
         try {
-            return Math.max(1, Integer.parseInt(System.getProperty("moddingfromamod.meshBundle", "" + DEFAULT_SIZE)));
+            return Math.max(min, Integer.parseInt(System.getProperty(name, "" + dflt).strip()));
         } catch (NumberFormatException e) {
-            return DEFAULT_SIZE;
+            return dflt;
         }
     }
 }

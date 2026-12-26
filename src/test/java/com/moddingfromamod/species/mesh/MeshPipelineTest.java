@@ -231,6 +231,75 @@ class MeshPipelineTest {
         assertEquals("Reynard", desc.who, "Ember describes the character by its name");
     }
 
+    /**
+     * #3227's "done when", on the job: a named character's picture is searched for once and kept, so the second wish
+     * skips the search; after the character is forgotten, nothing of it is left and the next wish runs every step again.
+     */
+    @Test
+    void aCharactersPictureIsKeptUntilItIsForgottenThenEveryStepRunsAgain() throws IOException {
+        Path before = com.moddingfromamod.reference.ReferenceResearcher.cacheRoot();
+        Path cache = tmp.resolve("reference-cache");
+        com.moddingfromamod.reference.ReferenceResearcher.cacheDir(cache);
+        try {
+            AtomicInteger searched = new AtomicInteger();
+            Path found = tmp.resolve("found.png");
+            Files.write(found, new byte[] {9, 9});
+            MeshPipeline.Picture search = new MeshPipeline.Picture() {
+                @Override
+                public JsonObject find(String name, Path job, MeshPipeline.Cancel cancel) {
+                    searched.incrementAndGet();
+                    JsonObject r = new JsonObject();
+                    r.addProperty("ref", found.toString());
+                    r.addProperty("won", "wiki");
+                    return r;
+                }
+
+                @Override
+                public String failure(JsonObject rec, String name) {
+                    return null;
+                }
+            };
+            MeshKeptPicture kept = new MeshKeptPicture(search);
+            FakeSession session = new FakeSession();
+            JsonObject first = MeshPipeline.job("make me Reynard", "Reynard", tmp.resolve("jobs"), "reynard_1", null,
+                    new MeshPipeline.Tools(session, describer(), kept, NO_QUOTA), opt(null), new MeshPipeline.Cancel(),
+                    s -> { });
+            assertTrue(first.get("ok").getAsBoolean(), first.toString());
+            assertEquals(1, searched.get());
+            assertTrue(com.moddingfromamod.reference.CharacterLinks.pictureFor("Reynard").isPresent(),
+                    "the clean picture is kept and linked");
+
+            JsonObject second = MeshPipeline.job("a really detailed Reynard", "Reynard", tmp.resolve("jobs"),
+                    "reynard_2", null, new MeshPipeline.Tools(session, describer(), kept, NO_QUOTA), opt(null),
+                    new MeshPipeline.Cancel(), s -> { });
+            assertTrue(second.get("ok").getAsBoolean(), second.toString());
+            assertEquals(1, searched.get(), "the second wish searched for nothing");
+            assertEquals(MeshKeptPicture.KEPT, second.getAsJsonObject("detail").get("picture_lane").getAsString());
+            assertTrue(Files.exists(tmp.resolve("sessions/reynard_2/ref.png")), "the kept picture goes to the session");
+
+            com.moddingfromamod.reference.CharacterLinks.recordMesh("Reynard", tmp.resolve("store"), "reynard_1",
+                    "reynard");
+            assertTrue(com.moddingfromamod.reference.CharacterLinks.forget("Reynard").isPresent());
+            try (var files = Files.walk(cache)) {
+                assertEquals(List.of(), files.filter(Files::isRegularFile).toList(), "nothing of Reynard is left");
+            }
+            assertTrue(com.moddingfromamod.reference.CharacterLinks.meshFor("Reynard", tmp.resolve("store")).isEmpty(),
+                    "no mesh to reuse: the next wish makes one");
+
+            JsonObject third = MeshPipeline.job("make me Reynard", "Reynard", tmp.resolve("jobs"), "reynard_3", null,
+                    new MeshPipeline.Tools(session, describer(), kept, NO_QUOTA), opt(null), new MeshPipeline.Cancel(),
+                    s -> { });
+            assertTrue(third.get("ok").getAsBoolean(), third.toString());
+            assertEquals(2, searched.get(), "forgotten: the picture is searched for again");
+            assertEquals("wiki", third.getAsJsonObject("detail").get("picture_lane").getAsString());
+            assertEquals(first.getAsJsonObject("steps").keySet(), third.getAsJsonObject("steps").keySet(),
+                    "every step ran again");
+            assertEquals(3, session.calls.size(), "and the mesh was made anew each time");
+        } finally {
+            com.moddingfromamod.reference.ReferenceResearcher.cacheDir(before);
+        }
+    }
+
     @Test
     void aDevRunStopsAtTheQuota() throws IOException {
         FakeSession session = new FakeSession();
