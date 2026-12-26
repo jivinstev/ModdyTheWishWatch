@@ -833,7 +833,7 @@ with no arguments lists each setting, its value and who sets it.
 | `reveal.travelRing` | the Go somewhere ring (`wish/reveal/TravelRing`): every trip Moddy takes him on rides it (a wish's `take_me_to`, a taught `wishvisit` button, "take me to my wish" and "take me back", the Go Home item; a pearl, a portal, an operator's `/tp` or Moddy's automatic save from a death loop never does). A wish's own trip folds its pillar into a ring that drops over him, a ready-made Go somewhere (a watch button, a saved or served wish) included; any other trip's ring forms over him, in his colour; he is gone, and at the landing a ring drops and he is standing in it, each end whole by itself (another dimension included). The teleport waits under a second for it, longer only while an unloaded landing loads (at most 5 s), and an unsafe landing moves him to the nearest safe spot or not at all. Off: every one of those trips teleports him at once, as before. A dedicated server turns it off with `-Dmoddingfromamod.reveal.travelRing=off` | `on` | `on`, `off` |
 | `reveal.pillar` | the wish pillar: `evolved` shows who is wishing by shape and pace (the Apprentice's quick snap, the Magician's slow glyph column), a white commit flash and a handoff by kind (a creature: the pillar's shards orbit and close in, and a Moddy creature's own parts orbit with them and lock on one by one, then its name shows as a title and it comes to life; a vanilla mob appears at the lock, an item pops and spins, a small build rises as a wave over its blueprint, an event bolts to where it begins and builds up there, as wide and tall as the event itself, before it is let out), and a fizzle for a failed wish; `classic` draws the pillar and reveals as they were (the kill switch). An event staged with no pillar up builds up where it begins too, unless the pillar is `classic`. A dedicated server can also set `-Dmoddingfromamod.reveal.pillar=classic` | `evolved` | `evolved`, `classic` |
 | `safety.mode` | the child-safety layer | on | nothing: it has no off switch anywhere a player or a file reaches |
-| `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character` | which provider each helper job may call and how it is paid (below) | the helper model's pick and its fallbacks | nothing: an override or the server's file only, and only to narrow or reorder the helper chain |
+| `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character`, `helper.route.meshDescribe`, `helper.route.meshPicture` | which provider each helper job may call and how it is paid (below) | the helper model's pick and its fallbacks | nothing: an override or the server's file only, and only to narrow or reorder the helper chain |
 
 API keys are never a setting: Claude reads `ANTHROPIC_API_KEY` and Muse reads `MUSE_API_KEY` from the environment.
 
@@ -883,12 +883,14 @@ tile, a paid one shows its price before you pick it, and the order you pick them
   program not installed, or (on a dedicated server) a Claude subscription.
 
 **Every helper job follows the helper pick, and nothing else** (`config/HelperRoute`). The picture
-describer, the reference researcher, the plan grader, the wish-text grader, world rules, the ready-made nudge and the
-character lookup each call only the provider, and only the way to pay, that the helper model's pick and
+describer, the reference researcher, the plan grader, the wish-text grader, world rules, the ready-made nudge, the
+character lookup and the detailed-creature maker's two helper calls (its body description and its picture search; its
+3D session is the wish itself, not a helper) each call only the provider, and only the way to pay, that the helper model's pick and
 `magician.cheapFallback` name: pick Haiku on your Claude subscription and no helper ever calls Muse, even with
 `MUSE_API_KEY` set; pick Ember on your Muse Code sign-in and none ever calls Anthropic, or bills your Muse key. A job
 whose usual model is from the provider you did not pick does without it (a Claude-only setup describes pictures with
-Haiku, a Muse-only one researches with Ember). Each job's route is a list of steps, tried in turn:
+Haiku, a Muse-only one researches with Ember, and a Claude-only one describes a detailed creature with Haiku and skips
+its picture search, which is Ember's alone). Each job's route is a list of steps, tried in turn:
 `muse-subscription` (Muse Code on its sign-in), `muse-key` (`MUSE_API_KEY`), `claude-key` (the Claude CLI on
 `ANTHROPIC_API_KEY`) and `claude-subscription` (the Claude CLI on its sign-in, with any key removed from its
 environment). A server's `helper.route.<job>` may narrow or reorder that route; it never adds a step the picks did not
@@ -933,7 +935,7 @@ and restarts. A single-player game never creates it.
 | `magician.cheapModel` | `"haiku-5.5"` | `haiku-5.5`, `muse-ember-1.0` |
 | `magician.fallback` | `"none"` | `none`, or a comma-separated list of main `model:mode` (the fallback chain above); a Claude `:subscription` entry is refused on a server, and an `:api` entry needs its key in the environment |
 | `magician.cheapFallback` | `"none"` | `none`, or a list of cheap `model:mode` |
-| `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character` (the `[helpers]` section) | `"default"` | `default`, `none`, or an ordered list of `muse-subscription`, `muse-key`, `claude-key`, `claude-subscription`. It narrows or reorders the steps the cheap model and its fallbacks choose and never adds one; a misspelt step keeps Magician off |
+| `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character`, `helper.route.meshDescribe`, `helper.route.meshPicture` (the `[helpers]` section) | `"default"` | `default`, `none`, or an ordered list of `muse-subscription`, `muse-key`, `claude-key`, `claude-subscription`. It narrows or reorders the steps the cheap model and its fallbacks choose and never adds one; a misspelt step keeps Magician off |
 
 What the server refuses. Each refusal keeps Magician **off** and logs one line at start saying why
 (`settings: Magician stays OFF: …`); nothing falls back silently to another model:

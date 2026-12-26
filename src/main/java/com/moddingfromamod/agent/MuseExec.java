@@ -93,6 +93,14 @@ public final class MuseExec {
         return key != null && !key.isBlank() && !"subscription".equals(key.strip());
     }
 
+    /**
+     * The Muse API key to pass on stdin ({@code --api-key-stdin}), or null when there is none ({@link #keyPresent}).
+     * Never put it on a command line or in a log.
+     */
+    public static String key() {
+        return keyPresent() ? keySource.get().strip() : null;
+    }
+
     /** The binary, or null when this machine has none. */
     public static String binary() {
         // Magician off: no Muse Code call of any kind.

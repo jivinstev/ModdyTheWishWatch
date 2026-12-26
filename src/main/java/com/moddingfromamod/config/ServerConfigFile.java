@@ -95,6 +95,8 @@ public final class ServerConfigFile {
         m.put("helper.route.worldRules", route(HelperRoute.Job.WORLD_RULES));
         m.put("helper.route.readyMade", route(HelperRoute.Job.READY_MADE));
         m.put("helper.route.character", route(HelperRoute.Job.CHARACTER));
+        m.put("helper.route.meshDescribe", route(HelperRoute.Job.MESH_DESCRIBE));
+        m.put("helper.route.meshPicture", route(HelperRoute.Job.MESH_PICTURE));
         return m;
     }
 
