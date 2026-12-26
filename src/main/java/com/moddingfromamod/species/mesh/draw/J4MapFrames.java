@@ -42,7 +42,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  */
 @EventBusSubscriber
 public final class J4MapFrames {
-    public static final boolean ON = "on".equals(System.getProperty("moddingfromamod.j4"));
+    /** J4 for a creature made after a player joined: on unless {@code -Dmoddingfromamod.j4=off} (a J3-only A/B). */
+    public static final boolean ON = !"off".equals(System.getProperty("moddingfromamod.j4"));
     static final int RING = J4Ring.RING, ENTRY = J4Ring.ENTRY;   // the ring's layout and encoding: J4Ring (Gate A)
 
     record Data(String id, List<String> parts, List<byte[]> maps, int[] ids, double ymid) {
