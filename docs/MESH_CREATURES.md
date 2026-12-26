@@ -14,8 +14,20 @@ seconds), and the wait bar names the real steps ("Imagining...", "Sculpting ... 
 
 It is made on the player's **own Muse Code subscription** (Ember and Muse Code's 3D tool), so it needs the Magician
 on with Muse Code: the Magician setup's **Use my Muse Code subscription** (or any picks where the wish model or the
-helper model is a Muse model paid by subscription). It never uses an API key: the job removes `MUSE_API_KEY` from its
-own processes, and it never calls Spark.
+helper model is a Muse model paid by subscription). The 3D session itself always runs on that subscription (the job
+removes `MUSE_API_KEY` from its processes), and it never calls Spark.
+
+Its two smaller model calls are HELPER calls, so they follow the helper pick like every other helper job
+(`config/HelperRoute`): the body description (`helper.route.meshDescribe`, `MeshDescribe`) and the reference-picture
+search for a named character (`helper.route.meshPicture`, `MeshPictureRace`).
+- With the Magician's picks in charge, they call only what the helper pick and `magician.cheapFallback` name: Ember on
+  the Muse Code sign-in, Ember on `MUSE_API_KEY` (given to `muse exec --api-key-stdin` on its stdin, never on the
+  command line), or the pinned Haiku on the Claude CLI.
+- The picture search is Ember's alone (a web search and a contact-sheet pick inside `muse exec`), so it runs on the
+  route's first Muse step it can use; a route with none (a Claude-only helper pick) skips it and the creature is made
+  from the wish's words. The description runs on any step, Haiku included (the picture in its message).
+- With no picks in charge (a dedicated server), both are Ember on the Muse Code sign-in and nothing else, as before;
+  `helper.route.meshDescribe` / `meshPicture` in the server's file may set them otherwise.
 
 Stock Java clients draw it, with no mod on the client and no pack reload mid-session:
 - **J3**: the mesh as item models in a join pack, drawn by the client's own item shader with our code added. Used for
@@ -122,7 +134,9 @@ is told of each one learned.
   constant shader pack and full-or-open bundles, at join. A new mesh mid-session is J4.
 - **Film as a CREATIVE player, from the side.** A spectator sees the invisible carrier and hit proxies as ghosts, which
   read as a see-through, tilted creature. A top-down camera made a correct wolf look tilted.
-- **Subscription only.** The job removes `MUSE_API_KEY`/`META_API_KEY` and never uses Spark or a key.
+- **The 3D session is subscription only; the helper calls follow the helper pick.** The session removes
+  `MUSE_API_KEY`/`META_API_KEY`; the describe and picture calls use a key only when their route says so, and only on
+  stdin. Never Spark.
 - **No Python.** The whole job is Java in the game's own process: a player installs nothing for it.
 - **A creature that fell back is not a template.** A stand-in fast creature must never be learned as the button for
   "detailed wolf"; a real animal is a CREATURE, not a named character (only a CHARACTER gets a web picture).

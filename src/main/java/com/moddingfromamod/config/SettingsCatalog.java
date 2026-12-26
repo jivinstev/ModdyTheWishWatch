@@ -85,7 +85,9 @@ public final class SettingsCatalog {
             route(HelperRoute.Job.WISH_TEXT, "the wish-text grader's route"),
             route(HelperRoute.Job.WORLD_RULES, "the world-rules grader's route"),
             route(HelperRoute.Job.READY_MADE, "the ready-made nudge's route"),
-            route(HelperRoute.Job.CHARACTER, "the character lookup's route"));
+            route(HelperRoute.Job.CHARACTER, "the character lookup's route"),
+            route(HelperRoute.Job.MESH_DESCRIBE, "the detailed-creature describer's route"),
+            route(HelperRoute.Job.MESH_PICTURE, "the detailed-creature picture search's route"));
 
     /**
      * A helper job's billing route ({@link HelperRoute}): an ordered list of {@code muse-subscription},
