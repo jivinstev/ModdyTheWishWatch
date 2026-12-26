@@ -88,6 +88,16 @@ public final class ReferenceResearcher {
     private ReferenceResearcher() {
     }
 
+    /** The cache directory itself (the character links, {@link CharacterLinks}, live in it). */
+    public static Path cacheRoot() {
+        return cacheDir;
+    }
+
+    /** A forgotten character's lookup still running is no longer joined by a later wish ({@link CharacterLinks}). */
+    static void forgetInFlight(String key) {
+        IN_FLIGHT.remove(key);
+    }
+
     /** Where an earlier issue's checked briefs are kept: beside the references they were written from. */
     static Path cacheDirForBriefs() {
         return cacheDir.resolve("briefs");
@@ -200,10 +210,10 @@ public final class ReferenceResearcher {
                         if (spec.isEmpty() && stale != null && !stale.isEmpty()) {
                             // A second look found nothing where the first had recalled an answer: keep the
                             // recalled answer, dated now, so it is not looked up again until it expires.
-                            writeCache(k, stale);
+                            writeCache(k, stale, character);
                             return stale;
                         }
-                        writeCache(k, spec);
+                        writeCache(k, spec, character);
                         return spec;
                     } catch (RuntimeException e) {
                         return ReferenceSpec.none();
@@ -1101,7 +1111,7 @@ public final class ReferenceResearcher {
 
     /** For the cache round-trip test — the write half is otherwise unreachable without a model. */
     static void writeCacheForTest(String key, ReferenceSpec spec) {
-        writeCache(key, spec);
+        writeCache(key, spec, null);
     }
 
     /** For the test that the brief actually asks for the fields it parses. */
@@ -1142,7 +1152,7 @@ public final class ReferenceResearcher {
         }
     }
 
-    private static void writeCache(String key, ReferenceSpec spec) {
+    private static void writeCache(String key, ReferenceSpec spec, String character) {
         try {
             Files.createDirectories(cacheDir);
             StringBuilder sb = new StringBuilder("{\"colours\":[");
@@ -1192,6 +1202,7 @@ public final class ReferenceResearcher {
             }
             sb.append("],\"").append(LOOKED_UP_AT).append("\":").append(System.currentTimeMillis()).append('}');
             Files.writeString(cacheDir.resolve(key + ".json"), sb.toString());
+            CharacterLinks.recordFile(key, character, cacheDir.resolve(key + ".json"));   // forget deletes it by this
         } catch (Exception e) {
             LOGGER.debug("could not cache reference for {}: {}", key, e.toString());
         }
