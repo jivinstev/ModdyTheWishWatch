@@ -362,7 +362,7 @@ public final class FinishBuildingTool implements McpTool {
         var self = AgentBridge.serverOrNull();
         if (self != null && !self.isSameThread()) {
             com.moddingfromamod.wish.reveal.Reveals.awaitAnnounced(finishRun.wishId(),
-                    com.moddingfromamod.wish.reveal.Reveals.FINALE_DEADLINE_MS);
+                    com.moddingfromamod.wish.reveal.Reveals.FINALE_DEADLINE_MS + 1_000);   // past the deadline, or the two tie
         }
 
         // a wish that made more than one thing (a castle and its seahorses) is photographed

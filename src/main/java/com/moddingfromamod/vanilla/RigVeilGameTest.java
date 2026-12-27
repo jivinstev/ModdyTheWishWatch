@@ -97,6 +97,7 @@ public final class RigVeilGameTest {
         try {
             body.run();
         } finally {
+            com.moddingfromamod.testing.FakeCamera.leave();
             RigReveal.forgetForTest();
             RigVeil.forget();
             for (UUID id : REGISTERED) {
@@ -110,6 +111,7 @@ public final class RigVeilGameTest {
         ServerPlayer cam = MockPlayerNetwork.inLevel(helper);
         PlayerKind.registerServiceClient(cam.getUUID());
         REGISTERED.add(cam.getUUID());
+        com.moddingfromamod.testing.FakeCamera.serve();
         return cam;
     }
 
@@ -970,6 +972,7 @@ public final class RigVeilGameTest {
         MockPlayerNetwork.clearStaleMocks(helper);
         RigReveal.forgetForTest();
         RigVeil.forget();
+        MockPlayerNetwork.afterTest(helper, com.moddingfromamod.testing.FakeCamera::leave);
         ServerPlayer cam = camera(helper);
         ServerPlayer child = MockPlayerNetwork.inLevel(helper);
         DisplayRig[] rig = new DisplayRig[1];

@@ -21,6 +21,19 @@ public final class FakeCamera implements WishCamera {
     private FakeCamera() {
     }
 
+    /**
+     * Until {@link #leave}, a camera is in the world exactly when a mock registered as a service client is on: what a
+     * server with a camera answers, for a test of what the mod keeps from its players while one is there. Process-wide
+     * ({@code Plugins.replaceForTest}), so it is undone in the same tick or in a batch of its own.
+     */
+    public static void serve() {
+        com.moddingfromamod.plugin.Plugins.shared().replaceForTest(WishCamera.class, new FakeCamera());
+    }
+
+    public static void leave() {
+        com.moddingfromamod.plugin.Plugins.shared().replaceForTest(WishCamera.class, null);
+    }
+
     /** Take {@code label}'s photograph when it is asked for. */
     public static void answer(String label) {
         STAND_INS.put(label, new FakeCamera());
@@ -50,7 +63,8 @@ public final class FakeCamera implements WishCamera {
 
     @Override
     public boolean ready(MinecraftServer server) {
-        return true;
+        return server.getPlayerList().getPlayers().stream()
+                .anyMatch(p -> !com.moddingfromamod.marshal.PlayerKind.isChild(p.getUUID()));
     }
 
     @Override
