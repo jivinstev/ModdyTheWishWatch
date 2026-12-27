@@ -52,7 +52,7 @@ public final class FightsGameTest {
      * #455: it was 8 against a foe 7.1 blocks off, so a fighter that strolls (a snow golem wanders) could step past
      * 8 blocks and never be ordered at all. The range is the order's reach, not what the matrix tests.
      */
-    static final int MATRIX_RANGE = 32;
+    public static final int MATRIX_RANGE = 32;
 
     private FightsGameTest() {
     }
@@ -169,7 +169,7 @@ public final class FightsGameTest {
         String species = TestIds.id("gtfoe");
         Mob wolf = fighter(helper, EntityType.WOLF, tag, m -> { });
         LivingEntity pig = foe(helper, com.moddingfromamod.entity.WishMobTags.forSpecies(species));
-        ToolResult r = new ApplyEffectTool().call(args(tag, species, 8));
+        ToolResult r = new ApplyEffectTool().call(args(tag, species, acrossThePlot(helper, MATRIX_RANGE)));
         helper.assertTrue(!r.isError(), Component.literal("apply_effect refused fights: " + r.text()));
         watch(helper, wolf, pig);
     }
@@ -226,6 +226,19 @@ public final class FightsGameTest {
         pig.setHealth(1000);
         pig.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, -1, 4, false, false));
         return pig;
+    }
+
+    /**
+     * {@code range}, once it is known to reach from any corner of this plot to any other. The fighter wanders until its
+     * first order, up to two seconds in: with the foe 7.1 blocks off, a range of 8 lost a wolf that had wandered one block
+     * away ("8.2 blocks off, an order reached it false"), and it was never told to fight.
+     */
+    public static int acrossThePlot(GameTestHelper helper, int range) {
+        var b = helper.getBounds();
+        double corner = Math.sqrt(b.getXsize() * b.getXsize() + b.getYsize() * b.getYsize() + b.getZsize() * b.getZsize());
+        helper.assertTrue(range >= corner, Component.literal("an order to " + range + " blocks does not reach across this "
+                + "plot (" + Math.round(corner) + "): a fighter that wandered off would never get it"));
+        return range;
     }
 
     /** The template's clock lines, rendered by the real catalogue for this fighter and these foes. */
