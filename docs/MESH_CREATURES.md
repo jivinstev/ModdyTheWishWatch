@@ -254,7 +254,10 @@ many maps overlap, not the triangle total. Close up is where it matters.
 
 Last measured (2026-12, the shape-first cut against the region cut, a spiky hedgehog-like creature of 3,382 → 3,642 triangles, 6 maps both):
 map reads 0.90-1.03× at 0.9 blocks and beyond, 0.98-1.13× at 0.25 blocks; with the head turned 0.88-1.04×; no holes.
-J4 is slow close up either way: on one Mac a creature filling the screen ran at 18-25 fps on J4 against about 120 on J3.
+In a client (a stock 26.2 client on one Mac, uncapped, filmed A B A B): the shape-first cut was never slower than the
+region cut — at 0.9 blocks from the front 11 / 11 fps against 8 / 9.5, at 1.6 blocks 17 / 17 against 13 / 16 — and four
+takes of one packing spread about ±1.5 fps and drift down across takes, which is why the arms alternate. J4 up close is
+slow with either cut (about 8-17 fps at 0.9-1.6 blocks); J3 is about 120.
 
 ## Known issues
 - **No distance ladder** (fewer triangles far away) for J3 or J4.
