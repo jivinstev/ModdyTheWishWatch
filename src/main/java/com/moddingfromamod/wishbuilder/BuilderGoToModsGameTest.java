@@ -19,7 +19,9 @@ import net.minecraft.world.level.Level;
  * #401: Go somewhere's newer trips, made through the Builder's own menus and {@link BuilderMake#run} with the real
  * tools. A structure a mod adds is searched in the dimension it stands in (this server has no mod with structures, so a
  * Nether fortress stands in for one, handed in as an installed place; and it generates no structures, so the search
- * itself answers a spot): he lands in the Nether, on ground, where it was found. And
+ * itself answers a spot): he lands in the Nether, on ground, where it was found. The Nether there is staged, not
+ * whatever the plot's own column holds: no ground at the found column (air over lava), a deep floor round it, and the one
+ * place to stand four blocks east, twenty blocks higher. A height taken from there and used here hangs him in the air. And
  * one of his creatures, with him forty blocks off, on "My things": he lands beside it.
  *
  * <p>Was: #3043 A7: a Go-to make to another dimension, made through the Builder's own menus and {@link BuilderMake#run} with
@@ -45,6 +47,11 @@ public final class BuilderGoToModsGameTest {
         List<String> wrong = java.util.Collections.synchronizedList(new ArrayList<>());
         boolean[] done = {false};
         net.minecraft.world.entity.Mob[] pet = {null};
+        Map<BlockPos, net.minecraft.world.level.block.state.BlockState> was = new java.util.LinkedHashMap<>();
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            var nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+            was.forEach((pos, state) -> nether.setBlock(pos, state, STAGE));
+        });
         NoRiseForTest.forPlayer(helper, p);
         Thread t = new Thread(() -> {
             BuilderGoTo.Place fortress = new BuilderGoTo.Place("structure:minecraft:fortress", "Fortress", "minecraft:the_nether");
@@ -92,8 +99,12 @@ public final class BuilderGoToModsGameTest {
                 BlockPos[] asked = {null};
                 com.moddingfromamod.agent.tools.TakeMeToTool.structureSearch = (level, from, target) -> {
                     asked[0] = from;
-                    return level.dimension() == Level.NETHER && target.ids().equals(List.of("minecraft:fortress"))
-                            ? java.util.Optional.of(from.offset(40, 0, 0)) : java.util.Optional.empty();
+                    if (level.dimension() != Level.NETHER || !target.ids().equals(List.of("minecraft:fortress"))) {
+                        return java.util.Optional.empty();
+                    }
+                    BlockPos found = from.offset(40, 0, 0);
+                    stageNoGroundHere(level, found, was);
+                    return java.util.Optional.of(found);
                 };
                 // typed: "take me to the fortress" opens Places from mods, narrowed to it
                 String said = ApprenticeVisit.placeTarget("take me to the fortress");
@@ -127,6 +138,10 @@ public final class BuilderGoToModsGameTest {
                     }
                     BlockPos feet = p.blockPosition();
                     var level = p.level();
+                    if (asked[0] == null || !feet.equals(ledgeAt(asked[0].offset(40, 0, 0)))) {
+                        wrong.add("he is not on the only ground near the fortress: " + feet.toShortString() + ", not "
+                                + (asked[0] == null ? null : ledgeAt(asked[0].offset(40, 0, 0)).toShortString()));
+                    }
                     if (!level.getBlockState(feet).isAir() || !level.getBlockState(feet.above()).isAir()) {
                         wrong.add("he stands inside a block at " + feet.toShortString());
                     }
@@ -168,6 +183,37 @@ public final class BuilderGoToModsGameTest {
             helper.assertTrue(done[0], Component.literal("still going"));
             helper.assertTrue(wrong.isEmpty(), Component.literal(String.join("; ", wrong)));
         });
+    }
+
+    /** Tell clients, and nothing else: no neighbour reacts to the staging. */
+    private static final int STAGE = net.minecraft.world.level.block.Block.UPDATE_CLIENTS
+            | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+
+    /** Where he can stand near {@code found}: the first neighbour column the product looks at. */
+    private static BlockPos ledgeAt(BlockPos found) {
+        return new BlockPos(found.getX() + 4, 60, found.getZ());
+    }
+
+    /**
+     * Round {@code found}: air from y 40 up to the roof, over netherrack, with lava in the found column's own floor; and
+     * a pillar four blocks east with its top at y 59. What was there goes into {@code was}.
+     */
+    private static void stageNoGroundHere(net.minecraft.server.level.ServerLevel nether, BlockPos found,
+                                          Map<BlockPos, net.minecraft.world.level.block.state.BlockState> was) {
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        var rock = net.minecraft.world.level.block.Blocks.NETHERRACK.defaultBlockState();
+        var lava = net.minecraft.world.level.block.Blocks.LAVA.defaultBlockState();
+        for (int dx = -4; dx <= 5; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                for (int y = 1; y <= 126; y++) {
+                    BlockPos b = new BlockPos(found.getX() + dx, y, found.getZ() + dz);
+                    boolean pillar = dx == 4 && dz == 0 && y < 60;
+                    var state = dx == 0 && dz == 0 && y < 40 && y > 1 ? lava : y < 40 || pillar || y > 122 ? rock : air;
+                    was.putIfAbsent(b, nether.getBlockState(b));
+                    nether.setBlock(b, state, STAGE);
+                }
+            }
+        }
     }
 
     private static boolean make(net.minecraft.server.MinecraftServer server, ServerPlayer p, BuilderSpec spec,

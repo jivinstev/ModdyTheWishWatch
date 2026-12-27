@@ -101,17 +101,17 @@ final class WishLocate {
             }
             BlockPos at = found.get();
             // The ground there: the one chunk is generated if it has to be, on the server thread.
-            Integer stand = AgentBridge.onServer(() -> groundAt(w.level(), at.getX(), at.getZ()), 120_000);
+            BlockPos stand = AgentBridge.onServer(() -> groundAt(w.level(), at.getX(), at.getZ()), 120_000);
             if (stand == null) {
                 return ToolResult.ok("The nearest " + id + " is at x=" + at.getX() + " z=" + at.getZ() + " ("
                         + w.level().dimension().location() + "), but there is no open ground to stand on there (solid "
                         + "rock or lava all the way down). Do not guess a height: put him nearby with "
                         + "`spreadplayers`, or tell him where it is.");
             }
-            int ground = stand;
+            int ground = stand.getY();
             int blocks = (int) Math.round(Math.sqrt(w.from().distSqr(new BlockPos(at.getX(), w.from().getY(), at.getZ()))));
             String dim = w.level().dimension().location().toString();
-            String tp = "tp @s " + at.getX() + " " + (ground + 1) + " " + at.getZ();
+            String tp = "tp @s " + stand.getX() + " " + (ground + 1) + " " + stand.getZ();
             return ToolResult.ok((w.elsewhere()
                     ? "It does not generate in his dimension, so this searched " + com.moddingfromamod.modfacts.ModFacts
                             .dimensionName(dim) + " from where he would arrive. The nearest " + id + " there is"
@@ -126,16 +126,17 @@ final class WishLocate {
     }
 
     /**
-     * Where he can stand at this column, as the y of the first free block above solid ground, or {@code null} when
-     * there is none. The chunk is generated first: an unloaded column reads as the floor of the world (a far structure
+     * Where he can stand at this column or, under a roof, at the nearest of a few columns within 8 blocks: the first
+     * free block above solid ground, <b>with the column it is in</b>, or {@code null} when there is none. (It once gave
+     * the height alone, and a neighbour's height used at this column put him in mid-air over a lava sea.) The chunk is generated first: an unloaded column reads as the floor of the world (a far structure
      * said "the ground is at y=-64", and in the Nether "y=0", which a {@code tp} turns into bedrock). A world with a
      * roof (the Nether) is scanned down from under the roof, since its heightmap is the roof; one without takes the
      * heightmap. Server thread only.
      */
-    static Integer groundAt(ServerLevel level, int x, int z) {
+    static BlockPos groundAt(ServerLevel level, int x, int z) {
         level.getChunk(x >> 4, z >> 4);
         if (!level.dimensionType().hasCeiling()) {
-            return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
         }
         int bottom = level.getMinY();
         int top = bottom + level.dimensionType().logicalHeight() - 2;
@@ -148,14 +149,17 @@ final class WishLocate {
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
             int y = standY(top, bottom, yy -> {
                 p.set(cx, yy, cz);
-                return level.getBlockState(p).isFaceSturdy(level, p, net.minecraft.core.Direction.UP);
+                var state = level.getBlockState(p);
+                return state.isFaceSturdy(level, p, net.minecraft.core.Direction.UP)
+                        && !state.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK);
             }, yy -> {
                 p.set(cx, yy, cz);
                 var state = level.getBlockState(p);
-                return state.getCollisionShape(level, p).isEmpty() && state.getFluidState().isEmpty();
+                return state.getCollisionShape(level, p).isEmpty() && state.getFluidState().isEmpty()
+                        && !state.is(net.minecraft.tags.BlockTags.FIRE);
             });
             if (y != Integer.MIN_VALUE) {
-                return y;
+                return new BlockPos(cx, y, cz);
             }
         }
         return null;
