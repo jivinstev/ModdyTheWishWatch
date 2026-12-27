@@ -487,7 +487,7 @@ public final class ClientHarness {
      * <b>{@code keepView} photographs WHAT IS ON SCREEN, including an open menu and the HUD.</b>
      *
      * <p>Both cameras in this repo were built for world photography and each dismisses any open
-     * screen before the shutter — {@code PhotoClient} because singleplayer auto-pauses when the
+     * screen before the shutter — a wish camera because singleplayer auto-pauses when the
      * window loses focus, and this one because for every subject so far a menu in frame meant the
      * photograph was ruined. That is right for a creature and exactly wrong for a GUI, and it
      * failed silently rather than loudly: the vanilla-watch gate asked for a picture called

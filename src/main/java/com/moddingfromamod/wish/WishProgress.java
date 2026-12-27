@@ -547,7 +547,7 @@ public final class WishProgress {
     /**
      * How many wishes are running right now.
      *
-     * <p>Read by {@link CameraSupervisor}: the camera must outlive the child who asked, because a
+     * <p>A camera, when a server has one, reads it: the camera must outlive the child who asked, because a
      * wish outlives its wisher and killing the camera mid-wish loses the photographs the wish is
      * about to hand back. Counted from the BARS rather than a second register, so it cannot drift
      * from what the child can see happening.
@@ -556,7 +556,7 @@ public final class WishProgress {
         return BARS.size();
     }
 
-    /** The wishes running right now, by id — {@link CameraNeed#demand}'s truth about "in flight". */
+    /** The wishes running right now, by id — {@link PhotoNeed#demand}'s truth about "in flight". */
     public static java.util.Set<UUID> inFlightIds() {
         return java.util.Set.copyOf(BARS.keySet());
     }
@@ -666,7 +666,7 @@ public final class WishProgress {
         COSTS.remove(wishId);
         TRACKS.remove(wishId);
         BOOK.close(wishId);
-        CameraNeed.shared().close(wishId);
+        PhotoNeed.shared().close(wishId);
         var bar = BARS.remove(wishId);
         if (bar != null) {
             bar.event().removeAllPlayers();

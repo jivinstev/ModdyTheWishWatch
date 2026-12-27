@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * <b>The pillar and the reveals are never sent to a camera client</b>.
  *
  * <p>Until this, every pillar in the world was TAKEN DOWN whenever any camera was shooting
- * ({@code WishCapture.anyShooting()}, global: any camera, any wish, any player). On a server with a
+ * (any camera, any wish, any player). On a server with a
  * separate {@code Moddy-Camera} client the camera films during {@code finish_building}, so the
  * child watched his pillar vanish for 4–13 s right after "it's here!", come back, and only then
  * burst — it looked finished, then suddenly it wasn't (2026-10-01, on a live server; nine windows
@@ -34,19 +34,12 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * follows it in the same tick and the camera never renders a frame of it), and at the end of every
  * tick for everything alive, because a camera that teleports back into range is re-paired by vanilla
  * inside the tick. It is never lifted: a camera has no reason ever to see a wish's effects.
- *
- * <p>When the child's own eyes are the camera (no camera client), there is no other connection to
- * hide it from, so the pillar is still taken down — {@link #hiddenAt} — but only near the child
- * being photographed, never every pillar in the world.
  */
 @EventBusSubscriber(modid = ModdingFromAModMod.MODID)
 public final class FxVeil {
 
     /** Every wish fx display alive. Server thread. */
     static final Set<Entity> LIVE = ConcurrentHashMap.newKeySet();
-
-    /** How near a child being photographed a pillar must be to be taken down for the shot. */
-    static final double OWN_EYES_REACH = 256;
 
     /** Removes sent to camera connections (Gate B). */
     private static volatile long sent;
@@ -107,21 +100,5 @@ public final class FxVeil {
     /** How many removes have been sent to cameras since the server started (Gate B). */
     public static long sent() {
         return sent;
-    }
-
-    /**
-     * Must a pillar or reveal at {@code (x, z)} in {@code level} be TAKEN DOWN now? Only when a
-     * child near it is lending his own eyes to the photograph ({@code WishCapture.ownEyesShooting}).
-     */
-    static boolean hiddenAt(List<ServerPlayer> eyes, ServerLevel level, double x, double z) {
-        for (ServerPlayer p : eyes) {
-            if (p.level() == level) {
-                double dx = p.getX() - x, dz = p.getZ() - z;
-                if (dx * dx + dz * dz <= OWN_EYES_REACH * OWN_EYES_REACH) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 }

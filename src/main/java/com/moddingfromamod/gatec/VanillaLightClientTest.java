@@ -43,7 +43,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  *
  * <p>A sculpted creature (the atom rig, {@link CopyOfMeFixture}: a ~2-block humanoid) and a
  * VILLAGER (a ~2-block humanoid, safe on Peaceful) stand side by side, and the child's own eyes
- * photograph them. <b>No night vision, no brightness boost</b> — not {@code PhotoClient}, which
+ * photograph them. <b>No night vision, no brightness boost</b> — not a wish camera, which
  * raises brightness for a take (the camera notes), because the question is what the CHILD sees. The
  * client's player is checked every tick for night vision and the run FAILS if he ever has it.
  *

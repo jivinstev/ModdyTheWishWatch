@@ -78,11 +78,8 @@ public final class LiteProbe {
         CLIENTBOUND.put("species_sync", ModdedClient.Channel.SPECIES_SYNC);
         CLIENTBOUND.put("preset_sync", ModdedClient.Channel.PRESET_SYNC);
         CLIENTBOUND.put("wish_item_sync", ModdedClient.Channel.WISH_ITEM_SYNC);
-        CLIENTBOUND.put("photo", ModdedClient.Channel.PHOTO);
-        CLIENTBOUND.put("capture_mode", ModdedClient.Channel.CAPTURE_MODE);
         CLIENTBOUND.put("ask_which", ModdedClient.Channel.ASK_WHICH);
         CLIENTBOUND.put("watch_sync", ModdedClient.Channel.WATCH_SYNC);
-        CLIENTBOUND.put("clip", ModdedClient.Channel.CLIP);
     }
 
     private static final List<String> LINES = new ArrayList<>();
@@ -215,214 +212,6 @@ public final class LiteProbe {
     private static boolean twoChildren() {
         return "on".equalsIgnoreCase(
                 System.getProperty(com.moddingfromamod.ModdingFromAModMod.MODID + ".twochildren", ""));
-    }
-
-    /** Is this the REAL-WISH capture arm? One reader, so the call sites cannot disagree. */
-    private static boolean wishArm() {
-        return "on".equalsIgnoreCase(
-                System.getProperty(com.moddingfromamod.ModdingFromAModMod.MODID + ".wishpaths", ""));
-    }
-
-    /** Is this the capture-paths arm? One reader, so the call sites cannot disagree. */
-    private static boolean cameraArm() {
-        return "on".equalsIgnoreCase(
-                System.getProperty(com.moddingfromamod.ModdingFromAModMod.MODID + ".cameraproof", ""));
-    }
-
-    private static volatile boolean cameraShotFired;
-
-    /**
-     * <b>The two capture topologies, measured in the same rig so the difference is the finding.</b>
-     *
-     * <ol>
-     *   <li><b>One machine.</b> No camera configured, the child's own modded client. The agent
-     *       borrows his eyes: he is frozen, told, and warped back. Today's behaviour.</li>
-     *   <li><b>Server + camera + a VANILLA child.</b> The camera shoots and
-     *       <b>the child is never interrupted</b> — which is the whole point, and is the assertion.</li>
-     * </ol>
-     *
-     * <p><b>⚠ The freeze is counted, not sampled.</b> {@code WishCapture.isCapturing} answers "is he
-     * frozen right now", and a poll that lands between two four-second sessions cannot tell that
-     * from "never frozen". {@code timesBorrowed} only goes up, so a session that opened and closed
-     * while nobody was looking still shows.
-     *
-     * <p><b>It waits for the whole cast.</b> A child must be present in both arms, and in arm 2 the
-     * camera as well — firing on "somebody joined" would let arm 2 pass having photographed through
-     * the child, which is the exact thing it exists to rule out.
-     */
-    private static void runCapturePathArm(MinecraftServer server) {
-        if (cameraShotFired) {
-            return;
-        }
-        var players = server.getPlayerList().getPlayers();
-        ServerPlayer child = null;
-        ServerPlayer camera = null;
-        for (ServerPlayer p : players) {
-            if (com.moddingfromamod.marshal.PlayerKind.isChild(p.getUUID())) {
-                if (child == null) {
-                    child = p;
-                }
-            } else if (camera == null) {
-                camera = p;
-            }
-        }
-        boolean wantCamera = !com.moddingfromamod.runtime.RuntimeConfig.cameraName().isEmpty();
-        if (child == null || (wantCamera && camera == null)) {
-            return;   // the cast is not assembled; firing now would measure the wrong topology
-        }
-        cameraShotFired = true;
-
-        final ServerPlayer subjectChild = child;
-        buildSomethingToLookAt(server);
-        record("paths.arm", wantCamera ? "2-server-camera-vanilla-child" : "1-one-machine");
-        record("paths.child", child.getGameProfile().getName());
-        record("paths.camera", camera == null ? "(none)" : camera.getGameProfile().getName());
-        record("paths.viewpoint", String.valueOf(
-                com.moddingfromamod.wish.Viewpoint.acquire(server)));
-        int borrowedBefore =
-                com.moddingfromamod.wish.WishCapture.timesBorrowed(child.getUUID());
-        record("paths.child_borrowed_before", String.valueOf(borrowedBefore));
-
-        Thread t = new Thread(() -> {
-            // ⚠ TIME IT, because "raise the budget until it goes green" is tuning rather than
-            // measuring, and this repo has a standing rule against exactly that. Both arms reported
-            // failure to the agent while a good PNG was on disk — PhotographTool budgets 8s and a
-            // headless llvmpipe client is slower — so the number that budget should be is a
-            // measurement nobody has taken. This takes it.
-            java.nio.file.Path out = com.moddingfromamod.runtime.RuntimeConfig.home()
-                    .resolve("photos").resolve("cameraproof.png");
-            long t0 = System.currentTimeMillis();
-            try {
-                var reply = new com.moddingfromamod.agent.tools.PhotographTool().call(
-                        com.google.gson.JsonParser.parseString("{\"label\":\"cameraproof\"}")
-                                .getAsJsonObject());
-                record("paths.photograph", reply.isError() ? "ERROR " + reply.text() : "OK");
-            } catch (RuntimeException e) {
-                record("paths.photograph", "THREW " + e);
-            }
-            record("paths.tool_returned_after_ms", String.valueOf(System.currentTimeMillis() - t0));
-            // How long until the file is there AND has stopped growing — the same question the tool
-            // asks, asked without its deadline so the answer is a number rather than a verdict.
-            long lastSize = -1;
-            String stableAt = "never";
-            while (System.currentTimeMillis() - t0 < 60_000) {
-                long size = java.nio.file.Files.exists(out) ? out.toFile().length() : 0;
-                if (size > 0 && size == lastSize) {
-                    stableAt = String.valueOf(System.currentTimeMillis() - t0);
-                    break;
-                }
-                lastSize = size;
-                try {
-                    Thread.sleep(200);
-                } catch (InterruptedException ie) {
-                    Thread.currentThread().interrupt();
-                    break;
-                }
-            }
-            record("paths.photo_stable_after_ms", stableAt);
-            // Read AFTER the shot, on this thread, so the number covers the whole capture rather
-            // than a tick that happened to be quiet.
-            int after = com.moddingfromamod.wish.WishCapture.timesBorrowed(subjectChild.getUUID());
-            record("paths.child_borrowed_after", String.valueOf(after));
-            record("paths.child_was_interrupted", after > borrowedBefore ? "YES" : "NO");
-        }, "capture-paths");
-        t.setDaemon(true);
-        t.start();
-    }
-
-    private static String wishChildName;
-    private static java.util.UUID wishChildId;
-    private static int wishBorrowedBefore;
-    private static int wishBorrowedSeen;
-    private static boolean wishVerdictRecorded;
-
-    /**
-     * <b>Who got photographed and who got frozen, across a REAL wish.</b>
-     *
-     * <p>{@link #runCapturePathArm} answers the same question about ONE {@code photograph} call
-     * with no subject, which skips the building, held-item and orbit branches entirely — it proves
-     * the shutter fires from the right eye and nothing about the rig a child actually gets. This
-     * watches the whole grant instead: the four orbit stops and the clip all run through
-     * {@code Viewpoint}, so if any one of them reached for the child this counter moves.
-     *
-     * <p><b>Both outcomes are recorded, never one.</b> A rig that writes {@code interrupted=YES}
-     * on a freeze and nothing otherwise makes ABSENCE the evidence for the claim it most wants to
-     * make — and this rig has already been bitten by exactly that (an arm that never started read
-     * as an arm that failed). So the verdict is written when the wish's own result file appears,
-     * and it says NO out loud.
-     */
-    private static void watchWishPathArm(MinecraftServer server) {
-        if (wishVerdictRecorded) {
-            return;
-        }
-        boolean wantCamera = !com.moddingfromamod.runtime.RuntimeConfig.cameraName().isEmpty();
-        if (wishChildId == null) {
-            ServerPlayer child = null;
-            ServerPlayer camera = null;
-            for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                if (com.moddingfromamod.marshal.PlayerKind.isChild(p.getUUID())) {
-                    if (child == null) {
-                        child = p;
-                    }
-                } else if (camera == null) {
-                    camera = p;
-                }
-            }
-            if (child == null || (wantCamera && camera == null)) {
-                return;   // the cast is not assembled; a baseline taken now would measure nothing
-            }
-            wishChildId = child.getUUID();
-            wishChildName = child.getGameProfile().getName();
-            wishBorrowedBefore =
-                    com.moddingfromamod.wish.WishCapture.timesBorrowed(wishChildId);
-            wishBorrowedSeen = wishBorrowedBefore;
-            record("wish.child", wishChildName);
-            record("wish.camera", camera == null ? "(none)" : camera.getGameProfile().getName());
-            record("wish.viewpoint", String.valueOf(
-                    com.moddingfromamod.wish.Viewpoint.acquire(server)));
-            record("wish.child_borrowed_before", String.valueOf(wishBorrowedBefore));
-            return;
-        }
-
-        // ON CHANGE, not every tick. The counter only goes up, so a change is an event worth a
-        // line and a steady value is not; recording every tick would bury the run in its own log.
-        int now = com.moddingfromamod.wish.WishCapture.timesBorrowed(wishChildId);
-        if (now != wishBorrowedSeen) {
-            wishBorrowedSeen = now;
-            record("wish.child_borrowed_now", String.valueOf(now));
-        }
-
-        // THE WISH'S OWN VERDICT FILE is the end of the grant -- the clip is the last thing shot,
-        // so anything earlier would call the freeze before the rig had finished asking for one.
-        String sig = System.getProperty(
-                com.moddingfromamod.ModdingFromAModMod.MODID + ".headlesswishsig", "");
-        if (!sig.isEmpty() && Files.exists(Path.of(sig).resolve("result"))) {
-            wishVerdictRecorded = true;
-            record("wish.child_borrowed_final", String.valueOf(now));
-            record("wish.child_was_interrupted", now > wishBorrowedBefore ? "YES" : "NO");
-        }
-    }
-
-    /**
-     * Something for the lens to find.
-     *
-     * <p>A photograph of an empty world proves the shutter fired and nothing about what the camera
-     * can SEE, which is the gap the first camera run left open. A gold pillar at spawn is not
-     * framing — nothing aims at it — but it makes "the camera renders the world" a claim the picture
-     * can settle rather than one it merely fails to contradict.
-     */
-    private static void buildSomethingToLookAt(MinecraftServer server) {
-        var level = server.overworld();
-        var spawn = level.getSharedSpawnPos();
-        for (int dy = 0; dy < 12; dy++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    level.setBlockAndUpdate(spawn.offset(dx, dy, dz + 10),
-                            net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState());
-                }
-            }
-        }
-        record("paths.subject", "gold pillar at spawn+10z");
     }
 
     private static void narrateAsTwoAgents(MinecraftServer server) {
@@ -576,10 +365,6 @@ public final class LiteProbe {
         if (server != null && twoChildren()) {
             narrateAsTwoAgents(server);
         }
-        // THE TWO CAPTURE TOPOLOGIES, once the cast for this arm is assembled.
-        if (server != null && cameraArm()) {
-            runCapturePathArm(server);
-        }
     }
 
     /**
@@ -596,16 +381,6 @@ public final class LiteProbe {
             return;
         }
         WhichProbe.tick(subject);
-        // ⚠ THE WISH ARM IS WATCHED HERE, NOT AT JOIN, and putting it there first cost a run.
-        //
-        // A grant is a couple of minutes long: the baseline has to be taken when the cast arrives
-        // and the verdict when the wish finishes, which is thousands of ticks later. Called from
-        // onJoin it ran ONCE, so the run recorded a viewpoint and a borrowed-before count and
-        // never the answer -- and an empty `interrupted` column reads as "the rig could not tell",
-        // which is exactly the shape of evidence this arm exists to refuse.
-        if (wishArm() && subject.getServer() != null) {
-            watchWishPathArm(subject.getServer());
-        }
         long elapsed = (System.currentTimeMillis() - joinedAtMs) / 1000L;
         MinecraftServer server = subject.getServer();
         if (server == null) {

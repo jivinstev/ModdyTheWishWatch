@@ -71,8 +71,6 @@ class LocalOnlyCoverageTest {
             Map.entry("provenance/GitSync.java",
                     "opt-in (wish_git_sync, off by default) git commit of the player's own wish files to his own repo; "
                             + "carries nothing to a model or a third-party service"),
-            Map.entry("wish/CameraHang.java", "the house's own wish camera, a local Minecraft client process"),
-            Map.entry("wish/CameraSupervisor.java", "starts the house's own wish camera, a local Minecraft client process"),
             Map.entry("judge/VisionJudge.java", "the evals' vision judge, run by eval tooling over stored photographs"),
             Map.entry("species/mesh/MeshPipeline.java", MESH_JOB),
             Map.entry("species/mesh/MeshDescribe.java", MESH_JOB),

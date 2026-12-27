@@ -354,17 +354,15 @@ public final class FinishBuildingTool implements McpTool {
                     + " (Skip the photo and finish_wish with your honest verdict anyway.)");
         }
         revealAndAnnounce(finishRun, say, celebratedBefore, brokenLine, trigger, shownEarly, true);
-        // The reveal plays for a couple of seconds; the photograph waits for it rather than
-        // cutting it short (a child lending his own eyes to the shot would lose his reveal), and
-        // so it shows the finished thing rather than the effects. Off the child's path: he has
-        // already been told.
+        // The reveal plays for a couple of seconds; the photograph waits for it, so it shows the
+        // finished thing rather than the effects. Off the child's path: he has already been told.
         // NEVER on the server thread: the reveal it waits for is played BY that thread's ticks, so
         // waiting there would stall the world for the whole deadline (measured in Gate B: a batch at
-        // 6 ticks/s). PhotographTool.awaitCameraForFirstPhoto keeps the same rule.
+        // 6 ticks/s). The wish camera keeps the same rule.
         var self = AgentBridge.serverOrNull();
         if (self != null && !self.isSameThread()) {
             com.moddingfromamod.wish.reveal.Reveals.awaitAnnounced(finishRun.wishId(),
-                    com.moddingfromamod.wish.reveal.Reveals.FINALE_DEADLINE_MS);
+                    com.moddingfromamod.wish.reveal.Reveals.FINALE_DEADLINE_MS + 1_000);   // past the deadline, or the two tie
         }
 
         // a wish that made more than one thing (a castle and its seahorses) is photographed
@@ -394,8 +392,7 @@ public final class FinishBuildingTool implements McpTool {
     }
 
     /**
-     * The END, before the photograph (2026-10-21): give him his eyes back if they were
-     * borrowed, play the reveal, and when it has played, release a creature to his client and tell him. Never throws.
+     * The END, before the photograph (2026-10-21): play the reveal, and when it has played, release a creature to his client and tell him. Never throws.
      */
     /**
      * The end on the server thread: the orbs held for the reveal, the shimmer stopped, the bar filled.
@@ -423,7 +420,7 @@ public final class FinishBuildingTool implements McpTool {
 
     /**
      * <b>finish_building's end for the child, with no photograph</b>: for {@code finish_wish} closing a wish that made
-     * nothing to photograph (its plan said so and nothing it made changed that: {@code CameraNeed} NONE), so it needs
+     * nothing to photograph (its plan said so and nothing it made changed that: {@code PhotoNeed} NONE), so it needs
      * no {@code finish_building} turn. The same reveal, bar and "it's here", told the same way and recorded the same
      * way ({@code BuildGate}), so {@code finish_wish} then describes it exactly as after a {@code finish_building}.
      * A wish with something to photograph never comes here: its verdict must read the photo.
@@ -453,12 +450,6 @@ public final class FinishBuildingTool implements McpTool {
         try {
             AgentBridge.onServerRun(() -> {
                 var server = AgentBridge.serverOrNull();
-                // The finish shot is the LAST shot (nothing is built after finish_building), so his
-                // eyes are given back now rather than after the idle wait: the reveal is for him.
-                ServerPlayer wisher = server.getPlayerList().getPlayer(finishRun.playerId());
-                if (wisher != null && com.moddingfromamod.wish.WishCapture.isCapturing(wisher.getUUID())) {
-                    com.moddingfromamod.wish.WishCapture.exit(wisher);
-                }
                 com.moddingfromamod.wish.WishAimer.logFinal(finishRun.shortId(), finishRun.anchor());
                 com.moddingfromamod.wish.reveal.Reveals.finale(finishRun, () -> {
                     // ── THE REVEAL — now PART of the reveal moment ─────────────

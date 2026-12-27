@@ -19,15 +19,7 @@ package com.moddingfromamod.runtime;
  * the child meets. It also only ever yields one good angle. Four stops 90° apart touch nothing, and
  * the face is in frame whatever the creature decided to do.
  *
- * <p>The camera is a <i>child</i> being borrowed, which is only acceptable because
- * {@code WishCapture} already records where they were standing and puts them back. Outside that,
- * yanking a child around the world to frame a photo would be ruder than a photo that needs a
- * second try.
- *
- * <p>⚠ <b>That caveat is now the whole story, and this class is why.</b> The single fallback shot
- * kept a stricter rule — a child was never moved for it — while THIS path had been flying him to
- * four seats and putting him back for every creature wish card since it was written. The two agree
- * again: see {@link AimPlan}, which no longer asks who is looking.
+ * <p>The camera is never a player: a player is not moved, turned or held for a photograph.
  *
  * <h2>The sign that is easy to get backwards</h2>
  *

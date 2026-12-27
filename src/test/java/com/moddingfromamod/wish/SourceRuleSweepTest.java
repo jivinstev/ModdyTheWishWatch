@@ -583,11 +583,7 @@ class SourceRuleSweepTest {
                     online. See docs/LEARNINGS.md, "Resolve an artifact's world from the artifact".""",
                     // Governs exactly the tools that read a recorded position back out of a store.
                     // Build/conjure/photograph tools legitimately act relative to the player NOW.
-                    // PhotographTool is named for that reason: it satisfied this rule only through
-                    // its TRAIN branch (ArtifactLevel), which went with Create; its building
-                    // orbit frames from the camera's own level and always has.
-                    p -> inAgentTools(p) && readsARecordedPosition(p)
-                            && !name(p).equals("PhotographTool.java"),
+                    p -> inAgentTools(p) && readsARecordedPosition(p),
                     // POSITIVE, not a ban on an idiom. Banning "getPlayers().stream()" was the
                     // first attempt and it was both too strict and too weak: too strict because a
                     // tool may legitimately need the PLAYER (to pick an anchor for a NEW build)
@@ -1091,92 +1087,6 @@ class SourceRuleSweepTest {
                         + "already-resolved id makes our own item look like one the child named, "
                         + "so it silently loses its icon, its colour, its attribute neutralisation "
                         + "and its carrier mark:\n  " + String.join("\n  ", offenders));
-    }
-
-    /**
-     * <b>Every capture teleport that MOVES a body must tell the freeze where it put it —.</b>
-     *
-     * <p>{@code WishCapture} holds a borrowed child at an anchor every five ticks so he cannot walk
-     * out of his own wish card, and the capture path moves that same body eighteen blocks out to an
-     * orbit seat. Unless the mover says so, the two fight, and whichever wrote last before the
-     * shutter decides the photograph — <b>measured, 37 {@code moved too quickly} warnings in the
-     * five seconds of one capture, in matched ± pairs, and none at all on the camera arm.</b>
-     *
-     * <p>This is the CALLERS rule docs/CAMERA.md keeps recording, applied before the fact: the
-     * check exists, and what makes it work is that every path which moves a frozen body is wired to
-     * it. A grep is worth more than a reviewer here because a seventh mover added later compiles,
-     * runs, produces a plausible photograph of the wrong thing, and logs nothing. It earned that on
-     * its first honest run, naming a SECOND unwired mover nobody had noticed — {@code aimAt}'s
-     * travelling-camera seat, which is harmless only for as long as that branch stays camera-only.
-     *
-     * <p><b>⚠ THE SCOPE IS THE HARD PART, and the first version of this test got it 20x too wide.</b>
-     * It governed every {@code connection.teleport} in the tree and reported twenty-one offenders,
-     * all of them client tests driving their own local camera and a probe moving a dedicated one —
-     * none of which can ever be frozen. A sweep that is permanently loud is one people learn to
-     * silence. So the scope is <b>the files that can be handed a frozen body at all</b>: those whose
-     * code (not their prose) names {@code WishCapture} or {@code Viewpoint}. Two shapes are exempt
-     * inside those files — a teleport that re-sends the body's own coordinates (an aim-in-place
-     * cannot trip the drift threshold), and the freeze's own restore, which IS the anchor.
-     */
-    @Test
-    @DisplayName("every capture teleport that MOVES a body announces where it put it")
-    void everyCaptureMoveTellsTheFreeze() throws IOException {
-        Pattern teleport = Pattern.compile(
-                "\\bconnection\\s*\\.\\s*teleport\\s*\\(([^;]*?)\\)\\s*;", Pattern.DOTALL);
-        // An aim-in-place re-sends the body's own position; that is the one argument shape exempt.
-        Pattern inPlace = Pattern.compile("\\w+\\s*\\.\\s*get[XYZ]\\s*\\(\\s*\\)");
-        List<String> offenders = new ArrayList<>();
-        List<String> inScope = new ArrayList<>();
-        int moves = 0;
-        for (Path p : javaFiles()) {
-            String code = read(p)
-                    .replaceAll("(?s)/\\*.*?\\*/", " ")
-                    .replaceAll("//[^\n]*", "");
-            // Can this file ever be handed a body that WishCapture is holding still?
-            if (!code.contains("WishCapture") && !code.contains("Viewpoint")) {
-                continue;
-            }
-            if (!code.contains("connection.teleport")) {
-                continue;
-            }
-            inScope.add(SourceRoots.relativize(SOURCE_ROOT, p).toString());
-            Matcher m = teleport.matcher(code);
-            while (m.find()) {
-                String args = m.group(1);
-                if (inPlace.matcher(args).find()) {
-                    continue;   // same spot, new angle
-                }
-                // The freeze's own restore and hold ARE the anchor; telling them would be circular.
-                if (args.contains("o.x()") || args.contains("to[0]")) {
-                    continue;
-                }
-                moves++;
-                // The announcement rides with the move -- same method, allowing for a comment block
-                // between them. Deliberately per-SITE rather than per-file: a file with two movers
-                // and one announcement is exactly the half-wired shape this rule exists to catch,
-                // and is what it found.
-                int from = Math.max(0, m.start() - 200);
-                int to = Math.min(code.length(), m.end() + 1200);
-                if (!code.substring(from, to).contains("aimedAt(")) {
-                    offenders.add(SourceRoots.relativize(SOURCE_ROOT, p) + " → " + args.replaceAll("\\s+", " "));
-                }
-            }
-        }
-        // ASSERT THE SCOPE, NOT ONLY THE FINDINGS: "I looked and found nothing" and "I looked at
-        // nothing" print the same word, and this test has already been wrong in BOTH directions --
-        // once at 21 false offenders, and it would read green on a pattern that matched nothing.
-        System.out.println("[capture-move-sweep] in scope: " + inScope + "; real moves: " + moves);
-        assertTrue(inScope.contains("agent/tools/PhotographTool.java"),
-                "the orbit and the film both move a possibly-frozen body from PhotographTool, so "
-                        + "it not being in scope means the scoping rule has rotted: " + inScope);
-        assertTrue(moves >= 1,
-                "no real MOVE found in " + inScope + " — the teleport pattern has rotted, and a "
-                        + "sweep over nothing prints the same word as a sweep that found nothing");
-        assertTrue(offenders.isEmpty(),
-                "these teleports move a body that may be FROZEN without telling WishCapture where "
-                        + "they put it, so the freeze drags it back within five ticks and the next "
-                        + "shutter photographs wherever the child was standing (#513):\n  "
-                        + String.join("\n  ", offenders));
     }
 
     /**

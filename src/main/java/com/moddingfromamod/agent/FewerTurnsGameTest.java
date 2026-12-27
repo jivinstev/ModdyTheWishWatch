@@ -21,7 +21,7 @@ import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import com.moddingfromamod.wish.BuildGate;
-import com.moddingfromamod.wish.CameraNeed;
+import com.moddingfromamod.wish.PhotoNeed;
 import com.moddingfromamod.wish.LearnedTemplates;
 import com.moddingfromamod.wish.Wish;
 import com.moddingfromamod.wish.WishBook;
@@ -167,16 +167,16 @@ public class FewerTurnsGameTest {
         Marshal.global().submit(wish.id(), child.getUUID(), wish.text());
         WishRun run = Marshal.global().assign(session, wish.id());
         BuildGate.startWish(wish.id());
-        CameraNeed.shared().open(wish.id(), System.currentTimeMillis());
+        PhotoNeed.shared().open(wish.id(), System.currentTimeMillis());
         if (kind != null) {
             run.planKind(kind);
-            CameraNeed.shared().declared(wish.id(), kind, System.currentTimeMillis());
+            PhotoNeed.shared().declared(wish.id(), kind, System.currentTimeMillis());
         }
         MockPlayerNetwork.afterTest(helper, () -> {
             Marshal.global().finish(wish.id());
             BuildGate.settle(wish.id());
             WishProgress.clearWishBar(wish.id());
-            CameraNeed.shared().close(wish.id());
+            PhotoNeed.shared().close(wish.id());
             ToolDescriptions.forget(wish.id().toString());
         });
         return new Rig(protocol, tools, session, wish, run, child, ran);

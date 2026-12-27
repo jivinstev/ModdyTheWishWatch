@@ -144,15 +144,15 @@ public final class FinishWishTool implements McpTool {
     }
 
     /**
-     * Pure: {@code finishBuildingCalled} from BuildGate, {@code camera} from CameraNeed (null when unknown, which
+     * Pure: {@code finishBuildingCalled} from BuildGate, {@code camera} from PhotoNeed (null when unknown, which
      * asks, as before), {@code granted} from the verdict.
      */
     static NoFinishBuilding withoutFinishBuilding(boolean finishBuildingCalled,
-                                                  com.moddingfromamod.wish.CameraNeed.Phase camera, boolean granted) {
+                                                  com.moddingfromamod.wish.PhotoNeed.Phase camera, boolean granted) {
         if (finishBuildingCalled) {
             return NoFinishBuilding.NOT_NEEDED;
         }
-        if (camera == com.moddingfromamod.wish.CameraNeed.Phase.NONE) {
+        if (camera == com.moddingfromamod.wish.PhotoNeed.Phase.NONE) {
             return granted ? NoFinishBuilding.REVEAL_HERE : NoFinishBuilding.CLOSE;
         }
         return NoFinishBuilding.ASK;
@@ -357,7 +357,7 @@ public final class FinishWishTool implements McpTool {
         }
         // ── A WISH WITH NOTHING TO PHOTOGRAPH ENDS HERE, IN ONE CALL ─────────────────────
         //
-        // A power, a rule, a command with no thing to look at: its plan said so (CameraNeed NONE) and nothing it made
+        // A power, a rule, a command with no thing to look at: its plan said so (PhotoNeed NONE) and nothing it made
         // changed that. finish_building's photo would show nothing the verdict needs, so this call does its end for
         // the child itself (FinishBuildingTool.endWithoutPhoto) instead of refusing and spending two more turns
         // (measured 2026-12-19: "give me night vision" went finish_wish REFUSED → finish_building → finish_wish).
@@ -366,7 +366,7 @@ public final class FinishWishTool implements McpTool {
         final boolean ownRun = mine != null && mine.shortId().equalsIgnoreCase(shortId);
         final NoFinishBuilding noFinish = ownRun
                 ? withoutFinishBuilding(BuildGate.forWish(mine.wishId()).wasFinishBuildingCalled(),
-                        com.moddingfromamod.wish.CameraNeed.shared().phase(mine.wishId()), verdict.granted())
+                        com.moddingfromamod.wish.PhotoNeed.shared().phase(mine.wishId()), verdict.granted())
                 : NoFinishBuilding.ASK;
         if (noFinish == NoFinishBuilding.REVEAL_HERE) {
             FinishBuildingTool.endWithoutPhoto(mine);

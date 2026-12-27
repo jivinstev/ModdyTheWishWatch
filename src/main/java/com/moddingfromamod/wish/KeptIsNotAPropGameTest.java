@@ -161,7 +161,6 @@ public class KeptIsNotAPropGameTest {
                     reveal.addProperty("say", "Three cars in your garage. They stay forever!");
                     reveal.addProperty("label", label);
                     new com.moddingfromamod.agent.tools.FinishBuildingTool().call(reveal);
-                    WishCapture.forgetForTest(player);
 
                     JsonObject done = new JsonObject();
                     done.addProperty("id", wish.shortId());

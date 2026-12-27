@@ -91,7 +91,6 @@ public class DescribeAfterPhotoGameTest {
                     JsonObject reveal = new JsonObject();
                     reveal.addProperty("label", label);
                     new FinishBuildingTool().call(reveal);
-                    WishCapture.forgetForTest(child.getUUID());
                     atReturn.set(mine(child, before));
                     if (!stuckReveal) {
                         // The reveal plays for a couple of seconds; the short line follows it.
@@ -178,7 +177,6 @@ public class DescribeAfterPhotoGameTest {
                     Reveals.dropDome(dome);
                     Marshal.global().finish(wish.id());
                     BuildGate.settle(wish.id());
-                    WishCapture.forgetForTest(child.getUUID());
                 }
             }
         });

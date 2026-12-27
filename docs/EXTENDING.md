@@ -796,6 +796,8 @@ change or disappear without notice.
 |---|---|---|
 | `ClientAdapter` (`net/`) | `first` / `all` | the Bedrock module: how a menu, a chest or a dialog is drawn for a Bedrock player (adapt-only) |
 | `ClientChannels` (`net/`) | `first` / `all` | the modded client's and our proxy's network channels |
+| `WishCamera` (`wish/`) | `first` | the one way a wish asks for a photograph of the world. This mod leaves it empty: a wish is granted, revealed and finished without one, and nothing here moves a player or borrows their screen to take one |
+| `MeshAudience.pushNow` / `holds`, `J4MapFrames.resend` (`species/mesh/draw/`) | called directly | a server that wants one connection to hold a new detailed creature's model before its next join, or its drawing sent again |
 | `PlayerIdentity` (`net/`) | `first` | our proxy's player identity (moved accounts, unforwarded logins) |
 | `HealthHook` (`health/`) | `all` | a dedicated server's health thread and health endpoints |
 | `BusWiring` (`plugin/`) | `all` | a dedicated server's own event listeners (operator commands, AFK kick, join timings) |

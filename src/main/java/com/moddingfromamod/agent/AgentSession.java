@@ -551,7 +551,7 @@ public final class AgentSession {
         }
         try {
             // CHILDREN. A camera never leaves, so counting it kept the pool from ever reaping.
-            return com.moddingfromamod.wish.CameraPresence.childrenOnline(server);
+            return ActingChild.childrenOnline(server);
         } catch (RuntimeException e) {
             return -1;
         }

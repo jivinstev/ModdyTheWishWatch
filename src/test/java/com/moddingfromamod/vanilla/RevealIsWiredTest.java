@@ -73,20 +73,7 @@ class RevealIsWiredTest {
             new Wire("ModdingFromAModMod.java",
                     "NeoForge.EVENT_BUS.register(com.moddingfromamod.vanilla.RigVeilService.class)",
                     "an unregistered handler compiles fine and silently does nothing -- the wrong "
-                            + "bus is the most common cause of a mod that builds and no-ops"),
-            new Wire("wish/CameraPresence.java",
-                    "@SubscribeEvent",
-                    "the sweep is public so a GameTest can drive it directly; without a listener "
-                            + "calling it every tick the camera is a person standing in the "
-                            + "child's world again, and the GameTest would still pass"),
-            new Wire("ModdingFromAModMod.java",
-                    "NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.CameraPresence.class)",
-                    "an unregistered handler compiles fine and silently does nothing"),
-            new Wire("ModdingFromAModMod.java",
-                    "NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.CameraSupervisor.class)",
-                    "#509's supervisor is what starts the camera at all. Off the bus, no camera "
-                            + "ever joins, `serving` is false for ever, and the whole deferral "
-                            + "quietly reverts to pushing every interim pack at the child"));
+                            + "bus is the most common cause of a mod that builds and no-ops"));
 
     @Test
     @DisplayName("every reveal and veil call site is still where the design says it is")

@@ -60,9 +60,8 @@ public final class RigVeil {
      *   <li><b>modded → never hidden.</b> The camera is a modded client and is the thing the agent
      *       photographs through; hiding from it would have the self-critique loop judge an empty
      *       patch of ground.</li>
-     *   <li><b>no camera serving → never hidden.</b> On {@code Viewpoint}'s {@code CHILDS_EYES} arm
-     *       the child IS the camera, so hiding from him is an earlier issue's bug induced deliberately, and
-     * says the agent cannot tell that from a bad palette. It must be the LIVE answer: a
+     *   <li><b>no camera serving → never hidden.</b> Nobody is going to photograph it, so there is
+     *       nothing to wait for and no reason to keep it from him. It must be the LIVE answer: a
      *       camera spends ~13 s joining, can die and can be given up on.</li>
      *   <li><b>revealed → never hidden.</b> After the reveal nobody is hidden from, whatever else
      *       is true.</li>
