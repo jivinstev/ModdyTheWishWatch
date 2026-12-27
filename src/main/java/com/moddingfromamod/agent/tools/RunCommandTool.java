@@ -260,12 +260,12 @@ public final class RunCommandTool implements McpTool {
         }
         // PUTTING BACK SOMETHING KEPT MAKES NOTHING NEW (2026-10-03): its pictures from when it
         // was made stand, so the wish lets its camera go now and takes no photograph — unless it also
-        // makes something new (CameraNeed.reused). Read here, on the MCP thread the wish is bound to.
+        // makes something new (PhotoNeed.reused). Read here, on the MCP thread the wish is bound to.
         var replayRun = com.moddingfromamod.agent.AgentContext.currentRun();
         if (replayRun != null) {
             for (String c : commands) {
                 if (com.moddingfromamod.wish.ReplayCommand.isReplay(c)) {
-                    com.moddingfromamod.wish.CameraNeed.shared().reused(replayRun.wishId(), null, null,
+                    com.moddingfromamod.wish.PhotoNeed.shared().reused(replayRun.wishId(), null, null,
                             System.currentTimeMillis());
                     break;
                 }
@@ -376,7 +376,7 @@ public final class RunCommandTool implements McpTool {
                         if (picks != null) {
                             com.moddingfromamod.agent.ActionLog.reach(name(), "refused",
                                     "owner_left", picks, commands.get(i),
-                                    com.moddingfromamod.wish.CameraPresence.childrenOnline(server));
+                                    com.moddingfromamod.agent.ActingChild.childrenOnline(server));
                             lines.add("REFUSED: " + commands.get(i) + "\n"
                                     + com.moddingfromamod.agent.ActingChild.whyNobody(server,
                                             "The child who made this wish is not in the world.")

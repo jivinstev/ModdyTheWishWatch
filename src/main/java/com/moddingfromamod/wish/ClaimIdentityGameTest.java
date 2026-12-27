@@ -421,7 +421,6 @@ public class ClaimIdentityGameTest {
             WishDelivery.takeBack(server, wish.id().toString());
             Marshal.global().finish(wish.id());
             BuildGate.settle(wish.id());
-            WishCapture.forgetForTest(child.getUUID());
             WishDeliveryGameTest.done(child);
         };
         long startedMs = System.currentTimeMillis();

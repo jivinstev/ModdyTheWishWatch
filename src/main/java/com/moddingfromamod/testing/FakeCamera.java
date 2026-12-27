@@ -1,23 +1,18 @@
 package com.moddingfromamod.testing;
 
-import java.nio.file.Files;
-import java.util.Base64;
-
+import com.moddingfromamod.agent.ToolResult;
 import com.moddingfromamod.agent.tools.PhotographTool;
+import com.moddingfromamod.wish.WishCamera;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import net.minecraft.server.MinecraftServer;
 
 /**
- * <b>Be the client for one photograph</b> — the one way a GameTest answers the camera.
- *
- * <p>A mock player has no client, so nobody writes the PNG that {@code photograph} and
- * {@code finish_building} wait for; a wait for a file that never appears runs to the camera's 30 s
- * hard cap, longer than a mock lives. This writes a 1x1 PNG the moment the tool fires the shutter.
- *
- * <p>⚠ <b>Not on a timer.</b> Seven tests each had a copy that slept 400 ms and wrote the file. The
- * tool only accepts a photo NEWER than the one it saw before the shot, so on a loaded server — where
- * the tool takes longer than 400 ms to reach its shutter — the photo arrived first, counted as old,
- * and the wait ran to the cap. See {@code PhotographTool.NO_CLIENT_DARKROOM}.
+ * <b>Be the camera for one photograph</b>: this mod has none, so a GameTest that needs a wish to HAVE a picture answers
+ * for the one label it names. Any other photograph is answered as a game without a camera answers it.
  */
-public final class FakeCamera {
+public final class FakeCamera implements WishCamera {
 
     /** A 1x1 opaque PNG. */
     private static final String ONE_PIXEL_PNG =
@@ -26,15 +21,40 @@ public final class FakeCamera {
     private FakeCamera() {
     }
 
-    /** Write {@code label}'s photograph when its shutter fires. */
+    /** Take {@code label}'s photograph when it is asked for. */
     public static void answer(String label) {
-        PhotographTool.developForTest(label, out -> {
-            try {
-                Files.createDirectories(out.getParent());
-                Files.write(out, Base64.getDecoder().decode(ONE_PIXEL_PNG));
-            } catch (Exception ignored) {
-                // the tool then waits out its cap, and the test's deadline says so
-            }
-        });
+        STAND_INS.put(label, new FakeCamera());
+    }
+
+    @Override
+    public ToolResult photograph(String label, String subject, String aim, String intro) {
+        try {
+            Path out = PhotographTool.photoPath(label);
+            Files.createDirectories(out.getParent());
+            Files.write(out, Base64.getDecoder().decode(ONE_PIXEL_PNG));
+        } catch (java.io.IOException e) {
+            return ToolResult.error("the test's camera could not write its picture: " + e);
+        }
+        return ToolResult.image(intro == null ? "Here is a photograph of it." : intro, ONE_PIXEL_PNG, "image/png");
+    }
+
+    @Override
+    public boolean filmsEvents(MinecraftServer server) {
+        return false;
+    }
+
+    @Override
+    public ToolResult filmEvent() {
+        return null;
+    }
+
+    @Override
+    public boolean ready(MinecraftServer server) {
+        return true;
+    }
+
+    @Override
+    public boolean busy() {
+        return false;
     }
 }

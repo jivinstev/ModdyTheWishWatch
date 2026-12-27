@@ -190,7 +190,6 @@ public class ItemEditGameTest {
         java.util.concurrent.atomic.AtomicReference<String> real = new java.util.concurrent.atomic.AtomicReference<>();
         java.util.concurrent.atomic.AtomicReference<String> notAnItem = new java.util.concurrent.atomic.AtomicReference<>();
         Thread t = new Thread(() -> {
-            com.moddingfromamod.agent.tools.PhotographTool.lastItemSkip = null;
             com.moddingfromamod.agent.tools.PhotographTool.lastIconSkip = "not asked";
             // THROUGH capture(), NOT captureHeldItem() DIRECTLY. Calling the method proves the
             // method works and says nothing about whether the product reaches it — deleting the
@@ -198,19 +197,13 @@ public class ItemEditGameTest {
             // from here instead. That is the same defect that made a Spikor castle's wish card a
             // close-up of a wall while three gates stayed green.
             //
-            // Since an item's card is its ICON, drawn from the stack or
-            // from its design, and the held-item camera is reached only when nothing can draw it.
-            // Every vanilla base has a stand-in now, so "recognised as an item" is EITHER
-            // the icon drawn (lastIconSkip null) OR the held-item camera asked (lastItemSkip set).
+            // An item's card is its ICON, drawn from the stack or from its design; no camera is asked.
             ToolResult shot = com.moddingfromamod.agent.tools.PhotographTool.capture("gt_photo", id, null);
             String iconSkip = com.moddingfromamod.agent.tools.PhotographTool.lastIconSkip;
-            String itemSkip = com.moddingfromamod.agent.tools.PhotographTool.lastItemSkip;
-            real.set(iconSkip == null && shot != null && shot.imageBase64() != null ? "drawn"
-                    : String.valueOf(itemSkip));
-            com.moddingfromamod.agent.tools.PhotographTool.lastItemSkip = null;
-            com.moddingfromamod.agent.tools.PhotographTool.captureHeldItem("gt_photo", missing, null);
-            notAnItem.set(String.valueOf(
-                    com.moddingfromamod.agent.tools.PhotographTool.lastItemSkip));
+            real.set(iconSkip == null && shot != null && shot.imageBase64() != null ? "drawn" : "not drawn: " + iconSkip);
+            com.moddingfromamod.agent.tools.PhotographTool.lastIconSkip = null;
+            com.moddingfromamod.agent.tools.PhotographTool.capture("gt_photo", missing, null);
+            notAnItem.set(String.valueOf(com.moddingfromamod.agent.tools.PhotographTool.lastIconSkip));
         }, "gametest-item-photo");
         t.setDaemon(true);
         t.start();
@@ -218,12 +211,9 @@ public class ItemEditGameTest {
         helper.succeedWhen(() -> {
             helper.assertTrue(notAnItem.get() != null, Component.literal("waiting for the camera"));
             helper.assertTrue(real.get() != null, Component.literal("waiting for the camera"));
-            helper.assertTrue(!"null".equals(real.get()),
-                    Component.literal("capture() neither drew the item's icon nor reached the held-item camera — an "
-                            + "item wish card is the unframed snapshot again, which is a photograph of a field"));
-            helper.assertTrue(!real.get().contains("no item by that name"),
-                    Component.literal("the camera did not recognise a real wish item as one: " + real.get()));
-            helper.assertTrue("no item by that name".equals(notAnItem.get()),
+            helper.assertTrue("drawn".equals(real.get()),
+                    Component.literal("capture() did not draw a real wish item's icon: " + real.get()));
+            helper.assertTrue(notAnItem.get().endsWith("names no wished item"),
                     Component.literal("a creature must be handed on to the orbit, with a reason, not shot as an "
                             + "item: " + notAnItem.get()));
         });
@@ -402,13 +392,10 @@ public class ItemEditGameTest {
         com.moddingfromamod.marshal.Marshal.global().submit(wish, player.getUUID(), "gt item icon");
         com.moddingfromamod.marshal.Marshal.global().assign(worker, wish);
         java.util.concurrent.atomic.AtomicReference<ToolResult> got = new java.util.concurrent.atomic.AtomicReference<>();
-        java.util.concurrent.atomic.AtomicReference<String> heldSkip = new java.util.concurrent.atomic.AtomicReference<>();
         Thread t = new Thread(() -> {
             com.moddingfromamod.agent.AgentContext.bind(worker);
             try {
-                com.moddingfromamod.agent.tools.PhotographTool.lastItemSkip = "untouched";
                 got.set(com.moddingfromamod.agent.tools.PhotographTool.capture("gt_icon", spec.id(), null));
-                heldSkip.set(com.moddingfromamod.agent.tools.PhotographTool.lastItemSkip);
             } finally {
                 com.moddingfromamod.agent.AgentContext.unbind();
                 com.moddingfromamod.marshal.Marshal.global().finish(wish);
@@ -422,8 +409,6 @@ public class ItemEditGameTest {
             helper.assertTrue(r.imageBase64() != null,
                     Component.literal("no picture: " + r.text() + " (icon skip: "
                             + com.moddingfromamod.agent.tools.PhotographTool.lastIconSkip + ")"));
-            helper.assertTrue("untouched".equals(heldSkip.get()),
-                    Component.literal("the held-item CAMERA was asked (" + heldSkip.get() + ") — an item wish woke a camera"));
             java.awt.image.BufferedImage img;
             try {
                 img = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(

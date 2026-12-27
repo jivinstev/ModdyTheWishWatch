@@ -254,6 +254,13 @@ public final class J4MapFrames {
         }
     }
 
+    /** This player's client no longer has the maps it was sent (a camera whose view was held): send them again. */
+    public static void resend(UUID player) {
+        for (Live l : LIVE.values()) {
+            l.sentTo.remove(player);
+        }
+    }
+
     /** A player who leaves is forgotten, so when they come back (tracking the creature again) they get the maps. */
     @SubscribeEvent
     public static void onLeave(PlayerEvent.PlayerLoggedOutEvent event) {

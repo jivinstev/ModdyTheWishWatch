@@ -181,7 +181,6 @@ public class CheckedClaimsGameTest {
                 if (done.get()) {
                     Marshal.global().finish(wish.id());
                     BuildGate.settle(wish.id());
-                    WishCapture.forgetForTest(child.getUUID());
                 }
             }
         });

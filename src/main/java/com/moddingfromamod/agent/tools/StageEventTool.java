@@ -330,9 +330,9 @@ public final class StageEventTool implements McpTool {
                     }
                     // a camera that can film it is here, so the first visible tick waits for it
                     // (released when the take is sent; never longer than EVENT_CUE_MAX_MS).
-                    EventBuild.Result r = !again[0] && com.moddingfromamod.agent.tools.PhotographTool.canFilmEvents(server)
+                    EventBuild.Result r = !again[0] && com.moddingfromamod.wish.WishCamera.canFilmEvents(server)
                             ? EventBuild.withCue(System.currentTimeMillis()
-                                    + com.moddingfromamod.agent.tools.PhotographTool.EVENT_CUE_MAX_MS, where)
+                                    + com.moddingfromamod.wish.WishCamera.EVENT_CUE_MAX_MS, where)
                             : where.get();
                     if (!r.ok()) {
                         return ToolResult.error("Kept, but it did not happen: " + r.error());
@@ -367,7 +367,7 @@ public final class StageEventTool implements McpTool {
                 return ToolResult.ok(out.toString());
             });
             if (now && !staged.isError() && again[0] && run != null) {
-                com.moddingfromamod.wish.CameraNeed.shared().reused(run.wishId(), "event", lastId,
+                com.moddingfromamod.wish.PhotoNeed.shared().reused(run.wishId(), "event", lastId,
                         System.currentTimeMillis());
                 return ToolResult.ok(staged.text() + " It is a kept event put back as it was, so it is not "
                         + "filmed again — finish without a photograph.");
@@ -376,8 +376,8 @@ public final class StageEventTool implements McpTool {
                 // FILM IT AS IT STARTS. An event's motion is over by the time the wish asks
                 // for its photograph — measured: a meteor filmed after the studio's 3 s settle was a
                 // crater in all 48 frames, a tidal wave nothing at all. So the clip runs here, while
-                // it happens, and the wish's photograph returns it (PhotographTool.captureEvent).
-                ToolResult film = com.moddingfromamod.agent.tools.PhotographTool.filmEventNow();
+                // it happens, and the wish's photograph returns it.
+                ToolResult film = com.moddingfromamod.wish.WishCamera.filmEventNow();
                 if (film != null) {
                     return ToolResult.ok(staged.text() + " It was filmed as it started — finish_building's "
                             + "photograph shows that clip.");

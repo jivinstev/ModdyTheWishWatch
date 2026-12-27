@@ -464,7 +464,7 @@ public final class RigVeilService {
         // joining, can die, and can be given up on, and in every one of those windows the child IS
         // the camera and must see what he is photographing.
         boolean cameraServing = com.moddingfromamod.runtime.RuntimeConfig.deferPack()
-                && com.moddingfromamod.wish.CameraSupervisor.serving(server);
+                && com.moddingfromamod.wish.WishCamera.serving(server);
         boolean revealed = RigVeil.alreadyRevealed(
                 RigReveal.currentSha1(), RigReveal.revealedSha1());
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {

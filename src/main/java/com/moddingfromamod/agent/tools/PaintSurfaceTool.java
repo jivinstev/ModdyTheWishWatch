@@ -307,12 +307,12 @@ public final class PaintSurfaceTool implements McpTool {
                     + com.moddingfromamod.wish.WishLessons.appendTo("painting"));
         }
         // A kept picture hung again exactly as it is (no new picture, no new size) makes nothing new
-        // to photograph (2026-10-03): CameraNeed.reused lets the wish's camera go.
+        // to photograph (2026-10-03): PhotoNeed.reused lets the wish's camera go.
         if (!startFrom.isBlank() && !args.has("picture") && !args.has("from_skin") && !args.has("wide")
                 && !args.has("tall")) {
             var run = com.moddingfromamod.agent.AgentContext.currentRun();
             if (run != null) {
-                com.moddingfromamod.wish.CameraNeed.shared().reused(run.wishId(), "painting", id,
+                com.moddingfromamod.wish.PhotoNeed.shared().reused(run.wishId(), "painting", id,
                         System.currentTimeMillis());
             }
         }

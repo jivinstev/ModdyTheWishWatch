@@ -340,8 +340,8 @@ public final class PlanWishTool implements McpTool {
                 run.planKind(kind);
                 if (kind != null) {
                     // The first moment the wish says what it is: an item or a question lets its
-                    // camera go; a creature or a building prices it (CameraNeed). No kind keeps it.
-                    com.moddingfromamod.wish.CameraNeed.shared().declared(run.wishId(), kind,
+                    // camera go; a creature or a building prices it (PhotoNeed). No kind keeps it.
+                    com.moddingfromamod.wish.PhotoNeed.shared().declared(run.wishId(), kind,
                             System.currentTimeMillis());
                 }
                 // what the AGENT says this wish is about names the bar — the first time
@@ -515,10 +515,10 @@ public final class PlanWishTool implements McpTool {
 
     /**
      * How the wish ends: finish_building and its `template`, or for a plan with nothing to photograph
-     * ({@code CameraNeed} "none": a power, a rule, a command), finish_wish alone with the `template`.
+     * ({@code PhotoNeed} "none": a power, a rule, a command), finish_wish alone with the `template`.
      */
     static String finishNote(String kind) {
-        if (kind != null && "none".equals(com.moddingfromamod.wish.CameraNeed.classOfPlan(kind))) {
+        if (kind != null && "none".equals(com.moddingfromamod.wish.PhotoNeed.classOfPlan(kind))) {
             return " Nothing here needs a photo, so no finish_building: end with finish_wish, the button "
                     + "in its `template`.";
         }

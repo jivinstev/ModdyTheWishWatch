@@ -852,7 +852,7 @@ public final class WishRun {
         }
         removed.remove(m);   // made again after a remove: it is kept after all
         // A creature or a building made under a wish that said "item" still gets its photograph.
-        com.moddingfromamod.wish.CameraNeed.shared().made(wishId, kind, m.id(), System.currentTimeMillis());
+        com.moddingfromamod.wish.PhotoNeed.shared().made(wishId, kind, m.id(), System.currentTimeMillis());
     }
 
     /**

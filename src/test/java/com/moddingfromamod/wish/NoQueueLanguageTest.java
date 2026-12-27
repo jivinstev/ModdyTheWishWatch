@@ -67,7 +67,6 @@ class NoQueueLanguageTest {
             "src/main/java/com/moddingfromamod/wishbuilder/ApprenticeWords.java",
             "src/main/java/com/moddingfromamod/wish/WishCommands.java",
             "src/main/java/com/moddingfromamod/wish/WishExecutor.java",
-            "src/main/java/com/moddingfromamod/wish/WishCapture.java",
             "src/main/java/com/moddingfromamod/wish/LearnedTemplates.java",
             // The vanilla-client panel speaks to him too -- in chat, and in the names on its own
             // slots. This is exactly the failure the test below guards: "the messages move

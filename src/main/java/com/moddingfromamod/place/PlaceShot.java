@@ -11,7 +11,7 @@ package com.moddingfromamod.place;
  * ({@link #looking}), because no outside camera sees through a wall (docs/CAMERA.md §5).
  *
  * <p>Poses are FEET positions with Minecraft yaw (south = 0) and pitch (positive looks down), the
- * form {@code PhotoClient.request} takes.
+ * form a camera takes.
  */
 public final class PlaceShot {
 

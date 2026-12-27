@@ -69,7 +69,6 @@ public class OneEndingGameTest {
         MockPlayerNetwork.afterTest(helper, () -> {
             Marshal.global().finish(wish.id());
             BuildGate.settle(wish.id());
-            WishCapture.forgetForTest(child.getUUID());
         });
         AtomicReference<List<String>> afterFirst = new AtomicReference<>();
         AtomicReference<List<String>> afterSecond = new AtomicReference<>();
@@ -92,10 +91,6 @@ public class OneEndingGameTest {
                     reveal.addProperty("label", label);
                     new FinishBuildingTool().call(reveal);
                     firstFinish.set(text(new FinishWishTool().call(finish(wish.shortId()))));
-                    // The photo borrowed his eyes; nothing answers a camera here, so the session
-                    // would be ended later by the watchdog — with a chat line of its own, landing
-                    // in the middle of cycle two. End it now, quietly: it belongs to cycle one.
-                    WishCapture.forgetForTest(child.getUUID());
                     afterFirst.set(MockPlayerNetwork.chat(child));
 
                     // ── CYCLE TWO, after DONE: exactly what the live server did next ──────────

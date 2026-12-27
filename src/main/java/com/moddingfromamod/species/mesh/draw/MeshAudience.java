@@ -1,6 +1,7 @@
 package com.moddingfromamod.species.mesh.draw;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -155,6 +156,36 @@ public final class MeshAudience {
                 single == null ? null : packMeshes, FORCED.isBlank() ? Set.of() : MeshFollow.catalogueIds());
         PACKS.put(p.getUUID(), held);
         MeshFollow.note("audience: " + name + " holds J3 for " + held);
+    }
+
+    /**
+     * <b>An internal seam</b> (docs/EXTENDING.md): push this player, now, the published packs whose meshes he does not
+     * hold. Joining is when a player gets packs, because taking one reloads his game's resources (a loading screen);
+     * a client nobody is playing (a camera) can take that. The shader pack went to him at his join. He stays J4 for a
+     * new mesh until {@link #holds} says his client has loaded it. Server thread.
+     *
+     * @param tried packs not to push: his client was sent them already and did not load them
+     * @return what was pushed; empty when he holds every published mesh, or joined before the shader pack was there
+     */
+    public static List<Push> pushNow(ServerPlayer p, Set<UUID> tried) {
+        if (!FORCED.isBlank() || !PACKS.containsKey(p.getUUID())) {
+            return List.of();
+        }
+        Set<String> has = packOf(p);
+        List<Push> now = pushes.stream().filter(u -> !tried.contains(u.id()) && !has.containsAll(u.meshes())).toList();
+        for (Push u : now) {
+            p.connection.send(new net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket(
+                    u.id(), u.url(), u.sha1(), com.moddingfromamod.vanilla.PackDelivery.REQUIRED, java.util.Optional.empty()));
+        }
+        return now;
+    }
+
+    /** {@code p}'s client has loaded a pushed pack ({@link #pushNow}): he is shown its meshes as J3 from now on. */
+    public static void holds(ServerPlayer p, Set<String> meshes) {
+        Set<String> all = new HashSet<>(packOf(p));
+        all.addAll(meshes);
+        PACKS.put(p.getUUID(), Set.copyOf(all));
+        MeshFollow.note("audience: " + p.getGameProfile().getName() + " now holds J3 for " + meshes);
     }
 
     /** Is this player the host of an integrated server (his game runs this server)? A LAN guest is not. */

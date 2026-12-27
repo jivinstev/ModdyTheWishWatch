@@ -10,7 +10,7 @@ import java.util.Locale;
  * <p>The agent puts back a kept creature, building, machine, train, picture, item or event through
  * {@code run_command} with the very command its button runs ({@link ReplayContract#ALL}), and that
  * makes nothing new — so nothing needs photographing, and the wish's camera is let go
- * ({@code CameraNeed.reused}). Read off the register rather than a second list, so a class added
+ * ({@code PhotoNeed.reused}). Read off the register rather than a second list, so a class added
  * there is a replay here; {@code wishsummon} (a vanilla mob with a kept {@code modify_mob} spec) is
  * the one replay the register does not hold.
  */

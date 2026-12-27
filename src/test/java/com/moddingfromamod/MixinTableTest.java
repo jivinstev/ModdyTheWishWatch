@@ -31,7 +31,6 @@ class MixinTableTest {
     static final List<String> CONFIGS = List.of("moddingfromamod.mixins.json", "moddingfromamod.gametest.mixins.json");
     static final Path RESOURCES = Path.of("src/main/resources");
     static final Path JAVA = Path.of("src/main/java");
-    static final Path HOUSE_RESOURCES = Path.of("house/src/main/resources");
     static final Path TABLE = Path.of("docs/MIXINS.md");
     /** A table row: {@code | `Name` | `config` | …}. */
     static final Pattern ROW = Pattern.compile("^\\|\\s*`([A-Za-z0-9_$]+)`\\s*\\|\\s*`([^`]+)`\\s*\\|", Pattern.MULTILINE);
@@ -42,8 +41,10 @@ class MixinTableTest {
 
     static JsonObject config(String name) throws IOException {
         Path file = name.contains(".gametest.") ? RESOURCES.resolve("gametest").resolve(name) : RESOURCES.resolve(name);
-        if (!Files.exists(file) && Files.exists(HOUSE_RESOURCES.resolve(name))) {
-            file = HOUSE_RESOURCES.resolve(name);   //: the private config moved with the private mixins
+        if (!Files.exists(file)) {      // a mod built beside this one keeps its config in its own tree
+            try (java.util.stream.Stream<Path> trees = Files.list(Path.of(""))) {
+                file = trees.map(t -> t.resolve(RESOURCES).resolve(name)).filter(Files::exists).findFirst().orElse(file);
+            }
         }
         return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
     }

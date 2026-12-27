@@ -517,8 +517,8 @@ public final class McpProtocol {
         // to be taught while the wish is still open (finish_wish records the parts it made on what it taught).
         boolean awaitingPhoto = runNow != null && "finish_wish".equals(name)
                 && !com.moddingfromamod.wish.BuildGate.forWish(runNow.wishId()).wasFinishBuildingCalled()
-                && com.moddingfromamod.wish.CameraNeed.shared().phase(runNow.wishId())
-                        != com.moddingfromamod.wish.CameraNeed.Phase.NONE;
+                && com.moddingfromamod.wish.PhotoNeed.shared().phase(runNow.wishId())
+                        != com.moddingfromamod.wish.PhotoNeed.Phase.NONE;
         FoldedCalls.Before before = FoldedCalls.before(name, args, runNow != null, awaitingPhoto,
                 runNow == null ? java.util.List.of() : runNow.taughtIds());
         String beforeId = before.fold() != null && before.fold().args().has("id")

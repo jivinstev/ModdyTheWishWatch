@@ -374,7 +374,7 @@ public final class WishShimmer {
      */
     public static int drive(DisplayRig rig, Mob base, String species, long gameTime) {
         if (!(inProgress(species) || polishing(species, gameTime))
-                || com.moddingfromamod.wish.WishCapture.anyShooting()) {
+                || com.moddingfromamod.wish.WishCamera.shooting()) {
             // Its own colours. Free when they already are (DisplayRig.tint skips an unchanged
             // tint), and it also puts back the last frame of a hurt flash: RigDriver.dying stops
             // being called on the tick hurtTime reaches 0, so nothing else would.

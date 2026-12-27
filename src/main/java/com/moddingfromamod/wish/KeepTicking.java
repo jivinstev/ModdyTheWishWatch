@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
  * the canary (its stand-in is a FakePlayer) and any wish whose child logged off mid-grant.
  *
  * <p>Measured on a dedicated server, 2026-10-25: {@code 03:29:26 Server empty for 60 seconds, pausing}, then
- * a canary at 03:48. {@code CameraSupervisor} is a tick handler, so it never saw the wish, never
+ * a canary at 03:48. The house's camera starter is a tick handler, so it never saw the wish, never
  * started a camera, and {@code finish_building} waited its full 75 s for a photograph that could
  * not come — on 6 of 7 canaries in three days. The reveal, builds, creature animation
  * and every timer were frozen the same way, so the canary was not testing a ticking world at all.
