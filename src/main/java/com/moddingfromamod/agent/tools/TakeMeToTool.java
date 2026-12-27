@@ -414,12 +414,12 @@ public final class TakeMeToTool implements McpTool {
                     return ToolResult.ok("There is no " + said + " anywhere near. He was not moved; tell him so.");
                 }
                 BlockPos at = found.get();
-                Integer ground = WishLocate.groundAt(level, at.getX(), at.getZ());
+                BlockPos ground = WishLocate.groundAt(level, at.getX(), at.getZ());
                 if (ground == null) {
                     return ToolResult.ok("The nearest " + said + " has no open ground to stand on (rock or lava all the "
                             + "way down). He was not moved; tell him so.");
                 }
-                BlockPos land = safeSpotAbove(level, new BlockPos(at.getX(), ground, at.getZ()));
+                BlockPos land = standingAt(level, ground);
                 BlockPos was = p.blockPosition();
                 String fromWorld = p.level().dimension().location().toString();
                 trip[0] = TravelRing.go(p, TravelRing.Target.at(
@@ -614,13 +614,21 @@ public final class TakeMeToTool implements McpTool {
             double scale = net.minecraft.world.level.dimension.DimensionType.getTeleportationScale(
                     p.level().dimensionType(), level.dimensionType());
             BlockPos centre = level.getWorldBorder().clampToBounds(p.getX() * scale, 64, p.getZ() * scale);
-            Integer ground = WishLocate.groundAt(level, centre.getX(), centre.getZ());
-            if (ground != null && ground > level.getMinY() + 1) {
-                return safeSpotAbove(level, new BlockPos(centre.getX(), ground, centre.getZ()));
+            BlockPos ground = WishLocate.groundAt(level, centre.getX(), centre.getZ());
+            if (ground != null && ground.getY() > level.getMinY() + 1) {
+                return standingAt(level, ground);
             }
             return ledge(level, new BlockPos(centre.getX(), Math.max(level.getMinY() + 8, 70), centre.getZ()));
         }
         return safeSpotAbove(level, com.moddingfromamod.item.GoHome.surface(level, level.getSharedSpawnPos()));
+    }
+
+    /**
+     * Where he stands at what {@link WishLocate#groundAt} found. Under a roof that is already the free spot on the ground
+     * (climbing past a plant there left him in the air above it); elsewhere it is a heightmap's, which can be in leaves.
+     */
+    private static BlockPos standingAt(ServerLevel level, BlockPos ground) {
+        return level.dimensionType().hasCeiling() ? ground : safeSpotAbove(level, ground);
     }
 
     /** A 3x3 obsidian ledge with air above it, as a portal's arrival makes; where he stands on it. */
