@@ -52,7 +52,9 @@ Moddy is made for children. Everything a player reads or types goes through the 
 - `tools/`: `store-release.sh` (builds the release jar), `precompile-ready-mades.sh` (rebuilds the precompiled
   Builder and Apprentice powers), `fetch-apprentice-model.sh` (the Apprentice's pinned sentence
   model), `secret-scan.py` (refuses a committed credential), `leak-scan.py`, `licence-scan.py` (refuses third-party
-  code off the licence allow-list; its rules in `licence-rules.json`), and their tests.
+  code off the licence allow-list; its rules in `licence-rules.json`), and their tests; `j4perf/` (what a detailed
+  creature's J4 drawing costs a frame, with no client: [`docs/MESH_CREATURES.md`](docs/MESH_CREATURES.md), "Measuring
+  J4's cost").
 - `art/`: source art for icons.
 
 ## Build and test

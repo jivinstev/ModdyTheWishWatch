@@ -6,7 +6,7 @@ proposing a speed-up.**
 
 ## What a player gets
 A player who EXPLICITLY asks for detail ("a really detailed wolf", "a realistic dragon", the Builder's **Detail:
-Detailed**, the Apprentice's "a really detailed fox") gets a creature drawn as a real 3D model of about 2,000 triangles
+Detailed**, the Apprentice's "a really detailed fox") gets a creature drawn as a real 3D model of about 2,200-3,300 triangles
 instead of boxes. The model is animated by a 6-10 bone skeleton: it walks, turns, attacks, is hurt and dies like any
 wished creature. Every other creature wish stays the fast box sculpt. The detailed one takes about 90 s (fast: a few
 seconds), and the wait bar names the real steps ("Imagining...", "Sculpting ... in 3D...", "Teaching ... to walk...",
@@ -66,9 +66,26 @@ Stock Java clients draw it, with no mod on the client and no pack reload mid-ses
 | 9 | `MeshBundles`, `pack/BundlePolicy` | join packs: ONE constant shader pack + stable bundles of the meshes this world uses ("Join packs" below). Pushed at join through the core's pack host; the HOST of a single-player or LAN world is handed them as local packs instead (`client/HostPacks`), by file, with no prompt |
 
 Each step is a Java port of the Python prototype it was proven in, held to that prototype's own output by its test
-(`MeshCleanTest`, `MeshFitTest`, `MeshPartsTest`, `MeshGameStepsTest`, `MeshTrianglesTest`, `MeshPacksTest`; fixtures
-under `src/test/resources/mesh/`). Where the Python broke a TIE by its set order, the parts step and the rig take the
+(`MeshCleanTest`, `MeshFitTest`, `MeshPartsTest`, `MeshGameStepsTest`, `MeshPacksTest`; fixtures under
+`src/test/resources/mesh/`). The triangle cut is the exception: it no longer matches the prototype (below), and
+`MeshTrianglesTest` holds it to its properties instead. Where the Python broke a TIE by its set order, the parts step and the rig take the
 NEAREST PIVOT (`MeshRigTieTest`). `MeshPipelineTest` drives the whole job with a fake Muse.
+
+## How the triangles are cut (`MeshTriangles.v9`)
+
+Shape first, colour after. Small contrasting patches (eyes, buttons, quills: `MeshPlanes.features`) are kept whole; the
+rest of the body is cut ONCE to `BODY` = 2,200 triangles with its outline kept, so the mesh stays closed against the
+kept patches (where a model's patches meet its body along edges three or more triangles share, a few seams can
+still open: 0-5 open edges on the test creatures, against 4-73 for the old cut, `MeshTrianglesTest`); then every triangle takes the colour of the nearest original surface. A creature is therefore 2,200
+triangles plus its feature faces: about 2,200-2,600 for most, up to about 3,300 for one with many kept patches (quills,
+gloves, a cap). Why not less: below about 2,000 body triangles a thin arm is cut to a
+sliver. Why not by colour region (the cut until 2026-12): each region cut on its own to a share by surface area with its
+outline locked gave a small rounded patch the 24-triangle floor (a hair tuft or a cap came out a cone) and spent a
+speckled hide's budget tracing colour outlines. Measured on 18 creatures, side by side with the original model.
+
+Known gap: a hide speckled with many tiny contrasting patches (a mossy shell) makes hundreds of feature patches, whose
+kept outlines freeze the body around them, so it stays near 4,900 triangles and its legs come out thin. Letting the
+outline move fixes the count and opens seams against the kept patches (hundreds of open edges), so it is not done.
 
 ## Join packs: only what this world uses, in stable bundles
 The join bundles follow the core's ONE pack policy, `pack/BundlePolicy` (pure, Gate A: `BundlePolicyTest`); any other
@@ -217,6 +234,27 @@ is told of each one learned.
   closed bundle never changes while anybody plays, so it is downloaded once.
 - **Client:** J3 ~0.3 µs per triangle per frame; J4 2.5-3x J3 per creature (ray-cast). J4 is meant for the few made since
   a player joined, not a crowd. Measured on one Mac GPU only.
+
+## Measuring J4's cost (`tools/j4perf/`)
+
+Ask what a change costs a frame BEFORE shipping it, with the lab, and quote it per view, never per triangle: J4 is
+ray-cast per pixel, so its cost is set by how many map reads each covered pixel makes, which follows tree depth and how
+many maps overlap, not the triangle total. Close up is where it matters.
+
+1. Keep a real job: `MeshPipeline --wish "…" --keep` (a job folder with `work/HQ-<id>/` and `rig/out/`). A named
+   character's mesh is never committed; keep the job outside the repository.
+2. `MAPCOLOR=<world>/moddy-meshes/mapcolor.json tools/j4perf/lab.sh build JOB OUT` in each checkout (or once with
+   `-Dtris=FILE`), then `tools/j4perf/lab.sh score OUT shipped IMG > A.jsonl`, again with `-Dpose=head:15` (a turned
+   head is J4's most expensive pose).
+3. `python3 tools/j4perf/cmp.py A.jsonl B.jsonl`: map reads, nodes and triangle tests B/A for front, side, back and
+   three-quarter at 0.25 to 7 blocks, plus holes and colour error (a cheaper drawing that drops pixels is not cheaper).
+4. Read a ratio as an upper bound: on one Mac a 30% cut in map reads gave 5-11% more frames up close. Anything that
+   claims a frame-rate change confirms it in a client with the FPS line on, held at fixed spots (front at 4, 2.5, 1.6
+   and 0.9 blocks, side, three-quarter, back) and filmed, the same scene before and after.
+
+Last measured (2026-12, the shape-first cut against the region cut, a spiky hedgehog-like creature of 3,382 → 3,642 triangles, 6 maps both):
+map reads 0.90-1.03× at 0.9 blocks and beyond, 0.98-1.13× at 0.25 blocks; with the head turned 0.88-1.04×; no holes.
+J4 is slow close up either way: on one Mac a creature filling the screen ran at 18-25 fps on J4 against about 120 on J3.
 
 ## Known issues
 - **No distance ladder** (fewer triangles far away) for J3 or J4.

@@ -2,17 +2,13 @@ package com.moddingfromamod.species.mesh;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.TreeSet;
 
 /**
- * The detailed creatures' triangles: the port of the prototype's {@code trimesh24.build(path, "V9", 1000)}.
- * The model is read, coloured, welded, smoothed and its flat regions snapped ({@link MeshModel}, {@link MeshPlanes});
- * small contrasting patches (eyes, buttons) are kept whole while the rest is cut to 2,500 triangles; the result is
- * split into k-means colour regions, and each region is cut on its own to its share of the budget with its outline
- * kept. Judged against the Python by tolerance.
+ * The detailed creatures' triangles. The model is read, coloured, welded, smoothed and its flat regions snapped
+ * ({@link MeshModel}, {@link MeshPlanes}); small contrasting patches (eyes, buttons) are kept whole, the body is cut
+ * once to {@link #BODY} triangles with its outline kept, and every triangle is coloured from the nearest original
+ * surface. It began as a port of the Python prototype's V9 and no longer matches it: the prototype split the body into
+ * colour regions and cut each one on its own.
  */
 public final class MeshTriangles {
 
@@ -68,7 +64,24 @@ public final class MeshTriangles {
         return new MeshSimplify.Mesh(nv2, nf);
     }
 
+    /** The body's share of triangles: feature patches (eyes, buttons, quills) are kept whole ON TOP of it. Below about
+     *  2,000 a thin limb is cut to a sliver; see docs/MESH_CREATURES.md, "How the triangles are cut". */
+    static final int BODY = 2200;
+
+    /**
+     * Shape first, colour after: the whole body is cut once to {@link #BODY} triangles with its outline kept (so the
+     * mesh stays closed against the kept-whole feature patches), the features are put back, and every triangle takes
+     * the colour of the nearest original surface. (Until 2026-12 the body was split into k-means colour regions, each
+     * cut on its own to a share by surface area with its outline locked: a small rounded patch such as a hair tuft got
+     * the 24-triangle floor and came out a cone, and a speckled hide spent its budget tracing colour outlines.)
+     * {@code target} is unused and kept for callers; the count is BODY plus the feature faces.
+     */
     public static Result v9(Path glb, int target) throws IOException {
+        return cut(glb, BODY);
+    }
+
+    /** {@link #v9} with the body's share given: the seam a test uses to cut a fixture smaller than {@link #BODY}. */
+    static Result cut(Path glb, int bodyShare) throws IOException {
         MeshModel.Mesh m = MeshModel.load(glb, 32);
         double[][] cols = MeshModel.faceColours(m);
         MeshModel.Mesh g = MeshModel.joined(m);
@@ -91,8 +104,8 @@ public final class MeshTriangles {
                 b += 3;
             }
         }
-        // the pre-cut reduces only the body: feature patches keep every triangle (their outlines are locked)
-        MeshSimplify.Mesh body = decimate(g.v, bodyF, 2500, true);
+        // the one cut: only the body; feature patches keep every triangle and the body's outline against them is kept
+        MeshSimplify.Mesh body = decimate(g.v, bodyF, bodyShare, true);
         int nbv = body.vertices().length / 3;
         MeshModel.Mesh g2 = new MeshModel.Mesh();
         g2.v = new double[body.vertices().length + g.v.length];
@@ -104,47 +117,12 @@ public final class MeshTriangles {
             g2.f[body.faces().length + i] = featF[i] + nbv;
         }
         MeshModel.merge(g2, false);
-        int nb = body.faces().length / 3;
-        int n2 = g2.faceCount();
-        double[][] c2 = MeshPlanes.nearestColour(g, cols, triangles(g2.v, g2.f));
-        MeshPlanes.Regions reg = MeshPlanes.paletteRegions(g2, c2, 28);
-        MeshPlanes.Faces F2 = new MeshPlanes.Faces(g2);
-        double tot = NumpyRandom.sum(F2.area);
-        List<double[][]> outT = new ArrayList<>();
-        List<int[]> outC = new ArrayList<>();
-        TreeSet<Integer> labels = new TreeSet<>();
-        for (int l : reg.labels()) {
-            labels.add(l);
+        double[][][] t = triangles(g2.v, g2.f);
+        double[][] c = MeshPlanes.nearestColour(g, cols, t);
+        int[][] out = new int[t.length][];
+        for (int i = 0; i < t.length; i++) {
+            out[i] = new int[]{(int) c[i][0], (int) c[i][1], (int) c[i][2]};
         }
-        for (int kk : labels) {
-            int[] fi = java.util.stream.IntStream.range(0, n2).filter(i -> reg.labels()[i] == kk).toArray();
-            int[] sf = new int[fi.length * 3];
-            double[] ar = new double[fi.length];
-            int featCount = 0;
-            for (int j = 0; j < fi.length; j++) {
-                System.arraycopy(g2.f, fi[j] * 3, sf, j * 3, 3);
-                ar[j] = F2.area[fi[j]];
-                featCount += fi[j] >= nb ? 1 : 0;
-            }
-            MeshSimplify.Mesh sub = compact(g2.v, sf);
-            boolean featy = (double) featCount / fi.length > 0.5;
-            int floor = featy ? 48 : 24;
-            int budget = Math.max(floor, (int) (target * NumpyRandom.sum(ar) / tot));
-            MeshSimplify.Mesh cut = decimate(sub.vertices(), sub.faces(), budget, true);
-            double[][][] t = triangles(cut.vertices(), cut.faces());
-            outT.addAll(Arrays.asList(t));
-            if (featy) {
-                for (double[] c : MeshPlanes.nearestColour(g, cols, t)) {
-                    outC.add(new int[]{(int) c[0], (int) c[1], (int) c[2]});
-                }
-            } else {
-                double[] p = reg.palette()[kk];
-                int[] c = {(int) p[0], (int) p[1], (int) p[2]};
-                for (int j = 0; j < t.length; j++) {
-                    outC.add(c);
-                }
-            }
-        }
-        return new Result(outT.toArray(new double[0][][]), outC.toArray(new int[0][]), info, nFeat);
+        return new Result(t, out, info, nFeat);
     }
 }
