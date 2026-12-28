@@ -334,19 +334,30 @@ public final class AuthorDatapackTool implements McpTool {
         // Install + reload (and teach the button, if any) must happen on the server thread.
         try {
             com.moddingfromamod.datapack.DatapackVerifier.Report[] refused = {null};
-            String packId = AgentBridge.onServer(() -> {
-                try {
-                    return DatapackForge.activate(AgentBridge.serverOrNull(), id);
-                } catch (java.io.IOException e) {
-                    throw new RuntimeException(e);
+            boolean[] notInstalled = {false};
+            AgentBridge.Unavailable gaveUp = null;
+            String packId = com.moddingfromamod.datapack.DatapackReloader.packId(id);
+            try {
+                AgentBridge.onServer(() -> {
+                    try {
+                        return DatapackForge.activate(AgentBridge.serverOrNull(), id);
+                    } catch (java.io.IOException | RuntimeException e) {
+                        notInstalled[0] = true;
+                        throw new RuntimeException(e);
+                    }
+                }, RELOAD_MS);
+            } catch (AgentBridge.Unavailable e) {
+                if (notInstalled[0]) {
+                    throw e;
                 }
-            });
+                gaveUp = e;     // only this thread stopped waiting: the pack still goes on, so what follows still has to run
+            }
             // Another wish's reload may have been running: then this pack goes on in the one that follows it.
             var live = AgentBridge.serverOrNull();
             if (live != null) {
                 com.moddingfromamod.datapack.DatapackReloader.awaitSettled(live);
             }
-            AgentBridge.onServerRun(() -> {
+            AgentBridge.onServer(() -> {
                 var srv = AgentBridge.serverOrNull();
                 // A function the server could not parse is dropped, and a dropped TICK function
                 // stops every datapack's clock in the world, other children's included.
@@ -358,7 +369,11 @@ public final class AuthorDatapackTool implements McpTool {
                 if (refused[0] == null) {
                     registerLifetime(id);   //: a standalone pack on a world with pack lifetimes lives a while, renewed by play
                 }
-            });
+                return true;
+            }, RELOAD_MS);
+            if (gaveUp != null && refused[0] == null) {
+                throw gaveUp;
+            }
             if (refused[0] != null) {
                 return ToolResult.error("Datapack '" + id + "' is NOT live: the server refused part of "
                         + "it, and it has been switched off again, because one refused tick function "
@@ -414,6 +429,9 @@ public final class AuthorDatapackTool implements McpTool {
                     + "child opens their world.");
         }
     }
+
+    /** A server hop that reloads the datapacks does not come back until they are loaded: 10-30 s on a heavily-modded game. */
+    private static final long RELOAD_MS = 30_000L;
 
     private static String str(JsonObject o, String k) {
         return o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsString() : "";

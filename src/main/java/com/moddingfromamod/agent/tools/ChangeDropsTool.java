@@ -150,7 +150,7 @@ public final class ChangeDropsTool implements McpTool {
                 }
                 ruleCount[0] = rules.size();
                 return null;
-            });
+            }, 30_000L);    // the reload is in this hop: 10-30 s on a heavily-modded game
             if (refused != null) {
                 return refused;
             }
