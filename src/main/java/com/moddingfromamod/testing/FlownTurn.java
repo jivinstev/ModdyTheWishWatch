@@ -13,8 +13,11 @@ package com.moddingfromamod.testing;
  */
 public final class FlownTurn {
 
-    /** Blocks of net way that make a leg: less than the 2 a heading needs (RigCourse), so no real turn is missed. */
-    public static final double LEG = 1.0;
+    /**
+     * Blocks of net way that make a leg: a quarter of what a heading needs (RigCourse), so a curve is counted all the way
+     * round. At 1 block the tightest of 30 runs was within 64 degrees of its limit.
+     */
+    public static final double LEG = 0.5;
 
     private double anchorX = Double.NaN;
     private double anchorZ;
@@ -23,12 +26,20 @@ public final class FlownTurn {
     private double drawn;
     private float lastYaw = Float.NaN;
 
-    /** One tick: where it is, and the yaw its body is drawn at (degrees). */
+    /** One measured tick: where it is, and the yaw its body is drawn at (degrees). */
     public void tick(double x, double z, float yaw) {
         if (!Float.isNaN(lastYaw)) {
             drawn += apart(yaw, lastYaw);
         }
         lastYaw = yaw;
+        flew(x, z);
+    }
+
+    /**
+     * One tick of its flight before the measuring starts. A body turns after its flight has (a heading looks back over a
+     * second), so the first turns measured belong to a way flown before.
+     */
+    public void flew(double x, double z) {
         if (Double.isNaN(anchorX)) {
             anchorX = x;
             anchorZ = z;

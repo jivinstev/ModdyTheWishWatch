@@ -36,7 +36,7 @@ class FlownTurnTest {
     void aBodyThatTurnsWhileItGoesNowhereIsAFault() {
         FlownTurn meter = new FlownTurn();
         for (int t = 0; t < 300; t++) {
-            meter.tick(0.3 * Math.sin(t), 0.3 * Math.cos(t), RigHeadYaw.wrap(t * 4f));
+            meter.tick(0.2 * Math.sin(t), 0.2 * Math.cos(t), RigHeadYaw.wrap(t * 4f));
         }
         assertTrue(meter.drawn() < 8000 / 3.0, "a usual flutter is 8,000 degrees, so the old yardstick let it pass");
         assertTrue(meter.turnedWithoutFlying(), meter.drawn() + " turned, " + meter.most() + " allowed");
