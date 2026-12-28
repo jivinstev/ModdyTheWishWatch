@@ -270,7 +270,7 @@ public final class RigPowersGameTest {
         int[] measured = {0};
         float[] lastYaw = {Float.NaN};
         float[] worst = {0};
-        float[] total = {0};
+        var meter = new java.util.concurrent.atomic.AtomicReference<>(new com.moddingfromamod.testing.FlownTurn());
         float[] rawLast = {Float.NaN};
         float[] raw = {0};
         helper.onEachTick(() -> {
@@ -280,13 +280,17 @@ public final class RigPowersGameTest {
             }
             near[0] = c.distanceTo(kid) < 4.0 ? near[0] + 1 : 0;
             if (near[0] < 40 && measured[0] == 0) {
-                return;   // still on its way to him
+                if (near[0] == 0) {
+                    meter.set(new com.moddingfromamod.testing.FlownTurn());   // still on its way to him
+                }
+                meter.get().flew(c.getX(), c.getZ());
+                return;
             }
             float yaw = SculptAbilitiesOnRigGameTest.drawnYaw(c);
             if (!Float.isNaN(lastYaw[0]) && measured[0] < 300) {
                 float d = SculptAbilitiesOnRigGameTest.apart(yaw, lastYaw[0]);
                 worst[0] = Math.max(worst[0], d);
-                total[0] += d;
+                meter.get().tick(c.getX(), c.getZ(), yaw);
                 raw[0] += SculptAbilitiesOnRigGameTest.apart(c.yBodyRot, rawLast[0]);
                 measured[0]++;
             }
@@ -295,12 +299,17 @@ public final class RigPowersGameTest {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(measured[0] >= 300, Component.literal("hovering for " + measured[0] + " ticks so far"));
-            String got = String.format("over %d hovering ticks its drawn body turned %.0f degrees in all, "
-                    + "%.1f at most in one tick (its carrier's own body: %.0f)", measured[0], total[0], worst[0], raw[0]);
+            var flown = meter.get();
+            String got = String.format("over %d hovering ticks its drawn body turned %.0f degrees in all, of %.0f its flight "
+                    + "allows, %.1f at most in one tick (its carrier's own body: %.0f)", measured[0], flown.drawn(), flown.most(),
+                    worst[0], raw[0]);
+            // Against the way it FLEW in the same run (FlownTurn): how far it travels differs run to run, and so does how
+            // much its bat flutters. Final once measured, so said at once.
+            if (worst[0] > RigTurn.MAX + 0.5f || flown.turnedWithoutFlying()) {
+                helper.testInfo.fail(com.moddingfromamod.testing.gt.GameTestCompat.assertion(got));
+            }
             helper.assertTrue(worst[0] <= RigTurn.MAX + 0.5f, Component.literal(got));
-            // Against its own carrier in the same run: how far it really travels differs run to run
-            // (a fixed 750 degrees passed alone and failed at 780 inside the full suite).
-            helper.assertTrue(total[0] <= raw[0] / 3f, Component.literal(got));
+            helper.assertFalse(flown.turnedWithoutFlying(), Component.literal(got));
             System.out.println("RIGTURN hover: " + got);
         });
     }
