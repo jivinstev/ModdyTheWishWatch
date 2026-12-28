@@ -1,6 +1,7 @@
 package com.moddingfromamod.wish;
 
 import com.moddingfromamod.ModdingFromAModMod;
+import com.moddingfromamod.marshal.WatchRow;
 import com.moddingfromamod.testing.MockPlayerNetwork;
 import com.moddingfromamod.testing.NoRiseForTest;
 import com.moddingfromamod.testing.gt.GameTest;
@@ -60,15 +61,18 @@ public final class RewishItemsGameTest {
                         wrong.set("the crown was not made: " + made.detail());
                         return;
                     }
-                    // PERMANENT CONTROL: strangers' things. In the long Gate B server earlier tests leave OWNERLESS things
+                    // PERMANENT CONTROL: things nobody owns. In the long Gate B server earlier tests leave OWNERLESS things
                     // in the world, and the watch's display list (WatchSnapshot.creationsFor) holds only 64 of them, newest
                     // first. 120 made AFTER the crown are newer than it and fill that list ahead of it; "my crown" must
                     // still be found among HIS things.
-                    ServerPlayer stranger = MockPlayerNetwork.inLevel(helper, "rewish_items_stranger");
                     for (int i = 0; i < 120; i++) {
-                        com.moddingfromamod.item.delivery.WishDelivery.give(stranger,
-                                com.moddingfromamod.bag.WishBagGameTest.wished("Stranger Gem " + i), "",
-                                com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER, false);
+                        com.moddingfromamod.item.WishItemCatalogue.remember(server,
+                                com.moddingfromamod.bag.WishBagGameTest.wished("Nobody's Gem " + i), "");
+                    }
+                    if (WatchSnapshot.creationsFor(owner).stream()      // creations-display: ok (the control's own premise)
+                            .anyMatch(row -> "Crown".equals(WatchRow.Creation.decode(row).name()))) {
+                        wrong.set("the control proves nothing: 120 newer things nobody owns did not push the crown off his display list");
+                        return;
                     }
                     if (Rewish.his(p).stream().noneMatch(m -> "Crown".equals(m.name()))) {
                         wrong.set("the crown he just made is not among his things: "
