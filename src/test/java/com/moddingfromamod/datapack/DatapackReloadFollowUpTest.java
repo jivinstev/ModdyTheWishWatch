@@ -40,6 +40,8 @@ class DatapackReloadFollowUpTest {
         final Deque<CompletableFuture<Void>> running = new ArrayDeque<>();
         final Deque<Runnable> queue = new ArrayDeque<>();
         int maxAtOnce;
+        /** What the server does while it waits inside the next reload call: another wish's task. */
+        Runnable whileWaiting;
 
         @Override
         public CompletableFuture<Void> reload(List<String> selection) {
@@ -47,6 +49,13 @@ class DatapackReloadFollowUpTest {
             CompletableFuture<Void> f = new CompletableFuture<>();
             running.add(f);
             maxAtOnce = Math.max(maxAtOnce, (int) running.stream().filter(r -> !r.isDone()).count());
+            Runnable task = whileWaiting;
+            whileWaiting = null;
+            if (task != null) {
+                task.run();
+                running.remove(f);
+                f.complete(null);   // on the server thread the call comes back only once the reload has landed
+            }
             return f;
         }
 
@@ -98,6 +107,47 @@ class DatapackReloadFollowUpTest {
         assertTrue(last.contains(pack("b")), "B's pack never went on: " + server.applied);
         assertTrue(last.contains(pack("a")), "A's pack was switched back off: " + server.applied);
         assertEquals(1, server.maxAtOnce, "reloads must still never stack: " + server.applied);
+    }
+
+    /** The real server: the reload call itself runs other tasks and returns when the reload has landed. */
+    @Test
+    void aKickFromInsideTheReloadCallWaitsForItToLand() {
+        FakeServer server = new FakeServer();
+        boolean[] settledInside = {true};
+        server.whileWaiting = () -> {
+            DatapackReloader.kickReload(server, List.of(VANILLA, pack("b")));
+            settledInside[0] = DatapackReloader.awaitSettled(0);
+        };
+        DatapackReloader.kickReload(server, List.of(VANILLA, pack("a")));
+
+        assertEquals(1, server.maxAtOnce, "a reload started inside another: " + server.applied);
+        assertFalse(settledInside[0], "b's make was told its pack is on while it still waited");
+        assertFalse(DatapackReloader.awaitSettled(0), "b's reload is still to come");
+        server.runQueue();
+        assertTrue(server.last().contains(pack("a")) && server.last().contains(pack("b")), String.valueOf(server.applied));
+        assertFalse(DatapackReloader.awaitSettled(0), "the follow-up is running");
+        server.finishOldest();
+        server.runQueue();
+        assertTrue(DatapackReloader.awaitSettled(0), "everything landed");
+        assertEquals(2, server.applied.size(), "one follow-up: " + server.applied);
+    }
+
+    @Test
+    void aReloadThatFailsHoldsNobodyUp() {
+        DatapackReloader.ReloadDriver broken = new DatapackReloader.ReloadDriver() {
+            @Override
+            public CompletableFuture<Void> reload(List<String> selection) {
+                throw new IllegalStateException("no reload");
+            }
+
+            @Override
+            public void onServerThread(Runnable task) {
+                task.run();
+            }
+        };
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+                () -> DatapackReloader.kickReload(broken, List.of(VANILLA)));
+        assertTrue(DatapackReloader.awaitSettled(0), "a reload that never started still reads as running");
     }
 
     @Test

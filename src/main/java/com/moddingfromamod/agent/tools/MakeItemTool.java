@@ -2069,6 +2069,8 @@ public final class MakeItemTool implements McpTool, com.moddingfromamod.agent.To
                     }
                 });
             }
+            // Another wish's reload may have been running: then this pack goes on in the one that follows it.
+            com.moddingfromamod.datapack.DatapackReloader.awaitSettled(srv);
             // DID THE SERVER TAKE IT? The template compiles, but it carries the agent's own
             // commands, and one the server cannot parse drops its function — a dropped TICK function
             // stops every datapack clock in the world, not just this item's. Taken back off.
