@@ -438,6 +438,8 @@ public final class ApplyEffectTool implements McpTool, com.moddingfromamod.agent
                     }
                 });
             }
+            // Another wish's reload may have been running: then this pack goes on in the one that follows it.
+            com.moddingfromamod.datapack.DatapackReloader.awaitSettled(srv);
             // DID THE SERVER TAKE EVERY FUNCTION? Minecraft drops a function that fails to parse,
             // whole, with one log line nobody reads. A template compiles every time, but it carries
             // the agent's own COMMAND, and one bad COMMAND kills the whole ability: "damage @e[…] 12"

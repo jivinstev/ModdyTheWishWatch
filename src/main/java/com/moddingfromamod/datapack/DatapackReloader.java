@@ -107,18 +107,89 @@ public final class DatapackReloader {
                 followUpArmed = true;
                 current.whenComplete((ignored, error) -> server.onServerThread(() -> {
                     List<String> waiting = pendingSelection;
-                    pendingSelection = null;
                     followUpArmed = false;
                     if (waiting != null) {
                         List<String> latest = followUpSelection(waiting, disabledThisSession);
                         LOGGER.info("coalesced datapack reload: {} pack(s)", latest.size());
-                        trackReload(server.reload(latest), latest);
+                        startReload(server, latest);
                     }
                 }));
             }
             return;
         }
-        trackReload(server.reload(selected), selected);
+        startReload(server, selected);
+    }
+
+    /**
+     * Start one reload, marked as running BEFORE it is asked for.
+     *
+     * <p>{@code reloadResources} called on the server thread does not come back until the reload has landed, and while
+     * it waits it runs the server's other tasks: another wish's make among them. Marked only when it came back, that
+     * make saw no reload running and started its own INSIDE this one. Two at once break each other's tag update
+     * (NeoForge's {@code DataMapLoader} applies the wrong reload's results and throws), so the inner pack was selected
+     * with none of its functions loaded, and the make was told "the server refused part of it" about a pack with
+     * nothing wrong. Marked first, the second waits its turn in the one follow-up.
+     */
+    private static void startReload(ReloadDriver server, List<String> selection) {
+        java.util.concurrent.CompletableFuture<Void> landed = new java.util.concurrent.CompletableFuture<>();
+        trackReload(landed, selection);
+        pendingSelection = null;    // what waited is in this one; cleared after it is marked, so settled() never sees a gap
+        boolean outer = insideReload;
+        insideReload = true;
+        try {
+            server.reload(selection).whenComplete((ignored, error) -> {
+                if (error == null) {
+                    landed.complete(null);
+                } else {
+                    LOGGER.warn("a datapack reload failed", error);
+                    landed.completeExceptionally(error);
+                }
+            });
+        } catch (RuntimeException | Error e) {
+            landed.completeExceptionally(e);    // never started: nothing may go on waiting for it
+            throw e;
+        } finally {
+            insideReload = outer;
+        }
+    }
+
+    /** True while the server thread is inside a reload call, running other tasks as it waits. Server thread only. */
+    private static boolean insideReload;
+
+    /** Is no reload running and none waiting to? Then what was switched on is loaded. Any thread. */
+    static boolean settled() {
+        return !reloadDeferred() && !reloadInProgress();    // in this order: startReload marks first, then clears the waiting one
+    }
+
+    /** The longest {@link #awaitSettled} waits: a reload takes 10-30 s on a heavily-modded instance, and there may be two. */
+    private static final long SETTLE_MS = 60_000L;
+
+    /**
+     * After switching a pack on from a worker's thread: wait until its reload has landed. A make that arrived while another
+     * reload ran is in the follow-up, and is not in the world before that. On the server thread this does not wait (it is
+     * the thread that has to do the work).
+     *
+     * @return true when nothing is running or waiting any more
+     */
+    public static boolean awaitSettled(MinecraftServer server) {
+        return awaitSettled(server.isSameThread() ? 0L : SETTLE_MS);
+    }
+
+    /** Seam: {@link #awaitSettled(MinecraftServer)} with its wait given. */
+    static boolean awaitSettled(long maxMs) {
+        long until = System.nanoTime() + maxMs * 1_000_000L;
+        while (!settled()) {
+            if (System.nanoTime() >= until) {
+                return false;
+            }
+            try {
+                Thread.sleep(5);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -301,6 +372,7 @@ public final class DatapackReloader {
         followUpArmed = false;
         inFlight = null;
         inFlightSelection = null;
+        insideReload = false;
     }
 
     /**
@@ -706,16 +778,21 @@ public final class DatapackReloader {
     static void releaseLoaded(MinecraftServer server, List<String> featureIds) {
         Runnable release = () -> {
             java.util.concurrent.CompletableFuture<Void> current = inFlight;
-            if (current != null) {
+            if (current != null && !insideReload) {     // inside one, it ends only after this returns: waiting would hang
                 server.managedBlock(current::isDone);
             }
             List<String> keep = new ArrayList<>(server.getPackRepository().getSelectedIds());
             for (String featureId : featureIds) {
                 keep.remove(packId(featureId));
             }
+            java.util.concurrent.CompletableFuture<Void> outer = insideReload ? current : null;
+            List<String> outerSelection = inFlightSelection;
             java.util.concurrent.CompletableFuture<Void> without = server.reloadResources(keep);
             trackReload(without, keep);
             server.managedBlock(without::isDone);
+            if (outer != null) {
+                trackReload(outer, outerSelection);     // the reload this ran inside is still running
+            }
         };
         if (server.isSameThread()) {
             release.run();

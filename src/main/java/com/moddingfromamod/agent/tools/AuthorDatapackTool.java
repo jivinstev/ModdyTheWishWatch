@@ -336,21 +336,27 @@ public final class AuthorDatapackTool implements McpTool {
             com.moddingfromamod.datapack.DatapackVerifier.Report[] refused = {null};
             String packId = AgentBridge.onServer(() -> {
                 try {
-                    var srv = AgentBridge.serverOrNull();
-                    String pid = DatapackForge.activate(srv, id);
-                    // A function the server could not parse is dropped, and a dropped TICK function
-                    // stops every datapack's clock in the world, other children's included.
-                    // So it comes straight back off, and no button is taught for a dead pack.
-                    refused[0] = com.moddingfromamod.datapack.DatapackReloader.takeBackIfRefused(srv, id);
-                    if (template != null && refused[0] == null) {
-                        com.moddingfromamod.wish.LearnedTemplates.addAndSave(srv, template);
-                    }
-                    if (refused[0] == null) {
-                        registerLifetime(id);   //: a standalone pack on a world with pack lifetimes lives a while, renewed by play
-                    }
-                    return pid;
+                    return DatapackForge.activate(AgentBridge.serverOrNull(), id);
                 } catch (java.io.IOException e) {
                     throw new RuntimeException(e);
+                }
+            });
+            // Another wish's reload may have been running: then this pack goes on in the one that follows it.
+            var live = AgentBridge.serverOrNull();
+            if (live != null) {
+                com.moddingfromamod.datapack.DatapackReloader.awaitSettled(live);
+            }
+            AgentBridge.onServerRun(() -> {
+                var srv = AgentBridge.serverOrNull();
+                // A function the server could not parse is dropped, and a dropped TICK function
+                // stops every datapack's clock in the world, other children's included.
+                // So it comes straight back off, and no button is taught for a dead pack.
+                refused[0] = com.moddingfromamod.datapack.DatapackReloader.takeBackIfRefused(srv, id);
+                if (template != null && refused[0] == null) {
+                    com.moddingfromamod.wish.LearnedTemplates.addAndSave(srv, template);
+                }
+                if (refused[0] == null) {
+                    registerLifetime(id);   //: a standalone pack on a world with pack lifetimes lives a while, renewed by play
                 }
             });
             if (refused[0] != null) {

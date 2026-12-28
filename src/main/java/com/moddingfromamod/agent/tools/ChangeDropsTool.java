@@ -122,7 +122,8 @@ public final class ChangeDropsTool implements McpTool {
             name = rule.name();
         }
         try {
-            return AgentBridge.onServer(() -> {
+            int[] ruleCount = {0};
+            ToolResult refused = AgentBridge.onServer(() -> {
                 MinecraftServer server = AgentBridge.serverOrNull();
                 if (server == null) {
                     return ToolResult.error("The world is not running yet.");
@@ -147,6 +148,18 @@ public final class ChangeDropsTool implements McpTool {
                 } catch (Exception e) {
                     return ToolResult.error("Could not install the drops pack: " + e);
                 }
+                ruleCount[0] = rules.size();
+                return null;
+            });
+            if (refused != null) {
+                return refused;
+            }
+            // Another wish's reload may have been running: then the rule goes on in the one that follows it.
+            MinecraftServer open = AgentBridge.serverOrNull();
+            if (open != null) {
+                DatapackReloader.awaitSettled(open);
+            }
+            return AgentBridge.onServer(() -> {
                 Set<String> live;
                 try {
                     live = LiveLootModifiers.ids();
@@ -167,7 +180,7 @@ public final class ChangeDropsTool implements McpTool {
                             + "nothing new drops. Check that `item` and `which` are real ids.");
                 }
                 return ToolResult.ok("LOADED. " + rule.describe() + " (rule '" + name + "'; "
-                        + rules.size() + " drop rule(s) in this world.) To see it, make it happen: "
+                        + ruleCount[0] + " drop rule(s) in this world.) To see it, make it happen: "
                         + "a loaded rule and a drop you watched fall are different claims.");
             }, 30_000L);
         } catch (AgentBridge.Unavailable e) {
