@@ -25,6 +25,7 @@ import com.moddingfromamod.mob.EntityHandles;
 import com.moddingfromamod.species.Species;
 import com.moddingfromamod.species.SpeciesRegistry;
 import com.moddingfromamod.wish.LearnedTemplates;
+import com.moddingfromamod.wish.reveal.Reveals;
 import com.moddingfromamod.world.StandalonePacks;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -44,7 +45,7 @@ import org.slf4j.LoggerFactory;
  * <p>Batches are strictly sequential, so when a test starts and no other is running, nothing in the game belongs to a
  * live test. {@link #beforeTest} then puts the shared registries back to what they held before the first test: live
  * wishes are finished; datapacks, creatures and their designs, items, buildings and taught buttons made since are
- * forgotten; events still playing are ended; loose mobs are removed. What it had to remove is logged ({@link #TAG}) with the batch that left it.
+ * forgotten; events and reveals still playing are ended; loose mobs are removed. What it had to remove is logged ({@link #TAG}) with the batch that left it.
  *
  * <p>It is a net, not a licence. Tests in ONE batch still share everything, so a test still looks only at what it made
  * and still undoes it. And a crowded world is a real player's world: a test about one must stage the crowd itself
@@ -158,6 +159,13 @@ public final class CleanSlate {
                 note(left, "events", e.id());
                 EventDirector.endForTest(server, e.id());
             }
+        }
+        // a wish's moment still to come or still playing: its pillar, its assembly and its landing ring would go on
+        // beside the next batch's plot (after the wishes above, whose finish queues one)
+        int reveals = Reveals.pending();
+        if (reveals > 0) {
+            note(left, "reveals", reveals + " still playing");
+            Reveals.clear();
         }
         for (Mob m : mobs(server)) {
             if (!baseline.mobs().contains(m.getUUID())) {

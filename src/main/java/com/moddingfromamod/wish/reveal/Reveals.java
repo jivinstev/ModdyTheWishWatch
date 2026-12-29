@@ -1290,6 +1290,11 @@ public final class Reveals {
         return RUNNING.size() + DOMES.size();
     }
 
+    /** Everything alive, about to start or queued (between two GameTest batches). */
+    public static int pending() {
+        return running() + STARTING.size() + QUEUE.size();
+    }
+
     /** Remove everything (world stop). */
     public static void clear() {
         for (Anim a : RUNNING) {
