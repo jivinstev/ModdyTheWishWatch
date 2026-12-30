@@ -1448,23 +1448,20 @@
       }
      ]
     },
-    "finished": "2026-12-30T19:36:25Z",
+    "finished": "2026-12-30T19:46:52Z",
     "fixes": 2,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fixed by ModdyTheWishWatch@1.21.10_mergeup+fix; runs again",
+    "note": "failed again after 2 fixer(s): fork-branches.py exit 1:  | | version | result | detail | | |---|---|---| | | 1.21.10 | merged, RED (regenerate) | the working tree has uncommitted changes | | fork-branches: cascade plan: $FORK_DIR{jivinstev/ModdyTheWishWatch}/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated) | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-1.21.10:keep-current/<date>-1.21.10, then open its PR into neoforge-1.21.10; never git push origin neoforge-1.21.10",
     "phase": "upstream",
-    "pid": 28448,
-    "pstart": "660951",
     "result": {
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@1.21.10_mergeup.log",
      "pre_merge": "83f38c788ffb7f080b8631c2e1b85ee9f92f225b"
     },
     "started": "2026-12-30T19:36:50Z",
-    "status": "running",
+    "status": "blocked",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -3668,12 +3665,18 @@
     },
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
     "phase": "upstream",
-    "result": {},
-    "status": "pending",
+    "pid": 28448,
+    "pstart": "660951",
+    "result": {
+     "pre_merge": ""
+    },
+    "started": "2026-12-30T19:37:50Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -5355,5 +5358,5 @@
   "round_start": "2026-12-30T16:22:47Z",
   "schema": 1
  },
- "updated_at": "2026-12-30T19:37:47Z"
+ "updated_at": "2026-12-30T19:46:52Z"
 }
