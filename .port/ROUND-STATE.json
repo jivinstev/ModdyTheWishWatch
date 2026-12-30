@@ -1400,7 +1400,7 @@
      "jivinstev/ModdyTheWishWatch#1.21.10",
      "jivinstev/ModdyTheWishWatch!git"
     ],
-    "dispatched": "2026-12-30T19:16:48Z",
+    "dispatched": "2026-12-30T19:36:28Z",
     "extra": {
      "decisions_file": true,
      "from": "neoforge-1.21.8",
@@ -1449,19 +1449,19 @@
      ]
     },
     "finished": "2026-12-30T19:36:25Z",
-    "fixes": 1,
+    "fixes": 2,
     "fork": "jivinstev/ModdyTheWishWatch",
     "id": "ModdyTheWishWatch@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1:  | | version | result | detail | | |---|---|---| | | 1.21.10 | merged, RED (regenerate) | the working tree has uncommitted changes | | fork-branches: cascade plan: $FORK_DIR{jivinstev/ModdyTheWishWatch}/build/fork-branches/plan/CASCADE-PLAN.json (0 decision(s), 0 escalated) | fork-branches: nothing was pushed. In a keep-current round each version goes up as its own PR, lowest first, each only once the PR below it is merged and its push run green: git push origin neoforge-1.21.10:keep-current/<date>-1.21.10, then open its PR into neoforge-1.21.10; never git push origin neoforge-1.21.10",
+    "note": "fixed by ModdyTheWishWatch@1.21.10_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@1.21.10_mergeup.log",
      "pre_merge": "83f38c788ffb7f080b8631c2e1b85ee9f92f225b"
     },
-    "started": "2026-12-30T19:21:11Z",
-    "status": "failed",
+    "started": "2026-12-30T19:36:28Z",
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -5347,5 +5347,5 @@
   "round_start": "2026-12-30T16:22:47Z",
   "schema": 1
  },
- "updated_at": "2026-12-30T19:36:25Z"
+ "updated_at": "2026-12-30T19:36:48Z"
 }
