@@ -48,7 +48,7 @@ public final class RewishSay {
                 }
                 case ADD -> "with " + plain(op.value());
                 case REMOVE -> "without " + plain(op.value());
-                default -> plain(op.value());
+                default -> op.slot().equals(BuilderFlow.DETAIL) ? "more detailed" : plain(op.value());
             };
             if (!w.isBlank() && !said.contains(w)) {
                 said.add(w);

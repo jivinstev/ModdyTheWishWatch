@@ -391,10 +391,9 @@ public final class ScopedPacksGameTest {
         // neighbour the nearest player, the replay backstop measures from the NEIGHBOUR's island and lets it through.
         ServerPlayer neighbour = MockPlayerNetwork.inLevel(helper, "mfam-neighbour");
         neighbour.teleportTo(helper.getLevel(), him.getX(), him.getY(), him.getZ() + 200, java.util.Set.of(), 0, 0, true);
-        // Kept loaded from now on: a summon into a chunk nothing holds succeeds and makes nothing anyone can find.
-        net.minecraft.world.level.ChunkPos nextDoor = new net.minecraft.world.level.ChunkPos(
-                new BlockPos(him.getBlockX() + 4, him.getBlockY(), him.getBlockZ() + 200));
-        helper.getLevel().setChunkForced(nextDoor.x, nextDoor.z, true);
+        BlockPos nextDoorAt = new BlockPos(him.getBlockX() + 4, him.getBlockY(), him.getBlockZ() + 200);
+        net.minecraft.world.level.ChunkPos nextDoor = new net.minecraft.world.level.ChunkPos(nextDoorAt);
+        MockPlayerNetwork.afterTest(helper, () -> helper.getLevel().setChunkForced(nextDoor.x, nextDoor.z, false));
         var server = helper.getLevel().getServer();
         long t = helper.getLevel().getGameTime();
         String pet = "wishmob_gt_rulepet_" + t;
@@ -408,6 +407,7 @@ public final class ScopedPacksGameTest {
         Map<String, String[]> out = new LinkedHashMap<>();
         AtomicReference<Throwable> err = new AtomicReference<>();
         AtomicReference<Boolean> done = new AtomicReference<>(false);
+        AtomicReference<Boolean> forced = new AtomicReference<>(false);
         AtomicReference<Boolean> summoned = new AtomicReference<>(false);
         inBackground(() -> {
             try (Wish w = wish(him, bases, rules)) {
@@ -454,7 +454,6 @@ public final class ScopedPacksGameTest {
                 BaseReach.hisCreatureTags = hookBefore;
                 StringBuilder said = new StringBuilder();
                 out.forEach((k, v) -> said.append(k).append('=').append(java.util.Arrays.toString(v)).append("; "));
-                helper.getLevel().setChunkForced(nextDoor.x, nextDoor.z, false);
                 helper.fail(Component.literal("the rules test ran out of time (last: " + last.get() + "): " + said));
             }
             last.set("waiting on the calls");
@@ -463,6 +462,16 @@ public final class ScopedPacksGameTest {
             helper.assertFalse(Boolean.parseBoolean(out.get("island")[0]), Component.literal("his-island rule refused: " + out.get("island")[1]));
             helper.assertFalse(Boolean.parseBoolean(out.get("pets")[0]), Component.literal("his-pets rule refused: " + out.get("pets")[1]));
             helper.assertTrue(Boolean.parseBoolean(out.get("wide")[0]), Component.literal("a world-wide rule was granted: " + out.get("wide")[1]));
+            // The neighbour's chunk is held from HERE, not from the start: forced chunks take some ticks to hold entities,
+            // and a husk summoned before that is saved but found by nobody. Forced at the start, that was a race the
+            // three calls above usually hid; forced here, a summon that does not wait loses it on every run.
+            if (!forced.get()) {
+                forced.set(true);
+                helper.getLevel().setChunkForced(nextDoor.x, nextDoor.z, true);
+            }
+            last.set("waiting for the neighbour's chunk");
+            helper.assertTrue(helper.getLevel().isPositionEntityTicking(nextDoorAt),
+                    Component.literal("the neighbour's chunk does not tick entities yet"));
             if (!summoned.get()) {
                 summoned.set(true);
                 var src = server.createCommandSourceStack().withSuppressedOutput();
@@ -472,6 +481,14 @@ public final class ScopedPacksGameTest {
                         + " {NoAI:1b,Tags:[\"gt_off_" + t + "\"]}");
                 server.getCommands().performPrefixedCommand(src, "summon minecraft:pig " + (x + 2) + " " + y + " " + z
                         + " {NoAI:1b,Tags:[\"" + pet + "\"]}");
+                // Found at once, or the chunk was not ready for it: a judge that finds none proves nothing, and says so now.
+                boolean found = !helper.getLevel().getEntities((net.minecraft.world.entity.Entity) null,
+                        new net.minecraft.world.phys.AABB(nextDoorAt).inflate(3), e -> e.getTags().contains("gt_off_" + t)).isEmpty();
+                if (!found) {
+                    verdict.set("the neighbour's husk was summoned where nobody can find it (chunk ticking entities: "
+                            + helper.getLevel().isPositionEntityTicking(nextDoorAt) + ")");
+                    helper.testInfo.fail(com.moddingfromamod.testing.gt.GameTestCompat.assertion(verdict.get()));
+                }
             }
             var on = helper.getLevel().getEntities((net.minecraft.world.entity.Entity) null, him.getBoundingBox().inflate(400),
                     e -> e.getTags().contains("gt_on_" + t));
@@ -511,9 +528,12 @@ public final class ScopedPacksGameTest {
             BaseReach.hisCreatureTags = hookBefore;
             MockPlayerNetwork.remove(him);
             MockPlayerNetwork.remove(neighbour);
-            helper.getLevel().setChunkForced(nextDoor.x, nextDoor.z, false);
             verdict.set(!offThere ? "the neighbour's husk was never there to judge"
                     : firedNext ? "the his-island rule fired on the NEIGHBOUR's island" : "");
+            if (!verdict.get().isEmpty()) {
+                // The verdict is final: said now, not after polling a settled answer to the timeout (312 s, 2026-12-27).
+                helper.testInfo.fail(com.moddingfromamod.testing.gt.GameTestCompat.assertion(verdict.get()));
+            }
             helper.assertTrue(verdict.get().isEmpty(), Component.literal(verdict.get()));
         });
     }

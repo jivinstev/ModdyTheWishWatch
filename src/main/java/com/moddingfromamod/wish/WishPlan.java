@@ -42,6 +42,17 @@ public final class WishPlan {
     /** 1-based; 0 means "planned but nothing started yet". */
     private int current;
 
+    /**
+     * <b>A detour inside the current step</b>: what a long piece of work inside one step is actually doing right now
+     * (a detailed creature's "Sculpting your dragon in 3D..."), told by the work itself rather than by the plan. Null
+     * when there is none. While it is set the bar reads its words and fills within the current step by its fraction;
+     * {@link #endDetour} puts the plan's own step back, so the bar leaves the plan only while that work runs.
+     */
+    private String detourLabel;
+
+    /** How far through the detour, 0..1. */
+    private float detourFraction;
+
     private WishPlan(List<String> steps, boolean thinking) {
         this.steps = steps;
         this.thinking = thinking;
@@ -107,8 +118,48 @@ public final class WishPlan {
      * miscounts must not be able to put "5 of 3" on a child's screen, must not crash the wish, and
      * must not accidentally declare itself finished — which is why finishing has its own method.
      */
-    public void startStep(int n) {
+    public synchronized void startStep(int n) {
         this.current = Math.max(0, Math.min(steps.size(), n));
+        this.detourLabel = null;   // the plan moved on: whatever ran inside the last step is over
+    }
+
+    /**
+     * Show what a long piece of work inside the current step is doing, in its own words, {@code fraction} (0..1) of
+     * the way through it. The words are trimmed to {@link #MAX_LABEL}; blank words keep the last ones and move only the
+     * fraction. A fraction never goes backwards within one detour: a bar that shrinks reads as broken.
+     */
+    public synchronized void detour(String words, float fraction) {
+        float f = Float.isNaN(fraction) ? 0f : Math.max(0f, Math.min(1f, fraction));
+        String w = words == null ? "" : words.strip();
+        if (w.length() > MAX_LABEL) {
+            w = w.substring(0, MAX_LABEL).strip();
+        }
+        if (detourLabel == null) {
+            detourFraction = 0f;
+            if (w.isEmpty()) {
+                return;   // nothing to say yet: the plan's step stays
+            }
+        }
+        if (!w.isEmpty()) {
+            detourLabel = w;
+        }
+        detourFraction = Math.max(detourFraction, f);
+    }
+
+    /** The detour is over: the bar reads the plan's own step again. */
+    public synchronized void endDetour() {
+        detourLabel = null;
+        detourFraction = 0f;
+    }
+
+    /** Is a detour showing? */
+    public synchronized boolean detouring() {
+        return detourLabel != null;
+    }
+
+    /** What the child reads as the step now: the detour's words while one runs, else {@link #currentLabel}. */
+    public synchronized String shownLabel() {
+        return detourLabel != null ? detourLabel : currentLabel();
     }
 
     /**
@@ -116,8 +167,9 @@ public final class WishPlan {
      * reaching full and the child being told "it's ready" are the same event, so the bar can never
      * sit at 100% while Moddy is still working.
      */
-    public void markComplete() {
+    public synchronized void markComplete() {
         this.current = steps.size() + 1;
+        this.detourLabel = null;
     }
 
     /** Advance one step. Used when the agent doesn't say which — the common case. */
@@ -139,7 +191,10 @@ public final class WishPlan {
      * a one-step plan carry no count: "(1 of 1)" tells a child nothing, and on the planning
      * placeholder it said the wish was on its last step.
      */
-    public String progressLabel(String fallback) {
+    public synchronized String progressLabel(String fallback) {
+        if (detourLabel != null) {
+            return detourLabel;   // the work inside this step says what it is doing; the count comes back after
+        }
         if (current < 1) {
             return fallback == null ? "" : fallback;
         }
@@ -153,11 +208,14 @@ public final class WishPlan {
      * How full the bar is, 0..1. Deliberately reports a step as <b>finished</b> only once the next
      * one starts — a bar that hits 100% while Moddy is still working is a lie the child can see.
      */
-    public float fraction() {
+    public synchronized float fraction() {
         if (steps.isEmpty()) {
             return 0f;
         }
-        float f = (float) Math.max(0, current - 1) / steps.size();
+        // a detour fills the current step's share by its own fraction, and never past it: the step is not done until
+        // the next one starts
+        float within = detourLabel == null || current < 1 || current > steps.size() ? 0f : detourFraction * 0.95f;
+        float f = (Math.max(0, current - 1) + within) / steps.size();
         return Math.max(0f, Math.min(1f, f));
     }
 

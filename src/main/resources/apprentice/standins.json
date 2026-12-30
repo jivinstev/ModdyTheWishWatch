@@ -266,6 +266,27 @@
     "white background"
    ]
   },
+  "detail|detail:high": {
+   "near": [
+    "life like",
+    "lifelike",
+    "realistic"
+   ],
+   "words": [
+    "detailed",
+    "extra detailed",
+    "hd",
+    "high detail",
+    "high quality",
+    "life like",
+    "lifelike",
+    "more detailed",
+    "realistic",
+    "really detailed",
+    "super detailed",
+    "very detailed"
+   ]
+  },
   "does|rule:apple": {
    "near": [],
    "words": [

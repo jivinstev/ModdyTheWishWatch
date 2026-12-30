@@ -102,7 +102,6 @@ public class LivingMobIsNotAPropGameTest {
                     reveal.addProperty("say", "BOOM! 100 CREEPERS all around you!");
                     reveal.addProperty("label", label);
                     new com.moddingfromamod.agent.tools.FinishBuildingTool().call(reveal);
-                    WishCapture.forgetForTest(player);
 
                     JsonObject done = new JsonObject();
                     done.addProperty("id", wish.shortId());

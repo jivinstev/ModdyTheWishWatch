@@ -45,9 +45,12 @@ final class NextIdeas {
     private NextIdeas() {
     }
 
-    /** What the candidates were made from, with the facts the choice needs. */
-    record Made(List<Candidate> buildOn, List<Candidate> sameInterest, List<Candidate> somethingNew,
-                List<Candidate> goTo, long newest, int streak, boolean busy) {
+    /**
+     * The facts the choice needs, and the candidates of each kind: listed when its turn comes, and each one checked only
+     * when it is about to be offered ({@link Candidate#sure}). Checking every idea of every kind to offer one took
+     * 5 s and more on the server thread after a restart.
+     */
+    record Made(java.util.function.Function<Kind, List<Candidate>> ideas, long newest, int streak, boolean busy) {
     }
 
     /** Past this many blocks (or in another dimension) a thing of his is far enough to offer "take me to" it. */
@@ -84,7 +87,7 @@ final class NextIdeas {
             if (!c.recipeId().isBlank()) {
                 recipesMade.add(c.recipeId());
             }
-            String builderId = makes.isEmpty() ? null : BuilderSpecStore.idFor(me, c.id(), c.name());
+            String builderId = makes.isEmpty() ? null : BuilderSpecStore.idFor(makes, c.id(), c.name());
             BuilderSpecStore.Made made = builderId == null ? null : makes.get(builderId);
             if (builderId != null) {
                 builderIds.add(builderId);
@@ -110,11 +113,13 @@ final class NextIdeas {
         String streakKind = streakKind(things);
         int streak = streakKind == null ? 1 : streakOf(things, streakKind);
 
-        List<Candidate> buildOn = things.isEmpty() ? List.of() : buildOn(p, settings, things.get(0));
-        List<Candidate> interest = streakKind == null ? List.of() : interest(p, settings, things, streakKind);
-        List<Candidate> fresh = fresh(p, settings, recipesMade);
-        List<Candidate> goTo = goTo(p, things);
-        return new Made(buildOn, interest, fresh, goTo, newest, streak, busy);
+        Rewish.Shelf shelf = new Rewish.Shelf(p);   // his things as the reader wants them, once for every line read
+        return new Made(kind -> switch (kind) {
+            case BUILD_ON -> things.isEmpty() ? List.of() : buildOn(p, settings, things.get(0), shelf);
+            case SAME_INTEREST -> streakKind == null ? List.of() : interest(p, settings, things, streakKind, shelf);
+            case SOMETHING_NEW -> fresh(p, settings, recipesMade, shelf);
+            case GO_TO -> goTo(p, things, shelf);
+        }, newest, streak, busy);
     }
 
     /** The re-wish reader's word for a watch kind (creature, building, item). */
@@ -149,7 +154,7 @@ final class NextIdeas {
 
     // ── BUILD ON ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-    private static List<Candidate> buildOn(ServerPlayer p, BuilderSettings settings, Thing t) {
+    private static List<Candidate> buildOn(ServerPlayer p, BuilderSettings settings, Thing t, Rewish.Shelf shelf) {
         List<Candidate> out = new ArrayList<>();
         if (t.builder() != null && !t.builder().magicianTouched()) {
             BuilderSpec spec;
@@ -161,9 +166,11 @@ final class NextIdeas {
             if (charged(WishAsk.of(p.getUUID(), WishSource.TYPED, WishAsk.Magic.BUILDER))) {
                 return out;
             }
-            for (EditIdeas.Idea idea : EditIdeas.accepted(settings.allow(), LibraryPresets.SHIPPED, t.builder().id(), spec)) {
+            for (EditIdeas.Idea idea : EditIdeas.candidates(spec, LibraryPresets.SHIPPED)) {
                 out.add(new Candidate(idea.words(), Kind.BUILD_ON, new NextWish.Idea(idea.words(),
-                        NextWish.Rung.BUILD_ON, "", t.builder().id(), idea.ops())));
+                        NextWish.Rung.BUILD_ON, "", t.builder().id(), idea.ops()),
+                        () -> com.moddingfromamod.wishbuilder.BuilderEdit.apply(settings.allow(), LibraryPresets.SHIPPED,
+                                t.builder().id(), spec, idea.ops()).ok()));
             }
             return out;
         }
@@ -174,18 +181,20 @@ final class NextIdeas {
             return out;
         }
         for (EditIdeas.Idea idea : EditIdeas.forMagician(what(t.what()), t.said())) {
-            RewishReader.Answer a = Rewish.readOnly(p, idea.words());
-            if (a != null && a.band() == RewishReader.Band.SURE && a.intent() == RewishReader.Intent.EDIT
-                    && t.id().equals(a.label())) {
-                out.add(new Candidate(idea.words(), Kind.BUILD_ON, NextWish.Idea.typed(idea.words(), NextWish.Rung.BUILD_ON)));
-            }
+            out.add(new Candidate(idea.words(), Kind.BUILD_ON, NextWish.Idea.typed(idea.words(), NextWish.Rung.BUILD_ON),
+                    () -> {
+                        RewishReader.Answer a = Rewish.readOnly(p, idea.words(), shelf);
+                        return a != null && a.band() == RewishReader.Band.SURE
+                                && a.intent() == RewishReader.Intent.EDIT && t.id().equals(a.label());
+                    }));
         }
         return out;
     }
 
     // ── SAME INTEREST, SOMETHING NEW ────────────────────────────────────────────────────────────────────────────
 
-    private static List<Candidate> interest(ServerPlayer p, BuilderSettings settings, List<Thing> things, String kind) {
+    private static List<Candidate> interest(ServerPlayer p, BuilderSettings settings, List<Thing> things, String kind,
+                                            Rewish.Shelf shelf) {
         Thing source = things.stream().filter(t -> interestOf(t.what()).equals(kind)).findFirst().orElse(null);
         if (source == null) {
             return List.of();
@@ -198,14 +207,16 @@ final class NextIdeas {
                 continue;
             }
             String words = NextIdeaPool.fill(l.words(), creature, colour);
-            if (words != null && readAsNew(p, settings, words, l.kind())) {
-                out.add(new Candidate(words, Kind.SAME_INTEREST, NextWish.Idea.typed(words, NextWish.Rung.SAME_INTEREST)));
+            if (words != null) {
+                out.add(new Candidate(words, Kind.SAME_INTEREST, NextWish.Idea.typed(words, NextWish.Rung.SAME_INTEREST),
+                        () -> readAsNew(p, settings, words, l.kind(), shelf)));
             }
         }
         return out;
     }
 
-    private static List<Candidate> fresh(ServerPlayer p, BuilderSettings settings, Set<String> recipesMade) {
+    private static List<Candidate> fresh(ServerPlayer p, BuilderSettings settings, Set<String> recipesMade,
+                                         Rewish.Shelf shelf) {
         List<Candidate> out = new ArrayList<>();
         // a starter as its own recipe: rated by its commands and asked of this world and its charge, exactly as the
         // recipe is asked when it is pressed (WishService.askWorld), so a world never suggests what it would refuse
@@ -218,18 +229,18 @@ final class NextIdeas {
                 }
                 String phrase = phrase(e.json());
                 String words = Recommender.sentence(phrase);
-                if (!words.isEmpty() && starterAllowed(p, e.id())) {
+                if (!words.isEmpty()) {
                     out.add(new Candidate(words, Kind.SOMETHING_NEW,
-                            new NextWish.Idea(words, NextWish.Rung.SOMETHING_NEW, e.id(), "", List.of())));
+                            new NextWish.Idea(words, NextWish.Rung.SOMETHING_NEW, e.id(), "", List.of()),
+                            () -> starterAllowed(p, e.id())));
                 }
             }
         }
         if (settings.enabled()) {
             for (NextIdeaPool.Line l : NextIdeaPool.shipped().fresh()) {
-                if (readAsNew(p, settings, l.words(), l.kind())) {
-                    out.add(new Candidate(l.words(), Kind.SOMETHING_NEW,
-                            NextWish.Idea.typed(l.words(), NextWish.Rung.SOMETHING_NEW)));
-                }
+                out.add(new Candidate(l.words(), Kind.SOMETHING_NEW,
+                        NextWish.Idea.typed(l.words(), NextWish.Rung.SOMETHING_NEW),
+                        () -> readAsNew(p, settings, l.words(), l.kind(), shelf)));
             }
         }
         return out;
@@ -275,7 +286,7 @@ final class NextIdeas {
      * Is this a wish the Apprentice makes, sure and of this kind, that the re-wish reader leaves alone, and that this
      * world shows him?
      */
-    static boolean readAsNew(ServerPlayer p, BuilderSettings settings, String words, String kind) {
+    static boolean readAsNew(ServerPlayer p, BuilderSettings settings, String words, String kind, Rewish.Shelf shelf) {
         if (!settings.enabled()) {
             return false;
         }
@@ -286,7 +297,7 @@ final class NextIdeas {
                     || !a.offers().get(0).kind().equals(kind)) {
                 return false;
             }
-            RewishReader.Answer r = Rewish.readOnly(p, words);
+            RewishReader.Answer r = Rewish.readOnly(p, words, shelf);
             if (r != null && r.band() != RewishReader.Band.NOTHING) {
                 return false;   // it would be read as a change to (or a copy of) something of his, not this make
             }
@@ -354,7 +365,7 @@ final class NextIdeas {
 
     // ── GO TO ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    private static List<Candidate> goTo(ServerPlayer p, List<Thing> things) {
+    private static List<Candidate> goTo(ServerPlayer p, List<Thing> things, Rewish.Shelf shelf) {
         List<Candidate> out = new ArrayList<>();
         int looked = 0;
         for (Thing t : things) {
@@ -366,22 +377,39 @@ final class NextIdeas {
                 break;
             }
             String words = "Take me to " + t.said();
-            RewishReader.Answer a = Rewish.readOnly(p, words);
-            if (a == null || a.band() != RewishReader.Band.SURE || a.intent() != RewishReader.Intent.COMMAND
-                    || !"go".equals(a.verb()) || !t.id().equals(a.label())) {
-                continue;
-            }
-            var place = com.moddingfromamod.place.PlaceFinder.find(p.getServer(), p, t.id() + ":front", "front");
-            if (!place.ok()) {
-                continue;   // not standing in the world (or not near enough to find): nothing to take him to
-            }
-            boolean far = place.level() != p.level()
-                    || place.block().distToCenterSqr(p.getX(), p.getY(), p.getZ()) > FAR * FAR;
-            if (far) {
-                out.add(new Candidate(words, Kind.GO_TO, new NextWish.Idea(words, NextWish.Rung.GO_TO, "", t.id(),
-                        List.of(), t.name())));
-            }
+            out.add(new Candidate(words, Kind.GO_TO, new NextWish.Idea(words, NextWish.Rung.GO_TO, "", t.id(),
+                    List.of(), t.name()), () -> standsFar(p, t, words, shelf)));
         }
         return out;
+    }
+
+    /** Would "take me to …" take him to this thing, and does it stand far from him? */
+    private static boolean standsFar(ServerPlayer p, Thing t, String words, Rewish.Shelf shelf) {
+        RewishReader.Answer a = Rewish.readOnly(p, words, shelf);
+        if (a == null || a.band() != RewishReader.Band.SURE || a.intent() != RewishReader.Intent.COMMAND
+                || !"go".equals(a.verb()) || !t.id().equals(a.label())) {
+            return false;
+        }
+        var place = com.moddingfromamod.place.PlaceFinder.find(p.getServer(), p, t.id() + ":front", "front");
+        if (!place.ok()) {
+            return false;   // not standing in the world (or not near enough to find): nothing to take him to
+        }
+        return place.level() != p.level()
+                || place.block().distToCenterSqr(p.getX(), p.getY(), p.getZ()) > FAR * FAR;
+    }
+
+    /**
+     * Read every shipped line once, off the server thread, as part of the Apprentice's warm-up: the first box after a
+     * restart otherwise pays for loading and compiling both readers while a player waits.
+     */
+    static void warm(com.moddingfromamod.wishbuilder.BuilderAllowlist allow) {
+        Apprentice matcher = ApprenticeService.matcher(allow);
+        RewishReader reader = Rewish.reader(allow);
+        for (NextIdeaPool.Line l : NextIdeaPool.shipped().fresh()) {
+            com.moddingfromamod.marshal.LocalOnly.during(() -> {
+                matcher.confidence(l.words(), matcher.match(l.words()));
+                return reader.read(l.words(), List.of(), List.of(), null);
+            });
+        }
     }
 }

@@ -415,8 +415,12 @@ public final class BuilderTree {
             }
             List<Entry> powers = new ArrayList<>();
             List<Entry> tempers = new ArrayList<>();
+            List<Entry> detail = new ArrayList<>();
             for (PickPage.Tile t : f2.powerTiles()) {
-                if (t.id().startsWith("temper:")) {
+                if (t.id().equals(BuilderFlow.DETAIL_TILE)) {
+                    // made detailed, in his words only ("a really detailed dragon"); unnamed is fast
+                    detail.add(new Entry(t.id(), t.label(), BuilderVocab.DETAIL, creatureOnly, Map.of()));
+                } else if (t.id().startsWith("temper:")) {
                     String temper = t.id().substring(7);
                     // A vehicle stays friendly (the default it is made with); the other moods are a creature's.
                     tempers.add(new Entry(t.id(), t.label(), words(BuilderVocab.TEMPERS, temper),
@@ -430,6 +434,9 @@ public final class BuilderTree {
             slots.add(new Slot("powers", "Pick powers", Math.max(1, powers.size()), false, "", false, powers, List.of()));
             if (!tempers.isEmpty()) {
                 slots.add(new Slot("temper", "How it behaves", 1, false, "temper:friendly", false, tempers, List.of()));
+            }
+            if (!detail.isEmpty()) {
+                slots.add(new Slot(BuilderFlow.DETAIL, "Detail", 1, false, "", false, detail, List.of()));
             }
             f2.press(PickPage.NEXT_ID);
             if (f2.step() == BuilderFlow.Step.ABILITIES) {

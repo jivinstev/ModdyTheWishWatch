@@ -20,6 +20,9 @@
   },
   "foe": {
    "why": "Whom a creature's \"Fights...\" move fights (#445): read only right after a fight verb (\"fights zombies\", \"attacks the wither storm\"), so a creature named anywhere else in the wish is never taken for its foe. Its words are those phrases, which the keywords read exactly, and a mod's creature is read by name from the installed content (Apprentice.foundFoes). Unnamed it is Monsters, the page's first."
+  },
+  "detail": {
+   "why": "A creature made detailed (\"Extra detailed\", sculpt_creature's quality \"high\") makes him wait about a minute and a half more, so it is read only from words that ask for detail itself (\"really detailed\", \"realistic\", \"HD\"), which the keywords read exactly. A trained class would read it into clauses that only praise the creature (\"a cool dragon\", \"an awesome cat\"), choosing the wait for him."
   }
  }
 }

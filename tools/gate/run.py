@@ -187,6 +187,13 @@ def _attempt(name: str, out_dir: str, shard: str, classes: List[str], not_classe
         why = gradle_error(text)
         if why:
             print("gate: %s: Gradle failed before the server started:\n%s" % (name, why), flush=True)
+    else:
+        unfinished = unfinished_excerpt(text)
+        if unfinished:
+            print("::group::gate: %s: the server ended with no result; what its log ends on (%s)" % (
+                name, os.path.basename(log_path)))
+            print(unfinished)
+            print("::endgroup::", flush=True)
     records = sorted(glob.glob(os.path.join(home, "gate-runs", "*.json")))
     record = g.read_json(records[-1]) if records else None
     return {"log": g.parse_log(text), "record": record, "timedOut": timed_out,
@@ -210,6 +217,8 @@ def check_attempt(a: dict, expect: List[str], known: List[str]) -> List[str]:
         problems.append("the server ran out of memory (OutOfMemoryError)")
     if log.get("crash"):
         problems.append("the server crashed: %s" % log["crash"])
+    if log.get("stall"):
+        problems.append("the server stopped ticking and the stall watchdog ended it: %s" % log["stall"])
     if log["result"] is None:
         problems.append("the server never printed `N required tests passed|failed`: it did not finish its tests")
     if rec is None:
@@ -260,6 +269,40 @@ def repeat_job(args) -> int:
     print("gate: --repeat %d, passes per test:" % args.repeat)
     print("\n".join(repeat_tally(results)))
     return worst
+
+
+REGISTER = os.path.join(g.ROOT, "corpus", "gate-flakes.json")
+
+# How many more servers a class the change wrote or edited runs on, and the most classes that is done for: past it the
+# change is a sweep over many tests, not new ones, and the runs would cost more than the pull request's own.
+BURN_IN = 2
+BURN_IN_MOST = 8
+
+
+def own_classes(selection_path: Optional[str], tier: dict) -> List[str]:
+    """The GameTest classes the change itself wrote or edited (`own` in `gate.py select`'s output)."""
+    if not selection_path or not os.path.exists(selection_path):
+        return []
+    return [c for c in g.read_json(selection_path).get("own", []) if c in tier]
+
+
+def born_flaky(rows: List[dict], own: List[str], burn: List[dict], registered: List[str]) -> List[dict]:
+    """The tests this change must fix before it merges: in a class it wrote or edited, failed once and passed once.
+
+    A flake that passes on its retry is green everywhere else, so nobody owned it: a test that failed its first ten
+    runs still merged. Here the person who just wrote it is still looking at it. A test already on the flake register
+    has its issue and is left alone, so editing an old class never costs anybody somebody else's flake."""
+    known = {n.lower() for n in registered}
+    mine = {c.lower() for c in own}
+    out = {}
+    for r in rows:
+        if r["outcome"] == "flaky" and r.get("retry") and r["name"].split(".")[0].lower() in mine and r["name"].lower() not in known:
+            out[r["name"].lower()] = {"test": r["name"], "where": "the run", "error": r.get("error")}
+    for b in burn:
+        for t in b["failed"]:
+            if t["name"].lower() not in known:
+                out.setdefault(t["name"].lower(), {"test": t["name"], "where": b["attempt"], "error": t.get("error")})
+    return [out[k] for k in sorted(out)]
 
 
 def run_job(args) -> int:
@@ -328,6 +371,25 @@ def run_job(args) -> int:
                               "error": t.get("error"), "alone": len(group) == 1}
                 if t.get("passed"):
                     r["outcome"] = "flaky"
+    # A class this change wrote or edited is run on more servers while its author is still here (docs/GATE_B.md).
+    own = own_classes(getattr(args, "born_clean", None), tier)
+    burn = []
+    if own and len(own) <= BURN_IN_MOST and not any(r["outcome"] == "failed" for r in rows):
+        by_name = {r["name"].lower(): r for r in rows}
+        for i in range(BURN_IN):
+            n = "again-%d" % (i + 1)
+            a = attempt(n, out_dir, args.shard, own, [], [], args.timeout, extra)
+            attempts.append((n, a))
+            problems += ["%s: %s" % (n, p) for p in check_attempt(a, own, known)]
+            bad = [{"name": g.short_name(t["name"], known), "error": t.get("error")}
+                   for t in (a["record"] or {}).get("tests", [])
+                   if g.ours(t["name"]) and t.get("required", True) and not t.get("passed") and not t.get("skipped")]
+            burn.append({"attempt": n, "seconds": a["seconds"], "log": a["logFile"], "failed": bad})
+            for t in bad:       # it passed in the run and failed here: the history counts it as the flake it is
+                r = by_name.get(t["name"].lower())
+                if r is not None and r["outcome"] == "passed":
+                    r["outcome"], r["error"] = "flaky", t["error"]
+    registered = load_register_names(REGISTER) if own and os.path.exists(REGISTER) else []
     download_retries = [dict(a["downloadRetry"], attempt=n) for n, a in attempts if a.get("downloadRetry")]
     for n, a in attempts:
         lp = os.path.join(out_dir, a.get("logFile") or "")
@@ -352,6 +414,9 @@ def run_job(args) -> int:
         "result": first["log"]["result"],
         "tests": rows,
         "retries": retries,
+        "own": own,
+        "again": burn,
+        "bornFlaky": born_flaky(rows, own, burn, registered),
         "problems": problems,
         "noPython": bool(NO_PYTHON),
         # each server Gradle failed to start for want of a download and that ran once more (docs/GATE_B.md)
@@ -397,6 +462,26 @@ def failure_excerpt(log_text: str, test_id: str, before: int = EXCERPT_BEFORE, a
     if at is None:
         return None
     return "\n".join(lines[max(0, at - before):at + after + 1])
+
+
+# A server that ended with no result line has no failed test to excerpt. Its console shows this instead.
+UNFINISHED_STALL_LINES = 400
+UNFINISHED_TAIL = 80
+
+
+def unfinished_excerpt(log_text: str) -> Optional[str]:
+    """Why a server that started never finished: the stall watchdog's dump (the Server thread's stack is first) with the
+    batches that ran before it, or the end of the log when there is no dump. None when it printed its result. The run.log
+    is in the job's artifact too, but a reader who has only the Actions API has only the console (#539)."""
+    if g.RESULT_LINE.search(log_text):
+        return None
+    lines = [ln for ln in log_text.splitlines() if not _PROGRESS.search(ln)]
+    batches = [ln for ln in lines if BATCH_TAG in ln][-10:]
+    # the watchdog writes its dump to the log and to stdout: the first copy is enough
+    stall = [ln for ln in lines if g.STALL_MARK in ln]
+    again = next((i for i, ln in enumerate(stall) if i and stall[0].split(g.STALL_MARK, 1)[1] in ln), len(stall))
+    shown = stall[:min(again, UNFINISHED_STALL_LINES)] if stall else lines[-UNFINISHED_TAIL:]
+    return "\n".join(batches + ["-- " + ("the stall watchdog's dump:" if stall else "the end of the log:")] + shown)
 
 
 # VanillaRigAnimator drops a rig that throws and logs this; the creature then stops moving and its test fails as an
@@ -482,6 +567,8 @@ def print_failure_logs(result: dict, out_dir: str) -> None:
 def job_verdict(result: dict) -> str:
     if result["problems"]:
         return "red"
+    if result.get("bornFlaky"):
+        return "red"
     for r in result["tests"]:
         if r["required"] and r["outcome"] in ("failed", "skipped"):
             return "red"
@@ -501,6 +588,13 @@ def summary(result: dict) -> str:
     for r in rows:
         if r["outcome"] in ("failed", "flaky", "skipped"):
             lines.append("  %-7s %s%s" % (r["outcome"], r["name"], ("  -- " + first_line(r["error"])) if r.get("error") else ""))
+    if result.get("again"):
+        lines.append("  %d class(es) this change wrote or edited ran %d more times: %s" % (
+            len(result["own"]), len(result["again"]), ", ".join(result["own"])))
+    for b in result.get("bornFlaky") or []:
+        lines.append("  FLAKY IN THIS CHANGE  %s failed in %s and passed in another at the same code. Fix it here, "
+                     "while it is fresh: docs/TESTING.md, part 2.%s" % (
+                         b["test"], b["where"], ("  -- " + first_line(b["error"])) if b.get("error") else ""))
     # a warning, never a failure: the harness finished the wish, but the test that left it is named
     for r in rows:
         if r.get("leakedLiveWish"):

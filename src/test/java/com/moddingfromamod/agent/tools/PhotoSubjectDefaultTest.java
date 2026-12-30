@@ -39,7 +39,7 @@ class PhotoSubjectDefaultTest {
         String src = read("src/main/java/com/moddingfromamod/agent/tools/PhotographTool.java");
         int cap = src.indexOf("public static ToolResult capture(String label");
         assertTrue(cap > 0, "capture() moved; update this test deliberately");
-        String head = src.substring(cap, src.indexOf("captureAimedAt(label", cap));
+        String head = src.substring(cap, src.indexOf("captureSubject(label", cap));
         assertTrue(head.contains("lastArtifactForCurrentPlayer()"),
                 "with no default, an agent that names no subject gets the unframed snapshot for "
                         + "every class at once. The head of capture() was:\n" + head);

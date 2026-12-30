@@ -678,6 +678,63 @@ plugins.add(SettingsOverride.class, new SettingsOverride() {
 });
 ```
 
+### `DetailedCreatures`
+*`com.moddingfromamod.species.DetailedCreatures`, read with `first`.* **A maker of detailed creatures**: what a
+creature is handed to when the player asked for it in high quality. `sculpt_creature` takes `quality`: `"fast"` (the
+default) or `"high"`. The Magician's agent passes `"high"` only when the player asked for detail in words ("a really
+detailed dragon", "realistic", "HD"); the Builder's creature pages offer **Detail: Fast / Detailed**, and the
+Apprentice reads the same words into that choice. All three reach your maker through the same call.
+
+- **Default (nothing registered):** Moddy's own maker (`species/mesh/MeshMaker`, [`MESH_CREATURES.md`](MESH_CREATURES.md))
+  when detailed creatures are on: the Magician on with a Muse model on the player's Muse Code subscription, or
+  `-Dmoddingfromamod.hqmesh=on`. It makes a 3D model drawn on stock clients by the client's own shaders. Otherwise
+  every creature is the ordinary fast sculpt: a `"high"` call makes the fast one, and the tool's reply tells the agent
+  high quality is not available here. Nothing waits, and nothing is called. A registered maker comes first.
+- **When:** a `sculpt_creature` call with `quality: "high"`, before anything is built. `make(ask, progress)` is
+  called **on a thread of its own** (never the server thread) and may take minutes. The player **waits** for the
+  detailed creature: nothing is made first and swapped later.
+- **`ask`** (`DetailedCreatures.Ask`) is what the fast sculpt receives: `player()`, `wish()`, `words()` (the wish's
+  words; a Builder make's `Builder: …` line), `character()` (the named character the wish is about; `""` for an invented creature or a real animal, so
+  "a really detailed wolf" is made from the words, not as a character called Wolf),
+  `id()`, `name()`, `where()` (a `Bases.Pos`: where the wish was aimed, locked when it was made; `null` if none) and
+  `sculpt()` (a copy of the whole fast sculpt: parts, kits, palette, scale, stats).
+- **The answer:** `Answer.notHandled()` makes the fast creature instead (the reply says the detailed one could not be
+  made). `Answer.made(shape)` gives the detailed shape as `sculpt_creature` arguments, of which only `parts`, `kits`,
+  `palette` and `scale` are read; a `parts` list is the whole body (the fast kits and any `start_from` base are
+  dropped). The id, the name, where it lands, its stats, powers and voice stay the call's, and the shape is built
+  exactly as a fast sculpt is, with every rule and limit of the tool (its part cap included). `Answer.made(shape,
+  note)` adds a line for the agent, never shown to the player. An exception or `null` is read as not handled.
+  Your shape's looks are yours: the reply carries none of the fast sculpt's checks (colours, missing or buried parts)
+  and tells the agent not to make it again.
+- **A few bones of a larger shape (`full_shape`):** a maker that draws its creature by other means may give, beside
+  `parts`, a `full_shape` array in the same part format: the creature's whole shape. Then `parts` are only the bones
+  hung and animated (one box per moving part: body, head, legs, wings, tail), and the carrier (the mob that walks,
+  collides and is hit), its size, its hit boxes, the seat on its back, the name plate's height and its movement class
+  (fly, swim, walk) are decided from `full_shape`, which is never hung and is read past the 64-part cap (up to 4096
+  parts). It is saved with the creature (`sculpt.json`), so a reloaded world gives it the same carrier. It is read
+  only with `parts`; the core drops a `full_shape` from any call (the agent cannot send one), and a later re-sculpt of
+  the creature drops it.
+- **Progress, which the player sees:** call `progress.step(words, fraction)` as you work, from any thread: `words`
+  for the player ("Sculpting your dragon in 3D..."), `fraction` from 0 to 1 through the whole creature. While your
+  maker works, the wish's bar shows your steps inside the plan's current step and fills by your fraction; when it
+  answers, the bar goes back to the plan. Blank words, or words that do not pass the same text check as everything
+  else a child reads, are replaced by the core's own for that point ("Imagining your dragon...", "Sculpting your
+  dragon in 3D...", "Teaching your dragon to walk...", "Bringing your dragon into Minecraft..."). Keep them short
+  (48 characters), cheerful and honest about what is really happening.
+- **Limits:** the core waits at most four minutes, then makes the fast creature. When the wish is stopped it stops
+  waiting at once and builds nothing; `progress.stopped()` turns true, so stop working.
+- **A Builder or Apprentice make:** a make calls no model and no web service; the one exception is this hook, which
+  runs outside a make's local-only guard on its own thread, and only when the player picked Detailed or said so.
+- **Example:**
+
+```java
+plugins.add(DetailedCreatures.class, (ask, progress) -> {
+    progress.step("Imagining your " + ask.name() + "...", 0.1);
+    JsonObject shape = myMaker.parts(ask.words(), ask.character(), progress);   // yours
+    return shape == null ? DetailedCreatures.Answer.notHandled() : DetailedCreatures.Answer.made(shape);
+});
+```
+
 ### Removed, kept for older world jars
 
 These were part of the "a child in distress" path, which read four self-harm phrasings in the safety lexicon and let
@@ -739,11 +796,14 @@ change or disappear without notice.
 |---|---|---|
 | `ClientAdapter` (`net/`) | `first` / `all` | the Bedrock module: how a menu, a chest or a dialog is drawn for a Bedrock player (adapt-only) |
 | `ClientChannels` (`net/`) | `first` / `all` | the modded client's and our proxy's network channels |
+| `WishCamera` (`wish/`) | `first` | the one way a wish asks for a photograph of the world. This mod leaves it empty: a wish is granted, revealed and finished without one, and nothing here moves a player or borrows their screen to take one |
+| `MeshAudience.pushNow` / `holds`, `J4MapFrames.resend` (`species/mesh/draw/`) | called directly | a server that wants one connection to hold a new detailed creature's model before its next join, or its drawing sent again |
 | `PlayerIdentity` (`net/`) | `first` | our proxy's player identity (moved accounts, unforwarded logins) |
 | `HealthHook` (`health/`) | `all` | a dedicated server's health thread and health endpoints |
 | `BusWiring` (`plugin/`) | `all` | a dedicated server's own event listeners (operator commands, AFK kick, join timings) |
 | `AlwaysMagician` (`wish/`) | `all` | a monitoring test player, whose wishes always go to the AI |
 | `PlayerRekey` (`store/`) | `all` | a plug-in's own per-player stores (a level's islands, its wish bank's book), moved or re-read when our proxy re-keys a player to a new id |
+| `MeshLive.onLearned` (`species/mesh/`) | a static listener, added at plug-in registration | a server that draws detailed creatures for another kind of client: told of each stored mesh as it is learned (its `info.json` and J3 texture folder) |
 
 ## Settings
 
@@ -775,7 +835,7 @@ with no arguments lists each setting, its value and who sets it.
 | `reveal.travelRing` | the Go somewhere ring (`wish/reveal/TravelRing`): every trip Moddy takes him on rides it (a wish's `take_me_to`, a taught `wishvisit` button, "take me to my wish" and "take me back", the Go Home item; a pearl, a portal, an operator's `/tp` or Moddy's automatic save from a death loop never does). A wish's own trip folds its pillar into a ring that drops over him, a ready-made Go somewhere (a watch button, a saved or served wish) included; any other trip's ring forms over him, in his colour; he is gone, and at the landing a ring drops and he is standing in it, each end whole by itself (another dimension included). The teleport waits under a second for it, longer only while an unloaded landing loads (at most 5 s), and an unsafe landing moves him to the nearest safe spot or not at all. Off: every one of those trips teleports him at once, as before. A dedicated server turns it off with `-Dmoddingfromamod.reveal.travelRing=off` | `on` | `on`, `off` |
 | `reveal.pillar` | the wish pillar: `evolved` shows who is wishing by shape and pace (the Apprentice's quick snap, the Magician's slow glyph column), a white commit flash and a handoff by kind (a creature: the pillar's shards orbit and close in, and a Moddy creature's own parts orbit with them and lock on one by one, then its name shows as a title and it comes to life; a vanilla mob appears at the lock, an item pops and spins, a small build rises as a wave over its blueprint, an event bolts to where it begins and builds up there, as wide and tall as the event itself, before it is let out), and a fizzle for a failed wish; `classic` draws the pillar and reveals as they were (the kill switch). An event staged with no pillar up builds up where it begins too, unless the pillar is `classic`. A dedicated server can also set `-Dmoddingfromamod.reveal.pillar=classic` | `evolved` | `evolved`, `classic` |
 | `safety.mode` | the child-safety layer | on | nothing: it has no off switch anywhere a player or a file reaches |
-| `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character` | which provider each helper job may call and how it is paid (below) | the helper model's pick and its fallbacks | nothing: an override or the server's file only, and only to narrow or reorder the helper chain |
+| `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character`, `helper.route.meshDescribe`, `helper.route.meshPicture` | which provider each helper job may call and how it is paid (below) | the helper model's pick and its fallbacks | nothing: an override or the server's file only, and only to narrow or reorder the helper chain |
 
 API keys are never a setting: Claude reads `ANTHROPIC_API_KEY` and Muse reads `MUSE_API_KEY` from the environment.
 
@@ -825,12 +885,14 @@ tile, a paid one shows its price before you pick it, and the order you pick them
   program not installed, or (on a dedicated server) a Claude subscription.
 
 **Every helper job follows the helper pick, and nothing else** (`config/HelperRoute`). The picture
-describer, the reference researcher, the plan grader, the wish-text grader, world rules, the ready-made nudge and the
-character lookup each call only the provider, and only the way to pay, that the helper model's pick and
+describer, the reference researcher, the plan grader, the wish-text grader, world rules, the ready-made nudge, the
+character lookup and the detailed-creature maker's two helper calls (its body description and its picture search; its
+3D session is the wish itself, not a helper) each call only the provider, and only the way to pay, that the helper model's pick and
 `magician.cheapFallback` name: pick Haiku on your Claude subscription and no helper ever calls Muse, even with
 `MUSE_API_KEY` set; pick Ember on your Muse Code sign-in and none ever calls Anthropic, or bills your Muse key. A job
 whose usual model is from the provider you did not pick does without it (a Claude-only setup describes pictures with
-Haiku, a Muse-only one researches with Ember). Each job's route is a list of steps, tried in turn:
+Haiku, a Muse-only one researches with Ember, and a Claude-only one describes a detailed creature with Haiku and skips
+its picture search, which is Ember's alone). Each job's route is a list of steps, tried in turn:
 `muse-subscription` (Muse Code on its sign-in), `muse-key` (`MUSE_API_KEY`), `claude-key` (the Claude CLI on
 `ANTHROPIC_API_KEY`) and `claude-subscription` (the Claude CLI on its sign-in, with any key removed from its
 environment). A server's `helper.route.<job>` may narrow or reorder that route; it never adds a step the picks did not
@@ -875,7 +937,7 @@ and restarts. A single-player game never creates it.
 | `magician.cheapModel` | `"haiku-5.5"` | `haiku-5.5`, `muse-ember-1.0` |
 | `magician.fallback` | `"none"` | `none`, or a comma-separated list of main `model:mode` (the fallback chain above); a Claude `:subscription` entry is refused on a server, and an `:api` entry needs its key in the environment |
 | `magician.cheapFallback` | `"none"` | `none`, or a list of cheap `model:mode` |
-| `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character` (the `[helpers]` section) | `"default"` | `default`, `none`, or an ordered list of `muse-subscription`, `muse-key`, `claude-key`, `claude-subscription`. It narrows or reorders the steps the cheap model and its fallbacks choose and never adds one; a misspelt step keeps Magician off |
+| `helper.route.describer`, `helper.route.researcher`, `helper.route.plan`, `helper.route.wishText`, `helper.route.worldRules`, `helper.route.readyMade`, `helper.route.character`, `helper.route.meshDescribe`, `helper.route.meshPicture` (the `[helpers]` section) | `"default"` | `default`, `none`, or an ordered list of `muse-subscription`, `muse-key`, `claude-key`, `claude-subscription`. It narrows or reorders the steps the cheap model and its fallbacks choose and never adds one; a misspelt step keeps Magician off |
 
 What the server refuses. Each refusal keeps Magician **off** and logs one line at start saying why
 (`settings: Magician stays OFF: …`); nothing falls back silently to another model:

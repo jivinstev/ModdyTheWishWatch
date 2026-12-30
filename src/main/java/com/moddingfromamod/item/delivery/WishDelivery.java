@@ -405,7 +405,9 @@ public final class WishDelivery {
                 || com.moddingfromamod.item.WishItemCatalogue.knows(like)) {
             return;
         }
-        if (com.moddingfromamod.item.WishItemCatalogue.remember(player.getServer(), like)) {
+        // HIS, whoever is wishing: with no holder named it was filed under the one wish in flight, so a thing put in this
+        // player's bag while another player's wish ran was on the other's watch, and "my crown" could not find his own.
+        if (com.moddingfromamod.item.WishItemCatalogue.rememberGranted(player.getServer(), like, player.getStringUUID())) {
             com.moddingfromamod.net.ModdedClient.broadcastWishItems(player.getServer());
         }
     }

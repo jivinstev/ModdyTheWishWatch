@@ -239,44 +239,6 @@ public final class WishSpotGameTest {
     }
 
     /**
-     * <b>: a camera shooting does not take the child's pillar down.</b> The camera holds its
-     * lease (what made {@code anyShooting()} true for every pillar in the world); the pillar stays,
-     * and the camera's connection is told to forget it instead.
-     */
-    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 400)
-    public static void aCameraShootingLeavesTheChildsPillarUp(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        ServerPlayer camera = MockPlayerNetwork.inLevel(helper, "spot-camera");
-        PlayerKind.registerServiceClient(camera.getUUID());
-        UUID wishId = wishFor("camera");
-        WishRun run = Marshal.global().submit(wishId, UUID.randomUUID(), "a camera");
-        try {
-            BlockPos a = helper.absolutePos(new BlockPos(2, 2, 2));
-            camera.snapTo(a.getX() + 6.5, a.getY(), a.getZ() + 0.5, 90f, 0f);
-            run.defaultAnchor(new Spot(level.dimension().location().toString(), a.getX(), a.getY(), a.getZ()));
-            long sentBefore = FxVeil.sent();
-            helper.assertTrue(WishCapture.claimCameraFor(camera.getUUID(), wishId), Component.literal("could not lease the camera"));
-            helper.assertTrue(WishCapture.anyShooting(), Component.literal("the lease did not register as a shot"));
-            long now = 9000;
-            for (int i = 0; i < 6; i++) {
-                WishOrbs.tick(level.getServer(), List.of(run), now += 2);
-                FxVeil.sweep(level.getServer());
-                helper.assertTrue(WishOrbs.shown(wishId),
-                        Component.literal("the camera's shot took the CHILD's pillar down (it must only be hidden from the camera)"));
-            }
-            helper.assertTrue(FxVeil.sent() > sentBefore,
-                    Component.literal("nothing was withheld from the camera's connection, so the pillar would be in its photograph"));
-            helper.succeed();
-        } finally {
-            WishCapture.releaseCameraLease(camera.getUUID(), wishId);
-            PlayerKind.forgetServiceClient(camera.getUUID());
-            Marshal.global().finish(wishId);
-            WishOrbs.drop(wishId);
-            MockPlayerNetwork.remove(camera);
-        }
-    }
-
-    /**
      * <b>: a building aimed at a treetop is SET DOWN on the ground below, and the wish's spot
      * GLIDES there</b> — through the same seam {@code conjure_at} and
      * {@code SafePlacement} use, one glide, the pillar never torn down on the way, and he is told

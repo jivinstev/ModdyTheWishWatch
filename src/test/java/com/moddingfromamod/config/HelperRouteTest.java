@@ -142,6 +142,27 @@ class HelperRouteTest {
     }
 
     @Test
+    void theDetailedCreatureMakerKeepsEmberOnTheSignInAndNothingElse() {
+        // The maker always ran Ember on the Muse Code sign-in with every key removed: with no picks in charge (a
+        // dedicated server) that is still its whole route, whatever keys the machine has.
+        for (Job job : List.of(Job.MESH_DESCRIBE, Job.MESH_PICTURE)) {
+            for (Machine m : List.of(SHIM_WITH_KEYS, SHIM_NO_ANTHROPIC_KEY, LOCAL_MUSE_KEY, LOCAL_NO_KEYS, BOTH_KEYS)) {
+                assertEquals(List.of(MUSE_SUBSCRIPTION), HelperRoute.decide(job, Optional.empty(), Optional.empty(),
+                        true, m), job + " on " + m);
+            }
+            // a server may still set it: on the key, or Haiku (the picture race then makes it from the words)
+            assertEquals(List.of(MUSE_KEY, CLAUDE_SUBSCRIPTION), HelperRoute.decide(job, Optional.empty(),
+                    Optional.of("muse-key,claude-subscription"), true, BOTH_KEYS));
+            // with the Magician's picks in charge it follows the helper chain, as every helper job does
+            assertEquals(List.of(CLAUDE_SUBSCRIPTION), HelperRoute.decide(job,
+                    Optional.of(chain("haiku-5.5:subscription")), Optional.empty(), true, BOTH_KEYS));
+            assertEquals(List.of(MUSE_SUBSCRIPTION, MUSE_KEY), HelperRoute.decide(job,
+                    Optional.of(chain("muse-ember-1.0:subscription", "muse-ember-1.0:api")), Optional.empty(), true,
+                    BOTH_KEYS));
+        }
+    }
+
+    @Test
     void withNoPicksAndNoRouteTheDecisionIsToday() {
         for (Job job : Job.values()) {
             for (Machine m : List.of(SHIM_WITH_KEYS, SHIM_NO_ANTHROPIC_KEY, LOCAL_MUSE_KEY, LOCAL_NO_KEYS)) {

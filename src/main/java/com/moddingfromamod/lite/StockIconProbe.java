@@ -54,7 +54,7 @@ import org.slf4j.LoggerFactory;
  * reload runs long — and then the contact sheet is of an empty hotbar with every check green.
  * {@code tools/stock-icons.sh} waits for each marker and shoots after it.
  *
- * <p>Registered ONLY when a signal directory names it, the same gating as {@code SightProbe} and
+ * <p>Registered ONLY when a signal directory names it, the same gating as
  * {@code HeadlessWishProbe} and for the same reason: it rewrites a player's hotbar and opens a
  * screen on him, which is not something to leave one unset system property away from a child's game.
  */

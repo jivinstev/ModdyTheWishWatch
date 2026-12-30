@@ -53,8 +53,7 @@ public final class PresetIcons {
      */
     public static String creatureIcon(com.moddingfromamod.species.Species species) {
         if (species.hasCustomModel()) {
-            int rgb = com.moddingfromamod.runtime.SculptCritique.dominantColour(
-                    com.moddingfromamod.runtime.ModelRepository.sculptedParts(species.modelKey()));
+            int rgb = com.moddingfromamod.runtime.ModelRepository.sculptColour(species.modelKey());
             if (rgb >= 0) {
                 return WatchIcons.forCreature(rgb);
             }

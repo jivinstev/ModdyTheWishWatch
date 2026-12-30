@@ -128,7 +128,7 @@ public final class ActingChild {
                 && !server.getPlayerList().getPlayers().isEmpty()) {
             if (tool != null) {
                 ActionLog.reach(tool, "refused", "owner_left", "", null,
-                        com.moddingfromamod.wish.CameraPresence.childrenOnline(server));
+                        childrenOnline(server));
             }
             return "The child who made this wish has left the world, so this is not done for "
                     + "anyone else in their place. Finish what can be built where the wish was "
@@ -138,9 +138,8 @@ public final class ActingChild {
     }
 
     /**
-     * <b>A child who is really ONLINE — never the stand-in.</b> For whose-eyes questions
-     * ({@code Viewpoint}): a {@code FakePlayer} has no client, so a photograph through it would
-     * wait out its whole timeout for a frame nobody can send.
+     * <b>A child who is really ONLINE — never the stand-in.</b> A {@code FakePlayer} has no client,
+     * so whatever needs one (a hand, a screen) must ask here.
      */
     public static ServerPlayer online(MinecraftServer server) {
         if (AgentContext.ownWishEnded()) {
@@ -231,5 +230,22 @@ public final class ActingChild {
             }
         }
         return kids;
+    }
+
+    /**
+     * <b>"Is anybody on"</b>: the people online. A service client ({@link com.moddingfromamod.marshal.PlayerKind}) is
+     * not one: it never leaves, so counting it would keep things going for nobody.
+     */
+    public static int childrenOnline(net.minecraft.server.MinecraftServer server) {
+        if (server == null) {
+            return 0;
+        }
+        int n = 0;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (com.moddingfromamod.marshal.PlayerKind.isChild(p.getUUID())) {
+                n++;
+            }
+        }
+        return n;
     }
 }

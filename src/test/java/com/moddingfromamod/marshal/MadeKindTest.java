@@ -50,7 +50,7 @@ class MadeKindTest {
             assertEquals(kind, ReferentFacts.kindWord(kind), kind + ": passed through as a word");
             assertEquals(Optional.empty(),
                     com.moddingfromamod.wish.TryPlan.commandFor(kind, "mctrain"), kind);
-            assertEquals("", com.moddingfromamod.wish.CameraNeed.classOfMade(kind), kind);
+            assertEquals("", com.moddingfromamod.wish.PhotoNeed.classOfMade(kind), kind);
             assertEquals("", com.moddingfromamod.wish.PhotoSubject.choose(List.of(made), "old"),
                     kind + ": nothing of this wish's to aim the camera at");
             assertFalse(com.moddingfromamod.wish.WishUndo.undoOne(null, kind, "mctrain", null, null),

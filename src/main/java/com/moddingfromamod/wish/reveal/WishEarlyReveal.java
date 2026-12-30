@@ -168,6 +168,11 @@ public final class WishEarlyReveal {
                 made.add(m.id());
             }
         }
+        // …and the one THIS call made: McpProtocol records it only after this runs. Without it, a creature designed and
+        // stood up in one call had no reveal, and never came to him with its hearts, whenever another wish was in flight.
+        if (designed != null) {
+            made.add(designed);
+        }
         int live = 0;
         for (WishRun r : com.moddingfromamod.marshal.Marshal.global().all()) {
             if (r.state().isLive()) {

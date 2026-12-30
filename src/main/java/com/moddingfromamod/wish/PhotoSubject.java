@@ -15,9 +15,8 @@ import com.moddingfromamod.marshal.WishRun;
  * {@code PhotographTool.capture} defaults it. The default it had was {@code Marshal.lastArtifactFor},
  * which walks this child's FINISHED runs — and the wish being photographed is not finished yet. So
  * on the archived BlockyBob grant (an 8 × 16 picture, {@code finish_building} called with
- * {@code say} and {@code claims} only) the default was empty, the board framing in
- * {@code PictureFraming} was never reached, and the shutter fired from where the child stood at
- * pitch 0: everything below the chest, the head above the frame.
+ * {@code say} and {@code claims} only) the default was empty, the picture was never framed
+ * as a board, and the shutter fired from where the player stood, at pitch 0: everything below the chest, the head above the frame.
  *
  * <p>On a child's second wish it was worse, and it happened (live 2026-10-03): an oasis
  * BUILD was photographed as the previous wish's dragon shark ({@code orbit: framing
@@ -34,7 +33,7 @@ import com.moddingfromamod.marshal.WishRun;
  *   <li>otherwise the NEWEST framable thing it made — a build, a creature, a train, a machine, a
  *       changed mob ({@link #FRAMABLE}). {@code BuildRegistry}/{@code BuildFraming} already frame a
  *       build by its bounds; it was simply never given the id;</li>
- *   <li>otherwise "" — and the camera aims at the wish's own spot ({@code WishSpotShot}), never at
+ *   <li>otherwise "" — and the camera aims at the wish's own spot, never at
  *       anything an earlier wish left lying about. A teleport makes nothing; it is shot from where
  *       he now stands.</li>
  * </ol>

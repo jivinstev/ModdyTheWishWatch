@@ -57,6 +57,14 @@ now re-hangs such a part and tells you (`ATTACHED TO THE HEAD`). Build it right 
 **A creature the child invented has no reference — so his words ARE the spec.** "A squishy purple
 four-eyed slug" means four eyes and purple, and those are checkable. Do not quietly build two eyes.
 
+## DETAILED only when he says so: `quality: "high"`
+
+A creature is made **fast** unless the child asks for detail in so many words: "really detailed", "detailed",
+"realistic", "lifelike", "high quality", "HD". Then pass `quality: "high"` to `sculpt_creature`. It makes a more
+detailed creature, but the child waits about 90 seconds more for it, so never choose it on your own: a cool dragon, a
+big dragon or a scary dragon is fast. Leave `quality` out for fast. Where high quality is not available, the reply says
+so and the standard creature is made: tell him it is the standard kind, and do not try again.
+
 ## A creature that belongs IN a building: `at: "castle:throne"`
 
 "A boss on his throne", "a guard at the gate", "a dragon perched up on his castle": build the

@@ -82,9 +82,18 @@ public final class GoHome {
             return new Home(level, Vec3.atBottomCenterOf(respawn.above(state.isAir() ? 0 : 1)), true);
         }
         ServerLevel overworld = server == null ? (ServerLevel) p.level() : server.overworld();
-        BlockPos spawn = overworld.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                overworld.getSharedSpawnPos());
-        return new Home(overworld, Vec3.atBottomCenterOf(spawn), false);
+        return new Home(overworld, Vec3.atBottomCenterOf(surface(overworld, overworld.getSharedSpawnPos())), false);
+    }
+
+    /**
+     * The surface over {@code at}, measured on the LOADED chunk: an unloaded chunk's heightmap reads as the bottom of
+     * the world. The world's spawn is no exception: Minecraft 1.21.9 and newer no longer keep the spawn chunks loaded
+     * (and before that, the {@code spawnChunkRadius} rule could turn them off), so a trip home from far away aimed at
+     * the bottom of the world.
+     */
+    public static BlockPos surface(ServerLevel level, BlockPos at) {
+        level.getChunk(at.getX() >> 4, at.getZ() >> 4);
+        return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
     }
 
     /** Home, through the Go somewhere ring ({@code wish/reveal/TravelRing}), as every Moddy trip goes. */

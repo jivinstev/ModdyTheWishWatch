@@ -471,6 +471,59 @@ public final class WishProgress {
     }
 
     /**
+     * <b>A long piece of work inside the current step says what it is doing</b>: a detailed creature's steps
+     * ("Sculpting your dragon in 3D..."), told by the work as it happens, not frozen at the plan's step. The bar reads
+     * these words and fills within the step by {@code fraction} (0..1, {@link WishPlan#detour}); the action bar reads
+     * them as the newest thing that happened. {@link #endDetour} puts the plan's step back. The words must already have
+     * passed the text sweep (the caller's job: see {@code species/DetailedSculpt}). Server thread.
+     */
+    public static void detour(ServerPlayer player, UUID wishId, String words, float fraction) {
+        WishPlan plan = wishId == null ? null : PLANS.get(wishId);
+        if (plan == null) {
+            return;
+        }
+        plan.detour(words, fraction);
+        event(wishId);
+        if (player != null && plan.detouring()) {
+            ServerPlayer owner = ownerOf(player, wishId);
+            ServerPlayer shown = owner == null ? player : owner;
+            STATUS.put(shown.getUUID(), new Status(plan.shownLabel(), Phase.BUILDING, System.currentTimeMillis()));
+        }
+        refreshKnown(player, wishId);
+    }
+
+    /** The detour is over: the bar reads the plan's own step again (and moves on with it). Server thread. */
+    public static void endDetour(ServerPlayer player, UUID wishId) {
+        WishPlan plan = wishId == null ? null : PLANS.get(wishId);
+        if (plan == null || !plan.detouring()) {
+            return;
+        }
+        plan.endDetour();
+        event(wishId);
+        refreshKnown(player, wishId);
+    }
+
+    /** Redraw this wish's bar: through {@link #refreshBar} when there is a player to open one for, else only if it is up. */
+    private static void refreshKnown(ServerPlayer player, UUID wishId) {
+        if (player != null) {
+            refreshBar(player, wishId);
+            return;
+        }
+        Bar bar = BARS.get(wishId);
+        WishPlan plan = PLANS.get(wishId);
+        if (bar != null && plan != null) {
+            bar.event().setName(Component.literal(barName(wishId, plan)));
+            bar.event().setProgress(plan.fraction());
+        }
+    }
+
+    /** What this wish's bar reads now, or "" when it has none (for tests). */
+    public static String barWordsForTest(UUID wishId) {
+        WishPlan plan = wishId == null ? null : PLANS.get(wishId);
+        return plan == null ? "" : barName(wishId, plan);
+    }
+
+    /**
      * <b>The bar mentions what the wish cost</b>: set at pickup when the wish bank charged it,
      * shown on every refresh after. A bar already up is renamed now, so the cost appears the moment
      * it is taken rather than at the next status line.
@@ -494,7 +547,7 @@ public final class WishProgress {
     /**
      * How many wishes are running right now.
      *
-     * <p>Read by {@link CameraSupervisor}: the camera must outlive the child who asked, because a
+     * <p>A camera, when a server has one, reads it: the camera must outlive the child who asked, because a
      * wish outlives its wisher and killing the camera mid-wish loses the photographs the wish is
      * about to hand back. Counted from the BARS rather than a second register, so it cannot drift
      * from what the child can see happening.
@@ -503,7 +556,7 @@ public final class WishProgress {
         return BARS.size();
     }
 
-    /** The wishes running right now, by id — {@link CameraNeed#demand}'s truth about "in flight". */
+    /** The wishes running right now, by id — {@link PhotoNeed#demand}'s truth about "in flight". */
     public static java.util.Set<UUID> inFlightIds() {
         return java.util.Set.copyOf(BARS.keySet());
     }
@@ -613,7 +666,7 @@ public final class WishProgress {
         COSTS.remove(wishId);
         TRACKS.remove(wishId);
         BOOK.close(wishId);
-        CameraNeed.shared().close(wishId);
+        PhotoNeed.shared().close(wishId);
         var bar = BARS.remove(wishId);
         if (bar != null) {
             bar.event().removeAllPlayers();
@@ -791,7 +844,7 @@ public final class WishProgress {
                 track.claimed(now);   // the backstop for a claim nobody reported (see claimed())
             }
             WishPlan plan = PLANS.get(waiting.wishId());
-            String step = plan == null || plan.isThinking() ? "" : plan.currentLabel();
+            String step = plan == null || plan.isThinking() ? "" : plan.shownLabel();
             player.displayClientMessage(
                     render(now, elapsed, track, step, STATUS.get(pid), ahead), true);
             conjure(player, elapsed);

@@ -107,8 +107,7 @@ public final class StockAtomStage {
         if (!active() || server == null || subject == null) {
             return;
         }
-        // ⚠ NOT whichever player joined last. CameraSupervisor starts a camera on any
-        // dedicated server with a cameraName set, which is the default — measured here, it joined
+        // ⚠ NOT whichever player joined last. A dedicated server may start a camera client of its own — measured here, it joined
         // 84 s in — and LiteProbe's `subject` is the LAST joiner. Following that would silently
         // stop re-posing the CHILD and start re-posing the CAMERA, so the photographs after that
         // moment would be of wherever the child had drifted to. A service client is registered as

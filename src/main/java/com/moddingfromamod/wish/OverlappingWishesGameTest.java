@@ -142,8 +142,6 @@ public class OverlappingWishesGameTest {
             if (w != null) {
                 Marshal.global().finish(w.id());
             }
-            WishCapture.forgetForTest(childA.getUUID());
-            WishCapture.forgetForTest(childB.getUUID());
         }
     }
 
@@ -175,7 +173,6 @@ public class OverlappingWishesGameTest {
                     new FinishBuildingTool().call(reveal(sayA, "gt_overlap_a_" + tag));
                     return null;
                 });
-                WishCapture.forgetForTest(childA.getUUID());
 
                 // 2 — wish B arrives while A is still between finish_building and finish_wish.
                 server.submit(() -> {
@@ -203,7 +200,6 @@ public class OverlappingWishesGameTest {
                 // 4 — B is built and finishes on its own gate.
                 AgentContext.with(workerB, () -> {
                     new FinishBuildingTool().call(reveal(sayB, "gt_overlap_b_" + tag));
-                    WishCapture.forgetForTest(childB.getUUID());
                     ov.finishB.set(text(new FinishWishTool().call(finish(ov.b.get().shortId()))));
                     return null;
                 });

@@ -68,6 +68,8 @@ public final class BuilderFlow {
     /** parts added to a creature ({@code kit:horn}), as many as its body has room for. */
     private final Set<String> kits = new LinkedHashSet<>();
     private String temper = "friendly";
+    /** "Extra detailed" is on: a sculpted creature made detailed ({@link #DETAIL}). */
+    private boolean detail;
     /** the Magician-made creature this flow changes (null for every Builder make). */
     private MagicianCreature.Thing magician;
     /** slice 2: the Magician-made building this flow changes (null otherwise). */
@@ -259,6 +261,7 @@ public final class BuilderFlow {
             (Catalogue.prefix(pw).equals("ability") ? f.abilities : f.powers).add(pw);
         }
         f.temper = spec.temper().isEmpty() ? "friendly" : spec.temper();
+        f.detail = HIGH.equals(spec.opt(DETAIL));
         f.when = spec.opt("when");
         f.does = spec.opt("does");
         f.who = spec.opt("who");
@@ -471,6 +474,28 @@ public final class BuilderFlow {
 
     private boolean paced() {
         return (kind == BuilderSpec.Kind.CREATURE || kind == BuilderSpec.Kind.RIDE) && !realAnimal();
+    }
+
+    /**
+     * "Extra detailed": the slot and the spec's opt of a sculpted creature made detailed rather than fast. An on/off
+     * choice, so it is a tile on the creature's powers page (TuneDialog's rule: no toggles in a dialog, and its four
+     * inputs are taken), off by default.
+     */
+    public static final String DETAIL = "detail";
+    /** The opt's one value: made detailed (sculpt_creature's quality "high"). Fast, the default, is written as nothing. */
+    public static final String HIGH = "high";
+    /** The tile that turns it on and off. */
+    public static final String DETAIL_TILE = DETAIL + ":" + HIGH;
+    static final String DETAIL_LABEL = "Extra detailed";
+    static final String DETAIL_LINE = "Takes about a minute longer";
+
+    /**
+     * Is "Extra detailed" offered? On a sculpted creature only. A real game mob (a farm animal, one near him) looks as
+     * the game draws it, so there is no detailed shape of it to make; a ride is a vehicle's body, and a vehicle (a
+     * truck, a boat) is not a creature the detailed maker can make (DetailedSlots).
+     */
+    boolean detailed() {
+        return kind == BuilderSpec.Kind.CREATURE && !realAnimal() && !changingInWorld() && !vehicle();
     }
 
     /** a page where taps toggle picks and Next moves on (the editor presses Next to walk past it). */
@@ -1887,6 +1912,9 @@ public final class BuilderFlow {
                 out.add(new PickPage.Tile("temper:" + t, v[1], v[0], List.of("How it behaves"), temper.equals(t)));
             }
         });
+        if (detailed() && magician == null) {   //: last, so no older tile moves
+            out.add(new PickPage.Tile(DETAIL_TILE, "minecraft:spyglass", DETAIL_LABEL, DetailedSlots.tileLines(!kits.isEmpty()), detail));
+        }
         return out;
     }
 
@@ -2069,6 +2097,7 @@ public final class BuilderFlow {
                 abilities.clear();
                 kits.clear();
                 temper = "friendly";
+                detail = false;
                 step = switch (k) {
                     case RULE -> Step.WHEN;
                     case ITEM -> Step.SHAPE;
@@ -2569,6 +2598,11 @@ public final class BuilderFlow {
                 }
                 if (PickPage.NEXT_ID.equals(id)) {
                     step = magician != null || abilityTiles().isEmpty() ? Step.TUNE : Step.ABILITIES;
+                } else if (id.equals(DETAIL_TILE)) {
+                    if (!detailed() || magician != null) {
+                        return refused("That isn't on this world's Builder.");
+                    }
+                    detail = !detail;
                 } else if (id.startsWith("temper:")) {
                     String t = id.substring("temper:".length());
                     if (!allow.tempers().contains(t) || vehicle() && !t.equals("friendly")) {
@@ -2938,7 +2972,7 @@ public final class BuilderFlow {
         boolean byName = sized && (kind == BuilderSpec.Kind.CREATURE || kind == BuilderSpec.Kind.RIDE);
         in.add(sized && !byName && lo < hi ? new TuneDialog.Slider("size", "Size", lo, hi, 1,
                 Math.max(lo, Math.min(hi, prior == null ? start("size", 2, 1, 4) : prior.size()))) : null);
-        if (byName) {
+        if (byName && !(detailed() && detail)) {   //: a detailed creature stays its own size (DetailedSlots: size is OFF)
             List<TuneDialog.Option> levels = new ArrayList<>();
             BuilderMobSizes.ALL.forEach(l -> levels.add(new TuneDialog.Option(l.id(), l.name())));
             String was = prior == null
@@ -3028,6 +3062,9 @@ public final class BuilderFlow {
         if (realAnimal()) {
             coloured = false;   //: a real cow looks as the game draws it
         }
+        if (detailed() && detail) {
+            coloured = false;   //: a detailed creature keeps its maker's colours (DetailedSlots: scheme is OFF)
+        }
         if (coloured) {
             List<TuneDialog.Option> opts = new ArrayList<>();
             opts.add(new TuneDialog.Option("as_is", "As it is"));
@@ -3083,7 +3120,7 @@ public final class BuilderFlow {
             size = BuilderSizes.clamp(readyType(), size);   //: never a size that does not work, however it came
         }
         int count = Math.max(1, Math.min(num(values.get("count"), 1), BuilderCounts.most(allow, kind, from)));   //
-        String scheme = workingBuild() ? "as_is" : values.getOrDefault("scheme", "as_is");   //
+        String scheme = workingBuild() || (detailed() && detail) ? "as_is" : values.getOrDefault("scheme", "as_is");   //
         Map<String, String> opts = new LinkedHashMap<>();
         if (realAnimal()) {   //: unsaid is the game's own size
             BuilderMobSizes.Level named = BuilderMobSizes.of(values.getOrDefault("mobsize", BuilderMobSizes.NORMAL));
@@ -3100,8 +3137,8 @@ public final class BuilderFlow {
             }
         } else if (kind == BuilderSpec.Kind.CREATURE || kind == BuilderSpec.Kind.RIDE) {
             // a body's named size; its old 1–4 size follows it (its name and behaviour read that)
-            String m = values.get("mobsize");
-            if (m == null && prior != null && !prior.opt("mobsize").isEmpty()) {
+            String m = detailed() && detail ? null : values.get("mobsize");
+            if (m == null && prior != null && !prior.opt("mobsize").isEmpty() && !(detailed() && detail)) {
                 m = prior.opt("mobsize");
             }
             // An edit of a spec from before named sizes whose size was left as the dialog showed it keeps its old
@@ -3116,7 +3153,11 @@ public final class BuilderFlow {
                 }
             }
         }
-        if (kind == BuilderSpec.Kind.CREATURE || kind == BuilderSpec.Kind.RIDE) {
+        if (detailed() && detail) {
+            size = 2;   // its own size: an older make's size step does not come with it either (size is OFF)
+        }
+        if ((kind == BuilderSpec.Kind.CREATURE || kind == BuilderSpec.Kind.RIDE) && !(detailed() && detail)) {
+            // a detailed creature's added parts are left off, and its tile says so (DetailedSlots: parts are OFF)
             int i = 1;
             for (String k : kits) {
                 opts.put("kit" + i++, k);
@@ -3132,6 +3173,9 @@ public final class BuilderFlow {
             if (strength != 2) {
                 opts.put("strength", String.valueOf(strength));
             }
+        }
+        if (detailed() && detail) {
+            opts.put(DETAIL, HIGH);   // fast is written as nothing, so every older creature reads the same
         }
         if (eventMadeUp()) {
             opts.put("motion", "motion:" + BuilderEvents.byId(eventMotion).motion());

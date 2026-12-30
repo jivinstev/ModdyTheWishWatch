@@ -107,6 +107,10 @@ public final class BuilderCreatureAbilityGameTest {
             List<Zombie> zs = new ArrayList<>();
             int[][] around = {{3, 0}, {-3, 0}, {0, 3}, {0, -3}};
             for (int[] d : around) {
+                // never in the plot's wall: a cat that picked that one chased what it could not reach, and hit nothing
+                if (!com.moddingfromamod.testing.PlotFit.inside(helper, c.getX() + d[0] + 0.5, c.getZ() + d[1] + 0.5, 0.3)) {
+                    continue;
+                }
                 Zombie z = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
                 z.setNoAi(true);
                 z.setPersistenceRequired();

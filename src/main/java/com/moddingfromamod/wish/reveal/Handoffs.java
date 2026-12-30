@@ -165,11 +165,6 @@ final class Handoffs {
         }
 
         @Override
-        boolean hiddenFrom(List<ServerPlayer> eyes) {
-            return inner != null ? inner.hiddenFrom(eyes) : super.hiddenFrom(eyes);
-        }
-
-        @Override
         void end() {
             if (inner != null) {
                 inner.end();
@@ -358,11 +353,6 @@ final class Handoffs {
                 SummonWatch.show(m);
                 ArrivalCues.arrived(m, owner);  // its arrival is over (one never hidden too): what waited for it plays now
             }
-        }
-
-        @Override
-        boolean hiddenFrom(List<ServerPlayer> eyes) {
-            return boss != null ? boss.hiddenFrom(eyes) : super.hiddenFrom(eyes);
         }
 
         @Override
@@ -1494,11 +1484,6 @@ final class Handoffs {
             }
             SummonWatch.show(m);
             ArrivalCues.arrived(m, owner);
-        }
-
-        @Override
-        boolean hiddenFrom(List<ServerPlayer> eyes) {
-            return measured ? FxVeil.hiddenAt(eyes, level, cx, cz) : super.hiddenFrom(eyes);
         }
 
         @Override

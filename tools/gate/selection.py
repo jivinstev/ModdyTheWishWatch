@@ -102,6 +102,8 @@ def to_map_lines(lo: int, hi: int, drift: List[Tuple[int, int, int, int]]) -> Tu
 DISCOVERED = re.compile(r"@EventBusSubscriber\b|@Mod\b|@Mixin\b")
 # ...unless only a game client finds it: a GameTest server never loads a Dist.CLIENT subscriber
 CLIENT_ONLY = re.compile(r"@EventBusSubscriber\s*\([^)]*Dist\.CLIENT")
+# the reason that makes a class this change's own to keep steady (run.born_clean)
+OWN_FILE = "its own file changed"
 CONSTANT = re.compile(r"\bstatic\s+final\s+[\w<>\[\], ?]+\s+\w+\s*=")
 
 
@@ -181,7 +183,7 @@ class Selector:
         path = c.path
         simple = _simple(path)
         if simple in self.tier and c.status != "D":
-            self.add(simple, "its own file changed")
+            self.add(simple, OWN_FILE)
         for p in self.namers(simple, gametests_only=True):
             self.add(_simple(p), "names %s" % simple)
         if not self.decoded:
@@ -313,13 +315,14 @@ class Selector:
                 if cls not in placed:
                     self.add(cls, "the map has not placed it")
         total = sum(v["tests"] for v in self.tier.values())
+        own = sorted(c for c, why in self.reasons.items() if OWN_FILE in why)
         if self.tier_reasons:
             chosen = sorted(self.tier)
             return {"mode": "tier", "why": self.tier_reasons, "classes": {c: self.reasons.get(c, ["the whole tier"])
                                                                          for c in chosen},
-                    "tests": total, "tierTests": total}
+                    "own": own, "tests": total, "tierTests": total}
         tests = sum(self.tier[c]["tests"] for c in self.reasons)
-        return {"mode": "targeted", "why": [], "classes": {c: self.reasons[c] for c in sorted(self.reasons)},
+        return {"mode": "targeted", "why": [], "classes": {c: self.reasons[c] for c in sorted(self.reasons)}, "own": own,
                 "tests": tests, "tierTests": total}
 
 
@@ -409,6 +412,12 @@ def tested_sides(rev: str, root: str = g.ROOT) -> Optional[List[str]]:
     return parents if len(parents) == 2 else None
 
 
+def born_flaky_classes(prev_job: Optional[dict]) -> List[str]:
+    """The classes the last run found flaking in this change: still its own to fix, whatever the newest commit touched.
+    Without this a re-run with no change would pick them for nothing and go green."""
+    return sorted({b["test"].split(".")[0] for b in (prev_job or {}).get("bornFlaky") or []})
+
+
 def last_tested(prev_sel: Optional[dict], prev_job: Optional[dict], pr_head: str, root: str = g.ROOT):
     """The merge the pull request's last run TESTED, rebuilt here, and the classes it left red; or (None, why) when
     that run cannot stand for anything (none, it ran nothing, it never finished, or the branch was rewritten since).
@@ -438,7 +447,8 @@ def last_tested(prev_sel: Optional[dict], prev_job: Optional[dict], pr_head: str
                              "-m", "the merge the last run tested"], cwd=root, env=env, stdout=subprocess.PIPE,
                             check=True).stdout.decode().strip()
     red = sorted({t["name"].split(".")[0] for t in prev_job.get("tests", [])
-                  if t.get("required") and t.get("outcome") in ("failed", "skipped")})
+                  if t.get("required") and t.get("outcome") in ("failed", "skipped")}
+                 | set(born_flaky_classes(prev_job)))
     return (commit, red), None
 
 
@@ -463,6 +473,7 @@ def select_cmd(a) -> int:
             s.add(cls, "red in this pull request's last run")
         sel = s.select(changes_between(mb, tested, since=True))
         sel["since"] = {"tested": g.read_json(a.since)["tested"], "red": prev[1]}
+        sel["own"] = sorted(set(sel["own"]) | set(born_flaky_classes(g.read_json(a.since_job))))
     else:
         mb = g.git("merge-base", a.base, head)
         srcs = sources_at(head)

@@ -97,14 +97,14 @@ public final class RewishReader {
     static final Set<String> STRONGER = set("stronger", "strong", "powerful", "powerfuller");
     static final Set<String> WEAKER = set("weaker", "weak");
     static final Set<String> SLOTS = set("powers", "temper", "abilities", "parts", "scheme", "outside", "roof", "windows",
-            BuilderFights.SLOT);
+            BuilderFights.SLOT, BuilderFlow.DETAIL);
     static final Map<String, Set<String>> FITS = Map.ofEntries(Map.entry("powers", set("creature")),
             Map.entry("temper", set("creature")), Map.entry("abilities", set("creature")), Map.entry("parts", set("creature")),
             Map.entry("speed", set("creature")), Map.entry("size", set("creature", "building")),
             Map.entry("scheme", set("creature", "item", "building", "magic_block")), Map.entry("outside", set("building")),
             Map.entry("strength", set("item", "creature", "machine", "magic_block")), Map.entry("itemlook", set("item")),
             Map.entry("power", set("item", "magic_block")), Map.entry("roof", set("building")), Map.entry("windows", set("building")),
-            Map.entry("floors", set("building")), Map.entry(BuilderFights.SLOT, set("creature")), Map.entry("look", set("machine")), Map.entry("ingredient", set("machine")),
+            Map.entry("floors", set("building")), Map.entry(BuilderFights.SLOT, set("creature")), Map.entry(BuilderFlow.DETAIL, set("creature")), Map.entry("look", set("machine")), Map.entry("ingredient", set("machine")),
             Map.entry("snack_powers", set("machine")), Map.entry("fill", set("machine")),
             Map.entry("material", set("magic_block")), Map.entry("shape", set("item")));
     /**
@@ -117,7 +117,8 @@ public final class RewishReader {
     static final Set<String> ONE_CHOICE = set("itemlook", "power", "shape", "look", "ingredient", "fill", "material");
     static final String TURN_INTO = "itempower:" + BuilderTurnInto.POWER;
     /** a drawn building's roof and windows: one of each, so a word for one SETS it. */
-    static final Set<String> SET_SLOTS = set("roof", "windows", BuilderFights.SLOT);   // #445: whom it fights is one
+    static final Set<String> SET_SLOTS = set("roof", "windows", BuilderFights.SLOT,   // #445: whom it fights is one
+            BuilderFlow.DETAIL);   // a detailed creature is one choice: "make it more detailed" sets it
     /**
      * a drawn building's floors, said RELATIVE to what it has ("one more floor", "another storey"); a count ("3 floors")
      * depends on how many it has now, which the words do not say, so it is never read (the wish goes on as typed).

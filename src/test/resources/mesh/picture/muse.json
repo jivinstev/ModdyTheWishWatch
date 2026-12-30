@@ -1,0 +1,39 @@
+{
+ "both": [
+  {
+   "match": "You sort wishes",
+   "out": "muse_classify.jsonl"
+  },
+  {
+   "match": "You search the web",
+   "out": "muse_harvest.jsonl"
+  },
+  {
+   "match": "File:Reynard render.png",
+   "out": "muse_pick_wiki.jsonl"
+  },
+  {
+   "match": "reynard-cutout.png",
+   "out": "muse_pick_web_refused.jsonl"
+  }
+ ],
+ "first": [
+  {
+   "match": "You sort wishes",
+   "out": "muse_classify.jsonl"
+  },
+  {
+   "match": "You search the web",
+   "out": "muse_harvest.jsonl"
+  },
+  {
+   "match": "File:Reynard render.png",
+   "out": "muse_pick_wiki.jsonl",
+   "delay_ms": 6000
+  },
+  {
+   "match": "reynard-cutout.png",
+   "out": "muse_pick_web_good.jsonl"
+  }
+ ]
+}

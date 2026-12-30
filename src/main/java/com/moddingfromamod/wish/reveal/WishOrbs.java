@@ -11,7 +11,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.marshal.Marshal;
 import com.moddingfromamod.marshal.WishRun;
-import com.moddingfromamod.wish.WishCapture;
 import com.moddingfromamod.wish.WishPlan;
 import com.moddingfromamod.wish.WishProgress;
 import net.minecraft.core.registries.Registries;
@@ -362,9 +361,7 @@ public final class WishOrbs {
     /** One pass. Public so a GameTest can drive it with the runs it wants to be live. */
     public static void tick(MinecraftServer server, List<WishRun> live, long now) {
         Set<UUID> keep = new HashSet<>();
-        // a camera client is never sent the pillar (FxVeil), so only a child lending his OWN
-        // eyes takes it down — and only near him, never every pillar in the world.
-        List<net.minecraft.server.level.ServerPlayer> eyes = WishCapture.ownEyesShooting(server);
+        // a camera client is never sent the pillar (FxVeil), so it is never taken down for a photograph
         if (enabled) {
             Set<UUID> liveIds = new HashSet<>();
             for (WishRun run : live) {
@@ -404,7 +401,7 @@ public final class WishOrbs {
                     o.glideTo(x, y, z, now);
                 }
                 keep.add(run.wishId());
-                if (hold(o, eyes) || away(o)) {
+                if (staysDown(o) || away(o)) {
                     continue;
                 }
                 WishPlan plan = WishProgress.planFor(run.wishId());
@@ -417,7 +414,7 @@ public final class WishOrbs {
                 continue;
             }
             keep.add(pin.getKey());
-            if (!hold(o, eyes) && !away(o)) {
+            if (!staysDown(o) && !away(o)) {
                 animate(o, (int) pin.getValue()[0], pin.getValue()[1], now);
             }
         }
@@ -474,12 +471,8 @@ public final class WishOrbs {
         }
     }
 
-    /** Is this pillar staying down this tick? Takes it down when a child's own eyes are shooting near it. */
-    private static boolean hold(Orb o, List<net.minecraft.server.level.ServerPlayer> eyes) {
-        if (!eyes.isEmpty() && FxVeil.hiddenAt(eyes, o.level, o.x, o.z)) {
-            take(o);
-            return true;
-        }
+    /** Is this pillar staying down this tick? (Its wish is at its end and it was taken down.) */
+    private static boolean staysDown(Orb o) {
         return HELD.contains(o.wishId) && !o.shown();
     }
 

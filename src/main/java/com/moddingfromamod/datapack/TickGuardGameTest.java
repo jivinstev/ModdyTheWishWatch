@@ -24,9 +24,8 @@ import com.moddingfromamod.testing.gt.GameTestHolder;
  * {@code author_datapack} and {@code make_item} did not, and a switched-off pack came back on at
  * the next restart because the off-list lived in memory only.
  *
- * <p>One batch EACH: these reload the server's datapacks, and two reloads overlapping in one batch
- * tripped a NeoForge data-map NPE during the first Gate B run (both still passed). Batches run one
- * after another, so separate batches cannot overlap.
+ * <p>One batch EACH: these reload the server's datapacks and read what is on straight after, and a reload another test
+ * is inside makes that wait its turn.
  */
 @GameTestHolder(ModdingFromAModMod.MODID)
 public class TickGuardGameTest {
@@ -99,6 +98,57 @@ public class TickGuardGameTest {
             return;
         }
         helper.succeed();
+    }
+
+    /**
+     * Two makes at once: the second arrives while the server is inside the first one's reload (which runs the server's
+     * waiting tasks). Its reload must wait for the first to land. Started inside it, the two broke each other's tag
+     * update, and a pack was on with none of its functions loaded and reported as refused by the server.
+     */
+    @GameTest(template = "empty_test", timeoutTicks = 4000, batch = "tick_guard_two_at_once")
+    public static void aSecondPackSwitchedOnDuringAReloadWaitsForItAndBothRun(GameTestHelper helper) {
+        if (!CbScriptCompiler.available()) {
+            helper.fail(Component.literal("no CBScript compiler: this test would prove nothing"));
+            return;
+        }
+        MinecraftServer server = helper.getLevel().getServer();
+        String first = TestIds.id("gt_two_first_");
+        String second = TestIds.id("gt_two_second_");
+        com.moddingfromamod.testing.MockPlayerNetwork.afterTest(helper, () -> {
+            DatapackReloader.disableAndReload(server, first);
+            DatapackReloader.disableAndReload(server, second);
+        });
+        for (String id : List.of(first, second)) {
+            helper.assertTrue(DatapackForge.compile(id, "gt two at once", clock("tag @a remove gt_nothing")).ok(),
+                    Component.literal(id + " did not compile"));
+        }
+        String[] during = {"never ran"};
+        // Queued from another thread, so it runs as a worker's hop does: when the server next takes a task, which is
+        // inside the reload below.
+        java.util.concurrent.CompletableFuture.runAsync(() -> server.execute(() -> {
+            try {
+                boolean early = !ticks(server, first);
+                DatapackForge.activate(server, second);
+                during[0] = !early ? "ran after the first pack was on, so it proves nothing"
+                        : DatapackReloader.reloadDeferred() ? "" : "started a second reload inside the first";
+            } catch (java.io.IOException e) {
+                during[0] = "could not install: " + e;
+            }
+        })).join();
+        try {
+            DatapackForge.activate(server, first);
+        } catch (java.io.IOException e) {
+            helper.fail(Component.literal("could not install: " + e));
+        }
+        helper.assertTrue(during[0].isEmpty(), Component.literal("the second pack " + during[0]));
+        com.moddingfromamod.test.RealTime.succeedWhen(helper, () -> {
+            helper.assertTrue(DatapackReloader.settled(), Component.literal("a reload is still to land"));
+            for (String id : List.of(first, second)) {
+                helper.assertTrue(ticks(server, id), Component.literal(id + " is not running"));
+                helper.assertTrue(DatapackReloader.takeBackIfRefused(server, id) == null,
+                        Component.literal(id + " was called refused by the server"));
+            }
+        });
     }
 
     /** The real {@code author_datapack}: a refused tick function comes back as NOT live, and off. */

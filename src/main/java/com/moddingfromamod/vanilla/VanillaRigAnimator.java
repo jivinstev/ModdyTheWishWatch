@@ -109,6 +109,8 @@ public final class VanillaRigAnimator {
         int steepSeen;
         /** Where the carrier stood last tick, to tell a teleport from a walk. */
         double lastX = Double.NaN, lastZ = Double.NaN;
+        /** The rig's own walk clock ({@link RigLocomotion#limbClock}) and the carrier's limb distance it last read. */
+        float limbClock, limbSeen;
         com.moddingfromamod.mob.PetBehaviour pet = com.moddingfromamod.mob.PetBehaviour.NONE;
         /**
          * Which {@code SpeciesRegistry} revision this rig's GEOMETRY was built from.
@@ -274,6 +276,25 @@ public final class VanillaRigAnimator {
     }
 
     /**
+     * <b>What this creature's carrier is decided from</b>: the whole shape a detailed creature's maker gave, when it
+     * hangs only a few bones of it ({@code ModelRepository.drawnShape}, the {@code full_shape} of its
+     * {@code sculpt.json}); otherwise {@code parts} itself, the same list, so every other creature is spawned,
+     * adopted and reshaped exactly as before ({@link DisplayRig#spawn(ServerLevel, net.minecraft.world.phys.Vec3,
+     * float, List, List, double, String, CarrierPool.Move)} with one list). Every path that builds or reloads a
+     * rig of a species asks this, so a reload gets the carrier and hit plan the spawn got.
+     */
+    static List<CreatureSculpt.Part> shapeOf(com.moddingfromamod.species.Species sp,
+                                             List<CreatureSculpt.Part> sculpted,
+                                             List<CreatureSculpt.Part> parts) {
+        if (sp == null || !sp.hasCustomModel() || sculpted == null || sculpted.isEmpty()
+                || StandInSculpt.isStandIn(sculpted)) {
+            return parts;
+        }
+        List<CreatureSculpt.Part> shape = com.moddingfromamod.runtime.ModelRepository.drawnShape(sp.modelKey());
+        return shape == null ? parts : shape;
+    }
+
+    /**
      * <b>The print of the geometry a species would be rigged from RIGHT NOW</b> — the same parts,
      * scale and clips {@link #rebuildIfRewished} would spawn with, so a rig built from them and a
      * check made against them can only disagree when the species really changed.
@@ -304,7 +325,11 @@ public final class VanillaRigAnimator {
      * Start driving a rig.
      *
      * @param mirrored the sculpt in the SAME space the groups are in — {@link RigPose#compose}
-     *                 composes against it, so handing it the raw sculpt animates a mirror image
+     *                 composes against it, so handing it the raw sculpt animates a mirror image.
+     *                 For a rig that hangs a few bones of a larger shape, the BONES slid by the
+     *                 shape's middle: {@link DisplayRig#rigSpace(List, List)}. The anatomy and gait
+     *                 are read from these (they name the bones that move); the carrier was chosen
+     *                 from the shape when the rig was spawned
      */
     public static void drive(DisplayRig rig, List<CreatureSculpt.Part> mirrored,
                              Map<String, BedrockAnimation> clips) {
@@ -377,7 +402,7 @@ public final class VanillaRigAnimator {
         Map<String, BedrockAnimation> clips = StandInSculpt.isStandIn(sculpted)
                 ? Map.of()
                 : com.moddingfromamod.runtime.ModelRepository.animations(sp.modelKey());
-        List<CreatureSculpt.Part> rigSpace = RigFit.intoRigSpace(parts);
+        List<CreatureSculpt.Part> rigSpace = RigFit.intoRigSpace(parts, shapeOf(sp, sculpted, parts));
         return new SpeciesInputs(rigSpace, clips, planFor(rigSpace), com.moddingfromamod.wish.LiveFit.drawnScale(sp));
     }
 
@@ -479,11 +504,12 @@ public final class VanillaRigAnimator {
                 ? com.moddingfromamod.runtime.ModelRepository.drawnParts(sp.modelKey())
                 : List.of();
         List<CreatureSculpt.Part> parts = StandInSculpt.manifest(sp, sculpted);
+        List<CreatureSculpt.Part> shape = shapeOf(sp, sculpted, parts);
         var clips = StandInSculpt.isStandIn(sculpted)
                 ? java.util.Map.<String, com.moddingfromamod.runtime.BedrockAnimation>of()
                 : com.moddingfromamod.runtime.ModelRepository.animations(sp.modelKey());
-        DisplayRig rig = DisplayRig.adopt(level, carrier, parts, com.moddingfromamod.wish.LiveFit.drawnScale(sp),
-                CarrierPool.movementOf(sp, parts));
+        DisplayRig rig = DisplayRig.adopt(level, carrier, parts, shape, com.moddingfromamod.wish.LiveFit.drawnScale(sp),
+                CarrierPool.movementOf(sp, shape));
         if (rig == null && !rebuild) {
             return Adopt.WAIT;
         }
@@ -506,7 +532,7 @@ public final class VanillaRigAnimator {
                             + "rebuilt rather than left a statue");
             return Adopt.DONE;
         }
-        drive(rig, RigFit.intoRigSpace(parts), clips);
+        drive(rig, RigFit.intoRigSpace(parts, shape), clips);
         // Its state came back with the save; what its species asks it to DO is read live and
         // only needs looking after again.
         com.moddingfromamod.mob.PetBehaviours.track(carrier);
@@ -600,6 +626,7 @@ public final class VanillaRigAnimator {
         SpeciesBuild design = speciesBuild(sp, now);
         List<CreatureSculpt.Part> sculpted = new java.util.ArrayList<>(design.sculpted());
         List<CreatureSculpt.Part> parts = new java.util.ArrayList<>(design.parts());
+        List<CreatureSculpt.Part> shape = shapeOf(sp, sculpted, parts);
         // TWO things can make this creature different, and neither implies the other.
         //
         //   the SPECIES record  -- scale, health, name, powers. A value-typed record, so ==.
@@ -627,8 +654,8 @@ public final class VanillaRigAnimator {
         // blink, the same UUID, and nothing to carry across by hand.
         DisplayRig reshaped;
         try {
-            reshaped = DisplayRig.reshapeInPlace(level, live.rig, parts, com.moddingfromamod.wish.LiveFit.drawnScale(sp), sp.id(),
-                    CarrierPool.movementOf(sp, parts));
+            reshaped = DisplayRig.reshapeInPlace(level, live.rig, parts, shape,
+                    com.moddingfromamod.wish.LiveFit.drawnScale(sp), sp.id(), CarrierPool.movementOf(sp, shape));
         } catch (RuntimeException e) {
             // Halfway through, the old displays may already be gone: never leave an invisible,
             // solid carrier with nothing on it (an earlier issue's review). The respawn below reaps whatever
@@ -659,7 +686,7 @@ public final class VanillaRigAnimator {
                 Built built = new Built(sp, geometryNow, now);
                 LIVE.remove(base.getUUID());
                 RigTransformation.sameCarrier(level, live.rig, reshaped, rig -> {
-                    drive(rig, RigFit.intoRigSpace(parts), clips, built);
+                    drive(rig, RigFit.intoRigSpace(parts, shape), clips, built);
                     Live back = LIVE.get(base.getUUID());
                     if (back != null) {
                         back.pet = pet;
@@ -669,7 +696,7 @@ public final class VanillaRigAnimator {
                         + "from {}", sp.id(), now, reshaped.displays().size(), reshaped.leaving().size());
                 return true;
             }
-            drive(reshaped, RigFit.intoRigSpace(parts), clips);
+            drive(reshaped, RigFit.intoRigSpace(parts, shape), clips);
             Live now2 = LIVE.get(base.getUUID());
             if (now2 != null) {
                 now2.pet = pet;
@@ -692,6 +719,7 @@ public final class VanillaRigAnimator {
                                       com.moddingfromamod.species.Species sp,
                                       List<CreatureSculpt.Part> parts,
                                       List<CreatureSculpt.Part> sculpted, Built built) {
+        List<CreatureSculpt.Part> shape = shapeOf(sp, sculpted, parts);
         var at = base.position();
         float yaw = base.getYRot();
         UUID oldId = base.getUUID();
@@ -710,8 +738,8 @@ public final class VanillaRigAnimator {
         RigAbilities.forget(oldId);
         RigTransformation.newCarrier(level, live.rig, () -> {
             try {
-                DisplayRig rebuilt = DisplayRig.spawn(level, at, yaw, parts, com.moddingfromamod.wish.LiveFit.drawnScale(sp), sp.id(),
-                        CarrierPool.movementOf(sp, parts));
+                DisplayRig rebuilt = DisplayRig.spawn(level, at, yaw, parts, shape, com.moddingfromamod.wish.LiveFit.drawnScale(sp),
+                        sp.id(), CarrierPool.movementOf(sp, shape));
                 DisplayRig.applyVitals(rebuilt.living(), vitals, sp.id());
                 animal.putOn(level, rebuilt.base(), sp);
                 return rebuilt;
@@ -726,7 +754,7 @@ public final class VanillaRigAnimator {
             WishShimmer.rebuilt(oldId, rebuilt.living().getUUID());
             com.moddingfromamod.mob.EntityHandles.global().repoint(oldId, rebuilt.living().getUUID(),
                     com.moddingfromamod.mob.Creatures.kindId(rebuilt.living()));
-            drive(rebuilt, RigFit.intoRigSpace(parts), clips, built);
+            drive(rebuilt, RigFit.intoRigSpace(parts, shape), clips, built);
             LOG.info("rebuilt the rig for '{}' at revision {} -- a new carrier, transformed into",
                     sp.id(), built.revision());
         }, () -> LIVE.put(oldId, live));   // the old creature, driven again (its revision stays claimed)
@@ -744,6 +772,7 @@ public final class VanillaRigAnimator {
                                 com.moddingfromamod.species.Species sp,
                                 List<CreatureSculpt.Part> parts,
                                 List<CreatureSculpt.Part> sculpted, String why) {
+        List<CreatureSculpt.Part> shape = shapeOf(sp, sculpted, parts);
         var at = base.position();
         float yaw = base.getYRot();
         RigVitals vitals = RigVitals.carrying(sp.health(), sp.damage(), sp.armor(),
@@ -766,8 +795,8 @@ public final class VanillaRigAnimator {
             var clips = StandInSculpt.isStandIn(sculpted)
                     ? java.util.Map.<String, com.moddingfromamod.runtime.BedrockAnimation>of()
                     : com.moddingfromamod.runtime.ModelRepository.animations(sp.modelKey());
-            DisplayRig rebuilt = DisplayRig.spawn(level, at, yaw, parts, com.moddingfromamod.wish.LiveFit.drawnScale(sp), sp.id(),
-                    CarrierPool.movementOf(sp, parts));
+            DisplayRig rebuilt = DisplayRig.spawn(level, at, yaw, parts, shape, com.moddingfromamod.wish.LiveFit.drawnScale(sp),
+                    sp.id(), CarrierPool.movementOf(sp, shape));
             // The same creature in a new body, not a new creature: it keeps its birth (WishShimmer).
             WishShimmer.rebuilt(base.getUUID(), rebuilt.living().getUUID());
             // ⚠ THE CARRIER ABOVE WAS DISCARDED, so every handle naming this creature is now
@@ -780,7 +809,7 @@ public final class VanillaRigAnimator {
                     com.moddingfromamod.mob.Creatures.kindId(rebuilt.living()));
             DisplayRig.applyVitals(rebuilt.living(), vitals, sp.id());
             animal.putOn(level, rebuilt.base(), sp);
-            drive(rebuilt, RigFit.intoRigSpace(parts), clips);
+            drive(rebuilt, RigFit.intoRigSpace(parts, shape), clips);
             LOG.info("rebuilt the rig for '{}' {}", sp.id(), why);
         } catch (Exception e) {
             LOG.error("could not rebuild the rig for '{}' ({}) -- the old one is gone and nothing "
@@ -1079,8 +1108,11 @@ public final class VanillaRigAnimator {
                     live.builtFrom == null ? "?" : live.builtFrom.id(), base.getUUID(), now,
                     !talking ? "its motion clip" : clip != null ? clip.name() : "IDLE (no talk clip)");
         }
+        float limb = base.walkAnimation.position();
+        live.limbClock = RigLocomotion.limbClock(live.limbClock, live.limbSeen, limb);
+        live.limbSeen = limb;
         RigAnimator.Motion motion = new RigAnimator.Motion(attacking, attackProgress,
-                hopper ? 0f : base.walkAnimation.speed(), base.walkAnimation.position(),
+                hopper ? 0f : base.walkAnimation.speed(), live.limbClock,
                 base.tickCount / 20.0f, talking, talking ? (now - live.talkSince) / 20.0f : 0f);
         int interval = talkFlipped ? 1 : INTERVAL;
         if (live.builtFrom != null && live.builtFrom.archetype() != null && live.builtFrom.archetype().rigid()) {

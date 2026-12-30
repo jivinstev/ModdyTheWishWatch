@@ -82,26 +82,6 @@ public class ModdingFromAModMod {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.moddingfromamod.wishbuilder.ItemBaseRegistry::onServerAboutToStart);
 
 
-        // ⚠ THE CAMERA IS DECLARED A NON-CHILD HERE, at construction, and the timing is the point.
-        // An offline-mode UUID is derivable from the username alone, so the agent's camera client
-        // can be marked "not a child" while it is still a string in a launch script —
-        // BEFORE it joins. Anything that learned the role from a handshake would leave it a child
-        // for its first few ticks, which is exactly the window a tool asks in.
-        // Empty means no camera, which is the singleplayer case and needs no branch anywhere else.
-        String cameraName = com.moddingfromamod.runtime.RuntimeConfig.cameraName();
-        if (!cameraName.isEmpty()) {
-            // EVERY body the pool could run, not only the ones it runs today — the
-            // camera.concurrent knob can raise the pool without a restart, and a body registered
-            // late is a child for its first ticks. One stem, one keypair (D14): N names, not N keys.
-            for (String name : com.moddingfromamod.wish.CameraPool.names(cameraName,
-                    com.moddingfromamod.wish.CameraPool.MAX)) {
-                com.moddingfromamod.marshal.PlayerKind.registerServiceClient(
-                        com.moddingfromamod.marshal.PlayerKind.offlineId(name));
-            }
-            LOGGER.info("camera client '{}' (and its pool, up to {} bodies) is registered as the "
-                    + "mod's own, not a child", cameraName, com.moddingfromamod.wish.CameraPool.MAX);
-        }
-
         // ── Gameplay handlers (game bus) ──────────────────────────────────────
         // one line at boot saying what shape of server this is and who can join it.
         // A REPORT, deliberately not a switch -- see Deployment's javadoc and docs/DEPLOYMENTS.md.
@@ -138,7 +118,6 @@ public class ModdingFromAModMod {
         NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.LiveFitWatch.class);   // #174: every wished body held to a world's limits
         NeoForge.EVENT_BUS.register(com.moddingfromamod.wishbuilder.BuilderPageWarm.class);   // page facts ready before the Builder opens
         NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.WishProgress.class);
-        NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.WishCapture.class);
         NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.WatchSnapshot.class);
         // A client that joins after a sculpt has to be told where the pack is too.
         NeoForge.EVENT_BUS.register(com.moddingfromamod.vanilla.RigReveal.class);
@@ -150,17 +129,10 @@ public class ModdingFromAModMod {
         NeoForge.EVENT_BUS.register(com.moddingfromamod.vanilla.ItemPackService.class);
         // a wish pack switched off stays off across a restart (seeded from level.dat).
         NeoForge.EVENT_BUS.register(com.moddingfromamod.datapack.DatapackReloader.class);
-        // The camera client's process lifecycle: start one when a child arrives, stop it
-        // when the last child leaves AND the last wish drains. Inert on a singleplayer world and
-        // when no camera name is configured -- see CameraSupervisor for both gates.
-        NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.CameraSupervisor.class);
         // #515b: while the stock child is being withheld from, he is not shown the half-built rig
         // either -- otherwise he watches forty paper cards pile up. Needs the tick to answer a
         // re-pairing when he walks back into range; see RigVeilService.
         NeoForge.EVENT_BUS.register(com.moddingfromamod.vanilla.RigVeilService.class);
-        // The camera is not a person in the child's world: settled who may be acted on and
-        // photographed, and never asked who may be SEEN. See CameraPresence.
-        NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.CameraPresence.class);
         NeoForge.EVENT_BUS.register(com.moddingfromamod.builder.BuildCommand.class);
         NeoForge.EVENT_BUS.register(com.moddingfromamod.mob.WishSummonCommand.class);
         NeoForge.EVENT_BUS.register(com.moddingfromamod.datapack.WishDatapackCommand.class);
@@ -181,16 +153,6 @@ public class ModdingFromAModMod {
         // Same gating and the same reason as the probe above: a class that is not on the bus
         // cannot cost a tick or fire by accident in a child's game. Unlike them it halts nothing,
         // but it does hand out an item, which is not something to leave one unset property away.
-        // Can the two of them see each other? A probe, not a feature: it teleports both players
-        // and sculpts a creature, so it is registered only when a signal directory names it.
-        if (com.moddingfromamod.wish.SightProbe.active()) {
-            NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.SightProbe.class);
-        }
-        // The real-client arm: two bound wishes orbit two creatures at once through two real
-        // cameras. Same rule — it spawns creatures and moves cameras, so only when named.
-        if (com.moddingfromamod.wish.PoolProbe.active()) {
-            NeoForge.EVENT_BUS.register(com.moddingfromamod.wish.PoolProbe.class);
-        }
         // an earlier issue's Gate C: stage a stock client's hotbar and his wish panel so the icons can be
         // PHOTOGRAPHED. It rewrites a player's inventory and opens a screen on him, so it is one
         // unset property away from nothing rather than from a child's game.

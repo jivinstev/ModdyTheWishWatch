@@ -19,7 +19,11 @@ package com.moddingfromamod.vanilla;
  *       Wading on the bottom is walking.</li>
  *   <li><b>JUMP</b> from a take-off — on the ground last tick, off it now, rising — and its clock
  *       is the jump itself: progress is {@code 0.5 − vy / 2vy₀}, 0 leaving the ground, ½ at the top,
- *       1 coming down, whatever the jump's height. Landing is a short crouch, eased out.</li>
+ *       1 coming down, whatever the jump's height. Landing is a short crouch, eased out. A walking
+ *       creature going up a block is not this: the game jumps it over every step its carrier cannot
+ *       climb, and it keeps stepping. (A fast one met a step every second or two on rough ground, and
+ *       the tuck and the crouch held both its legs still, together, for most of its run.) Nor does one
+ *       that lands running crouch: its legs are its stride's at once.</li>
  *   <li><b>HOP</b> (the {@code hops} power): a hopper does not walk. When it wants to move it
  *       gathers (a crouch), launches, lands, and goes again — the frog's anticipation, which a
  *       jump the creature did not plan cannot have.</li>
@@ -76,6 +80,10 @@ public final class RigGait {
     static final int STARTLED = 100;
     /** Smallest upward speed that counts as a take-off rather than a step. */
     static final double TAKEOFF_VY = 0.15;
+    /** Travelling at least this much ({@code moving}, 0..1) at a take-off, a walker is going up a step. */
+    static final float STEP_MOVING = 0.25f;
+    /** Landing at least this fast (blocks a tick), it runs on instead of crouching. */
+    static final double RUN_ON = 0.1;
 
     private float fly;
     private float swim;
@@ -91,6 +99,8 @@ public final class RigGait {
     private boolean wasOnGround = true;
     private boolean jumping;
     private double takeoffVy;
+    /** How fast it was travelling the last tick it was on the ground. */
+    private double groundSpeed;
     private int airborne;
     private int still;
     private int sitting;
@@ -108,7 +118,7 @@ public final class RigGait {
         // ---- airborne / jump bookkeeping
         airborne = ground ? 0 : airborne + 1;
         boolean tookOff = wasOnGround && !ground && s.vy() > TAKEOFF_VY && !s.inWater()
-                && !s.flies();
+                && !s.flies() && !stepUp(s, h);
         if (tookOff) {
             jumping = true;
             takeoffVy = s.vy();
@@ -121,7 +131,7 @@ public final class RigGait {
         if (jumping && (ground || s.inWater())) {
             jumping = false;
             progress = 1f;
-            landing = ground ? LAND_TICKS : 0;
+            landing = ground && (s.hops() || h < RUN_ON) ? LAND_TICKS : 0;
         }
 
         // ---- still / startled
@@ -191,7 +201,18 @@ public final class RigGait {
         pitch += (pitchT - pitch) * 0.25f;
         moving += ((float) Math.min(1.0, h / 0.1) - moving) * 0.25f;
         wasOnGround = ground;
+        if (ground) {
+            groundSpeed = h;
+        }
         return act;
+    }
+
+    /**
+     * A walker's jump up a block: it was travelling, still wants to, and left the ground no faster than it was
+     * going. A pounce throws itself forward faster than it walked, and a hopper's every jump is its walk: neither is.
+     */
+    private boolean stepUp(Sense s, double h) {
+        return !s.hops() && s.wantsToMove() && moving >= STEP_MOVING && h <= groundSpeed * 1.25 + 0.05;
     }
 
     private float sitTarget(Sense s) {
