@@ -1103,6 +1103,7 @@
     "dirs": [
      "jivinstev/ModdyTheWishWatch#1.21.10"
     ],
+    "dispatched": "2026-12-30T19:00:36Z",
     "extra": {
      "decisions": [
       {
@@ -1373,12 +1374,15 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:decisions",
     "kind": "agent",
     "lock": false,
     "phase": "upstream",
+    "pstart": "660951",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-30T19:00:37Z",
+    "status": "running",
     "step": "decisions",
     "version": "1.21.10"
    },
@@ -3375,6 +3379,7 @@
     "dirs": [
      "jivinstev/Moddy-Worlds"
     ],
+    "dispatched": "2026-12-30T19:00:37Z",
     "extra": {
      "after_repin": [
       [
@@ -3389,12 +3394,15 @@
     },
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:repin-head",
     "kind": "agent",
     "lock": false,
     "phase": "overhead",
+    "pstart": "660951",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-30T19:00:37Z",
+    "status": "running",
     "step": "repin-head",
     "version": "1.21.8"
    },
@@ -5261,5 +5269,5 @@
   "round_start": "2026-12-30T16:22:47Z",
   "schema": 1
  },
- "updated_at": "2026-12-30T19:00:34Z"
+ "updated_at": "2026-12-30T19:00:57Z"
 }
