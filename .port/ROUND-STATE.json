@@ -3670,19 +3670,18 @@
     },
     "finished": "2026-12-30T19:47:22Z",
     "fixes": 1,
-    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
-    "note": "fork-branches.py exit 1: fork-branches: cascade: 1.21.10: .github/workflows/port-ci-isle.yml: 1.21.10's own kept (regenerate it on neoforge-1.21.10 with tools/fork-branches.py ci if neoforge-1.21.8 changed it on purpose) | fork-branches: cascade STOPPED at 1.21.10: neoforge-1.21.8 does not merge into neoforge-1.21.10 by itself -- arena/core.lock, isle/core.lock. Merge it by hand (git checkout neoforge-1.21.10 && git merge neoforge-1.21.8), resolve, commit, put the merged data in 1.21.10's forms (python3 tools/port-sync.py --repo <its checkout> --data-forms), then: python3 tools/fork-branches.py cascade --repo $FORK_DIR{jivinstev/Moddy-Worlds} 1.21.10..1.21.10 (or plan the whole chain first: cascade --plan, then --apply) |  | | version | result | detail | | |---|---|---| | | 1.21.10 | STOPPED: conflict | arena/core.lock, isle/core.lock |",
+    "note": "fixed by Moddy-Worlds@1.21.10_mergeup+fix; runs again",
     "phase": "upstream",
     "result": {
      "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.10_mergeup.log",
      "pre_merge": ""
     },
     "started": "2026-12-30T19:47:25Z",
-    "status": "running",
+    "status": "pending",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -5373,5 +5372,5 @@
   "round_start": "2026-12-30T16:22:47Z",
   "schema": 1
  },
- "updated_at": "2026-12-30T19:52:05Z"
+ "updated_at": "2026-12-30T19:57:28Z"
 }
