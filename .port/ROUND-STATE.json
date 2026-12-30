@@ -814,12 +814,16 @@
     },
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:bump",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 21741,
+    "pstart": "13281",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-30T16:23:30Z",
+    "status": "running",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -3221,14 +3225,25 @@
      "upstream_branch": "main",
      "upstream_commit": "2814572a07fec5cdcd9296433ae29463d0953b2e"
     },
+    "finished": "2026-12-30T16:31:45Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.8:bump",
     "kind": "tool",
     "lock": false,
+    "note": "#158 merged (eb228a7eaafb): main moves arena/gradle.properties 0.1.13 -> 0.1.14; isle/gradle.properties 0.1.12 -> 0.1.13",
     "phase": "overhead",
-    "result": {},
-    "status": "pending",
+    "result": {
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.8_bump.log",
+     "merge_sha": "eb228a7eaafb10d814e17e2087c813bf081eec2b",
+     "pr": 158,
+     "versions": {
+      "arena/gradle.properties": "0.1.14",
+      "isle/gradle.properties": "0.1.13"
+     }
+    },
+    "started": "2026-12-30T16:23:30Z",
+    "status": "ok",
     "step": "bump",
     "version": "1.21.8"
    },
@@ -5151,5 +5166,5 @@
   "round_start": "2026-12-30T16:22:47Z",
   "schema": 1
  },
- "updated_at": "2026-12-30T16:23:28Z"
+ "updated_at": "2026-12-30T16:31:45Z"
 }
