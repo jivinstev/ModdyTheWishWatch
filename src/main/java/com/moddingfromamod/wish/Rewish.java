@@ -8,7 +8,6 @@ import com.moddingfromamod.wishbuilder.BuilderMake;
 import com.moddingfromamod.wishbuilder.BuilderMenus;
 import com.moddingfromamod.wishbuilder.BuilderSettings;
 import com.moddingfromamod.wishbuilder.BuilderSpecStore;
-import com.moddingfromamod.wishbuilder.BuilderTree;
 import com.moddingfromamod.wishbuilder.LibraryPresets;
 import com.moddingfromamod.wishbuilder.MagicianCreature;
 import com.moddingfromamod.wishbuilder.RewishReader;
@@ -64,7 +63,7 @@ public final class Rewish {
     }
 
     static RewishReader reader(BuilderAllowlist allow) {
-        return READERS.computeIfAbsent(allow, a -> new RewishReader(BuilderTree.of(a, LibraryPresets.SHIPPED)));
+        return READERS.computeIfAbsent(allow, a -> new RewishReader(ApprenticeService.tree(a)));
     }
 
     /** One of his things, as the watch knows it. */
@@ -121,8 +120,13 @@ public final class Rewish {
      * not read them (the reader is off, or the Builder is off for him). What the next-wish ideas check before offering.
      */
     static RewishReader.Answer readOnly(ServerPlayer p, String text) {
+        return readOnly(p, text, new Shelf(p));
+    }
+
+    /** {@link #readOnly(ServerPlayer, String)} against {@code shelf}: many lines read, his things looked up once. */
+    static RewishReader.Answer readOnly(ServerPlayer p, String text, Shelf shelf) {
         return com.moddingfromamod.marshal.LocalOnly.during(() -> {
-            Reading r = reading(p, text, WishSource.TYPED, WishRoute.Hint.AUTO);
+            Reading r = reading(p, text, WishSource.TYPED, WishRoute.Hint.AUTO, shelf);
             return r == null || !on() ? null : r.answer();
         });
     }
@@ -131,7 +135,44 @@ public final class Rewish {
     private record Reading(boolean crafter, BuilderSettings settings, List<Mine> mine, RewishReader.Answer answer) {
     }
 
+    /**
+     * What a reading needs of his, looked up at the first line that needs it and kept for the rest: his things (read
+     * from his shelf's files), the reader's word for each, and the starters' names. Made for one search on the server
+     * thread and dropped with it, never kept.
+     */
+    static final class Shelf {
+        private final ServerPlayer p;
+        private List<Mine> mine;
+        private List<RewishReader.Thing> things;
+        private String last;
+        private List<String> starters;
+
+        Shelf(ServerPlayer p) {
+            this.p = p;
+        }
+
+        private void look() {
+            if (mine != null) {
+                return;
+            }
+            mine = his(p);
+            things = new ArrayList<>();
+            for (Mine m : mine) {
+                things.add(new RewishReader.Thing(m.id(), readerKind(p, m), m.name()));
+            }
+            last = mine.stream().max(Comparator.comparingLong(Mine::at)).map(Mine::id).orElse(null);
+            starters = new ArrayList<>();
+            for (var pr : com.moddingfromamod.library.WishLibrary.asPresets()) {
+                starters.add(pr.templateId());
+            }
+        }
+    }
+
     private static Reading reading(ServerPlayer p, String text, WishSource source, WishRoute.Hint hint) {
+        return reading(p, text, source, hint, new Shelf(p));
+    }
+
+    private static Reading reading(ServerPlayer p, String text, WishSource source, WishRoute.Hint hint, Shelf shelf) {
         if (p == null || source != WishSource.TYPED || hint == WishRoute.Hint.MAGICIAN || WishIntent.isQuestion(text)) {
             return null;   // a press, a preset, a question, or "the Magician, please": never read here
         }
@@ -143,17 +184,9 @@ public final class Rewish {
         if (!settings.enabled()) {
             return null;
         }
-        List<Mine> mine = his(p);
-        List<RewishReader.Thing> things = new ArrayList<>();
-        for (Mine m : mine) {
-            things.add(new RewishReader.Thing(m.id(), readerKind(p, m), m.name()));
-        }
-        String last = mine.stream().max(Comparator.comparingLong(Mine::at)).map(Mine::id).orElse(null);
-        List<String> starters = new ArrayList<>();
-        for (var pr : com.moddingfromamod.library.WishLibrary.asPresets()) {
-            starters.add(pr.templateId());
-        }
-        return new Reading(crafter, settings, mine, reader(settings.allow()).read(text, things, starters, last));
+        shelf.look();
+        return new Reading(crafter, settings, shelf.mine,
+                reader(settings.allow()).read(text, shelf.things, shelf.starters, shelf.last));
     }
 
     /**

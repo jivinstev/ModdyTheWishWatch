@@ -154,40 +154,6 @@ public class ConcurrentWishGameTest {
     }
 
     /**
-     * The camera is a lease, because he has one body. A second wish must be refused rather than
-     * allowed to teleport him mid-shot and then release him while the first is still shooting.
-     */
-    @GameTest(template = "empty_test")
-    public static void onlyOneWishMayBorrowHisEyesAtATime(GameTestHelper helper) {
-        UUID me = child("camera");
-        WishRun first = run(me, "gt-cam-1", "photograph the dragon");
-        WishRun second = run(me, "gt-cam-2", "photograph the castle");
-        helper.assertTrue(WishCapture.cameraHeldBy(me) == null, Component.literal("nobody has it yet"));
-
-        // Driven through the ownership seam rather than a mock player: makeMockServerPlayerInLevel
-        // puts a player in the player list, which fires our sync payloads at an embedded channel —
-        // a known way to fail a GameTest for reasons unrelated to what it is testing.
-        AgentContext.bind("gt-cam-1");
-        boolean firstGotIt = WishCapture.claimCameraFor(me, first.wishId());
-        AgentContext.bind("gt-cam-2");
-        boolean secondGotIt = WishCapture.claimCameraFor(me, second.wishId());
-        AgentContext.unbind();
-
-        helper.assertTrue(firstGotIt, Component.literal("the first wish must get the camera"));
-        helper.assertFalse(secondGotIt,
-                Component.literal("the second must be told to shoot later, not allowed to steal it"));
-        helper.assertTrue(first.wishId().equals(WishCapture.cameraHeldBy(me)),
-                Component.literal("and the first wish still holds it"));
-
-        // Not clear(): that releases every player's camera, including a neighbouring
-        // test's, whose whole assertion is that a second claim gets REFUSED.
-        WishCapture.forgetForTest(me);
-        Marshal.global().finish(first.wishId());
-        Marshal.global().finish(second.wishId());
-        helper.succeed();
-    }
-
-    /**
      * The handover record reaches <b>disk</b>, and comes back off it.
      *
      * <p>This is the assertion the whole record depends on. Its value is not latency — introspection

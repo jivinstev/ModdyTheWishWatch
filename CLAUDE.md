@@ -37,6 +37,10 @@ Moddy is made for children. Everything a player reads or types goes through the 
     `tools/` the tools the agent calls; `safety/` the child-safety layers; `config/` the settings; `ui/` the menu kit;
     `plugin/` how plug-ins are found; `world/` world modules; `datapack/` the bundled CBScript compiler's wrapper;
     `provenance/` what each wish records about how it was made.
+  - `species/mesh/` **detailed (mesh) creatures**: a 3D model made on the player's own Muse Code subscription
+    and drawn on stock clients by their own shaders with ours added. Read
+    [`docs/MESH_CREATURES.md`](docs/MESH_CREATURES.md) before touching it, `meshpack/` or
+    `mixin/UnsentDisplayMixin`.
   - `example/ExampleLogic.java`: **the pure-helper pattern** (below).
   - `test/`, `testing/`: the GameTests and their harness. They never ship in the jar (the build checks the finished
     jar for them).
@@ -48,7 +52,9 @@ Moddy is made for children. Everything a player reads or types goes through the 
 - `tools/`: `store-release.sh` (builds the release jar), `precompile-ready-mades.sh` (rebuilds the precompiled
   Builder and Apprentice powers), `fetch-apprentice-model.sh` (the Apprentice's pinned sentence
   model), `secret-scan.py` (refuses a committed credential), `leak-scan.py`, `licence-scan.py` (refuses third-party
-  code off the licence allow-list; its rules in `licence-rules.json`), and their tests.
+  code off the licence allow-list; its rules in `licence-rules.json`), and their tests; `j4perf/` (what a detailed
+  creature's J4 drawing costs a frame, with no client: [`docs/MESH_CREATURES.md`](docs/MESH_CREATURES.md), "Measuring
+  J4's cost").
 - `art/`: source art for icons.
 
 ## Build and test
@@ -207,7 +213,8 @@ or internal-seam row in `docs/EXTENDING.md` in the same change, and so does a ne
   already standing in the world.
 - **A Builder or Apprentice make is local only: no model and no web call.** Every make, the Apprentice's reading of
   typed words and the re-wish reader run inside `marshal/LocalOnly`, which refuses and records any such call (only
-  the hand-off to the Magician steps outside); `BuilderMakeGameTest` and `ApprenticeGameTest` require none. Code that opens an HTTP connection, starts a process or calls a model asks `LocalOnly.refuse(…)` first or
+  the hand-off to the Magician steps outside, and the `DetailedCreatures` maker when the player picked a
+  detailed creature: it runs on its own thread); `BuilderMakeGameTest` and `ApprenticeGameTest` require none. Code that opens an HTTP connection, starts a process or calls a model asks `LocalOnly.refuse(…)` first or
   says in `LocalOnlyCoverageTest` why it can never run inside a make (Gate A fails it otherwise).
 - **Mechanisms are general.** Never special-case a particular wish, character or noun in engine code to make one
   example pass; fix the mechanism or the lesson so every similar wish gets it.
@@ -296,7 +303,9 @@ change.
 - **Writing a test? Read part 1 of [`docs/TESTING.md`](docs/TESTING.md) first** (one screen). Fixing a flaky one?
   Its part 2 is the one-pass playbook. Most flakes here were a test looking at more than it made: other tests'
   leftovers, a global count, a wish another test left running. A flake fix comes with a test that is red without it;
-  a longer timeout or an own batch is a last resort that the pull request has to justify.
+  a longer timeout or an own batch is a last resort that the pull request has to justify. A GameTest class you add or edit
+  runs three times in your pull request and must pass all three. A new shared store that tests write to gets its line in
+  `testing/CleanSlate`, which puts the shared world back between batches.
 - **Wait on the log, not the process.** `runGameTestServer` exits 0 even when it never ran the tests. Wait for the
   line `[0-9]+ required tests (passed|failed)` and do not anchor on `All` (only the passing line has it). A
   `pgrep -f pattern` wait loop matches its own shell and never ends.

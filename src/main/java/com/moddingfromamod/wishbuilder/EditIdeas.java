@@ -37,17 +37,6 @@ public final class EditIdeas {
         return null;
     }
 
-    /** #202: every idea the editor accepts on this make, in a fixed order (the caller chooses among them). */
-    public static List<Idea> accepted(BuilderAllowlist allow, LibraryPresets presets, String id, BuilderSpec spec) {
-        List<Idea> out = new ArrayList<>();
-        for (Idea idea : candidates(spec, presets)) {
-            if (BuilderEdit.apply(allow, presets, id, spec, idea.ops()).ok()) {
-                out.add(idea);
-            }
-        }
-        return out;
-    }
-
     /** #202: how he says this make in a sentence ("my whale", "Sparky"). */
     public static String said(BuilderSpec spec) {
         return name(spec, LibraryPresets.SHIPPED);
@@ -58,7 +47,8 @@ public final class EditIdeas {
         return candidates(spec, LibraryPresets.SHIPPED);
     }
 
-    static List<Idea> candidates(BuilderSpec spec, LibraryPresets presets) {
+    /** {@link #candidates(BuilderSpec)} with these presets' names; the caller asks the editor about the one it picks. */
+    public static List<Idea> candidates(BuilderSpec spec, LibraryPresets presets) {
         String it = name(spec, presets);
         List<Idea> out = new ArrayList<>();
         boolean creature = spec.kind() == BuilderSpec.Kind.CREATURE || spec.kind() == BuilderSpec.Kind.RIDE;

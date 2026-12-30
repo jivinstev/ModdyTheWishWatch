@@ -295,19 +295,6 @@ public final class ModifyMobTool implements McpTool {
         final List<LivingEntity> touched = java.util.Collections.synchronizedList(new ArrayList<>());
         final java.util.UUID[] asker = {null};
         try {
-            // SETTLE FIRST, OFF THE SERVER THREAD -- the same reason look_around does. `origin`
-            // below is the child's live body, and a capture session outlives the photograph call
-            // that opened it, so without this "the nearest mob" can be measured from a photography
-            // seat: a wrong creature edited on the strength of a distance sort taken somewhere the
-            // child is not standing. Costs nothing when no session is open, which is nearly always.
-            java.util.UUID settleWho = AgentBridge.onServer(() -> {
-                ServerPlayer p = com.moddingfromamod.agent.ActingChild.person(
-                        AgentBridge.serverOrNull());
-                return p == null ? null : p.getUUID();
-            });
-            if (settleWho != null) {
-                com.moddingfromamod.wish.WishCapture.awaitSettled(settleWho);
-            }
             ToolResult out = AgentBridge.onServer(() -> com.moddingfromamod.agent.CreatureEdits.collecting(edits, () -> {
                 var server = AgentBridge.serverOrNull();
                 // The child whose wish this is — NOT whoever joined first. The old form was

@@ -39,6 +39,16 @@ public final class BatchLog {
                 : TAG + " #" + index + " member " + test + " origin " + origin;
     }
 
+    /** Is no test running? The next one to start begins a new batch. */
+    public synchronized boolean idle() {
+        return running == 0;
+    }
+
+    /** The batch that ran last (or is running): its index and name. */
+    public synchronized String current() {
+        return "#" + index + " " + batchName;
+    }
+
     /** A test ended (passed or failed). */
     public synchronized void ended() {
         if (running > 0) {

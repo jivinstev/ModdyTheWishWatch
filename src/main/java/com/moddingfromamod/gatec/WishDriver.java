@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
  * default for the life of the vanilla watch. Those tests did not fail; they could not
  * start. then deleted that screen, so the sequence is uncompilable rather than unreachable.
  *
- * <p>So this class exists for the same reason {@code Viewpoint} does: <b>re-introducing a second
+ * <p>So this class exists for one reason: <b>re-introducing a second
  * copy of this sequence is the regression it is here to prevent.</b> A copy would not inherit the
  * four measured fixes already in it — the watch's use cooldown, latching while the cells are still
  * arriving, putting the watch back in hand every attempt, and the fact that a panel's labels exist

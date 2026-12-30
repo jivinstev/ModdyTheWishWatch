@@ -37,7 +37,8 @@ public final class FightsAfterArrivalGameTest {
         Mob wolf = FightsGameTest.fighter(helper, EntityType.WOLF, tag, m -> { });
         LivingEntity pig = FightsGameTest.foe(helper, foeTag);
         SummonWatch.hide(wolf, helper.getLevel());   // what a wish's summon does while its arrival plays
-        List<String> clock = FightsGameTest.clockLines(tag, ",tag=" + foeTag, 8);
+        List<String> clock = FightsGameTest.clockLines(tag, ",tag=" + foeTag,
+                FightsGameTest.acrossThePlot(helper, FightsGameTest.MATRIX_RANGE));
         FightsGameTest.run(helper, List.of("scoreboard objectives add mfam_fightt dummy"));
         int firstStamp = pig.getLastHurtByMobTimestamp();
         long[] tick = {0};

@@ -195,6 +195,13 @@ public final class BuilderVocab {
             Map.entry("minecraft:lapis_lazuli", List.of("lapis", "lapis lazuli", "blue stone")));
 
     /**
+     * "Extra detailed" (a sculpted creature made detailed, {@code BuilderFlow.DETAIL_TILE}): only words that ask for detail
+     * itself, because it makes him wait about a minute and a half longer.
+     */
+    public static final List<String> DETAIL = List.of("detailed", "really detailed", "very detailed", "super detailed",
+            "more detailed", "extra detailed", "high quality", "high detail", "realistic", "lifelike", "life like", "hd");
+
+    /**
      * A slider's steps, as {@code <key>:<value>}. A step with no row is reached only by its number; the default
      * step (size 2, one of it, strength 2) needs no word.
      */

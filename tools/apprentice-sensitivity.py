@@ -78,6 +78,7 @@ OWN = {
     "path": ["{b} that {w}", "{b} and it {w}", "{b} {w}"],   # how a twister moves ("that follows me")
     "wreck": ["{b} that {w}", "{b} but {w}", "a {w} {b}"],   # what it spares ("that doesnt break my house")
     "speed": ["{b} that is {w}", "a {w} {b}", "{b} that {w}"],   # 2242 step 6: how fast a creature goes ("a fast cat")
+    "detail": ["a {w} {b}", "{b} but {w}", "{b} make it {w}"],   # a creature made detailed ("a really detailed cat")
     "itemlook": ["{b} that looks like a {w}", "{b} shaped like a {w}", "{b} like a {w}"],   # 2250: a made-up item's look
     # : what an item or a magic block does, when a magic block does it, what a rule does
     "power": ["{b} that {w}", "{b} and it {w}", "{b} with {w}"],

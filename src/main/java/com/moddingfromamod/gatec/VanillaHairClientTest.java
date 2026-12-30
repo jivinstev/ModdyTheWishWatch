@@ -354,10 +354,11 @@ public final class VanillaHairClientTest {
             int y0 = Integer.MAX_VALUE;
             int x1 = -1;
             int y1 = -1;
+            boolean[][] his = FacePixels.of(px);
             for (int y = 0; y < px.length; y++) {
                 for (int x = 0; x < px[0].length; x++) {
                     int c = px[y][x];
-                    if (isFace(c)) {
+                    if (his[y][x]) {
                         face++;
                         fy += y;
                         x0 = Math.min(x0, x);

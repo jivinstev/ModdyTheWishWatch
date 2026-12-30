@@ -2,23 +2,26 @@ package com.moddingfromamod.perf;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-/** The [chunks] line: the numbers, and which of device or connection they point at. */
+/** The [chunks] line: the numbers, and what they point at. */
 class ChunkPaceTest {
 
     @Test
-    void readsTheDeviceTheConnectionOrNobody() {
-        assertTrue(ChunkPace.reading(0.4f, 200, 3).contains("DEVICE is the limit"));
+    void readsSlowArrivalTheConnectionOrNeither() {
+        assertTrue(ChunkPace.reading(0.4f, 200, 3).contains("ARRIVE slowly"));
+        // the client times a batch's arrival on its network thread: a low rate never blames the player's device
+        assertFalse(ChunkPace.reading(0.4f, 200, 3).toLowerCase(java.util.Locale.ROOT).contains("device"));
         assertTrue(ChunkPace.reading(9f, 200, 150).contains("CONNECTION is the limit"));
         assertTrue(ChunkPace.reading(0.4f, 200, 150).contains("AND"));
         assertTrue(ChunkPace.reading(9f, 200, 4).contains("kept up"));
         assertTrue(ChunkPace.reading(0.4f, 0, 0).contains("nothing was waiting"));
-        assertTrue(ChunkPace.reading(Float.NaN, 50, 2).contains("kept up"));   // no acks: no device claim
+        assertTrue(ChunkPace.reading(Float.NaN, 50, 2).contains("kept up"));   // no acks: no claim about arrival
         // MEASURED on loopback (a stock client, same machine): the join's burst touched the cap with 16
         // chunks waiting. A short burst at the cap is not a slow connection.
         assertTrue(ChunkPace.reading(11.7f, 12, 10).contains("kept up"), ChunkPace.reading(11.7f, 12, 10));
@@ -41,7 +44,7 @@ class ChunkPaceTest {
         assertTrue(l.startsWith("kid (first 15 s): client asks 0.70 chunks/tick (min 0.50, max 2.00, 3 acks) = ~10.0 ms"), l);
         assertTrue(l.contains("server sent 60 chunks (4.0/s), up to 300 waiting to send; chunks waited 2 tick(s), "
                 + "held at the 10-batch acknowledgement cap for 1 of them"), l);
-        assertTrue(l.endsWith("DEVICE is the limit (it takes over 7 ms per chunk)"), l);
+        assertTrue(l.contains("-> chunks ARRIVE slowly (over 7 ms each)"), l);
         String next = p.line("a", "kid", "last 60 s", 60, 0);
         assertTrue(next.contains("acknowledged no chunk batch") && next.contains("sent 0 chunks"), next);
     }

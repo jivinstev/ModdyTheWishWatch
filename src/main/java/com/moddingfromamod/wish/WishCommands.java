@@ -264,6 +264,16 @@ public final class WishCommands {
         for (ChildBranch b : plugins.all(ChildBranch.class)) {
             moddy.then(b.branch());
         }
+        // FORGET A CHARACTER: what Moddy kept about it (facts, description, picture, the mesh a later wish may reuse);
+        // anyone may, and creatures already in the world keep their mesh (CharacterForget)
+        moddy.then(Commands.literal(ChildCommands.FORGET)
+                .executes(ctx -> CharacterForget.list(ctx.getSource().getPlayerOrException()) >= 0 ? 1 : 0)
+                .then(Commands.argument("character", StringArgumentType.greedyString())
+                        .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
+                                com.moddingfromamod.reference.CharacterLinks.all().stream()
+                                        .map(com.moddingfromamod.reference.CharacterLinks.Link::shown), b))
+                        .executes(ctx -> CharacterForget.forget(ctx.getSource().getPlayerOrException(),
+                                StringArgumentType.getString(ctx, "character")))));
         // #412: "Moddy can't find me" — anyone, for themselves, on this world
         moddy.then(Commands.literal(ChildCommands.FINDME)
                 .executes(ctx -> findme(ctx.getSource(), null))

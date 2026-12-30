@@ -78,6 +78,12 @@ public final class ChildCommands {
      * It does nothing to that player by itself ({@code chat/PlayerReport}).
      */
     public static final String REPORT = "report";
+    /**
+     * {@code /moddy forget [character]}: forget what Moddy kept about a named character, so the next wish for it starts
+     * from scratch ({@code CharacterForget}); bare, it lists them. Anyone may. Not in {@link #VERBS}: the help line
+     * stays the list every world has.
+     */
+    public static final String FORGET = "forget";
     /** {@code /moddy findme on|off} (#412): whether other players can find and visit him on this world. */
     public static final String FINDME = "findme";
     /**

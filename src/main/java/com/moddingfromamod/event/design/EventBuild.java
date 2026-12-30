@@ -339,15 +339,12 @@ public final class EventBuild {
                 String who = viewer != null ? viewer.getGameProfile().getName() : owner;
                 java.util.function.Supplier<ServerPlayer> him = () -> who == null ? null
                         : level.getServer().getPlayerList().getPlayerByName(who);
-                java.util.Set<String> cams = new java.util.HashSet<>(com.moddingfromamod.wish.CameraPool.names(
-                        com.moddingfromamod.runtime.RuntimeConfig.cameraName(), com.moddingfromamod.wish.CameraPool.MAX));
-                cams.remove("");
                 double[] around = subjectBox;
                 motion = wall == null ? null : new com.moddingfromamod.event.motion.VortexMotion(d.vortexShape(), d.scale(),
                         wall, wall2, vortexPaths(d, centre, yaw, around),
                         com.moddingfromamod.event.shape.Vortex.life(d.scale(), d.seconds()), seed, riders,
                         riders == null ? 0 : skyCount(riders, d.scale()), riderBlock,
-                        him, !d.restore() && !d.wrecksBuilds(), d.wrecksBuilds(), cams)
+                        him, !d.restore() && !d.wrecksBuilds(), d.wrecksBuilds())
                         .style(d.look());
             }
             default -> motion = null;

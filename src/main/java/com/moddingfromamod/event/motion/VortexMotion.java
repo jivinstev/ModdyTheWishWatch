@@ -103,7 +103,6 @@ public final class VortexMotion implements EventMotion {
     private final boolean giveBackTrack;
     /** It wrecks his builds (the default), or tears up only what the world grew. */
     private final boolean wrecks;
-    private final Set<String> cameras;
     private final Random random;
     /** Each funnel's sway phase, so twins do not bend in step. */
     private final double[] swayPhase;
@@ -137,7 +136,7 @@ public final class VortexMotion implements EventMotion {
     public VortexMotion(Vortex.Shape shape, EventScale scale, BlockState material, BlockState core,
                         List<VortexPath> paths, int life, long seed, EntityType<?> riders, int riderCount,
                         BlockState riderBlock,
-                        Supplier<ServerPlayer> him, boolean giveBackTrack, boolean wrecks, Set<String> cameras) {
+                        Supplier<ServerPlayer> him, boolean giveBackTrack, boolean wrecks) {
         this.shape = shape;
         this.scale = scale;
         this.size = Vortex.size(scale);
@@ -153,7 +152,6 @@ public final class VortexMotion implements EventMotion {
         this.him = him;
         this.giveBackTrack = giveBackTrack;
         this.wrecks = wrecks;
-        this.cameras = cameras == null ? Set.of() : cameras;
         this.style = VortexLook.forVortex(shape, family);
         this.random = new Random(seed);
         this.swayPhase = new double[paths.size()];
@@ -640,7 +638,7 @@ public final class VortexMotion implements EventMotion {
                 || com.moddingfromamod.mob.Creatures.isRigInternal(e)) {
             return false;
         }
-        if (e instanceof Player p && (p.isSpectator() || cameras.contains(p.getGameProfile().getName()))) {
+        if (e instanceof Player p && (p.isSpectator() || !com.moddingfromamod.marshal.PlayerKind.isChild(p.getUUID()))) {
             return false;
         }
         return !com.moddingfromamod.film.FilmCamera.isCamera(e);

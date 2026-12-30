@@ -103,7 +103,18 @@ public final class HelperRoute {
         /** The ready-made nudge ({@code readymade/ReadyMadeNudge}). */
         READY_MADE("readyMade"),
         /** The character lookup ({@code reference/CharacterResolver}). */
-        CHARACTER("character");
+        CHARACTER("character"),
+        /**
+         * The detailed-creature maker's body description ({@code species/mesh/MeshDescribe}): Ember, else the pinned
+         * Haiku on the Claude CLI. Not the maker's 3D session, which is the wish's own Muse Code run, not a helper.
+         */
+        MESH_DESCRIBE("meshDescribe"),
+        /**
+         * The detailed-creature maker's reference-picture race ({@code species/mesh/MeshPictureRace}): Ember only (a
+         * web search and a contact-sheet pick in {@code muse exec}). A route with no Muse step skips the race and the
+         * creature is made from the wish's words.
+         */
+        MESH_PICTURE("meshPicture");
 
         public final String id;
 
@@ -148,6 +159,11 @@ public final class HelperRoute {
         Step claude = m.anthropicKey() ? Step.CLAUDE_KEY : Step.CLAUDE_SUBSCRIPTION;   // the CLI on its inherited env
         if (job == Job.RESEARCHER) {
             return List.of(claude);              // the Claude CLI researcher; Ember only where Claude is not chosen
+        }
+        if (job == Job.MESH_DESCRIBE || job == Job.MESH_PICTURE) {
+            // the detailed-creature maker: Ember on the Muse Code sign-in, and nothing else (no key, no Claude), as
+            // the maker always ran on a server
+            return List.of(Step.MUSE_SUBSCRIPTION);
         }
         List<Step> out = new ArrayList<>();
         if (museModel) {

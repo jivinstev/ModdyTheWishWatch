@@ -202,61 +202,6 @@ public final class RuntimeConfig {
         return (v == null || v.isBlank()) ? "moddy/wishes" : v.trim();
     }
 
-
-    /**
-     * The camera's username when nothing configures one — the same default
-     * {@code tools/camera-client.sh} carries, because the server and the client must agree on it.
-     */
-    public static final String DEFAULT_CAMERA_NAME = "Moddy-Camera";
-
-    /**
-     * <b>The username the agent's camera client joins under.</b> Never empty.
-     *
-     * <p>⚠ <b>This used to default to the empty string, and empty MEANT "there is no camera".</b>
-     * That was right while the camera was a spike and was open — nothing launched one, so a
-     * name would have named nothing. {@link com.moddingfromamod.wish.CameraSupervisor} closed that:
-     * a camera is started the moment a child is online and stopped when the last one leaves. With a
-     * launcher present and no name, the supervisor is inert and every photograph borrows the
-     * child's eyes — which on a stock client {@code WishCapture.enter} refuses outright, so the
-     * agent is told {@code noeyes} and simply cannot see. One unset string, and the whole capture
-     * path is off with nothing saying so.
-     *
-     * <p><b>{@link #DEFAULT_CAMERA_NAME} is deliberately the same string
-     * {@code tools/camera-client.sh} already defaults to.</b> The two halves have to agree — the
-     * server registers {@code offlineId(name)} as a service client and the client joins under
-     * {@code -Pusername} — and they were defaulted on one side only, which is why this was invisible.
-     *
-     * <p>Defaulting the NAME does not by itself start anything. The supervisor still refuses on a
-     * singleplayer server (a camera is a whole Minecraft, and §3's topology decision says not on a
-     * child's laptop), on a test run, and with no launcher to run. So this makes a camera possible
-     * where it was configured-out, and changes nothing where it was impossible.
-     *
-     * <p>⚠ <b>This is read at mod construction, not at first use.</b> A camera is declared a
-     * non-child from its offline-mode UUID ({@code PlayerKind.offlineId}), which is derivable from
-     * the name alone — so it can be registered while it is still a string in a launch script.
-     * Learning the role from a handshake instead would leave the camera a child for its first few
-     * ticks, which is exactly the window a tool asks in.
-     *
-     * <p>Resolution is the usual three: {@code -Dmoddingfromamod.cameraName}, then
-     * {@code MODDINGFROMAMOD_CAMERA_NAME}, then {@code camera_name} in the properties file — and
-     * {@code off}, {@code none} or {@code false} turns the camera off, which is the only way to say
-     * so now that unset means the default.
-     */
-    public static String cameraName() {
-        String v = value("camera_name", "CAMERA_NAME", "cameraName");
-        if (v == null || v.isBlank()) {
-            return DEFAULT_CAMERA_NAME;
-        }
-        String name = v.strip();
-        // ⚠ THE OFF SWITCH HAS TO BE A WORD, not an empty value, and that is not a style choice:
-        // `value()` discards a blank system property and a blank environment variable before this
-        // method ever sees them, so `-Dmoddingfromamod.cameraName=` is indistinguishable from
-        // unset. Without a word there is simply no way to say "no camera" once a default exists.
-        // `off`/`none`/`false` is the spelling VanillaCarrier and VanillaArt already use.
-        return "off".equalsIgnoreCase(name) || "none".equalsIgnoreCase(name)
-                || "false".equalsIgnoreCase(name) ? "" : name;
-    }
-
     /**
      * <b>The A/B seam 's pack deferral.</b> On by default; {@code false} makes every stock
      * client get every interim sculpt, exactly as before the deferral existed.
@@ -277,40 +222,6 @@ public final class RuntimeConfig {
     public static boolean deferPack() {
         String v = value("defer_pack", "DEFER_PACK", "deferPack");
         return v == null || !"false".equalsIgnoreCase(v.strip());
-    }
-
-    /**
-     * <b>Where {@code CameraSupervisor} finds the script that launches a camera.</b>
-     *
-     * <p>Resolved rather than assumed, because a dedicated server's working directory is its RUN
-     * directory ({@code run/server-wish2}), not the repo root — so a bare relative
-     * {@code tools/camera-client.sh} resolves to a path that has never existed and the supervisor
-     * would report "no launcher" on a checkout that has one. Walks up from the working directory
-     * looking for it, which finds it from a run directory and from the repo root alike.
-     *
-     * <p>Override with {@code -Dmoddingfromamod.cameraLauncher} /
-     * {@code MODDINGFROMAMOD_CAMERA_LAUNCHER} / {@code camera_launcher} — a deployment that keeps
-     * the script somewhere else, or that wants the supervisor pointed at a wrapper.
-     *
-     * @return the script, or null when there is none — which is not an error: the camera may be
-     *         started by something else entirely (a harness, a service manager), and
-     *         {@code CameraSupervisor.serving} asks the SERVER who is connected rather than asking
-     *         itself what it spawned.
-     */
-    public static Path cameraLauncher() {
-        String v = value("camera_launcher", "CAMERA_LAUNCHER", "cameraLauncher");
-        if (v != null && !v.isBlank()) {
-            Path explicit = Path.of(expand(v.strip()));
-            return java.nio.file.Files.isExecutable(explicit) ? explicit : null;
-        }
-        Path dir = Path.of("").toAbsolutePath();
-        for (int up = 0; up < 6 && dir != null; up++, dir = dir.getParent()) {
-            Path candidate = dir.resolve("tools").resolve("camera-client.sh");
-            if (java.nio.file.Files.isExecutable(candidate)) {
-                return candidate;
-            }
-        }
-        return null;
     }
 
     // ---- child safety (docs/CHILD_SAFETY_PLAN.md §8) ----

@@ -340,8 +340,8 @@ public final class PlanWishTool implements McpTool {
                 run.planKind(kind);
                 if (kind != null) {
                     // The first moment the wish says what it is: an item or a question lets its
-                    // camera go; a creature or a building prices it (CameraNeed). No kind keeps it.
-                    com.moddingfromamod.wish.CameraNeed.shared().declared(run.wishId(), kind,
+                    // camera go; a creature or a building prices it (PhotoNeed). No kind keeps it.
+                    com.moddingfromamod.wish.PhotoNeed.shared().declared(run.wishId(), kind,
                             System.currentTimeMillis());
                 }
                 // what the AGENT says this wish is about names the bar — the first time
@@ -436,7 +436,7 @@ public final class PlanWishTool implements McpTool {
         if (kind != null && com.moddingfromamod.wish.WishAim.Kind.parse(kind)
                 == com.moddingfromamod.wish.WishAim.Kind.CREATURE) {
             sb.append("\n\nHIS CREATURES (list_creatures' answer; no need to call it):\n")
-              .append(ListCreaturesTool.listing());
+              .append(ListCreaturesTool.listing(CREATURES_BYTES));
         }
         return sb.toString();
     }
@@ -465,6 +465,9 @@ public final class PlanWishTool implements McpTool {
      * it only to about 39 KB. The Claude CLI's default (MAX_MCP_OUTPUT_TOKENS, 25K tokens) is about three times this.
      */
     public static final int REPLY_BYTES = 32_000;
+
+    /** The most of {@link #REPLY_BYTES} the world's creatures may take, however many there are: about 45 of them. */
+    static final int CREATURES_BYTES = 12_000;
 
     /** Said where the lessons are cut, so the agent knows the rest exists and that everything above is whole. */
     static final String LESSONS_CUT = "\n\n[The rest of these lessons was left out so this reply fits what your "
@@ -512,10 +515,10 @@ public final class PlanWishTool implements McpTool {
 
     /**
      * How the wish ends: finish_building and its `template`, or for a plan with nothing to photograph
-     * ({@code CameraNeed} "none": a power, a rule, a command), finish_wish alone with the `template`.
+     * ({@code PhotoNeed} "none": a power, a rule, a command), finish_wish alone with the `template`.
      */
     static String finishNote(String kind) {
-        if (kind != null && "none".equals(com.moddingfromamod.wish.CameraNeed.classOfPlan(kind))) {
+        if (kind != null && "none".equals(com.moddingfromamod.wish.PhotoNeed.classOfPlan(kind))) {
             return " Nothing here needs a photo, so no finish_building: end with finish_wish, the button "
                     + "in its `template`.";
         }

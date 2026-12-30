@@ -193,21 +193,7 @@ public final class WishMobCommands {
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .then(Commands.argument("clip", StringArgumentType.word())
                                         .executes(ctx -> gesture(ctx, false))
-                                        .then(Commands.literal("hold").executes(ctx -> gesture(ctx, true))))))
-                .then(Commands.literal("photo")
-                        .requires(src -> src.hasPermission(2))
-                        .executes(ctx -> photo(ctx, "photo"))
-                        .then(Commands.argument("label", StringArgumentType.greedyString())
-                                .suggests(KEYS)
-                                .executes(ctx -> {
-                                    ForkIdArgs.One label = ForkIdArgs.one(
-                                            StringArgumentType.getString(ctx, "label"), "photo label");
-                                    if (label.error() != null) {
-                                        ctx.getSource().sendFailure(Component.literal(label.error()));
-                                        return 0;
-                                    }
-                                    return photo(ctx, label.id());
-                                })));
+                                        .then(Commands.literal("hold").executes(ctx -> gesture(ctx, true))))));
         event.getDispatcher().register(root);
     }
 
@@ -604,25 +590,6 @@ public final class WishMobCommands {
                 .withStyle(ChatFormatting.GREEN), false);
         return 1;
     }
-
-    /**
-     * Take a picture of what the player is looking at, so the change can be <em>seen</em> rather
-     * than just reported. Server-side command → client-side shutter (see {@code PhotoPayload}).
-     */
-    private static int photo(CommandContext<CommandSourceStack> ctx, String label) {
-        CommandSourceStack src = ctx.getSource();
-        try {
-            ServerPlayer player = src.getPlayerOrException();
-            com.moddingfromamod.net.Send.to(player, com.moddingfromamod.net.ModdedClient.photo(label));
-            src.sendSuccess(() -> Component.literal("📸 Taking a photo…")
-                    .withStyle(ChatFormatting.AQUA), false);
-            return 1;
-        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
-            src.sendFailure(Component.literal("Only a player can take a photo."));
-            return 0;
-        }
-    }
-
 
     /**
      * The species to spawn for a model key: an existing registered one, else built from a

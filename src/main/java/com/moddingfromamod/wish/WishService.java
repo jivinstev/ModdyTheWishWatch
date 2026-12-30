@@ -621,7 +621,7 @@ public final class WishService {
                 run == null ? text : run.displayName());
         // A camera is wanted from the moment the wish exists — waking one takes 10–40 s, so the
         // camera starts now and plan_wish's kind releases it if this turns out to be an item.
-        CameraNeed.shared().open(wish.id(), System.currentTimeMillis());
+        PhotoNeed.shared().open(wish.id(), System.currentTimeMillis());
         // NO NAME YET: the bar says his words until the agent names the referent in
         // plan_wish, which renames it then. A name shown before the agent has read his words is
         // the guess this used to announce.

@@ -194,6 +194,28 @@ public final class CreatureSculpt {
      * creature — a single malformed box shouldn't cost a child the entire thing.
      */
     public static List<Part> parseParts(JsonArray arr) {
+        return parseParts(arr, MAX_PARTS);
+    }
+
+    /**
+     * The most parts {@link #parseShapeParts} reads. Not a drawing budget (a shape is never drawn
+     * part by part); a bound on the carrier planning a spawn does with it on the server thread.
+     */
+    public static final int MAX_SHAPE_PARTS = 4096;
+
+    /**
+     * <b>A creature's whole SHAPE, which is measured and never spawned</b>: parsed exactly as
+     * {@link #parseParts} parses (the same names, clamps, rounding and tilt), without the
+     * {@link #MAX_PARTS} budget, which is a limit on what is drawn. A creature drawn by other means
+     * hangs only a few bones ({@code DisplayRig.spawn(…, rigParts, shapeParts, …)}), and its carrier
+     * is fitted to this: a shape cut at 64 parts is fitted the carrier of whatever its first 64 boxes
+     * happen to be.
+     */
+    public static List<Part> parseShapeParts(JsonArray arr) {
+        return parseParts(arr, MAX_SHAPE_PARTS);
+    }
+
+    private static List<Part> parseParts(JsonArray arr, int maxParts) {
         List<Part> out = new ArrayList<>();
         if (arr == null) {
             return out;
@@ -201,7 +223,7 @@ public final class CreatureSculpt {
         Set<String> names = new LinkedHashSet<>();
         List<float[][]> raw = new ArrayList<>();
         for (JsonElement el : arr) {
-            if (out.size() >= MAX_PARTS || !el.isJsonObject()) {
+            if (out.size() >= maxParts || !el.isJsonObject()) {
                 continue;
             }
             JsonObject o = el.getAsJsonObject();

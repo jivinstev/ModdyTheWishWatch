@@ -111,7 +111,7 @@ public final class RideSeat {
             return Double.NaN;
         }
         double back = com.moddingfromamod.vanilla.RigFit.backTop(
-                com.moddingfromamod.vanilla.RigFit.atoms(rig.groups(), rig.scale()),
+                com.moddingfromamod.vanilla.RigFit.atoms(rig.shapeGroups(), rig.scale()),
                 com.moddingfromamod.vanilla.DisplayRig.BACK_COLUMN);
         setSeat(carrier, back);
         return back;

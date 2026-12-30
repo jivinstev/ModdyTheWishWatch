@@ -1,0 +1,6 @@
+{"payload_type": "run.lifecycle.started", "payload": {"kind": "run_started"}}
+not json: a stray line
+{"payload_type": "run.output.delta", "payload": {"kind": "run_output_delta", "text": "Here: "}}
+{"payload_type": "run.output.delta", "payload": {"kind": "run_output_delta", "delta": "{\"new_creature\": true, \"edit\": false, \"n"}}
+{"payload_type": "run.output.delta", "payload": {"kind": "run_output_delta", "text": "amed_character\": \"Reynard the Fox\", \"size_blocks\": null, \"description\": \"a red fox in a tunic\", \"id\": \"reynard\", \"wiki_pages\": [\"https://fables.fandom.com/wiki/Reynard_the_Fox\", \"https://beasts.example.org/wiki/Reynard\", \"a page about him\", 7], \"legs\": 2}"}}
+{"payload_type": "run.terminal.completed", "payload": {"kind": "run_terminal"}}

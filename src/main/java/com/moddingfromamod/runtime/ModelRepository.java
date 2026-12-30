@@ -448,6 +448,79 @@ public final class ModelRepository {
         return SculptLimbAdoption.adopt(SculptHeadAdoption.adopt(SculptOrientation.faceForward(sculptedParts(key))));
     }
 
+    /**
+     * <b>The creature's whole shape as it is DRAWN, when it hangs only a few bones of it</b>: the
+     * {@code full_shape} a detailed creature's maker gave ({@code species/DetailedSculpt#FULL_SHAPE}), saved in its
+     * {@code sculpt.json}, read past the 64-part rig budget ({@link CreatureSculpt#parseShapeParts}), and turned round
+     * exactly when its bones are ({@link #drawnParts}), so both stand the same way. {@code null} for a creature whose
+     * shape is its own parts (every other creature): then the rig's parts are the shape. What a spawn, an adopt on
+     * reload and a reshape decide the carrier from.
+     */
+    public static List<CreatureSculpt.Part> drawnShape(String key) {
+        if (!isValidKey(key)) {
+            return null;
+        }
+        Path f = sculptSource(key);
+        if (f == null) {
+            return null;
+        }
+        try {
+            JsonObject spec = JsonParser.parseString(
+                    Files.readString(f, StandardCharsets.UTF_8)).getAsJsonObject();
+            String k = com.moddingfromamod.species.DetailedSculpt.FULL_SHAPE;
+            if (!spec.has(k) || !spec.get(k).isJsonArray()) {
+                return null;
+            }
+            List<CreatureSculpt.Part> shape = CreatureSculpt.parseShapeParts(spec.getAsJsonArray(k));
+            if (shape.isEmpty()) {
+                return null;
+            }
+            if (!SculptOrientation.facesBackwards(sculptedParts(key))) {
+                return shape;
+            }
+            List<CreatureSculpt.Part> out = new java.util.ArrayList<>(shape.size());
+            for (CreatureSculpt.Part p : shape) {
+                out.add(SculptOrientation.mirrorZ(p));
+            }
+            return out;
+        } catch (IOException | RuntimeException e) {
+            LOGGER.warn("could not read the full shape in {}: {}", f, e.toString());
+            return null;
+        }
+    }
+
+    /** A sculpt file's colour, and the file it was read from as it stood then. */
+    private record Coloured(Path file, java.nio.file.attribute.FileTime at, long size, int rgb) {
+    }
+
+    /** One small row per creature drawn on a watch, by model key. Read again when its file changes. */
+    private static final java.util.Map<String, Coloured> COLOURS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The colour most of the creature {@code key} is ({@link SculptCritique#dominantColour}), or below zero for none.
+     * Kept until its file changes: every list of his things draws every creature of his in its own colour, and reading
+     * and parsing each whole sculpt for that made one list cost more the more, and the finer, the creatures he owned.
+     */
+    public static int sculptColour(String key) {
+        Path f = sculptSource(key);
+        if (f == null) {
+            return SculptCritique.dominantColour(List.of());
+        }
+        try {
+            var now = Files.readAttributes(f, java.nio.file.attribute.BasicFileAttributes.class);
+            Coloured had = COLOURS.get(key);
+            if (had != null && had.file().equals(f) && had.at().equals(now.lastModifiedTime())
+                    && had.size() == now.size()) {
+                return had.rgb();
+            }
+            int rgb = SculptCritique.dominantColour(sculptedParts(key));
+            COLOURS.put(key, new Coloured(f, now.lastModifiedTime(), now.size(), rgb));
+            return rgb;
+        } catch (IOException e) {
+            return SculptCritique.dominantColour(sculptedParts(key));
+        }
+    }
+
     public static List<CreatureSculpt.Part> sculptedParts(String key) {
         if (!isValidKey(key)) {
             return List.of();

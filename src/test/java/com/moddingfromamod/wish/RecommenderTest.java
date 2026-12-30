@@ -23,7 +23,12 @@ class RecommenderTest {
 
     private static Input in(boolean justMade, int streak, boolean sessionStart, int ignored, boolean busy, Kind last,
                             Set<String> shown) {
-        return new Input(List.of(BIGGER), List.of(CASTLE), List.of(NEW), List.of(GO), justMade, streak, sessionStart,
+        return new Input(k -> List.of(switch (k) {
+            case BUILD_ON -> BIGGER;
+            case SAME_INTEREST -> CASTLE;
+            case SOMETHING_NEW -> NEW;
+            case GO_TO -> GO;
+        }), justMade, streak, sessionStart,
                 ignored, busy, last, shown);
     }
 
@@ -93,8 +98,41 @@ class RecommenderTest {
         assertFalse(Recommender.offerable("A".repeat(Recommender.LONGEST) + " b"));
         assertTrue(Recommender.offerable("Make my dragon bigger"));
         Candidate label = new Candidate("A slushie machine - fill it with ice!", Kind.SOMETHING_NEW, null);
-        Input only = new Input(List.of(), List.of(), List.of(label), List.of(), false, 1, true, 0, false, null, Set.of());
+        Input only = new Input(k -> k == Kind.SOMETHING_NEW ? List.of(label) : List.of(), false, 1, true, 0, false, null, Set.of());
         assertNull(Recommender.choose(only, s -> true, new Random(1)));
+    }
+
+    /** The dear check is asked only until one passes, never of every idea: the wish box waits for this. */
+    @Test
+    void onlyTheIdeasUpToTheChosenOneAreChecked() {
+        int[] asked = {0};
+        List<Candidate> many = new java.util.ArrayList<>();
+        for (int i = 0; i < 40; i++) {
+            many.add(new Candidate("A castle number " + i, Kind.SOMETHING_NEW, i, () -> {
+                asked[0]++;
+                return true;
+            }));
+        }
+        Set<Object> chosen = new java.util.HashSet<>();
+        for (int seed = 0; seed < 400; seed++) {
+            Input in = new Input(k -> {
+                assertEquals(Kind.SOMETHING_NEW, k, "a kind whose turn never comes is never listed");
+                return many;
+            }, false, 1, true, 0, false, null, Set.of());
+            chosen.add(Recommender.choose(in, s -> true, new Random(seed)).grant());
+        }
+        assertEquals(400, asked[0], "one check a choice when the first passes");
+        assertEquals(40, chosen.size(), "every idea can still be chosen");
+    }
+
+    @Test
+    void anIdeaThatIsNotSureIsPassedOver() {
+        Candidate no = new Candidate("A locked castle", Kind.SOMETHING_NEW, null, () -> false);
+        for (int seed = 0; seed < 20; seed++) {
+            Input in = new Input(k -> k == Kind.SOMETHING_NEW ? List.of(no, NEW) : List.of(), false, 1, true, 0, false,
+                    null, Set.of());
+            assertEquals(NEW, Recommender.choose(in, s -> true, new Random(seed)));
+        }
     }
 
     @Test

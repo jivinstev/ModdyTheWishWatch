@@ -608,6 +608,7 @@ public final class WishBriefs {
         try {
             Files.createDirectories(cacheDir());
             Files.writeString(cacheFile(mode, name), look, StandardCharsets.UTF_8);
+            CharacterLinks.recordFile(ReferenceResearcher.key(name), name, cacheFile(mode, name));   // forget's link
         } catch (Exception e) {
             LOGGER.debug("could not cache a brief: {}", e.toString());
         }

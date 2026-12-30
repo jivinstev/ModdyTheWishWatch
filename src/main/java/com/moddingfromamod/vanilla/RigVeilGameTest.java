@@ -97,6 +97,7 @@ public final class RigVeilGameTest {
         try {
             body.run();
         } finally {
+            com.moddingfromamod.testing.FakeCamera.leave();
             RigReveal.forgetForTest();
             RigVeil.forget();
             for (UUID id : REGISTERED) {
@@ -110,6 +111,7 @@ public final class RigVeilGameTest {
         ServerPlayer cam = MockPlayerNetwork.inLevel(helper);
         PlayerKind.registerServiceClient(cam.getUUID());
         REGISTERED.add(cam.getUUID());
+        com.moddingfromamod.testing.FakeCamera.serve();
         return cam;
     }
 
@@ -912,10 +914,7 @@ public final class RigVeilGameTest {
     /**
      * <b>ATOM-P3b (e): with NO camera serving the child is not veiled on this arm either.</b>
      *
-     * <p>{@code Viewpoint}'s {@code CHILDS_EYES} arm, and the third line of {@code PackAudience} (deleted):
-     * the child IS the viewpoint, so hiding the rig from him would make the agent's own
-     * self-critique photograph an empty anchor and call it a bad sculpt (records that it cannot
-     * tell). A veil that fired unconditionally would pass every other case in this file.
+     * <p>Nobody is going to photograph the rig, so there is nothing to hide it for. A veil that fired unconditionally would pass every other case in this file.
      */
     @GameTest(template = "empty_test", batch = ATOM_BATCH)
     public void onTheAtomArmWithNoCameraTheChildSeesTheRigBeingBuilt(GameTestHelper helper) {
@@ -973,6 +972,7 @@ public final class RigVeilGameTest {
         MockPlayerNetwork.clearStaleMocks(helper);
         RigReveal.forgetForTest();
         RigVeil.forget();
+        MockPlayerNetwork.afterTest(helper, com.moddingfromamod.testing.FakeCamera::leave);
         ServerPlayer cam = camera(helper);
         ServerPlayer child = MockPlayerNetwork.inLevel(helper);
         DisplayRig[] rig = new DisplayRig[1];

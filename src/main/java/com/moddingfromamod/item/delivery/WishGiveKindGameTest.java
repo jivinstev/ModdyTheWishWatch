@@ -216,6 +216,43 @@ public class WishGiveKindGameTest {
         }
     }
 
+    /**
+     * A thing that goes into a player's bag is HIS, though another player's wish is running. It was filed under the wisher:
+     * RewishItemsGameTest's 120 stranger's gems then counted as the wisher's own and pushed his crown off his list, in the
+     * runs where his wish had not quite ended (#405).
+     */
+    @GameTest(template = "empty_test", batch = BATCH)
+    public static void aThingPutInHisBagDuringAnothersWishIsHis(GameTestHelper helper) {
+        String name = com.moddingfromamod.testing.TestIds.id("Gt Friend Gem ");
+        ServerPlayer wisher = child(helper, "mfam-kind-wisher", 9, false);
+        ServerPlayer friend = child(helper, "mfam-kind-friend", 9, false);      // his hotbar is full: it goes to his bag
+        UUID wish = UUID.randomUUID();
+        String worker = "gt-bagged-" + wish;
+        var marshal = com.moddingfromamod.marshal.Marshal.global();
+        try {
+            marshal.submit(wish, wisher.getUUID(), "gt a wish still being granted");
+            marshal.assign(worker, wish);
+            com.moddingfromamod.agent.AgentContext.with(worker, () -> {
+                helper.assertValueEqual(com.moddingfromamod.agent.AgentContext.currentPlayerId(), wisher.getStringUUID(),
+                        Component.literal("the premise: whose wish is running"));
+                return WishDelivery.give(friend, com.moddingfromamod.bag.WishBagGameTest.wished(name), "",
+                        Kind.HANDOVER, false);
+            });
+            helper.assertTrue(WishBagService.contents(friend.getServer(), friend.getUUID()).stream()
+                    .anyMatch(s -> s.getHoverName().getString().equals(name)), Component.literal("the gem is not in his friend's bag"));
+            var filed = WishItemCatalogue.all().stream().filter(e -> e.name().equals(name)).toList();
+            helper.assertValueEqual(filed.size(), 1, Component.literal("catalogue rows for the gem"));
+            helper.assertValueEqual(filed.get(0).ownerId(), friend.getStringUUID(),
+                    Component.literal("whose the gem in his friend's bag is (the wisher is " + wisher.getStringUUID() + ")"));
+            helper.succeed();
+        } finally {
+            marshal.finish(wish);
+            WishItemCatalogue.forget(name);
+            done(friend);
+            done(wisher);
+        }
+    }
+
     /** "Give me one" — the card's link, and /moddy give. */
     @GameTest(template = "empty_test", batch = BATCH)
     public static void giveMeOneIntoAFullHotbarGoesToTheBagAndIsSaid(GameTestHelper helper) {

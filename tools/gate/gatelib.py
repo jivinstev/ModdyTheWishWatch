@@ -28,6 +28,9 @@ COVMAP_SYNTHETIC = "covmapidle."
 # the one line a GameTest server prints when it finished (CLAUDE.md: never anchor on "All")
 RESULT_LINE = re.compile(r"([0-9]+) required tests (passed|failed)")
 FOUND_LINE = re.compile(r"gt-adapter: ([0-9]+) tests found")
+# What testing/StallWatchdog.java writes before it halts a server that stopped ticking: one line saying where, then
+# every thread's stack, each line carrying the mark.
+STALL_MARK = "GATE B STALL:"
 # Running out of memory, as the JVM says it: never the -XX:+ExitOnOutOfMemoryError flag a crash report lists.
 OOM_LINE = re.compile(r"(?<![\w+])(?:java\.lang\.)?OutOfMemoryError\b")
 CRASH_DESCRIPTION = re.compile(r"^Description: (.+)$", re.M)
@@ -253,6 +256,7 @@ def parse_log(text: str) -> dict:
         "found": int(found[-1]) if found else None,
         "oom": any(OOM_LINE.search(ln) for ln in text.splitlines() if "JVM Flags:" not in ln),
         "crash": crash_of(text),
+        "stall": next((ln.split(STALL_MARK, 1)[1].strip() for ln in text.splitlines() if STALL_MARK in ln), None),
     }
 
 

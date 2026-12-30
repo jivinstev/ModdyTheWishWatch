@@ -180,8 +180,11 @@ public final class VanillaRigBridge {
             var clips = standIn || species == null
                     ? java.util.Map.<String, com.moddingfromamod.runtime.BedrockAnimation>of()
                     : ModelRepository.animations(species.modelKey());
-            DisplayRig rig = DisplayRig.spawn(level, at, yaw, parts, scale, id,
-                    CarrierPool.movementOf(species, parts));
+            // A detailed creature may hang a few bones of a larger shape: its carrier is the shape's.
+            List<CreatureSculpt.Part> shape = standIn ? parts
+                    : VanillaRigAnimator.shapeOf(species, parts, parts);
+            DisplayRig rig = DisplayRig.spawn(level, at, yaw, parts, shape, scale, id,
+                    CarrierPool.movementOf(species, shape));
 
             // The creature's own numbers, then the state it was carrying. Order matters:
             // applyVitals raises MAX_HEALTH before setting health, or a 200-health creature is
@@ -231,7 +234,7 @@ public final class VanillaRigBridge {
             // The rig is now standing there and, without this line, standing there FOREVER.
             // Tier 5 is the driver; spawning without starting it is the B9 shape one level in.
             VanillaRigAnimator.drive(rig,
-                    RigFit.intoRigSpace(parts), clips);
+                    RigFit.intoRigSpace(parts, shape), clips);
             return rig;
         } catch (Exception e) {
             LOG.error(

@@ -21,7 +21,7 @@ import com.moddingfromamod.testing.gt.GameTest;
 import com.moddingfromamod.testing.gt.GameTestCompat;
 import com.moddingfromamod.testing.gt.GameTestHolder;
 import com.moddingfromamod.wish.BuildGate;
-import com.moddingfromamod.wish.CameraNeed;
+import com.moddingfromamod.wish.PhotoNeed;
 import com.moddingfromamod.wish.LearnedTemplates;
 import com.moddingfromamod.wish.Wish;
 import com.moddingfromamod.wish.WishBook;
@@ -167,16 +167,16 @@ public class FewerTurnsGameTest {
         Marshal.global().submit(wish.id(), child.getUUID(), wish.text());
         WishRun run = Marshal.global().assign(session, wish.id());
         BuildGate.startWish(wish.id());
-        CameraNeed.shared().open(wish.id(), System.currentTimeMillis());
+        PhotoNeed.shared().open(wish.id(), System.currentTimeMillis());
         if (kind != null) {
             run.planKind(kind);
-            CameraNeed.shared().declared(wish.id(), kind, System.currentTimeMillis());
+            PhotoNeed.shared().declared(wish.id(), kind, System.currentTimeMillis());
         }
         MockPlayerNetwork.afterTest(helper, () -> {
             Marshal.global().finish(wish.id());
             BuildGate.settle(wish.id());
             WishProgress.clearWishBar(wish.id());
-            CameraNeed.shared().close(wish.id());
+            PhotoNeed.shared().close(wish.id());
             ToolDescriptions.forget(wish.id().toString());
         });
         return new Rig(protocol, tools, session, wish, run, child, ran);
@@ -421,6 +421,13 @@ public class FewerTurnsGameTest {
     public static void everyKindsPlanReplyFitsWhatMuseCodeShows(GameTestHelper helper) {
         MockPlayerNetwork.clearStaleMocks(helper);
         ServerPlayer child = MockPlayerNetwork.inLevel(helper);
+        // PERMANENT CONTROL: a crowded world. 300 creatures of nobody's once made the creature plan 60 KB.
+        List<com.moddingfromamod.species.Species> crowd = new ArrayList<>();
+        for (int i = 0; i < 300; i++) {
+            crowd.add(com.moddingfromamod.vanilla.SpeciesOnRigGameTest.plantedSpecies(TestIds.id("gt_plan_crowd_"),
+                    "{\"powers\":[]}"));
+        }
+        MockPlayerNetwork.afterTest(helper, com.moddingfromamod.species.SpeciesRegistry.putForTest(crowd));
         List<String> kinds = List.of("creature", "building", "picture", "event", "item", "other");
         Map<String, String> replies = new java.util.LinkedHashMap<>();
         List<java.util.UUID> wishes = new ArrayList<>();

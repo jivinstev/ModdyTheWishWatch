@@ -1,0 +1,79 @@
+{
+ "char": "reynard_the_fox",
+ "arm": null,
+ "sources": [
+  "https://fables.fandom.com/wiki/Reynard_the_Fox/Gallery",
+  "https://fables.fandom.com/wiki/Fan_Fiction_Reynard",
+  "https://fables.fandom.com/wiki/File:Reynard_standing.png",
+  "https://beasts.example.org/w/index.php?title=Special:FilePath/Reynard_pose.png",
+  "https://img.example.net/art/reynard-cutout.png",
+  "https://img.example.net/art/reynard-photo.png",
+  "https://img.example.net/art/reynard-small.png",
+  "https://img.example.net/art/big-reynard.png",
+  "https://img.example.net/art/reynard-cut.webp"
+ ],
+ "n_candidates": 7,
+ "kept": [
+  {
+   "title": "Reynard_standing.png",
+   "url": "https://fables.fandom.com/wiki/Special:FilePath/Reynard_standing.png",
+   "w": 300,
+   "h": 420,
+   "src": "https://fables.fandom.com/wiki/Special:FilePath/Reynard_standing.png",
+   "direct": true,
+   "file": "cand_01.png"
+  },
+  {
+   "title": "Reynard_pose.png",
+   "url": "https://beasts.example.org/w/index.php?title=Special:FilePath/Reynard_pose.png",
+   "w": 280,
+   "h": 350,
+   "src": "https://beasts.example.org/w/index.php?title=Special:FilePath/Reynard_pose.png",
+   "direct": true,
+   "file": "cand_02.png"
+  },
+  {
+   "title": "reynard-cutout.png",
+   "url": "https://img.example.net/art/reynard-cutout.png",
+   "w": 512,
+   "h": 512,
+   "src": "https://img.example.net/art/reynard-cutout.png",
+   "direct": true,
+   "file": "cand_03.png"
+  },
+  {
+   "title": "big-reynard.png",
+   "url": "https://img.example.net/art/big-reynard.png",
+   "w": 900,
+   "h": 1200,
+   "src": "https://img.example.net/art/big-reynard.png",
+   "direct": true,
+   "file": "cand_04.png"
+  },
+  {
+   "title": "reynard-cut.webp",
+   "url": "https://img.example.net/art/reynard-cut.webp",
+   "w": 320,
+   "h": 400,
+   "src": "https://img.example.net/art/reynard-cut.webp",
+   "direct": true,
+   "file": "cand_05.png"
+  }
+ ],
+ "pick": 3,
+ "why": "the cut-out, whole body",
+ "unsuitable": [],
+ "fetch_s": 0.1,
+ "pick_s": 0.2,
+ "retried": false,
+ "ref": {
+  "title": "reynard-cutout.png",
+  "url": "https://img.example.net/art/reynard-cutout.png",
+  "w": 512,
+  "h": 512,
+  "src": "https://img.example.net/art/reynard-cutout.png",
+  "direct": true,
+  "file": "cand_03.png"
+ },
+ "list_s": 0.0
+}

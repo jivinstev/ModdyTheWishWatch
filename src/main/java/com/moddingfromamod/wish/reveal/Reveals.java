@@ -12,7 +12,6 @@ import com.moddingfromamod.ModdingFromAModMod;
 import com.moddingfromamod.marshal.MadeKind;
 import com.moddingfromamod.marshal.Marshal;
 import com.moddingfromamod.marshal.WishRun;
-import com.moddingfromamod.wish.WishCapture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -70,11 +69,6 @@ public final class Reveals {
     private record Pending(UUID wishId, UUID playerId, Look look, String madeId, long queuedMs) {
         Pending(UUID wishId, UUID playerId, Look look, String madeId) {
             this(wishId, playerId, look, madeId, System.currentTimeMillis());
-        }
-
-        /** Waited longer than any photograph can hold him: play it anyway. */
-        boolean overdue() {
-            return System.currentTimeMillis() - queuedMs > WishCapture.MAX_SESSION_MS + 2_000;
         }
     }
 
@@ -297,35 +291,19 @@ public final class Reveals {
 
     /** One tick: start what is queued, step what is running. Public for tests and films. */
     public static void tick(MinecraftServer server) {
-        // a camera client is never sent any of this (FxVeil), so only a child lending his
-        // OWN eyes to a photograph takes it down — and only near him.
-        List<ServerPlayer> eyes = WishCapture.ownEyesShooting(server);
-        List<Pending> later = new ArrayList<>();
+        // a camera client is never sent any of this (FxVeil), so nothing here waits for a photograph
         Pending p;
         while ((p = QUEUE.poll()) != null) {
-            // Not started into a photograph through his eyes: it would be cut at once and he would
-            // miss it. It waits (at most a capture session, MAX_SESSION_MS) and plays when he is back.
-            if (!eyes.isEmpty() && hiddenFor(server, p, eyes) && !p.overdue()) {
-                later.add(p);
-            } else {
-                start(server, p);
-                deliverHeld(p.wishId());       // an item handoff took its stack; any other start gives it now
-            }
+            start(server, p);
+            deliverHeld(p.wishId());       // an item handoff took its stack; any other start gives it now
         }
-        QUEUE.addAll(later);
         RUNNING.addAll(STARTING);
         STARTING.clear();
         for (Iterator<Anim> it = RUNNING.iterator(); it.hasNext(); ) {
             Anim a = it.next();
-            boolean done;
-            if (!eyes.isEmpty() && a.hiddenFrom(eyes)) {
-                a.end();            // never in a photograph: a reveal cut short is fine
-                done = true;
-            } else {
-                done = a.step(a.age++);
-                if (done) {
-                    a.end();
-                }
+            boolean done = a.step(a.age++);
+            if (done) {
+                a.end();
             }
             if (done) {
                 it.remove();
@@ -334,7 +312,7 @@ public final class Reveals {
         }
         for (var e : DOMES.entrySet()) {
             Dome d = e.getValue();
-            d.step(!eyes.isEmpty() && FxVeil.hiddenAt(eyes, d.level, d.cx, d.cz));
+            d.step();
             if (d.shatterPending && d.age >= MIN_DOME_TICKS) {
                 DOMES.remove(e.getKey());
                 burst(d);
@@ -348,17 +326,6 @@ public final class Reveals {
                 finished(e.getKey(), true);
             }
         }
-    }
-
-    /** Is a queued reveal's spot near a child whose own eyes are taking a photograph? */
-    private static boolean hiddenFor(MinecraftServer server, Pending p, List<ServerPlayer> eyes) {
-        for (WishRun r : Marshal.global().all()) {
-            if (r.wishId().equals(p.wishId()) && r.anchor() != null) {
-                ServerLevel level = WishOrbs.levelOf(server, r.anchor().dimension());
-                return level != null && FxVeil.hiddenAt(eyes, level, r.anchor().x() + 0.5, r.anchor().z() + 0.5);
-            }
-        }
-        return true;      // no spot to judge by: he is the one being photographed, so wait
     }
 
     // ---- the finale: reveal first, THEN "it's here!" -------------------------------------
@@ -1323,6 +1290,11 @@ public final class Reveals {
         return RUNNING.size() + DOMES.size();
     }
 
+    /** Everything alive, about to start or queued (between two GameTest batches). */
+    public static int pending() {
+        return running() + STARTING.size() + QUEUE.size();
+    }
+
     /** Remove everything (world stop). */
     public static void clear() {
         for (Anim a : RUNNING) {
@@ -1376,16 +1348,6 @@ public final class Reveals {
         UUID wishId;
         /** Whose wish it is (may be null): a reveal flying to someone who left ends. */
         UUID owner;
-
-        /** Is a child near it lending his own eyes to a photograph? */
-        boolean hiddenFrom(List<ServerPlayer> eyes) {
-            for (Entity e : parts) {
-                if (e != null) {
-                    return FxVeil.hiddenAt(eyes, level, e.getX(), e.getZ());
-                }
-            }
-            return false;
-        }
 
         Anim(ServerLevel level, String tag) {
             this.level = level;
@@ -1692,11 +1654,7 @@ public final class Reveals {
             return new double[]{cx + Math.cos(a) * rx * rs, y, cz + Math.sin(a) * rz * rs};
         }
 
-        void step(boolean shooting) {
-            if (shooting) {
-                take();
-                return;
-            }
+        void step() {
             if (parts.isEmpty()) {
                 for (int i = 0; i < seeds.size(); i++) {
                     double[] q = at(i, age);

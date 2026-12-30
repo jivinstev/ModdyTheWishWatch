@@ -116,6 +116,8 @@ public final class GameTestAdapter {
                 Method m = f.method();
                 ResourceLocation testId = ResourceLocation.fromNamespaceAndPath(f.ns(), f.id());
                 h.register(testId, (Consumer<GameTestHelper>) helper -> {
+                    // batches are sequential: with no test running, whatever a finished one left goes now
+                    com.moddingfromamod.testing.GateBTimings.cleanSlate(helper.getLevel().getServer());
                     com.moddingfromamod.testing.GateBTimings.started(testId.toString(), batchOf(f),
                             helper.absolutePos(net.minecraft.core.BlockPos.ZERO));
                     CoverageMap.enter(CoverageMap.unitOf(m));

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import time
 from typing import List, Optional
 
 import gatelib as g
@@ -77,4 +78,64 @@ def sync(a) -> int:
             _gh(["-X", "POST", "repos/%s/issues/%d/comments" % (repo, n)], {"body": comment_text(rec, "close")})
             _gh(["-X", "PATCH", "repos/%s/issues/%d" % (repo, n)], {"state": "closed", "state_reason": "completed"})
             print("gate issue: closed #%d" % n)
+    return 0
+
+
+# ------------------------------------------------------------------------------------- the tests flaking now
+
+FLAKES_TITLE = "Flaky GameTests: the list"
+
+
+def flaking_now(records: List[dict], now: float, days: float = 7.0) -> List[dict]:
+    """The tests that flaked in the last `days`, worst first: a green pull request hides each one, so this is where
+    they are seen. Pure. `where` holds the newest error."""
+    import history
+    since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - days * 86400))
+    recent = [r for r in records if (r.get("startedUtc") or "") >= since]
+    register = history.load_register()
+    out = []
+    for name, f in history.flaky(recent).items():
+        last = None
+        for r in recent:
+            for t in r.get("tests", []):
+                if t["name"] == name and t.get("outcome") in ("failed", "flaky", "known-flaky"):
+                    last = (r.get("startedUtc") or "", t.get("error") or "")
+        out.append({"test": name, "failures": f["failures"], "runs": f["runs"], "last": last[0] if last else "",
+                    "error": last[1] if last else "", "issue": (register.get(name.lower()) or {}).get("issue")})
+    return sorted(out, key=lambda x: (-x["failures"], x["test"]))
+
+
+def flakes_body(rows: List[dict], days: float) -> str:
+    lines = ["Written by the nightly from the run records (`gate-data`); edits here are overwritten. A test is flaky when "
+             "it passed and failed at the same code in the last %d days. It closes by itself when none did." % days, "",
+             "Fix the worst first: docs/TESTING.md, part 2.", "", "| test | failed | last | what it said |",
+             "|---|---|---|---|"]
+    for r in rows:
+        said = r["error"].replace("\\n", " ").replace("\n", " ").replace("|", "/").replace("`", "'")[:160]
+        lines.append("| `%s`%s | %d of %d runs | %s | %s |" % (
+            r["test"], " (%s)" % r["issue"] if r["issue"] else "", r["failures"], r["runs"], r["last"][:10],
+            "`%s`" % said if said else ""))
+    return "\n".join(lines) + "\n"
+
+
+def sync_flakes(a) -> int:
+    """Keep the one issue in step. No comments: its body is the list, and a nightly comment would only be noise."""
+    import history
+    rows = flaking_now(history.load_records(a.data), time.time(), a.days)
+    body = flakes_body(rows, a.days)
+    if a.dry_run:
+        print(body)
+        return 0
+    found = _gh(["-X", "GET", "repos/%s/issues" % a.repo, "-f", "labels=" + a.label, "-f", "state=open",
+                 "-f", "per_page=100"]) or []
+    numbers = sorted(i["number"] for i in found if "pull_request" not in i)
+    action = plan_action("red" if rows else "green", numbers)
+    print("flaky tests: %d, open %s -> %s" % (len(rows), numbers or "none", action))
+    if action == "open":
+        _gh(["-X", "POST", "repos/%s/issues" % a.repo], {"title": FLAKES_TITLE, "body": body, "labels": [a.label]})
+    elif action == "update":
+        _gh(["-X", "PATCH", "repos/%s/issues/%d" % (a.repo, numbers[0])], {"body": body})
+    elif action == "close":
+        for n in numbers:
+            _gh(["-X", "PATCH", "repos/%s/issues/%d" % (a.repo, n)], {"state": "closed", "state_reason": "completed"})
     return 0

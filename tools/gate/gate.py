@@ -42,6 +42,9 @@ def main(argv=None) -> int:
     r.add_argument("--exclude", help="Class.method tests to leave out")
     r.add_argument("--flake-register", help="leave out the register's tests (corpus/gate-flakes.json)")
     r.add_argument("--no-retry", dest="retry", action="store_false")
+    r.add_argument("--born-clean", metavar="SELECTION",
+                   help="the selection.json of `gate.py select`: a test class the change wrote or edited gets no free\n"
+                        "pass on its retry, and runs two more times (docs/GATE_B.md, 'A new test is born clean')")
     r.add_argument("--repeat", type=int, default=1, metavar="N",
                    help="run the selection N times, one server each (no retry), and print k/N passes per test")
     r.add_argument("--timeout", type=float, default=80.0, help="minutes one server may take")
@@ -88,6 +91,13 @@ def main(argv=None) -> int:
     iss.add_argument("--title", default="Nightly: the full GameTest tier is red")
     iss.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     iss.add_argument("--dry-run", action="store_true", help="print what it would do")
+
+    fl = sub.add_parser("flakes", help="open, update or close the one issue that lists the tests flaking now")
+    fl.add_argument("--data", required=True, help="a gate-data checkout")
+    fl.add_argument("--repo", required=True)
+    fl.add_argument("--days", type=float, default=7.0)
+    fl.add_argument("--label", default="flaky-tests")
+    fl.add_argument("--dry-run", action="store_true")
 
     rp = sub.add_parser("report", help="flaky tests, the slowest classes and the trend, from the stored runs")
     rp.add_argument("--data", required=True, help="a checkout of the gate-data branch")
@@ -199,6 +209,9 @@ def main(argv=None) -> int:
     if a.cmd == "issue":
         import issues
         return issues.sync(a)
+    if a.cmd == "flakes":
+        import issues
+        return issues.sync_flakes(a)
     if a.cmd == "report":
         import history
         print(history.report(history.load_records(a.data), a.top))

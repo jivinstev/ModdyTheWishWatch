@@ -281,7 +281,7 @@ public final class WishGo {
             LANDINGS.put(player.getUUID(), new Home(level.dimension().location().toString(),
                     at[0], at[1], at[2], arrival.yaw(), arrival.pitch(), System.currentTimeMillis()));
             // He may have arrived in the dark, 3,000 blocks from anywhere, beside whatever the wish
-            // summoned. The same seam WishCapture already uses for the photograph.
+            // summoned.
             player.setInvulnerable(true);
             player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.RESISTANCE, ARRIVAL_GRACE_TICKS, 4,
