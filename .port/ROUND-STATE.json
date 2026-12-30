@@ -1372,17 +1372,22 @@
      "from": "neoforge-1.21.8",
      "to": "26.3"
     },
+    "finished": "2026-12-30T19:13:31Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:decisions",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "upstream",
-    "pstart": "660951",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "fixed": [],
+     "summary": "$ROUND_DIR/round/summaries/ModdyTheWishWatch@1.21.10_decisions.md"
+    },
     "started": "2026-12-30T19:00:37Z",
-    "status": "running",
+    "status": "ok",
     "step": "decisions",
     "version": "1.21.10"
    },
@@ -3555,12 +3560,16 @@
     "extra": {},
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
+    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:ci",
     "kind": "tool",
     "lock": false,
     "phase": "overhead",
+    "pid": 28448,
+    "pstart": "660951",
     "result": {},
-    "status": "pending",
+    "started": "2026-12-30T19:04:51Z",
+    "status": "running",
     "step": "ci",
     "version": "1.21.8"
    },
@@ -5307,5 +5316,5 @@
   "round_start": "2026-12-30T16:22:47Z",
   "schema": 1
  },
- "updated_at": "2026-12-30T19:04:48Z"
+ "updated_at": "2026-12-30T19:13:31Z"
 }
