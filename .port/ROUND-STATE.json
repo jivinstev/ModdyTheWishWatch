@@ -3392,17 +3392,24 @@
       "jivinstev/ModdyTheWishWatch"
      ]
     },
+    "finished": "2026-12-30T19:01:20Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:repin-head",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "overhead",
-    "pstart": "660951",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "75f63f0"
+     ],
+     "fixed": [],
+     "summary": "$ROUND_DIR/round/summaries/Moddy-Worlds@1.21.8_repin-head.md"
+    },
     "started": "2026-12-30T19:00:37Z",
-    "status": "running",
+    "status": "ok",
     "step": "repin-head",
     "version": "1.21.8"
    },
@@ -5269,5 +5276,5 @@
   "round_start": "2026-12-30T16:22:47Z",
   "schema": 1
  },
- "updated_at": "2026-12-30T19:00:57Z"
+ "updated_at": "2026-12-30T19:01:20Z"
 }
