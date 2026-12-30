@@ -183,7 +183,7 @@
       ],
       "id": "KI-9",
       "lowest": "1.21.8",
-      "notes": "found by the round at 1.21.8 (fix); keep-current 2026-11-27 (authors' merge of origin/main at cdc44cc3ef23 into neoforge-1.21.8): decision keep (still open at 1.21.8) -- the merge's 40 files do not include .port/1.21.8/GATES-AB.md (git diff --stat 6d6eb02 bf7fe0a), and the port carries no fix commit for it to reconcile; no A/B (keep needs none) | keep-current 2026-12-30 (merge of origin/main at be7309bbaecf into keep-current/2026-12-30, 8895aa68): decision keep (still open at 1.21.8) -- .port/1.21.8/GATES-AB.md is a port-only file main does not carry and the merge left it unchanged; line 3 still says Gate C runs the rig films 'every film'; the port carries no fix commit for it to reconcile (fix-ledger.py worksheet d2eded59 <- be7309bb: 0 fix commits of ours; outside .github/workflows/port-ci.yml, .port/ and README.md the merged tree is byte-identical to be7309bb); no A/B (keep needs none)",
+      "notes": "found by the round at 1.21.8 (fix); keep-current 2026-11-27 (authors' merge of origin/main at cdc44cc3ef23 into neoforge-1.21.8): decision keep (still open at 1.21.8) -- the merge's 40 files do not include .port/1.21.8/GATES-AB.md (git diff --stat 6d6eb02 bf7fe0a), and the port carries no fix commit for it to reconcile; no A/B (keep needs none)",
       "override": null,
       "rubric": {
         "failure": "cosmetic",
@@ -207,7 +207,7 @@
       ],
       "id": "KI-10",
       "lowest": "1.21.8",
-      "notes": "found by the round at 1.21.8 (fix); keep-current 2026-11-27 (authors' merge of origin/main at cdc44cc3ef23 into neoforge-1.21.8): decision keep (still open at 1.21.8) -- the merge's 40 files do not include docs/EXTENDING.md, world/WorldMakes.java (git diff --stat 6d6eb02 bf7fe0a), and the port carries no fix commit for it to reconcile; no A/B (keep needs none) | keep-current 2026-12-30 (merge of origin/main at be7309bbaecf into keep-current/2026-12-30, 8895aa68): decision keep (still open at 1.21.8) -- docs/EXTENDING.md changed in the merge (+72/-4) but line 391 still says 'The core never polls `limits(player)`', and world/WorldMakes.java:50 (untouched) says the same; the port carries no fix commit for it to reconcile (fix-ledger.py worksheet d2eded59 <- be7309bb: 0 fix commits of ours; outside .github/workflows/port-ci.yml, .port/ and README.md the merged tree is byte-identical to be7309bb); no A/B (keep needs none)",
+      "notes": "found by the round at 1.21.8 (fix); keep-current 2026-11-27 (authors' merge of origin/main at cdc44cc3ef23 into neoforge-1.21.8): decision keep (still open at 1.21.8) -- the merge's 40 files do not include docs/EXTENDING.md, world/WorldMakes.java (git diff --stat 6d6eb02 bf7fe0a), and the port carries no fix commit for it to reconcile; no A/B (keep needs none)",
       "override": null,
       "rubric": {
         "failure": "cosmetic",
@@ -228,7 +228,7 @@
       ],
       "id": "KI-11",
       "lowest": "1.21.8",
-      "notes": "found by the round at 1.21.8 (fix); keep-current 2026-11-27 (authors' merge of origin/main at cdc44cc3ef23 into neoforge-1.21.8): decision keep (still open at 1.21.8) -- the merge's 40 files do not include agent/tools/MakeItemTool.java (git diff --stat 6d6eb02 bf7fe0a), and the port carries no fix commit for it to reconcile; no A/B (keep needs none) | keep-current 2026-12-30 (merge of origin/main at be7309bbaecf into keep-current/2026-12-30, 8895aa68): decision keep (still open at 1.21.8) -- MakeItemTool.java changed in the merge (+2, a DatapackReloader.awaitSettled line near 2072) but the alwaysEdibleFood Javadoc (~2999-3004) still sits under ownModifiers' Javadoc (~2985-2998), orphaning it; the port carries no fix commit for it to reconcile (fix-ledger.py worksheet d2eded59 <- be7309bb: 0 fix commits of ours; outside .github/workflows/port-ci.yml, .port/ and README.md the merged tree is byte-identical to be7309bb); no A/B (keep needs none)",
+      "notes": "found by the round at 1.21.8 (fix); keep-current 2026-11-27 (authors' merge of origin/main at cdc44cc3ef23 into neoforge-1.21.8): decision keep (still open at 1.21.8) -- the merge's 40 files do not include agent/tools/MakeItemTool.java (git diff --stat 6d6eb02 bf7fe0a), and the port carries no fix commit for it to reconcile; no A/B (keep needs none)",
       "override": null,
       "rubric": {
         "failure": "cosmetic",
@@ -1104,7 +1104,7 @@
       ],
       "id": "KI-50",
       "lowest": "1.21.8",
-      "notes": "found by the round at 1.21.8 (review) | keep-current 2026-12-30 (merge of origin/main at be7309bbaecf into keep-current/2026-12-30, 8895aa68): decision keep (still open at 1.21.8) -- build.gradle changed in the merge (runServer's GameTest namespace now behind -Pdevtests, ~269-275) but refreshingContentIndex() (1017) and refreshContentIndex still sit between the deployToMods guards' comment (1010-1016) and tasks.register('deployToMods') (1044); the port carries no fix commit for it to reconcile (fix-ledger.py worksheet d2eded59 <- be7309bb: 0 fix commits of ours; outside .github/workflows/port-ci.yml, .port/ and README.md the merged tree is byte-identical to be7309bb); no A/B (keep needs none)",
+      "notes": "found by the round at 1.21.8 (review)",
       "override": null,
       "rubric": {
         "failure": "cosmetic",
@@ -1152,7 +1152,7 @@
       ],
       "id": "KI-52",
       "lowest": "1.21.8",
-      "notes": "found by the round at 1.21.8 (review) | keep-current 2026-12-30 (merge of origin/main at be7309bbaecf into keep-current/2026-12-30, 8895aa68): decision keep (still open at 1.21.8) -- McpProtocol, ToolDescriptions, FinishBuildingTool and WishService changed in the merge, but all five orphaned Javadocs are still there: McpProtocol callTool (444-447 over 448), ToolDescriptions 'A manual in parts' (110-114 over 115), FinishBuildingTool revealAndAnnounce (~395 over 397 endOnServer), WishService tired check (~900 over 902 outOfWishModel), WorkerPrompt brief (62-71 over 72 manualsLine; untouched); the port carries no fix commit for it to reconcile (fix-ledger.py worksheet d2eded59 <- be7309bb: 0 fix commits of ours; outside .github/workflows/port-ci.yml, .port/ and README.md the merged tree is byte-identical to be7309bb); no A/B (keep needs none)",
+      "notes": "found by the round at 1.21.8 (review)",
       "override": null,
       "rubric": {
         "failure": "cosmetic",
