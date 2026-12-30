@@ -847,17 +847,25 @@
      "upstream_branch": "main",
      "upstream_commit": "36f46b505d3b208e27122b82c7c28f9f03bfd653"
     },
+    "finished": "2026-12-30T17:12:00Z",
     "fixes": 0,
     "fork": "jivinstev/ModdyTheWishWatch",
-    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.8:authors",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "upstream",
-    "pstart": "13281",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [
+      "8895aa68",
+      "428fbfd4"
+     ],
+     "fixed": [],
+     "summary": "$ROUND_DIR/round/summaries/ModdyTheWishWatch@1.21.8_authors.md"
+    },
     "started": "2026-12-30T16:34:50Z",
-    "status": "running",
+    "status": "ok",
     "step": "authors",
     "version": "1.21.8"
    },
@@ -5187,5 +5195,5 @@
   "round_start": "2026-12-30T16:22:47Z",
   "schema": 1
  },
- "updated_at": "2026-12-30T16:57:57Z"
+ "updated_at": "2026-12-30T17:12:00Z"
 }
