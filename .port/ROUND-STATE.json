@@ -3662,13 +3662,15 @@
      "jivinstev/Moddy-Worlds#1.21.10",
      "jivinstev/Moddy-Worlds!git"
     ],
+    "dispatched": "2026-12-30T19:47:25Z",
     "extra": {
      "decisions_file": false,
      "from": "neoforge-1.21.8",
      "head_cascade": true
     },
     "finished": "2026-12-30T19:47:22Z",
-    "fixes": 0,
+    "fixes": 1,
+    "fixing": true,
     "fork": "jivinstev/Moddy-Worlds",
     "id": "Moddy-Worlds@1.21.10:mergeup",
     "kind": "tool",
@@ -3679,8 +3681,8 @@
      "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.10_mergeup.log",
      "pre_merge": ""
     },
-    "started": "2026-12-30T19:37:50Z",
-    "status": "failed",
+    "started": "2026-12-30T19:47:25Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -5323,18 +5325,23 @@
     "dirs": [],
     "dispatched": "2026-12-30T19:46:55Z",
     "extra": {},
+    "finished": "2026-12-30T19:52:05Z",
     "fixes": 0,
     "fork": "",
-    "host": "vm",
     "id": "round:review",
     "kind": "agent",
     "lock": false,
+    "note": "ok",
     "phase": "overhead",
-    "pstart": "660951",
-    "result": {},
+    "result": {
+     "blocking": [],
+     "commits": [],
+     "fixed": [],
+     "summary": "$ROUND_DIR/round/summaries/round_review.md"
+    },
     "review": true,
     "started": "2026-12-30T19:46:55Z",
-    "status": "running",
+    "status": "ok",
     "step": "promote-review",
     "version": ""
    },
@@ -5366,5 +5373,5 @@
   "round_start": "2026-12-30T16:22:47Z",
   "schema": 1
  },
- "updated_at": "2026-12-30T19:47:22Z"
+ "updated_at": "2026-12-30T19:52:05Z"
 }
