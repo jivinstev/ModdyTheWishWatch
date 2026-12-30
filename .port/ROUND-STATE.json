@@ -1451,17 +1451,20 @@
     "finished": "2026-12-30T19:36:25Z",
     "fixes": 2,
     "fork": "jivinstev/ModdyTheWishWatch",
+    "host": "vm",
     "id": "ModdyTheWishWatch@1.21.10:mergeup",
     "kind": "tool",
     "lock": false,
     "note": "fixed by ModdyTheWishWatch@1.21.10_mergeup+fix; runs again",
     "phase": "upstream",
+    "pid": 28448,
+    "pstart": "660951",
     "result": {
      "log": "$ROUND_DIR/round/logs/ModdyTheWishWatch@1.21.10_mergeup.log",
      "pre_merge": "83f38c788ffb7f080b8631c2e1b85ee9f92f225b"
     },
-    "started": "2026-12-30T19:36:28Z",
-    "status": "pending",
+    "started": "2026-12-30T19:36:50Z",
+    "status": "running",
     "step": "mergeup",
     "version": "1.21.10"
    },
@@ -3618,15 +3621,14 @@
      "jivinstev/Moddy-Worlds"
     ],
     "extra": {},
+    "finished": "2026-12-30T19:37:47Z",
     "fixes": 0,
     "fork": "jivinstev/Moddy-Worlds",
-    "host": "vm",
     "id": "Moddy-Worlds@1.21.8:release",
     "kind": "tool",
     "lock": false,
+    "note": "pre-release arena-0.1.14-mc1.21.8, isle-0.1.13-mc1.21.8",
     "phase": "overhead",
-    "pid": 28448,
-    "pstart": "660951",
     "result": {
      "after_merge:arena": [],
      "after_merge:isle": [],
@@ -3636,11 +3638,17 @@
      "dispatching_at:isle": "2026-12-30T19:29:35Z",
      "from_run:arena": null,
      "from_run:isle": null,
+     "log": "$ROUND_DIR/round/logs/Moddy-Worlds@1.21.8_release.log",
      "released_sha:arena": "2a8b9cfc955445d36e10d31c563c0454979da880",
-     "released_sha:isle": "2a8b9cfc955445d36e10d31c563c0454979da880"
+     "released_sha:isle": "2a8b9cfc955445d36e10d31c563c0454979da880",
+     "tag": "arena-0.1.14-mc1.21.8",
+     "tags": {
+      "arena": "arena-0.1.14-mc1.21.8",
+      "isle": "isle-0.1.13-mc1.21.8"
+     }
     },
     "started": "2026-12-30T19:23:20Z",
-    "status": "running",
+    "status": "ok",
     "step": "release",
     "version": "1.21.8"
    },
@@ -5347,5 +5355,5 @@
   "round_start": "2026-12-30T16:22:47Z",
   "schema": 1
  },
- "updated_at": "2026-12-30T19:36:48Z"
+ "updated_at": "2026-12-30T19:37:47Z"
 }
