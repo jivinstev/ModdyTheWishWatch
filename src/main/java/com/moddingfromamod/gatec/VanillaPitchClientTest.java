@@ -344,11 +344,12 @@ public final class VanillaPitchClientTest {
             int bottom = -1;
             int face = 0;
             double fy = 0;
+            boolean[][] his = FacePixels.of(px);
             for (int y = 0; y < bodyTop; y++) {
                 boolean headRow = false;
                 for (int x = w / 4; x < 3 * w / 4; x++) {
                     int c = px[y][x];
-                    if (VanillaHairClientTest.Census.isFace(c)) {
+                    if (his[y][x]) {
                         face++;
                         fy += y;
                         headRow = true;
