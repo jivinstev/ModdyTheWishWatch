@@ -324,6 +324,67 @@ public final class WishCuesGameTest {
     }
 
     /**
+     * "Two cows" are two cows to look at ({@link com.moddingfromamod.mob.StandApart}), through the Builder's real make with
+     * its reveal: both are summoned on one point, hidden with their AI off, then shown. A friendly one beside him stands
+     * still, and the game never pushes apart two on the very same point, so he saw one cow. These cannot walk (speed 0,
+     * given while they are hidden), so only the game's own push can part them: a cow that strolls off would pass anyway.
+     * And they part gently: the pushes of the whole time they were hidden, let go at once, would throw them blocks apart.
+     */
+    @GameTest(template = "empty_test", batch = BATCH + "_twocows", timeoutTicks = REVEAL_TIMEOUT)
+    public static void twoWishedCowsStandBesideEachOther(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        MockPlayerNetwork.clearStaleMocks(helper);
+        RevealStart.stageStranger(helper, "gtwishcuecowsx");
+        ServerPlayer child = MockPlayerNetwork.inLevel(helper, "gtwishcuecows");
+        BlockPos at = helper.absolutePos(new BlockPos(1, floor(helper) + 1, 1));
+        child.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        MockPlayerNetwork.actingChildFor(helper, child);
+        String name = "Moo" + TestIds.id("").replaceAll("[^0-9a-zA-Z]", "");
+        List<Mob> cows = new java.util.ArrayList<>();
+        MockPlayerNetwork.afterTest(helper, () -> cows.forEach(Mob::discard));
+        BuilderSpec spec = BuilderSpec.read(JsonParser.parseString("{\"builder\":1,\"kind\":\"creature\",\"from\":"
+                + "\"mob:minecraft:cow\",\"name\":\"" + name + "\",\"temper\":\"friendly\",\"count\":2}").getAsJsonObject());
+        CompletableFuture<BuilderMake.Result> made = make(level.getServer(), child, spec);
+        RevealStart reveal = RevealStart.of(helper, child, made);
+        boolean[] bothHidden = new boolean[1];
+        int[] shownFor = new int[1];
+        double[] furthest = new double[1];
+        helper.onEachTick(() -> {
+            for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(24),
+                    m -> m.getCustomName() != null && name.equals(m.getCustomName().getString()) && !cows.contains(m))) {
+                m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).setBaseValue(0);
+                cows.add(m);
+            }
+            bothHidden[0] |= cows.size() == 2 && cows.stream().allMatch(SummonWatch::hidden);
+            if (bothHidden[0] && cows.stream().noneMatch(SummonWatch::hidden)) {
+                shownFor[0]++;
+                furthest[0] = Math.max(furthest[0], cows.get(0).position().distanceTo(cows.get(1).position()));
+            }
+            reveal.tick(cows.isEmpty() ? null : cows.get(0), bothHidden[0]);
+        });
+        RealTimeOrTicks.succeedWhen(helper, () -> {
+            if (reveal.failedFast()) {
+                return;
+            }
+            helper.assertTrue(made.isDone(), Component.literal("still making"));
+            helper.assertTrue(!made.isCompletedExceptionally(), Component.literal("the make threw"));
+            helper.assertTrue(made.join().outcome() == BuilderMake.Outcome.MADE,
+                    Component.literal("the Builder's two cows were not made: " + made.join()));
+            helper.assertTrue(cows.size() == 2, Component.literal(cows.size() + " cows were made, not 2"));
+            helper.assertTrue(bothHidden[0], Component.literal("the cows were never hidden for their arrival"));
+            helper.assertTrue(shownFor[0] >= 60, Component.literal("shown for " + shownFor[0] + " of 60 ticks"));
+            helper.assertTrue(furthest[0] <= 2, Component.literal("the two cows were thrown " + furthest[0] + " blocks apart"));
+            double apart = cows.get(0).position().distanceTo(cows.get(1).position());
+            helper.assertTrue(apart >= 0.7, Component.literal("the two cows still stand one inside the other, "
+                    + apart + " blocks apart"));   // a cow is 0.9 wide; the push fades as their boxes part
+        }, reveal::passed);
+    }
+
+    /**
      * The creature goes to the WISHER, never to whoever is nearest: another player (and a spectator camera) stand
      * much closer to the pet this wish makes, and it still comes to the child who wished, and follows him after.
      */

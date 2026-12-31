@@ -485,6 +485,7 @@ public final class RunCommandTool implements McpTool {
                 // meet one wave and the agent is told once, at the end, what the wand held back.
                 boolean scoped = com.moddingfromamod.mob.SpawnScope.open(WishExecutor.wishKeyOrNone(),
                         com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER);
+                var apart = new com.moddingfromamod.mob.SameSpot();   // "two cows" are two to look at
                 try {
                     for (int i = 0; i < toRun.size(); i++) {
                         String command = toRun.get(i);
@@ -499,8 +500,8 @@ public final class RunCommandTool implements McpTool {
                         // Nobody online (the child stepped away, or this is a headless server): run at
                         // the world spawn rather than refusing. Refusing would look to the agent like a
                         // bad command and send it round a pointless retry loop.
-                        WishExecutor.Result r =
-                                WishExecutor.runOne(server, level, where, player, command);
+                        WishExecutor.Result r = com.moddingfromamod.mob.StandApart.during(apart, command, () ->
+                                WishExecutor.runOne(server, level, where, player, command));
                         for (String handle : com.moddingfromamod.mob.EntityCapture.rememberNew(
                                 level, where, before)) {
                             made.append(made.length() == 0 ? "" : ", ").append(handle);

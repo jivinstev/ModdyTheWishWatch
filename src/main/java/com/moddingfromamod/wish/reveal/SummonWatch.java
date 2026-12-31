@@ -311,6 +311,9 @@ public final class SummonWatch {
         e.removeTag(HIDDEN_TAG);
         if (e instanceof Mob m) {
             m.removeEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY);
+            // at rest: with its AI off it did not move, but the game went on adding every push of a mob beside it to its
+            // speed, and all of it at once would throw the two apart
+            m.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             m.setNoAi(false);
         }
         e.setInvisible(false);
