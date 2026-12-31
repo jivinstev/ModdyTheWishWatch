@@ -28,7 +28,7 @@ public final class SeveralMobsGameTest {
     private SeveralMobsGameTest() {
     }
 
-    @GameTest(template = "empty_test", batch = "severalMobs", timeoutTicks = 60000)
+    @GameTest(template = "empty_test", batch = "severalMobs", timeoutTicks = 4000)
     public static void twoCowsThatStandStillStandBesideEachOther(GameTestHelper helper) {
         GuardAndFightEditsGameTest.run(helper, "gttwocows", (server, p) -> {
             String cow = "summon minecraft:cow ~3 ~ ~3 {Tags:[\"" + GuardAndFightEditsGameTest.TAG + "\"],"   // taken away after
