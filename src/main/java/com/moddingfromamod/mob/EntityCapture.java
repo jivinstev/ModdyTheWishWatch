@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 public final class EntityCapture {
 
     /** Wide enough for a big build, tight enough not to sweep in unrelated spawns. */
-    private static final double RADIUS = 48;
+    public static final double RADIUS = 48;
 
     private EntityCapture() {
     }

@@ -485,6 +485,7 @@ public final class RunCommandTool implements McpTool {
                 // meet one wave and the agent is told once, at the end, what the wand held back.
                 boolean scoped = com.moddingfromamod.mob.SpawnScope.open(WishExecutor.wishKeyOrNone(),
                         com.moddingfromamod.item.delivery.DeliveryPlan.Kind.HANDOVER);
+                var standing = com.moddingfromamod.mob.EntityCapture.snapshot(level, where);
                 try {
                     for (int i = 0; i < toRun.size(); i++) {
                         String command = toRun.get(i);
@@ -552,6 +553,7 @@ public final class RunCommandTool implements McpTool {
                     }
                     return true;
                 } finally {
+                    standApart(level, where, standing);
                     var scope = com.moddingfromamod.mob.SpawnScope.current();
                     if (scoped && scope != null && scope.droppedAny()) {
                         scope.lines().forEach(l -> lines.add(
@@ -575,6 +577,32 @@ public final class RunCommandTool implements McpTool {
             return allOk ? ToolResult.ok(body) : ToolResult.error(body);
         } catch (AgentBridge.Unavailable e) {
             return ToolResult.error(e.getMessage());
+        }
+    }
+
+    /**
+     * The mobs this call made on one and the same point start a little apart, so the game pushes them clear of each other
+     * ({@link com.moddingfromamod.mob.SameSpot}). One that rides or is ridden, or has no AI (a statue, a prop), was put
+     * where it is on purpose; one with no room to lean stays.
+     */
+    private static void standApart(net.minecraft.server.level.ServerLevel level, net.minecraft.world.phys.Vec3 where,
+                                   java.util.Set<java.util.UUID> before) {
+        List<net.minecraft.world.entity.Mob> made = new ArrayList<>();
+        for (var e : com.moddingfromamod.mob.Creatures.nearby(level, where, com.moddingfromamod.mob.EntityCapture.RADIUS)) {
+            if (e instanceof net.minecraft.world.entity.Mob m && !before.contains(m.getUUID()) && !m.isNoAi()
+                    && !m.isPassenger() && !m.isVehicle()) {
+                made.add(m);
+            }
+        }
+        List<double[]> move = com.moddingfromamod.mob.SameSpot.apart(made.stream()
+                .map(m -> new double[] {m.getX(), m.getY(), m.getZ()}).toList());
+        for (int i = 0; i < made.size(); i++) {
+            var m = made.get(i);
+            double dx = move.get(i)[0];
+            double dz = move.get(i)[1];
+            if ((dx != 0 || dz != 0) && level.noCollision(m, m.getBoundingBox().move(dx, 0, dz))) {
+                m.setPos(m.getX() + dx, m.getY(), m.getZ() + dz);
+            }
         }
     }
 
