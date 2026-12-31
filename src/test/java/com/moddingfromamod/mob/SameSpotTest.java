@@ -1,9 +1,10 @@
 package com.moddingfromamod.mob;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -12,7 +13,11 @@ class SameSpotTest {
 
     @Test
     void everyOneOfAHundredOnOnePointEndsWhereTheGamePushesItFromTheOthers() {
-        List<double[]> moved = SameSpot.apart(Collections.nCopies(100, new double[] {8.5, 64, -3.5}));
+        SameSpot call = new SameSpot();
+        List<double[]> moved = new ArrayList<>();
+        for (int i = 0; i < 100; i++) {
+            moved.add(call.next(8.5, 64, -3.5));
+        }
         assertArrayEquals(new double[] {0, 0}, moved.get(0), "the first stays where he aimed");
         for (int i = 0; i < moved.size(); i++) {
             double[] a = moved.get(i);
@@ -28,9 +33,19 @@ class SameSpotTest {
 
     @Test
     void oneThatStandsAloneIsNotMoved() {
-        for (double[] d : SameSpot.apart(List.of(new double[] {0, 64, 0}, new double[] {0.5, 64, 0},
-                new double[] {0, 65, 0}))) {
-            assertArrayEquals(new double[] {0, 0}, d);
+        SameSpot call = new SameSpot();
+        for (double[] p : List.of(new double[] {0, 64, 0}, new double[] {0.5, 64, 0}, new double[] {0, 65, 0})) {
+            assertArrayEquals(new double[] {0, 0}, call.next(p[0], p[1], p[2]));
         }
+    }
+
+    @Test
+    void onlyASummonIsWatched() {
+        assertTrue(SameSpot.isSummon("summon minecraft:cow ~ ~ ~"));
+        assertTrue(SameSpot.isSummon("/summon cow"));
+        assertTrue(SameSpot.isSummon("execute at @s run summon cow ~ ~ ~"));
+        assertFalse(SameSpot.isSummon("wishmob spawn spikor 3"));
+        assertFalse(SameSpot.isSummon("say I summon a cow"));
+        assertFalse(SameSpot.isSummon("execute as @s run say summon"));
     }
 }
