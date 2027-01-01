@@ -1,5 +1,6 @@
 package com.moddingfromamod.wishbuilder;
 
+import com.moddingfromamod.wish.WishMagic;
 import com.moddingfromamod.ui.PickPage;
 import java.util.ArrayList;
 import java.util.List;
@@ -146,22 +147,36 @@ public final class ApprenticeWords {
                 : "What do you wish for? Type anything you can imagine." + (priced ? " ✪ Magician magic (" + WHOLE_WISH + ")." : "");
     }
 
-    /** The watch toggle's label and lore, by the mode it is in now. */
-    public static String modeLabel(boolean apprentice) {
-        return apprentice ? "Typed wishes: Apprentice ✨" : "Typed wishes: Magician ✪";
+    /** The 📖 page's tile and its lore, by the choice it is on now. Each says whether it may use AI. */
+    public static String modeLabel(WishMagic magic) {
+        return "Typed wishes: " + switch (magic) {
+            case MAGICIAN -> "Magician ✪";
+            case APPRENTICE_FIRST -> "Apprentice first ✨✪";
+            case APPRENTICE_ONLY -> "Apprentice only ✨";
+        };
     }
 
-    public static List<String> modeLore(boolean apprentice) {
-        return apprentice
-                ? List.of("Quick Builder makes, ½ wish", "Press for Magician ✪ magic")
-                : List.of("Moddy makes anything, 1 wish", "Press for Apprentice ✨ magic");
+    public static List<String> modeLore(WishMagic magic) {
+        return switch (magic) {
+            case MAGICIAN -> List.of("Uses AI. Makes anything", "Press for Apprentice first ✨✪");
+            case APPRENTICE_FIRST -> List.of("May use AI, if it isn't sure", "Press for Apprentice only ✨");
+            case APPRENTICE_ONLY -> List.of("No generative AI", "Press for Magician ✪");
+        };
     }
 
-    public static String modeSaid(boolean apprentice) {
-        return apprentice
-                ? "✨ Moddy's Apprentice now answers your typed wishes: quick makes from Moddy's Parts, half a wish each."
-                : "✪ Your typed wishes now use Magician magic: Moddy makes anything you can imagine.";
+    public static String modeSaid(WishMagic magic) {
+        return switch (magic) {
+            case MAGICIAN -> "✪ Your typed wishes now use the Magician (uses AI): Moddy makes anything you can imagine.";
+            case APPRENTICE_FIRST -> "✨✪ Your typed wishes now try the Apprentice first. What it isn't sure of goes to the "
+                    + "Magician (may use AI).";
+            case APPRENTICE_ONLY -> "✨ Your typed wishes now use the Apprentice only (no generative AI): quick makes from "
+                    + "Moddy's Parts.";
+        };
     }
+
+    /** A question from a player who chose "Apprentice only": only the Magician answers those. */
+    public static final String QUESTION_ONLY = "✨ You chose Apprentice only, which makes things but can't answer questions. "
+            + "Open your watch and press 📖 What do I do now? for a hint.";
 
     /** A7: "take me to my castle" from a player who has built nothing yet. */
     public static final String NOTHING_BUILT = "🏠 You haven't built anything yet, so there's nowhere of yours to go. Build something first!";

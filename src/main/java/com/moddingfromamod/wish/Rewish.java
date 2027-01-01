@@ -176,7 +176,7 @@ public final class Rewish {
         if (p == null || source != WishSource.TYPED || hint == WishRoute.Hint.MAGICIAN || WishIntent.isQuestion(text)) {
             return null;   // a press, a preset, a question, or "the Magician, please": never read here
         }
-        boolean crafter = CrafterService.isCrafter(p);
+        boolean crafter = !ApprenticeService.magic(p).mayUseAi();   // a Crafter, or a player who chose "Apprentice only"
         if (!on() && !crafter) {
             return null;
         }

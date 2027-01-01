@@ -120,7 +120,7 @@ public final class RouteRecheckGameTest {
             WishService.forget(p);
             String boxed = "a dancing marble whale " + tag;
             server.getCommands().performPrefixedCommand(p.createCommandSourceStack(),
-                    "moddy wishbox " + WishCompose.MAGIC_KEY + " " + WishCompose.MAGIC_MAGICIAN + " " + boxed);
+                    "moddy wishbox " + WishCompose.MAGIC_KEY + " " + WishMagic.MAGICIAN.wire() + " " + boxed);
             helper.assertFalse(queuedFor(p.getUUID()), Component.literal("choosing the Magician as a Crafter reaches no queue"));
             helper.assertTrue(WishBook.get(server).recent(40).stream().noneMatch(w -> w.text().equals(boxed)),
                     Component.literal("and records no wish for a worker"));

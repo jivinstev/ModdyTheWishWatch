@@ -81,20 +81,23 @@ class WishBoxCapTest {
     /** a Magician's box. One dropdown, then the words LAST; the choice rides ahead of the words. */
     @Test
     void aMagiciansBoxCarriesTheChoiceOfMagicAheadOfTheWords() {
-        for (boolean apprentice : new boolean[] {false, true}) {
+        for (WishMagic chosen : WishMagic.values()) {
             for (boolean priced : new boolean[] {false, true}) {
-                var d = WishCompose.dialog(WishCompose.TITLE, "", apprentice, priced);
+                var d = WishCompose.dialog(WishCompose.TITLE, "", chosen, priced);
                 assertEquals(2, d.inputs().size());
                 assertTrue(d.body().isEmpty(), "the dropdown says it all: no lines above it");
                 var magic = (com.moddingfromamod.ui.TuneDialog.Choice) d.inputs().get(0);
-                assertEquals(apprentice ? WishCompose.MAGIC_APPRENTICE : WishCompose.MAGIC_MAGICIAN, magic.initial(),
+                assertEquals(chosen.wire(), magic.initial(),
                         "it starts on what he chose last");
-                assertEquals(java.util.List.of(WishCompose.MAGIC_MAGICIAN, WishCompose.MAGIC_APPRENTICE),
+                assertEquals(java.util.List.of("magician", "apprentice", "apprentice_only"),
                         magic.options().stream().map(com.moddingfromamod.ui.TuneDialog.Option::id).toList());
-                assertEquals(priced ? "✪ Magician: 1 wish, but infinite opportunities." : "✪ Magician: infinite opportunities.",
-                        magic.options().get(0).display());
-                assertEquals(priced ? "✨ Apprentice: ½ wish. Faster, but more limited." : "✨ Apprentice: faster, but more limited.",
-                        magic.options().get(1).display());
+                assertEquals(priced
+                                ? java.util.List.of("✪ Magician (uses AI): 1 wish", "✨✪ Apprentice first (may use AI): ½ or 1 wish",
+                                        "✨ Apprentice only (no generative AI): ½ wish")
+                                : java.util.List.of("✪ Magician (uses AI)", "✨✪ Apprentice first (may use AI)",
+                                        "✨ Apprentice only (no generative AI)"),
+                        magic.options().stream().map(com.moddingfromamod.ui.TuneDialog.Option::display).toList(),
+                        "each choice says whether it uses AI");
                 assertTrue(d.inputs().get(1) instanceof com.moddingfromamod.ui.TuneDialog.Words, "the words are last");
                 assertEquals(WishCompose.LABEL_EITHER, ((com.moddingfromamod.ui.TuneDialog.Words) d.inputs().get(1)).label());
                 assertEquals("moddy wishbox magic $(magic) |$(wish)", d.template());
@@ -114,14 +117,14 @@ class WishBoxCapTest {
             assertEquals(1, d.inputs().size(), "the words alone: there is nothing he can choose");
             assertEquals("moddy wishbox |$(wish)", d.template(), "and Submit is the plain box's");
             assertEquals(2, d.body().size());
-            assertEquals(priced ? "✨ Apprentice: ½ wish. Faster, but more limited." : "✨ Apprentice: faster, but more limited.",
+            assertEquals(priced ? "✨ Apprentice only (no generative AI): ½ wish" : "✨ Apprentice only (no generative AI)",
                     d.body().get(0).words());
             assertEquals("✪ Magician: sign up (18+ only) at ", d.body().get(1).words());
             assertEquals("playmoddy.com/magician", d.body().get(1).shown(), "one short address a child can read out");
             String json = d.json().toString();
             assertTrue(json.contains("\"open_url\"") && json.contains("https://account.example/signin?join=closed"),
                     "on Java the address is a link to the world's own sign-up");
-            assertEquals(priced, json.contains("wish."), "no price, and no word of the bank, on a world without one");
+            assertEquals(priced, json.contains("½ wish"), "no price, and no word of the bank, on a world without one");
             for (var line : d.body()) {
                 assertTrue((line.words() + line.shown()).length() <= 60, "one line on a phone: " + line);
             }

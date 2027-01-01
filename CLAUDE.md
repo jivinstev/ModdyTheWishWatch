@@ -185,8 +185,8 @@ or internal-seam row in `docs/EXTENDING.md` in the same change, and so does a ne
   `/moddy` (a plug-in adds one through `ChildBranch`); `WishChatGameTest` lists every root a permission-0 player can
   use and fails on anything else. Every new command, ours or a new Minecraft version's, also needs a row in the agent's
   `CommandGuard` (may the agent's `run_command` use it?); `CommandPolicyGameTest` fails one without.
-- **Every menu is a PICK (`ui/PickPage`, a button chest) or a TUNE (`ui/TuneDialog`, one notice dialog), opened through
-  `ui/MenuKit`.** `MenuMappingTest` fails a dialog or a clickable chest built any other way.
+- **Every menu is a PICK (`ui/PickPage`, a button chest), a TUNE (`ui/TuneDialog`, one notice dialog) or an ASK
+  (`ui/AskDialog`, a few lines and one or two answers), opened through `ui/MenuKit`.** `MenuMappingTest` fails a dialog or a clickable chest built any other way.
 - **The typed-wish tier is the Magician.** Player-facing text says Apprentice and Magician, never "Wish Wizard"
   (`MagicianNameTest`). A wizard a player wishes for is content and keeps its name.
 - **A friend on another Moddy release must still be able to join.** Each player keeps his own copy, so never add, remove

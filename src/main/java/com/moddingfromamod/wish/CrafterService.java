@@ -91,6 +91,10 @@ public final class CrafterService {
             // wish was made and every canary said NOT SUBMITTED. No player can hold this id.
             return Crafters.Role.MAGICIAN;
         }
+        MagicianPolicy.Access policy = MagicianPolicy.of(server, id);
+        if (policy != MagicianPolicy.Access.NO_OPINION) {
+            return policy == MagicianPolicy.Access.ALLOWED ? Crafters.Role.MAGICIAN : Crafters.Role.CRAFTER;
+        }
         var list = server.getPlayerList();
         boolean open = WorldCrafters.current().open();
         if (!open) {
@@ -164,6 +168,9 @@ public final class CrafterService {
      * so every nudge, from any feature, shares the one cap.
      */
     public static boolean takeNudge(ServerPlayer p) {
+        if (MagicianPolicy.covers(p)) {
+            return false;   // who may become a Magician here, and how, is the server's own policy to say
+        }
         Seen s = SEEN.getOrDefault(p.getUUID(), new Seen(role(p), "", 0L, 0));
         if (!Crafters.mayNudge(s.nudgedAt(), System.currentTimeMillis())) {
             return false;
@@ -185,7 +192,7 @@ public final class CrafterService {
         Seen s = SEEN.getOrDefault(p.getUUID(), new Seen(Crafters.Role.CRAFTER, "", 0L, 0));
         int made = s.made() + 1;
         long now = System.currentTimeMillis();
-        boolean say = Crafters.nudgeAfterMade(made) && Crafters.mayNudge(s.nudgedAt(), now);
+        boolean say = !MagicianPolicy.covers(p) && Crafters.nudgeAfterMade(made) && Crafters.mayNudge(s.nudgedAt(), now);
         SEEN.put(p.getUUID(), new Seen(s.role(), s.rank(), say ? now : s.nudgedAt(), made));
         if (say) {
             p.sendSystemMessage(Component.literal(Crafters.AFTER_MADE).withStyle(ChatFormatting.GRAY)
@@ -257,7 +264,7 @@ public final class CrafterService {
         WorldCrafters.Rank rk = r == Crafters.Role.CRAFTER ? rank(p) : null;
         SEEN.put(p.getUUID(), new Seen(r, rk == null ? "" : rk.name(), 0L, 0));
         if (r == Crafters.Role.CRAFTER) {
-            p.sendSystemMessage(Component.literal(Crafters.welcome(Crafters.title(r, rk))).withStyle(ChatFormatting.AQUA));
+            p.sendSystemMessage(Component.literal(Crafters.welcome(Crafters.title(r, rk), !MagicianPolicy.covers(p))).withStyle(ChatFormatting.AQUA));
         }
     }
 
@@ -311,6 +318,19 @@ public final class CrafterService {
             p.sendSystemMessage(Component.literal(Crafters.rankUp(Crafters.title(r, rk), next))
                     .withStyle(ChatFormatting.GOLD));
         }
+        WishCharge.get().showBalance(p);
+    }
+
+    /**
+     * A {@link MagicianPolicy} changed its answer for this player and has already told them: bring the watch, the pause
+     * menu's links and the balance in step now, and do not say it again. Server thread.
+     */
+    public static void accessChanged(ServerPlayer p) {
+        Seen was = SEEN.getOrDefault(p.getUUID(), new Seen(Crafters.Role.CRAFTER, "", 0L, 0));
+        Crafters.Role r = role(p);
+        WorldCrafters.Rank rk = r == Crafters.Role.CRAFTER ? rank(p) : null;
+        SEEN.put(p.getUUID(), new Seen(r, rk == null ? "" : rk.name(), was.nudgedAt(), was.made()));
+        sendLinks(p);
         WishCharge.get().showBalance(p);
     }
 

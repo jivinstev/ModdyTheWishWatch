@@ -108,9 +108,10 @@ class ApprenticeWordsTest {
         assertTrue(ApprenticeWords.boxLabel(true, true).contains("Apprentice") && ApprenticeWords.boxLabel(true, true).contains("½ wish"));
         assertTrue(ApprenticeWords.boxLabel(false, true).contains("Magician") && ApprenticeWords.boxLabel(false, true).contains("1 wish"));
         assertFalse(ApprenticeWords.boxLabel(true, false).contains("wish)"), "no price on a world with no wish bank");
-        assertTrue(ApprenticeWords.modeLabel(true).contains("Apprentice ✨") && ApprenticeWords.modeLabel(false).contains("Magician ✪"));
-        for (boolean on : new boolean[] {true, false}) {
-            for (String l : ApprenticeWords.modeLore(on)) {
+        for (com.moddingfromamod.wish.WishMagic m : com.moddingfromamod.wish.WishMagic.values()) {
+            assertEquals(!m.mayUseAi(), (ApprenticeWords.modeSaid(m) + ApprenticeWords.modeLore(m)).contains("o generative AI"),
+                    "only the choice that never uses AI says so: " + m);
+            for (String l : ApprenticeWords.modeLore(m)) {
                 assertTrue(l.length() <= 30, "a tooltip line the client would wrap: " + l);
             }
         }

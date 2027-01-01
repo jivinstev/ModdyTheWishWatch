@@ -95,7 +95,7 @@ class CraftersTest {
                 "Apprentice mode always says it is Apprentice mode");
         // It is tuned, so "(experimental)" is gone; it names itself and Moddy's Parts instead.
         for (String s : List.of(ApprenticeWords.TITLE, ApprenticeWords.HELLO, ApprenticeWords.GUESSED, ApprenticeWords.boxLabel(true, true),
-                ApprenticeWords.boxLabel(true, false), String.join(" ", Crafters.COMPOSE_LORE), ApprenticeWords.modeSaid(true))) {
+                ApprenticeWords.boxLabel(true, false), String.join(" ", Crafters.COMPOSE_LORE), ApprenticeWords.modeSaid(WishMagic.APPRENTICE_ONLY))) {
             assertFalse(s.contains("experimental"), "the Apprentice is no longer experimental: " + s);
             assertTrue(s.contains("Moddy's Parts") || s.contains("Moddy's Apprentice"), "one vocabulary (#1921): " + s);
         }

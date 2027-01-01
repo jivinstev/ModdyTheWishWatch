@@ -29,12 +29,32 @@ public final class MagicianDoor {
 
     /** May a Magician wish be offered to this player, as something that will work? */
     public static boolean offered(ServerPlayer p) {
+        return mayUse(p) && ApprenticeService.magic(p).mayUseAi();
+    }
+
+    /**
+     * Could this player's wishes go to the Magician, whatever they chose for themselves? What decides whether the choice
+     * is theirs to make; {@link #offered} is what decides whether a page may offer him, which a player who chose
+     * "Apprentice only" never sees.
+     */
+    public static boolean mayUse(ServerPlayer p) {
         return p != null && offered(on(p.getUUID()), CrafterService.role(p));
+    }
+
+    /**
+     * May a make of this player's call an AI model on the way (a detailed creature's maker)? Not where a server's
+     * {@link MagicianPolicy} does not allow them, and not where they chose "Apprentice only". Any thread.
+     */
+    public static boolean makesMayUseAi(net.minecraft.server.MinecraftServer server, UUID player) {
+        if (player == null) {
+            return true;
+        }
+        return MagicianPolicy.of(server, player) != MagicianPolicy.Access.NOT_ALLOWED && ApprenticeService.chosen(player).mayUseAi();
     }
 
     /** Pure: the rule itself, the same one {@link WishRoute#choose} applies to a {@code Hint.MAGICIAN} wish. */
     public static boolean offered(boolean magicianOn, Crafters.Role role) {
-        return WishRoute.choose(magicianOn, role, false, WishRoute.Hint.MAGICIAN, false) == WishRoute.Route.MAGICIAN;
+        return WishRoute.choose(magicianOn, role, WishMagic.MAGICIAN, WishRoute.Hint.MAGICIAN, false) == WishRoute.Route.MAGICIAN;
     }
 
     /**

@@ -32,6 +32,8 @@ import net.minecraft.world.item.component.ItemLore;
  *       <td>Pocket UI: a one-tap grid (button chest); Classic UI: the chest</td></tr>
  *   <tr><td>{@link #tune} — a few numbers, one dropdown, a name</td><td>a dialog</td>
  *       <td>a form; its one action is Submit</td></tr>
+ *   <tr><td>{@link #ask} — a few lines to read, one or two answers</td><td>a dialog</td>
+ *       <td>a form with a button per answer; closing it answers nothing</td></tr>
  * </table>
  *
  * {@code MenuMappingTest} fails any code that opens a dialog or a clickable chest any other way.
@@ -107,6 +109,13 @@ public final class MenuKit {
     public static void tune(ServerPlayer p, TuneDialog dialog) {
         // a player on another client (Bedrock, through the private plug-in) may get the dialog's symbols swapped
         // for ones his client draws; a Java player is sent the dialog exactly as it is (PlayerClient).
+        com.google.gson.JsonElement shown = com.moddingfromamod.net.PlayerClient.dialog(p, dialog.json());
+        p.openDialog(Holder.direct(Dialog.DIRECT_CODEC.parse(
+                RegistryOps.create(JsonOps.INSTANCE, p.registryAccess()), shown).getOrThrow()));
+    }
+
+    /** Open {@code dialog} for {@code p}: a question whose answers are its buttons, on both editions. */
+    public static void ask(ServerPlayer p, AskDialog dialog) {
         com.google.gson.JsonElement shown = com.moddingfromamod.net.PlayerClient.dialog(p, dialog.json());
         p.openDialog(Holder.direct(Dialog.DIRECT_CODEC.parse(
                 RegistryOps.create(JsonOps.INSTANCE, p.registryAccess()), shown).getOrThrow()));

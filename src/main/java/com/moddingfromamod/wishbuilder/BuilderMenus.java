@@ -534,6 +534,7 @@ public final class BuilderMenus {
     }
 
     static void show(ServerPlayer p, BuilderFlow flow) {
+        flow.noDetail(!com.moddingfromamod.wish.MagicianDoor.makesMayUseAi(p.getServer(), p.getUUID()));
         if (flow.asking()) {
             p.closeContainer();
             LOGGER.info("builder find box {}", p.getGameProfile().getName());

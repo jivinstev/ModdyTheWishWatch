@@ -1,7 +1,7 @@
 # Validation 4: the Magician is on, and wishes switch to it. 03's one button already ran the Magician check and turned
 # the Magician on. The watch now says so on its Magician button ("✪ Magician: on (Opus 5.5)"), which opens the setup
-# page. The wish box's Magic choice switches who answers typed wishes: the Magician ("infinite opportunities") or the
-# Apprentice ("faster, but more limited"). It starts on the Magician once the Magician is on, so it is pressed twice:
+# page. The wish box's Magic choice switches who answers typed wishes: the Magician ("uses AI") or the
+# Apprentice ("may use AI" when it hands a wish on, "no generative AI" when it never does). It starts on the Magician once the Magician is on, so it is pressed three times:
 # to the Apprentice, then back to the Magician, so the switch to it is seen.
 @intent With the Magician on, the watch shows it, and the wish box switches wishes between the Apprentice and the Magician
 
@@ -38,12 +38,13 @@ tp @s ~ ~ ~ 0 10
 @step switch the wish box to the Apprentice
 @key key.use
 @expect screen /make a wish/ within 10s
-@click button "Magician: infinite opportunities"
+@click button "Magician (uses AI)"
 @wait 1s
 @shot wishes-to-apprentice
 
 @step and back to the Magician
-@click button "Apprentice: faster, but more limited"
+@click button "Apprentice first (may use AI)"
+@click button "Apprentice only (no generative AI)"
 @wait 1s
 @shot wishes-to-magician
 @click button "Cancel"

@@ -187,7 +187,7 @@ public final class ApprenticeGameTest {
             CrafterService.check(p);
             ApprenticeService.forget(p.getUUID());
             helper.assertFalse(CrafterService.isCrafter(p), Component.literal("seated: a Magician"));
-            helper.assertFalse(ApprenticeService.prefersApprentice(p), Component.literal("a Magician's default is Magician magic"));
+            helper.assertFalse((ApprenticeService.magic(p) == WishMagic.APPRENTICE_FIRST), Component.literal("a Magician's default is Magician magic"));
             WatchPanel.Cell mode = WatchMenu.guideFor(p).cells().stream().filter(c -> c.action() == WatchPanel.Action.WISH_MODE).findFirst().orElse(null);
             helper.assertTrue(mode != null && mode.label().contains("Magician ✪"), Component.literal("his 📖 page has the toggle, on Magician: " + mode));
 
@@ -237,12 +237,12 @@ public final class ApprenticeGameTest {
             WishService.forget(p);
 
             // The toggle: kept on his shelf, and it changes where the SAME door goes.
-            boolean on = ApprenticeService.toggle(p);
-            helper.assertTrue(on && ApprenticeService.prefersApprentice(p), Component.literal("toggled to Apprentice"));
+            boolean on = ApprenticeService.toggle(p) == WishMagic.APPRENTICE_FIRST;
+            helper.assertTrue(on && (ApprenticeService.magic(p) == WishMagic.APPRENTICE_FIRST), Component.literal("toggled to Apprentice"));
             ApprenticeService.forget(p.getUUID());   // a new session reads it back off the shelf
-            helper.assertTrue(ApprenticeService.prefersApprentice(p), Component.literal("remembered on his shelf"));
+            helper.assertTrue((ApprenticeService.magic(p) == WishMagic.APPRENTICE_FIRST), Component.literal("remembered on his shelf"));
             mode = WatchMenu.guideFor(p).cells().stream().filter(c -> c.action() == WatchPanel.Action.WISH_MODE).findFirst().orElse(null);
-            helper.assertTrue(mode != null && mode.label().contains("Apprentice ✨"), Component.literal("the toggle says so: " + mode));
+            helper.assertTrue(mode != null && mode.label().contains("Apprentice first ✨✪"), Component.literal("the toggle says so: " + mode));
             helper.assertTrue(WishCompose.offersChoice(p), Component.literal("and his wish box carries the choice (#2001; its own test is below)"));
             WishService.forget(p);
             run(p, "moddy wishbox a castle");
@@ -252,7 +252,7 @@ public final class ApprenticeGameTest {
             ApprenticeService.pressForTest(p, MenuKit.class.getName());   // an unknown tile id closes the page, makes nothing
             WishService.Outcome asked = WishService.submit(p, "how do I tame a wolf " + tag + "?", WishSource.TYPED);
             helper.assertTrue(asked != WishService.Outcome.APPRENTICE, Component.literal("a Magician's question is the agent's: " + asked));
-            ApprenticeService.toggle(p);   // back to Magician, so the shelf row a later run reads is the default
+            ApprenticeService.choose(p, WishMagic.MAGICIAN);   // back to Magician, so the shelf row a later run reads is the default
             helper.succeed();
         } finally {
             list.getWhiteList().remove(p.getGameProfile());
@@ -343,7 +343,7 @@ public final class ApprenticeGameTest {
             helper.assertTrue(magicOf(crafterBox) == null && crafterBox.getAsJsonArray("inputs").size() == 1,
                     Component.literal("a Crafter's wish box has no choice, only the words: " + crafterBox));
             String crafterSays = crafterBox.getAsJsonArray("body").toString();
-            helper.assertTrue(crafterSays.contains("✨ Apprentice: ") && crafterSays.contains(WishCompose.MAGICIAN_SIGN_UP)
+            helper.assertTrue(crafterSays.contains("✨ Apprentice only (no generative AI)") && crafterSays.contains(WishCompose.MAGICIAN_SIGN_UP)
                             && crafterSays.contains(CrafterService.MAGICIAN_ADDRESS) && crafterSays.contains("open_url"),
                     Component.literal("it says the magic he has, and where a grown-up signs up for the other: " + crafterSays));
             int nudgeMark = MockPlayerNetwork.chat(p).size();
@@ -361,12 +361,12 @@ public final class ApprenticeGameTest {
             list.getWhiteList().add(new UserWhiteListEntry(p.getGameProfile()));
             CrafterService.check(p);
             ApprenticeService.forget(p.getUUID());
-            if (ApprenticeService.prefersApprentice(p)) {
-                ApprenticeService.choose(p, false);   // an earlier run's shelf row
+            if ((ApprenticeService.magic(p) == WishMagic.APPRENTICE_FIRST)) {
+                ApprenticeService.choose(p, WishMagic.MAGICIAN);   // an earlier run's shelf row
             }
             WishCompose.open(p);
             var box = shownDialog(helper, p);
-            helper.assertValueEqual(magicOf(box), WishCompose.MAGIC_MAGICIAN, Component.literal("the dropdown starts on Magician: " + box));
+            helper.assertValueEqual(magicOf(box), WishMagic.MAGICIAN.wire(), Component.literal("the dropdown starts on Magician: " + box));
             var inputs = box.getAsJsonArray("inputs");
             helper.assertTrue(inputs.size() == 2 && inputs.get(1).getAsJsonObject().get("key").getAsString().equals(WishCompose.KEY),
                     Component.literal("the dropdown, then the words LAST: " + box));
@@ -374,7 +374,8 @@ public final class ApprenticeGameTest {
                     "moddy wishbox magic $(magic) " + com.moddingfromamod.ui.TuneDialog.Words.MARK + "$(wish)",
                     Component.literal("Submit carries the choice, then the words"));
             String shown = box.toString();
-            helper.assertTrue(shown.contains("✪ Magician: ") && shown.contains("✨ Apprentice: ") && !box.has("body"),
+            helper.assertTrue(shown.contains("✪ Magician (uses AI)") && shown.contains("✨✪ Apprentice first (may use AI)")
+                            && shown.contains("✨ Apprentice only (no generative AI)") && !box.has("body"),
                     Component.literal("each option says which magic it is and why: " + shown));
 
             // Chosen Magician: the agent, and nothing changes on his shelf.
@@ -386,7 +387,7 @@ public final class ApprenticeGameTest {
 
             // A BLANK box with Apprentice chosen is a cancel: it must not change what he had.
             run(p, "moddy wishbox magic apprentice |");
-            helper.assertFalse(ApprenticeService.prefersApprentice(p), Component.literal("a blank Submit kept his choice as it was"));
+            helper.assertFalse((ApprenticeService.magic(p) == WishMagic.APPRENTICE_FIRST), Component.literal("a blank Submit kept his choice as it was"));
 
             // Chosen Apprentice: the Apprentice's page, said nowhere in chat as a mode change, and REMEMBERED.
             WishService.forget(p);
@@ -397,12 +398,12 @@ public final class ApprenticeGameTest {
             helper.assertTrue(since(p, mark).stream().noneMatch(l -> l.contains("Your typed wishes now use")),
                     Component.literal("the box's choice is quiet: the page itself says Apprentice"));
             ApprenticeService.forget(p.getUUID());   // a new session reads it back off the shelf
-            helper.assertTrue(ApprenticeService.prefersApprentice(p), Component.literal("remembered on his shelf"));
+            helper.assertTrue((ApprenticeService.magic(p) == WishMagic.APPRENTICE_FIRST), Component.literal("remembered on his shelf"));
             WatchPanel.Cell mode = WatchMenu.guideFor(p).cells().stream().filter(c -> c.action() == WatchPanel.Action.WISH_MODE).findFirst().orElse(null);
-            helper.assertTrue(mode != null && mode.label().contains("Apprentice ✨"), Component.literal("the 📖 page's tile is the same setting: " + mode));
+            helper.assertTrue(mode != null && mode.label().contains("Apprentice first ✨✪"), Component.literal("the 📖 page's tile is the same setting: " + mode));
             p.closeContainer();
             WishCompose.open(p);
-            helper.assertValueEqual(magicOf(shownDialog(helper, p)), WishCompose.MAGIC_APPRENTICE,
+            helper.assertValueEqual(magicOf(shownDialog(helper, p)), WishMagic.APPRENTICE_FIRST.wire(),
                     Component.literal("and the next box starts on what he chose last"));
 
             // A QUESTION with Apprentice chosen is still the agent's (WishRoute, the one place).
@@ -412,7 +413,7 @@ public final class ApprenticeGameTest {
 
             // Words typed by hand that only LOOK like the choice are his words.
             WishService.forget(p);
-            ApprenticeService.choose(p, false);
+            ApprenticeService.choose(p, WishMagic.MAGICIAN);
             run(p, "moddy wishbox magic carpet " + tag);
             helper.assertTrue(WishBook.get(p.getServer()).recent(40).stream().anyMatch(w -> w.text().equals("magic carpet " + tag)),
                     Component.literal("'magic carpet …' typed by hand is a wish for a magic carpet"));
@@ -424,7 +425,7 @@ public final class ApprenticeGameTest {
             helper.succeed();
         } finally {
             try {
-                ApprenticeService.choose(p, false);   // leave the shelf row a later run reads on the default
+                ApprenticeService.choose(p, WishMagic.MAGICIAN);   // leave the shelf row a later run reads on the default
             } catch (RuntimeException ignored) {
                 // nothing to put back
             }
