@@ -273,6 +273,61 @@ final class RigAssembly {
     /** Rigs waiting for their handoff, by carrier. */
     private static final Map<UUID, Waiting> PRE = new ConcurrentHashMap<>();
 
+    /** Creatures with a cue waiting for an arrival that has not begun ({@link #due}), until the next tick's start. */
+    private static final Map<UUID, Mob> PROMISED = new ConcurrentHashMap<>();
+
+    /** Under a standing pillar, or beside a creature handoff that can still build it (a served creature). */
+    private static List<WishOrbs.Standing> tops() {
+        List<WishOrbs.Standing> tops = new ArrayList<>(WishOrbs.standing());
+        tops.addAll(Reveals.claiming());
+        return tops;
+    }
+
+    private static AABB reach(WishOrbs.Standing t) {
+        double foot = t.foot();
+        return new AABB(t.x() - REACH, foot - REACH, t.z() - REACH, t.x() + REACH, foot + REACH, t.z() + REACH);
+    }
+
+    /** A rig that has just stood up and nobody has taken over yet. */
+    private static boolean fresh(Entity e) {
+        return e.getTags().contains(DisplayRig.RIG_TAG) && e.isAlive() && e.tickCount <= 2
+                && !PRE.containsKey(e.getUUID()) && !BUILDING.containsKey(e.getUUID()) && !BUILT.contains(e.getUUID());
+    }
+
+    /**
+     * Has this creature stood up under a pillar in this very tick, so that the next one takes it out of sight
+     * ({@link #onServerTickPre})? Its arrival is ahead of it: a wish that made it a pet in the same tick once had it
+     * come to him with hearts while its parts were still flying in.
+     */
+    static boolean due(Entity e) {
+        if (!(e instanceof Mob) || !fresh(e) || !PillarLook.evolved()) {
+            return false;
+        }
+        for (WishOrbs.Standing t : tops()) {
+            if (t.level() == e.level() && reach(t).intersects(e.getBoundingBox())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** A cue waits for {@code e}'s arrival: if that turns out never to begin, the next tick's start ends it. */
+    static void promise(Entity e) {
+        if (e instanceof Mob m && due(m)) {
+            PROMISED.put(m.getUUID(), m);
+        }
+    }
+
+    /** Every promised creature that was not taken over after all has arrived: what waits for it plays now. */
+    private static void keepPromises() {
+        for (Mob m : new ArrayList<>(PROMISED.values())) {
+            PROMISED.remove(m.getUUID());
+            if (!PRE.containsKey(m.getUUID()) && !BUILDING.containsKey(m.getUUID())) {
+                ArrivalCues.arrived(m);
+            }
+        }
+    }
+
     /**
      * <b>Before anything is sent of it.</b> A creature a wish makes stands up between two ticks (a command, a tool
      * call); the first thing a client is sent of it is where its parts stand, on the next tick. The handoff that builds
@@ -293,24 +348,17 @@ final class RigAssembly {
                 }
             }
         }
-        // under a standing pillar, or beside a creature handoff that can still build it (a served creature)
-        List<WishOrbs.Standing> tops = new ArrayList<>(WishOrbs.standing());
-        tops.addAll(Reveals.claiming());
-        if (tops.isEmpty() || !PillarLook.evolved()) {
-            return;
-        }
-        for (WishOrbs.Standing t : tops) {
-            double foot = t.foot();
-            AABB box = new AABB(t.x() - REACH, foot - REACH, t.z() - REACH, t.x() + REACH, foot + REACH, t.z() + REACH);
-            for (Mob m : t.level().getEntitiesOfClass(Mob.class, box, e -> e.getTags().contains(DisplayRig.RIG_TAG)
-                    && e.isAlive() && e.tickCount <= 2 && !PRE.containsKey(e.getUUID())
-                    && !BUILDING.containsKey(e.getUUID()) && !BUILT.contains(e.getUUID()))) {
-                Built b = takeOver(m);
-                if (b != null) {
-                    PRE.put(m.getUUID(), new Waiting(b, now + WAIT_TICKS));
+        if (PillarLook.evolved()) {
+            for (WishOrbs.Standing t : tops()) {
+                for (Mob m : t.level().getEntitiesOfClass(Mob.class, reach(t), RigAssembly::fresh)) {
+                    Built b = takeOver(m);
+                    if (b != null) {
+                        PRE.put(m.getUUID(), new Waiting(b, now + WAIT_TICKS));
+                    }
                 }
             }
         }
+        keepPromises();
     }
 
     /** The server stopping: every waiting creature is shown again before it is saved. */
@@ -320,6 +368,7 @@ final class RigAssembly {
             putBack(w.built());
         }
         PRE.clear();
+        PROMISED.clear();
     }
 
     /** Is this carrier out of sight, waiting for its handoff? (tests) */

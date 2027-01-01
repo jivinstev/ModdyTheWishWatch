@@ -27,7 +27,8 @@ import net.minecraft.world.entity.Entity;
  * whatever happens, and a waiting creature after {@link RigAssembly#WAIT_TICKS}, and each of those ends its arrival.
  *
  * <p>An arrival in progress is: a mob hidden for its handoff ({@link SummonWatch#hidden}), a Moddy creature waiting
- * for or being built by its handoff ({@link RigAssembly}), or a creature an entrance holds ({@link #holding}).
+ * for or being built by its handoff ({@link RigAssembly}), one that stood up under a pillar in this very tick and will
+ * be ({@link RigAssembly#due}), or a creature an entrance holds ({@link #holding}).
  */
 public final class ArrivalCues {
 
@@ -62,6 +63,7 @@ public final class ArrivalCues {
             return false;
         }
         WAITING.computeIfAbsent(creature.getUUID(), k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(cue);
+        RigAssembly.promise(creature);
         return true;
     }
 
@@ -72,7 +74,7 @@ public final class ArrivalCues {
         }
         UUID id = creature.getUUID();
         return Fx.has(creature, SummonWatch.HIDDEN_TAG) || HELD.contains(id) || RigAssembly.waiting(id)
-                || RigAssembly.building(id);
+                || RigAssembly.building(id) || RigAssembly.due(creature);
     }
 
     /**
