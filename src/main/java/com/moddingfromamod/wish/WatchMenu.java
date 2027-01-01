@@ -213,11 +213,11 @@ public final class WatchMenu extends ChestMenu {
                         starters));
         // a Magician picks who answers his typed wishes, where the Apprentice exists (the Builder is on).
         // Only where the Magician would answer (#78): with it off there is no Magician magic to switch to.
-        if (MagicianDoor.offered(player) && com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(player.getUUID()).enabled()) {
-            boolean apprentice = ApprenticeService.prefersApprentice(player);
+        if (MagicianDoor.mayUse(player) && com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(player.getUUID()).enabled()) {
+            WishMagic magic = ApprenticeService.magic(player);
             page = com.moddingfromamod.marshal.GuidePanel.withMode(page,
-                    com.moddingfromamod.wishbuilder.ApprenticeWords.modeLabel(apprentice),
-                    com.moddingfromamod.wishbuilder.ApprenticeWords.modeLore(apprentice));
+                    com.moddingfromamod.wishbuilder.ApprenticeWords.modeLabel(magic),
+                    com.moddingfromamod.wishbuilder.ApprenticeWords.modeLore(magic));
         }
         // laid out for the chest his client draws (Bedrock's Pocket UI: 7 wide)
         return com.moddingfromamod.marshal.GuidePanel.project(page, com.moddingfromamod.net.PlayerClient.grid(player));

@@ -118,11 +118,9 @@ public final class ApprenticeService {
     private static final Map<BuilderAllowlist, Apprentice> MATCHERS = new ConcurrentHashMap<>();
     private static final Map<BuilderAllowlist, BuilderTree> TREES = new ConcurrentHashMap<>();
 
-    /** The Magician's toggle, per player, read through from his shelf once a session. */
-    private static final Map<UUID, Boolean> PREFERS = new ConcurrentHashMap<>();
+    /** What each player chose ({@link WishMagic}), per player, read through from his shelf once a session. */
+    private static final Map<UUID, WishMagic> PREFERS = new ConcurrentHashMap<>();
     static final String MODE = "mode";
-    static final String APPRENTICE = "apprentice";
-    static final String MAGICIAN = "magician";
 
     private ApprenticeService() {
     }
@@ -155,57 +153,69 @@ public final class ApprenticeService {
 
     // ── the Magician's toggle ──────────────────────────────────────────────────────────────────────
 
-    /** Does this player's watch say "Apprentice"? Only ever true for a Magician: a Crafter has no toggle. */
-    public static boolean prefersApprentice(ServerPlayer p) {
-        if (CrafterService.isCrafter(p)) {
-            return false;
-        }
-        return PREFERS.computeIfAbsent(p.getUUID(), id -> APPRENTICE.equals(WishSettingsStore.get(
-                com.moddingfromamod.runtime.RuntimeConfig.playersDir(), p.getStringUUID(), MODE, MAGICIAN)));
+    /** What this player's typed wishes use. A Crafter has no choice to keep: always the Apprentice, and only him. */
+    public static WishMagic magic(ServerPlayer p) {
+        return CrafterService.isCrafter(p) ? WishMagic.APPRENTICE_ONLY : chosen(p.getUUID());
     }
 
-    /** Flip the Magician's toggle, say what it now is, and keep it on his shelf. Returns the new state. */
-    public static boolean toggle(ServerPlayer p) {
-        boolean now = !prefersApprentice(p);
+    /** What is kept on this player's shelf, whoever they are; the Magician when they never chose. Any thread. */
+    public static WishMagic chosen(UUID player) {
+        return PREFERS.computeIfAbsent(player, id -> {
+            WishMagic m = WishMagic.of(WishSettingsStore.get(com.moddingfromamod.runtime.RuntimeConfig.playersDir(),
+                    id.toString(), MODE, WishMagic.MAGICIAN.wire()));
+            return m == null ? WishMagic.MAGICIAN : m;
+        });
+    }
+
+    /** The 📖 page's tile, pressed: the next choice, said, and kept. Returns what it is now. */
+    public static WishMagic toggle(ServerPlayer p) {
+        if (CrafterService.isCrafter(p)) {
+            return WishMagic.APPRENTICE_ONLY;   // no choice to turn
+        }
+        WishMagic now = magic(p).next();
         keep(p, now);
         p.sendSystemMessage(Component.literal(ApprenticeWords.modeSaid(now)).withStyle(ChatFormatting.AQUA));
         return now;
     }
 
     /**
-     * The wish box's own choice: the same setting the toggle flips, kept the same way, but QUIET, because
+     * The wish box's own choice: the same setting the tile turns, kept the same way, but QUIET, because
      * what he chose is on the screen he chose it on and the answer says which magic it is. Nothing happens when it
      * is what he already had, and a Crafter has no choice to keep.
      */
-    public static void choose(ServerPlayer p, boolean apprentice) {
-        if (CrafterService.isCrafter(p) || prefersApprentice(p) == apprentice) {
+    public static void choose(ServerPlayer p, WishMagic magic) {
+        if (CrafterService.isCrafter(p) || chosen(p.getUUID()) == magic) {
             return;
         }
-        keep(p, apprentice);
+        keep(p, magic);
     }
 
-    private static void keep(ServerPlayer p, boolean now) {
+    private static void keep(ServerPlayer p, WishMagic now) {
         PREFERS.put(p.getUUID(), now);
         try {
             if (!WishSettingsStore.set(com.moddingfromamod.runtime.RuntimeConfig.playersDir(), p.getStringUUID(), MODE,
-                    now ? APPRENTICE : MAGICIAN)) {
+                    now.wire())) {
                 LOGGER.warn("apprentice: {}'s wish mode was not kept on his shelf (the file is not ours to write)",
                         p.getGameProfile().getName());
             }
         } catch (IOException e) {
             LOGGER.warn("apprentice: {}'s wish mode was not kept on his shelf: {}", p.getGameProfile().getName(), e.toString());
         }
-        LOGGER.info("apprentice: {} set typed wishes to {}", p.getGameProfile().getName(), now ? APPRENTICE : MAGICIAN);
+        LOGGER.info("apprentice: {} set typed wishes to {}", p.getGameProfile().getName(), now.wire());
     }
 
     /** The route for this player's typed words, by the one rule ({@link WishRoute}). */
     public static WishRoute.Route route(ServerPlayer p, WishRoute.Hint hint, boolean question) {
-        // A toggle left on Apprentice means nothing on a world whose Builder is off: there are no Parts to pick from there.
-        boolean prefers = prefersApprentice(p) && BuilderSettings.forPlayer(p.getUUID()).enabled();
+        // "Apprentice first" means nothing on a world whose Builder is off: there are no Parts to pick from there.
+        // "Apprentice only" still does: it says no AI, and the Apprentice's own "not open here" line answers.
+        WishMagic magic = magic(p);
+        if (magic == WishMagic.APPRENTICE_FIRST && !BuilderSettings.forPlayer(p.getUUID()).enabled()) {
+            magic = WishMagic.MAGICIAN;
+        }
         // Magician off means the Apprentice answers every typed wish (allowsAi: on, its check, or a developer's
         // forced pool).
         boolean magician = MagicianDoor.on(p.getUUID());
-        return WishRoute.choose(magician, CrafterService.role(p), prefers, hint, question);
+        return WishRoute.choose(magician, CrafterService.role(p), magic, hint, question);
     }
 
     /** Would words sent to the Magician reach him, or come back to the Apprentice (Magician mode off)? */
@@ -249,6 +259,10 @@ public final class ApprenticeService {
             // A question is not a make: the same answer a Crafter's question always had.
             p.sendSystemMessage(Component.literal(Crafters.QUESTION).withStyle(ChatFormatting.AQUA));
             return false;
+        }
+        if (!crafter && MagicianDoor.mayUse(p) && !magic(p).mayUseAi() && WishIntent.isQuestion(words)) {
+            p.sendSystemMessage(Component.literal(ApprenticeWords.QUESTION_ONLY).withStyle(ChatFormatting.AQUA));
+            return false;   // the Magician answers questions, and this player chose none of his magic
         }
         BuilderSettings settings = BuilderSettings.forPlayer(p.getUUID());
         if (!settings.enabled()) {

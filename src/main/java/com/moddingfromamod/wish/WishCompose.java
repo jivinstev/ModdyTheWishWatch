@@ -61,10 +61,6 @@ public final class WishCompose {
     public static final String MAGIC_KEY = "magic";
     /** The dropdown's label, for the dialog's structure only: it is hidden on Java and Geyser sends it empty. */
     public static final String MAGIC_LABEL = "Magic";
-    public static final String MAGIC_MAGICIAN = "magician";
-    /** The Magician's id before the rename: a box opened on an older jar can still send it. */
-    static final String MAGIC_MAGICIAN_BEFORE = "wizard";
-    public static final String MAGIC_APPRENTICE = "apprentice";
     /** The box's own label when the lines above it say which magic: it must be true of both. */
     public static final String LABEL_EITHER = "What do you wish for?";
     /** As wide as the box under it, so an option is not cut off on Java. */
@@ -72,12 +68,13 @@ public final class WishCompose {
     /** A Crafter's Magician line: where the option would be, where to sign up. The address follows. */
     public static final String MAGICIAN_SIGN_UP = "✪ Magician: sign up (18+ only) at ";
 
-    /** One magic in a line: who answers and why, with the price only on a world with a wish bank. */
-    static String magicWords(boolean apprentice, boolean priced) {
-        if (apprentice) {
-            return priced ? "✨ Apprentice: ½ wish. Faster, but more limited." : "✨ Apprentice: faster, but more limited.";
-        }
-        return priced ? "✪ Magician: 1 wish, but infinite opportunities." : "✪ Magician: infinite opportunities.";
+    /** One choice in a line: who answers, whether it uses AI, and the price on a world with a wish bank. */
+    static String magicWords(WishMagic magic, boolean priced) {
+        return switch (magic) {
+            case MAGICIAN -> "✪ Magician (uses AI)" + (priced ? ": 1 wish" : "");
+            case APPRENTICE_FIRST -> "✨✪ Apprentice first (may use AI)" + (priced ? ": ½ or 1 wish" : "");
+            case APPRENTICE_ONLY -> "✨ Apprentice only (no generative AI)" + (priced ? ": ½ wish" : "");
+        };
     }
 
     private WishCompose() {
@@ -171,12 +168,15 @@ public final class WishCompose {
     static TuneDialog boxFor(ServerPlayer player, String prefill) {
         boolean priced = WishCharge.get().priced(player.getUUID());
         TuneDialog d;
-        if (offersChoice(player) && !ApprenticeService.magicianAnswers(player)) {
+        boolean choice = offersChoice(player);
+        if (choice && MagicianDoor.on(player.getUUID()) && WishService.outOfWishModel()) {
+            d = restingDialog(title(player), prefill);   // nothing to choose until a model can grant again
+        } else if (choice && !MagicianDoor.on(player.getUUID())) {
             // the Magician is off, so there is nothing to choose: the ✪ line says so, and for the host it is
             // the way in to the setup
             d = magicianOffDialog(title(player), prefill, MagicianDoor.hostMayTurnOn(player));
-        } else if (offersChoice(player)) {
-            d = dialog(title(player), prefill, ApprenticeService.prefersApprentice(player), priced);
+        } else if (choice) {
+            d = dialog(title(player), prefill, ApprenticeService.magic(player), priced);
         } else if (saysBoth(player)) {
             d = crafterDialog(title(player), prefill, priced, CrafterService.signupShown(), CrafterService.signupUrl());
         } else {
@@ -186,11 +186,13 @@ public final class WishCompose {
     }
 
     /**
-     * Is the choice of magic on this player's wish box? Only for a Wish Magician, on a world whose Builder
-     * is on: a Crafter's words are always the Apprentice's, and with no Builder there is no Apprentice to choose.
+     * Is the choice of magic on this player's wish box? Where the world's Builder is on (with none there is no
+     * Apprentice to choose): a Wish Magician's, and every player's where the server has its own {@link MagicianPolicy},
+     * which answers for itself when a player it does not allow picks a choice that may use AI.
      */
     static boolean offersChoice(ServerPlayer player) {
-        return !CrafterService.isCrafter(player) && com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(player.getUUID()).enabled();
+        return (!CrafterService.isCrafter(player) || MagicianPolicy.covers(player))
+                && com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(player.getUUID()).enabled();
     }
 
     /**
@@ -200,7 +202,8 @@ public final class WishCompose {
      * counts as one ({@code CrafterService.takeNudge} is not asked).
      */
     static boolean saysBoth(ServerPlayer player) {
-        return CrafterService.isCrafter(player) && com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(player.getUUID()).enabled();
+        return CrafterService.isCrafter(player) && !MagicianPolicy.covers(player)
+                && com.moddingfromamod.wishbuilder.BuilderSettings.forPlayer(player.getUUID()).enabled();
     }
 
     /**
@@ -258,18 +261,18 @@ public final class WishCompose {
     }
 
     /**
-     * <b>A Magician's wish box</b>: the same box with ONE dropdown above it, whose options each say which magic, starting on what he
-     * chose last. A dropdown and not a toggle or a second button, because that is what the measured Java →
+     * <b>The wish box with its choice</b>: the same box with ONE dropdown above it, whose options each say which magic
+     * and whether it uses AI ({@link WishMagic}), starting on what he chose last. A dropdown and not a toggle or a second button, because that is what the measured Java →
      * Bedrock mapping allows (docs/BEDROCK_COMPAT.md, "Menu mapping"): the same screen on both editions. Its
      * action runs {@code /moddy wishbox magic <id> <words>}.
      */
-    public static TuneDialog dialog(String title, String prefill, boolean apprentice, boolean priced) {
+    public static TuneDialog dialog(String title, String prefill, WishMagic chosen, boolean priced) {
         TuneDialog plain = dialog(title, prefill, LABEL_EITHER);
         return new TuneDialog(title,
                 List.of(TuneDialog.Choice.wide(MAGIC_KEY, MAGIC_LABEL,
-                                List.of(new TuneDialog.Option(MAGIC_MAGICIAN, magicWords(false, priced)),
-                                        new TuneDialog.Option(MAGIC_APPRENTICE, magicWords(true, priced))),
-                                apprentice ? MAGIC_APPRENTICE : MAGIC_MAGICIAN, MAGIC_WIDTH),
+                                java.util.Arrays.stream(WishMagic.values())
+                                        .map(m -> new TuneDialog.Option(m.wire(), magicWords(m, priced))).toList(),
+                                chosen.wire(), MAGIC_WIDTH),
                         plain.inputs().get(0)),
                 ACTION, ChildCommands.MODDY + " " + ChildCommands.WISHBOX + " " + MAGIC_KEY);
     }
@@ -283,7 +286,7 @@ public final class WishCompose {
     public static TuneDialog crafterDialog(String title, String prefill, boolean priced, String shown, String url) {
         TuneDialog plain = dialog(title, prefill, LABEL_EITHER);
         return new TuneDialog(title,
-                List.of(new TuneDialog.Line(magicWords(true, priced)), new TuneDialog.Line(MAGICIAN_SIGN_UP, shown, url)),
+                List.of(new TuneDialog.Line(magicWords(WishMagic.APPRENTICE_ONLY, priced)), new TuneDialog.Line(MAGICIAN_SIGN_UP, shown, url)),
                 plain.inputs(), ACTION, plain.command());
     }
 
@@ -292,6 +295,15 @@ public final class WishCompose {
     public static final String MAGICIAN_TURN_ON = "Turn it on";
     /** A guest's: the host sets it up (D18). */
     public static final String MAGICIAN_OFF_GUEST = "✨ Apprentice answers. ✪ Magician: off (the host sets it up).";
+
+    /** The ✪ line while no model can grant (the plan is spent, or the day's wishes are): the Apprentice answers. */
+    public static final String MAGICIAN_RESTING = "✨ Apprentice answers. ✪ Magician: resting for now.";
+
+    /** The wish box while the Magician rests: the plain box under that one line. */
+    public static TuneDialog restingDialog(String title, String prefill) {
+        TuneDialog plain = dialog(title, prefill, LABEL_EITHER);
+        return new TuneDialog(title, List.of(new TuneDialog.Line(MAGICIAN_RESTING)), plain.inputs(), ACTION, plain.command());
+    }
 
     /**
      * <b>A Magician's wish box while the Magician is off</b>: no choice, since only the Apprentice can answer.
@@ -310,22 +322,34 @@ public final class WishCompose {
     }
 
     /**
-     * {@code /moddy wishbox magic <id> <words>}: Submit on a Magician's box. The choice is KEPT (it is the
+     * {@code /moddy wishbox magic <id> <words>}: Submit on a box with the choice. The choice is KEPT (it is the
      * same setting as the 📖 page's tile, on his shelf), then the words are submitted like any typed wish, so who
      * answers is still decided in one place ({@link WishRoute}): a question stays the agent's even with Apprentice
-     * chosen. A blank box is a cancel and changes nothing. A Crafter has no choice, whatever arrives here; and
-     * anything that is not one of the two ids was typed by hand, and is read as his words.
+     * first chosen. A blank box is a cancel and changes nothing. A player the server's {@link MagicianPolicy} does not
+     * allow keeps no choice: one that may use AI is the policy's to answer, with the words as typed, and otherwise the
+     * Apprentice answers. Anything that is not one of the ids was typed by hand, and is read as his words.
      */
     public static int submitChosen(ServerPlayer player, String magic, String words) {
-        boolean known = MAGIC_MAGICIAN.equals(magic) || MAGIC_MAGICIAN_BEFORE.equals(magic) || MAGIC_APPRENTICE.equals(magic);
-        if (!known) {
+        WishMagic chosen = WishMagic.of(magic);
+        if (chosen == null) {
             return submit(player, MAGIC_KEY + " " + magic + " " + TuneDialog.Words.unmark(words));
         }
-        String typed = WishText.fromDialog(TuneDialog.Words.unmark(words)).strip();
+        return submitAs(player, chosen, WishText.fromDialog(TuneDialog.Words.unmark(words)).strip());
+    }
+
+    /**
+     * Submit {@code typed} (plain words) as a wish with this choice of magic, as the wish box does: what a
+     * {@link MagicianPolicy} calls to send on the words it held. Server thread.
+     */
+    public static int submitAs(ServerPlayer player, WishMagic chosen, String typed) {
         if (!WishText.sanitize(typed).isEmpty() && offersChoice(player)) {
-            ApprenticeService.choose(player, MAGIC_APPRENTICE.equals(magic));
+            if (!CrafterService.isCrafter(player)) {
+                ApprenticeService.choose(player, chosen);
+            } else if (chosen.mayUseAi() && MagicianDoor.on(player.getUUID()) && MagicianPolicy.tookOver(player, chosen, typed)) {
+                return 1;
+            }
         }
-        return submit(player, words);
+        return submitTyped(player, typed);
     }
 
     /**
@@ -333,7 +357,10 @@ public final class WishCompose {
      * ({@link WishText#fromDialog}); blank ones are refused and the box opens again.
      */
     public static int submit(ServerPlayer player, String words) {
-        String typed = WishText.fromDialog(TuneDialog.Words.unmark(words)).strip();
+        return submitTyped(player, WishText.fromDialog(TuneDialog.Words.unmark(words)).strip());
+    }
+
+    private static int submitTyped(ServerPlayer player, String typed) {
         if (NextWish.sent(player, typed)) {
             return 1;   // step 5: the idea, sent as it was offered, granted its instant way
         }

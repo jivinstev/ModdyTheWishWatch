@@ -60,12 +60,13 @@ public final class DetailedSculptRun {
         }
         JsonObject fast = DetailedSculpt.merged(args, null);
         Optional<DetailedCreatures> maker = DetailedCreatures.provider();
-        if (maker.isEmpty()) {
-            return outcome(fast, DetailedSculpt.Outcome.NOT_AVAILABLE, "");
-        }
         var run = com.moddingfromamod.agent.AgentContext.currentRun();
         UUID wish = run == null ? null : run.wishId();
         UUID player = run != null ? run.playerId() : uuid(com.moddingfromamod.agent.AgentContext.currentPlayerId());
+        if (maker.isEmpty() || !com.moddingfromamod.wish.MagicianDoor.makesMayUseAi(
+                net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), player)) {
+            return outcome(fast, DetailedSculpt.Outcome.NOT_AVAILABLE, "");
+        }
         String id = com.moddingfromamod.runtime.ModelRepository.sanitizeKey(str(args, "id"));
         String name = SculptCreatureTool.nameIn(args, id.replace('_', ' '));
         String words = run == null ? "" : run.text();

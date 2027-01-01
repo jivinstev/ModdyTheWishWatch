@@ -656,6 +656,47 @@ plugins.add(ChildBranch.class, () -> Commands.literal("lighthouse")
         }));
 ```
 
+### `MagicianPolicy`
+*`com.moddingfromamod.wish.MagicianPolicy`, read with `all`.* **Who may use the Magician on your server**, by your own
+rules: an age policy, a membership, a parent's permission. You answer per player, and the mod holds every wish to your
+answer: the wish box, `/wish`, the Apprentice's hand-off to the Magician, detailed creatures, and a wish going back in
+line.
+
+- **Default:** no policy. Everybody may use the Magician once the host has turned it on, or, where a world's door is
+  open, the players on the server's list.
+- **Safety is separate.** Every safety layer works the same whatever you answer; a policy cannot turn one off.
+- **`access(server, player)`** says `ALLOWED`, `NOT_ALLOWED`, or `NO_OPINION` (the mod decides). It is asked many times
+  a second, on any thread and for players who are offline: answer from memory. Storing what a player told you is yours,
+  and so are the laws that apply to it.
+- **`opensBeforeWatch(player)`**: return true if you opened a screen of your own when the player opened their watch (to
+  ask them something first). Open the watch yourself afterwards with `WatchHome.open`.
+- **`choseAi(player, chosen, words)`**: a player you answer `NOT_ALLOWED` for picked a choice that may use AI and sent a
+  wish. Return true to take it over (ask, explain, refuse) and send the words on with `WishCompose.submitAs`; return
+  false and the Apprentice answers them now.
+- **After an answer changes**, call `CrafterService.accessChanged(player)`, so the watch and the pause menu follow.
+- **What the player sees:** every player you cover has the whole choice on their wish box, each marked with whether it
+  uses AI (`WishMagic`): Magician, Apprentice first, Apprentice only.
+- **To ask something**, use `MenuKit.ask` with an `AskDialog`: a few lines and one or two equal buttons, each running
+  one of your `ChildBranch` commands. Closing it runs nothing. Keep a question neutral: do not hint at which answer
+  gets more.
+- **Example:**
+
+```java
+Set<UUID> members = ConcurrentHashMap.newKeySet();   // filled from your own records
+plugins.add(MagicianPolicy.class, (server, player) ->
+        members.contains(player) ? MagicianPolicy.Access.ALLOWED : MagicianPolicy.Access.NOT_ALLOWED);
+```
+
+### `BaseKeeper`
+*`com.moddingfromamod.world.BaseKeeper`, read with `all`.* **Whose base never rests.** A world module whose door is open
+may put a player's base away (an island, a plot) after they have not been seen for a while. Return true from
+`keeps(server, owner)` for a player whose base you want kept however long they are away: a member, say. The server's own
+list and its operators are kept without you.
+
+- **Default:** no keeper, and a base rests by the world's own rule.
+- **Asked for offline players**, on the server thread: answer from memory.
+- **A world module that rests bases** asks `BaseKeeper.anyone(server, owner)` first.
+
 ### `SettingsOverride`
 *`com.moddingfromamod.config.SettingsOverride`, read with `all`.* **Set and lock settings** on a server you run: the
 values win over every other layer (see "Settings" below), and every key an override names is **locked**: hidden

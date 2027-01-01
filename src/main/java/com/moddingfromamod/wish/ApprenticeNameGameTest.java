@@ -82,7 +82,7 @@ public final class ApprenticeNameGameTest {
             helper.succeed();
         } finally {
             try {
-                ApprenticeService.choose(p, false);
+                ApprenticeService.choose(p, WishMagic.MAGICIAN);
             } catch (RuntimeException ignored) {
                 // nothing to put back
             }

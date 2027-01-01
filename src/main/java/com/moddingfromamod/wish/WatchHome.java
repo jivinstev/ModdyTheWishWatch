@@ -205,6 +205,9 @@ public final class WatchHome {
 
     /** THE watch's door (a right-click, a bare {@code /wish} or {@code /moddy}): text-first when on, else the chest. */
     public static boolean openWatch(ServerPlayer p) {
+        if (MagicianPolicy.beforeWatch(p)) {
+            return true;   // the server's own policy has something to ask first, and opens the watch after it
+        }
         return on() ? open(p) : WatchMenu.open(p);
     }
 

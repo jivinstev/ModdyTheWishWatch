@@ -87,9 +87,14 @@ public final class Crafters {
 
     /** First thing a Crafter hears in a session. */
     public static String welcome(String title) {
+        return welcome(title, true);
+    }
+
+    /** …{@code signUp}: with the line about becoming a Wish Magician (a server with its own policy says that itself). */
+    public static String welcome(String title, boolean signUp) {
         return "✨ You're a " + title.replaceFirst("^✦+ ", "") + "! Press your watch, or type a wish: Moddy's "
-                + "Apprentice finds it in Moddy's Parts. "
-                + "Grown-ups (18+) can become Wish Magicians and invent brand-new wishes.";
+                + "Apprentice finds it in Moddy's Parts."
+                + (signUp ? " Grown-ups (18+) can become Wish Magicians and invent brand-new wishes." : "");
     }
 
     /** A Crafter asked a question: the agent answers those. */

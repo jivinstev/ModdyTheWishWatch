@@ -70,6 +70,8 @@ public final class BuilderFlow {
     private String temper = "friendly";
     /** "Extra detailed" is on: a sculpted creature made detailed ({@link #DETAIL}). */
     private boolean detail;
+    /** True for a player whose makes may not call a model ({@code MagicianDoor.makesMayUseAi}): no "Extra detailed". */
+    private boolean noDetail;
     /** the Magician-made creature this flow changes (null for every Builder make). */
     private MagicianCreature.Thing magician;
     /** slice 2: the Magician-made building this flow changes (null otherwise). */
@@ -495,7 +497,13 @@ public final class BuilderFlow {
      * truck, a boat) is not a creature the detailed maker can make (DetailedSlots).
      */
     boolean detailed() {
-        return kind == BuilderSpec.Kind.CREATURE && !realAnimal() && !changingInWorld() && !vehicle();
+        return !noDetail && kind == BuilderSpec.Kind.CREATURE && !realAnimal() && !changingInWorld() && !vehicle();
+    }
+
+    /** Never offer "Extra detailed", nor write it: the detailed maker is an AI model. */
+    BuilderFlow noDetail(boolean no) {
+        this.noDetail = no;
+        return this;
     }
 
     /** a page where taps toggle picks and Next moves on (the editor presses Next to walk past it). */
