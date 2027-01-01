@@ -374,4 +374,81 @@ public final class RigAssemblyGameTest {
                 })
                 .thenSucceed();
     }
+
+    /**
+     * A cue asked for in the tick its creature stands up (a wish that makes it a pet at once) waits for the arrival,
+     * though the arrival only begins on the next tick: it once played at once, and the creature came to him with hearts
+     * while its parts were still flying in. Two controls: with no pillar near there is no arrival to wait for, and a
+     * pillar gone before the next tick means the arrival never comes; both still play their cue.
+     */
+    @GameTest(template = "empty_test", batch = BATCH, timeoutTicks = 400)
+    public static void aCueAskedForAsTheCreatureStandsUpWaitsForItsArrival(GameTestHelper helper) {
+        if (!PillarLook.evolved()) {
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        BlockPos[] at = {site(helper, 8192, 2304), site(helper, 8448, 2304), site(helper, 8704, 2304)};
+        UUID wish = UUID.randomUUID(), gone = UUID.randomUUID();
+        DisplayRig[] rig = new DisplayRig[3];
+        int[] played = new int[3];
+        MockPlayerNetwork.afterTest(helper, () -> {
+            for (UUID w : List.of(wish, gone)) {
+                WishOrbs.drop(w);
+                Reveals.cut(w);
+            }
+        });
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    for (BlockPos p : at) {
+                        helper.assertTrue(level.isPositionEntityTicking(p),
+                                Component.literal("the forced chunks are not ticking entities yet"));
+                    }
+                })
+                .thenExecute(() -> {
+                    pillar(level, wish, at[0]);
+                    pillar(level, gone, at[1]);
+                })
+                .thenExecuteAfter(2, () -> {
+                    for (int i = 0; i < 3; i++) {
+                        int n = i;
+                        rig[i] = rigAt(helper, "gt_assemble_cue" + i, at[i], 0.5);
+                        ArrivalCues.after(rig[i].base(), c -> played[n]++);
+                    }
+                    helper.assertTrue(played[0] == 0, Component.literal(
+                            "the cue played as the creature stood up, before its arrival"));
+                    helper.assertTrue(played[1] == 0, Component.literal(
+                            "control: the second creature was not waiting for its arrival"));
+                    helper.assertTrue(played[2] == 1, Component.literal(
+                            "a creature with no pillar near kept its cue waiting for an arrival it does not have"));
+                    WishOrbs.drop(gone);
+                })
+                .thenExecuteAfter(2, () -> {
+                    helper.assertTrue(played[1] == 1, Component.literal("the arrival never came, and the cue played "
+                            + played[1] + " times"));
+                    Mob carrier = rig[0].base();
+                    helper.assertTrue(RigAssembly.waiting(carrier.getUUID()),
+                            Component.literal("the creature was not taken out of sight for its arrival"));
+                    Handoffs.Assemble a = handoff(level, at[0], wish);
+                    MockPlayerNetwork.afterTest(helper, a::end);
+                    for (int age = 0; age < 400; age++) {
+                        boolean over = a.step(age);
+                        helper.assertTrue(played[0] == 0 || !RigAssembly.building(carrier.getUUID()),
+                                Component.literal("the cue played while the creature was being built, at age " + age));
+                        if (over) {
+                            break;
+                        }
+                    }
+                    helper.assertTrue(played[0] == 1, Component.literal("after the arrival the cue played " + played[0]
+                            + " times"));
+                })
+                .thenSucceed();
+    }
+
+    /** A wish's evolved pillar standing at {@code base}. */
+    private static void pillar(ServerLevel level, UUID wish, BlockPos base) {
+        WishOrbs.pinServed(level, wish, base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 3, 1f,
+                PillarPalette.PLAYERS.get(1), false, UUID.randomUUID());
+        WishOrbs.tick(level.getServer(), List.of(), level.getServer().getTickCount() + 20_000L);
+    }
 }
