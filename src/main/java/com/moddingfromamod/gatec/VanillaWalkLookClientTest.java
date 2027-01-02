@@ -76,7 +76,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  *
  * <p>{@code rigsabotage=teleport} re-dresses every other display with a different
  * {@code teleport_duration} after spawn &mdash; this must go RED on a fixed tree, or the oracle is
- * blind. {@code rigmotion=N} rewrites every display to {@code N}, for choosing the value.
+ * blind. {@code rigsabotage=beat} sends every other display's pose with an ease a tick longer, so it always ends off
+ * the others' beat, a head on a clock of its own: this must go RED on the tween spread. {@code rigmotion=N} rewrites every display to {@code N}, for choosing the value.
  */
 @EventBusSubscriber(value = Dist.CLIENT)
 public final class VanillaWalkLookClientTest {
@@ -216,6 +217,8 @@ public final class VanillaWalkLookClientTest {
          * worst single frame.
          */
         int explained;
+        /** Frames whose eases ended off one another's beat on the client, all sent on one beat ({@link #onOneBeat}). */
+        int lateBeats;
         /** what delivery looked like in the ticks before the longest unexplained stretch. */
         String longestStart = "";
         private String stretchStart = "";
@@ -256,6 +259,7 @@ public final class VanillaWalkLookClientTest {
                     name, frames, pos, posPair, headBody, yaw, tween, badFrames, explained,
                     splitWindow, longestBadMs,
                     smoothTicks, snapTicks, lagN == 0 ? 0 : lagSum / lagN)
+                    + " | " + lateBeats + " frames with a pose delivered off its beat"
                     + (longestStart.isEmpty() ? "" : " | delivery before the longest stretch "
                     + "(tick:moved/n,retweened,targets,step spread): " + longestStart);
         }
@@ -474,6 +478,15 @@ public final class VanillaWalkLookClientTest {
         if (!ENABLED || r == null || (phase != Phase.STAND && phase != Phase.WALK)) {
             return;
         }
+        // the animator wrote this beat's pose at the end of the last tick, and the tracker sends it in this one
+        if ("beat".equalsIgnoreCase(SABOTAGE) && Math.floorMod(r.base().level().getGameTime(), BEAT) == 1) {
+            List<Entity> ds = r.displays();
+            for (int i = 0; i < ds.size(); i += 2) {
+                ((com.moddingfromamod.mixin.DisplayPoseInvoker) ds.get(i))
+                        .moddingfromamod$setTransformationInterpolationDuration(
+                                com.moddingfromamod.vanilla.RigCadence.poseEase(BEAT) + 1);
+            }
+        }
         var base = r.base();
         var server = event.getServer();
         ServerPlayer cam = server.getPlayerList().getPlayers().stream().findFirst().orElse(null);
@@ -567,11 +580,13 @@ public final class VanillaWalkLookClientTest {
         List<Entity> server = r.displays();
         List<RigPlan.Group> groups = r.groups();
         List<Display> live = new ArrayList<>();
+        List<Entity> sent = new ArrayList<>();
         List<Boolean> head = new ArrayList<>();
         for (int i = 0; i < server.size() && i < groups.size(); i++) {
             Entity e = mc.level.getEntity(server.get(i).getId());
             if (e instanceof Display d) {
                 live.add(d);
+                sent.add(server.get(i));
                 head.add(HEAD_BONES.contains(groups.get(i).boneName()));
             }
         }
@@ -589,6 +604,8 @@ public final class VanillaWalkLookClientTest {
         double lo = 2;
         double hi = -1;
         java.util.Set<Integer> phases = new java.util.HashSet<>();
+        List<Long> sentEnds = new ArrayList<>();
+        boolean wholePoses = true;
         List<Vec3> at = new ArrayList<>();
         for (Display d : live) {
             at.add(rendered(d, pt));
@@ -614,7 +631,10 @@ public final class VanillaWalkLookClientTest {
                 // ends on it.)
                 int left = tweenLeft(d);
                 if (left != Integer.MIN_VALUE) {
-                    phases.add(Math.floorMod(left, com.moddingfromamod.vanilla.RigAnimator.DEFAULT_INTERVAL));
+                    phases.add(Math.floorMod(left, BEAT));
+                    sentEnds.add(sent.get(i) instanceof com.moddingfromamod.vanilla.RigEaseState e
+                            ? e.moddingfromamod$easeEnd() : null);
+                    wholePoses &= easeLength(d) == com.moddingfromamod.vanilla.RigCadence.poseEase(BEAT);
                 }
             }
         }
@@ -635,9 +655,43 @@ public final class VanillaWalkLookClientTest {
         w.headBody = Math.max(w.headBody, headBody);
         w.yaw = Math.max(w.yaw, yaw);
         // in flight on more than one beat phase: two writers, the head swimming against the body
-        double off = hi >= 0 && (phases.size() > 1 || startUnknown) ? hi - lo : 0;
+        boolean twoClocks = phases.size() > 1;
+        if (twoClocks && !startUnknown && wholePoses && onOneBeat(sentEnds, BEAT)) {
+            w.lateBeats++;
+            twoClocks = false;
+        }
+        double off = hi >= 0 && (twoClocks || startUnknown) ? hi - lo : 0;
         w.tween = Math.max(w.tween, off);
         w.frame(worstPos > POS_TOL || yaw > YAW_TOL || off > TWEEN_TOL);
+    }
+
+    private static final int BEAT = com.moddingfromamod.vanilla.RigAnimator.DEFAULT_INTERVAL;
+
+    /**
+     * Did the SERVER put every one of these eases on one beat? The client counts an ease from the tick its pose
+     * ARRIVED, so a pose that is a tick late (or back on time after a late one) ends off the others' beat though the rig
+     * sent them all on one: seen where he starts to walk, the head's parts posed on one beat and the legs' on the next
+     * (#171). The server keeps when each ease it sent is due to end, which no network can shift; a head on a beat of its
+     * own is two beats there too, and is never excused. An end that is not known is not excused either.
+     */
+    static boolean onOneBeat(List<Long> sentEnds, int beat) {
+        Set<Long> beats = new HashSet<>();
+        for (Long end : sentEnds) {
+            if (end == null || end == Long.MIN_VALUE) {
+                return false;
+            }
+            beats.add(Math.floorMod(end, (long) beat));
+        }
+        return beats.size() == 1;
+    }
+
+    /** How long this display's running transform ease is on the client, or -1 if that cannot be read. */
+    private static int easeLength(Display d) {
+        try {
+            return tweenLength == null ? -1 : tweenLength.getInt(d);
+        } catch (IllegalAccessException e) {
+            return -1;
+        }
     }
 
     private static java.lang.reflect.Field tweenStart;
