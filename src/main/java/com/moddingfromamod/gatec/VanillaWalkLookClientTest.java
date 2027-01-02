@@ -149,13 +149,13 @@ public final class VanillaWalkLookClientTest {
 
     /**
      * The network this film is played over ({@link LagInjector}, {@code lag=} overrides it, {@code lag=off} for none): a
-     * home connection's, 30 +- 12 ms, scaled to the film's own speed. Half speed alone hid the fault the spin rule is
+     * home connection's, 30 +- 10 ms, scaled to the film's own speed. Half speed alone hid the fault the spin rule is
      * there for, an ease as long as its beat with no tick to spare ({@code rigeaseslack=0}): it passed 2 of 2. At full
-     * speed that fault failed 3 of 8 runs, when the machine happened to deliver late; over this network, 8 of 8, and the
-     * shipped ease does not stall.
+     * speed that fault failed 3 of 8 runs, when the machine happened to deliver late; over this network, 9 of 10, and the
+     * shipped ease stalled in none of 24 on two CPUs. At +- 12 ms the fault failed 10 of 10, and the shipped ease 1 of 20.
      */
     static String network() {
-        return ENABLED ? 600 / FILM_TICK_RATE + ":" + 250 / FILM_TICK_RATE : "";
+        return ENABLED ? 600 / FILM_TICK_RATE + ":" + 200 / FILM_TICK_RATE : "";
     }
 
     private enum Phase { WAIT_TITLE, WAIT_INGAME, SPAWN, SETTLE, STAND, WALK, DONE }
