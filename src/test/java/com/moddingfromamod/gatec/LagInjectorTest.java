@@ -9,15 +9,15 @@ class LagInjectorTest {
 
     @Test
     void aRunThatNamesNoLagGetsTheFilmsOwnNetwork() {
-        assertEquals("60:20", LagInjector.spec(null, "60:20"));
+        assertEquals("60:25", LagInjector.spec(null, "60:25"));
         assertEquals("", LagInjector.spec(null, ""), "a film with no network of its own has none");
     }
 
     @Test
     void whatTheRunAsksForWins() {
-        assertEquals("200:60:1", LagInjector.spec("200:60:1", "60:20"));
-        assertEquals("", LagInjector.spec("off", "60:20"), "lag=off is none, on a film that has one too");
-        assertEquals("", LagInjector.spec("", "60:20"));
+        assertEquals("200:60:1", LagInjector.spec("200:60:1", "60:25"));
+        assertEquals("", LagInjector.spec("off", "60:25"), "lag=off is none, on a film that has one too");
+        assertEquals("", LagInjector.spec("", "60:25"));
     }
 
     @Test
