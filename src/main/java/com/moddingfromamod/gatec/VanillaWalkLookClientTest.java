@@ -142,9 +142,20 @@ public final class VanillaWalkLookClientTest {
      * 50 ms at full speed, to spare. On a runner short of CPU the server paused longer than that and then caught up, the
      * next pose came late, and the film failed on "a turning body drawn still" though the rig had sent every pose on its
      * beat: a late pose in 7 of 12 runs on two CPUs, in none of 16 at half speed. Every rule here and in
-     * {@code tools/rig-drift.py} counts game ticks, so the same rig fails or passes at either speed.
+     * {@code tools/rig-drift.py} counts game ticks.
      */
     private static final int FILM_TICK_RATE = Integer.getInteger(P + "filmtickrate", 10);
+
+    /**
+     * The network this film is played over ({@link LagInjector}, {@code lag=} overrides it, {@code lag=off} for none): a
+     * home connection's, 30 +- 10 ms, scaled to the film's own speed. Half speed alone hid the fault the spin rule is
+     * there for: an ease as long as its beat ({@code rigeaseslack=0}), with no tick to spare, passed 2 of 2, and had only
+     * ever failed here because a busy runner delivered late by chance. Late by this much in every run, it
+     * fails 4 of 4, while the shipped ease passes with no stall at all.
+     */
+    static String network() {
+        return ENABLED ? 600 / FILM_TICK_RATE + ":" + 200 / FILM_TICK_RATE : "";
+    }
 
     private enum Phase { WAIT_TITLE, WAIT_INGAME, SPAWN, SETTLE, STAND, WALK, DONE }
 
