@@ -136,9 +136,15 @@ public final class VanillaWalkLookClientTest {
 
     /**
      * The game's tick rate while filming (as {@code vanillawalk}'s): 5 runs the scene 4x slower, so a film sped
-     * back up 4x shows the walk at ~60 fps on a software client. 20 (the default) changes nothing.
+     * back up 4x shows the walk at ~60 fps on a software client.
+     *
+     * <p>10 by default, half speed (#171). The rig is posed every 3 ticks and each pose eases over 4, so it has one tick,
+     * 50 ms at full speed, to spare. On a runner short of CPU the server paused longer than that and then caught up, the
+     * next pose came late, and the film failed on "a turning body drawn still" though the rig had sent every pose on its
+     * beat: a late pose in 7 of 12 runs on two CPUs, in none of 16 at half speed. Every rule here and in
+     * {@code tools/rig-drift.py} counts game ticks, so the same rig fails or passes at either speed.
      */
-    private static final int FILM_TICK_RATE = Integer.getInteger(P + "filmtickrate", 20);
+    private static final int FILM_TICK_RATE = Integer.getInteger(P + "filmtickrate", 10);
 
     private enum Phase { WAIT_TITLE, WAIT_INGAME, SPAWN, SETTLE, STAND, WALK, DONE }
 
@@ -938,7 +944,7 @@ public final class VanillaWalkLookClientTest {
      * Two client ticks. Longer than any delivery split can last (it heals on the next tick, see
      * {@link Worst#frame}); far shorter than a walk, which is where the bug lives.
      */
-    private static final long PERSISTS_MS = 100;
+    private static final long PERSISTS_MS = 2 * 1000L / FILM_TICK_RATE;
 
     private static void score() {
         List<String> bad = new ArrayList<>();
