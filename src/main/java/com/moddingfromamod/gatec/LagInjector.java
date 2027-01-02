@@ -23,7 +23,8 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
  *
  * <p>{@code -Dmoddingfromamod.lag=DELAY:JITTER[:LOSS_PERCENT[:RTO]]} in milliseconds, e.g. {@code 80:20} or
  * {@code 200:60:1}. A film at {@code filmtickrate=5} runs the game 4x slower, so a real 20 ms is passed as 80 here
- * (the caller scales it). Off when unset; never in production (it lives in the client test package).
+ * (the caller scales it). Unset, a film's own network ({@link VanillaWalkLookClientTest#network}, the only one that has
+ * one), else off; {@code lag=off} is none. Never in production (it lives in the client test package).
  */
 @EventBusSubscriber(value = Dist.CLIENT)
 public final class LagInjector {
@@ -31,7 +32,8 @@ public final class LagInjector {
     private LagInjector() {
     }
 
-    private static final String SPEC = System.getProperty(ModdingFromAModMod.MODID + ".lag", "");
+    private static final String SPEC = spec(System.getProperty(ModdingFromAModMod.MODID + ".lag"),
+            VanillaWalkLookClientTest.network());
     private static final double DELAY;
     private static final double JITTER;
     private static final double LOSS;
@@ -52,6 +54,11 @@ public final class LagInjector {
         JITTER = p.length > 1 ? Double.parseDouble(p[1]) : 0;
         LOSS = p.length > 2 ? Double.parseDouble(p[2]) / 100.0 : 0;
         RTO = p.length > 3 ? Double.parseDouble(p[3]) : Math.max(200, 4 * DELAY);
+    }
+
+    /** What a run asked for, {@code off} meaning no lag; without a word from it, the film's own network. */
+    static String spec(String asked, String filmsOwn) {
+        return asked == null ? filmsOwn : "off".equalsIgnoreCase(asked.strip()) ? "" : asked.strip();
     }
 
     @SubscribeEvent
